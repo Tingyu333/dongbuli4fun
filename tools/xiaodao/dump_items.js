@@ -13,7 +13,7 @@ const pack = `function pack(tiles) { const MAXW = 512; let x = 0, y = 0, rowH = 
     const CODE = { '上衣': 'top', '外套': 'coat', '下身': 'bottom', '連身・和風': 'dress', '特別款': 'special' }, items = [], tiles = [];
     CLOTHES.forEach(([cat, list]) => list.forEach(([name, tier, shape, det, cols], i) => {
       const it = { key: CODE[cat] + (i + 1), cat, name, tier, colors: [] };
-      cols.forEach(([cn, col, sub]) => { it.colors.push({ n: cn, sw: col, d: tiles.push(garment(shape, det, col, sub)) - 1 }); });
+      cols.forEach(([cn, col, sub, pat]) => { it.colors.push({ n: cn, sw: col, d: tiles.push(garment(shape, det, col, sub, pat)) - 1 }); });
       items.push(it);
     }));
     const P = pack(tiles); items.forEach(it => it.colors.forEach(c => { c.d = P.rects[c.d]; }));

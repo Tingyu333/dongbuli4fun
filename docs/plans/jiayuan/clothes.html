@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>家園：衣服圖鑑</title>
-<!-- 家園・築的設計圖（2026-11-21）：衣服圖鑑 20 款（使用者要的數量），正面看、掛衣架，24 × 28 顆；形狀只畫底色，shade() 自動補左上亮右下暗。還不是遊戲本身。 -->
+<!-- 家園・築的設計圖（2026-11-21）：衣服圖鑑 20 款（使用者要的數量），正面看、掛衣架，24 × 28 顆；形狀只畫底色，shade() 自動補左上亮右下暗。tools/xiaodao/dump_items.js 畫成 assets/xiaodao/clothes.png。2026-11-29 衣服審稿重畫。 -->
 <style>
   :root { --bg: #fcfaf8; --text: #4a4a4a; --dark: #2c2c2c; --accent: #8e8070; --sub: #dcdcdc; --shu: #b33a2f; }
   * { box-sizing: border-box; }
@@ -122,89 +122,160 @@ function hipRoof(x, a, b, w, h, c, opts = {}) {
 function chimney(x, a, b, w, h, top, side, sh = 3) { R(x, a + sh, b + sh, w, h, K.shadow); R(x, a, b, w, h, side); R(x, a, b, w, 2, top); R(x, a + 1, b + 1, w - 2, 1, '#4a3f36'); for (let i = 0; i < 3; i++) P(x, a + 1 + i, b - 2 - i * 2, i % 2 ? '#ece8e2' : '#e0dbd2'); }
 
 // ===== 衣服圖鑑：正面看、掛在衣架上；一格衣櫃一件（24 × 28 顆）。形狀只畫一個底色，邊緣的亮面、暗面程式自己補（左上亮、右下暗）=====
+// 2026-11-29 衣服審稿（像素美術指導、文組妹妹、服裝設計師）：
+//   最後一律過最暗下限（亮度 52 以下照比例提亮，色相不變）；很亮的布最外一圈用本色暗一階、亮邊往內縮一格（不然在商店的米色底上少一邊）；
+//   右下多一個中間色階；上衣的衣架畫在衣服後面；褲子、短褲、裙子改用夾式褲架；褲襠抬高、開衩 2 格寬；黑改 #3d4246（使用者同意，跟家具同一個黑）
 const CW = 24, CH = 28;
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
 const lit = (c, k) => toHex(hex(c).map(v => v + (255 - v) * k)), dim = (c, k) => toHex(hex(c).map(v => v * (1 - k)));
-function shade(x) {   // 不透明的格子：左邊或上面是空的 → 亮；右邊或下面是空的 → 暗
+const lumA = a => a[0] * .3 + a[1] * .59 + a[2] * .11, LUM_MIN = 52;
+function shade(x) {   // 不透明的格子：左邊或上面是空的 → 亮；右邊或下面是空的 → 暗；右下往內第二格 → 暗一點（中間色階）
   const d = x.getImageData(0, 0, CW, CH), p = d.data, a = (i, j) => (i < 0 || j < 0 || i >= CW || j >= CH) ? 0 : p[(j * CW + i) * 4 + 3];
-  const out = new Uint8ClampedArray(p);
-  for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) { const k = (j * CW + i) * 4; if (!p[k + 3] || p[k + 3] < 255) continue; const c = [p[k], p[k + 1], p[k + 2]];
-    let f = 0; if (!a(i - 1, j) || !a(i, j - 1)) f = .28; if (!a(i + 1, j) || !a(i, j + 1)) f = -.3;
-    if (f > 0) c.forEach((v, q) => out[k + q] = v + (255 - v) * f); else if (f < 0) c.forEach((v, q) => out[k + q] = v * (1 + f)); }
+  const out = new Uint8ClampedArray(p), mix = (k, c, f) => { if (f > 0) c.forEach((v, q) => out[k + q] = v + (255 - v) * f); else c.forEach((v, q) => out[k + q] = v * (1 + f)); };
+  for (let j = 0; j < CH; j++) for (let i = 0; i < CW; i++) { const k = (j * CW + i) * 4; if (!p[k + 3] || p[k + 3] < 255) continue; const c = [p[k], p[k + 1], p[k + 2]], light = lumA(c) > 200;
+    const L = !a(i - 1, j) || !a(i, j - 1), Rb = !a(i + 1, j) || !a(i, j + 1), L2 = !L && !Rb && (!a(i - 2, j) || !a(i, j - 2)), R2 = !L && !Rb && (!a(i + 2, j) || !a(i, j + 2));
+    if (Rb) mix(k, c, -.3);
+    else if (L) mix(k, c, light ? -.13 : .28);   // 很亮的布：最外一圈暗一階
+    else if (light && L2) mix(k, c, .22);         // 亮邊往內縮一格（第二輪：.45 像卡片的白框，減半）
+    else if (R2) mix(k, c, -.12); }
   x.putImageData(new ImageData(out, CW, CH), 0, 0);
 }
+function floorDark(x) {   // 最暗下限：亮度不到 52 的照比例提亮（深藍、酒紅不會變灰）
+  const d = x.getImageData(0, 0, CW, CH), p = d.data;
+  for (let k = 0; k < p.length; k += 4) { if (!p[k + 3]) continue; const L = lumA([p[k], p[k + 1], p[k + 2]]); if (L < LUM_MIN) { const f = L > 4 ? LUM_MIN / L : 1; for (let q = 0; q < 3; q++) p[k + q] = Math.min(255, p[k + q] * f + (L > 4 ? 0 : LUM_MIN)); } }
+  x.putImageData(d, 0, 0);
+}
 function Pin(x, i, j, col) { i = Math.round(i); j = Math.round(j); if (x.getImageData(i, j, 1, 1).data[3] > 0) P(x, i, j, col); }   // 只畫在衣服上（花紋不跑出去）
-function hanger(x) { R(x, 11, 0, 2, 1, '#8e9396'); P(x, 13, 1, '#8e9396'); P(x, 12, 2, '#8e9396'); for (let i = 0; i < 9; i++) { P(x, 12 - i, 3 + i * .25, '#a9aeb1'); P(x, 12 + i, 3 + i * .25, '#8e9396'); } }
+function Rin(x, a, b, w, h, col) { for (let j = b; j < b + h; j++) for (let i = a; i < a + w; i++) Pin(x, i, j, col); }
+function hanger(x) {   // 上衣：衣架的兩隻手臂畫在衣服後面，鉤子和頸口那一段蓋在上面
+  x.globalCompositeOperation = 'destination-over'; for (let i = 0; i < 9; i++) { P(x, 12 - i, 3 + i * .25, '#a9aeb1'); P(x, 12 + i, 3 + i * .25, '#8e9396'); } x.globalCompositeOperation = 'source-over';
+  R(x, 11, 0, 2, 1, '#8e9396'); P(x, 13, 1, '#8e9396'); P(x, 12, 2, '#8e9396'); P(x, 12, 3, '#a9aeb1'); }
+function clipHanger(x, skirt) {   // 下身：夾式褲架（橫桿＋兩個夾子），一眼分得出上身、下身
+  R(x, 11, 0, 2, 1, '#8e9396'); P(x, 13, 1, '#8e9396'); P(x, 12, 2, '#8e9396'); R(x, 5, 3, 15, 1, '#a9aeb1'); P(x, 19, 3, '#8e9396');
+  (skirt ? [9, 14] : [7, 16]).forEach(a => { R(x, a, 4, 2, 2, '#8e9396'); P(x, a, 4, '#c3c8c9'); }); }
 const SH = {
-  tee: [[7, 5], [17, 5], [23, 10], [20, 13], [18, 11], [18, 26], [6, 26], [6, 11], [4, 13], [1, 10]],
-  tank: [[7, 5], [9, 5], [12, 8], [15, 5], [17, 5], [18, 10], [18, 26], [6, 26], [6, 10]],
+  tee: [[7, 5], [17, 5], [23, 10], [20, 13], [18, 11], [18, 24], [6, 24], [6, 11], [4, 13], [1, 10]],
+  tank: [[8, 5], [10, 5], [10, 7], [11, 8], [13, 8], [14, 7], [14, 5], [16, 5], [16, 7], [18, 11], [18, 26], [6, 26], [6, 11], [8, 7]],
   long: [[7, 5], [17, 5], [23, 9], [23, 23], [20, 23], [18, 12], [18, 26], [6, 26], [6, 12], [4, 23], [1, 23], [1, 9]],
+  jacket: [[7, 5], [17, 5], [23, 9], [23, 21], [20, 21], [18, 12], [18, 22], [6, 22], [6, 12], [4, 21], [1, 21], [1, 9]],
+  suit: [[7, 5], [17, 5], [20, 6], [23, 9], [23, 22], [20, 22], [18, 12], [18, 26], [6, 26], [6, 12], [4, 22], [1, 22], [1, 9], [4, 6]],
   coat: [[7, 5], [17, 5], [23, 9], [23, 22], [20, 22], [18, 12], [19, 27], [5, 27], [6, 12], [4, 22], [1, 22], [1, 9]],
-  pants: [[6, 5], [18, 5], [19, 27], [13, 27], [12, 12], [11, 27], [5, 27]],
-  shorts: [[6, 5], [18, 5], [19, 17], [13, 17], [12, 10], [11, 17], [5, 17]],
-  skirt: [[8, 5], [16, 5], [20, 20], [4, 20]],
+  pants: [[6, 6], [18, 6], [18, 10], [19, 27], [13, 27], [13, 13], [11, 13], [11, 27], [5, 27], [6, 10]],
+  shorts: [[6, 6], [18, 6], [18, 9], [19, 19], [13, 19], [13, 11], [11, 11], [11, 19], [5, 19], [6, 9]],
+  skirt: [[8, 6], [16, 6], [20, 20], [4, 20]],
   kimono: [[7, 5], [17, 5], [23, 6], [23, 15], [18, 15], [18, 27], [6, 27], [6, 15], [1, 15], [1, 6]],
   dress: [[8, 5], [10, 5], [12, 7], [14, 5], [16, 5], [16, 11], [21, 26], [3, 26], [8, 11]],
-  overall: [[8, 9], [16, 9], [16, 13], [18, 13], [19, 27], [13, 27], [12, 17], [11, 27], [5, 27], [6, 13], [8, 13]],
-  cape: [[9, 5], [15, 5], [22, 26], [2, 26]],
+  overall: [[8, 9], [16, 9], [16, 13], [18, 13], [19, 27], [13, 27], [13, 18], [11, 18], [11, 27], [5, 27], [6, 13], [8, 13]],
+  cape: [[8, 5], [16, 5], [19, 8], [19, 11], [23, 26], [1, 26], [5, 11], [5, 8]],   // 窄肩、大擺（第二輪：兩邊幾乎垂直像紅箱子、浴袍）
+  puffer: [[6, 5], [18, 5], [22, 8], [23, 23], [19, 23], [18, 12], [18, 26], [6, 26], [6, 12], [5, 23], [1, 23], [2, 8]],   // 羽絨：平一點的肩、袖子寬 4 格（凹完還有 3 格）
+  slacks: [[6, 6], [18, 6], [18, 27], [13, 27], [13, 13], [11, 13], [11, 27], [6, 27]],   // 西裝褲直筒（牛仔褲留外擴，兩款版型分開）
 };
-// 每一款：名字、等級、形狀、顏色（名字, 底色）、細節
+const BOTTOM = { pants: 1, slacks: 1, shorts: 1, skirt: 2 };
+const isBlack = c => c === '#3d4246';
+// 花樣：5 顆的十字小花
+// 小花：四片花瓣斜著長（十字的在一倍下像醫療十字）
+const flower = (x, a, b, pet, mid) => { [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v]) => Pin(x, a + u, b + v, pet)); Pin(x, a, b, mid); };
+// 每一款的細節（x, 底色, 副色, 花樣）
 const DETAIL = {
-  plain(x, c) { R(x, 10, 5, 4, 1, dim(c, .25)); P(x, 10, 6, dim(c, .25)); P(x, 13, 6, dim(c, .25)); },
-  stripe(x, c, s) { for (let j = 8; j < 26; j += 3) R(x, 6, j, 12, 1, s); for (let j = 10; j < 13; j += 3) { R(x, 2, j, 3, 1, s); R(x, 19, j, 3, 1, s); } DETAIL.plain(x, c); },
-  logo(x, c) { DETAIL.plain(x, c); circ(x, 12, 13, 3, '#b33a2f'); circ(x, 12, 13, 1, '#ffffff'); P(x, 12, 13, '#b33a2f'); },
-  tankDet(x, c) { R(x, 9, 24, 6, 1, dim(c, .15)); },
-  shirt(x, c) { poly(x, [[9, 5], [12, 9], [8, 9]], '#ffffff'); poly(x, [[15, 5], [16, 9], [12, 9]], '#f3f1ec'); for (let j = 10; j < 26; j += 3) P(x, 12, j, '#ffffff'); R(x, 12, 9, 1, 17, dim(c, .15)); R(x, 7, 11, 3, 2, dim(c, .12)); R(x, 1, 21, 3, 2, '#ffffff'); R(x, 20, 21, 3, 2, '#ffffff'); },
-  sweater(x, c) { [9, 14].forEach(a => { for (let j = 8; j < 24; j++) P(x, a + ((j >> 1) % 2), j, dim(c, .18)); }); R(x, 6, 24, 12, 2, dim(c, .12)); for (let i = 6; i < 18; i += 2) P(x, i, 25, lit(c, .2)); R(x, 1, 21, 3, 2, dim(c, .12)); R(x, 20, 21, 3, 2, dim(c, .12)); R(x, 9, 5, 6, 1, dim(c, .2)); },
-  hoodie(x, c) { circ(x, 12, 6, 4, dim(c, .1)); R(x, 10, 6, 4, 3, dim(c, .35)); P(x, 10, 10, '#f3f1ec'); P(x, 10, 11, '#f3f1ec'); P(x, 14, 10, '#f3f1ec'); P(x, 14, 11, '#f3f1ec'); R(x, 8, 18, 8, 5, dim(c, .12)); R(x, 8, 18, 8, 1, dim(c, .25)); R(x, 6, 24, 12, 2, dim(c, .1)); },
-  denim(x, c) { poly(x, [[8, 5], [12, 10], [10, 11], [7, 7]], lit(c, .15)); poly(x, [[16, 5], [17, 7], [14, 11], [12, 10]], lit(c, .1)); R(x, 12, 10, 1, 16, dim(c, .3)); [[7, 12], [14, 12]].forEach(([a, b]) => { R(x, a, b, 4, 4, dim(c, .1)); R(x, a, b, 4, 1, '#e2a62e'); P(x, a + 1, b + 2, '#c9a24a'); });
-    for (let j = 12; j < 26; j += 3) P(x, 13, j, '#c9a24a'); R(x, 6, 24, 12, 1, '#e2a62e'); },
+  plain(x, c) { R(x, 9, 5, 6, 1, dim(c, .22)); P(x, 9, 6, dim(c, .22)); P(x, 14, 6, dim(c, .22)); R(x, 10, 6, 4, 1, dim(c, .1)); Rin(x, 1, 10, 3, 1, dim(c, .1)); Rin(x, 20, 10, 3, 1, dim(c, .1)); },
+  stripe(x, c, s) { for (let j = 8; j < 24; j += 3) Rin(x, 7, j, 10, 1, s); [10].forEach(j => { Rin(x, 2, j, 3, 1, s); Rin(x, 19, j, 3, 1, s); }); DETAIL.plain(x, c); },
+  logo(x, c) { DETAIL.plain(x, c); circ(x, 12, 13, 3, '#b33a2f'); circ(x, 12, 13, 1, '#ffffff'); P(x, 12, 13, '#b33a2f'); },   // 圓的朱印（像家紋）：2026-11-29 審稿試過方印，使用者選回原本的圓印
+  tankDet(x, c) { R(x, 9, 24, 6, 1, dim(c, .15)); Rin(x, 10, 8, 4, 1, dim(c, .2)); },
+  shirt(x, c, s, pat) {
+    if (pat === 'plaid') { for (let j = 8; j < 26; j += 4) Rin(x, 0, j, 24, 1, dim(c, .18)); [4, 8, 16, 20].forEach(i => Rin(x, i, 6, 1, 20, lit(c, .14))); }
+    const cl = lit(c, .32); poly(x, [[9, 5], [12, 7], [10, 9]], cl); poly(x, [[15, 5], [14, 9], [12, 7]], dim(cl, .06)); P(x, 10, 8, dim(c, .18)); P(x, 13, 8, dim(c, .18));   // 尖領收在 9～15、領尖往下（第二輪：太寬像水手領）
+    for (let j = 10; j < 26; j += 3) P(x, 12, j, '#f3f1ec'); R(x, 12, 9, 1, 17, dim(c, .15)); R(x, 7, 11, 3, 2, dim(c, .12)); Rin(x, 1, 21, 3, 2, dim(c, .12)); Rin(x, 20, 21, 3, 2, dim(c, .12)); P(x, 2, 21, '#f3f1ec'); P(x, 21, 21, '#f3f1ec'); },
+  sweater(x, c) {   // 三條麻花：4 行一循環（左亮右暗 → 中暗 → 右亮左暗 → 中暗）；下襬羅紋往內收一格
+    [9, 13].forEach(a => { for (let j = 8; j < 24; j++) P(x, a, j, dim(c, .1)); });   // 麻花之間一條平針溝（第二輪：三條擠在一起像棋盤格）
+    [6, 10, 14].forEach(a => { for (let j = 8; j < 24; j++) { const ph = (j - 8) % 4; if (ph === 0) { P(x, a, j, lit(c, .16)); P(x, a + 2, j, dim(c, .2)); } else if (ph === 2) { P(x, a, j, dim(c, .2)); P(x, a + 2, j, lit(c, .16)); } else P(x, a + 1, j, dim(c, .24)); } });
+    R(x, 6, 24, 12, 2, dim(c, .12)); for (let i = 7; i < 17; i += 2) P(x, i, 25, lit(c, .2)); x.clearRect(6, 24, 1, 2); x.clearRect(17, 24, 1, 2);
+    Rin(x, 1, 21, 3, 2, dim(c, .12)); Rin(x, 20, 21, 3, 2, dim(c, .12)); R(x, 9, 5, 6, 1, dim(c, .2)); },
+  hoodie(x, c) {   // 帽子垂在領口後面：肩上一圈比衣服深一階的弧形布、上緣亮一格；領口一條細暗線（不畫深色方塊）；抽繩短、細、尾端一顆小金屬頭；袋鼠口袋（第二輪：深色方塊加兩條白線像暫停鍵）
+    const hd = dim(c, .22);   // 第三輪（妹妹）：再深一階，衣櫃格子裡才看得出帽子 poly(x, [[7, 6], [8, 4], [10, 3], [14, 3], [16, 4], [17, 6], [15, 6], [14, 5], [10, 5], [9, 6]], hd); for (let i = 10; i < 14; i++) P(x, i, 3, lit(c, .2)); P(x, 8, 4, lit(c, .2)); P(x, 9, 4, lit(c, .2)); P(x, 16, 4, dim(c, .3));
+    R(x, 10, 5, 4, 1, dim(c, .35)); [10, 13].forEach(a => { R(x, a, 6, 1, 3, '#e6e1d8'); P(x, a, 9, '#a9aeb1'); });
+    R(x, 8, 18, 8, 5, dim(c, .12)); R(x, 8, 18, 8, 1, dim(c, .25)); R(x, 6, 24, 12, 2, dim(c, .1)); },
+  denim(x, c) {   // 短版、車線改斷續的點、丹寧斜紋
+    const st = isBlack(c) ? '#b0823a' : '#e2a62e';
+    for (let j = 6; j < 22; j++) for (let i = 1; i < 23; i++) if ((i + j) % 3 === 0 && (i * 7 + j * 3) % 5 === 0) Pin(x, i, j, lit(c, .1));
+    poly(x, [[8, 5], [12, 10], [10, 11], [7, 7]], lit(c, .15)); poly(x, [[16, 5], [17, 7], [14, 11], [12, 10]], lit(c, .1)); R(x, 12, 10, 1, 12, dim(c, .3));
+    [[7, 12], [14, 12]].forEach(([a, b]) => { R(x, a, b, 4, 4, dim(c, .1)); R(x, a, b, 4, 1, st); P(x, a + 1, b + 2, '#c9a24a'); });   // 口袋蓋一條連續的車線（第二輪：一顆一顆像亮片）
+    for (let j = 12; j < 21; j += 3) P(x, 13, j, '#c9a24a'); R(x, 6, 20, 12, 2, dim(c, .12)); for (let i = 6; i < 18; i += 2) P(x, i, 20, st); },
   trench(x, c) { poly(x, [[8, 5], [12, 11], [10, 12], [6, 8]], lit(c, .18)); poly(x, [[16, 5], [18, 8], [14, 12], [12, 11]], lit(c, .1)); R(x, 6, 17, 13, 2, dim(c, .22)); R(x, 11, 17, 2, 2, '#c9a24a');
-    [[9, 12], [15, 12], [9, 15], [15, 15], [9, 21], [15, 21]].forEach(([a, b]) => P(x, a, b, dim(c, .45))); R(x, 1, 19, 3, 1, dim(c, .22)); R(x, 20, 19, 3, 1, dim(c, .22)); },
-  down(x, c) { for (let j = 8; j < 27; j += 4) { R(x, 6, j, 12, 1, dim(c, .2)); R(x, 1, j, 3, 1, dim(c, .2)); R(x, 20, j, 3, 1, dim(c, .2)); } R(x, 12, 6, 1, 20, dim(c, .3)); R(x, 9, 4, 6, 2, '#efe9df'); for (let i = 9; i < 15; i += 2) P(x, i, 4, '#ffffff'); },
-  blazer(x, c) { poly(x, [[8, 5], [12, 15], [10, 15], [6, 8]], dim(c, .25)); poly(x, [[16, 5], [18, 8], [14, 15], [12, 15]], dim(c, .3)); poly(x, [[10, 5], [12, 12], [14, 5]], '#ffffff'); P(x, 12, 9, '#b33a2f'); P(x, 12, 10, '#b33a2f');
-    P(x, 12, 17, '#c9a24a'); P(x, 12, 21, '#c9a24a'); R(x, 7, 12, 3, 1, '#ffffff'); P(x, 8, 11, '#b33a2f'); R(x, 7, 20, 4, 1, dim(c, .2)); R(x, 14, 20, 4, 1, dim(c, .2)); },
-  jeans(x, c) { R(x, 6, 5, 13, 2, dim(c, .15)); P(x, 12, 6, '#c9a24a'); for (let j = 7; j < 27; j += 2) { P(x, 8, j, lit(c, .25)); P(x, 16, j, lit(c, .25)); } R(x, 7, 8, 3, 1, '#e2a62e'); R(x, 15, 8, 3, 1, '#e2a62e'); R(x, 5, 26, 6, 1, lit(c, .2)); R(x, 13, 26, 6, 1, lit(c, .2)); },
-  shortsDet(x, c) { R(x, 6, 5, 13, 2, dim(c, .15)); P(x, 12, 6, '#f3f1ec'); R(x, 5, 16, 6, 1, lit(c, .2)); R(x, 13, 16, 6, 1, lit(c, .2)); },
-  pleat(x, c) { R(x, 8, 5, 9, 2, dim(c, .2)); for (let k = 0; k < 5; k++) { const t = (k + .5) / 5; for (let j = 8; j < 20; j++) { const half = 4 + (j - 5) * (4 / 15); P(x, 12 - half + t * half * 2, j, dim(c, .22)); } } },
-  slacks(x, c) { R(x, 6, 5, 13, 2, dim(c, .2)); P(x, 12, 6, '#c9a24a'); for (let j = 8; j < 27; j++) { P(x, 8 + (j > 12 ? 0 : 0), j, lit(c, .18)); P(x, 16, j, lit(c, .18)); } },
-  yukata(x, c, s) { for (let j = 6; j < 27; j += 4) for (let i = 2; i < 23; i += 4) Pin(x, i + ((j >> 2) % 2) * 2, j, s); poly(x, [[9, 5], [15, 5], [9, 15], [7, 13]], dim(c, .25)); poly(x, [[10, 5], [15, 5], [9, 13]], s); R(x, 6, 14, 12, 4, '#c9a24a'); R(x, 6, 14, 12, 1, '#f4dc95'); R(x, 11, 15, 3, 2, '#b33a2f'); },
-  dressDet(x, c, s) { R(x, 8, 11, 8, 2, s); P(x, 12, 12, '#ffffff'); for (let j = 15; j < 26; j += 3) for (let i = 6 - (j - 15) / 3; i < 19 + (j - 15) / 3; i += 4) Pin(x, i, j, lit(c, .35)); },
-  overallDet(x, c) { R(x, 8, 5, 1, 4, dim(c, .3)); R(x, 15, 5, 1, 4, dim(c, .3)); P(x, 8, 9, '#c9a24a'); P(x, 15, 9, '#c9a24a'); R(x, 10, 10, 4, 3, dim(c, .12)); R(x, 10, 10, 4, 1, '#e2a62e'); for (let j = 14; j < 27; j += 2) { P(x, 7, j, lit(c, .2)); P(x, 17, j, lit(c, .2)); } },
-  captain(x, c) { R(x, 1, 9, 5, 2, '#c9a24a'); R(x, 18, 9, 5, 2, '#c9a24a'); for (let i = 1; i < 6; i += 2) P(x, i, 11, '#c9a24a'); for (let i = 18; i < 23; i += 2) P(x, i, 11, '#c9a24a');
-    poly(x, [[9, 5], [12, 9], [15, 5]], '#2f4166'); [[10, 13], [14, 13], [10, 17], [14, 17], [10, 21], [14, 21]].forEach(([a, b]) => P(x, a, b, '#e2a62e')); R(x, 1, 20, 3, 2, '#2f4166'); R(x, 20, 20, 3, 2, '#2f4166'); R(x, 5, 25, 15, 1, '#2f4166'); },
-  capeDet(x, c) { for (let i = 5; i < 20; i++) { const v = 5 + Math.round(Math.sin((i - 5) / 14 * Math.PI) * 3); R(x, i, 4, 1, v - 1, '#f3f1ec'); } [7, 11, 15, 18].forEach(i => P(x, i, 6, '#2c2c2c')); R(x, 11, 9, 2, 2, '#c9a24a'); P(x, 11, 9, '#f4dc95'); for (let j = 12; j < 26; j += 3) { P(x, 9 - (j - 12) / 4, j, dim(c, .2)); P(x, 15 + (j - 12) / 4, j, dim(c, .25)); } R(x, 3, 25, 19, 1, '#c9a24a'); },
+    [[9, 12], [15, 12], [9, 15], [15, 15], [9, 21], [15, 21]].forEach(([a, b]) => P(x, a, b, dim(c, .45))); Rin(x, 1, 19, 3, 1, dim(c, .22)); Rin(x, 20, 19, 3, 1, dim(c, .22)); R(x, 12, 23, 1, 4, dim(c, .3)); },
+  down(x, c) {   // 一格一格像充氣：縫線、縫下亮、縫上暗；輪廓在縫的位置往內凹一格；同色立領
+    // 只畫在裡面（左右都還是衣服的格子），最外一格留給 shade() 的邊（第三輪：白款亮縫畫到最外一格，跟商店底色一樣像缺口）
+    const inner = (i, j) => { const d = x.getImageData(i - 1, j, 3, 1).data; return d[3] && d[7] && d[11]; };
+    for (let j = 8; j < 24; j += 4) { for (let i = 1; i < CW - 1; i++) { if (inner(i, j)) Pin(x, i, j, dim(c, .22)); if (inner(i, j + 1)) Pin(x, i, j + 1, lit(c, .16)); if (inner(i, j - 1)) Pin(x, i, j - 1, dim(c, .1)); } }
+    R(x, 12, 6, 1, 20, dim(c, .3)); R(x, 9, 4, 6, 2, dim(c, .1)); R(x, 9, 4, 6, 1, lit(c, .15)); },
+  blazer(x, c) {   // 平肩；胸袋只露口袋巾；下面前襟開叉；淺色的釦子用暗一點的同色
+    const bt = lumA(hex(c)) > 160 ? dim(c, .4) : '#c9a24a';
+    poly(x, [[8, 5], [12, 15], [10, 15], [6, 8]], dim(c, .25)); poly(x, [[16, 5], [18, 8], [14, 15], [12, 15]], dim(c, .3)); poly(x, [[10, 5], [12, 12], [14, 5]], '#ffffff'); P(x, 12, 9, '#b33a2f'); P(x, 12, 10, '#b33a2f');
+    P(x, 12, 17, bt); P(x, 12, 21, bt); R(x, 7, 12, 3, 1, dim(c, .25)); P(x, 8, 11, '#b33a2f'); R(x, 7, 20, 4, 1, dim(c, .2)); R(x, 14, 20, 4, 1, dim(c, .2)); x.clearRect(12, 24, 1, 2); x.clearRect(11, 25, 3, 1); },
+  jeans(x, c) {   // 斜口袋、前襠 J 線、皮帶環、一顆金釦
+    R(x, 6, 6, 13, 2, dim(c, .15)); P(x, 12, 7, '#c9a24a'); [8, 11, 16].forEach(a => R(x, a, 6, 1, 2, dim(c, .3)));
+    [[9, 8], [8, 9], [7, 10]].forEach(([a, b]) => P(x, a, b, lit(c, .28))); [[15, 8], [16, 9], [17, 10]].forEach(([a, b]) => P(x, a, b, lit(c, .28)));
+    R(x, 12, 8, 1, 4, dim(c, .28)); P(x, 11, 12, dim(c, .28)); Rin(x, 5, 26, 6, 1, lit(c, .2)); Rin(x, 13, 26, 6, 1, lit(c, .2));
+    if (isBlack(c)) for (let i = 5; i < 19; i += 2) { Pin(x, i, 25, '#b0823a'); } },   // 黑牛仔褲：褲腳一排暗金車線（第二輪：跟炭灰西裝褲分不開）
+  shortsDet(x, c) { R(x, 6, 6, 13, 2, dim(c, .15)); P(x, 12, 7, '#c9a24a'); [8, 16].forEach(a => R(x, a, 6, 1, 2, dim(c, .3))); Rin(x, 5, 17, 6, 1, lit(c, .22)); Rin(x, 13, 17, 6, 1, lit(c, .22)); Rin(x, 5, 18, 6, 1, dim(c, .18)); Rin(x, 13, 18, 6, 1, dim(c, .18)); },
+  pleat(x, c, s, pat) {
+    if (pat === 'plaid') { [9, 10, 14, 15].forEach(j => Rin(x, 0, j, 24, 1, dim(c, .35))); [12, 17].forEach(j => Rin(x, 0, j, 24, 1, lit(c, .22))); }
+    R(x, 8, 6, 9, 2, dim(c, .2)); for (let k = 0; k < 5; k++) { const t = (k + .5) / 5; for (let j = 8; j < 20; j++) { const half = 4 + (j - 6) * (4 / 14); Pin(x, 12 - half + t * half * 2, j, dim(c, .22)); } }
+    for (let i = 4; i < 20; i++) if (Math.floor((i - 4) / 3) % 2) x.clearRect(i, 19, 1, 1); },   // 下襬每褶錯一格（鋸齒邊）
+  slacks(x, c) { R(x, 6, 6, 13, 2, dim(c, .2)); P(x, 12, 7, '#c9a24a'); for (let j = 9; j < 27; j++) { Pin(x, 8, j, lit(c, .08)); Pin(x, 16, j, lit(c, .08)); } P(x, 7, 8, dim(c, .25)); P(x, 7, 9, dim(c, .25)); P(x, 17, 8, dim(c, .25)); P(x, 17, 9, dim(c, .25)); },
+  yukata(x, c, s) {   // 交領；稀疏的小花；腰帶上一個蝴蝶結（原本紅方塊像蓋章）
+    [[4, 8], [19, 8], [8, 20], [16, 21], [3, 25], [20, 24], [12, 24]].forEach(([a, b]) => flower(x, a, b, s, lit(s, .3)));
+    poly(x, [[9, 5], [15, 5], [9, 15], [7, 13]], dim(c, .25)); poly(x, [[10, 5], [15, 5], [9, 13]], s); for (let j = 6; j < 13; j++) P(x, 8 + Math.floor((j - 5) / 6), j, s);   // 交領（第一版妹妹說看得懂，留著），下面一層的領邊露一條
+    R(x, 6, 14, 12, 4, '#c9a24a'); R(x, 6, 14, 12, 1, '#f4dc95'); [[10, 14], [10, 17], [11, 15], [11, 16], [13, 15], [13, 16], [14, 14], [14, 17]].forEach(([a, b]) => P(x, a, b, '#b33a2f')); R(x, 12, 15, 1, 2, '#8f2c24'); },
+  dressDet(x, c, s, pat) {
+    R(x, 8, 11, 8, 2, s); P(x, 12, 12, '#ffffff');
+    if (pat === 'floral') [[12, 8], [7, 17], [14, 16], [10, 21], [17, 22], [5, 24]].forEach(([a, b]) => flower(x, a, b, '#f6dcd4', '#f4dc95'));
+    else for (let j = 15; j < 26; j += 3) for (let i = 6 - (j - 15) / 3; i < 19 + (j - 15) / 3; i += 4) Pin(x, i, j, lit(c, .35));
+    for (let j = 14; j < 25; j++) { Pin(x, 10 - (j - 13) / 6, j, dim(c, .1)); Pin(x, 14 + (j - 13) / 6, j, dim(c, .1)); } },
+  overallDet(x, c) { R(x, 8, 5, 1, 4, dim(c, .3)); R(x, 15, 5, 1, 4, dim(c, .3)); P(x, 8, 9, '#c9a24a'); P(x, 15, 9, '#c9a24a'); R(x, 10, 10, 4, 3, dim(c, .12)); R(x, 10, 10, 4, 1, '#e2a62e'); P(x, 6, 14, '#c9a24a'); P(x, 17, 14, '#c9a24a');
+    for (let j = 14; j < 26; j += 2) { Pin(x, 7, j, lit(c, .2)); Pin(x, 17, j, lit(c, .2)); } Rin(x, 5, 26, 6, 1, lit(c, .2)); Rin(x, 13, 26, 6, 1, lit(c, .2)); },
+  captain(x, c) { R(x, 3, 7, 4, 2, '#c9a24a'); R(x, 17, 7, 4, 2, '#c9a24a'); for (let i = 3; i < 7; i += 2) P(x, i, 9, '#c9a24a'); for (let i = 17; i < 21; i += 2) P(x, i, 9, '#c9a24a');
+    poly(x, [[9, 5], [12, 9], [15, 5]], '#2f4166'); [[10, 13], [14, 13], [10, 17], [14, 17], [10, 21], [14, 21]].forEach(([a, b]) => P(x, a, b, '#e2a62e'));
+    Rin(x, 1, 20, 3, 2, '#2f4166'); Rin(x, 20, 20, 3, 2, '#2f4166'); Rin(x, 1, 20, 3, 1, '#c9a24a'); Rin(x, 20, 20, 3, 1, '#c9a24a'); R(x, 6, 25, 12, 1, '#2f4166'); },
+  capeDet(x, c) {   // 白毛領（下緣一排毛邊、暗一格）、貂尾是高低錯開的直點；前面中間開一條縫、金扣；金邊
+    for (let i = 5; i < 20; i++) { const v = 5 + Math.round(Math.sin((i - 5) / 14 * Math.PI) * 3); R(x, i, 4, 1, v - 1, '#ece8df'); P(x, i, 4, '#f6f3ec'); if (i % 2) P(x, i, v + 3 - 1, '#d6d0c4'); }
+    [[6, 6], [10, 5], [14, 7], [18, 5]].forEach(([a, b]) => R(x, a, b, 1, 2, '#4a4f53'));
+    R(x, 12, 11, 1, 14, dim(c, .32)); R(x, 11, 9, 2, 2, '#c9a24a'); P(x, 11, 9, '#f4dc95');
+    for (let j = 12; j < 25; j++) { Pin(x, Math.round(9 - (j - 12) / 3), j, dim(c, .12)); Pin(x, Math.round(15 + (j - 12) / 3), j, dim(c, .15)); }   // 垂墜：連續的淡斜線（原本一顆一顆像釦子、蟲蛀）
+    Rin(x, 1, 25, 23, 1, '#c9a24a'); },
 };
 const CLOTHES = [
   ['上衣', [
-    ['素T', '平價', 'tee', 'plain', [['白', '#f3f1ec'], ['黑', '#3d3a38'], ['灰', '#a9aeb1']]],
+    ['素T', '平價', 'tee', 'plain', [['白', '#f3f1ec'], ['黑', '#3d4246'], ['灰', '#a9aeb1']]],
     ['條紋T', '平價', 'tee', 'stripe', [['白底藍條', '#f3f1ec', '#4f6f88'], ['白底朱條', '#f3f1ec', '#b33a2f'], ['深藍白條', '#2f4166', '#f3f1ec']]],
-    ['背心', '平價', 'tank', 'tankDet', [['白', '#f3f1ec'], ['黑', '#3d3a38'], ['卡其', '#c9b48a']]],
+    ['背心', '平價', 'tank', 'tankDet', [['白', '#f3f1ec'], ['黑', '#3d4246'], ['卡其', '#c9b48a']]],
     ['丼步喱T', '高級・胸口一顆朱印', 'tee', 'logo', [['白', '#f3f1ec'], ['米', '#e8dbc2'], ['墨', '#4a4a4a']]],
-    ['長袖襯衫', '高級', 'long', 'shirt', [['淺藍', '#a9c6da'], ['粉', '#f0c4bc'], ['格子綠', '#7a9a55']]],
+    ['長袖襯衫', '高級', 'long', 'shirt', [['淺藍', '#a9c6da'], ['粉', '#f0c4bc'], ['格子綠', '#7a9a55', null, 'plaid']]],
     ['麻花毛衣', '高級', 'long', 'sweater', [['米白', '#efe4cf'], ['芥末黃', '#d4a83a'], ['酒紅', '#8f2c23']]],
     ['連帽衫', '平價', 'long', 'hoodie', [['灰', '#a9aeb1'], ['枯茶', '#8e8070'], ['深藍', '#2f4166']]]]],
   ['外套', [
-    ['牛仔外套', '高級', 'long', 'denim', [['淺藍', '#7d9cbd'], ['深藍', '#3d5a80'], ['黑', '#3d3a38']]],
-    ['風衣', '豪華', 'coat', 'trench', [['卡其', '#c9a878'], ['黑', '#3d3a38'], ['深綠', '#4f6040']]],
-    ['羽絨外套', '豪華', 'long', 'down', [['黑', '#3d3a38'], ['朱', '#b33a2f'], ['白', '#ece9e2']]],
-    ['西裝外套', '豪華', 'long', 'blazer', [['深藍', '#2f4166'], ['炭灰', '#4a4d52'], ['米', '#d8c7a8']]]]],
+    ['牛仔外套', '高級', 'jacket', 'denim', [['淺藍', '#7d9cbd'], ['深藍', '#3d5a80'], ['黑', '#3d4246']]],
+    ['風衣', '豪華', 'coat', 'trench', [['卡其', '#c9a878'], ['黑', '#3d4246'], ['深綠', '#4f6040']]],
+    ['羽絨外套', '豪華', 'puffer', 'down', [['黑', '#3d4246'], ['朱', '#b33a2f'], ['白', '#ece9e2']]],
+    ['西裝外套', '豪華', 'suit', 'blazer', [['深藍', '#2f4166'], ['炭灰', '#4a4d52'], ['米', '#d8c7a8']]]]],
   ['下身', [
-    ['牛仔褲', '平價', 'pants', 'jeans', [['淺藍', '#7d9cbd'], ['深藍', '#3d5a80'], ['黑', '#3d3a38']]],
+    ['牛仔褲', '平價', 'pants', 'jeans', [['淺藍', '#7d9cbd'], ['深藍', '#3d5a80'], ['黑', '#3d4246']]],
     ['短褲', '平價', 'shorts', 'shortsDet', [['卡其', '#c9b48a'], ['深藍', '#2f4166'], ['綠', '#7a9a55']]],
-    ['百褶裙', '高級', 'skirt', 'pleat', [['格紋紅', '#a8342a'], ['深藍', '#2f4166'], ['米', '#d8c7a8']]],
-    ['西裝褲', '高級', 'pants', 'slacks', [['炭灰', '#4a4d52'], ['深藍', '#2f4166'], ['米', '#d8c7a8']]]]],
+    ['百褶裙', '高級', 'skirt', 'pleat', [['格紋紅', '#a8342a', null, 'plaid'], ['深藍', '#2f4166'], ['米', '#d8c7a8']]],
+    ['西裝褲', '高級', 'slacks', 'slacks', [['炭灰', '#4a4d52'], ['深藍', '#2f4166'], ['米', '#d8c7a8']]]]],
   ['連身・和風', [
     ['浴衣', '豪華', 'kimono', 'yukata', [['深藍', '#2f4166', '#f3f1ec'], ['朱', '#b33a2f', '#f4dc95'], ['白', '#ece9e2', '#4f6f88']]],
-    ['連身洋裝', '高級', 'dress', 'dressDet', [['碎花紅', '#c0574a', '#f3f1ec'], ['黑', '#3d3a38', '#c9a24a'], ['薄荷', '#9cc5b8', '#f3f1ec']]],
+    ['連身洋裝', '高級', 'dress', 'dressDet', [['碎花紅', '#c0574a', '#f3f1ec', 'floral'], ['黑', '#3d4246', '#c9a24a'], ['薄荷', '#9cc5b8', '#f3f1ec']]],
     ['吊帶褲', '平價', 'overall', 'overallDet', [['丹寧', '#5a7aa0'], ['卡其', '#b8a070'], ['紅', '#a8342a']]]]],
   ['特別款', [
     ['船長外套', '豪華・跟青江菜船長同款', 'long', 'captain', [['白', '#f3f1ec']]],
     ['國王紅披風', '豪華・浣熊大王同款', 'cape', 'capeDet', [['朱', '#b33a2f'], ['深紫', '#5a3a6a']]]]],
 ];
-function garment(shape, det, col, sub) {
-  const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
-  poly(x, SH[shape], col); shade(x); DETAIL[det](x, col, sub); hanger(x); return cv;
+function garment(shape, det, col, sub, pat) {
+  const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; const x = cv.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false;
+  poly(x, SH[shape], col);
+  // 羽絨：輪廓在縫的位置往內凹一格——只凹最外側（左袖的左邊、右袖的右邊；第二輪：袖子兩邊一起凹會斷成一節一節）
+  if (det === 'down') for (let j = 8; j < 24; j += 4) { const d = x.getImageData(0, j, CW, 1).data, on = i => d[i * 4 + 3] > 0; let lft = -1, rgt = -1; for (let i = 0; i < CW; i++) if (on(i)) { if (lft < 0) lft = i; rgt = i; } if (lft >= 0) { x.clearRect(lft, j, 1, 1); x.clearRect(rgt, j, 1, 1); } }
+  shade(x); DETAIL[det](x, col, sub, pat); if (BOTTOM[shape]) clipHanger(x, BOTTOM[shape] === 2); else hanger(x); floorDark(x); return cv;
 }
 function sheet() {
   const box = document.getElementById('cl');
@@ -214,7 +285,7 @@ function sheet() {
     items.forEach(([name, tier, shape, det, cols]) => {
       n++; const row = document.createElement('div'); row.className = 'row';
       row.innerHTML = `<div class="nm"><b>${name}</b><span>${tier}</span></div><div class="vs"></div>`;
-      cols.forEach(([cn, c, s]) => { const v = document.createElement('div'); v.className = 'v'; const g = garment(shape, det, c, s); v.appendChild(g); v.insertAdjacentHTML('beforeend', `<span>${cn}</span>`); row.querySelector('.vs').appendChild(v); });
+      cols.forEach(([cn, c, s, pt]) => { const v = document.createElement('div'); v.className = 'v'; const g = garment(shape, det, c, s, pt); v.appendChild(g); v.insertAdjacentHTML('beforeend', `<span>${cn}</span>`); row.querySelector('.vs').appendChild(v); });
       sec.appendChild(row);
     });
   });
@@ -223,7 +294,7 @@ function sheet() {
   const cl = document.getElementById('line'), x = cl.getContext('2d'); x.imageSmoothingEnabled = false; lawn(x, cl.width, cl.height, 77);
   R(x, 8, 10, 2, 24, '#6e4528'); R(x, 150, 10, 2, 24, '#6e4528'); R(x, 10, 12, 140, 1, '#e8e4dc');
   const flat = CLOTHES.flatMap(c => c[1]), pick = [[0, 0], [1, 1], [3, 0], [5, 1], [6, 2], [11, 0], [14, 1], [15, 0]];
-  pick.forEach(([ii, vi], k) => { const it = flat[ii], col = it[4][vi % it[4].length], g = garment(it[2], it[3], col[1], col[2]);
+  pick.forEach(([ii, vi], k) => { const it = flat[ii], col = it[4][vi % it[4].length], g = garment(it[2], it[3], col[1], col[2], col[3]);
     const u = 14 + k * 17, sh = document.createElement('canvas'); sh.width = CW; sh.height = CH; const sx = sh.getContext('2d'); sx.drawImage(g, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = 'rgba(30,40,30,.22)'; sx.fillRect(0, 0, CW, CH);
     x.drawImage(sh, 0, 4, CW, CH - 4, u + 3, 15, 12, 12); x.drawImage(g, 0, 4, CW, CH - 4, u, 12, 12, 12); P(x, u + 2, 12, '#8e8070'); P(x, u + 9, 12, '#8e8070'); });
   document.body.dataset.done = 1;

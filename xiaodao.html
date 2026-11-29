@@ -28,7 +28,7 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261127a"></script>
+    <script src="assets/xiaodao-rules.js?v=20261129a"></script>
     <script src="assets/xiaodao-draw.js?v=20261126g"></script>
     <script src="assets/xiaodao-fx.js?v=20261126f"></script>
     <script src="assets/xiaodao-room.js?v=20261127a"></script>
@@ -1082,7 +1082,7 @@
 
             // ===== 衣服、藏品、扭蛋、圖鑑（第五批）=====
             const CL_IMG = new Image(), CO_IMG = new Image(), GA_IMG = 'assets/xiaodao/gacha.png?v=20261122a';
-            let itemsReady = Promise.all([[CL_IMG, 'clothes'], [CO_IMG, 'collect']].map(([im, n]) => new Promise(ok => { im.onload = ok; im.onerror = ok; im.src = `assets/xiaodao/${n}.png?v=20261122a`; })));
+            let itemsReady = Promise.all([[CL_IMG, 'clothes'], [CO_IMG, 'collect']].map(([im, n]) => new Promise(ok => { im.onload = ok; im.onerror = ok; im.src = `assets/xiaodao/${n}.png?v=20261129a`; })));
             itemsReady.then(() => { if ($('sheet').classList.contains('on')) renderSheet(); });
             const icoCache = new Map();
             function crop(im, d, z) { const id = im.src + d.join(',') + z; if (icoCache.has(id)) return icoCache.get(id); const c = document.createElement('canvas'); c.width = d[2] * z; c.height = d[3] * z; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (im.complete && im.naturalWidth) x.drawImage(im, d[0], d[1], d[2], d[3], 0, 0, d[2] * z, d[3] * z); const u = c.toDataURL(); if (im.complete && im.naturalWidth) icoCache.set(id, u); return u; }
