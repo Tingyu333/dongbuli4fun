@@ -75,6 +75,8 @@
             -webkit-tap-highlight-color: transparent; font-family: 'Noto Sans TC', sans-serif; line-height: 1.3;
         }
         .seed .n { display: block; font-size: 13px; letter-spacing: .1em; }
+        .seed .ico { display: block; width: 30px; height: 30px; margin: 0 auto; }
+        .ico-s { width: 36px; height: 36px; flex-shrink: 0; }
         .seed .t { display: block; font-size: 10px; color: rgb(var(--wabi-accent)); letter-spacing: .02em; }
         .seed[aria-pressed="true"] { border-color: rgb(var(--wabi-dark)); box-shadow: inset 0 0 0 1px rgb(var(--wabi-dark)); }
         .seed:disabled { opacity: .35; }
@@ -302,7 +304,8 @@
     }
 
     // ================= 5. 畫布 =================
-    const cv = $('cv'), ctx = cv.getContext('2d');
+    const cv = $('cv');
+    let ctx = cv.getContext('2d');   // let：畫種子、倉庫的小圖時會暫時換成別的畫布
     const W = 360, CELL = 84, TOP = 8, PAD = 4;
     const SANS = '"Noto Sans TC", sans-serif';
     let H = 0;
@@ -341,8 +344,38 @@
     function dot(x, y, r, col) { ell(x, y, r, r, 0, col); }
 
     // 作物（實物，顏色固定）。s：長到哪（0～1），cx、cy：田的中心（土面）
-    function drawCrop(k, cx, cy, s, isReady) {
-        const g = 0.35 + 0.65 * Math.min(1, s);
+    // 2026-11-30 照文組妹妹的審稿全部重畫（docs/plans/tiangeng/art-review.md）：每種一個認得出來的招牌特徵
+    function leafArrow(x, y, len, w, a, col) {   // 細長箭頭葉（空心菜）
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-w, -len * 0.45); ctx.lineTo(-w * 0.5, -len * 0.3); ctx.lineTo(0, -len); ctx.lineTo(w * 0.5, -len * 0.3); ctx.lineTo(w, -len * 0.45); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+    function heartLeaf(x, y, r, a, col) {   // 心形葉（地瓜）
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(0, r * 0.9); ctx.bezierCurveTo(-r * 1.3, 0, -r * 0.7, -r * 1.1, 0, -r * 0.45); ctx.bezierCurveTo(r * 0.7, -r * 1.1, r * 1.3, 0, 0, r * 0.9); ctx.fill(); ctx.restore();
+    }
+    function spindle(x, y, len, w, a, col, line) {   // 兩頭尖的紡錘（地瓜）
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = col;
+        ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.quadraticCurveTo(-len * 0.15, -w, len / 2, 0); ctx.quadraticCurveTo(-len * 0.15, w, -len / 2, 0); ctx.fill();
+        ctx.strokeStyle = line; ctx.lineWidth = 0.8;
+        [-0.2, 0.05, 0.25].forEach(f => { ctx.beginPath(); ctx.moveTo(len * f - 1, -w * 0.45); ctx.quadraticCurveTo(len * f + 1, 0, len * f - 1, w * 0.45); ctx.stroke(); });
+        ell(-len * 0.12, -w * 0.3, len * 0.18, w * 0.15, 0, 'rgba(255,255,255,.18)');
+        ctx.restore();
+    }
+    function pod(x, y, a, col, edge) {   // 鼓鼓的豆莢（三顆圓）
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+        for (let i = 0; i < 3; i++) ell(i * 4.2, 0, 3, 2.5, 0, col);
+        ctx.strokeStyle = edge; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(-2.5, -2.2); ctx.lineTo(10.5, -2.2); ctx.stroke();
+        ctx.restore();
+    }
+    function sparkle(x, y, r, a) {   // 米白色小亮點（熟了）
+        ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#fff6dc';
+        ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+        ctx.restore();
+    }
+    // 哈密瓜不規則網紋：固定的一組點（每顆一樣，畫面才不會閃）
+    const NET = (() => { let sd = 7; const r = () => { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; }; const pts = []; for (let i = 0; i < 18; i++) pts.push([r() * 2 - 1, r() * 2 - 1]); return pts; })();
+
+    function drawCrop(k, cx, cy, s, isReady, soil, t) {
         if (s < 0.12) {   // 剛種下：幾顆種子
             [[-10, 4], [0, -2], [10, 5], [-4, 12], [8, -8]].forEach(([dx, dy]) => dot(cx + dx, cy + dy, 1.6, '#e9dcc0'));
             return;
@@ -353,111 +386,162 @@
             ell(cx - 5, cy + 8 - h, 5, 2.6, -0.4, '#8cbf5f'); ell(cx + 5, cy + 8 - h, 5, 2.6, 0.4, '#8cbf5f');
             return;
         }
-        const c = C[k];
-        ctx.save(); ctx.translate(cx, cy); ctx.scale(g, g);
-        if (k === 'qjc') {   // 青江菜：湯匙形的葉子、白綠色的梗
-            for (let i = -2; i <= 2; i++) {
-                const a = i * 0.32;
-                ctx.save(); ctx.rotate(a);
-                ctx.fillStyle = '#d8e9c6'; ctx.fillRect(-2, -14, 4, 24);
-                ell(0, -24, 7, 12, 0, '#6fa35a'); ell(-1.5, -26, 3, 7, 0, '#86b96d');
+        const ripe = s >= 1, big = s > 0.6;
+        const g = (0.35 + 0.65 * Math.min(1, s)) * (ripe ? 1.1 : 1);   // 熟了大一成
+        const bob = ripe && t ? Math.sin(t / 420 + cx * 0.05) * 1.2 : 0;   // 熟了輕輕上下彈
+        ctx.save(); ctx.translate(cx, cy + bob); ctx.scale(g, g);
+        if (k === 'lb') {   // 白蘿蔔：直的、長的，上半截露出土、頂端一圈淡綠
+            for (let i = -2; i <= 2; i++) { ctx.save(); ctx.rotate(i * 0.28); ctx.strokeStyle = '#4f8a3c'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(0, -30); ctx.stroke(); ell(0, -32, 4.5, 9, 0, i % 2 ? '#5e9a48' : '#6aa852'); ell(0, -33, 1, 7, 0, '#86bd6a'); ctx.restore(); }
+            if (big) {
+                ctx.fillStyle = '#f4f2ea'; rr(-7, -14, 14, 26, 7); ctx.fill();
+                ctx.fillStyle = '#cfe3a8'; rr(-7, -14, 14, 9, 6); ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.fillRect(-4, -6, 2, 12);
+                ctx.strokeStyle = '#dcd8c9'; ctx.lineWidth = 0.7; [0, 5].forEach(yy => { ctx.beginPath(); ctx.moveTo(-6, yy); ctx.lineTo(-2, yy + 0.6); ctx.stroke(); });
+                ell(0, 11, 11, 4, 0, soil);   // 下半截埋在土裡
+            }
+        } else if (k === 'cm') {   // 草莓：三出葉、大一點的心形果子＋綠色蒂
+            for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; ell(Math.cos(a) * 11, Math.sin(a) * 7 - 10, 8, 6, a, '#4f8a45'); }
+            if (big) [[-12, 3], [11, 5], [0, 9]].forEach(([x, y]) => {
+                const c1 = ripe ? '#d93f3f' : '#e7efc4', c2 = ripe ? '#f1d27a' : '#c9d79a';
+                ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(x - 6, y - 3); ctx.quadraticCurveTo(x - 6, y + 4, x, y + 8); ctx.quadraticCurveTo(x + 6, y + 4, x + 6, y - 3); ctx.quadraticCurveTo(x, y - 6, x - 6, y - 3); ctx.fill();
+                [[-2.5, 0], [2, 1], [0, 4], [-1, -2.5], [3, -2]].forEach(([a, b]) => dot(x + a, y + b, 0.6, c2));
+                ell(x - 2.5, y - 4, 3, 1.4, -0.3, '#4f8a45'); ell(x + 2.5, y - 4, 3, 1.4, 0.3, '#4f8a45');
+            });
+        } else if (k === 'dg') {   // 地瓜：往旁邊爬的藤＋心形葉，兩條紡錘形紫紅薯斜斜露出土
+            ctx.strokeStyle = '#6f8f45'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(0, -6); ctx.quadraticCurveTo(-14, -16, -28, -8); ctx.moveTo(0, -6); ctx.quadraticCurveTo(14, -18, 28, -10); ctx.stroke();
+            [[-24, -12, -0.5], [-14, -18, -0.2], [-4, -14, 0], [8, -20, 0.2], [18, -18, 0.4], [26, -12, 0.6]].forEach(([x, y, a], i) => heartLeaf(x, y, 6, a, i % 2 ? '#6f9b4f' : '#7fab5a'));
+            if (big) { spindle(-7, 6, 24, 7, -0.35, ripe ? '#a84a63' : '#b67080', '#d690a6'); spindle(9, 8, 22, 6.5, 0.3, ripe ? '#9c4260' : '#b07085', '#d690a6'); ell(0, 13, 18, 3.5, 0, soil); }
+        } else if (k === 'kx') {   // 空心菜：一根根管子的莖、細長箭頭葉；熟了用枯茶色草繩綁成一把
+            const xs = [-9, -6, -3, 0, 3, 6, 9];
+            xs.forEach((x, i) => {
+                ctx.strokeStyle = '#a5cc74'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(x * 0.6, 10); ctx.lineTo(x, -16); ctx.stroke();
+                ctx.strokeStyle = '#86b25a'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x * 0.6 - 1, 10); ctx.lineTo(x - 1, -16); ctx.stroke();
+                leafArrow(x, -15, 17, 3.6, x * 0.05, i % 2 ? '#4f9a3f' : '#5aa848');
+            });
+            if (ripe) { ctx.fillStyle = '#a08664'; rr(-10, -2, 20, 5, 2); ctx.fill(); ctx.strokeStyle = '#7c6648'; ctx.lineWidth = 0.7; for (let i = -8; i < 10; i += 3) { ctx.beginPath(); ctx.moveTo(i, -2); ctx.lineTo(i + 2, 3); ctx.stroke(); } }
+        } else if (k === 'fq') {   // 番茄
+            ctx.strokeStyle = '#6b8f45'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, 10); ctx.lineTo(-6, -32); ctx.moveTo(6, 10); ctx.lineTo(6, -32); ctx.stroke();
+            for (let i = 0; i < 6; i++) ell(i % 2 ? 10 : -10, -28 + i * 6, 7, 4, i % 2 ? 0.4 : -0.4, '#5f8f43');
+            if (big) [[-6, -14], [7, -6], [-3, 0], [8, -22]].forEach(([x, y]) => { dot(x, y, 5, ripe ? '#d9483b' : '#a7c46b'); dot(x - 1.6, y - 1.6, 1.2, 'rgba(255,255,255,.45)'); ell(x, y - 4.5, 2.5, 1, 0, '#4f7f35'); });
+        } else if (k === 'hd') {   // 黃豆：矮株、三出葉，掛著鼓鼓的豆莢（熟了轉枯黃）
+            ctx.strokeStyle = '#6f8f3f'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(0, -20); ctx.moveTo(0, -4); ctx.lineTo(-12, -16); ctx.moveTo(0, -8); ctx.lineTo(12, -18); ctx.stroke();
+            [[-12, -20], [0, -26], [12, -22]].forEach(([x, y]) => { ell(x - 4, y, 4.5, 3, -0.5, '#7fa64b'); ell(x + 4, y, 4.5, 3, 0.5, '#7fa64b'); ell(x, y - 4, 3, 4.5, 0, '#8db556'); });
+            if (s > 0.5) {
+                const pc = ripe ? '#c9a85a' : '#9cc25a', pe = ripe ? '#a88a44' : '#7ea347';
+                [[-16, -8, 0.5], [-10, -2, 0.9], [3, -4, -0.3], [8, -10, 0.2], [-4, 2, 1.2]].forEach(([x, y, a]) => pod(x, y, a, pc, pe));
+            }
+        } else if (k === 'cy') {   // 茶葉：頂部修平的半圓矮叢、側面葉紋；熟了頂端冒出一心二葉的嫩芽
+            ctx.fillStyle = '#4e7d3d'; ctx.beginPath(); ctx.moveTo(-25, 8); ctx.quadraticCurveTo(-27, -18, -20, -20); ctx.lineTo(20, -20); ctx.quadraticCurveTo(27, -18, 25, 8); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#79a85a'; ctx.fillRect(-20, -21, 40, 3);
+            ctx.strokeStyle = '#6a9a52'; ctx.lineWidth = 1;
+            [-10, -2, 5].forEach(yy => { for (let x = -20; x < 20; x += 6) { ctx.beginPath(); ctx.arc(x + 3, yy, 3, Math.PI, 0); ctx.stroke(); } });
+            if (big) [[-10, -21], [2, -21], [13, -21]].forEach(([x, y]) => {
+                const c = ripe ? '#c7e36a' : '#8fb867';
+                ctx.strokeStyle = c; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 6); ctx.stroke();
+                ell(x, y - 8, 1.6, 4, 0, c); ell(x - 3, y - 4, 1.4, 3, -0.8, c); ell(x + 3, y - 4, 1.4, 3, 0.8, c);
+            });
+        } else if (k === 'mls') {   // 馬鈴薯：葉子、小白花，露出兩顆帶芽眼的薯
+            for (let i = -2; i <= 2; i++) { ctx.save(); ctx.rotate(i * 0.3); ctx.strokeStyle = '#6d9a52'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, -18); ctx.stroke(); ell(0, -22, 5, 8, 0, '#6d9a52'); ctx.restore(); }
+            [[-10, -22], [9, -26], [0, -32]].forEach(([x, y]) => { dot(x, y, 3, '#f4f1e6'); dot(x, y, 1.2, '#e9c94a'); });
+            if (big) [[-7, 8, 9, 6], [9, 10, 7, 5]].forEach(([x, y, rx, ry]) => { ell(x, y, rx, ry, 0.2, ripe ? '#c9a06a' : '#c7b089'); ell(x - rx * 0.3, y - ry * 0.4, rx * 0.4, ry * 0.25, 0, 'rgba(255,255,255,.2)'); [[-3, 0], [2, -2], [3, 2]].forEach(([a, b]) => dot(x + a * rx / 9, y + b, 0.8, '#9a7445')); });
+            if (big) ell(0, 14, 18, 3.5, 0, soil);
+        } else if (k === 'hmg') {   // 哈密瓜：圓葉、半熟有小黃花；奶油橘黃的瓜、不規則網紋
+            for (let i = 0; i < 4; i++) ell(-18 + i * 12, -12 + (i % 2) * 4, 8, 8, 0, '#6f9a4f');
+            if (!big) [[-12, -18], [10, -16]].forEach(([x, y]) => { dot(x, y, 2.4, '#f2d64b'); dot(x, y, 0.9, '#c9a52a'); });
+            if (big) {
+                const rx = ripe ? 15 : 11, ry = ripe ? 13 : 9.5;
+                ell(4, 4, rx, ry, 0, ripe ? '#e2c886' : '#a9c27a');
+                ctx.save(); ctx.beginPath(); ctx.ellipse(4, 4, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
+                ctx.strokeStyle = ripe ? '#f7efd6' : '#c9d9a6'; ctx.lineWidth = 0.7;
+                const P = NET.map(([a, b]) => [4 + a * rx, 4 + b * ry]);
+                P.forEach((p, i) => P.slice(i + 1).forEach(q => { if (Math.hypot(p[0] - q[0], p[1] - q[1]) < rx * 0.62) { ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke(); } }));
                 ctx.restore();
+                ell(-1, -3, rx * 0.3, ry * 0.2, -0.4, 'rgba(255,255,255,.25)');
             }
-        } else if (k === 'kx') {   // 空心菜：細長的葉子一叢
-            for (let i = 0; i < 9; i++) {
-                const a = (i - 4) * 0.17;
-                ctx.save(); ctx.rotate(a);
-                ctx.strokeStyle = '#7fae5c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(0, -18); ctx.stroke();
-                ell(0, -24, 3.2, 10, 0, i % 2 ? '#4f8f3f' : '#5fa04a');
+        } else if (k === 'glc') {   // 高麗菜（妹妹說最好，不動）
+            for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; ell(Math.cos(a) * 16, Math.sin(a) * 9 - 6, 13, 8, a, '#7fae66'); }
+            ell(0, -10, 17, 15, 0, '#bfdca4'); ell(-4, -14, 8, 6, -0.3, '#d6ebc1');
+            ctx.strokeStyle = '#a3c787'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(2, -8, 11, 3.6, 5.6); ctx.stroke();
+        } else if (k === 'xg') {   // 西瓜：深裂的葉、捲捲的藤鬚，瓜躺著：淺草綠底＋深綠鋸齒條紋＋左上亮點
+            [[-20, -16], [-8, -22], [6, -20], [18, -14]].forEach(([x, y], i) => { for (let j = 0; j < 3; j++) ell(x + (j - 1) * 4, y - (j === 1 ? 3 : 0), 3, 5.5, (j - 1) * 0.6, i % 2 ? '#4e7f3b' : '#5a8c44'); });
+            ctx.strokeStyle = '#6f9a4f'; ctx.lineWidth = 1; ctx.beginPath();
+            for (let a = 0; a < 10; a += 0.4) { const r = 1 + a * 0.5; const px = -24 + Math.cos(a) * r, py = -4 + Math.sin(a) * r; a ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
+            if (big) {
+                const rx = ripe ? 19 : 13, ry = ripe ? 13 : 9;
+                ell(3, 4, rx, ry, 0, '#7cb655');
+                ctx.save(); ctx.beginPath(); ctx.ellipse(3, 4, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
+                ctx.strokeStyle = '#2f6b2c'; ctx.lineWidth = ripe ? 2.2 : 1.6;
+                [-0.65, -0.22, 0.22, 0.65].forEach(f => { ctx.beginPath(); for (let x = -rx; x <= rx; x += 3) { const y = 4 + f * ry * 1.3 + ((x / 3) % 2 ? 1.6 : -1.6); x === -rx ? ctx.moveTo(3 + x, y) : ctx.lineTo(3 + x, y); } ctx.stroke(); });
                 ctx.restore();
+                ell(-4, -2, rx * 0.32, ry * 0.2, -0.3, 'rgba(255,255,255,.45)');
             }
-        } else if (k === 'glc') {   // 高麗菜：外葉加一顆淡綠的球
-            for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; ell(Math.cos(a) * 16, Math.sin(a) * 9 - 4, 13, 8, a, '#7fae66'); }
-            ell(0, -8, 17, 15, 0, '#bfdca4'); ell(-4, -12, 8, 6, -0.3, '#d6ebc1');
-            ctx.strokeStyle = '#a3c787'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(2, -6, 11, 3.6, 5.6); ctx.stroke();
-        } else if (c.how === 'pull') {   // 根莖：葉子在上面、根的肩膀露出土
-            const leaf = { lb: '#5e9a48', dg: '#6f9b4f', hd: '#8aa94d', mls: '#6d9a52' }[k];
-            for (let i = -2; i <= 2; i++) { ctx.save(); ctx.rotate(i * 0.3); ctx.strokeStyle = leaf; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, -18); ctx.stroke(); ell(0, -22, k === 'dg' ? 7 : 5, k === 'dg' ? 6 : 9, 0, leaf); ctx.restore(); }
-            if (k === 'hd') { for (let i = 0; i < 5; i++) ell(-12 + i * 6, -10 + (i % 2) * 6, 2.4, 6, 0.5, '#b9c96a'); }
-            if (k === 'mls') { [[-10, -20], [9, -24], [0, -30]].forEach(([x, y]) => { dot(x, y, 3, '#f4f1e6'); dot(x, y, 1.2, '#e9c94a'); }); }
-            if (s > 0.6) {
-                const root = { lb: '#f1efe6', dg: '#a34a5a', hd: '#d9c88a', mls: '#b08a5a' }[k];
-                ell(0, 8, k === 'lb' ? 10 : 9, 6, 0, root);
-                if (k === 'mls') ell(12, 10, 6, 4, 0, root);
-            }
-        } else {   // 果實：葉子＋果子（快熟才看得到果子的顏色）
-            const ripe = s >= 1;
-            if (k === 'cm') {
-                for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; ell(Math.cos(a) * 11, Math.sin(a) * 7 - 8, 8, 6, a, '#4f8a45'); }
-                if (s > 0.6) [[-12, 4], [10, 6], [0, 9], [14, -2]].forEach(([x, y]) => { ell(x, y, 4, 5, 0, ripe ? '#d64545' : '#d9e6a8'); if (ripe) { dot(x - 1, y - 1, .6, '#f6e7a8'); dot(x + 1.2, y + 1, .6, '#f6e7a8'); } });
-            } else if (k === 'fq') {
-                ctx.strokeStyle = '#6b8f45'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, 10); ctx.lineTo(-6, -30); ctx.moveTo(6, 10); ctx.lineTo(6, -30); ctx.stroke();
-                for (let i = 0; i < 6; i++) ell(i % 2 ? 10 : -10, -26 + i * 6, 7, 4, i % 2 ? 0.4 : -0.4, '#5f8f43');
-                if (s > 0.6) [[-6, -12], [7, -4], [-3, 2], [8, -20]].forEach(([x, y]) => dot(x, y, 5, ripe ? '#d9483b' : '#a7c46b'));
-            } else if (k === 'cy') {
-                ell(0, -6, 22, 16, 0, '#4d7a3c'); ell(-8, -12, 10, 7, 0, '#5c8a48');
-                if (s > 0.6) [[-12, -16], [-2, -20], [9, -17], [15, -9], [-16, -6], [4, -10]].forEach(([x, y]) => ell(x, y, 2.4, 3.6, 0.3, ripe ? '#b4d97e' : '#7ea65e'));
-            } else if (k === 'hmg') {
-                for (let i = 0; i < 4; i++) ell(-18 + i * 12, -10 + (i % 2) * 4, 9, 7, i, '#5f8c49');
-                if (s > 0.6) {
-                    ell(4, 4, 14, 12, 0, ripe ? '#cfc98d' : '#9fb878');
-                    ctx.strokeStyle = ripe ? '#ece6bd' : '#b9cd95'; ctx.lineWidth = 0.9;
-                    for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(4, 4, 14 - Math.abs(i) * 3, 12, i * 0.5, 0, Math.PI * 2); ctx.stroke(); }
-                }
-            } else if (k === 'pt') {   // 晴王葡萄：棚架、葉子、一串一串淡綠的葡萄
-                ctx.strokeStyle = '#8a6a45'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-24, -26); ctx.lineTo(24, -26); ctx.moveTo(-18, 10); ctx.lineTo(-18, -26); ctx.moveTo(18, 10); ctx.lineTo(18, -26); ctx.stroke();
-                for (let i = 0; i < 5; i++) ell(-20 + i * 10, -30 + (i % 2) * 3, 8, 6, i * 0.7, '#5f8f43');
-                if (s > 0.6) [[-9, -20], [8, -18]].forEach(([gx, gy]) => {
-                    const col = ripe ? '#c8de8a' : '#9fbf6a', hi = ripe ? '#e6f2bd' : '#b8d38a';
-                    [[0, 0], [-4, 0], [4, 0], [-2, 4], [2, 4], [-4, 8], [0, 8], [4, 8], [-2, 12], [2, 12], [0, 16]].forEach(([dx, dy]) => { dot(gx + dx, gy + dy, 2.8, col); dot(gx + dx - .9, gy + dy - .9, .9, hi); });
-                });
-            } else if (k === 'xg') {
-                for (let i = 0; i < 5; i++) ell(-20 + i * 10, -12 + (i % 2) * 5, 8, 6, i, '#5a8a44');
-                if (s > 0.6) {
-                    const r = ripe ? 18 : 12;
-                    ell(2, 4, r, r * 0.8, 0, '#3f7a3a');
-                    ctx.strokeStyle = '#25502a'; ctx.lineWidth = 2.2;
-                    for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(2 + i * r * 0.3, 4, r * 0.18, r * 0.78, 0, 0, Math.PI * 2); ctx.stroke(); }
-                    ell(-5, -4, r * 0.3, r * 0.18, -0.4, 'rgba(255,255,255,.18)');
-                }
+        } else if (k === 'pt') {   // 晴王葡萄：小棚架、葉子收小，一大串倒三角、黃綠色、每顆有亮點
+            ctx.strokeStyle = '#8a6a45'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-20, -24); ctx.lineTo(20, -24); ctx.moveTo(-16, 10); ctx.lineTo(-16, -24); ctx.moveTo(16, 10); ctx.lineTo(16, -24); ctx.stroke();
+            for (let i = 0; i < 4; i++) ell(-13 + i * 9, -27 + (i % 2) * 2, 6, 4.5, i * 0.7, '#5f8f43');
+            if (big) {
+                const r = ripe ? 3.7 : 2.8, c = ripe ? '#c8dc6a' : '#9fbf5a';
+                ctx.strokeStyle = '#7a6a40'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(0, -18); ctx.stroke();
+                const rows = [[-10.5, -3.5, 3.5, 10.5], [-7, 0, 7], [-3.5, 3.5], [0]];
+                rows.forEach((row, ri) => row.forEach(x => { const y = -15 + ri * 6.3; dot(x * r / 3.7, y, r, c); dot(x * r / 3.7 - r * 0.35, y - r * 0.35, r * 0.3, 'rgba(255,255,255,.85)'); }));
             }
         }
         ctx.restore();
+        if (ripe && t) {   // 米白色小亮點，慢慢一閃一閃
+            [[-16, -22, 0], [17, -10, 2.1], [-6, 8, 4.2]].forEach(([dx, dy, ph]) => sparkle(cx + dx, cy + dy + bob, 2.6, 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t / 500 + ph + cx))));
+        }
     }
 
-    function drawPlot(c, t) {
+    const isNight = () => document.documentElement.classList.contains('night');
+    // 田：木框細一點、往枯茶色退；土有彎彎斷斷的田畦，乾的有細龜裂，澆過的有小水窪反光
+    function drawPlotBase(c, t) {
         const p = S.plots[c.id];
-        const x = c.x + PAD, y = c.y + PAD, s = CELL - PAD * 2;
-        // 木框
-        ctx.fillStyle = '#9a6a40'; rr(x, y, s, s, 4); ctx.fill();
-        ctx.fillStyle = '#7c5230'; rr(x + 1, y + s - 5, s - 2, 4, 2); ctx.fill();
-        // 土：澆過是深色
-        const wet = p && p.wet;
-        ctx.fillStyle = wet ? '#5e4532' : '#8a6a4f'; rr(x + 4, y + 4, s - 8, s - 8, 3); ctx.fill();
-        ctx.fillStyle = wet ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.08)';
-        for (let i = 0; i < 4; i++) ctx.fillRect(x + 8, y + 14 + i * 14, s - 16, 1.2);
-        const cx = x + s / 2, cy = y + s / 2 + 10;
+        const x = c.x + PAD, y = c.y + PAD, s = CELL - PAD * 2, F = 3;
+        ctx.fillStyle = '#94785a'; rr(x, y, s, s, 4); ctx.fill();
+        ctx.fillStyle = '#7a6248'; rr(x + 1, y + s - 3.5, s - 2, 3, 1.5); ctx.fill();
+        const wet = p && p.wet, soil = wet ? '#5e4532' : '#8a6a4f';
+        ctx.fillStyle = soil; rr(x + F, y + F, s - F * 2, s - F * 2, 3); ctx.fill();
+        ctx.strokeStyle = wet ? 'rgba(255,255,255,.07)' : 'rgba(255,255,255,.12)'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+        for (let i = 0; i < 4; i++) {
+            const yy = y + 14 + i * 15, off = (c.id * 7 + i * 13) % 9;
+            [[x + 8, x + 26 + off], [x + 32 + off, x + s - 22], [x + s - 17, x + s - 8]].forEach(([a, b]) => { if (b - a < 4) return; ctx.beginPath(); ctx.moveTo(a, yy); ctx.quadraticCurveTo((a + b) / 2, yy + 1.6, b, yy); ctx.stroke(); });
+        }
+        if (!wet) {   // 乾土的細龜裂
+            ctx.strokeStyle = 'rgba(80,58,40,.45)'; ctx.lineWidth = 0.7;
+            const ox = x + 14 + (c.id * 11) % 30, oy = y + 18 + (c.id * 5) % 30;
+            ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + 4, oy + 3); ctx.lineTo(ox + 3, oy + 7); ctx.moveTo(ox + 4, oy + 3); ctx.lineTo(ox + 8, oy + 2); ctx.stroke();
+        } else {   // 小水窪反光
+            const ox = x + 16 + (c.id * 13) % 30, oy = y + s - 20 - (c.id * 3) % 10;
+            ell(ox, oy, 5, 1.6, 0, 'rgba(160,200,220,.12)'); dot(ox - 2, oy - 0.4, 0.8, 'rgba(255,255,255,.45)'); dot(ox + 20, oy - 26, 0.7, 'rgba(255,255,255,.35)');
+        }
+        const cx = x + s / 2, cy = y + s / 2 + 4;   // 作物往上挪，下面留給倒數的字
         if (!p) {
             if (drag && drag.kind === 'plant') { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.setLineDash([3, 3]); rr(x + 6, y + 6, s - 12, s - 12, 3); ctx.stroke(); ctx.setLineDash([]); }
             return;
         }
-        drawCrop(p.k, cx, cy, p.prog, ready(p));
-        if (p.neat) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = `500 8px ${SANS}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('齊', x + 7, y + 6); }
-        // 水量條（澆水中）
+        drawCrop(p.k, cx, cy, p.prog, ready(p), soil, ready(p) ? performance.now() : 0);
+    }
+    // 字、章、水量條畫在最上面（晚上不跟著田一起變暗，熟的朱章像小燈籠）
+    function drawPlotTop(c) {
+        const p = S.plots[c.id]; if (!p) return;
+        const x = c.x + PAD, y = c.y + PAD, s = CELL - PAD * 2, cx = x + s / 2;
+        if (p.neat) { ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.font = `500 8px ${SANS}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('齊', x + 6, y + 5); }
         if (!ready(p) && (p.w > 0 && p.w < 1.3 && !p.wet || (drag && drag.kind === 'water' && drag.over === c.id))) {
-            const bx = x + s - 10, bh = s - 20, by = y + 10;
+            const bx = x + s - 10, bh = s - 22, by = y + 8;
             ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(bx, by, 5, bh);
             ctx.fillStyle = 'rgba(120,200,120,.55)'; ctx.fillRect(bx, by + bh * (1 - 1.15 / 1.3), 5, bh * (0.45 / 1.3));
             ctx.fillStyle = '#9fd3ec'; const f = clamp(p.w / 1.3, 0, 1); ctx.fillRect(bx, by + bh * (1 - f), 5, bh * f);
         }
         if (ready(p)) {
-            // 熟了：右上角朱色小章，寫怎麼收
-            ctx.fillStyle = '#b33a2f'; rr(x + s - 20, y + 5, 15, 15, 2); ctx.fill();
+            ctx.fillStyle = '#b33a2f'; rr(x + s - 19, y + 4, 15, 15, 2); ctx.fill();
             ctx.fillStyle = '#fff6ee'; ctx.font = `700 10px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('熟', x + s - 12.5, y + 13);
-        } else {
-            ctx.fillStyle = 'rgba(255,250,240,.9)'; ctx.font = `500 9px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-            ctx.fillText(leftText(leftMs(p)), cx, y + s - 7);
+            ctx.fillText('熟', x + s - 11.5, y + 12);
+        } else {   // 倒數：墊一個半透明深色小膠囊，字才不會壓在作物上看不見
+            const txt = leftText(leftMs(p));
+            ctx.font = `500 9px ${SANS}`; const w = ctx.measureText(txt).width;
+            ctx.fillStyle = 'rgba(40,30,20,.55)'; rr(cx - w / 2 - 5, y + s - 17, w + 10, 12, 6); ctx.fill();
+            ctx.fillStyle = 'rgba(255,250,240,.95)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(txt, cx, y + s - 10.6);
         }
     }
 
@@ -465,11 +549,17 @@
         const t = now();
         growAll();
         ctx.clearRect(0, 0, W, H);
-        // 頂樓的水泥地（跟著晝夜）
-        let bg = '#efe9df';
-        try { const v = themeColor('--wabi-sub'); if (v) bg = v; } catch (e) { }
-        ctx.fillStyle = bg; ctx.globalAlpha = 0.45; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
-        L.cells.forEach(c => drawPlot(c, t));
+        // 底：溫暖的米色紙張（晚上跟著網站換深色）
+        const night = isNight();
+        let paper = '#f1e8d8';
+        if (night) { try { paper = themeColor('--wabi-sub'); } catch (e) { paper = '#3a3632'; } }
+        ctx.fillStyle = paper; ctx.globalAlpha = night ? 0.35 : 1; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+        L.cells.forEach(c => drawPlotBase(c, t));
+        if (night) {   // 晚上：田壓暗、疊一層淡藍紫
+            ctx.fillStyle = 'rgba(28,30,64,.3)';
+            L.cells.forEach(c => { rr(c.x + PAD, c.y + PAD, CELL - PAD * 2, CELL - PAD * 2, 4); ctx.fill(); });
+        }
+        L.cells.forEach(c => drawPlotTop(c));
         // 割的刀痕
         if (drag && drag.kind === 'harvest' && drag.pts.length > 1) {
             ctx.strokeStyle = 'rgba(255,236,200,.7)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
@@ -634,10 +724,21 @@
             }).join('');
         } else S.area = 0;
     }
+    // 作物小圖（種子按鈕、倉庫用）：用田裡同一套畫法畫熟了的樣子，存成圖片
+    const ICONS = {};
+    function cropIcon(k) {
+        if (ICONS[k]) return ICONS[k];
+        const ic = document.createElement('canvas'); ic.width = 112; ic.height = 112;
+        const ictx = ic.getContext('2d'); ictx.setTransform(2, 0, 0, 2, 0, 0);
+        const keep = ctx; ctx = ictx;
+        try { ctx.save(); ctx.translate(28, 34); ctx.scale(0.82, 0.82); drawCrop(k, 0, 0, 1, true, '#8a6a4f', 0); ctx.restore(); } finally { ctx = keep; }
+        return (ICONS[k] = ic.toDataURL());
+    }
     function renderSeeds() {
         $('seeds').innerHTML = CROPS.map(c => {
             const ok = unlocked(c);
             return `<button type="button" class="seed" data-seed="${c.k}" aria-pressed="${S.seed === c.k}" ${ok ? '' : 'disabled'}>
+                <img class="ico" src="${cropIcon(c.k)}" alt="">
                 <span class="n">${c.name}</span>
                 <span class="t">${ok ? `${leftText(c.min * MIN * (1 - 0.1 * lv('compost')))}熟` : `${NUM[c.st]}階開`}</span>
                 <span class="t">${ok ? `種子 ${fmt(c.seed)}` : '　'}</span>
@@ -651,7 +752,8 @@
         $('store').innerHTML = `<p class="py-2 tiny sub sans">全部賣給菜販值 <b class="num ink">${fmt(total)}</b></p>` + ks.map(c => {
             const s = S.stock[c.k];
             return `<div class="row py-2">
-                <span><span class="ink" style="letter-spacing:.12em">${c.name}</span><br><span class="tiny sub sans">${s.g + s.n} 份　菜販 ${fmt(c.price)}／份</span></span>
+                <img class="ico-s" src="${cropIcon(c.k)}" alt="">
+                <span style="flex:1"><span class="ink" style="letter-spacing:.12em">${c.name}</span><br><span class="tiny sub sans">${s.g + s.n} 份　菜販 ${fmt(c.price)}／份</span></span>
                 <span style="flex-shrink:0"><button type="button" class="btn small" data-sell1="${c.k}">賣一份</button> <button type="button" class="btn small" data-sellall="${c.k}">全賣</button></span>
             </div>`;
         }).join('');
