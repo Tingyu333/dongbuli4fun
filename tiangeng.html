@@ -197,19 +197,20 @@
     // ================= 1. 規則（企劃 docs/plans/tiangeng/README.md 第一版數字） =================
     const MIN = 60000, HOUR = 3600000;
     // 收法：cut 割（葉菜，橫著劃一刀）、pull 拔（根莖，按住往上甩）、pick 摘（果實，看甜度條點下去）
+    // 菜販價 2026-11-30 使用者要調高：全部約 ×1.5（種子沒動）
     const CROPS = [
-        { k: 'qjc', name: '青江菜', how: 'cut', min: 3, seed: 20, price: 120, st: 0, who: 'captain' },
-        { k: 'lb', name: '蘿蔔', how: 'pull', min: 15, seed: 60, price: 330, st: 0, who: 'zaocan' },
-        { k: 'cm', name: '草莓', how: 'pick', min: 60, seed: 150, price: 750, st: 0, who: 'apple' },
-        { k: 'dg', name: '地瓜', how: 'pull', min: 240, seed: 300, price: 1350, st: 0, who: 'raccoon' },
-        { k: 'kx', name: '空心菜', how: 'cut', min: 30, seed: 120, price: 700, st: 1, who: 'cat' },
-        { k: 'fq', name: '番茄', how: 'pick', min: 120, seed: 300, price: 1400, st: 1, who: 'julie' },
-        { k: 'hd', name: '黃豆', how: 'pull', min: 360, seed: 600, price: 2500, st: 1, who: 'zaocan' },
-        { k: 'cy', name: '茶葉', how: 'pick', min: 180, seed: 500, price: 2400, st: 2, who: 'zaocan' },
-        { k: 'mls', name: '馬鈴薯', how: 'pull', min: 480, seed: 900, price: 4000, st: 2, who: 'nugget' },
-        { k: 'hmg', name: '哈密瓜', how: 'pick', min: 300, seed: 1000, price: 3700, st: 3, who: 'crow' },
-        { k: 'glc', name: '高麗菜', how: 'cut', min: 540, seed: 1300, price: 4800, st: 3, who: 'dog' },
-        { k: 'xg', name: '西瓜', how: 'pick', min: 600, seed: 1800, price: 7400, st: 4, who: 'mole' },
+        { k: 'qjc', name: '青江菜', how: 'cut', min: 3, seed: 20, price: 180, st: 0, who: 'captain' },
+        { k: 'lb', name: '蘿蔔', how: 'pull', min: 15, seed: 60, price: 500, st: 0, who: 'zaocan' },
+        { k: 'cm', name: '草莓', how: 'pick', min: 60, seed: 150, price: 1100, st: 0, who: 'apple' },
+        { k: 'dg', name: '地瓜', how: 'pull', min: 240, seed: 300, price: 2000, st: 0, who: 'raccoon' },
+        { k: 'kx', name: '空心菜', how: 'cut', min: 30, seed: 120, price: 1050, st: 1, who: 'cat' },
+        { k: 'fq', name: '番茄', how: 'pick', min: 120, seed: 300, price: 2100, st: 1, who: 'julie' },
+        { k: 'hd', name: '黃豆', how: 'pull', min: 360, seed: 600, price: 3800, st: 1, who: 'zaocan' },
+        { k: 'cy', name: '茶葉', how: 'pick', min: 180, seed: 500, price: 3600, st: 2, who: 'zaocan' },
+        { k: 'mls', name: '馬鈴薯', how: 'pull', min: 480, seed: 900, price: 6000, st: 2, who: 'nugget' },
+        { k: 'hmg', name: '哈密瓜', how: 'pick', min: 300, seed: 1000, price: 5500, st: 3, who: 'crow' },
+        { k: 'glc', name: '高麗菜', how: 'cut', min: 540, seed: 1300, price: 7200, st: 3, who: 'dog' },
+        { k: 'xg', name: '西瓜', how: 'pick', min: 600, seed: 1800, price: 11000, st: 4, who: 'mole' },
     ];
     const C = Object.fromEntries(CROPS.map(c => [c.k, c]));
     const HOW = { cut: '割', pull: '拔', pick: '摘' };
@@ -248,7 +249,7 @@
     // 同一個人訂不同的東西，台詞照第一樣作物（早餐店的蘿蔔、黃豆、茶葉各一句）
     const CROP_LINES = { lb: ['蘿蔔糕今天又賣完了。', '蘿蔔要白、要重。'], hd: ['豆漿要現磨的，豆子要好。'], cy: ['紅茶要用自己種的才夠味。'] };
     // 每張訂單大概多少錢（菜販價算）：照模擬一天的量的一成左右，交十來張就是一天
-    const ORDER_VALUE = [3500, 9000, 22000, 45000, 70000];
+    const ORDER_VALUE = [5000, 13500, 33000, 67500, 105000];   // 2026-11-30 菜價 ×1.5，訂單份數不變所以一起 ×1.5
 
     // ================= 2. 存檔（試玩：存在這支手機） =================
     const KEY = 'dongbuli-tiangeng-preview', TRIAL_MONEY = 30000;
