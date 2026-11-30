@@ -278,6 +278,28 @@ function tile(name, key, r, how) {
   const d = document.createElement('div'); d.className = 'it r-' + r; d.appendChild(icon(key));
   d.insertAdjacentHTML('beforeend', `${r === 'l' ? '<i class="spark"></i><i class="spark s2"></i>' : ''}<b>${name}</b><span class="rr">${RARE[r][0]}</span>${how ? `<span class="how">${how}</span>` : ''}`); return d;
 }
+function GACHA(x) {
+  const inGlobe = (i, j) => (i - 20) * (i - 20) + (j - 14) * (j - 14) <= 100;
+  R(x, 16, 1, 9, 2, '#8f2c23'); R(x, 16, 1, 9, 1, '#a8473c'); P(x, 20, 0, '#c9a24a');   // 頂蓋和提鈕
+  circ(x, 20, 14, 11, '#a9c4cb'); circ(x, 20, 14, 10, '#e2f1f3');   // 玻璃：外圈淡藍灰
+  for (let j = 3; j < 26; j++) for (let i = 9; i < 32; i++) { const d = (i - 20) * (i - 20) + (j - 14) * (j - 14); if (d > 100 && d <= 121 && i + j > 36) P(x, i, j, '#8fb0b8'); }   // 右下暗一階
+  const tint = (c, f) => '#' + [1, 3, 5].map(k => Math.round(parseInt(c.slice(k, k + 2), 16) * (1 - f) + 255 * f).toString(16).padStart(2, '0')).join('');
+  const cap = (a, b, col, dk) => { for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const d = i * i + j * j; if (d > 10 || !inGlobe(a + i, b + j)) continue;
+      P(x, a + i, b + j, d > 6 && (i > 0 || j > 0) ? dk : j < 0 ? tint(col, .4) : j === 0 ? dk : col); }   // 上半淡（透明殼）、下半本色、中間一條縫、右下外緣暗一階
+    if (inGlobe(a - 1, b - 2)) P(x, a - 1, b - 2, '#ffffff'); };
+  // 一顆一顆分開（中間留玻璃）：淡色＝普通、兩顆金＝稀有、前面一顆朱＋上面一個閃光＝傳說（第三輪：原本黏成一團色帶、朱色那顆看不到）
+  [[23, 7, '#d8d0c4', '#b0a698'], [10, 13, '#e6d3a3', '#c9b47a'], [19, 13, '#c9dde6', '#9fbcc8'], [27, 14, '#e2b43a', '#b8861a'], [24, 21, '#e2b43a', '#b8861a'], [16, 20, '#b33a2f', '#8f2c23']].forEach(c => cap(...c));
+  P(x, 13, 17, '#fff6d6'); [[12, 17], [14, 17], [13, 16], [13, 18]].forEach(([a, b]) => P(x, a, b, '#fff1c4'));
+  for (let j = 3; j < 26; j++) for (let i = 9; i < 32; i++) { const d = (i - 20) * (i - 20) + (j - 14) * (j - 14); if (d > 100 && d <= 121) P(x, i, j, i + j > 36 ? '#8fb0b8' : '#a9c4cb'); }   // 罩子外緣最後再補一次（蛋不會壓掉）
+  [[12, 7], [13, 6], [14, 5], [15, 5], [11, 8], [11, 9]].forEach(([a, b]) => P(x, a, b, '#ffffff'));   // 弧形反光
+  R(x, 10, 24, 21, 1, '#e2a62e'); R(x, 10, 25, 21, 1, '#977630'); P(x, 10, 24, '#f4d27a');   // 金屬頸圈
+  R(x, 8, 26, 24, 18, '#b33a2f'); R(x, 8, 26, 24, 1, '#cf5a46'); R(x, 8, 26, 1, 18, '#cf5a46'); R(x, 30, 26, 2, 18, '#8f2c23');   // 機身
+  R(x, 10, 28, 5, 4, '#efe4cf'); R(x, 10, 31, 5, 1, '#d6c7a6'); P(x, 12, 29, '#b33a2f'); P(x, 11, 30, '#c9a24a'); P(x, 13, 30, '#c9a24a');   // 小陳列卡
+  R(x, 25, 28, 3, 6, '#c9c4b9'); R(x, 26, 29, 1, 4, '#30353a'); P(x, 25, 28, '#efeae0');   // 投幣口
+  circ(x, 20, 31, 4, '#977630'); circ(x, 19, 30, 3, '#e2a62e'); R(x, 17, 29, 2, 1, '#f6d77a'); P(x, 17, 30, '#f6d77a'); R(x, 19, 30, 3, 3, '#c9982f'); P(x, 19, 30, '#f4d27a');   // 圓轉盤＋小軸（把手是頁面上疊的）
+  R(x, 14, 37, 12, 1, '#cf5a46'); R(x, 15, 38, 10, 4, '#30353a'); R(x, 15, 40, 10, 2, '#8a9096'); R(x, 15, 40, 10, 1, '#b4bbc0'); R(x, 15, 42, 10, 1, '#c9a24a');   // 出口：口緣、深色內部、金屬活門
+  R(x, 6, 44, 28, 3, '#8f2c23'); R(x, 6, 44, 28, 1, '#a8473c'); R(x, 6, 46, 28, 1, '#7a241d');   // 底座
+}
 function sheet() {
   const box = document.getElementById('groups'); let n = 0;
   GROUPS.forEach(([g, how, items]) => {
@@ -285,11 +307,9 @@ function sheet() {
     items.forEach(([name, key, r, how2]) => { sec.querySelector('.grid').appendChild(tile(name, key, r, (how2 ? how2 + '・' : '') + odds(key, r))); n++; });
   });
   document.getElementById('count').textContent = n;
-  // 扭蛋機
-  const gx = document.getElementById('gacha').getContext('2d'); gx.imageSmoothingEnabled = false;
-  R(gx, 8, 24, 24, 20, '#b33a2f'); R(gx, 8, 24, 24, 2, '#cf5a46'); R(gx, 30, 24, 2, 20, '#8f2c23'); R(gx, 6, 44, 28, 3, '#8f2c23');
-  circ(gx, 20, 14, 12, '#cfe6ea'); circ(gx, 18, 12, 10, '#e2f1f3'); [[14, 18, '#f1d36b'], [21, 20, '#6fa8d8'], [25, 15, '#b33a2f'], [16, 11, '#7a9a55'], [22, 9, '#f2a093'], [11, 16, '#c49ae0'], [19, 16, '#ffffff']].forEach(([a, b, c]) => { circ(gx, a, b, 3, c); P(gx, a - 1, b - 1, '#ffffff'); });
-  P(gx, 13, 6, '#ffffff'); P(gx, 12, 7, '#ffffff'); circ(gx, 20, 32, 4, '#e2a62e'); R(gx, 16, 31, 9, 2, '#977630'); R(gx, 15, 38, 10, 4, '#2c2c2c'); R(gx, 17, 30, 2, 2, '#fff1c4');
+  // 扭蛋機（2026-11-30 審稿：轉鈕像漢堡、球像糖果、出口太黑、機身太平 → 重畫；轉鈕中心 (20,31) 跟頁面上 CSS 疊的把手對齊，出口 (20,40) 不動）
+  //   罩子裡的蛋：兩色扭蛋殼（上半透明、下半有顏色、中間一條縫），堆在罩子下半；顏色對應稀有度（使用者同意）：大多淡色＝普通、金＝稀有、一顆朱加閃光＝傳說
+  const gx = document.getElementById('gacha').getContext('2d'); gx.imageSmoothingEnabled = false; GACHA(gx);
   // 展示櫃打開
   const show = (id, n, list) => { const el = document.getElementById(id); for (let k = 0; k < n; k++) { const it = list[k]; if (it) el.appendChild(tile(it[0], it[1], it[2])); else { const e = document.createElement('div'); e.className = 'it empty'; el.appendChild(e); } } };
   show('caseS', 4, [['金塊標本', 'goldspec', 'n'], ['達摩不倒翁', 'daruma', 'r'], ['貝殼標本', 'shell', 'n']]);

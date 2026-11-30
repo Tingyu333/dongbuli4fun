@@ -157,7 +157,7 @@
         .gfx-in { position: relative; width: min(340px, 92vw); display: flex; flex-direction: column; align-items: center; }
         .gfx-m { position: relative; width: 120px; height: 144px; }
         .gfx-mimg { width: 120px; height: 144px; image-rendering: pixelated; display: block; }
-        .gfx-knob { position: absolute; left: 57px; top: 87px; width: 6px; height: 18px; margin-top: -9px; background: #fff1c4; box-shadow: 0 0 0 1px #977630; border-radius: 1px; transform-origin: 50% 50%; }
+        .gfx-knob { position: absolute; left: 58px; top: 94px; width: 6px; height: 18px; margin-top: -9px; background: #fff1c4; box-shadow: 0 0 0 1px #977630; border-radius: 1px; transform-origin: 50% 50%; }
         .gfx-out { position: relative; width: 100%; min-height: 170px; margin-top: 8px; display: flex; align-items: center; justify-content: center; }
         .gfx-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; }
         .gfx-cell { position: relative; aspect-ratio: 1; border-radius: 8px; background: rgba(255, 255, 255, .08); display: flex; align-items: center; justify-content: center; }
@@ -298,10 +298,10 @@
         </div>
 
         <nav class="tabs" aria-label="小島">
-            <button type="button" class="tab" data-tab="shop"><img src="assets/xiaodao/icon-shop.png" alt="">商店</button>
-            <button type="button" class="tab" data-tab="depot"><img src="assets/xiaodao/icon-depot.png" alt="">倉庫</button>
-            <button type="button" class="tab" data-tab="gacha"><img src="assets/xiaodao/icon-gacha.png" alt="">扭蛋</button>
-            <button type="button" class="tab" data-tab="book"><img src="assets/xiaodao/icon-book.png" alt="">圖鑑</button>
+            <button type="button" class="tab" data-tab="shop"><img src="assets/xiaodao/icon-shop.png?v=20261130a" alt="">商店</button>
+            <button type="button" class="tab" data-tab="depot"><img src="assets/xiaodao/icon-depot.png?v=20261130a" alt="">倉庫</button>
+            <button type="button" class="tab" data-tab="gacha"><img src="assets/xiaodao/icon-gacha.png?v=20261130a" alt="">扭蛋</button>
+            <button type="button" class="tab" data-tab="book"><img src="assets/xiaodao/icon-book.png?v=20261130a" alt="">圖鑑</button>
         </nav>
     </div>
 
@@ -316,7 +316,7 @@
     <!-- 扭蛋動畫：轉把手 → 蛋掉出來 → 搖一搖 → 打開（點畫面跳過） -->
     <div id="gfx" class="gfx" hidden>
         <div class="gfx-in">
-            <div class="gfx-m"><img src="assets/xiaodao/gacha.png?v=20261122a" alt="" class="gfx-mimg"><i class="gfx-knob"></i></div>
+            <div class="gfx-m"><img src="assets/xiaodao/gacha.png?v=20261130a" alt="" class="gfx-mimg"><i class="gfx-knob"></i></div>
             <div id="gfxOut" class="gfx-out"></div>
             <p id="gfxTxt" class="gfx-txt"></p>
             <button type="button" id="gfxOk" class="btn main gfx-ok" hidden>好</button>
@@ -1081,7 +1081,7 @@
 
 
             // ===== 衣服、藏品、扭蛋、圖鑑（第五批）=====
-            const CL_IMG = new Image(), CO_IMG = new Image(), GA_IMG = 'assets/xiaodao/gacha.png?v=20261122a';
+            const CL_IMG = new Image(), CO_IMG = new Image(), GA_IMG = 'assets/xiaodao/gacha.png?v=20261130a';
             let itemsReady = Promise.all([[CL_IMG, 'clothes'], [CO_IMG, 'collect']].map(([im, n]) => new Promise(ok => { im.onload = ok; im.onerror = ok; im.src = `assets/xiaodao/${n}.png?v=20261130a`; })));
             itemsReady.then(() => { if ($('sheet').classList.contains('on')) renderSheet(); });
             const icoCache = new Map();
