@@ -514,6 +514,22 @@
   // 影子只在底座下面的（立燈、弧形落地燈；第二輪：小圖底下一大塊菱形像墊了地磚）：自己座標的 [u0, v0, u1, v1]
   const SHADOW = { lamp2: [.25, .25, .75, .75], lamp3: [.12, .12, .78, .78], table7: [.7, .7, 3.3, 3.3], table8: [.5, .6, 5.5, 3.4], sofa5: [[0, 0, 5, 2], [3.3, 2, 5, 4]] };
   const shadowRects = k => { const s0 = SHADOW[k]; return s0 ? (Array.isArray(s0[0]) ? s0 : [s0]) : null; };   // L 型沙發（後 20 件審稿：整個 5×4 的影子連缺角也有）分兩塊   // 餐桌（第三輪：四角是空的，整格的影子像墊了一塊地毯）只在桌子下面
+  // 展示櫃裡的藏品小圖：不要底下的台座（櫃子有層板），只取東西本身的範圍，面積平均縮到 10 格高以內，
+  //   再把半透明的邊切乾淨（不到一半就透明、其餘不透明），畫在整數格上 → 顏色保留、邊是硬的（2026-11-30 藏品審稿）
+  const miniCache = {};
+  function collMini(key, d) {
+    if (miniCache[key] || !COLL) return miniCache[key] || null;
+    const src = document.createElement('canvas'); src.width = 24; src.height = 20; const sx = src.getContext('2d', { willReadFrequently: true }); sx.drawImage(COLL, d[0], d[1], 24, 20, 0, 0, 24, 20);
+    const p = sx.getImageData(0, 0, 24, 20).data; let x0 = 24, y0 = 20, x1 = -1, y1 = -1;
+    for (let j = 0; j < 20; j++) for (let i = 0; i < 24; i++) if (p[(j * 24 + i) * 4 + 3] > 100) { x0 = Math.min(x0, i); x1 = Math.max(x1, i); y0 = Math.min(y0, j); y1 = Math.max(y1, j); }
+    if (x1 < 0) return null;
+    const w = x1 - x0 + 1, h = y1 - y0 + 1, f = Math.min(9 / h, 10 / w, .6), ow = Math.max(1, Math.round(w * f)), oh = Math.max(1, Math.round(h * f));
+    const out = document.createElement('canvas'); out.width = ow; out.height = oh; const ox = out.getContext('2d', { willReadFrequently: true });
+    ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high'; ox.drawImage(src, x0, y0, w, h, 0, 0, ow, oh);
+    const im = ox.getImageData(0, 0, ow, oh), q = im.data;
+    for (let k = 0; k < q.length; k += 4) q[k + 3] = q[k + 3] < 115 ? 0 : 255;
+    ox.putImageData(im, 0, 0); return (miniCache[key] = out);
+  }
   // 一個盒子（屋內和商店小圖共用）：正面原色、右側暗、頂面亮。2026-11-27 家具審稿：
   // 頂面前緣一顆亮邊（跟家門口屋簷、欄杆一樣）、木頭色的大面畫幾條淡木紋、很淺的顏色右側再暗一點（不然在米白底上看不見）、玻璃四邊亮邊
   const lum = c => { const a = hex(c); return a[0] * .3 + a[1] * .59 + a[2] * .11; };
@@ -770,7 +786,7 @@
           list2.forEach(itm => { const row = Math.floor(itm.at / per), col = itm.at % per, u = p.u0 + (col + .5) * (p.u1 - p.u0) / per, v = (p.v0 + p.v1) / 2, zz = p.z0 + 1 + row * (p.hh - 4) / p.rows;
             const [a, c] = P(u, v, zz), cdat = X.COLL[itm.key];
             if (cdat.r !== 'n') { x.fillStyle = X.RARE[cdat.r][1]; x.fillRect(Math.round(a) - 3, Math.round(c), 7, 1); }
-            if (COLL) { x.save(); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; const sz = p.gold ? 9 : 10; x.drawImage(COLL, cdat.d[0], cdat.d[1], cdat.d[2], cdat.d[3], a - sz / 2, c - sz + .5, sz, sz); x.restore(); } });
+            if (COLL) { const mi = collMini(itm.key, cdat.d); if (mi) x.drawImage(mi, Math.round(a) - (mi.width >> 1), Math.round(c) - mi.height); } });   // 硬邊小圖（2026-11-30 藏品審稿：原本平滑縮小、糊成一團）
           caseGlass(x, iso, b);
           if (night) emit.push(() => { x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .22; q([iso(b.x0, b.y1, b.z0), iso(b.x1, b.y1, b.z0), iso(b.x1, b.y1, b.z1), iso(b.x0, b.y1, b.z1)], '#ffd98a'); x.restore(); });
         }

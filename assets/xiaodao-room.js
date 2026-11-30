@@ -88,7 +88,7 @@
       const c = X.COLL[it.key], m = (it.at + .5) * slot, cx = long ? ix + m : ix + iw / 2, cy = long ? iy + ih / 2 + .3 : iy + m;
       x.fillStyle = 'rgba(40,60,70,.25)'; x.fillRect(cx - sz * .4, cy + sz / 2 - .3, sz * .8, .6);
       if (c.r !== 'n') { x.fillStyle = X.RARE[c.r][1]; x.fillRect(cx - sz * .45, cy + sz / 2 - .1, sz * .9, .5); }
-      if (COATLAS) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(COATLAS, c.d[0], c.d[1], c.d[2], c.d[3], cx - sz / 2, cy - sz / 2, sz, sz); x.imageSmoothingEnabled = false; }
+      if (COATLAS) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(COATLAS, c.d[0], c.d[1], c.d[2], c.d[3] - 4, cx - sz / 2, cy - sz / 2 + sz / 6, sz, sz * 5 / 6); x.imageSmoothingEnabled = false; }   // 不要藏品圖底下的台座（2026-11-30）
     });
     x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(ix, iy, iw, ih);
     x.save(); x.beginPath(); x.rect(ix, iy, iw, ih); x.clip(); x.fillStyle = 'rgba(255,255,255,.4)';   // 玻璃的斜反光
