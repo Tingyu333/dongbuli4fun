@@ -73,7 +73,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-11-27g';
+var BACKEND_VERSION = '2026-11-30a';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -4741,14 +4741,16 @@ function findSave(lineId, game) {
     var row = i + 2, v = sheet.getRange(row, 1, 1, 10).getValues()[0], data = null, meta = {};
     try { data = JSON.parse(v[5] || 'null'); } catch (e) { }
     try { meta = JSON.parse(v[6] || '{}') || {}; } catch (e) { }
-    return { row: row, rev: Number(v[3]) || 0, data: data, meta: meta };
+    return { row: row, rev: Number(v[3]) || 0, data: data, meta: meta, created: v[0] };
   }
   return null;
 }
 
 function writeSave(lineId, game, rec) {
   var sheet = savesSheet(), now = new Date(), d = rec.data || {};
-  var vals = [rec.created || now, lineId, game, rec.rev, now, JSON.stringify(rec.data), JSON.stringify(rec.meta), String(d.name || ''), Number(d.stage) || 0, Math.round(rec.meta.E || 0)];
+  // A 欄成立時間：用帳本記的 meta.created（2026-11-30 修：以前每次存檔都被蓋成現在，排行榜的「第 N 天」永遠是 1）
+  var made = rec.meta && rec.meta.created ? new Date(rec.meta.created) : (rec.created || now);
+  var vals = [made, lineId, game, rec.rev, now, JSON.stringify(rec.data), JSON.stringify(rec.meta), String(d.name || ''), Number(d.stage) || 0, Math.round(rec.meta.E || 0)];
   if (rec.row) sheet.getRange(rec.row, 1, 1, 10).setValues([vals]);
   else { sheet.appendRow(vals); rec.row = sheet.getLastRow(); sheet.getRange(rec.row, 2).setNumberFormat('@'); }
 }
@@ -4955,7 +4957,8 @@ function companyBoard() {
   rows.forEach(function (r) {
     var id = String(r[1] || '');
     if (!id || String(r[2]) !== 'company' || !String(r[7] || '').trim()) return;
-    var t = r[0] instanceof Date ? r[0].getTime() : Date.parse(r[0]);
+    var meta = {}; try { meta = JSON.parse(r[6] || '{}') || {}; } catch (e) { }
+    var t = Number(meta.created) || (r[0] instanceof Date ? r[0].getTime() : Date.parse(r[0]));   // 成立時間看帳本（A 欄以前會被蓋掉）
     out[id] = { name: String(r[7]).replace(/^'/, '').slice(0, 24), stage: Math.max(0, Math.min(COMPANY_STAGES.length - 1, Number(r[8]) || 0)),
       earned: Math.max(0, Math.round(Number(r[9]) || 0)), days: isFinite(t) ? Math.floor((now - t) / 864e5) + 1 : 1, founder: !!founder && id === founder, paid: companyPaid(r[5]) };
   });
