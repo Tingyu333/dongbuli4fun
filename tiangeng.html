@@ -6,11 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>田・耕 | 丼步喱</title>
     <meta name="robots" content="noindex">
-    <meta name="description" content="二十七樓頂樓的田：播種、澆水，熟了用割的、拔的、摘的收下來，交給網站裡的店。">
+    <meta name="description" content="二十七樓頂樓的田：播種、澆水，熟了用割的、拔的、摘的收下來，賣給菜販。">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="丼步喱・絆">
     <meta property="og:title" content="田・耕｜丼步喱">
-    <meta property="og:description" content="二十七樓頂樓的田：播種、澆水，熟了用割的、拔的、摘的收下來，交給網站裡的店。">
+    <meta property="og:description" content="二十七樓頂樓的田：播種、澆水，熟了用割的、拔的、摘的收下來，賣給菜販。">
     <meta property="og:image" content="https://tingyu333.github.io/dongbuli4fun/assets/og.png?v=2">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="1200">
@@ -92,14 +92,6 @@
 
         .row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
         .list > * + * { border-top: 1px solid rgb(var(--wabi-sub) / .6); }
-        .order { padding: .8rem 0; }
-        .order h3 { font-size: 14px; letter-spacing: .12em; color: rgb(var(--wabi-dark)); }
-        .chip {
-            display: inline-block; padding: 0 .4rem; margin: 2px 4px 2px 0; border: 1px solid rgb(var(--wabi-sub));
-            font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .04em; color: rgb(var(--wabi-dark));
-        }
-        .chip.ok { border-color: rgb(var(--wabi-dark)); }
-        .chip.lack { color: rgb(var(--wabi-accent)); }
         .stamp {
             display: inline-block; padding: 0 .35rem; border: 1px solid rgb(var(--wabi-shu)); color: rgb(var(--wabi-shu));
             font-family: 'Noto Sans TC', sans-serif; font-size: 10px; letter-spacing: .1em; line-height: 1.6;
@@ -140,7 +132,7 @@
         <div class="text-center mb-6">
             <span class="text-xs font-sans tracking-widest text-wabi-accent block mb-2">ROOFTOP FIELDS</span>
             <h1 class="text-3xl font-light text-wabi-dark tracking-widest">田・耕</h1>
-            <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">二十七樓頂樓的田。種下去，等它長，交給樓下的店。</p>
+            <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">二十七樓頂樓的田。種下去，等它長，賣給樓下的菜販。</p>
         </div>
 
         <!-- 還沒開放：網址加 ?preview 才進得去（試玩錢包，存在這支手機） -->
@@ -164,16 +156,12 @@
                 <div id="seeds" class="seeds"></div>
             </section>
 
-            <div id="tabs" class="seg mt-6" style="grid-template-columns:repeat(3,minmax(0,1fr))">
-                <button type="button" data-tab="orders" aria-pressed="true">訂單</button>
-                <button type="button" data-tab="store" aria-pressed="false">倉庫・菜販</button>
+            <div id="tabs" class="seg mt-6" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+                <button type="button" data-tab="store" aria-pressed="true">倉庫・菜販</button>
                 <button type="button" data-tab="farm" aria-pressed="false">農場</button>
             </div>
 
-            <section id="tab-orders" class="card px-4 py-2 mt-2">
-                <div id="orders" class="list"></div>
-            </section>
-            <section id="tab-store" class="card px-4 py-2 mt-2" hidden>
+            <section id="tab-store" class="card px-4 py-2 mt-2">
                 <div id="store" class="list"></div>
             </section>
             <section id="tab-farm" class="card px-4 py-3 mt-2" hidden>
@@ -199,18 +187,18 @@
     // 收法：cut 割（葉菜，橫著劃一刀）、pull 拔（根莖，按住往上甩）、pick 摘（果實，看甜度條點下去）
     // 菜販價 2026-11-30 使用者要調高：全部約 ×1.5（種子沒動）
     const CROPS = [
-        { k: 'qjc', name: '青江菜', how: 'cut', min: 3, seed: 20, price: 180, st: 0, who: 'captain' },
-        { k: 'lb', name: '蘿蔔', how: 'pull', min: 15, seed: 60, price: 500, st: 0, who: 'zaocan' },
-        { k: 'cm', name: '草莓', how: 'pick', min: 60, seed: 150, price: 1100, st: 0, who: 'apple' },
-        { k: 'dg', name: '地瓜', how: 'pull', min: 240, seed: 300, price: 2000, st: 0, who: 'raccoon' },
-        { k: 'kx', name: '空心菜', how: 'cut', min: 30, seed: 120, price: 1050, st: 1, who: 'cat' },
-        { k: 'fq', name: '番茄', how: 'pick', min: 120, seed: 300, price: 2100, st: 1, who: 'julie' },
-        { k: 'hd', name: '黃豆', how: 'pull', min: 360, seed: 600, price: 3800, st: 1, who: 'zaocan' },
-        { k: 'cy', name: '茶葉', how: 'pick', min: 180, seed: 500, price: 3600, st: 2, who: 'zaocan' },
-        { k: 'mls', name: '馬鈴薯', how: 'pull', min: 480, seed: 900, price: 6000, st: 2, who: 'nugget' },
-        { k: 'hmg', name: '哈密瓜', how: 'pick', min: 300, seed: 1000, price: 5500, st: 3, who: 'crow' },
-        { k: 'glc', name: '高麗菜', how: 'cut', min: 540, seed: 1300, price: 7200, st: 3, who: 'dog' },
-        { k: 'xg', name: '西瓜', how: 'pick', min: 600, seed: 1800, price: 11000, st: 4, who: 'mole' },
+        { k: 'qjc', name: '青江菜', how: 'cut', min: 3, seed: 20, price: 180, st: 0 },
+        { k: 'lb', name: '蘿蔔', how: 'pull', min: 15, seed: 60, price: 500, st: 0 },
+        { k: 'cm', name: '草莓', how: 'pick', min: 60, seed: 150, price: 1100, st: 0 },
+        { k: 'dg', name: '地瓜', how: 'pull', min: 240, seed: 300, price: 2000, st: 0 },
+        { k: 'kx', name: '空心菜', how: 'cut', min: 30, seed: 120, price: 1050, st: 1 },
+        { k: 'fq', name: '番茄', how: 'pick', min: 120, seed: 300, price: 2100, st: 1 },
+        { k: 'hd', name: '黃豆', how: 'pull', min: 360, seed: 600, price: 3800, st: 1 },
+        { k: 'cy', name: '茶葉', how: 'pick', min: 180, seed: 500, price: 3600, st: 2 },
+        { k: 'mls', name: '馬鈴薯', how: 'pull', min: 480, seed: 900, price: 6000, st: 2 },
+        { k: 'hmg', name: '哈密瓜', how: 'pick', min: 300, seed: 1000, price: 5500, st: 3 },
+        { k: 'glc', name: '高麗菜', how: 'cut', min: 540, seed: 1300, price: 7200, st: 3 },
+        { k: 'xg', name: '西瓜', how: 'pick', min: 600, seed: 1800, price: 11000, st: 4 },
     ];
     const C = Object.fromEntries(CROPS.map(c => [c.k, c]));
     const HOW = { cut: '割', pull: '拔', pick: '摘' };
@@ -229,29 +217,12 @@
     const NEAT_FAST = 1.05;      // 種得整齊：再快 5%
     const UPS = [
         { k: 'sprinkler', name: '灑水器', prices: [80000], fx: () => '自動幫全部的田澆水，澆水變成選用' },
-        { k: 'board', name: '訂單板', prices: [50000, 300000], fx: v => `同時 ${4 + v} 張訂單，加成多 0.1` },
         { k: 'compost', name: '堆肥', prices: [150000, 800000], fx: v => `每種作物再快${v ? '兩' : '一'}成` },
     ];
-    const BUYERS = {
-        captain: { name: '青江菜船長', lines: ['出港前要裝滿。', '青江菜要新鮮的，船上吃。', '本船只收自己人種的菜。'] },
-        zaocan: { name: '大橋頭早餐店', lines: ['今天也拜託了。'] },
-        apple: { name: '蘋果鴨甜點店', lines: ['草莓蛋糕缺草莓。', '只要最紅的那種。'] },
-        raccoon: { name: '浣熊大王', lines: ['礦坑便當要地瓜。', '金子換地瓜。不對，錢換地瓜。'] },
-        cat: { name: '店貓', lines: ['（把訂單推過來）', '空心菜。不要問。'] },
-        julie: { name: '茱莉鴨', lines: ['我要煮湯。', '番茄要軟一點的。'] },
-        nugget: { name: '雞塊（私人訂單）', lines: ['這是我自己要吃的薯餅，不要跟店裡說。', '馬鈴薯。越多越好。'] },
-        crow: { name: '小吳鴨', lines: ['哈密瓜，給熬夜的人。', '網管也要吃水果。'] },
-        dog: { name: '坐洗部的狗', lines: ['汪（高麗菜）', '汪汪（要很大顆）'] },
-        mole: { name: '鼴鼠', lines: ['西瓜要從上面摘，不要從下面挖。', '地底下很熱。'] },
-    };
-    // 同一個人訂不同的東西，台詞照第一樣作物（早餐店的蘿蔔、黃豆、茶葉各一句）
-    const CROP_LINES = { lb: ['蘿蔔糕今天又賣完了。', '蘿蔔要白、要重。'], hd: ['豆漿要現磨的，豆子要好。'], cy: ['紅茶要用自己種的才夠味。'] };
-    // 每張訂單大概多少錢（菜販價算）：照模擬一天的量的一成左右，交十來張就是一天
-    const ORDER_VALUE = [5000, 13500, 33000, 67500, 105000];   // 2026-11-30 菜價 ×1.5，訂單份數不變所以一起 ×1.5
 
     // ================= 2. 存檔（試玩：存在這支手機） =================
     const KEY = 'dongbuli-tiangeng-preview', TRIAL_MONEY = 30000;
-    const fresh = () => ({ v: 1, wallet: TRIAL_MONEY, shift: 0, stage: 0, plots: [], stock: {}, orders: [], up: {}, seed: 'qjc', area: 0, tab: 'orders', earned: 0, sold: 0, delivered: 0, created: Date.now() });
+    const fresh = () => ({ v: 1, wallet: TRIAL_MONEY, shift: 0, stage: 0, plots: [], stock: {}, up: {}, seed: 'qjc', area: 0, tab: 'store', earned: 0, sold: 0, created: Date.now() });
     let S = null;
     try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
     if (!S || S.v !== 1) S = fresh();
@@ -262,6 +233,8 @@
         S.up = S.up || {}; S.stock = S.stock || {};
         Object.values(S.stock).forEach(x => { if (x.g) { x.n += x.g; x.g = 0; } });   // 不評等了：上等併進來
         if (!C[S.seed]) S.seed = 'qjc';
+        if (S.tab !== 'farm') S.tab = 'store';   // 訂單拿掉了
+        delete S.orders;
     }
     fixup();
     let saveT = 0;
@@ -310,57 +283,7 @@
     }
     const have = k => S.stock[k] ? S.stock[k].g + S.stock[k].n : 0;
 
-    // ================= 4. 訂單 =================
-    const slots = () => 3 + lv('board');
-    const bonusAdd = () => 0.1 * lv('board');
-    function makeOrder() {
-        const pool = CROPS.filter(unlocked);
-        const rush = Math.random() < 0.15;
-        const kinds = rush ? 1 : (Math.random() < 0.45 ? 1 : Math.random() < 0.7 ? 2 : 3);
-        const ks = [];
-        while (ks.length < Math.min(kinds, pool.length)) { const c = pick(pool); if (!ks.includes(c.k)) ks.push(c.k); }
-        const target = ORDER_VALUE[S.stage] * rand(0.7, 1.3) * (rush ? 0.6 : 1);
-        const items = ks.map(k => ({ k, q: Math.max(1, Math.round(target / ks.length / C[k].price)) }));
-        const bonus = rush ? 2 : [1.3, 1.45, 1.6][ks.length - 1];
-        const who = C[ks[0]].who;
-        return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), who, line: pick(CROP_LINES[ks[0]] || BUYERS[who].lines), items, bonus, rush, until: rush ? now() + 2 * HOUR : 0, wait: 0 };
-    }
-    function fillOrders() {
-        const t = now();
-        S.orders = S.orders.filter(o => !(o.rush && o.until && t > o.until));
-        while (S.orders.length < slots()) S.orders.push(makeOrder());
-        S.orders.forEach((o, i) => { if (o.wait && t >= o.wait) S.orders[i] = makeOrder(); });
-    }
-    function canDeliver(o) { return o.items.every(it => have(it.k) >= it.q); }
-    function orderPay(o) {
-        let sum = 0;
-        o.items.forEach(it => {
-            const s = S.stock[it.k] || { g: 0, n: 0 };
-            const g = Math.min(s.g, it.q), n = it.q - g;
-            sum += (g * GOOD + n) * C[it.k].price;
-        });
-        return Math.round(sum * (o.bonus + (o.rush ? 0 : bonusAdd())));
-    }
-    function deliver(i) {
-        const o = S.orders[i];
-        if (!o || o.wait || !canDeliver(o)) return;
-        const pay = orderPay(o);
-        o.items.forEach(it => {
-            const s = S.stock[it.k];
-            const g = Math.min(s.g, it.q);
-            s.g -= g; s.n -= it.q - g;
-        });
-        S.wallet += pay; S.earned += pay; S.delivered = (S.delivered || 0) + 1;
-        S.orders[i] = makeOrder();
-        toast(`${BUYERS[o.who].name}：謝啦。+${fmt(pay)}`);
-        save(); renderAll();
-    }
-    function skipOrder(i) {   // 換一張：這格十分鐘後補新的
-        const o = S.orders[i];
-        if (!o || o.wait) return;
-        o.wait = now() + 10 * MIN;
-        save(); renderOrders();
-    }
+    // ================= 4. 菜販（2026-11-30 使用者：「移除訂單功能，我想單純一點」→ 收下來的只賣給菜販） =================
     function sell(k, all) {
         const s = S.stock[k];
         if (!s || !(s.g + s.n)) return;
@@ -710,30 +633,9 @@
             </button>`;
         }).join('');
     }
-    function itemChips(o) {
-        return o.items.map(it => { const h = have(it.k), ok = h >= it.q; return `<span class="chip ${ok ? 'ok' : 'lack'}">${C[it.k].name} ${Math.min(h, it.q)}/${it.q}</span>`; }).join('');
-    }
-    function renderOrders() {
-        fillOrders();
-        const t = now();
-        $('orders').innerHTML = S.orders.map((o, i) => {
-            if (o.wait) return `<div class="order"><p class="tiny sub sans">這格的訂單換掉了，${leftText(o.wait - t)}後補新的。</p></div>`;
-            const b = BUYERS[o.who], bonus = o.bonus + (o.rush ? 0 : bonusAdd());
-            const ok = canDeliver(o);
-            return `<div class="order">
-                <div class="row"><h3>${b.name}</h3><span>${o.rush ? `<span class="stamp">急單</span> ` : ''}<span class="num tiny sub">×${bonus.toFixed(2).replace(/0$/, '')}</span></span></div>
-                <p class="tiny sub sans mt-1">「${o.line}」${o.rush ? `　還剩 ${leftText(o.until - t)}` : ''}</p>
-                <div class="mt-1">${itemChips(o)}</div>
-                <div class="row mt-2">
-                    <span class="num ink tiny">${ok ? `交貨拿 ${fmt(orderPay(o))}` : '倉庫還不夠'}</span>
-                    <span><button type="button" class="btn small" data-skip="${i}">換一張</button> <button type="button" class="btn small ${ok ? 'solid' : ''}" data-deliver="${i}" ${ok ? '' : 'disabled'}>交貨</button></span>
-                </div>
-            </div>`;
-        }).join('');
-    }
     function renderStore() {
         const ks = CROPS.filter(c => have(c.k));
-        if (!ks.length) { $('store').innerHTML = `<p class="py-4 tiny sub sans">倉庫是空的。熟了的作物收下來會放在這裡，可以囤著交訂單，也可以直接賣給菜販。</p>`; return; }
+        if (!ks.length) { $('store').innerHTML = `<p class="py-4 tiny sub sans">倉庫是空的。熟了的作物收下來會放在這裡，想囤著或馬上賣給菜販都可以。</p>`; return; }
         const total = ks.reduce((s, c) => s + (S.stock[c.k].g * GOOD + S.stock[c.k].n) * c.price, 0);
         $('store').innerHTML = `<p class="py-2 tiny sub sans">全部賣給菜販值 <b class="num ink">${fmt(total)}</b></p>` + ks.map(c => {
             const s = S.stock[c.k];
@@ -745,7 +647,7 @@
     }
     function renderFarm() {
         const st = STAGES[S.stage], nx = STAGES[S.stage + 1];
-        let h = `<p class="ink" style="letter-spacing:.12em">${st.name}</p><p class="tiny sub sans">${st.plots} 塊田　賣出累計 ${fmt(S.earned || 0)}・交了 ${S.delivered || 0} 張訂單</p>`;
+        let h = `<p class="ink" style="letter-spacing:.12em">${st.name}</p><p class="tiny sub sans">${st.plots} 塊田　賣出累計 ${fmt(S.earned || 0)}</p>`;
         if (nx) {
             const newCrops = CROPS.filter(c => c.st === S.stage + 1).map(c => c.name).join('、');
             h += `<div class="row mt-3"><span><span class="ink tiny sans">擴建成 ${nx.name}</span><br><span class="tiny sub sans">${nx.plots} 塊田${newCrops ? `、可以種${newCrops}` : ''}</span></span>
@@ -769,12 +671,11 @@
     }
     function renderTabs() {
         document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === S.tab));
-        ['orders', 'store', 'farm'].forEach(k => { $('tab-' + k).hidden = S.tab !== k; });
+        ['store', 'farm'].forEach(k => { $('tab-' + k).hidden = S.tab !== k; });
     }
     function renderAll() {
         growAll();
         renderTop(); renderSeeds(); renderTabs();
-        if (S.tab === 'orders') renderOrders();
         if (S.tab === 'store') renderStore();
         if (S.tab === 'farm') renderFarm();
         sizeCanvas();
@@ -786,8 +687,6 @@
         if (d.seed) { S.seed = d.seed; note(`選了${C[d.seed].name}：${leftText(C[d.seed].min * MIN * (1 - 0.1 * lv('compost')))}熟，菜販一份 ${fmt(C[d.seed].price)}。用手指劃過空田就種下去。`); saveSoon(); renderSeeds(); return; }
         if (d.area) { S.area = +d.area; saveSoon(); renderAll(); wake(); return; }
         if (d.tab) { S.tab = d.tab; saveSoon(); renderAll(); return; }
-        if (d.deliver) { deliver(+d.deliver); return; }
-        if (d.skip) { skipOrder(+d.skip); return; }
         if (d.sell1) { sell(d.sell1, false); return; }
         if (d.sellall) { sell(d.sellall, true); return; }
         if ('expand' in d) {
@@ -812,12 +711,11 @@
         }
     });
 
-    // 每秒更新倒數（訂單、田的時間）
+    // 每秒更新倒數（田的時間）
     setInterval(() => {
         if (document.hidden) return;
         growAll();
         renderTop();
-        if (S.tab === 'orders') renderOrders();
         if (S.tab === 'farm') renderFarm();
     }, 1000);
     setInterval(() => { if (!document.hidden) save(); }, 10000);
