@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>田・耕 | 丼步喱</title>
+    <meta name="robots" content="noindex">
+    <meta name="description" content="二十七樓頂樓的田：播種、澆水，熟了用割的、拔的、摘的收下來，交給網站裡的店。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="丼步喱・絆">
+    <meta property="og:title" content="田・耕｜丼步喱">
+    <meta property="og:description" content="二十七樓頂樓的田：播種、澆水，熟了用割的、拔的、摘的收下來，交給網站裡的店。">
+    <meta property="og:image" content="https://tingyu333.github.io/dongbuli4fun/assets/og.png?v=2">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="1200">
+    <meta property="og:url" content="https://tingyu333.github.io/dongbuli4fun/tiangeng.html">
+    <meta name="twitter:card" content="summary">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/theme.css?v=20261116d">
+    <script src="assets/theme.js?v=20261117c"></script>
+    <style>
+        /* 田：手指在上面播種、澆水、割、拔、摘，不能捲動頁面，長按也不能跳出系統選單 */
+        .farm, .farm * {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        #cv {
+            display: block;
+            width: 100%;
+            touch-action: none;
+            border-radius: 4px;
+        }
+
+        .card {
+            background: rgb(var(--wabi-bg));
+            border: 1px solid rgb(var(--wabi-sub) / .7);
+            border-radius: 3px;
+            box-shadow: 0 20px 60px -15px rgba(0, 0, 0, .05);
+        }
+
+        .sans { font-family: 'Noto Sans TC', sans-serif; }
+        .num { font-family: 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; }
+        .ink { color: rgb(var(--wabi-dark)); }
+        .sub { color: rgb(var(--wabi-accent)); }
+        .shu { color: rgb(var(--wabi-shu)); }
+        .tiny { font-size: 11px; letter-spacing: .08em; }
+
+        .bar {
+            display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+            font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .08em;
+        }
+
+        .seg { display: grid; gap: 4px; }
+        .seg button {
+            min-height: 40px; padding: .35rem .2rem; border: 1px solid rgb(var(--wabi-sub));
+            font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .1em;
+            color: rgb(var(--wabi-accent)); background: transparent; touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .seg button[aria-pressed="true"] { border-color: rgb(var(--wabi-dark)); color: rgb(var(--wabi-dark)); background: rgb(var(--wabi-sub) / .35); }
+        .seg button b { display: block; font-weight: 400; font-size: 10px; letter-spacing: .04em; opacity: .75; }
+
+        .seeds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+        .seed {
+            min-height: 58px; padding: .3rem .15rem; border: 1px solid rgb(var(--wabi-sub));
+            background: transparent; color: rgb(var(--wabi-dark)); touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent; font-family: 'Noto Sans TC', sans-serif; line-height: 1.3;
+        }
+        .seed .n { display: block; font-size: 13px; letter-spacing: .1em; }
+        .seed .t { display: block; font-size: 10px; color: rgb(var(--wabi-accent)); letter-spacing: .02em; }
+        .seed[aria-pressed="true"] { border-color: rgb(var(--wabi-dark)); box-shadow: inset 0 0 0 1px rgb(var(--wabi-dark)); }
+        .seed:disabled { opacity: .35; }
+
+        .btn {
+            min-height: 40px; padding: .4rem .9rem; border: 1px solid rgb(var(--wabi-dark));
+            color: rgb(var(--wabi-dark)); background: transparent; font-family: 'Noto Sans TC', sans-serif;
+            font-size: 12px; letter-spacing: .12em; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+            white-space: nowrap;
+        }
+        .btn:active { background: rgb(var(--wabi-dark)); color: rgb(var(--wabi-bg)); }
+        .btn:disabled { opacity: .3; }
+        .btn.solid { background: rgb(var(--wabi-dark)); color: rgb(var(--wabi-bg)); }
+        .btn.small { min-height: 34px; padding: .25rem .6rem; font-size: 11px; letter-spacing: .08em; }
+
+        .row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+        .list > * + * { border-top: 1px solid rgb(var(--wabi-sub) / .6); }
+        .order { padding: .8rem 0; }
+        .order h3 { font-size: 14px; letter-spacing: .12em; color: rgb(var(--wabi-dark)); }
+        .chip {
+            display: inline-block; padding: 0 .4rem; margin: 2px 4px 2px 0; border: 1px solid rgb(var(--wabi-sub));
+            font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .04em; color: rgb(var(--wabi-dark));
+        }
+        .chip.ok { border-color: rgb(var(--wabi-dark)); }
+        .chip.lack { color: rgb(var(--wabi-accent)); }
+        .stamp {
+            display: inline-block; padding: 0 .35rem; border: 1px solid rgb(var(--wabi-shu)); color: rgb(var(--wabi-shu));
+            font-family: 'Noto Sans TC', sans-serif; font-size: 10px; letter-spacing: .1em; line-height: 1.6;
+        }
+        .trial {
+            border: 1px dashed rgb(var(--wabi-accent) / .7); padding: .7rem .8rem; border-radius: 3px;
+            font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .06em; color: rgb(var(--wabi-accent));
+        }
+        [hidden] { display: none !important; }
+        /* 左下的晝夜鈕會蓋到田和種子，這頁藏起來（夜間模式照樣照時間、手機設定自動切） */
+        .theme-toggle { display: none !important; }
+        .note { min-height: 2.9rem; font-size: 13px; letter-spacing: .08em; color: rgb(var(--wabi-dark)); line-height: 1.6; }
+    </style>
+    <link rel="stylesheet" href="assets/tailwind.css?v=20261121c">
+</head>
+
+<body
+    class="text-wabi-text font-serif leading-loose antialiased selection:bg-wabi-accent selection:text-white min-h-screen flex flex-col overflow-x-hidden">
+
+    <nav
+        class="fixed top-0 w-full px-4 py-5 md:p-8 flex justify-between items-center z-40 bg-wabi-bg/90 backdrop-blur-sm border-b border-stone-100">
+        <a href="index.html"
+            class="text-base md:text-xl font-bold tracking-[0.1em] md:tracking-widest-xl uppercase whitespace-nowrap hover:text-black transition-colors duration-300">DongBuLi</a>
+        <div class="flex gap-3 md:gap-8">
+            <a href="index.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">首頁・歸</a>
+            <a href="reviews.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">留言・絆</a>
+            <a href="about.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">關於・絆</a>
+            <a href="member.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">會員・我</a>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-md mx-auto pt-24 md:pt-32 pb-16 px-6 w-full">
+
+        <div class="text-center mb-6">
+            <span class="text-xs font-sans tracking-widest text-wabi-accent block mb-2">ROOFTOP FIELDS</span>
+            <h1 class="text-3xl font-light text-wabi-dark tracking-widest">田・耕</h1>
+            <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">二十七樓頂樓的田。種下去，等它長，交給樓下的店。</p>
+        </div>
+
+        <!-- 還沒開放：網址加 ?preview 才進得去（試玩錢包，存在這支手機） -->
+        <section id="gate" class="card px-5 py-8 text-center" hidden>
+            <p class="text-sm ink tracking-widest leading-relaxed">頂樓還在整地。</p>
+            <p class="mt-2 tiny sub sans">土翻好了就開放，先去別的地方打工吧。</p>
+            <a href="member.html" class="btn inline-block mt-5">回會員・我</a>
+        </section>
+
+        <div id="main" hidden>
+            <section class="farm card px-4 pt-4 pb-4">
+                <div class="bar">
+                    <span id="stageLine" class="ink"></span>
+                    <span class="num ink"><span class="sub tiny" id="walletTag">試玩錢包</span> <b id="money" style="font-weight:500"></b></span>
+                </div>
+                <p id="note" class="note mt-2"></p>
+                <div id="areas" class="seg mt-1" hidden></div>
+                <canvas id="cv" class="mt-2" aria-label="頂樓的田"></canvas>
+                <p class="tiny sub sans mt-3 mb-1">種子（先點一種，再用手指劃過空田）</p>
+                <div id="seeds" class="seeds"></div>
+            </section>
+
+            <div id="tabs" class="seg mt-6" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+                <button type="button" data-tab="orders" aria-pressed="true">訂單</button>
+                <button type="button" data-tab="store" aria-pressed="false">倉庫・菜販</button>
+                <button type="button" data-tab="farm" aria-pressed="false">農場</button>
+            </div>
+
+            <section id="tab-orders" class="card px-4 py-2 mt-2">
+                <div id="orders" class="list"></div>
+            </section>
+            <section id="tab-store" class="card px-4 py-2 mt-2" hidden>
+                <div id="store" class="list"></div>
+            </section>
+            <section id="tab-farm" class="card px-4 py-3 mt-2" hidden>
+                <div id="farmInfo"></div>
+            </section>
+
+            <div id="trial" class="trial mt-6"></div>
+
+            <p class="mt-6 text-[11px] text-stone-400 font-sans tracking-widest leading-relaxed text-center">遊戲幣只在網站裡用，不能儲值，也不能換成現金或獎品。</p>
+        </div>
+    </main>
+
+    <script>
+    (function () {
+    const $ = id => document.getElementById(id);
+    const OPEN = false;   // 還沒開放（使用者 2026-11-30：先試玩，不要直接上線）；網址加 ?preview 才進得去
+    const PREVIEW = /[?&]preview\b/.test(location.search);
+    if (!OPEN && !PREVIEW) { $('gate').hidden = false; return; }
+    $('main').hidden = false;
+
+    // ================= 1. 規則（企劃 docs/plans/tiangeng/README.md 第一版數字） =================
+    const MIN = 60000, HOUR = 3600000;
+    // 收法：cut 割（葉菜，橫著劃一刀）、pull 拔（根莖，按住往上甩）、pick 摘（果實，看甜度條點下去）
+    const CROPS = [
+        { k: 'qjc', name: '青江菜', how: 'cut', min: 3, seed: 20, price: 120, st: 0, who: 'captain' },
+        { k: 'lb', name: '蘿蔔', how: 'pull', min: 15, seed: 60, price: 330, st: 0, who: 'zaocan' },
+        { k: 'cm', name: '草莓', how: 'pick', min: 60, seed: 150, price: 750, st: 0, who: 'apple' },
+        { k: 'dg', name: '地瓜', how: 'pull', min: 240, seed: 300, price: 1350, st: 0, who: 'raccoon' },
+        { k: 'kx', name: '空心菜', how: 'cut', min: 30, seed: 120, price: 700, st: 1, who: 'cat' },
+        { k: 'fq', name: '番茄', how: 'pick', min: 120, seed: 300, price: 1400, st: 1, who: 'julie' },
+        { k: 'hd', name: '黃豆', how: 'pull', min: 360, seed: 600, price: 2500, st: 1, who: 'zaocan' },
+        { k: 'cy', name: '茶葉', how: 'pick', min: 180, seed: 500, price: 2400, st: 2, who: 'zaocan' },
+        { k: 'mls', name: '馬鈴薯', how: 'pull', min: 480, seed: 900, price: 4000, st: 2, who: 'nugget' },
+        { k: 'hmg', name: '哈密瓜', how: 'pick', min: 300, seed: 1000, price: 3700, st: 3, who: 'crow' },
+        { k: 'glc', name: '高麗菜', how: 'cut', min: 540, seed: 1300, price: 4800, st: 3, who: 'dog' },
+        { k: 'xg', name: '西瓜', how: 'pick', min: 600, seed: 1800, price: 7400, st: 4, who: 'mole' },
+    ];
+    const C = Object.fromEntries(CROPS.map(c => [c.k, c]));
+    const HOW = { cut: '割', pull: '拔', pick: '摘' };
+    const STAGES = [
+        { name: '壹 頂樓一角', plots: 6, cost: 0 },
+        { name: '貳 半個頂樓', plots: 12, cost: 60000 },
+        { name: '參 整片頂樓', plots: 20, cost: 300000 },
+        { name: '肆 頂樓加溫室', plots: 30, cost: 1000000 },
+        { name: '伍 空中農場', plots: 40, cost: 2500000 },
+    ];
+    const AREAS = [{ name: '頂樓', from: 0, to: 20 }, { name: '溫室', from: 20, to: 30 }, { name: '隔壁頂樓', from: 30, to: 40 }];
+    const NUM = ['壹', '貳', '參', '肆', '伍'];
+    const GOOD = 1.2;            // 上等 ×1.2
+    const WATER_FAST = 1.25;     // 澆過水：長得快 25%（只要八成時間）
+    const NEAT_FAST = 1.05;      // 種得整齊：再快 5%
+    const UPS = [
+        { k: 'sprinkler', name: '灑水器', prices: [80000], fx: () => '自動幫全部的田澆水，澆水變成選用' },
+        { k: 'sickle', name: '好鐮刀', prices: [20000, 100000], fx: v => `割的時候「上等」比較好拿（${v ? '再' : ''}寬一點）` },
+        { k: 'glove', name: '好手套', prices: [20000, 100000], fx: v => `拔、摘的「上等」比較好拿（${v ? '再' : ''}寬一點）` },
+        { k: 'board', name: '訂單板', prices: [50000, 300000], fx: v => `同時 ${4 + v} 張訂單，加成多 0.1` },
+        { k: 'compost', name: '堆肥', prices: [150000, 800000], fx: v => `每種作物再快${v ? '兩' : '一'}成` },
+    ];
+    const BUYERS = {
+        captain: { name: '青江菜船長', lines: ['出港前要裝滿。', '青江菜要新鮮的，船上吃。', '本船只收自己人種的菜。'] },
+        zaocan: { name: '大橋頭早餐店', lines: ['今天也拜託了。'] },
+        apple: { name: '蘋果鴨甜點店', lines: ['草莓蛋糕缺草莓。', '只要最紅的那種。'] },
+        raccoon: { name: '浣熊大王', lines: ['礦坑便當要地瓜。', '金子換地瓜。不對，錢換地瓜。'] },
+        cat: { name: '店貓', lines: ['（把訂單推過來）', '空心菜。不要問。'] },
+        julie: { name: '茱莉鴨', lines: ['我要煮湯。', '番茄要軟一點的。'] },
+        nugget: { name: '雞塊（私人訂單）', lines: ['這是我自己要吃的薯餅，不要跟店裡說。', '馬鈴薯。越多越好。'] },
+        crow: { name: '小吳鴨', lines: ['哈密瓜，給熬夜的人。', '網管也要吃水果。'] },
+        dog: { name: '坐洗部的狗', lines: ['汪（高麗菜）', '汪汪（要很大顆）'] },
+        mole: { name: '鼴鼠', lines: ['西瓜要從上面摘，不要從下面挖。', '地底下很熱。'] },
+    };
+    // 同一個人訂不同的東西，台詞照第一樣作物（早餐店的蘿蔔、黃豆、茶葉各一句）
+    const CROP_LINES = { lb: ['蘿蔔糕今天又賣完了。', '蘿蔔要白、要重。'], hd: ['豆漿要現磨的，豆子要好。'], cy: ['紅茶要用自己種的才夠味。'] };
+    // 每張訂單大概多少錢（菜販價算）：照模擬一天的量的一成左右，交十來張就是一天
+    const ORDER_VALUE = [3500, 9000, 22000, 45000, 70000];
+
+    // ================= 2. 存檔（試玩：存在這支手機） =================
+    const KEY = 'dongbuli-tiangeng-preview', TRIAL_MONEY = 30000;
+    const fresh = () => ({ v: 1, wallet: TRIAL_MONEY, shift: 0, stage: 0, plots: [], stock: {}, orders: [], up: {}, seed: 'qjc', area: 0, tab: 'orders', earned: 0, sold: 0, delivered: 0, created: Date.now() });
+    let S = null;
+    try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
+    if (!S || S.v !== 1) S = fresh();
+    const now = () => Date.now() + (S.shift || 0);   // 試玩可以「快轉」
+    function fixup() {
+        const n = STAGES[S.stage].plots;
+        while (S.plots.length < n) S.plots.push(null);
+        S.up = S.up || {}; S.stock = S.stock || {};
+        if (!C[S.seed]) S.seed = 'qjc';
+    }
+    fixup();
+    let saveT = 0;
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+    function saveSoon() { clearTimeout(saveT); saveT = setTimeout(save, 400); }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+    window.addEventListener('pagehide', save);
+
+    const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+    const lv = k => S.up[k] || 0;
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const toast = t => { try { showToast(t); } catch (e) { } };
+    const note = t => { $('note').textContent = t; };
+    const unlocked = c => c.st <= S.stage;
+
+    // ================= 3. 田 =================
+    // 一塊田：{ k, prog 0～1, t 上次算到的時間, wet 澆過, w 水量, neat 種得整齊, ph 甜度條的起點 }
+    function rate(p) {
+        const base = C[p.k].min * MIN * (1 - 0.1 * lv('compost'));
+        return (p.wet ? WATER_FAST : 1) * (p.neat ? NEAT_FAST : 1) / base;
+    }
+    function grow(p, t) { if (!p) return; if (p.prog < 1) p.prog = Math.min(1, p.prog + Math.max(0, t - p.t) * rate(p)); p.t = t; }
+    const growAll = () => { const t = now(); S.plots.forEach(p => grow(p, t)); };
+    const ready = p => p && p.prog >= 1;
+    function leftMs(p) { return (1 - p.prog) / rate(p); }
+    function leftText(ms) {
+        const m = Math.ceil(ms / MIN);
+        if (m < 60) return m + ' 分';
+        const h = Math.floor(m / 60), r = m % 60;
+        return r ? `${h} 時 ${r} 分` : `${h} 小時`;
+    }
+    function plant(i, k) {
+        const c = C[k];
+        if (S.wallet < c.seed) return 'money';
+        S.wallet -= c.seed;
+        S.plots[i] = { k, prog: 0, t: now(), wet: lv('sprinkler') > 0, w: lv('sprinkler') ? 1 : 0, neat: false, ph: Math.random() * 10 };
+        return 'ok';
+    }
+    function setWet(p) { grow(p, now()); p.wet = true; }
+    function setNeat(p) { grow(p, now()); p.neat = true; }
+    function addStock(k, good, n = 1) {
+        const s = S.stock[k] || (S.stock[k] = { g: 0, n: 0 });
+        if (good) s.g += n; else s.n += n;
+    }
+    const have = k => S.stock[k] ? S.stock[k].g + S.stock[k].n : 0;
+
+    // ================= 4. 訂單 =================
+    const slots = () => 3 + lv('board');
+    const bonusAdd = () => 0.1 * lv('board');
+    function makeOrder() {
+        const pool = CROPS.filter(unlocked);
+        const rush = Math.random() < 0.15;
+        const kinds = rush ? 1 : (Math.random() < 0.45 ? 1 : Math.random() < 0.7 ? 2 : 3);
+        const ks = [];
+        while (ks.length < Math.min(kinds, pool.length)) { const c = pick(pool); if (!ks.includes(c.k)) ks.push(c.k); }
+        const target = ORDER_VALUE[S.stage] * rand(0.7, 1.3) * (rush ? 0.6 : 1);
+        const items = ks.map(k => ({ k, q: Math.max(1, Math.round(target / ks.length / C[k].price)) }));
+        const bonus = rush ? 2 : [1.3, 1.45, 1.6][ks.length - 1];
+        const who = C[ks[0]].who;
+        return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), who, line: pick(CROP_LINES[ks[0]] || BUYERS[who].lines), items, bonus, rush, until: rush ? now() + 2 * HOUR : 0, wait: 0 };
+    }
+    function fillOrders() {
+        const t = now();
+        S.orders = S.orders.filter(o => !(o.rush && o.until && t > o.until));
+        while (S.orders.length < slots()) S.orders.push(makeOrder());
+        S.orders.forEach((o, i) => { if (o.wait && t >= o.wait) S.orders[i] = makeOrder(); });
+    }
+    function canDeliver(o) { return o.items.every(it => have(it.k) >= it.q); }
+    function orderPay(o) {   // 交貨：上等的先交（比較多錢）
+        let sum = 0;
+        o.items.forEach(it => {
+            const s = S.stock[it.k] || { g: 0, n: 0 };
+            const g = Math.min(s.g, it.q), n = it.q - g;
+            sum += (g * GOOD + n) * C[it.k].price;
+        });
+        return Math.round(sum * (o.bonus + (o.rush ? 0 : bonusAdd())));
+    }
+    function deliver(i) {
+        const o = S.orders[i];
+        if (!o || o.wait || !canDeliver(o)) return;
+        const pay = orderPay(o);
+        o.items.forEach(it => {
+            const s = S.stock[it.k];
+            const g = Math.min(s.g, it.q);
+            s.g -= g; s.n -= it.q - g;
+        });
+        S.wallet += pay; S.earned += pay; S.delivered = (S.delivered || 0) + 1;
+        S.orders[i] = makeOrder();
+        toast(`${BUYERS[o.who].name}：謝啦。+${fmt(pay)}`);
+        save(); renderAll();
+    }
+    function skipOrder(i) {   // 換一張：這格十分鐘後補新的
+        const o = S.orders[i];
+        if (!o || o.wait) return;
+        o.wait = now() + 10 * MIN;
+        save(); renderOrders();
+    }
+    function sell(k, all) {
+        const s = S.stock[k];
+        if (!s || !(s.g + s.n)) return;
+        let pay = 0;
+        if (all) { pay = (s.g * GOOD + s.n) * C[k].price; s.g = 0; s.n = 0; }
+        else if (s.n) { pay = C[k].price; s.n--; }
+        else { pay = C[k].price * GOOD; s.g--; }
+        pay = Math.round(pay);
+        S.wallet += pay; S.earned += pay; S.sold = (S.sold || 0) + pay;
+        toast(`菜販收了，+${fmt(pay)}`);
+        save(); renderAll();
+    }
+
+    // ================= 5. 畫布 =================
+    const cv = $('cv'), ctx = cv.getContext('2d');
+    const W = 360, CELL = 84, TOP = 8, PAD = 4;
+    const SANS = '"Noto Sans TC", sans-serif';
+    let H = 0;
+    const area = () => AREAS[S.area] || AREAS[0];
+    function areaPlots() { const a = area(); const n = STAGES[S.stage].plots; const out = []; for (let i = a.from; i < Math.min(a.to, n); i++) out.push(i); return out; }
+    function layout() {
+        const ids = areaPlots();
+        const cols = ids.length <= 6 ? 3 : 4;
+        const rows = Math.ceil(ids.length / cols);
+        const gw = cols * CELL, x0 = (W - gw) / 2;
+        const cells = ids.map((id, j) => ({ id, x: x0 + (j % cols) * CELL, y: TOP + Math.floor(j / cols) * CELL }));
+        return { cells, h: TOP + rows * CELL + 30 };
+    }
+    let L = layout();
+    function sizeCanvas() {
+        L = layout();
+        const dpr = Math.min(3, window.devicePixelRatio || 1);
+        const h = L.h;
+        if (H !== h || cv.width !== Math.round(W * dpr)) {   // 大小沒變就不要重設（重設會清空畫布、捲動時狂閃）
+            H = h; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+            cv.style.aspectRatio = `${W} / ${H}`;
+        }
+        ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+    }
+    function cellAt(x, y) {
+        for (const c of L.cells) if (x >= c.x + PAD && x <= c.x + CELL - PAD && y >= c.y + PAD && y <= c.y + CELL - PAD) return c;
+        return null;
+    }
+
+    // 甜度條（摘）：一條在 0～1 來回跑，綠色那段最甜
+    const sweetPos = p => (Math.sin(now() / 520 + p.ph) + 1) / 2;
+    const sweetZone = () => { const w = [0.22, 0.3, 0.38][lv('glove')]; return [0.5 - w / 2, 0.5 + w / 2]; };
+    // 拔：往上甩的速度（畫布 px／秒）在這中間是上等
+    const pullZone = () => [[450, 1300], [380, 1600], [320, 1900]][lv('glove')];
+    // 割：劃的速度在這中間、而且夠平是上等
+    const cutZone = () => [[260, 1300, 0.28], [220, 1600, 0.36], [180, 1900, 0.45]][lv('sickle')];
+
+    const floats = [];
+    function floatText(x, y, t, col, big) { floats.push({ x, y, t, col, big, at: performance.now() }); }
+
+    function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    function ell(x, y, rx, ry, rot, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), rot || 0, 0, Math.PI * 2); ctx.fill(); }
+    function dot(x, y, r, col) { ell(x, y, r, r, 0, col); }
+
+    // 作物（實物，顏色固定）。s：長到哪（0～1），cx、cy：田的中心（土面）
+    function drawCrop(k, cx, cy, s, isReady) {
+        const g = 0.35 + 0.65 * Math.min(1, s);
+        if (s < 0.12) {   // 剛種下：幾顆種子
+            [[-10, 4], [0, -2], [10, 5], [-4, 12], [8, -8]].forEach(([dx, dy]) => dot(cx + dx, cy + dy, 1.6, '#e9dcc0'));
+            return;
+        }
+        if (s < 0.35) {   // 冒芽：兩片子葉
+            const h = 6 + 10 * (s - 0.12) / 0.23;
+            ctx.strokeStyle = '#7da35a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(cx, cy + 8); ctx.lineTo(cx, cy + 8 - h); ctx.stroke();
+            ell(cx - 5, cy + 8 - h, 5, 2.6, -0.4, '#8cbf5f'); ell(cx + 5, cy + 8 - h, 5, 2.6, 0.4, '#8cbf5f');
+            return;
+        }
+        const c = C[k];
+        ctx.save(); ctx.translate(cx, cy); ctx.scale(g, g);
+        if (k === 'qjc') {   // 青江菜：湯匙形的葉子、白綠色的梗
+            for (let i = -2; i <= 2; i++) {
+                const a = i * 0.32;
+                ctx.save(); ctx.rotate(a);
+                ctx.fillStyle = '#d8e9c6'; ctx.fillRect(-2, -14, 4, 24);
+                ell(0, -24, 7, 12, 0, '#6fa35a'); ell(-1.5, -26, 3, 7, 0, '#86b96d');
+                ctx.restore();
+            }
+        } else if (k === 'kx') {   // 空心菜：細長的葉子一叢
+            for (let i = 0; i < 9; i++) {
+                const a = (i - 4) * 0.17;
+                ctx.save(); ctx.rotate(a);
+                ctx.strokeStyle = '#7fae5c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 10); ctx.lineTo(0, -18); ctx.stroke();
+                ell(0, -24, 3.2, 10, 0, i % 2 ? '#4f8f3f' : '#5fa04a');
+                ctx.restore();
+            }
+        } else if (k === 'glc') {   // 高麗菜：外葉加一顆淡綠的球
+            for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; ell(Math.cos(a) * 16, Math.sin(a) * 9 - 4, 13, 8, a, '#7fae66'); }
+            ell(0, -8, 17, 15, 0, '#bfdca4'); ell(-4, -12, 8, 6, -0.3, '#d6ebc1');
+            ctx.strokeStyle = '#a3c787'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(2, -6, 11, 3.6, 5.6); ctx.stroke();
+        } else if (c.how === 'pull') {   // 根莖：葉子在上面、根的肩膀露出土
+            const leaf = { lb: '#5e9a48', dg: '#6f9b4f', hd: '#8aa94d', mls: '#6d9a52' }[k];
+            for (let i = -2; i <= 2; i++) { ctx.save(); ctx.rotate(i * 0.3); ctx.strokeStyle = leaf; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 4); ctx.lineTo(0, -18); ctx.stroke(); ell(0, -22, k === 'dg' ? 7 : 5, k === 'dg' ? 6 : 9, 0, leaf); ctx.restore(); }
+            if (k === 'hd') { for (let i = 0; i < 5; i++) ell(-12 + i * 6, -10 + (i % 2) * 6, 2.4, 6, 0.5, '#b9c96a'); }
+            if (k === 'mls') { [[-10, -20], [9, -24], [0, -30]].forEach(([x, y]) => { dot(x, y, 3, '#f4f1e6'); dot(x, y, 1.2, '#e9c94a'); }); }
+            if (s > 0.6) {
+                const root = { lb: '#f1efe6', dg: '#a34a5a', hd: '#d9c88a', mls: '#b08a5a' }[k];
+                ell(0, 8, k === 'lb' ? 10 : 9, 6, 0, root);
+                if (k === 'mls') ell(12, 10, 6, 4, 0, root);
+            }
+        } else {   // 果實：葉子＋果子（快熟才看得到果子的顏色）
+            const ripe = s >= 1;
+            if (k === 'cm') {
+                for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; ell(Math.cos(a) * 11, Math.sin(a) * 7 - 8, 8, 6, a, '#4f8a45'); }
+                if (s > 0.6) [[-12, 4], [10, 6], [0, 9], [14, -2]].forEach(([x, y]) => { ell(x, y, 4, 5, 0, ripe ? '#d64545' : '#d9e6a8'); if (ripe) { dot(x - 1, y - 1, .6, '#f6e7a8'); dot(x + 1.2, y + 1, .6, '#f6e7a8'); } });
+            } else if (k === 'fq') {
+                ctx.strokeStyle = '#6b8f45'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, 10); ctx.lineTo(-6, -30); ctx.moveTo(6, 10); ctx.lineTo(6, -30); ctx.stroke();
+                for (let i = 0; i < 6; i++) ell(i % 2 ? 10 : -10, -26 + i * 6, 7, 4, i % 2 ? 0.4 : -0.4, '#5f8f43');
+                if (s > 0.6) [[-6, -12], [7, -4], [-3, 2], [8, -20]].forEach(([x, y]) => dot(x, y, 5, ripe ? '#d9483b' : '#a7c46b'));
+            } else if (k === 'cy') {
+                ell(0, -6, 22, 16, 0, '#4d7a3c'); ell(-8, -12, 10, 7, 0, '#5c8a48');
+                if (s > 0.6) [[-12, -16], [-2, -20], [9, -17], [15, -9], [-16, -6], [4, -10]].forEach(([x, y]) => ell(x, y, 2.4, 3.6, 0.3, ripe ? '#b4d97e' : '#7ea65e'));
+            } else if (k === 'hmg') {
+                for (let i = 0; i < 4; i++) ell(-18 + i * 12, -10 + (i % 2) * 4, 9, 7, i, '#5f8c49');
+                if (s > 0.6) {
+                    ell(4, 4, 14, 12, 0, ripe ? '#cfc98d' : '#9fb878');
+                    ctx.strokeStyle = ripe ? '#ece6bd' : '#b9cd95'; ctx.lineWidth = 0.9;
+                    for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(4, 4, 14 - Math.abs(i) * 3, 12, i * 0.5, 0, Math.PI * 2); ctx.stroke(); }
+                }
+            } else if (k === 'xg') {
+                for (let i = 0; i < 5; i++) ell(-20 + i * 10, -12 + (i % 2) * 5, 8, 6, i, '#5a8a44');
+                if (s > 0.6) {
+                    const r = ripe ? 18 : 12;
+                    ell(2, 4, r, r * 0.8, 0, '#3f7a3a');
+                    ctx.strokeStyle = '#25502a'; ctx.lineWidth = 2.2;
+                    for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(2 + i * r * 0.3, 4, r * 0.18, r * 0.78, 0, 0, Math.PI * 2); ctx.stroke(); }
+                    ell(-5, -4, r * 0.3, r * 0.18, -0.4, 'rgba(255,255,255,.18)');
+                }
+            }
+        }
+        ctx.restore();
+    }
+
+    function drawPlot(c, t) {
+        const p = S.plots[c.id];
+        const x = c.x + PAD, y = c.y + PAD, s = CELL - PAD * 2;
+        // 木框
+        ctx.fillStyle = '#9a6a40'; rr(x, y, s, s, 4); ctx.fill();
+        ctx.fillStyle = '#7c5230'; rr(x + 1, y + s - 5, s - 2, 4, 2); ctx.fill();
+        // 土：澆過是深色
+        const wet = p && p.wet;
+        ctx.fillStyle = wet ? '#5e4532' : '#8a6a4f'; rr(x + 4, y + 4, s - 8, s - 8, 3); ctx.fill();
+        ctx.fillStyle = wet ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.08)';
+        for (let i = 0; i < 4; i++) ctx.fillRect(x + 8, y + 14 + i * 14, s - 16, 1.2);
+        const cx = x + s / 2, cy = y + s / 2 + 10;
+        if (!p) {
+            if (drag && drag.kind === 'plant') { ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.setLineDash([3, 3]); rr(x + 6, y + 6, s - 12, s - 12, 3); ctx.stroke(); ctx.setLineDash([]); }
+            return;
+        }
+        drawCrop(p.k, cx, cy, p.prog, ready(p));
+        if (p.neat) { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.font = `500 8px ${SANS}`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('齊', x + 7, y + 6); }
+        // 水量條（澆水中）
+        if (!ready(p) && (p.w > 0 && p.w < 1.3 && !p.wet || (drag && drag.kind === 'water' && drag.over === c.id))) {
+            const bx = x + s - 10, bh = s - 20, by = y + 10;
+            ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(bx, by, 5, bh);
+            ctx.fillStyle = 'rgba(120,200,120,.55)'; ctx.fillRect(bx, by + bh * (1 - 1.15 / 1.3), 5, bh * (0.45 / 1.3));
+            ctx.fillStyle = '#9fd3ec'; const f = clamp(p.w / 1.3, 0, 1); ctx.fillRect(bx, by + bh * (1 - f), 5, bh * f);
+        }
+        if (ready(p)) {
+            const how = C[p.k].how;
+            if (how === 'pick') {   // 甜度條
+                const bx = x + 8, bw = s - 16, by = y + s - 13;
+                const [a, b] = sweetZone();
+                ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(bx, by, bw, 6);
+                ctx.fillStyle = 'rgba(130,210,120,.85)'; ctx.fillRect(bx + bw * a, by, bw * (b - a), 6);
+                const m = sweetPos(p);
+                ctx.fillStyle = '#fff'; ctx.fillRect(bx + bw * m - 1.5, by - 2, 3, 10);
+            }
+            // 熟了：右上角朱色小章，寫怎麼收
+            ctx.fillStyle = '#b33a2f'; rr(x + s - 20, y + 5, 15, 15, 2); ctx.fill();
+            ctx.fillStyle = '#fff6ee'; ctx.font = `700 10px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(HOW[how], x + s - 12.5, y + 13);
+        } else {
+            ctx.fillStyle = 'rgba(255,250,240,.9)'; ctx.font = `500 9px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+            ctx.fillText(leftText(leftMs(p)), cx, y + s - 7);
+        }
+        if (drag && drag.kind === 'pull' && drag.cell === c.id) { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; rr(x + 2, y + 2, s - 4, s - 4, 4); ctx.stroke(); }
+    }
+
+    function draw() {
+        const t = now();
+        growAll();
+        ctx.clearRect(0, 0, W, H);
+        // 頂樓的水泥地（跟著晝夜）
+        let bg = '#efe9df';
+        try { const v = themeColor('--wabi-sub'); if (v) bg = v; } catch (e) { }
+        ctx.fillStyle = bg; ctx.globalAlpha = 0.45; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+        L.cells.forEach(c => drawPlot(c, t));
+        // 割的刀痕
+        if (drag && drag.kind === 'cut' && drag.pts.length > 1) {
+            ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+            ctx.beginPath(); drag.pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.stroke();
+        }
+        // 下面一行：這區幾塊在長、幾塊熟了
+        const ids = areaPlots();
+        const nReady = ids.filter(i => ready(S.plots[i])).length, nEmpty = ids.filter(i => !S.plots[i]).length;
+        let ink = '#4a4a4a';
+        try { const v = themeColor('--wabi-accent'); if (v) ink = v; } catch (e) { }
+        ctx.fillStyle = ink; ctx.font = `400 10px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(`${area().name}　空田 ${nEmpty}・熟了 ${nReady}・在長 ${ids.length - nEmpty - nReady}`, W / 2, H - 10);
+        // 飄字
+        const pn = performance.now();
+        for (let i = floats.length - 1; i >= 0; i--) {
+            const f = floats[i], a = (pn - f.at) / 1100;
+            if (a >= 1) { floats.splice(i, 1); continue; }
+            ctx.globalAlpha = 1 - a * a;
+            ctx.font = `700 ${f.big ? 13 : 11}px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(30,25,20,.55)'; ctx.strokeText(f.t, f.x, f.y - a * 22);
+            ctx.fillStyle = f.col; ctx.fillText(f.t, f.x, f.y - a * 22);
+            ctx.globalAlpha = 1;
+        }
+    }
+
+    // ================= 6. 手指 =================
+    // 從哪一塊田開始決定做什麼：空田 → 播種（劃過的空田都種）；在長 → 澆水（劃過的都澆）；熟了 → 割／拔／摘
+    let drag = null;
+    function toCanvas(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height, t: performance.now() }; }
+    const center = id => { const c = L.cells.find(c => c.id === id); return c ? { x: c.x + CELL / 2, y: c.y + CELL / 2 } : { x: W / 2, y: H / 2 }; };
+
+    cv.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        const q = toCanvas(e), c = cellAt(q.x, q.y);
+        if (!c) return;
+        try { cv.setPointerCapture(e.pointerId); } catch (err) { }
+        growAll();
+        const p = S.plots[c.id];
+        if (!p) {
+            const k = S.seed;
+            if (!unlocked(C[k])) return;
+            drag = { kind: 'plant', planted: [], pts: [q] };
+            tryPlant(c.id);
+        } else if (!ready(p)) {
+            if (lv('sprinkler')) { floatText(center(c.id).x, center(c.id).y, '灑水器澆過了', '#cfe8f2'); return; }
+            drag = { kind: 'water', over: c.id, pts: [q], spilled: {} };
+        } else {
+            const how = C[p.k].how;
+            if (how === 'pick') { harvestPick(c.id); return; }
+            if (how === 'pull') { drag = { kind: 'pull', cell: c.id, pts: [q] }; return; }
+            drag = { kind: 'cut', pts: [q], cells: [c.id] };
+        }
+        wake();
+    });
+    cv.addEventListener('pointermove', e => {
+        if (!drag) return;
+        const q = toCanvas(e); drag.pts.push(q);
+        if (drag.pts.length > 80) drag.pts.splice(0, drag.pts.length - 80);
+        const c = cellAt(q.x, q.y);
+        if (drag.kind === 'plant') { if (c && !S.plots[c.id]) tryPlant(c.id); }
+        else if (drag.kind === 'water') { const prev = drag.over; drag.over = c ? c.id : -1; if (prev !== drag.over && prev >= 0) settleWater(prev); }
+        else if (drag.kind === 'cut') { if (c && !drag.cells.includes(c.id)) drag.cells.push(c.id); }
+    });
+    const endDrag = e => {
+        if (!drag) return;
+        const d = drag; drag = null;
+        if (d.kind === 'plant') endPlant(d);
+        else if (d.kind === 'water') { if (d.over >= 0) settleWater(d.over); }
+        else if (d.kind === 'pull') endPull(d);
+        else if (d.kind === 'cut') endCut(d);
+        saveSoon(); renderAll();
+    };
+    cv.addEventListener('pointerup', endDrag);
+    cv.addEventListener('pointercancel', endDrag);
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+
+    function tryPlant(id) {
+        const k = S.seed, r = plant(id, k);
+        const cc = center(id);
+        if (r === 'money') { if (!drag.noMoney) { drag.noMoney = true; floatText(cc.x, cc.y, '錢不夠買種子', '#f2b8b0'); } return; }
+        drag.planted.push({ id, t: performance.now() });
+        floatText(cc.x, cc.y - 10, `−${fmt(C[k].seed)}`, '#f4e6c8');
+    }
+    function endPlant(d) {
+        // 劃得穩：一次種兩塊以上、每一段的速度差不多 → 種得整齊（長得快一點）
+        if (d.planted.length >= 2) {
+            const sp = [];
+            for (let i = 1; i < d.pts.length; i++) { const a = d.pts[i - 1], b = d.pts[i], dt = (b.t - a.t) / 1000; if (dt > 0.004) sp.push(Math.hypot(b.x - a.x, b.y - a.y) / dt); }
+            const m = sp.reduce((s, v) => s + v, 0) / Math.max(1, sp.length);
+            const sd = Math.sqrt(sp.reduce((s, v) => s + (v - m) * (v - m), 0) / Math.max(1, sp.length));
+            if (sp.length >= 3 && m > 40 && sd / m < 0.45) {
+                d.planted.forEach(o => { const p = S.plots[o.id]; if (p) setNeat(p); });
+                const cc = center(d.planted[d.planted.length - 1].id);
+                floatText(cc.x, cc.y - 26, '種得整齊', '#c9f0b4', true);
+            }
+        }
+        if (d.planted.length) note(`種了 ${d.planted.length} 塊${C[S.seed].name}。在長的田上劃過去可以澆水。`);
+    }
+    function settleWater(id) {
+        const p = S.plots[id];
+        if (!p || ready(p) || p.wet) return;
+        if (p.w >= 0.7) { setWet(p); const cc = center(id); floatText(cc.x, cc.y - 10, p.w > 1.15 ? '水多了一點，沒關係' : '澆好了', '#cfe8f2'); }
+    }
+    function waterTick(dt) {
+        if (!drag || drag.kind !== 'water' || drag.over < 0) return;
+        const p = S.plots[drag.over];
+        if (!p || ready(p)) return;
+        if (p.wet && p.w >= 1.3) return;
+        p.w = Math.min(1.3, p.w + dt / 0.7);
+        if (p.w >= 1.3 && !drag.spilled[drag.over]) { drag.spilled[drag.over] = 1; const cc = center(drag.over); floatText(cc.x, cc.y - 24, '滿出來了', '#cfe8f2'); }
+    }
+    function harvest(id, good, label) {
+        const p = S.plots[id]; if (!p) return;
+        addStock(p.k, good);
+        const cc = center(id);
+        floatText(cc.x, cc.y - 6, `${good ? '上等' : '普通'}・${C[p.k].name}`, good ? '#c9f0b4' : '#f4e6c8', good);
+        if (label) floatText(cc.x, cc.y + 14, label, '#f4e6c8');
+        S.plots[id] = null;
+    }
+    function harvestPick(id) {
+        const p = S.plots[id], m = sweetPos(p), [a, b] = sweetZone();
+        const good = m >= a && m <= b;
+        harvest(id, good, good ? '最甜的時候' : (m < a ? '早了一點' : '晚了一點'));
+        saveSoon(); renderAll(); wake();
+    }
+    function endPull(d) {
+        // 看最後 0.1 秒往上甩多快
+        const pts = d.pts, last = pts[pts.length - 1];
+        let first = last;
+        for (let i = pts.length - 1; i >= 0; i--) { first = pts[i]; if (last.t - pts[i].t > 100) break; }
+        const dt = Math.max(0.016, (last.t - first.t) / 1000);
+        const vy = (first.y - last.y) / dt, total = pts[0].y - last.y;
+        const cc = center(d.cell);
+        if (vy < 220 || total < 18) { floatText(cc.x, cc.y - 10, '再用力往上甩', '#f4e6c8'); note('拔：按住田，往上一甩。'); return; }
+        const [a, b] = pullZone();
+        if (vy > b) harvest(d.cell, false, '太大力，斷了一截');
+        else harvest(d.cell, vy >= a, vy >= a ? '整根完整' : '有點慢，鬚斷了');
+    }
+    function endCut(d) {
+        // 一刀劃過熟的葉菜：夠快、夠平就是上等；一刀可以割好幾塊
+        const pts = d.pts;
+        if (pts.length < 2) return;
+        const a = pts[0], b = pts[pts.length - 1];
+        const dx = b.x - a.x, dy = b.y - a.y, dt = Math.max(0.016, (b.t - a.t) / 1000);
+        const sp = Math.abs(dx) / dt;
+        const ids = d.cells.filter(id => { const p = S.plots[id]; return ready(p) && C[p.k].how === 'cut'; });
+        if (Math.abs(dx) < 30 || !ids.length) { const cc = center(d.cells[0]); floatText(cc.x, cc.y - 10, '橫著劃一刀', '#f4e6c8'); note('割：在熟的葉菜上橫著劃過去，一刀可以割好幾塊。'); return; }
+        const [lo, hi, flat] = cutZone();
+        const good = sp >= lo && sp <= hi && Math.abs(dy) <= Math.abs(dx) * flat;
+        const why = good ? '切口平整' : sp > hi ? '太快，切歪了' : sp < lo ? '太慢，切口不齊' : '劃得不夠平';
+        ids.forEach((id, j) => harvest(id, good, j === ids.length - 1 ? why : ''));
+    }
+
+    // ================= 7. 迴圈（照網站規矩：捲出畫面就停，沒在動的時候每秒約 20 張） =================
+    let running = false, visible = true, lastNow = performance.now(), busyUntil = 0;
+    const needFast = () => drag || floats.length || performance.now() < busyUntil || L.cells.some(c => { const p = S.plots[c.id]; return ready(p) && C[p.k].how === 'pick'; });
+    function wake() { busyUntil = performance.now() + 2500; startLoop(); }
+    function nextFrame() {
+        if (!visible || document.hidden) { running = false; return; }
+        if (needFast()) requestAnimationFrame(frame);
+        else setTimeout(() => requestAnimationFrame(frame), 34);
+    }
+    function startLoop() { if (running) return; running = true; lastNow = performance.now(); requestAnimationFrame(frame); }
+    function frame(pn) {
+        const dt = Math.min(0.05, Math.max(0, (pn - lastNow) / 1000)); lastNow = pn;
+        waterTick(dt);
+        draw();
+        nextFrame();
+    }
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) startLoop(); }).observe(cv);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { growAll(); renderAll(); startLoop(); } });
+
+    // ================= 8. 介面 =================
+    function renderTop() {
+        $('money').textContent = fmt(S.wallet);
+        $('stageLine').textContent = `${STAGES[S.stage].name}・${STAGES[S.stage].plots} 塊田`;
+        const nA = S.stage >= 4 ? 3 : S.stage >= 3 ? 2 : 1;
+        const box = $('areas');
+        box.hidden = nA < 2;
+        if (nA >= 2) {
+            box.style.gridTemplateColumns = `repeat(${nA}, minmax(0,1fr))`;
+            box.innerHTML = AREAS.slice(0, nA).map((a, i) => {
+                let r = 0; for (let j = a.from; j < Math.min(a.to, STAGES[S.stage].plots); j++) if (ready(S.plots[j])) r++;
+                return `<button type="button" data-area="${i}" aria-pressed="${S.area === i}">${a.name}<b>${r ? `熟了 ${r} 塊` : '　'}</b></button>`;
+            }).join('');
+        } else S.area = 0;
+    }
+    function renderSeeds() {
+        $('seeds').innerHTML = CROPS.map(c => {
+            const ok = unlocked(c);
+            return `<button type="button" class="seed" data-seed="${c.k}" aria-pressed="${S.seed === c.k}" ${ok ? '' : 'disabled'}>
+                <span class="n">${c.name}</span>
+                <span class="t">${ok ? `${HOW[c.how]}・${leftText(c.min * MIN * (1 - 0.1 * lv('compost')))}` : `${NUM[c.st]}階開`}</span>
+                <span class="t">${ok ? `種子 ${fmt(c.seed)}` : '　'}</span>
+            </button>`;
+        }).join('');
+    }
+    function itemChips(o) {
+        return o.items.map(it => { const h = have(it.k), ok = h >= it.q; return `<span class="chip ${ok ? 'ok' : 'lack'}">${C[it.k].name} ${Math.min(h, it.q)}/${it.q}</span>`; }).join('');
+    }
+    function renderOrders() {
+        fillOrders();
+        const t = now();
+        $('orders').innerHTML = S.orders.map((o, i) => {
+            if (o.wait) return `<div class="order"><p class="tiny sub sans">這格的訂單換掉了，${leftText(o.wait - t)}後補新的。</p></div>`;
+            const b = BUYERS[o.who], bonus = o.bonus + (o.rush ? 0 : bonusAdd());
+            const ok = canDeliver(o);
+            return `<div class="order">
+                <div class="row"><h3>${b.name}</h3><span>${o.rush ? `<span class="stamp">急單</span> ` : ''}<span class="num tiny sub">×${bonus.toFixed(2).replace(/0$/, '')}</span></span></div>
+                <p class="tiny sub sans mt-1">「${o.line}」${o.rush ? `　還剩 ${leftText(o.until - t)}` : ''}</p>
+                <div class="mt-1">${itemChips(o)}</div>
+                <div class="row mt-2">
+                    <span class="num ink tiny">${ok ? `交貨拿 ${fmt(orderPay(o))}` : '倉庫還不夠'}</span>
+                    <span><button type="button" class="btn small" data-skip="${i}">換一張</button> <button type="button" class="btn small ${ok ? 'solid' : ''}" data-deliver="${i}" ${ok ? '' : 'disabled'}>交貨</button></span>
+                </div>
+            </div>`;
+        }).join('');
+    }
+    function renderStore() {
+        const ks = CROPS.filter(c => have(c.k));
+        if (!ks.length) { $('store').innerHTML = `<p class="py-4 tiny sub sans">倉庫是空的。熟了的作物收下來會放在這裡，可以囤著交訂單，也可以直接賣給菜販。</p>`; return; }
+        const total = ks.reduce((s, c) => s + (S.stock[c.k].g * GOOD + S.stock[c.k].n) * c.price, 0);
+        $('store').innerHTML = `<p class="py-2 tiny sub sans">全部賣給菜販值 <b class="num ink">${fmt(total)}</b>（上等 ×1.2）</p>` + ks.map(c => {
+            const s = S.stock[c.k];
+            return `<div class="row py-2">
+                <span><span class="ink" style="letter-spacing:.12em">${c.name}</span><br><span class="tiny sub sans">上等 ${s.g}・普通 ${s.n}　菜販 ${fmt(c.price)}／份</span></span>
+                <span style="flex-shrink:0"><button type="button" class="btn small" data-sell1="${c.k}">賣一份</button> <button type="button" class="btn small" data-sellall="${c.k}">全賣</button></span>
+            </div>`;
+        }).join('');
+    }
+    function renderFarm() {
+        const st = STAGES[S.stage], nx = STAGES[S.stage + 1];
+        let h = `<p class="ink" style="letter-spacing:.12em">${st.name}</p><p class="tiny sub sans">${st.plots} 塊田　賣出累計 ${fmt(S.earned || 0)}・交了 ${S.delivered || 0} 張訂單</p>`;
+        if (nx) {
+            const newCrops = CROPS.filter(c => c.st === S.stage + 1).map(c => c.name).join('、');
+            h += `<div class="row mt-3"><span><span class="ink tiny sans">擴建成 ${nx.name}</span><br><span class="tiny sub sans">${nx.plots} 塊田${newCrops ? `、可以種${newCrops}` : ''}</span></span>
+                <button type="button" class="btn small ${S.wallet >= nx.cost ? 'solid' : ''}" data-expand ${S.wallet >= nx.cost ? '' : 'disabled'}>${fmt(nx.cost)}</button></div>`;
+        } else h += `<p class="tiny sub sans mt-3">已經是最大的農場了。</p>`;
+        h += `<p class="tiny sub sans mt-5 mb-1">升級（錢包付）</p><div class="list">` + UPS.map(u => {
+            const v = lv(u.k), max = u.prices.length, price = u.prices[v];
+            return `<div class="row py-2"><span><span class="ink tiny sans" style="letter-spacing:.1em">${u.name}${v ? ` ${NUM[v - 1]}級` : ''}</span><br><span class="tiny sub sans">${v < max ? u.fx(v) : '滿級'}</span></span>
+                ${v < max ? `<button type="button" class="btn small" data-up="${u.k}" ${S.wallet >= price ? '' : 'disabled'}>${fmt(price)}</button>` : '<span class="stamp">滿</span>'}</div>`;
+        }).join('') + `</div>`;
+        $('farmInfo').innerHTML = h;
+    }
+    function renderTrial() {
+        $('trial').innerHTML = `試玩中：錢和存檔只在這支手機，不動真的錢包。
+            <div class="mt-2" style="display:flex;flex-wrap:wrap;gap:6px">
+                <button type="button" class="btn small" id="tAdd">錢包 +$100 萬</button>
+                <button type="button" class="btn small" id="tSkip">快轉 10 分</button>
+                <button type="button" class="btn small" id="tSkip2">快轉 1 小時</button>
+                <button type="button" class="btn small" id="tReset">整個重來</button>
+            </div>`;
+    }
+    function renderTabs() {
+        document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === S.tab));
+        ['orders', 'store', 'farm'].forEach(k => { $('tab-' + k).hidden = S.tab !== k; });
+    }
+    function renderAll() {
+        growAll();
+        renderTop(); renderSeeds(); renderTabs();
+        if (S.tab === 'orders') renderOrders();
+        if (S.tab === 'store') renderStore();
+        if (S.tab === 'farm') renderFarm();
+        sizeCanvas();
+    }
+
+    document.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        const d = b.dataset;
+        if (d.seed) { S.seed = d.seed; note(`選了${C[d.seed].name}：${HOW[C[d.seed].how]}的，${leftText(C[d.seed].min * MIN * (1 - 0.1 * lv('compost')))}熟，菜販一份 ${fmt(C[d.seed].price)}。用手指劃過空田就種下去。`); saveSoon(); renderSeeds(); return; }
+        if (d.area) { S.area = +d.area; saveSoon(); renderAll(); wake(); return; }
+        if (d.tab) { S.tab = d.tab; saveSoon(); renderAll(); return; }
+        if (d.deliver) { deliver(+d.deliver); return; }
+        if (d.skip) { skipOrder(+d.skip); return; }
+        if (d.sell1) { sell(d.sell1, false); return; }
+        if (d.sellall) { sell(d.sellall, true); return; }
+        if ('expand' in d) {
+            const nx = STAGES[S.stage + 1]; if (!nx || S.wallet < nx.cost) return;
+            S.wallet -= nx.cost; S.stage++; fixup();
+            toast(`擴建好了：${nx.name}`); save(); renderAll(); wake(); return;
+        }
+        if (d.up) {
+            const u = UPS.find(x => x.k === d.up), v = lv(u.k), price = u.prices[v];
+            if (price == null || S.wallet < price) return;
+            S.wallet -= price; S.up[u.k] = v + 1;
+            if (u.k === 'sprinkler') S.plots.forEach(p => { if (p && !ready(p)) { setWet(p); p.w = 1; } });
+            if (u.k === 'compost') { const t = now(); S.plots.forEach(p => grow(p, t)); }
+            toast(`買了${u.name}`); save(); renderAll(); return;
+        }
+        if (b.id === 'tAdd') { S.wallet += 1000000; save(); renderAll(); return; }
+        if (b.id === 'tSkip' || b.id === 'tSkip2') { growAll(); S.shift = (S.shift || 0) + (b.id === 'tSkip' ? 10 : 60) * MIN; growAll(); toast(`快轉了 ${b.id === 'tSkip' ? '10 分鐘' : '1 小時'}`); save(); renderAll(); wake(); return; }
+        if (b.id === 'tReset') {
+            if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = '確定重來？'; b.classList.add('solid'); setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = '整個重來'; b.classList.remove('solid'); } }, 4000); return; }
+            S = fresh(); fixup(); save(); renderAll(); note('重來了。先點一種種子，再用手指劃過空田。'); return;
+        }
+    });
+
+    // 每秒更新倒數（訂單、田的時間）
+    setInterval(() => {
+        if (document.hidden) return;
+        growAll();
+        renderTop();
+        if (S.tab === 'orders') renderOrders();
+        if (S.tab === 'farm') renderFarm();
+    }, 1000);
+    setInterval(() => { if (!document.hidden) save(); }, 10000);
+
+    renderTrial();
+    renderAll();
+    note(S.plots.some(p => p) ? '回來了。熟的田右上角有朱色小章，寫著割、拔、摘。' : '先點一種種子，再用手指劃過空田，一次種一排。');
+    startLoop();
+    // 測試用（只有試玩才有）
+    if (PREVIEW) window.__tiangeng = { get S() { return S; }, now, L: () => L, C, save, renderAll };
+    })();
+    </script>
+</body>
+
+</html>
