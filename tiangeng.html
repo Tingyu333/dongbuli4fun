@@ -159,6 +159,7 @@
                 <p id="note" class="note mt-2"></p>
                 <div id="areas" class="seg mt-1" hidden></div>
                 <canvas id="cv" class="mt-2" aria-label="頂樓的田"></canvas>
+                <div class="row mt-2"><span class="tiny sub sans">割快刀劃・拔往上甩・摘慢慢劃</span><button type="button" class="btn small" id="allBtn">這區全收</button></div>
                 <p class="tiny sub sans mt-3 mb-1">種子（先點一種，再用手指劃過空田）</p>
                 <div id="seeds" class="seeds"></div>
             </section>
@@ -213,13 +214,14 @@
     const C = Object.fromEntries(CROPS.map(c => [c.k, c]));
     const HOW = { cut: '割', pull: '拔', pick: '摘' };
     const STAGES = [
-        { name: '壹 頂樓一角', plots: 6, cost: 0 },
-        { name: '貳 半個頂樓', plots: 12, cost: 60000 },
-        { name: '參 整片頂樓', plots: 20, cost: 300000 },
-        { name: '肆 頂樓加溫室', plots: 30, cost: 1000000 },
-        { name: '伍 空中農場', plots: 40, cost: 2500000 },
+        // 2026-11-30 使用者：「地再多一點、價格少一點」→ 田從 6／12／20／30／40 加到 8／16／28／40／60，擴建費砍一半
+        { name: '壹 頂樓一角', plots: 8, cost: 0 },
+        { name: '貳 半個頂樓', plots: 16, cost: 30000 },
+        { name: '參 頂樓加溫室', plots: 28, cost: 150000 },
+        { name: '肆 頂樓和整間溫室', plots: 40, cost: 500000 },
+        { name: '伍 空中農場', plots: 60, cost: 1200000 },
     ];
-    const AREAS = [{ name: '頂樓', from: 0, to: 20 }, { name: '溫室', from: 20, to: 30 }, { name: '隔壁頂樓', from: 30, to: 40 }];
+    const AREAS = [{ name: '頂樓', from: 0, to: 20 }, { name: '溫室', from: 20, to: 40 }, { name: '隔壁頂樓', from: 40, to: 60 }];   // 一區最多 20 塊
     const NUM = ['壹', '貳', '參', '肆', '伍'];
     const GOOD = 1.2;            // 上等 ×1.2
     const WATER_FAST = 1.25;     // 澆過水：長得快 25%（只要八成時間）
@@ -403,9 +405,8 @@
         return null;
     }
 
-    // 甜度條（摘）：一條在 0～1 來回跑，綠色那段最甜
-    const sweetPos = p => (Math.sin(now() / 520 + p.ph) + 1) / 2;
-    const sweetZone = () => { const w = [0.22, 0.3, 0.38][lv('glove')]; return [0.5 - w / 2, 0.5 + w / 2]; };
+    // 摘：手指慢慢劃過去（速度在這中間）是上等；2026-11-30 使用者嫌甜度條一塊一塊點太繁瑣，改成劃的、一次摘一排
+    const pickZone = () => [[50, 450], [40, 600], [30, 800]][lv('glove')];
     // 拔：往上甩的速度（畫布 px／秒）在這中間是上等
     const pullZone = () => [[450, 1300], [380, 1600], [320, 1900]][lv('glove')];
     // 割：劃的速度在這中間、而且夠平是上等
@@ -523,14 +524,6 @@
         }
         if (ready(p)) {
             const how = C[p.k].how;
-            if (how === 'pick') {   // 甜度條
-                const bx = x + 8, bw = s - 16, by = y + s - 13;
-                const [a, b] = sweetZone();
-                ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(bx, by, bw, 6);
-                ctx.fillStyle = 'rgba(130,210,120,.85)'; ctx.fillRect(bx + bw * a, by, bw * (b - a), 6);
-                const m = sweetPos(p);
-                ctx.fillStyle = '#fff'; ctx.fillRect(bx + bw * m - 1.5, by - 2, 3, 10);
-            }
             // 熟了：右上角朱色小章，寫怎麼收
             ctx.fillStyle = '#b33a2f'; rr(x + s - 20, y + 5, 15, 15, 2); ctx.fill();
             ctx.fillStyle = '#fff6ee'; ctx.font = `700 10px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -552,8 +545,8 @@
         ctx.fillStyle = bg; ctx.globalAlpha = 0.45; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
         L.cells.forEach(c => drawPlot(c, t));
         // 割的刀痕
-        if (drag && drag.kind === 'cut' && drag.pts.length > 1) {
-            ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        if (drag && (drag.kind === 'cut' || drag.kind === 'pick') && drag.pts.length > 1) {
+            ctx.strokeStyle = drag.kind === 'cut' ? 'rgba(255,255,255,.85)' : 'rgba(255,236,200,.7)'; ctx.lineWidth = drag.kind === 'cut' ? 2 : 5; ctx.lineCap = 'round';
             ctx.beginPath(); drag.pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.stroke();
         }
         // 下面一行：這區幾塊在長、幾塊熟了
@@ -599,7 +592,7 @@
             drag = { kind: 'water', over: c.id, pts: [q], spilled: {} };
         } else {
             const how = C[p.k].how;
-            if (how === 'pick') { harvestPick(c.id); return; }
+            if (how === 'pick') { drag = { kind: 'pick', pts: [q], cells: [c.id] }; wake(); return; }
             if (how === 'pull') { drag = { kind: 'pull', cell: c.id, pts: [q] }; return; }
             drag = { kind: 'cut', pts: [q], cells: [c.id] };
         }
@@ -612,7 +605,7 @@
         const c = cellAt(q.x, q.y);
         if (drag.kind === 'plant') { if (c && !S.plots[c.id]) tryPlant(c.id); }
         else if (drag.kind === 'water') { const prev = drag.over; drag.over = c ? c.id : -1; if (prev !== drag.over && prev >= 0) settleWater(prev); }
-        else if (drag.kind === 'cut') { if (c && !drag.cells.includes(c.id)) drag.cells.push(c.id); }
+        else if (drag.kind === 'cut' || drag.kind === 'pick') { if (c && !drag.cells.includes(c.id)) drag.cells.push(c.id); }
     });
     const endDrag = e => {
         if (!drag) return;
@@ -621,6 +614,7 @@
         else if (d.kind === 'water') { if (d.over >= 0) settleWater(d.over); }
         else if (d.kind === 'pull') endPull(d);
         else if (d.kind === 'cut') endCut(d);
+        else if (d.kind === 'pick') endPick(d);
         saveSoon(); renderAll();
     };
     cv.addEventListener('pointerup', endDrag);
@@ -670,11 +664,25 @@
         if (label) floatText(cc.x, cc.y + 14, label, '#f4e6c8');
         S.plots[id] = null;
     }
-    function harvestPick(id) {
-        const p = S.plots[id], m = sweetPos(p), [a, b] = sweetZone();
-        const good = m >= a && m <= b;
-        harvest(id, good, good ? '最甜的時候' : (m < a ? '早了一點' : '晚了一點'));
-        saveSoon(); renderAll(); wake();
+    function endPick(d) {
+        // 慢慢劃過熟的果實：速度在範圍裡是上等（果子沒碰傷）；只點一下也會摘，算普通
+        const ids = d.cells.filter(id => { const p = S.plots[id]; return ready(p) && C[p.k].how === 'pick'; });
+        if (!ids.length) return;
+        const pts = d.pts;
+        let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        const dt = Math.max(0.016, (pts[pts.length - 1].t - pts[0].t) / 1000), sp = len / dt;
+        const [lo, hi] = pickZone();
+        if (len < 12) { ids.forEach(id => harvest(id, false, '慢慢劃過去比較不會碰傷')); return; }
+        const good = sp >= lo && sp <= hi;
+        ids.forEach((id, j) => harvest(id, good, j === ids.length - 1 ? (good ? '輕輕摘下來' : sp > hi ? '太快，碰傷了' : '太慢了') : ''));
+    }
+    function harvestArea() {   // 這區熟的全收：不用手感，全部算普通
+        growAll();
+        const ids = areaPlots().filter(i => ready(S.plots[i]));
+        if (!ids.length) { toast('這區還沒有熟的'); return; }
+        ids.forEach(id => harvest(id, false, ''));
+        note(`收了 ${ids.length} 塊，都算普通。想拿上等就用手收：割（快刀劃）、拔（往上甩）、摘（慢慢劃）。`);
+        save(); renderAll(); wake();
     }
     function endPull(d) {
         // 看最後 0.1 秒往上甩多快
@@ -706,7 +714,7 @@
 
     // ================= 7. 迴圈（照網站規矩：捲出畫面就停，沒在動的時候每秒約 20 張） =================
     let running = false, visible = true, lastNow = performance.now(), busyUntil = 0;
-    const needFast = () => drag || floats.length || performance.now() < busyUntil || L.cells.some(c => { const p = S.plots[c.id]; return ready(p) && C[p.k].how === 'pick'; });
+    const needFast = () => drag || floats.length || performance.now() < busyUntil;
     function wake() { busyUntil = performance.now() + 2500; startLoop(); }
     function nextFrame() {
         if (!visible || document.hidden) { running = false; return; }
@@ -727,7 +735,7 @@
     function renderTop() {
         $('money').textContent = fmt(S.wallet);
         $('stageLine').textContent = `${STAGES[S.stage].name}・${STAGES[S.stage].plots} 塊田`;
-        const nA = S.stage >= 4 ? 3 : S.stage >= 3 ? 2 : 1;
+        const nA = Math.ceil(STAGES[S.stage].plots / 20);
         const box = $('areas');
         box.hidden = nA < 2;
         if (nA >= 2) {
@@ -841,6 +849,7 @@
             if (u.k === 'compost') { const t = now(); S.plots.forEach(p => grow(p, t)); }
             toast(`買了${u.name}`); save(); renderAll(); return;
         }
+        if (b.id === 'allBtn') { harvestArea(); return; }
         if (b.id === 'tAdd') { S.wallet += 1000000; save(); renderAll(); return; }
         if (b.id === 'tSkip' || b.id === 'tSkip2') { growAll(); S.shift = (S.shift || 0) + (b.id === 'tSkip' ? 10 : 60) * MIN; growAll(); toast(`快轉了 ${b.id === 'tSkip' ? '10 分鐘' : '1 小時'}`); save(); renderAll(); wake(); return; }
         if (b.id === 'tReset') {
@@ -861,7 +870,7 @@
 
     renderTrial();
     renderAll();
-    note(S.plots.some(p => p) ? '回來了。熟的田右上角有朱色小章，寫著割、拔、摘。' : '先點一種種子，再用手指劃過空田，一次種一排。');
+    note(S.plots.some(p => p) ? '回來了。熟的田右上角有朱色小章，寫著割、拔、摘；不想一塊一塊收，按「這區全收」。' : '先點一種種子，再用手指劃過空田，一次種一排。');
     startLoop();
     // 測試用（只有試玩才有）
     if (PREVIEW) window.__tiangeng = { get S() { return S; }, now, L: () => L, C, save, renderAll };
