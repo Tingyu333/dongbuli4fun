@@ -185,20 +185,20 @@
     // ================= 1. 規則（企劃 docs/plans/tiangeng/README.md 第一版數字） =================
     const MIN = 60000, HOUR = 3600000;
     // 收法：cut 割（葉菜，橫著劃一刀）、pull 拔（根莖，按住往上甩）、pick 摘（果實，看甜度條點下去）
-    // 菜販價 2026-11-30 使用者要調高：全部約 ×1.5（種子沒動）
+    // 2026-11-30 使用者要調高菜價：先 ×1.5，又說「菜價調高一點、時間調短一點」再 ×1.3、時間約 ×0.65（種子沒動）
     const CROPS = [
-        { k: 'qjc', name: '青江菜', how: 'cut', min: 3, seed: 20, price: 180, st: 0 },
-        { k: 'lb', name: '蘿蔔', how: 'pull', min: 15, seed: 60, price: 500, st: 0 },
-        { k: 'cm', name: '草莓', how: 'pick', min: 60, seed: 150, price: 1100, st: 0 },
-        { k: 'dg', name: '地瓜', how: 'pull', min: 240, seed: 300, price: 2000, st: 0 },
-        { k: 'kx', name: '空心菜', how: 'cut', min: 30, seed: 120, price: 1050, st: 1 },
-        { k: 'fq', name: '番茄', how: 'pick', min: 120, seed: 300, price: 2100, st: 1 },
-        { k: 'hd', name: '黃豆', how: 'pull', min: 360, seed: 600, price: 3800, st: 1 },
-        { k: 'cy', name: '茶葉', how: 'pick', min: 180, seed: 500, price: 3600, st: 2 },
-        { k: 'mls', name: '馬鈴薯', how: 'pull', min: 480, seed: 900, price: 6000, st: 2 },
-        { k: 'hmg', name: '哈密瓜', how: 'pick', min: 300, seed: 1000, price: 5500, st: 3 },
-        { k: 'glc', name: '高麗菜', how: 'cut', min: 540, seed: 1300, price: 7200, st: 3 },
-        { k: 'xg', name: '西瓜', how: 'pick', min: 600, seed: 1800, price: 11000, st: 4 },
+        { k: 'qjc', name: '青江菜', how: 'cut', min: 2, seed: 20, price: 230, st: 0 },
+        { k: 'lb', name: '蘿蔔', how: 'pull', min: 10, seed: 60, price: 650, st: 0 },
+        { k: 'cm', name: '草莓', how: 'pick', min: 40, seed: 150, price: 1400, st: 0 },
+        { k: 'dg', name: '地瓜', how: 'pull', min: 150, seed: 300, price: 2600, st: 0 },
+        { k: 'kx', name: '空心菜', how: 'cut', min: 20, seed: 120, price: 1350, st: 1 },
+        { k: 'fq', name: '番茄', how: 'pick', min: 80, seed: 300, price: 2700, st: 1 },
+        { k: 'hd', name: '黃豆', how: 'pull', min: 240, seed: 600, price: 4900, st: 1 },
+        { k: 'cy', name: '茶葉', how: 'pick', min: 120, seed: 500, price: 4700, st: 2 },
+        { k: 'mls', name: '馬鈴薯', how: 'pull', min: 300, seed: 900, price: 7800, st: 2 },
+        { k: 'hmg', name: '哈密瓜', how: 'pick', min: 200, seed: 1000, price: 7200, st: 3 },
+        { k: 'glc', name: '高麗菜', how: 'cut', min: 360, seed: 1300, price: 9400, st: 3 },
+        { k: 'xg', name: '西瓜', how: 'pick', min: 420, seed: 1800, price: 14300, st: 4 },
     ];
     const C = Object.fromEntries(CROPS.map(c => [c.k, c]));
     const HOW = { cut: '割', pull: '拔', pick: '摘' };
