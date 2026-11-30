@@ -187,7 +187,6 @@
     // 收法：cut 割（葉菜，橫著劃一刀）、pull 拔（根莖，按住往上甩）、pick 摘（果實，看甜度條點下去）
     // 菜販價 2026-11-30 使用者要調高：全部約 ×1.5（種子沒動）；時間 2026-11-30 縮成約六成半（使用者：菜價換回、時間不改）
     const CROPS = [
-        { k: 'qjc', name: '青江菜', how: 'cut', min: 2, seed: 20, price: 180, st: 0 },
         { k: 'lb', name: '蘿蔔', how: 'pull', min: 10, seed: 60, price: 500, st: 0 },
         { k: 'cm', name: '草莓', how: 'pick', min: 40, seed: 150, price: 1100, st: 0 },
         { k: 'dg', name: '地瓜', how: 'pull', min: 150, seed: 300, price: 2000, st: 0 },
@@ -199,6 +198,8 @@
         { k: 'hmg', name: '哈密瓜', how: 'pick', min: 200, seed: 1000, price: 5500, st: 3 },
         { k: 'glc', name: '高麗菜', how: 'cut', min: 360, seed: 1300, price: 7200, st: 3 },
         { k: 'xg', name: '西瓜', how: 'pick', min: 420, seed: 1800, price: 11000, st: 4 },
+        // 2026-11-30 使用者：「把一個低價的商品移掉，改 10 小時高價產品」→ 拿掉青江菜（最便宜），加晴王葡萄
+        { k: 'pt', name: '晴王葡萄', how: 'pick', min: 600, seed: 2500, price: 16000, st: 4 },
     ];
     const C = Object.fromEntries(CROPS.map(c => [c.k, c]));
     const HOW = { cut: '割', pull: '拔', pick: '摘' };
@@ -222,7 +223,7 @@
 
     // ================= 2. 存檔（試玩：存在這支手機） =================
     const KEY = 'dongbuli-tiangeng-preview', TRIAL_MONEY = 30000;
-    const fresh = () => ({ v: 1, wallet: TRIAL_MONEY, shift: 0, stage: 0, plots: [], stock: {}, up: {}, seed: 'qjc', area: 0, tab: 'store', earned: 0, sold: 0, created: Date.now() });
+    const fresh = () => ({ v: 1, wallet: TRIAL_MONEY, shift: 0, stage: 0, plots: [], stock: {}, up: {}, seed: 'lb', area: 0, tab: 'store', earned: 0, sold: 0, created: Date.now() });
     let S = null;
     try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { S = null; }
     if (!S || S.v !== 1) S = fresh();
@@ -232,7 +233,10 @@
         while (S.plots.length < n) S.plots.push(null);
         S.up = S.up || {}; S.stock = S.stock || {};
         Object.values(S.stock).forEach(x => { if (x.g) { x.n += x.g; x.g = 0; } });   // 不評等了：上等併進來
-        if (!C[S.seed]) S.seed = 'qjc';
+        if (!C[S.seed]) S.seed = 'lb';
+        // 拿掉的作物（青江菜）：田上的清掉、倉庫的照原價 $180 自動賣掉
+        S.plots = S.plots.map(p => p && C[p.k] ? p : null);
+        Object.keys(S.stock).forEach(k => { if (!C[k]) { S.wallet += (S.stock[k].g + S.stock[k].n) * 180; delete S.stock[k]; } });
         if (S.tab !== 'farm') S.tab = 'store';   // 訂單拿掉了
         delete S.orders;
     }
@@ -400,6 +404,13 @@
                     ctx.strokeStyle = ripe ? '#ece6bd' : '#b9cd95'; ctx.lineWidth = 0.9;
                     for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.ellipse(4, 4, 14 - Math.abs(i) * 3, 12, i * 0.5, 0, Math.PI * 2); ctx.stroke(); }
                 }
+            } else if (k === 'pt') {   // 晴王葡萄：棚架、葉子、一串一串淡綠的葡萄
+                ctx.strokeStyle = '#8a6a45'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-24, -26); ctx.lineTo(24, -26); ctx.moveTo(-18, 10); ctx.lineTo(-18, -26); ctx.moveTo(18, 10); ctx.lineTo(18, -26); ctx.stroke();
+                for (let i = 0; i < 5; i++) ell(-20 + i * 10, -30 + (i % 2) * 3, 8, 6, i * 0.7, '#5f8f43');
+                if (s > 0.6) [[-9, -20], [8, -18]].forEach(([gx, gy]) => {
+                    const col = ripe ? '#c8de8a' : '#9fbf6a', hi = ripe ? '#e6f2bd' : '#b8d38a';
+                    [[0, 0], [-4, 0], [4, 0], [-2, 4], [2, 4], [-4, 8], [0, 8], [4, 8], [-2, 12], [2, 12], [0, 16]].forEach(([dx, dy]) => { dot(gx + dx, gy + dy, 2.8, col); dot(gx + dx - .9, gy + dy - .9, .9, hi); });
+                });
             } else if (k === 'xg') {
                 for (let i = 0; i < 5; i++) ell(-20 + i * 10, -12 + (i % 2) * 5, 8, 6, i, '#5a8a44');
                 if (s > 0.6) {
