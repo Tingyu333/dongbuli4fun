@@ -33,7 +33,7 @@
     <script src="assets/xiaodao-fx.js?v=20261126f"></script>
     <script src="assets/xiaodao-room.js?v=20261130a"></script>
     <script src="assets/xiaodao-iso.js?v=20261130a"></script>
-    <script src="assets/xiaodao-door.js?v=20261127a"></script>
+    <script src="assets/xiaodao-door.js?v=20261130a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <style>
         /* 整頁是一個 App：上面標題列、中間整座島、下面四顆鈕。島是另一個世界（精緻像素風），外框照網站的紙張色 */
@@ -1082,7 +1082,7 @@
 
             // ===== 衣服、藏品、扭蛋、圖鑑（第五批）=====
             const CL_IMG = new Image(), CO_IMG = new Image(), GA_IMG = 'assets/xiaodao/gacha.png?v=20261130a';
-            let itemsReady = Promise.all([[CL_IMG, 'clothes'], [CO_IMG, 'collect']].map(([im, n]) => new Promise(ok => { im.onload = ok; im.onerror = ok; im.src = `assets/xiaodao/${n}.png?v=20261130a`; })));
+            let itemsReady = Promise.all([[CL_IMG, 'clothes'], [CO_IMG, 'collect']].map(([im, n]) => new Promise(ok => { im.onload = ok; im.onerror = ok; im.src = `assets/xiaodao/${n}.png?v=20261130b`; })));
             itemsReady.then(() => { if ($('sheet').classList.contains('on')) renderSheet(); });
             const icoCache = new Map();
             function crop(im, d, z) { const id = im.src + d.join(',') + z; if (icoCache.has(id)) return icoCache.get(id); const c = document.createElement('canvas'); c.width = d[2] * z; c.height = d[3] * z; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (im.complete && im.naturalWidth) x.drawImage(im, d[0], d[1], d[2], d[3], 0, 0, d[2] * z, d[3] * z); const u = c.toDataURL(); if (im.complete && im.naturalWidth) icoCache.set(id, u); return u; }
@@ -1197,15 +1197,26 @@
 
             // ----- 扭蛋動畫（2026-11-22 使用者要的）-----
             // 轉把手、機器晃 → 蛋從出口掉出來 → 滾到中間搖一搖（傳說搖比較久、會發光）→ 打開，藏品跳出來；十次是十顆一起掉、一顆一顆打開。點畫面跳過，直接看結果
-            const CAP_TOP = { n: ['#9cc5c8', '#f2a093', '#c49ae0', '#a9c46e', '#f1d36b'], r: ['#e2b84a'], l: ['#b33a2f'] };
-            function capsule(col, half) {   // 14×14 的蛋：上半顏色、下半白；half: 'top' 只畫上半、'bot' 只畫下半
+            // 2026-11-30 審稿：跟扭蛋機罩子裡的蛋同一種畫法——上半淡（透明殼）、下半本色、中間一條縫；普通是淡色、稀有金多一條暗金帶、傳說朱；
+            //   外圈用本色暗一階（原本半透明黑＝黑描邊）；真的圓球（原本像香菇、平底碗）；打開時下半的碗口內側、上蓋內側畫深一階
+            const CAP_COL = { n: ['#b9d6da', '#f0b9ae', '#cdb8e3', '#bfd39f', '#d9d0be'], r: ['#e2b84a'], l: ['#b33a2f'] };
+            const mixHex = (c, t, f) => '#' + [1, 3, 5].map(k => Math.round(parseInt(c.slice(k, k + 2), 16) * (1 - f) + parseInt(t.slice(k, k + 2), 16) * f).toString(16).padStart(2, '0')).join('');
+            function capsule(col, half) {   // 14×14 的蛋；half: 'top' 只畫上蓋、'bot' 只畫下面的碗
                 const c = document.createElement('canvas'); c.width = 14; c.height = 14; const x = c.getContext('2d');
-                for (let j = 0; j < 14; j++) for (let i = 0; i < 14; i++) { const d = Math.hypot(i - 6.5, j - 6.5); if (d > 6.6) continue; const top = j < 7; if ((half === 'top' && !top) || (half === 'bot' && top)) continue;
-                    x.fillStyle = d > 5.7 ? (top ? 'rgba(0,0,0,.35)' : '#b9b2a6') : top ? col : (j === 7 ? '#d6d1c7' : '#f3f1ec'); x.fillRect(i, j, 1, 1); }
-                if (half !== 'bot') { x.fillStyle = 'rgba(255,255,255,.75)'; x.fillRect(3, 3, 2, 1); x.fillRect(3, 4, 1, 1); }
+                const shell = mixHex(col, '#ffffff', .62), shellRim = mixHex(col, '#ffffff', .25), dk = mixHex(col, '#000000', .25), rare = col === CAP_COL.r[0];
+                for (let j = 0; j < 14; j++) for (let i = 0; i < 14; i++) { const d = Math.hypot(i - 6.5, j - 6.5); if (d > 6.8) continue; const top = j < 7; if ((half === 'top' && !top) || (half === 'bot' && top)) continue;
+                    let f = top ? (d > 5.8 ? shellRim : shell) : (d > 5.8 ? dk : col);
+                    if (j === 7 && d <= 5.8) f = dk;                                   // 接縫
+                    if (rare && j === 10 && d <= 5.8) f = '#b8861a';                  // 稀有：一條暗金帶
+                    if (half === 'bot' && j <= 8 && i >= 3 && i <= 10 && d <= 5.8) f = mixHex(col, '#000000', .38);   // 打開的碗口內側
+                    if (half === 'top' && j === 6 && i >= 3 && i <= 10) f = mixHex(col, '#ffffff', .1);              // 上蓋內側
+                    x.fillStyle = f; x.fillRect(i, j, 1, 1); }
+                if (half !== 'bot') { x.fillStyle = '#ffffff'; x.fillRect(3, 3, 2, 1); x.fillRect(3, 4, 1, 1); }
+                if (half !== 'top' && !half) { x.fillStyle = mixHex(col, '#ffffff', .45); x.fillRect(3, 9, 1, 2); }
+                if (rare && half !== 'top') { x.fillStyle = '#fff1c4'; x.fillRect(10, half === 'bot' ? 9 : 9, 1, 1); }
                 return c;
             }
-            const capCol = k => { const r = X.COLL[k].r, list = CAP_TOP[r]; return list[Math.floor(Math.random() * list.length)]; };
+            const capCol = k => { const r = X.COLL[k].r, list = CAP_COL[r]; return list[Math.floor(Math.random() * list.length)]; };
             const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
             let gfxSkip = false, gfxAnims = [];
             const anim = (el, kf, opt) => { const a = el.animate(kf, Object.assign({ fill: 'forwards', easing: 'ease-out' }, opt)); gfxAnims.push(a); if (gfxSkip) a.finish(); return a.finished.catch(() => { }); };
@@ -1225,16 +1236,16 @@
                     // 2. 掉出來、彈一下 → 滾到中間變大、搖一搖 → 打開
                     const g = got[0], c = X.COLL[g.k], col = capCol(g.k), cap = capsule(col); cap.className = 'gfx-cap'; out.appendChild(cap);
                     await anim(cap, [{ transform: `translate(${chute[0]}px,${chute[1] - 30}px) scale(1)` }, { transform: `translate(${chute[0]}px,${chute[1]}px) scale(1)`, offset: .6 }, { transform: `translate(${chute[0]}px,${chute[1] - 8}px) scale(1)`, offset: .8 }, { transform: `translate(${chute[0]}px,${chute[1]}px) scale(1)` }], { duration: 450, easing: 'ease-in' });
-                    await anim(cap, [{ transform: `translate(${chute[0]}px,${chute[1]}px) scale(1) rotate(0deg)` }, { transform: `translate(${center[0]}px,${center[1]}px) scale(3.2) rotate(360deg)` }], { duration: 500 });
+                    await anim(cap, [{ transform: `translate(${chute[0]}px,${chute[1]}px) scale(1) rotate(0deg)` }, { transform: `translate(${center[0]}px,${center[1]}px) scale(3) rotate(360deg)` }], { duration: 500 });
                     const shake = legend ? 1100 : c.r === 'r' ? 800 : 550;
                     if (c.r !== 'n') anim(cap, [{ filter: 'drop-shadow(0 0 0 rgba(255,220,150,0))' }, { filter: `drop-shadow(0 0 6px ${c.r === 'l' ? '#ff8a70' : '#f4dc95'})` }], { duration: shake });
-                    await anim(cap, [0, -18, 18, -14, 14, -8, 8, 0].map(v => ({ transform: `translate(${center[0]}px,${center[1]}px) scale(3.2) rotate(${v}deg)` })), { duration: shake, easing: 'linear' });
+                    await anim(cap, [0, -18, 18, -14, 14, -8, 8, 0].map(v => ({ transform: `translate(${center[0]}px,${center[1]}px) scale(3) rotate(${v}deg)` })), { duration: shake, easing: 'linear' });
                     cap.remove();
                     const top = capsule(col, 'top'), bot = capsule(col, 'bot'); [top, bot].forEach(e => { e.className = 'gfx-cap'; out.appendChild(e); });
                     if (c.r !== 'n') { const rays = document.createElement('div'); rays.className = 'gfx-rays'; rays.style.background = `repeating-conic-gradient(${c.r === 'l' ? 'rgba(255,140,110,.45)' : 'rgba(244,220,149,.4)'} 0 10deg, transparent 10deg 30deg)`; out.appendChild(rays); anim(rays, [{ transform: 'scale(.2) rotate(0deg)', opacity: 0 }, { transform: 'scale(1) rotate(90deg)', opacity: 1 }], { duration: 700 }); anim(rays, [{ transform: 'scale(1) rotate(90deg)' }, { transform: 'scale(1) rotate(450deg)' }], { duration: 9000, delay: 700, iterations: Infinity, easing: 'linear', fill: 'none' }); }
                     const item = document.createElement('img'); item.className = 'gfx-item'; item.src = crop(CO_IMG, c.d, 5); out.appendChild(item);
-                    anim(top, [{ transform: `translate(${center[0]}px,${center[1]}px) scale(3.2)`, opacity: 1 }, { transform: `translate(${center[0] - 40}px,${center[1] - 60}px) scale(3.2) rotate(-40deg)`, opacity: 0 }], { duration: 450 });
-                    anim(bot, [{ transform: `translate(${center[0]}px,${center[1]}px) scale(3.2)`, opacity: 1 }, { transform: `translate(${center[0] + 30}px,${center[1] + 50}px) scale(3.2) rotate(30deg)`, opacity: 0 }], { duration: 450 });
+                    anim(top, [{ transform: `translate(${center[0]}px,${center[1]}px) scale(3)`, opacity: 1 }, { transform: `translate(${center[0] - 40}px,${center[1] - 60}px) scale(3) rotate(-40deg)`, opacity: 0 }], { duration: 450 });
+                    anim(bot, [{ transform: `translate(${center[0]}px,${center[1]}px) scale(3)`, opacity: 1 }, { transform: `translate(${center[0] + 30}px,${center[1] + 50}px) scale(3) rotate(30deg)`, opacity: 0 }], { duration: 450 });
                     await anim(item, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 450 });
                     txt.innerHTML = `${c.name}<small style="color:${c.r === 'n' ? '#d8c9ae' : X.RARE[c.r][1] === '#b33a2f' ? '#ff9a8a' : '#f4dc95'}">${X.RARE[c.r][0]}・${g.first ? '第一次扭到！' : '重複 ×' + g.n}</small>`;
                 } else {
