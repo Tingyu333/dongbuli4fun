@@ -159,7 +159,7 @@
                 <p id="note" class="note mt-2"></p>
                 <div id="areas" class="seg mt-1" hidden></div>
                 <canvas id="cv" class="mt-2" aria-label="頂樓的田"></canvas>
-                <div class="row mt-2"><span class="tiny sub sans">割快刀劃・拔往上甩・摘慢慢劃</span><button type="button" class="btn small" id="allBtn">這區全收</button></div>
+                <div class="row mt-2"><span class="tiny sub sans">手指滑過熟的田就收下來</span><button type="button" class="btn small" id="allBtn">這區全收</button></div>
                 <p class="tiny sub sans mt-3 mb-1">種子（先點一種，再用手指劃過空田）</p>
                 <div id="seeds" class="seeds"></div>
             </section>
@@ -224,13 +224,11 @@
     ];
     const AREAS = [{ name: '頂樓', from: 0, to: 20 }, { name: '溫室', from: 20, to: 40 }, { name: '隔壁頂樓', from: 40, to: 60 }];   // 一區最多 20 塊
     const NUM = ['壹', '貳', '參', '肆', '伍'];
-    const GOOD = 1.2;            // 上等 ×1.2
+    const GOOD = 1;              // 2026-11-30 使用者：採收不要評等，滑過去就收（沒有上等、普通了；舊存檔的上等併進普通）
     const WATER_FAST = 1.25;     // 澆過水：長得快 25%（只要八成時間）
     const NEAT_FAST = 1.05;      // 種得整齊：再快 5%
     const UPS = [
         { k: 'sprinkler', name: '灑水器', prices: [80000], fx: () => '自動幫全部的田澆水，澆水變成選用' },
-        { k: 'sickle', name: '好鐮刀', prices: [20000, 100000], fx: v => `割的時候「上等」比較好拿（${v ? '再' : ''}寬一點）` },
-        { k: 'glove', name: '好手套', prices: [20000, 100000], fx: v => `拔、摘的「上等」比較好拿（${v ? '再' : ''}寬一點）` },
         { k: 'board', name: '訂單板', prices: [50000, 300000], fx: v => `同時 ${4 + v} 張訂單，加成多 0.1` },
         { k: 'compost', name: '堆肥', prices: [150000, 800000], fx: v => `每種作物再快${v ? '兩' : '一'}成` },
     ];
@@ -262,6 +260,7 @@
         const n = STAGES[S.stage].plots;
         while (S.plots.length < n) S.plots.push(null);
         S.up = S.up || {}; S.stock = S.stock || {};
+        Object.values(S.stock).forEach(x => { if (x.g) { x.n += x.g; x.g = 0; } });   // 不評等了：上等併進來
         if (!C[S.seed]) S.seed = 'qjc';
     }
     fixup();
@@ -333,7 +332,7 @@
         S.orders.forEach((o, i) => { if (o.wait && t >= o.wait) S.orders[i] = makeOrder(); });
     }
     function canDeliver(o) { return o.items.every(it => have(it.k) >= it.q); }
-    function orderPay(o) {   // 交貨：上等的先交（比較多錢）
+    function orderPay(o) {
         let sum = 0;
         o.items.forEach(it => {
             const s = S.stock[it.k] || { g: 0, n: 0 };
@@ -406,12 +405,6 @@
         return null;
     }
 
-    // 摘：手指慢慢劃過去（速度在這中間）是上等；2026-11-30 使用者嫌甜度條一塊一塊點太繁瑣，改成劃的、一次摘一排
-    const pickZone = () => [[50, 450], [40, 600], [30, 800]][lv('glove')];
-    // 拔：往上甩的速度（畫布 px／秒）在這中間是上等
-    const pullZone = () => [[450, 1300], [380, 1600], [320, 1900]][lv('glove')];
-    // 割：劃的速度在這中間、而且夠平是上等
-    const cutZone = () => [[260, 1300, 0.28], [220, 1600, 0.36], [180, 1900, 0.45]][lv('sickle')];
 
     const floats = [];
     function floatText(x, y, t, col, big) { floats.push({ x, y, t, col, big, at: performance.now() }); }
@@ -524,16 +517,14 @@
             ctx.fillStyle = '#9fd3ec'; const f = clamp(p.w / 1.3, 0, 1); ctx.fillRect(bx, by + bh * (1 - f), 5, bh * f);
         }
         if (ready(p)) {
-            const how = C[p.k].how;
             // 熟了：右上角朱色小章，寫怎麼收
             ctx.fillStyle = '#b33a2f'; rr(x + s - 20, y + 5, 15, 15, 2); ctx.fill();
             ctx.fillStyle = '#fff6ee'; ctx.font = `700 10px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(HOW[how], x + s - 12.5, y + 13);
+            ctx.fillText('熟', x + s - 12.5, y + 13);
         } else {
             ctx.fillStyle = 'rgba(255,250,240,.9)'; ctx.font = `500 9px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
             ctx.fillText(leftText(leftMs(p)), cx, y + s - 7);
         }
-        if (drag && drag.kind === 'pull' && drag.cell === c.id) { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; rr(x + 2, y + 2, s - 4, s - 4, 4); ctx.stroke(); }
     }
 
     function draw() {
@@ -546,8 +537,8 @@
         ctx.fillStyle = bg; ctx.globalAlpha = 0.45; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
         L.cells.forEach(c => drawPlot(c, t));
         // 割的刀痕
-        if (drag && (drag.kind === 'cut' || drag.kind === 'pick') && drag.pts.length > 1) {
-            ctx.strokeStyle = drag.kind === 'cut' ? 'rgba(255,255,255,.85)' : 'rgba(255,236,200,.7)'; ctx.lineWidth = drag.kind === 'cut' ? 2 : 5; ctx.lineCap = 'round';
+        if (drag && drag.kind === 'harvest' && drag.pts.length > 1) {
+            ctx.strokeStyle = 'rgba(255,236,200,.7)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
             ctx.beginPath(); drag.pts.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.stroke();
         }
         // 下面一行：這區幾塊在長、幾塊熟了
@@ -592,10 +583,8 @@
             if (lv('sprinkler')) { floatText(center(c.id).x, center(c.id).y, '灑水器澆過了', '#cfe8f2'); return; }
             drag = { kind: 'water', over: c.id, pts: [q], spilled: {} };
         } else {
-            const how = C[p.k].how;
-            if (how === 'pick') { drag = { kind: 'pick', pts: [q], cells: [c.id] }; wake(); return; }
-            if (how === 'pull') { drag = { kind: 'pull', cell: c.id, pts: [q] }; return; }
-            drag = { kind: 'cut', pts: [q], cells: [c.id] };
+            drag = { kind: 'harvest', pts: [q], got: 0 };
+            harvestAt(c.id);
         }
         wake();
     });
@@ -604,18 +593,16 @@
         const q = toCanvas(e); drag.pts.push(q);
         if (drag.pts.length > 80) drag.pts.splice(0, drag.pts.length - 80);
         const c = cellAt(q.x, q.y);
-        if (drag.kind === 'plant') { if (c && !S.plots[c.id]) tryPlant(c.id); }
+        if (c && ready(S.plots[c.id])) { harvestAt(c.id); return; }   // 不管從哪裡開始劃，滑過熟的田就收
+        if (drag.kind === 'plant') { if (c && !S.plots[c.id] && !(drag.cut || []).includes(c.id)) tryPlant(c.id); }
         else if (drag.kind === 'water') { const prev = drag.over; drag.over = c ? c.id : -1; if (prev !== drag.over && prev >= 0) settleWater(prev); }
-        else if (drag.kind === 'cut' || drag.kind === 'pick') { if (c && !drag.cells.includes(c.id)) drag.cells.push(c.id); }
     });
     const endDrag = e => {
         if (!drag) return;
         const d = drag; drag = null;
         if (d.kind === 'plant') endPlant(d);
         else if (d.kind === 'water') { if (d.over >= 0) settleWater(d.over); }
-        else if (d.kind === 'pull') endPull(d);
-        else if (d.kind === 'cut') endCut(d);
-        else if (d.kind === 'pick') endPick(d);
+        if (d.got) note(`收了 ${d.got} 塊，放進倉庫了。`);
         saveSoon(); renderAll();
     };
     cv.addEventListener('pointerup', endDrag);
@@ -657,60 +644,26 @@
         p.w = Math.min(1.3, p.w + dt / 0.7);
         if (p.w >= 1.3 && !drag.spilled[drag.over]) { drag.spilled[drag.over] = 1; const cc = center(drag.over); floatText(cc.x, cc.y - 24, '滿出來了', '#cfe8f2'); }
     }
-    function harvest(id, good, label) {
+    function harvest(id) {
         const p = S.plots[id]; if (!p) return;
-        addStock(p.k, good);
+        addStock(p.k, false);
         const cc = center(id);
-        floatText(cc.x, cc.y - 6, `${good ? '上等' : '普通'}・${C[p.k].name}`, good ? '#c9f0b4' : '#f4e6c8', good);
-        if (label) floatText(cc.x, cc.y + 14, label, '#f4e6c8');
+        floatText(cc.x, cc.y - 6, `+1 ${C[p.k].name}`, '#c9f0b4', true);
         S.plots[id] = null;
     }
-    function endPick(d) {
-        // 慢慢劃過熟的果實：速度在範圍裡是上等（果子沒碰傷）；只點一下也會摘，算普通
-        const ids = d.cells.filter(id => { const p = S.plots[id]; return ready(p) && C[p.k].how === 'pick'; });
-        if (!ids.length) return;
-        const pts = d.pts;
-        let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-        const dt = Math.max(0.016, (pts[pts.length - 1].t - pts[0].t) / 1000), sp = len / dt;
-        const [lo, hi] = pickZone();
-        if (len < 12) { ids.forEach(id => harvest(id, false, '慢慢劃過去比較不會碰傷')); return; }
-        const good = sp >= lo && sp <= hi;
-        ids.forEach((id, j) => harvest(id, good, j === ids.length - 1 ? (good ? '輕輕摘下來' : sp > hi ? '太快，碰傷了' : '太慢了') : ''));
+    function harvestAt(id) {   // 手指滑過熟的田：收下來（同一筆裡收過的空田不會再被播種）
+        if (!ready(S.plots[id])) return;
+        harvest(id);
+        if (drag) { drag.got = (drag.got || 0) + 1; (drag.cut = drag.cut || []).push(id); }
+        wake();
     }
-    function harvestArea() {   // 這區熟的全收：不用手感，全部算普通
+    function harvestArea() {   // 這區熟的一次全收
         growAll();
         const ids = areaPlots().filter(i => ready(S.plots[i]));
         if (!ids.length) { toast('這區還沒有熟的'); return; }
-        ids.forEach(id => harvest(id, false, ''));
-        note(`收了 ${ids.length} 塊，都算普通。想拿上等就用手收：割（快刀劃）、拔（往上甩）、摘（慢慢劃）。`);
+        ids.forEach(id => harvest(id));
+        note(`收了 ${ids.length} 塊，放進倉庫了。`);
         save(); renderAll(); wake();
-    }
-    function endPull(d) {
-        // 看最後 0.1 秒往上甩多快
-        const pts = d.pts, last = pts[pts.length - 1];
-        let first = last;
-        for (let i = pts.length - 1; i >= 0; i--) { first = pts[i]; if (last.t - pts[i].t > 100) break; }
-        const dt = Math.max(0.016, (last.t - first.t) / 1000);
-        const vy = (first.y - last.y) / dt, total = pts[0].y - last.y;
-        const cc = center(d.cell);
-        if (vy < 220 || total < 18) { floatText(cc.x, cc.y - 10, '再用力往上甩', '#f4e6c8'); note('拔：按住田，往上一甩。'); return; }
-        const [a, b] = pullZone();
-        if (vy > b) harvest(d.cell, false, '太大力，斷了一截');
-        else harvest(d.cell, vy >= a, vy >= a ? '整根完整' : '有點慢，鬚斷了');
-    }
-    function endCut(d) {
-        // 一刀劃過熟的葉菜：夠快、夠平就是上等；一刀可以割好幾塊
-        const pts = d.pts;
-        if (pts.length < 2) return;
-        const a = pts[0], b = pts[pts.length - 1];
-        const dx = b.x - a.x, dy = b.y - a.y, dt = Math.max(0.016, (b.t - a.t) / 1000);
-        const sp = Math.abs(dx) / dt;
-        const ids = d.cells.filter(id => { const p = S.plots[id]; return ready(p) && C[p.k].how === 'cut'; });
-        if (Math.abs(dx) < 30 || !ids.length) { const cc = center(d.cells[0]); floatText(cc.x, cc.y - 10, '橫著劃一刀', '#f4e6c8'); note('割：在熟的葉菜上橫著劃過去，一刀可以割好幾塊。'); return; }
-        const [lo, hi, flat] = cutZone();
-        const good = sp >= lo && sp <= hi && Math.abs(dy) <= Math.abs(dx) * flat;
-        const why = good ? '切口平整' : sp > hi ? '太快，切歪了' : sp < lo ? '太慢，切口不齊' : '劃得不夠平';
-        ids.forEach((id, j) => harvest(id, good, j === ids.length - 1 ? why : ''));
     }
 
     // ================= 7. 迴圈（照網站規矩：捲出畫面就停，沒在動的時候每秒約 20 張） =================
@@ -752,7 +705,7 @@
             const ok = unlocked(c);
             return `<button type="button" class="seed" data-seed="${c.k}" aria-pressed="${S.seed === c.k}" ${ok ? '' : 'disabled'}>
                 <span class="n">${c.name}</span>
-                <span class="t">${ok ? `${HOW[c.how]}・${leftText(c.min * MIN * (1 - 0.1 * lv('compost')))}` : `${NUM[c.st]}階開`}</span>
+                <span class="t">${ok ? `${leftText(c.min * MIN * (1 - 0.1 * lv('compost')))}熟` : `${NUM[c.st]}階開`}</span>
                 <span class="t">${ok ? `種子 ${fmt(c.seed)}` : '　'}</span>
             </button>`;
         }).join('');
@@ -782,10 +735,10 @@
         const ks = CROPS.filter(c => have(c.k));
         if (!ks.length) { $('store').innerHTML = `<p class="py-4 tiny sub sans">倉庫是空的。熟了的作物收下來會放在這裡，可以囤著交訂單，也可以直接賣給菜販。</p>`; return; }
         const total = ks.reduce((s, c) => s + (S.stock[c.k].g * GOOD + S.stock[c.k].n) * c.price, 0);
-        $('store').innerHTML = `<p class="py-2 tiny sub sans">全部賣給菜販值 <b class="num ink">${fmt(total)}</b>（上等 ×1.2）</p>` + ks.map(c => {
+        $('store').innerHTML = `<p class="py-2 tiny sub sans">全部賣給菜販值 <b class="num ink">${fmt(total)}</b></p>` + ks.map(c => {
             const s = S.stock[c.k];
             return `<div class="row py-2">
-                <span><span class="ink" style="letter-spacing:.12em">${c.name}</span><br><span class="tiny sub sans">上等 ${s.g}・普通 ${s.n}　菜販 ${fmt(c.price)}／份</span></span>
+                <span><span class="ink" style="letter-spacing:.12em">${c.name}</span><br><span class="tiny sub sans">${s.g + s.n} 份　菜販 ${fmt(c.price)}／份</span></span>
                 <span style="flex-shrink:0"><button type="button" class="btn small" data-sell1="${c.k}">賣一份</button> <button type="button" class="btn small" data-sellall="${c.k}">全賣</button></span>
             </div>`;
         }).join('');
@@ -830,7 +783,7 @@
     document.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
         const d = b.dataset;
-        if (d.seed) { S.seed = d.seed; note(`選了${C[d.seed].name}：${HOW[C[d.seed].how]}的，${leftText(C[d.seed].min * MIN * (1 - 0.1 * lv('compost')))}熟，菜販一份 ${fmt(C[d.seed].price)}。用手指劃過空田就種下去。`); saveSoon(); renderSeeds(); return; }
+        if (d.seed) { S.seed = d.seed; note(`選了${C[d.seed].name}：${leftText(C[d.seed].min * MIN * (1 - 0.1 * lv('compost')))}熟，菜販一份 ${fmt(C[d.seed].price)}。用手指劃過空田就種下去。`); saveSoon(); renderSeeds(); return; }
         if (d.area) { S.area = +d.area; saveSoon(); renderAll(); wake(); return; }
         if (d.tab) { S.tab = d.tab; saveSoon(); renderAll(); return; }
         if (d.deliver) { deliver(+d.deliver); return; }
@@ -871,7 +824,7 @@
 
     renderTrial();
     renderAll();
-    note(S.plots.some(p => p) ? '回來了。熟的田右上角有朱色小章，寫著割、拔、摘；不想一塊一塊收，按「這區全收」。' : '先點一種種子，再用手指劃過空田，一次種一排。');
+    note(S.plots.some(p => p) ? '回來了。熟的田右上角有朱色「熟」字，手指滑過去就收，或按「這區全收」。' : '先點一種種子，再用手指劃過空田，一次種一排。');
     startLoop();
     // 測試用（只有試玩才有）
     if (PREVIEW) window.__tiangeng = { get S() { return S; }, now, L: () => L, C, save, renderAll };
