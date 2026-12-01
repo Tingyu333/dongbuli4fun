@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：c741719f8b（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'c741719f8b';
+// 版本：84c164f3c6（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '84c164f3c6';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -472,6 +472,13 @@ var XIAODAO_RULES_VER = 'c741719f8b';
       }
       if (i.key === 'gstat') { if (!items.some(t => t.key === 'gstat')) items.push({ id: 'gstat', key: 'gstat', n: Math.max(0, Math.floor(Number(i.n) || 0)) }); return; }
       if (i.key === 'style' && typeof i.room === 'string' && /^[a-z]{1,12}$/.test(i.room)) { if (!items.some(t => t.key === 'style' && t.room === i.room)) items.push({ id: 'style-' + i.room, key: 'style', room: i.room, floor: Math.max(0, Math.min(FLOORS.length - 1, Math.floor(Number(i.floor) || 0))), paper: Math.max(0, Math.min(PAPERS.length - 1, Math.floor(Number(i.paper) || 0))) }); return; }
+      if (i.key === 'diary') {   // 小日記（2026-12-01）：只留看得懂的那幾種、最新的 DIARY_MAX 條
+        if (items.some(t => t.key === 'diary')) return;
+        const arg = v => typeof v === 'number' ? (isFinite(v) ? Math.round(v) : 0) : String(v).slice(0, 24);
+        const e = (Array.isArray(i.e) ? i.e : []).filter(x => Array.isArray(x) && Number.isInteger(x[0]) && DIARY_CODES.includes(x[1])).slice(-DIARY_MAX).map(x => [x[0], x[1]].concat(x.slice(2, 4).map(arg)));
+        const f = [...new Set((Array.isArray(i.f) ? i.f : []).filter(x => typeof x === 'string' && /^[a-z0-9_:]{1,24}$/.test(x)))].slice(0, 300);
+        items.push({ id: 'diary', key: 'diary', e, f }); return;
+      }
       if (i.key === 'deco') { const ok = (a, n) => (Array.isArray(a) ? a : []).filter(x => Number.isInteger(x) && x >= 0 && x < n); if (!items.some(t => t.key === 'deco')) items.push({ id: 'deco', key: 'deco', floors: [...new Set(ok(i.floors, FLOORS.length))], papers: [...new Set(ok(i.papers, PAPERS.length))] }); return; }
       items.push(i);   // 之後的東西（衣服、藏品…）原樣留著
     });
@@ -657,8 +664,45 @@ var XIAODAO_RULES_VER = 'c741719f8b';
   // 回 { ok: true, cost, state, msg } 或 { ok: false, err }；不改原本的 state。
   function apply(s0, act, money, rng) {
     const r = apply0(s0, act, money, rng || Math.random);
-    if (r.ok && r.state) fixHolds(r.state);
+    if (r.ok && r.state) { fixHolds(r.state); try { diaryLog(r.state, act, r, Date.now()); } catch (e) { } }
     return r;
+  }
+
+  // ---------- 小日記（2026-12-01）----------
+  // 島上的大事自己寫進存檔：items 裡一筆 { id: 'diary', key: 'diary', e: [[分鐘, 代號, 參數…], …], f: [寫過的「第一次」] }
+  // 存檔只放代號，字是畫面照代號寫（之後改文案不用動存檔）。只記第一次和大事，最多留 DIARY_MAX 條（舊的先丟）。
+  const DIARY_MAX = 60;
+  const DIARY_CODES = ['plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig'];
+  function diaryOf(s) { let d = s.items.find(t => t.key === 'diary'); if (!d) { d = { id: 'diary', key: 'diary', e: [], f: [] }; s.items.push(d); } if (!Array.isArray(d.e)) d.e = []; if (!Array.isArray(d.f)) d.f = []; return d; }
+  function diaryAdd(s, now, flag, entry) {
+    const d = diaryOf(s);
+    if (flag) { if (d.f.includes(flag)) return false; d.f.push(flag); }
+    d.e.push([Math.floor((now || Date.now()) / 60000)].concat(entry));
+    if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX);
+    return true;
+  }
+  function diaryLog(s, act, r, now) {
+    const t = act.t, k = String(act.k || '');
+    if (t === 'plot') { diaryAdd(s, now, 'plot1', ['plot1']); if (r.tierUp) for (let ti = 1; ti <= r.tierUp; ti++) diaryAdd(s, now, 'tier' + ti, ['tier', ti]); }   // 一次跳兩級（工地那一大塊）兩級都寫
+    else if (t === 'build' && r.built) diaryAdd(s, now, 'b:' + r.built + r.lv, ['build', r.built, r.lv]);
+    else if (t === 'buyv' && VEH[k]) {   // 每一種設施的第一台；之後只記 $5 萬以上的（車船很多，每台都記會把日記洗掉）
+      if (!diaryAdd(s, now, 'v:' + VEH[k].fac, ['veh1', k]) && VEH[k].price >= 50000) diaryAdd(s, now, 'v:' + k, ['vehbig', k]);
+    }
+    else if (t === 'gacha') { diaryAdd(s, now, 'gacha1', ['gacha1']); (r.got || []).forEach(g => { if (g.first && COLL[g.k] && COLL[g.k].r !== 'n') diaryAdd(s, now, 'c:' + g.k, ['coll', g.k]); }); }
+    else if (t === 'buyf') diaryAdd(s, now, 'furn1', ['furn1', k]);
+    else if (t === 'place') diaryAdd(s, now, 'place1', ['place1', k]);
+    else if (t === 'buyc') diaryAdd(s, now, 'cloth1', ['cloth1', k]);
+    else if (t === 'deco' && r.cost > 0) diaryAdd(s, now, 'deco1', ['deco1']);
+    else if (t === 'casein') diaryAdd(s, now, 'case1', ['case1', k]);
+  }
+  // 收租寫日記：第一次、單次滿 1 萬、滿 10 萬（rentCollect 會直接改 s，前端和後端的存檔都跟著寫）
+  function diaryRent(s, k, amount, now) {
+    if (!(amount >= 1) || !s || !Array.isArray(s.items)) return;
+    try {
+      diaryAdd(s, now, 'rent1', ['rent1', amount, k]);
+      if (amount >= 100000) diaryAdd(s, now, 'r100k', ['rentbig', amount, k]);
+      else if (amount >= 10000) diaryAdd(s, now, 'r10k', ['rentbig', amount, k]);
+    } catch (e) { }
   }
   function apply0(s0, act, money, rng) {
     const s = clean(JSON.parse(JSON.stringify(s0)));
@@ -837,7 +881,7 @@ var XIAODAO_RULES_VER = 'c741719f8b';
   // 收一個設施的租：回 { rent: 新的, amount: 收到的整數 }（小數留在金庫）
   function rentCollect(rent, s, k, now) {
     const r = rentSettle(rent, s, now); if (!r[k]) return { rent: r, amount: 0 };
-    const amount = Math.floor(r[k].bank); r[k].bank -= amount; return { rent: r, amount };
+    const amount = Math.floor(r[k].bank); r[k].bank -= amount; diaryRent(s, k, amount, now); return { rent: r, amount };
   }
 
   // 小島值多少（身價・榜；送的不算）：每一樣照買價加起來。worthParts 拆成幾類給圖鑑「身價」那一塊
@@ -852,7 +896,7 @@ var XIAODAO_RULES_VER = 'c741719f8b';
   }
   const worth = s => worthParts(s).total;
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, wallRots, canPlace, furnCount, deco, styleOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, wallRots, canPlace, furnCount, deco, styleOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis

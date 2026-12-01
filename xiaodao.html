@@ -28,7 +28,7 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261201a"></script>
+    <script src="assets/xiaodao-rules.js?v=20261201b"></script>
     <script src="assets/xiaodao-draw.js?v=20261126g"></script>
     <script src="assets/xiaodao-fx.js?v=20261126f"></script>
     <script src="assets/xiaodao-room.js?v=20261130a"></script>
@@ -111,7 +111,15 @@
         .rzoom button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(243, 234, 216, .4); background: rgba(30, 24, 20, .6); color: #f3ead8; font-family: 'Noto Sans TC', sans-serif; font-size: 18px; line-height: 1; cursor: pointer; }
         .rzoom button:disabled { opacity: .3; }
         #rcv { flex: none; will-change: transform; }
-        .dbtns { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; } .dbtns .btn { min-height: 44px; }
+        .dbtns { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }   /* 信箱先藏起來（2026-12-01 使用者：先做小日記），回來時改回 1fr 1fr 1.3fr */
+        #door { position: relative; }
+        .diary { display: flex; flex-direction: column; max-height: calc(100% - 44px); transform: rotate(-.5deg); }
+        .diary .sub2 { margin: 4px 0 0; font-size: 11px; letter-spacing: .12em; color: #8e8070; }
+        .diary .pages { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: 12px; padding: 0 2px; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+        .diary .day { margin: 14px 0 2px; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .2em; color: #b33a2f; } .diary .day:first-child { margin-top: 0; }
+        .diary .ln { display: flex; gap: 10px; padding: 7px 0 6px; border-bottom: 1px solid #e6dccb; font-family: 'Noto Serif TC', serif; font-size: 13px; line-height: 1.75; letter-spacing: .04em; color: #4a4a4a; }
+        .diary .ln time { flex: none; padding-top: 2px; font-family: 'Noto Sans TC', sans-serif; font-size: 10.5px; color: #a89c8c; letter-spacing: .04em; }
+        .diary .empty { margin: 4px 0 0; font-family: 'Noto Serif TC', serif; font-size: 13px; line-height: 1.9; color: #6b6259; } .dbtns .btn { min-height: 44px; }
         #dcv { flex: none; image-rendering: pixelated; }
         .rpanel { flex: none; background: rgb(var(--wabi-bg)); color: rgb(var(--wabi-text)); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(0, 0, 0, .2); }
         .rrow { display: flex; gap: 8px; }
@@ -351,7 +359,7 @@
         <div id="door" class="room" hidden>
             <div class="rbar"><span><button type="button" id="dBack">← 回島上</button></span><b id="dName"></b><span><button type="button" class="main" id="dIn">進屋</button></span></div>
             <div id="dStage" class="rstage"><canvas id="dcv" aria-label="家門口"></canvas><p id="dHint" class="rhint">按下面的「進屋」進去，也可以直接點大門</p></div>
-            <div class="rpanel"><div class="dbtns"><button type="button" class="btn" data-d="mail">信箱</button><button type="button" class="btn" data-d="diary">小日記</button><button type="button" class="btn main" data-d="door">進屋</button></div></div>
+            <div class="rpanel"><div class="dbtns"><button type="button" class="btn" data-d="diary">小日記</button><button type="button" class="btn main" data-d="door">進屋</button></div></div>
         </div>
 
         <div id="room" class="room" hidden>
@@ -1243,8 +1251,58 @@
             }
             function doorDo(k) {
                 if (k === 'door') { roomFrom = 'door'; doorOn = false; $('door').hidden = true; openRoom(); }
-                else if (k === 'mail') showToast('信箱還是空的。之後住過的旅客會寄明信片來。');
-                else if (k === 'diary') showToast('小日記還在寫，之後就翻得開。');
+                else if (k === 'diary') openDiary();
+            }
+            // ----- 小日記（2026-12-01）：島上的大事自己寫進來，存檔只有代號，字在這裡寫 -----
+            const DIARY_FAC1 = {
+                garage: n => `蓋了${n}。車還沒買，先停自己的拖鞋。`,
+                dock: n => `蓋了${n}。站在上面看海，覺得自己很有錢（其實沒有）。`,
+                airfield: n => `整出一片${n}。草剪得很平，海鳥比飛機先來降落。`,
+                launchpad: n => `${n}立起來了。鄰居問是不是要去月球，我說先去 28 樓看看。`,
+            };
+            const DIARY_HOUSE = { 2: '帳篷收起來，住進木屋。下雨天終於不用聽帆布啪啪響。', 3: '搬進紅瓦平房，有門廊了。這本日記從此有桌子放。', 4: '蓋成兩層洋房。多了一層樓，也多了每天爬樓梯。', 5: '住進海景別墅。早上被海浪吵醒，這大概就是有錢人的煩惱。' };
+            const DIARY_UP = ['工人說下次再來，聽起來是想再收一次錢。', '升完繞了一圈，覺得自己很像大地主。', '錢包瘦了一點，島胖了一點。', '施工吵了一整個下午，店貓搬去別處睡。', '站遠一點看，嗯，有比較氣派。'];
+            const DIARY_VEH1 = {
+                garage: n => `第一台「${n}」開進車庫。繞島一圈，三分鐘就繞完了。`,
+                dock: n => `買了第一艘船「${n}」。還不太會開，先綁在碼頭上看。`,
+                airfield: n => `第一架「${n}」停上停機坪。目前只敢看，不敢飛。`,
+                launchpad: n => `「${n}」立在發射台上。倒數的時候手心都是汗。`,
+            };
+            function diaryText(e) {
+                const [m, c, a, b] = e, pick = list => list[m % list.length], nm = (T, k) => (T[k] || {}).name || '某樣東西';
+                if (c === 'plot1') return '買下第一塊地。海岸線往外長了一點，螃蟹好像有點不爽。';
+                if (c === 'tier') { const u = unlockText(a); return `島升到「${(X.TIERS[a] || {}).name || ''}」。${u ? u + '。' : ''}地圖變大，口袋變小。`; }
+                if (c === 'build') { const f = X.FAC[a]; if (!f) return '蓋了點東西。'; const n = f.levels[b - 1]; if (a === 'house') return DIARY_HOUSE[b] || `家升級成${n}。`; if (b === 1) return DIARY_FAC1[a] ? DIARY_FAC1[a](n) : `蓋了${n}。`; return `${f.levels[b - 2]}升級成${n}。${b === f.levels.length ? '蓋到最高了，工人收工回家。' : pick(DIARY_UP)}`; }
+                if (c === 'veh1') { const v = X.VEH[a]; return v && DIARY_VEH1[v.fac] ? DIARY_VEH1[v.fac](v.name) : '買了第一台交通工具。'; }
+                if (c === 'vehbig') { const v = X.VEH[a]; return `咬牙買了「${nm(X.VEH, a)}」${v ? `（${fmt(v.price)}）` : ''}。錢包沉默了很久。`; }
+                if (c === 'gacha1') return '第一次扭蛋，喀啦一聲。原來大人也會為一顆膠囊心跳。';
+                if (c === 'coll') { const o = X.COLL[a]; if (a === 'c_key') return '扭到「絆」房的鑰匙。不知道開哪扇門，先收進口袋最裡面。'; return o && o.r === 'l' ? `扭到傳說的「${o.name}」！手抖到差點掉進海裡。` : `扭到稀有的「${nm(X.COLL, a)}」，偷偷跟它合照了一張。`; }
+                if (c === 'furn1') return `買了第一件家具「${nm(X.FURN, a)}」。先收在倉庫，捨不得擺。`;
+                if (c === 'place1') return `把「${nm(X.FURN, a)}」擺進屋裡。終於有點像個家了。`;
+                if (c === 'cloth1') return `買了第一件衣服「${nm(X.CLOTH, a)}」，在鏡子前轉了三圈。`;
+                if (c === 'deco1') return '第一次換地板壁紙。同一間房間，心情不一樣。';
+                if (c === 'case1') return `「${nm(X.COLL, a)}」放進展示櫃。每次經過都會看一眼。`;
+                if (c === 'rent1') return `第一次收租，${X.RENT_NAME[b] || ''}收了 ${fmt(a)}。躺著也有錢，原來是這種感覺。`;
+                if (c === 'rentbig') return a >= 100000 ? `一次收了 ${fmt(a)}。這已經不是零用錢，是年終。` : `一次收了 ${fmt(a)}。數到一半手痠，決定不數了。`;
+                return '';
+            }
+            function openDiary() {
+                const es = X.diary(S).slice().reverse(), host = $('door'), dim = document.createElement('div'), box = document.createElement('div');
+                const W = '日一二三四五六', two = n => String(n).padStart(2, '0');
+                let last = '', html = '';
+                es.forEach(e => {
+                    const t = diaryText(e); if (!t) return;
+                    const d = new Date(e[0] * 60000), day = `${d.getMonth() + 1} 月 ${d.getDate()} 日（${W[d.getDay()]}）`;
+                    if (day !== last) { html += `<p class="day">${day}</p>`; last = day; }
+                    html += `<div class="ln"><time>${two(d.getHours())}:${two(d.getMinutes())}</time><span>${esc(t)}</span></div>`;
+                });
+                const busy = X.island(S).bought > 0 || X.FAC_KEYS.some(k => k !== 'house' && X.level(S, k)) || X.level(S, 'house') > 1;
+                if (!html) html = `<p class="empty">${busy ? '之前的事沒記下來。從今天開始寫：' : '這本日記還是空白的。'}買地、蓋東西、收租、扭到稀有的公仔，島上發生的大事會自己寫進來。</p>`;
+                dim.className = 'rdim'; box.className = 'rnote diary';
+                box.innerHTML = `<h3>小日記</h3><p class="sub2">${X.FAC.house.levels[X.level(S, 'house') - 1]}的桌上・新的在最上面</p><div class="pages">${html}</div><button type="button" class="ok">闔上</button>`;
+                const close = () => { dim.remove(); box.remove(); };
+                dim.onclick = close; box.querySelector('.ok').onclick = close;
+                host.appendChild(dim); host.appendChild(box);
             }
             $('dBack').onclick = closeDoor; $('dIn').onclick = () => doorDo('door');
             document.querySelectorAll('[data-d]').forEach(b => b.onclick = () => doorDo(b.dataset.d));
@@ -1253,7 +1311,7 @@
                 // 點角色：說一句話（角色比門小、又坐在前面，先找）
                 const gq = dguests.find(g => px >= g.r[0] - 2 && px <= g.r[0] + g.r[2] + 2 && py >= g.r[1] - 2 && py <= g.r[1] + g.r[3] + 2);
                 if (gq) { const L = XiaodaoDoor.GUEST_SAY[gq.k]; showToast(`${XiaodaoDoor.GUEST_NAME[gq.k]}：「${L[Math.floor(Math.random() * L.length)].replace(/。$/, '')}」`); return; }
-                const hitK = ['door', 'mail', 'diary'].find(k => { const r = dspots[k]; return r && px >= r[0] - 4 && px <= r[0] + r[2] + 4 && py >= r[1] - 4 && py <= r[1] + r[3] + 4; });
+                const hitK = ['door', 'diary'].find(k => { const r = dspots[k]; return r && px >= r[0] - 4 && px <= r[0] + r[2] + 4 && py >= r[1] - 4 && py <= r[1] + r[3] + 4; });
                 if (hitK) doorDo(hitK);
             });
             new ResizeObserver(() => { if (doorOn) renderDoor(); }).observe($('dStage'));
