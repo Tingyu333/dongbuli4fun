@@ -799,6 +799,43 @@
     }
     return { ok: false, err: '看不懂要做什麼' };
   }
+  // 收租（2026-12-01，企劃 docs/plans/jiayuan/rent.md）：蓋好的設施每小時自己有收入，各自存在自己的金庫，最多存 RENT_CAP_H 小時。
+  // 每小時 ＝ 設施這一級的 RENT ＋ 停在這個設施位子上的車船飛機買價的萬分之 1.5（停在寄放處的、free 的（熱氣球、飛艇、火箭）不算）。
+  // rent 是 { 設施: { at: 上次結算的毫秒, bank: 金庫裡的錢（可以有小數） } }；網頁試玩存在這支手機、正式存在後端（後端的時鐘）
+  const RENT = { house: [240, 600, 1350, 2700, 4500], garage: [120, 360, 750, 1500, 2850], dock: [120, 360, 900, 1950, 3600], airfield: [900, 2100, 3900, 6600, 9000], launchpad: [6000, 10500, 15000] };
+  const RENT_NAME = { house: '民宿房租', garage: '代客停車', dock: '遊艇出租', airfield: '觀光飛行', launchpad: '太空旅遊' };
+  const RENT_VEH = 0.00015, RENT_CAP_H = 12, RENT_TAG_H = 1;
+  function rentRate(s, k, lv) {   // 每小時多少；lv 給了就算「蓋到那一級」的（升級卡片用，車船照現在停的）
+    const L = lv == null ? level(s, k) : lv; if (!L) return { base: 0, veh: 0, total: 0 };
+    const base = (RENT[k] || [])[L - 1] || 0;
+    let veh = 0; vehicles(s).forEach(v => { const V = VEH[v.key]; if (V.fac === k && v.in === 'f-' + k && !V.free) veh += V.price * RENT_VEH; });
+    return { base, veh, total: base + veh };
+  }
+  const rentHourly = s => FAC_KEYS.reduce((n, k) => n + rentRate(s, k).total, 0);
+  // 結算到 now（照「現在的」設施和停的車算這一段；所以改設施、停車之前要先結算）。回新的 rent，不改原本的
+  function rentSettle(rent, s, now) {
+    const out = {};
+    FAC_KEYS.forEach(k => {
+      if (!level(s, k)) return;
+      const r = rentRate(s, k).total, st = rent && rent[k] ? { at: isFinite(Number(rent[k].at)) && rent[k].at !== null && rent[k].at !== '' ? Number(rent[k].at) : now, bank: Math.max(0, Number(rent[k].bank) || 0) } : { at: now, bank: 0 };
+      const h = Math.max(0, now - st.at) / 3600000, cap = r * RENT_CAP_H;
+      if (st.bank < cap) st.bank = Math.min(cap, st.bank + r * h);
+      st.at = now; out[k] = st;
+    });
+    return out;
+  }
+  // 看某個設施現在金庫有多少（不改）：{ bank, rate, hours（存了幾小時份）, full }
+  function rentView(rent, s, k, now) {
+    const st = rentSettle(rent, s, now)[k]; if (!st) return { bank: 0, rate: 0, hours: 0, full: false };
+    const rate = rentRate(s, k).total;
+    return { bank: st.bank, rate, hours: rate ? st.bank / rate : 0, full: rate > 0 && st.bank >= rate * RENT_CAP_H - 0.5 };
+  }
+  // 收一個設施的租：回 { rent: 新的, amount: 收到的整數 }（小數留在金庫）
+  function rentCollect(rent, s, k, now) {
+    const r = rentSettle(rent, s, now); if (!r[k]) return { rent: r, amount: 0 };
+    const amount = Math.floor(r[k].bank); r[k].bank -= amount; return { rent: r, amount };
+  }
+
   // 小島值多少（身價・榜；送的不算）：每一樣照買價加起來。worthParts 拆成幾類給圖鑑「身價」那一塊
   function worthParts(s) {
     const o = { land: 0, fac: 0, veh: 0, furn: 0, deco: 0, cloth: 0, coll: 0 }, isl = island(s);
@@ -811,7 +848,7 @@
   }
   const worth = s => worthParts(s).total;
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, wallRots, canPlace, furnCount, deco, styleOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, wallRots, canPlace, furnCount, deco, styleOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
-})(typeof window !== 'undefined' ? window : this);
+})(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis

@@ -73,7 +73,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-11-30a';
+var BACKEND_VERSION = '2026-12-01a';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -167,6 +167,8 @@ function route(type, input) {
     if (type === 'companyCashOut') return companyCashOut(input);
     if (type === 'companyOvertime') return companyOvertime(input);
     if (type === 'companyPay') return companyPay(input);
+    if (type === 'islandLoad') return islandLoad(input);       // 我的小島（2026-12-01）：做事、收租自己在裡面排隊
+    if (type === 'islandAct') return islandAct(input);
 
     if (type === 'ping') return { result: 'success', version: BACKEND_VERSION };   // 公開：只回版本
 
@@ -1408,7 +1410,7 @@ function washLog(input) {
 // 排行榜：排程 cronBoard() 每 5 分鐘先算好存快取（2026-11-18，使用者定的），打開排行榜只讀現成的。
 // 快取一筆最多 100KB，榜大了就切成好幾段存（BOARD_CHUNK 個字一段，中文一字最多 3 bytes 也放得下）。
 // 存 10 分鐘：排程哪天停了，過期後有人打開就當場算（跟以前一樣），不會壞。
-var BOARD_CACHE_KEY = 'board:v15', BOARD_CACHE_SEC = 600, BOARD_CHUNK = 30000;
+var BOARD_CACHE_KEY = 'board:v16', BOARD_CACHE_SEC = 600, BOARD_CHUNK = 30000;
 function boardCachePut(board) {
   var s = JSON.stringify(board), n = Math.ceil(s.length / BOARD_CHUNK), m = {};
   for (var i = 0; i < n; i++) m[BOARD_CACHE_KEY + ':' + i] = s.slice(i * BOARD_CHUNK, (i + 1) * BOARD_CHUNK);
@@ -1628,11 +1630,12 @@ function buildBoard() {
   var st = loadBoardState();
   var washBest = boardScan(st, 'Washes'), cleanBest = boardScan(st, 'Cleans'), wifis = boardScan(st, 'Wifis'), served = boardScan(st, 'Zaocans'), ships = boardScan(st, 'Ships'), desserts = boardScan(st, 'Desserts'), stacks = boardScan(st, 'Stacks'), mines = boardScan(st, 'Mines');
   try { saveBoardState(st); } catch (e) { console.warn('Board 分頁存不進去：' + e); }
-  var rows = playersSheet().getDataRange().getValues(), out = [], cos = companyBoard();
+  var rows = playersSheet().getDataRange().getValues(), out = [], cos = companyBoard(), isl = islandBoard();
   for (var i = 1; i < rows.length; i++) {
     var id = String(rows[i][1] || '');
     if (!id) continue;
     var co = cos[id] || null;   // 公司・榜（2026-11-26）：沒開公司是 null
+    var il = isl[id] || null;   // 身價・榜（2026-12-01）：沒有島是 null
     var earned = {};
     try { earned = JSON.parse(rows[i][6] || '{}') || {}; } catch (e) { }
     var part = function (src, best) {
@@ -1662,15 +1665,15 @@ function buildBoard() {
     try { gd = JSON.parse(rows[i][8] || '{}') || {}; } catch (e) { }
     try { shop = JSON.parse(rows[i][9] || '{}') || {}; } catch (e) { }
     var num = function (v) { v = Number(v); return isFinite(v) && v > 0 ? Math.round(v) : 0; };
-    var sp = { total: num(rows[i][5]), shop: num(shop.spent), donate: num(gd.donated), lamp: num(gd.lit), company: co ? co.paid : 0 };
-    sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - sp.company);   // 公司用錢包付的（簽約金、設備、加班費…，存檔的 paid）不算刮刮樂（2026-11-26）
+    var sp = { total: num(rows[i][5]), shop: num(shop.spent), donate: num(gd.donated), lamp: num(gd.lit), company: co ? co.paid : 0, island: il ? il.paid : 0 };
+    sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island);   // 小島用錢包買的也不算刮刮樂（2026-12-01）   // 公司用錢包付的（簽約金、設備、加班費…，存檔的 paid）不算刮刮樂（2026-11-26）
     sp.won = num((earned.scratch || {}).total) + num((earned.caishen || {}).total);  // 刮中的（含財神加碼）
-    if (!x.n && !c.n && !fm.n && !wf.n && !zc.n && !sh.n && !ds.n && !sk.n && !mn.n && x.best == null && c.best == null && !sp.total && !co) continue;
+    if (!x.n && !c.n && !fm.n && !wf.n && !zc.n && !sh.n && !ds.n && !sk.n && !mn.n && x.best == null && c.best == null && !sp.total && !co && !il) continue;
     // 有暱稱、指定頭像就用它，沒有才用 LINE 的
     var nick = String(rows[i][12] || '').replace(/^'/, '').trim().slice(0, 12), avatar = String(rows[i][13] || '');
     if (AVATAR_KEYS.indexOf(avatar) < 0) avatar = '';
     out.push({ id: id, name: nick || String(rows[i][2] || '旅人').slice(0, 20), avatar: avatar,
-      picture: !avatar && /^https:\/\//.test(rows[i][3] || '') ? String(rows[i][3]) : '', xitou: x, clean: c, farm: fm, wifi: wf, zaocan: zc, ship: sh, dessert: ds, stack: sk, mine: mn, spend: sp, company: co ? { name: co.name, stage: co.stage, earned: co.earned, days: co.days, founder: co.founder } : null });
+      picture: !avatar && /^https:\/\//.test(rows[i][3] || '') ? String(rows[i][3]) : '', xitou: x, clean: c, farm: fm, wifi: wf, zaocan: zc, ship: sh, dessert: ds, stack: sk, mine: mn, spend: sp, company: co ? { name: co.name, stage: co.stage, earned: co.earned, days: co.days, founder: co.founder } : null, island: il ? { worth: il.worth, tier: il.tier, plots: il.plots, house: il.house } : null });
   }
   return { at: new Date().toISOString(), players: out };
 }
@@ -4988,4 +4991,133 @@ function setCompanyFounder() {
   PropertiesService.getScriptProperties().setProperty('COMPANY_FOUNDER', hits[0].lineId);
   CacheService.getScriptCache().remove(BOARD_CACHE_KEY);
   Logger.log('創始執行長設好了（排行榜最多五分鐘後更新）');
+}
+
+// --- 我的小島（xiaodao.html，2026-12-01）：存檔、照規則買賣、收租、身價・榜 ---
+// 做法：規則整份放在另一個檔案 XiaodaoRules.gs（tools/xiaodao/rules_to_gas.sh 從 assets/xiaodao-rules.js 抄的，網頁跟後端同一份）。
+// 網頁每做一件事（買地、蓋、買車、停車、擺家具、扭蛋…）都送到這裡，後端照同一份規則再做一次、從真的錢包扣錢；手機只是先畫出來給你看。
+// 所以存檔不用驗算：網頁送的只有「做什麼」，存檔永遠是後端做出來的。扭蛋的亂數也在這裡擲。
+// Saves 分頁同一張（game = 'xiaodao'）：D rev、F data（存檔）、G meta（{ created, rent: { 設施: { at, bank } }, paid 用錢包買了多少, rentGot 收過多少租,
+//   worth, tier, plots, house }）、I 島第幾級、J 身價（排行榜用）。
+// 收租：每個設施各自的金庫，最多存 12 小時；每次動作、讀存檔之前先照「動作前」的設施和停的車結算到現在（後端的時鐘）。
+var ISLAND_OPS_PER_HOUR = 1500;   // 一個玩家每小時最多幾次（擺家具會一直送）
+var ISLAND_ACTS_MAX = 40;         // 一次最多送幾個動作
+var ISLAND_SAVE_MAX = 45000;      // 存檔最多幾個字（Sheet 一格最多五萬字）
+
+function islandGuard(input) {
+  if (typeof XiaodaoRules === 'undefined') return { error: { result: 'error', error: '後端還沒有小島的規則（XiaodaoRules.gs）' } };
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { error: { result: 'unauthorized' } };
+  var cache = CacheService.getScriptCache();
+  var key = 'island:' + lineId + ':' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var n = Number(cache.get(key) || 0);
+  if (n >= ISLAND_OPS_PER_HOUR) return { error: { result: 'error', error: '這小時在島上忙太多次了，休息一下' } };
+  cache.put(key, String(n + 1), 3600);
+  return { lineId: lineId };
+}
+
+function islandRec(lineId) {
+  var R = XiaodaoRules, rec = findSave(lineId, 'xiaodao'), now = Date.now();
+  if (!rec) return { row: 0, rev: 0, created: new Date(), data: R.fresh(), meta: { created: now, rent: {}, paid: 0, rentGot: 0 } };
+  rec.data = R.clean(rec.data);
+  rec.meta = rec.meta || {};
+  if (!rec.meta.rent) rec.meta.rent = {};
+  return rec;
+}
+
+function writeIsland(lineId, rec) {
+  var R = XiaodaoRules, s = rec.data, m = rec.meta, house = R.level(s, 'house');
+  m.worth = R.worth(s); m.tier = R.tierOf(s); m.plots = R.island(s).plots.length; m.house = house ? R.FAC.house.levels[house - 1] : '';
+  var text = JSON.stringify(s);
+  if (text.length > ISLAND_SAVE_MAX) throw new Error('小島的存檔太大了（' + text.length + ' 字）');
+  var sheet = savesSheet(), now = new Date(), made = m.created ? new Date(m.created) : (rec.created || now);
+  var vals = [made, lineId, 'xiaodao', rec.rev, now, text, JSON.stringify(m), '', m.tier, Math.round(m.worth)];
+  if (rec.row) sheet.getRange(rec.row, 1, 1, 10).setValues([vals]);
+  else { sheet.appendRow(vals); rec.row = sheet.getLastRow(); sheet.getRange(rec.row, 2).setNumberFormat('@'); }
+}
+
+function islandOut(rec, extra) {
+  var out = { result: 'success', save: rec.data, rev: rec.rev, now: Date.now(), rent: rec.meta.rent || {}, rulesVer: typeof XIAODAO_RULES_VER === 'undefined' ? '' : XIAODAO_RULES_VER,
+    ledger: { paid: rec.meta.paid || 0, rentGot: rec.meta.rentGot || 0 } };
+  Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
+  return out;
+}
+
+// 讀存檔（打開頁面時）。還沒有島：回一座新的（還沒寫進 Sheet，第一次做事才寫）
+function islandLoad(input) {
+  var g = islandGuard(input);
+  if (g.error) return g.error;
+  var p = findPlayer(g.lineId);
+  if (!p) return { result: 'unauthorized' };
+  var rec = islandRec(g.lineId);
+  if (!rec.row) {   // 第一次來：先把新的島寫進去（送的帳篷從現在開始收租）
+    var made = withLock(function () { var r2 = islandRec(g.lineId); if (!r2.row) { r2.meta.rent = XiaodaoRules.rentSettle({}, r2.data, Date.now()); writeIsland(g.lineId, r2); } return r2; });
+    if (made && made.result) return made;
+    rec = made;
+  }
+  rec.meta.rent = XiaodaoRules.rentSettle(rec.meta.rent, rec.data, Date.now());   // 只是給網頁看，不寫回去
+  return islandOut(rec, { wallet: walletView(p) });
+}
+
+// 做事：{ acts: [動作…], rev }。動作照 XiaodaoRules.apply 的格式；另外 { t: 'rent', k } 收某個設施的租。
+// 一個一個照順序做，做到不行的那一個就停（前面做好的照樣存），回 { results: [每個動作的結果], stop: 第幾個停下來、err }。
+// rev 不是後端現在的版本（另一支手機動過）→ conflict，附上後端那份，這次一個都不做。
+function islandAct(input) {
+  var g = islandGuard(input);
+  if (g.error) return g.error;
+  var acts = input.acts;
+  if (!Array.isArray(acts) || !acts.length || acts.length > ISLAND_ACTS_MAX) return { result: 'error', error: '動作的格式不對' };
+  var rev = cleanMoney(input.rev, 0, 1e9);
+  if (rev === null) return { result: 'error', error: '版本號不對' };
+  return withLock(function () {
+    var R = XiaodaoRules, rec = islandRec(g.lineId), m = rec.meta, now = Date.now();
+    var p = findPlayer(g.lineId);
+    if (!p) return { result: 'unauthorized' };
+    if (rev !== rec.rev) { m.rent = R.rentSettle(m.rent, rec.data, now); return islandOut(rec, { result: 'conflict', wallet: walletView(p) }); }
+    var results = [], stop = -1, err = '', got = 0, spentNow = 0;
+    for (var i = 0; i < acts.length; i++) {
+      var a = acts[i];
+      if (!a || typeof a !== 'object' || typeof a.t !== 'string') { stop = i; err = '看不懂要做什麼'; break; }
+      m.rent = R.rentSettle(m.rent, rec.data, now);   // 先照動作前的設施、停的車結算
+      if (a.t === 'rent') {
+        if (!R.level(rec.data, String(a.k || ''))) { stop = i; err = '還沒蓋這個設施'; break; }
+        var c = R.rentCollect(m.rent, rec.data, String(a.k), now);
+        m.rent = c.rent;
+        if (c.amount > 0) { p.money = Math.min(WALLET_MAX, p.money + c.amount); got += c.amount; m.rentGot = (m.rentGot || 0) + c.amount; }
+        results.push({ ok: true, t: 'rent', k: String(a.k), amount: c.amount });
+        continue;
+      }
+      var r = R.apply(rec.data, a, p.money, Math.random);
+      if (!r.ok) { stop = i; err = r.err || '做不到'; break; }
+      var cost = Math.round(Number(r.cost) || 0);
+      if (cost > 0) { p.money -= cost; p.spent += cost; spentNow += cost; m.paid = (m.paid || 0) + cost; }
+      else if (cost < 0) p.money = Math.min(WALLET_MAX, p.money - cost);   // 賣掉：拿回買價的一半（不算賺）
+      rec.data = r.state;
+      var keep = { ok: true, t: a.t, cost: cost };
+      ['got', 'lv', 'built', 'parked', 'bumped', 'stowed', 'into', 'tierUp'].forEach(function (k) { if (r[k] !== undefined) keep[k] = r[k]; });
+      results.push(keep);
+      m.rent = R.rentSettle(m.rent, rec.data, now);   // 新蓋的設施從現在開始存
+    }
+    if (results.length) {
+      if (got > 0) p.earned = addEarned(p.earned, { island: { times: results.filter(function (x) { return x.t === 'rent' && x.amount > 0; }).length, total: got, best: got } });
+      rec.rev = (rec.rev || 0) + 1;
+      writeWallet(p);
+      writeIsland(g.lineId, rec);
+    }
+    return islandOut(rec, { wallet: walletView(p), results: results, stop: stop, err: err });
+  });
+}
+
+// 身價・榜（2026-12-01）：Saves 裡每座島的身價（J 欄）、島第幾級、幾塊地、家蓋到哪；paid 是用錢包買小島東西花的（花錢・榜拆開用）
+function islandBoard() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Saves'), out = {};
+  if (!sheet || sheet.getLastRow() < 2) return out;
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 10).getValues();
+  rows.forEach(function (r) {
+    var id = String(r[1] || '');
+    if (!id || String(r[2]) !== 'xiaodao') return;
+    var meta = {}; try { meta = JSON.parse(r[6] || '{}') || {}; } catch (e) { }
+    out[id] = { worth: Math.max(0, Math.round(Number(r[9]) || 0)), tier: Math.max(0, Math.min(4, Number(r[8]) || 0)), plots: Number(meta.plots) || 0, house: String(meta.house || '').slice(0, 12), paid: Math.max(0, Math.round(Number(meta.paid) || 0)) };
+  });
+  return out;
 }

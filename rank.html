@@ -491,7 +491,7 @@
             const s = p.spend;
             if (!s) return null;
             if (cat === 'all') {
-                const parts = [[s.scratch, '刮刮樂'], [s.donate + s.lamp, '功德'], [s.shop, '升級'], [s.company || 0, '公司']].filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+                const parts = [[s.scratch, '刮刮樂'], [s.donate + s.lamp, '功德'], [s.shop, '升級'], [s.company || 0, '公司'], [s.island || 0, '小島']].filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
                 return s.total ? { v: s.total, main: fmt(s.total), sub: parts.map(x => `${x[1]} ${fmt(x[0])}`).join('・') } : null;
             }
             if (cat === 'scratch') {

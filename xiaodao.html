@@ -28,7 +28,7 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261130a"></script>
+    <script src="assets/xiaodao-rules.js?v=20261201a"></script>
     <script src="assets/xiaodao-draw.js?v=20261126g"></script>
     <script src="assets/xiaodao-fx.js?v=20261126f"></script>
     <script src="assets/xiaodao-room.js?v=20261130a"></script>
@@ -237,6 +237,37 @@
         .teaser .go { display: inline-block; margin: 18px 0 8px; padding: 12px 24px; border: 1px solid #2c2c2c; color: #2c2c2c; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .25em; text-decoration: none; }
         html.night .teaser { background: #1f2624; }
         html.night .teaser .go { color: #e9e6df; border-color: #e9e6df; }
+        /* 收租（2026-12-01，樣張 docs/plans/jiayuan/rent-ui.png）：設施上吊的紙牌、收租紙條、卡片上的一行 */
+        .rtag { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; animation: rb 2.2s ease-in-out infinite; z-index: 4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .rtag[hidden] { display: none; }
+        .rtag .str { width: 1px; height: 10px; background: rgba(60, 50, 40, .7); order: 2; }
+        .rtag .pp { order: 1; white-space: nowrap; display: flex; align-items: center; gap: 6px; background: #fcfaf8; color: #2c2c2c; padding: 5px 9px 5px 6px; border-radius: 3px; box-shadow: 0 3px 8px rgba(0, 0, 0, .3); font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .03em; }
+        .rtag .sl { width: 20px; height: 20px; border: 1.5px solid #b33a2f; color: #b33a2f; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif TC', serif; font-size: 12px; transform: rotate(-6deg); border-radius: 2px; }
+        .rtag.full .pp { background: #b33a2f; color: #fff6ea; } .rtag.full .sl { border-color: #fff6ea; color: #fff6ea; }
+        .rtag.full::after { content: ''; position: absolute; left: 50%; top: 14px; width: 120%; height: 70%; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: 0 0 16px 6px rgba(255, 220, 150, .75); z-index: -1; pointer-events: none; }
+        @keyframes rb { 50% { margin-top: -4px; } }
+        .coin { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #e9c13f; box-shadow: inset -1px -1px 0 #b8902a, 0 0 4px rgba(255, 220, 120, .9); z-index: 30; pointer-events: none; }
+        .rdim { position: absolute; inset: 0; background: rgba(20, 24, 30, .35); z-index: 25; }
+        .rnote { position: absolute; left: 22px; right: 22px; bottom: 14px; max-width: 380px; margin: 0 auto; transform: rotate(-1deg); background: #fbf6ea; padding: 18px 18px 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); z-index: 26; font-family: 'Noto Sans TC', sans-serif; color: #2c2c2c; }
+        .rnote h3 { margin: 0; font-family: 'Noto Serif TC', serif; font-weight: 400; letter-spacing: .3em; font-size: 16px; }
+        .rnote .amt { font-size: 24px; color: #b33a2f; margin: 6px 0 8px; letter-spacing: .02em; }
+        .rnote table { width: 100%; font-size: 11.5px; border-collapse: collapse; letter-spacing: .05em; }
+        .rnote td { padding: 3px 0; border-bottom: 1px dotted #d9d1c3; } .rnote td:last-child { text-align: right; }
+        .rnote .msg { margin: 12px 0 0; padding: 10px 12px; background: #fff; border-left: 2px solid #b33a2f; font-family: 'Noto Serif TC', serif; font-size: 13px; line-height: 1.8; letter-spacing: .06em; color: #4a4a4a; }
+        .rnote .who { text-align: right; font-size: 11px; color: #8e8070; margin-top: 4px; letter-spacing: .1em; }
+        .rnote .ok { display: block; width: 100%; margin-top: 12px; text-align: center; background: #2c2c2c; color: #fcfaf8; padding: 10px 0; font: inherit; font-size: 13px; letter-spacing: .3em; border: 0; border-radius: 3px; min-height: 42px; }
+        .rnote .stamp { position: absolute; right: 14px; top: 14px; width: 46px; height: 46px; border: 2px solid #b33a2f; border-radius: 50%; color: #b33a2f; font-family: 'Noto Serif TC', serif; font-size: 11px; display: flex; align-items: center; justify-content: center; transform: rotate(12deg); opacity: .85; }
+        .rline { font-size: 12.5px; margin: 8px 0 0; letter-spacing: .05em; }
+        .rline b { color: rgb(var(--wabi-shu)); font-weight: 500; } .rline small { color: rgb(var(--wabi-accent)); font-size: 11px; }
+        .rbtn { display: block; width: 100%; margin-top: 10px; min-height: 44px; border: 1px solid rgb(var(--wabi-shu)); color: rgb(var(--wabi-shu)); background: transparent; border-radius: 3px; font-family: 'Noto Sans TC', sans-serif; font-size: 13px; letter-spacing: .15em; }
+        .rsum b { color: rgb(var(--wabi-shu)); font-weight: 500; }
+        .gate { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .gate[hidden] { display: none; }
+        .gate h1 { margin: 0 0 14px; font-family: 'Noto Serif TC', serif; font-weight: 400; font-size: 20px; letter-spacing: .4em; color: #2c2c2c; }
+        .gate p { color: #4a4a4a; font-size: 14px; line-height: 2; letter-spacing: .12em; margin: 0 24px 8px; }
+        .gate button.go { background: #2c2c2c; color: #fcfaf8; cursor: pointer; }
+        html.night .gate h1, html.night .gate p { color: #e9e6df; }
+        html.night .gate button.go { background: #e9e6df; color: #1f2624; }
         /* 這頁自己有晝夜（島之後才換夜景），左下角的晝夜鈕會擋到地圖，先藏起來 */
         .theme-toggle { display: none !important; }
         @media (prefers-reduced-motion: reduce) { .card, .sheet, .sheet-in { transition: none; } }
@@ -249,6 +280,14 @@
         <img src="assets/xiaodao/teaser.jpg" alt="我的小島：霧散開之前，誰也不知道上面有什麼">
         <a class="go" href="member.html">回會員・我</a>
         <p class="legal" style="padding:0 24px 28px">島上的東西都用遊戲幣買，不能儲值，也不能換成現金或任何獎品。</p>
+    </div>
+
+    <!-- 正式（接後端，2026-12-01）：要先 LINE 登入；連不到後端也停在這裡 -->
+    <div id="gate" class="teaser gate" hidden>
+        <h1>我的小島</h1>
+        <p id="gateText"></p>
+        <button type="button" id="gateBtn" class="go">用 LINE 登入</button>
+        <a class="go" href="member.html" style="margin-top:12px">回會員・我</a>
     </div>
 
     <div id="app" class="app" hidden>
@@ -267,7 +306,7 @@
             <button type="button" id="zoomTip" class="zoomtip" hidden>畫面被放大了・點這裡縮回<small>還是很大的話：瀏覽器右上「⋯」→「縮放」→ 100%</small></button>
             <div id="trial" class="trial" hidden>
                 <span>監修中試玩・試玩錢包，不會動到真的錢包</span>
-                <span style="display:flex;gap:6px"><button type="button" id="addMoney">＋1000 萬</button><button type="button" id="resetTrial">重來</button></span>
+                <span style="display:flex;gap:6px"><button type="button" id="ffRent">快轉 3 小時</button><button type="button" id="addMoney">＋1000 萬</button><button type="button" id="resetTrial">重來</button></span>
             </div>
         </div>
 
@@ -277,6 +316,7 @@
             <canvas id="mini" class="mini" hidden></canvas>
             <button type="button" id="zoomOut" class="zoomout" hidden aria-label="縮回去看全島">－</button>
             <div id="pin" class="pin" hidden>這一塊</div>
+            <div id="rtags"></div>
             <button type="button" id="dn" class="dn" aria-label="切換晝夜">夜</button>
             <p id="hint" class="hint">點兩下放大・點設施看看</p>
             <div id="card" class="card" role="dialog" aria-live="polite"></div>
@@ -362,27 +402,113 @@
         })();
         const OPEN = false;
         const PREVIEW = /[?&]preview\b/.test(location.search);
+        const BETA = /[?&]beta\b/.test(location.search);   // 開放前用真的錢包、LINE 帳號試（接好後端，2026-12-01）；開放之後不用加
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
         const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
         const NUM = ['', '壹', '貳', '參', '肆', '伍'];
         const short = n => n >= 1e8 ? (n / 1e8).toFixed(n >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + ' 億' : n >= 1e4 ? Math.floor(n / 1e4).toLocaleString('en-US') + ' 萬' : '$' + Math.round(n).toLocaleString('en-US');
-        if (!OPEN && !PREVIEW) { $('teaser').hidden = false; }
-        else start();
+        const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        if (!OPEN && !PREVIEW && !BETA) { $('teaser').hidden = false; }
+        else if (PREVIEW) start(null);
+        else liveBoot();
 
-        function start() {
+        // 正式：先 LINE 登入、從後端讀小島（存檔、錢包、金庫都在後端），讀到了才開始畫
+        function gate(html, login) {
+            $('app').hidden = true; $('gate').hidden = false; $('gateText').innerHTML = html;
+            const b = $('gateBtn'); b.textContent = login ? '用 LINE 登入' : '再試一次';
+            b.onclick = () => login ? Line.login() : location.reload();
+        }
+        async function liveBoot() {
+            $('app').hidden = false; $('loading').textContent = '登島中';
+            try { await Line.ready; } catch (e) { }
+            if (!Line.loggedIn) return gate('島上的地、房子和收租<br>都記在 LINE 帳號上，<br>先登入才能上島。', true);
+            let r = null;
+            try { await Wallet.settle(); r = await Line.call({ type: 'islandLoad' }); } catch (e) { }
+            if (!r) return gate('連不到後端，可能是網路不穩。');
+            if (r.result === 'unauthorized') return gate('登入過期了，再登入一次。', true);
+            if (r.result !== 'success') return gate(/不認得的請求/.test(r.error || '') ? '後端還是舊版，<br>要在 Apps Script 重新部署「新版本」。' : esc(r.error || '後端沒回應'));
+            start(r);
+        }
+
+        function start(boot) {
             $('app').hidden = false;
-            // ----- 存檔（試玩：存在這支手機） -----
+            // ----- 存檔：試玩存在這支手機；正式（boot 是後端回來的）每做一件事都送到後端，後端照同一份規則再做一次、從真的錢包扣錢 -----
             const TRIAL_KEY = 'dongbuli-xiaodao-preview3', TRIAL_MONEY = 50000000;
-            let S, money;
+            const LIVE = !!boot;
+            let S, money, rent = {}, shift = 0, clockOff = 0, rev = 0;   // rent：每個設施的金庫 { at, bank }；shift：試玩快轉了多久；clockOff：後端的時鐘 − 這支手機
+            const nowMs = () => Date.now() + (LIVE ? clockOff : shift);
             function loadTrial() {
                 let d = null; try { d = JSON.parse(localStorage.getItem(TRIAL_KEY)); } catch (e) { }
                 S = X.clean(d && d.s); money = d && d.money >= 0 ? d.money : TRIAL_MONEY;
+                shift = d && d.shift > 0 ? d.shift : 0; rent = X.rentSettle(d && d.rent, S, nowMs());
             }
-            function save() { try { localStorage.setItem(TRIAL_KEY, JSON.stringify({ s: S, money })); } catch (e) { } }
-            loadTrial();
-            $('trial').hidden = false;
-            $('addMoney').onclick = () => { money += 10000000; save(); renderTop(); refreshUI(); showToast('試玩錢包多了 1000 萬'); };
-            $('resetTrial').onclick = () => { try { localStorage.removeItem(TRIAL_KEY); } catch (e) { } loadTrial(); sel = null; closeCard(); rebuild(true); showToast('島回到第一天了'); };
+            function save() { if (LIVE) return; try { localStorage.setItem(TRIAL_KEY, JSON.stringify({ s: S, money, rent, shift })); } catch (e) { } }
+            if (LIVE) {
+                S = X.clean(boot.save); rev = boot.rev; rent = boot.rent || {}; clockOff = boot.now - Date.now();
+                Wallet.adopt(boot.wallet); money = boot.wallet.money; mirrorLedger(boot);
+            } else {
+                loadTrial();
+                $('trial').hidden = false;
+                $('addMoney').onclick = () => { money += 10000000; save(); renderTop(); refreshUI(); showToast('試玩錢包多了 1000 萬'); };
+                $('ffRent').onclick = () => { shift += 3 * 3600000; save(); renderTop(); refreshUI(); refreshTags(); showToast('時間快轉 3 小時・金庫多存了一點'); };
+                $('resetTrial').onclick = () => { try { localStorage.removeItem(TRIAL_KEY); } catch (e) { } loadTrial(); sel = null; closeCard(); rebuild(true); refreshTags(); showToast('島回到第一天了'); };
+            }
+            // 會員中心「花掉」拆出小島用的（跟公司一樣存一份在這支手機）
+            function mirrorLedger(r) { try { if (r && r.ledger) localStorage.setItem('dongbuli-xiaodao-ledger', JSON.stringify({ who: (localStorage.getItem('dongbuli-session') || '').slice(0, 8), paid: r.ledger.paid || 0, rentGot: r.ledger.rentGot || 0 })); } catch (e) { } }
+
+            // ----- 送到後端（正式）：做的事先排隊，一次送一批；送的時候又做了新的就等這批回來再送 -----
+            // 在屋裡擺家具、換地板壁紙的時候先不送（按「取消」要整個還原），按「完成」才送。扭蛋要等後端擲完才知道抽到什麼。
+            const queue = []; let sending = false, gachaWait = false, retryT = 0;
+            const pendingCost = () => queue.reduce((n, b) => n + b.cost, 0);
+            function push(a, cost, done) { queue.push({ a, cost, done }); flush(); }
+            async function flush() {
+                if (!LIVE || sending || !queue.length || rsnap) return;
+                const batch = queue.splice(0, 40); sending = true; let r = null;
+                try { await Wallet.settle(); r = await Line.call({ type: 'islandAct', acts: batch.map(b => b.a), rev }); } catch (e) { }
+                sending = false;
+                if (!r) { queue.unshift(...batch); showToast('連不到後端・等一下自動再送'); clearTimeout(retryT); retryT = setTimeout(flush, 5000); return; }
+                if (r.result === 'unauthorized') { gate('登入過期了，再登入一次。', true); return; }
+                if (r.result !== 'success' && r.result !== 'conflict') {
+                    showToast(/不認得的請求/.test(r.error || '') ? '後端還是舊版，要重新部署' : (r.error || '後端沒回應'));
+                    queue.length = 0; gachaWait = false; return resync(true);
+                }
+                rev = r.rev; rent = r.rent || rent; clockOff = r.now - Date.now(); mirrorLedger(r);
+                const bad = r.result === 'conflict' || r.stop >= 0;
+                if (bad) queue.length = 0;
+                if (r.wallet) Wallet.adopt(r.wallet);
+                if (bad || !queue.length) {
+                    money = r.wallet.money - pendingCost();
+                    if (JSON.stringify(X.clean(r.save)) !== JSON.stringify(S)) adoptSave(r.save);
+                } else money = r.wallet.money - pendingCost();
+                renderTop(); refreshUI(); refreshTags();
+                batch.forEach((b, i) => { if (b.done) b.done(r.results && r.results[i]); });
+                if (bad) { gachaWait = false; showToast(r.result === 'conflict' ? '另一支手機動過小島・換成最新的' : `${r.err}・換回後端的島`); }
+                if (queue.length) flush();
+            }
+            // 換成後端那份（另一支手機動過、或手機算的跟後端不一樣）
+            function adoptSave(save) {
+                S = X.clean(save);
+                if (rsnap) { rmode = 'view'; pm = null; rdeco = null; rsnap = null; }
+                if (park) exitPark(); sel = null; card.classList.remove('on');
+                rebuild(false); if (roomOn) renderRoom();
+            }
+            // 離開一陣子回來：重讀一次（另一支手機可能動過、金庫也多了）
+            let hiddenAt = 0;
+            async function resync(force) {
+                if (!LIVE || sending || queue.length) return;
+                let r = null; try { r = await Line.call({ type: 'islandLoad' }); } catch (e) { }
+                if (!r || r.result !== 'success') { if (r && r.result === 'unauthorized') gate('登入過期了，再登入一次。', true); return; }
+                rent = r.rent || {}; clockOff = r.now - Date.now(); mirrorLedger(r); Wallet.adopt(r.wallet); money = r.wallet.money;
+                if (force || r.rev !== rev) { rev = r.rev; adoptSave(r.save); }
+                renderTop(); refreshUI(); refreshTags();
+            }
+            if (LIVE) {
+                document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else if (hiddenAt && Date.now() - hiddenAt > 180000) resync(false); });
+                Wallet.on(type => { if (type === 'server' && !queue.length && !sending) { money = Wallet.money; renderTop(); refreshUI(); } });   // 別的遊戲賺了錢：跟著變
+                Line.on(type => { if (type === 'logout') location.reload(); });
+                // 關掉頁面時還有排著沒送的：用 keepalive 送出去（收不到回覆也沒關係，下次打開會讀後端那份）
+                window.addEventListener('pagehide', () => { if (queue.length && !sending && !rsnap) { const batch = queue.splice(0, 40); Line.call({ type: 'islandAct', acts: batch.map(b => b.a), rev }, true).catch(() => { }); } });
+            }
 
             // ----- 上面那一列 -----
             function renderTop() {
@@ -390,7 +516,8 @@
                 $('money').textContent = fmt(money);
                 $('tierSeal').textContent = '島 ' + X.TIERS[t].name;
                 $('nPlots').textContent = n;
-                $('nextTier').textContent = nt ? `・再買 ${nt.n - n} 塊升「${nt.name}」` : '・島已經最大了';
+                const full = X.FAC_KEYS.some(k => X.level(S, k) && X.rentView(rent, S, k, nowMs()).full);
+                $('nextTier').innerHTML = full ? '・<span class="rsum">金庫<b>滿了</b>・快來收</span>' : `・<span class="rsum">每小時 <b>${fmt(X.rentHourly(S))}</b></span>`;   // 收租（2026-12-01）：原本寫「再買 N 塊升級」，商店「地」那一頁還看得到
                 $('worthBtn').textContent = '身價 ' + short(X.worth(S));
             }
 
@@ -500,6 +627,7 @@
                 // 標籤「這一塊」
                 const pin = $('pin');
                 if (pinAt) { pin.hidden = false; pin.style.left = ((pinAt[0] - cam.x) * cam.s) + 'px'; pin.style.top = ((pinAt[1] - cam.y) * cam.s - 8) + 'px'; } else pin.hidden = true;
+                placeTags();
                 // 小地圖（放大時）
                 const z = zoomed(); mini.hidden = !z; $('zoomOut').hidden = !z; $('hint').style.opacity = z ? 0 : 1;
                 $('zoomOut').style.top = (z ? 10 + 92 * (out.H / out.W) + 10 : 10) + 'px';
@@ -539,7 +667,7 @@
             $('dn').onclick = () => { const t = document.querySelector('.theme-toggle'); if (t) t.click(); else document.documentElement.classList.toggle('night'); };
             new MutationObserver(() => { dnLabel(); draw(); if (typeof roomOn !== 'undefined' && roomOn) renderRoom(); if (typeof doorOn !== 'undefined' && doorOn) renderDoor(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
             dnLabel();
-            if (PREVIEW) window.__xiaodao = { fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
+            if (PREVIEW || BETA) window.__xiaodao = { act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
             // 設施卡片的「出去一趟」
             const TRIP = { garage: '開一台出去兜風', dock: '開一艘出海繞一圈', airfield: '飛一架起來', launchpad: '發射' };
             function goTrip(k) { closeCard(); if (!fx || !fx.trip(k)) { showToast(k === 'dock' ? '船開不出去（碼頭外面不是海）' : '現在沒有空著的可以出去'); return; } nextFrame(); }
@@ -630,6 +758,7 @@
                 card.innerHTML = `<h2>${lv ? f.levels[lv - 1] : f.name + '・空地'}${lv ? `<span class="seal lvseal">${NUM[lv]}</span>` : ''}</h2>
                     <p class="line">${f.name}・${facLine(k)}</p>
                     ${note ? `<p class="note">${note}</p>` : ''}
+                    ${rentLines(k, i)}
                     ${k === 'house' && lv ? `<button type="button" class="btn" data-a="in" style="width:100%;margin-top:12px">回家・${X.floorsOf(S).reduce((n, f) => n + f.rooms.length, 0)} 間・擺了 ${S.items.filter(t => X.FURN[t.key] && t.in !== 'depot').length} 件家具</button>` : ''}
                     ${sl && TRIP[k] && fx && fx.can(k) ? `<button type="button" class="btn" data-a="trip" style="width:100%;margin-top:12px">${TRIP[k]}</button>` : ''}
                     ${sl ? `<button type="button" class="btn" data-a="park" style="width:100%;margin-top:12px">${KIND[k].park}・${k === 'launchpad' ? (sl[0].v ? `立著「${X.VEH[sl[0].v].name}」` : '還沒有火箭') : `停了 ${sl.filter(q => q.v).length}／${sl.length}`}</button>` : ''}
@@ -638,6 +767,7 @@
                 card.querySelector('[data-a=no]').onclick = closeCard;
                 const pb = card.querySelector('[data-a=park]'); if (pb) pb.onclick = () => enterPark(k);
                 const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor();
+                const rb = card.querySelector('[data-a=rent]'); if (rb) rb.onclick = () => collectRent(k, false);
                 const tb = card.querySelector('[data-a=trip]'); if (tb) tb.onclick = () => goTrip(k);
                 const b = card.querySelector('[data-a=build]'); if (b) b.onclick = () => act({ t: 'build', k });
                 const lb = card.querySelector('[data-a=lot]'); if (lb) lb.onclick = () => act({ t: 'plot', p: +card.dataset.lot, f: k });
@@ -648,12 +778,103 @@
                 if ($('sheet').classList.contains('on')) renderSheet();
             }
 
+            // ----- 收租（2026-12-01，企劃 docs/plans/jiayuan/rent.md）-----
+            // 每個設施各自的金庫，最多存 12 小時；存到一小時以上設施上吊一張紙牌（點了收、跳旅客留言），不到一小時從卡片收
+            const VEH_WORD = { garage: '車', dock: '船', airfield: '飛機', launchpad: '火箭' };
+            function rentLines(k, i) {
+                const lv = X.level(S, k), nm = X.RENT_NAME[k];
+                if (!lv) { const r = (X.RENT[k] || [])[0]; return r ? `<p class="rline">蓋好之後：${nm}・每小時 <b>${fmt(r)}</b></p>` : ''; }
+                const rt = X.rentRate(S, k), v = X.rentView(rent, S, k, nowMs());
+                let h = `<p class="rline">${nm}・每小時 <b>${fmt(rt.total)}</b>${rt.veh >= 1 ? ` <small>（含停著的${VEH_WORD[k] || ''}）</small>` : ''}</p>`;
+                if (v.bank >= 1) h += `<button type="button" class="rbtn" data-a="rent">${v.full ? '金庫滿了・' : ''}收租 ${fmt(Math.floor(v.bank))}</button>`;
+                if (i && i.ok && !i.max && i.next) { const d = X.rentRate(S, k, i.next).total - rt.total; if (d > 0) h += `<p class="rline">升到${i.name}：每小時多賺 <b>${fmt(d)}</b>・回本約 ${Math.max(1, Math.round(i.price / (d * 24)))} 天</p>`; }
+                return h;
+            }
+            // 設施上的紙牌：位置每畫一次就跟著鏡頭移（placeTags），金額和要不要吊每 20 秒、做完事更新一次（refreshTags）
+            const tagEls = {};
+            function refreshTags() {
+                const now = nowMs(), box = $('rtags');
+                X.FAC_KEYS.forEach(k => {
+                    const lv = X.level(S, k), v = lv ? X.rentView(rent, S, k, now) : null, show = v && v.rate > 0 && v.hours >= X.RENT_TAG_H;
+                    let el = tagEls[k];
+                    if (!show) { if (el) el.hidden = true; return; }
+                    if (!el) { el = tagEls[k] = document.createElement('div'); el.className = 'rtag'; el.style.animationDelay = (-Math.random() * 2) + 's'; el.onclick = e => { e.stopPropagation(); collectRent(k, true); }; box.appendChild(el); }
+                    el.hidden = false; el.classList.toggle('full', v.full);
+                    el.innerHTML = `<span class="pp"><span class="sl">租</span>${v.full ? '滿了 ' : ''}${fmt(Math.floor(v.bank))}</span><span class="str"></span>`;
+                });
+                placeTags();
+                if ($('nextTier')) renderTop();
+            }
+            function placeTags() {
+                const off = park || roomOn;
+                X.FAC_KEYS.forEach(k => {
+                    const el = tagEls[k]; if (!el) return;
+                    const lv = X.level(S, k); if (!lv) { el.hidden = true; return; }
+                    const r = X.rect(k, lv);
+                    el.style.visibility = off ? 'hidden' : '';
+                    el.style.left = ((r.x + r.w / 2 - cam.x) * cam.s) + 'px'; el.style.top = ((r.y + 6 - cam.y) * cam.s) + 'px';
+                });
+            }
+            setInterval(() => { if (!document.hidden) refreshTags(); }, 20000);
+            const NOTES = {
+                house: [['床很軟，窗外的海一整晚都在講話。', '睡過頭的旅人'], ['早上被海鳥叫醒，比鬧鐘有禮貌。', '早起的旅人'], ['房東不在，但冰箱裡有布丁。<br>我吃了，錢放在桌上。', '誠實的旅人'], ['退房的時候有點捨不得，<br>把拖鞋排整齊了。', '很有禮貌的旅人']],
+                garage: [['車停得比我自己停還正。', '開小型車的旅人'], ['鑰匙交出去的那一刻，<br>有點像把孩子託付給人。', '緊張的旅人'], ['回來的時候車被擦亮了，<br>我沒有付這個錢。', '賺到的旅人']],
+                dock: [['開出去十分鐘就暈船了，<br>但夕陽值得。', '吐了一次的旅人'], ['船長說他其實是青江菜，我信了。', '好騙的旅人'], ['海很藍，藍到我忘了回訊息。', '失聯一下午的旅人']],
+                airfield: [['第一次坐小飛機，<br>從上面看，島像一片葉子。', '坐了十五分鐘的旅人'], ['駕駛一直講冷笑話，風景很好。', '笑不太出來的旅人'], ['降落的時候我抓著隔壁的手，<br>隔壁是陌生人。', '交到朋友的旅人']],
+                launchpad: [['從上面看地球，<br>二十七樓的燈還亮著。', '回到地面的旅人'], ['無重力的時候，<br>我的頭髮終於有型了。', '剛洗完頭的旅人'], ['太空很安靜，<br>安靜到聽得見自己在想早餐。', '餓了的旅人']],
+            };
+            const dur = h => { const m = Math.round(h * 60); return m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分`; };
+            function collectRent(k, fromTag) {
+                if (LIVE && gachaWait) { showToast('扭蛋機還在轉'); return; }
+                const now = nowMs(), v = X.rentView(rent, S, k, now), c = X.rentCollect(rent, S, k, now);
+                if (c.amount < 1) { showToast('金庫還是空的'); return; }
+                rent = c.rent; money += c.amount; save();
+                if (LIVE) push({ t: 'rent', k }, -c.amount);   // 後端用它的時鐘算，差一點點以後端的為準
+                coinsFrom(k); refreshTags(); renderTop(); refreshUI();
+                const lv = X.level(S, k), nm = X.RENT_NAME[k];
+                if (!fromTag) { showToast(`${nm}・收了 ${fmt(c.amount)}`); return; }
+                const list = NOTES[k] || NOTES.house, n = list[Math.floor(Math.random() * list.length)], view = $('view');
+                const dim = document.createElement('div'); dim.className = 'rdim';
+                const box = document.createElement('div'); box.className = 'rnote';
+                box.innerHTML = `<span class="stamp">已收</span><h3>${nm}</h3><div class="amt">+${fmt(c.amount)}</div>
+                    <table><tr><td>${X.FAC[k].levels[lv - 1]}・${dur(v.hours)}${v.full ? '（存滿了）' : ''}</td><td>${fmt(c.amount)}</td></tr></table>
+                    <div class="msg">${n[0]}</div><div class="who">—— ${n[1]}</div><button type="button" class="ok">收下</button>`;
+                const close = () => { dim.remove(); box.remove(); };
+                dim.onclick = close; box.querySelector('.ok').onclick = close;
+                view.appendChild(dim); view.appendChild(box);
+            }
+            function coinsFrom(k) {
+                const app = $('app'), ab = app.getBoundingClientRect(), vb = $('view').getBoundingClientRect(), mb = $('money').getBoundingClientRect();
+                const r = X.rect(k, X.level(S, k)), x0 = vb.left - ab.left + (r.x + r.w / 2 - cam.x) * cam.s, y0 = vb.top - ab.top + (r.y - cam.y) * cam.s, x1 = mb.right - ab.left - 20, y1 = mb.top - ab.top + 8;
+                for (let i = 0; i < 9; i++) {
+                    const d = document.createElement('i'); d.className = 'coin'; d.style.left = x0 + 'px'; d.style.top = y0 + 'px'; app.appendChild(d);
+                    const mid = { left: (x0 + x1) / 2 + 'px', top: Math.min(y0, y1) - 40 + 'px' };
+                    const an = d.animate([{ left: x0 + 'px', top: y0 + 'px' }, mid, { left: x1 + 'px', top: y1 + 'px', opacity: .4 }], { duration: 650, delay: i * 45, easing: 'ease-in', fill: 'forwards' });
+                    an.onfinish = () => d.remove();
+                }
+            }
+            // 正式的扭蛋：先在手機上看錢夠不夠，再等後端擲（抽到什麼後端說了算）
+            function liveGacha(a) {
+                const chk = X.apply(S, a, money); if (!chk.ok) { showToast(chk.err); return; }
+                gachaWait = true; showToast('扭蛋機轉轉轉…');
+                push(a, chk.cost, res => {
+                    gachaWait = false;
+                    if (!res || !res.ok || !res.got) return;
+                    lastGot = res.got; playGacha(res.got); renderTop(); refreshUI();
+                });
+            }
+
             // ----- 買、蓋 -----
             function act(a) {
+                if (LIVE && gachaWait) { showToast('扭蛋機還在轉'); return; }
+                if (LIVE && a.t === 'gacha') return liveGacha(a);
                 const before = X.vehicles(S).filter(v => v.in !== 'depot').length;
+                rent = X.rentSettle(rent, S, nowMs());   // 收租：先照動作前的設施、停的車結算（跟後端一樣）
                 const r = X.apply(S, a, money);
                 if (!r.ok) { showToast(r.err); return; }
-                S = r.state; money -= r.cost; save();
+                S = r.state; money -= r.cost; rent = X.rentSettle(rent, S, nowMs()); save();
+                if (LIVE) push(a, r.cost);
+                refreshTags();
                 const V = a.k && X.VEH[a.k], F = V && X.FAC[V.fac];
                 if (a.t === 'plot') { showToast('買下來了・海岸線長出去'); if (!a.f) { sel = null; card.classList.remove('on'); } }   // 從設施卡片買工地的地：卡片留著，接著就能蓋
                 else if (a.t === 'build') { const off = before - X.vehicles(S).filter(v => v.in !== 'depot').length; showToast(`${X.FAC[a.k].levels[r.lv - 1]}・蓋好了` + (off > 0 ? `（${off} 台先收進寄放處）` : '')); }
@@ -876,7 +1097,7 @@
                 $('rFloors').querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { rfl = +b.dataset.fl; rri = +(b.dataset.ri || 0); if (pm) { pm.ghost = null; if (pm.move) pm.move = null; } if (rmode === 'deco') rdeco = X.floorsOf(S)[rfl].rooms[rview === 'iso' ? rri : 0].id; else rdeco = null; renderRoom(); });
                 // 上面左右：看的時候「← 回島上」；擺放、地板壁紙的時候「取消／完成」
                 if (rmode === 'view') { $('rLeft').innerHTML = `<button type="button" id="rBack">${roomFrom === 'door' ? '← 出門' : '← 回島上'}</button>`; $('rRight').innerHTML = `<button type="button" id="rShop">買家具</button>`; $('rBack').onclick = closeRoom; $('rShop').onclick = () => openSheet('shop', 'furn'); }
-                else { $('rLeft').innerHTML = `<button type="button" id="rCancel">取消</button>`; $('rRight').innerHTML = `<button type="button" class="main" id="rDone">完成</button>`; $('rCancel').onclick = cancelMode; $('rDone').onclick = () => { rmode = 'view'; pm = null; rdeco = null; renderRoom(); }; }
+                else { $('rLeft').innerHTML = `<button type="button" id="rCancel">取消</button>`; $('rRight').innerHTML = `<button type="button" class="main" id="rDone">完成</button>`; $('rCancel').onclick = cancelMode; $('rDone').onclick = () => { rmode = 'view'; pm = null; rdeco = null; rsnap = null; renderRoom(); flush(); }; }
                 // 畫房間（擺放中：選好的那件半透明預覽）
                 const g = pm && pm.ghost ? Object.assign({ k: pm.k, c: pm.c }, pm.ghost) : null;
                 // 畫的時候放大 RZ 倍（一格 10 顆 × RZ），手指放大看展示櫃裡的藏品才清楚；圖最寬約 2400 顆
@@ -930,10 +1151,10 @@
             function furnImg(k, c, box = 46) { const t = RI.thumb(k, c), z = Math.min(1.6, box / Math.max(t.w, t.h)); return `<img src="${t.url}" alt="" style="width:${Math.round(t.w * z)}px;height:${Math.round(t.h * z)}px;image-rendering:pixelated">`; }
             function furnImgStyle(k) { const f = X.FURN[k], w = f.w * 10, h = f.kind === 'pic' ? 16 : f.h * 10, z = Math.min(2, 46 / Math.max(w, h)); return `width:${Math.round(w * z)}px;height:${Math.round(h * z)}px;image-rendering:pixelated`; }
             // 取消：回到進這個模式之前（擺放、換地板壁紙都可以整個還原；花掉的錢也退回）
-            function snap() { rsnap = { s: JSON.stringify(S), money }; }
+            function snap() { rsnap = { s: JSON.stringify(S), money, q: queue.length }; }
             let rsnap = null;
-            function cancelMode() { if (rsnap) { S = X.clean(JSON.parse(rsnap.s)); money = rsnap.money; save(); renderTop(); refreshUI(); } rmode = 'view'; pm = null; rdeco = null; rsnap = null; renderRoom(); showToast('都還原了'); }
-            function startPlace(pick) { rmode = 'place'; rsnap = { s: JSON.stringify(S), money }; pm = { k: pick ? pick.k : null, c: pick ? pick.c : 0, rot: 0, ghost: null, move: null }; }
+            function cancelMode() { if (rsnap) { S = X.clean(JSON.parse(rsnap.s)); money = rsnap.money; queue.length = Math.min(queue.length, rsnap.q || 0); save(); renderTop(); refreshUI(); } rmode = 'view'; pm = null; rdeco = null; rsnap = null; renderRoom(); showToast('都還原了'); }   // 正式：這段時間排著沒送的也一起丟掉
+            function startPlace(pick) { rmode = 'place'; rsnap = { s: JSON.stringify(S), money, q: queue.length }; pm = { k: pick ? pick.k : null, c: pick ? pick.c : 0, rot: 0, ghost: null, move: null }; }
             // 放大縮小：rscale0 是剛好塞進畫面的大小，rzoom 1～6 倍，rpan 是拖過去多少（畫面的 px，從正中間算）
             const RZMAX = 6;
             function applyRZ() {
@@ -1274,7 +1495,7 @@
             size();
             new ResizeObserver(() => { if (size()) { if (world) { if (zoomed()) { clampCam(); draw(); } else fit(); } } }).observe(view);
             renderTop();
-            D.load('assets/xiaodao/', '20261126p').then(() => setTimeout(() => rebuild(true), 30));
+            D.load('assets/xiaodao/', '20261126p').then(() => setTimeout(() => { rebuild(true); refreshTags(); }, 30));
             roomLoaded = Promise.all([RM.load('assets/xiaodao/', '20261122a', '20261122a'), RI.load('assets/xiaodao/', '20261122a')]);   // 家具的圖先載好（商店、倉庫的小圖要用）
             roomLoaded.then(() => { if ($('sheet').classList.contains('on')) renderSheet(); if (roomOn) renderRoom(); });
         }
