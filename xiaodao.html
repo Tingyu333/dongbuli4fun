@@ -233,6 +233,22 @@
         .tier-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .04em; color: rgb(var(--wabi-text)); }
         .tier-table td { padding: 7px 4px; border-bottom: 1px solid rgb(var(--wabi-sub) / .6); vertical-align: top; line-height: 1.6; }
         .tier-table tr.now td { color: rgb(var(--wabi-shu)); }
+        /* 商店「地」（2026-12-02 字太多 → 價錢、進度條、下一級解鎖三件事） */
+        .land-top .price { margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 22px; letter-spacing: .04em; color: rgb(var(--wabi-shu)); }
+        .land-top .sm b { font-weight: 500; color: rgb(var(--wabi-dark)); }
+        .land-tier { margin-top: 16px; padding: 14px 14px 12px; border: 1px solid rgb(var(--wabi-sub) / .8); border-radius: 4px; font-family: 'Noto Sans TC', sans-serif; }
+        .lt-h { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; letter-spacing: .12em; color: rgb(var(--wabi-dark)); }
+        .lt-h span:last-child { font-size: 12px; letter-spacing: .06em; color: rgb(var(--wabi-accent)); }
+        .lt-bar { height: 6px; margin-top: 10px; border-radius: 3px; background: rgb(var(--wabi-sub) / .6); overflow: hidden; }
+        .lt-bar i { display: block; height: 100%; border-radius: 3px; background: rgb(var(--wabi-shu)); }
+        .lt-next { margin-top: 12px; font-size: 13px; letter-spacing: .06em; color: rgb(var(--wabi-text)); }
+        .lt-next b { font-weight: 500; font-size: 15px; color: rgb(var(--wabi-shu)); }
+        .lt-unl { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+        .lt-unl li { padding: 4px 9px; border-radius: 12px; background: rgb(var(--wabi-sub) / .45); font-size: 11.5px; letter-spacing: .04em; color: rgb(var(--wabi-text)); }
+        .land-more { margin-top: 14px; }
+        .land-more summary { cursor: pointer; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .15em; color: rgb(var(--wabi-accent)); list-style: none; }
+        .land-more summary::-webkit-details-marker { display: none; }
+        .land-more summary::after { content: ' ＋'; } .land-more[open] summary::after { content: ' －'; }
         .legal { margin: 14px 0 4px; font-family: 'Noto Sans TC', sans-serif; font-size: 10px; letter-spacing: .06em; line-height: 1.7; color: rgb(var(--wabi-accent) / .8); text-align: center; }
         /* 島升級 */
         .up { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .5); padding: 24px; }
@@ -1169,11 +1185,20 @@
                     body.querySelectorAll('.buy[data-k]').forEach(b => b.onclick = () => { act({ t: 'build', k: b.dataset.k }); });
                 } else if (smode === 'shop' && stab === 'plot') {
                     const nextP = X.plotPrice(X.island(S).bought + 1);
-                    body.innerHTML = `<p class="sm" style="margin-top:6px;line-height:1.9">點地圖上<b style="font-weight:500;color:rgb(var(--wabi-dark))">有鎖、灰色虛線</b>的地就能買（要跟你的地連著）。設施工地底下的地合成一大塊，一次買下（照裡面有幾塊算錢、算島的等級）；點設施的卡片也能直接買。買了海岸線會長出去，越後面買的地越貴。</p>
-                        <p class="price" style="margin-top:8px;font-family:'Noto Sans TC',sans-serif;color:rgb(var(--wabi-shu))">下一塊 ${fmt(nextP)}</p>
-                        <p class="sm">已經有 ${n} 塊（一開始送 ${X.world().start.length} 塊），買過 ${X.island(S).bought} 塊。</p>
-                        <table class="tier-table">${X.TIERS.map((x, i) => `<tr class="${i === t ? 'now' : ''}"><td style="white-space:nowrap">島 ${x.name}</td><td style="white-space:nowrap">${i ? x.n + ' 塊' : '一開始'}</td><td>${i ? unlockText(i) : '家、車庫、碼頭，最高到貳'}</td></tr>`).join('')}</table>
-                        <button type="button" class="btn main" id="goMap" style="width:100%;margin-top:14px">回地圖挑地</button>` + LEGAL;
+                    // 2026-12-02 使用者：「這邊字太多，閱讀不友善」→ 只留三件事：下一塊多少錢、離下一級還差幾塊（進度條）、下一級解鎖什麼；全部等級收進「看全部等級」
+                    const nt = X.TIERS[t + 1], pt = X.TIERS[t], pct = nt ? Math.max(4, Math.min(100, Math.round((n - (pt.n || 0)) / (nt.n - (pt.n || 0)) * 100))) : 100;
+                    const unl = nt ? unlockText(t + 1).split('、').map(u => `<li>${esc(u)}</li>`).join('') : '';
+                    body.innerHTML = `<div class="land-top"><p class="price">下一塊 ${fmt(nextP)}</p><p class="sm">點地圖上<b>灰色虛線</b>的地就能買</p></div>
+                        <div class="land-tier">
+                            <div class="lt-h"><span>島 ${pt.name}</span><span>${nt ? `${n}／${nt.n} 塊地` : `${n} 塊地`}</span></div>
+                            <div class="lt-bar"><i style="width:${pct}%"></i></div>
+                            ${nt ? `<p class="lt-next">再買 <b>${Math.max(0, nt.n - n)}</b> 塊，升到「${nt.name}」</p><ul class="lt-unl">${unl}</ul>` : '<p class="lt-next">島已經升到最高了</p>'}
+                        </div>
+                        <details class="land-more"><summary>看全部等級</summary>
+                            <table class="tier-table">${X.TIERS.map((x, i) => `<tr class="${i === t ? 'now' : ''}"><td style="white-space:nowrap">島 ${x.name}</td><td style="white-space:nowrap">${i ? x.n + ' 塊' : '一開始'}</td><td>${i ? unlockText(i) : '家、車庫、碼頭，最高到貳'}</td></tr>`).join('')}</table>
+                            <p class="sm" style="margin-top:8px">設施工地底下的地是一大塊，一次買下。越後面買的地越貴。</p>
+                        </details>
+                        <button type="button" class="btn main" id="goMap" style="width:100%;margin-top:16px">回地圖挑地</button>` + LEGAL;
                     $('goMap').onclick = closeSheet;
                 } else if (smode === 'shop' && stab === 'veh') {
                     // 載具：車、船，照種類分組；買之前車庫／碼頭要蓋到同一級
