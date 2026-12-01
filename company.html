@@ -452,7 +452,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-01a';
+    const PAGE_VER = '2026-12-01b';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -964,16 +964,19 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     const kcardHtml = (cls = '') => `<div class="kcard ${cls}"><div class="pic"><img src="assets/company/raccoon.png?v=20261125b" alt=""></div><div class="tx"><small>二十七樓・大王的山洞</small><span class="kc-who">浣熊大王</span><span class="kc-ttl">洞主・首席發光長</span><div class="kc-ln"></div><small style="letter-spacing:.12em;line-height:1.6">專收會挖的、會數錢的、<br>會閃閃發光的</small></div><span class="stamp">王</span></div>`;
     function cardBox() {
         if (!hasPerk('kingcard')) return '';
-        const used = S.cardDay === today();
-        return `<div class="vipbox glass">${kcardHtml('sm')}<div class="cta"><button class="main" id="kcGive" ${used ? 'disabled' : ''}>${used ? '今天遞過了，明天再遞' : '遞出大王的名片・來一批優質的'}</button></div>
-            <div style="margin-top:6px;font-size:10px;color:var(--sub);letter-spacing:.08em;line-height:1.6">每天一次、不用錢：一定有一位還沒請過的特別人選，其他人能力比較好，簽約金都打一折</div></div>`;
+        const left = cardLeft(), used = left <= 0;
+        return `<div class="vipbox glass">${kcardHtml('sm')}<div class="cta"><button class="main" id="kcGive" ${used ? 'disabled' : ''}>${used ? '今天三張都遞完了，明天再遞' : `遞出大王的名片・來一批優質的（今天還有 ${left} 張）`}</button></div>
+            <div style="margin-top:6px;font-size:10px;color:var(--sub);letter-spacing:.08em;line-height:1.6">每天三次、不用錢：一定有一位還沒請過的特別人選，其他人能力比較好，簽約金都打一折</div></div>`;
     }
+    // 大王的名片一天遞三次（使用者 2026-12-01，原本一次）：S.cardDay 是哪一天、S.cardN 那天遞了幾張（舊存檔沒有 cardN，當天遞過算 1 張）
+    const CARD_PER_DAY = 3;
+    const cardLeft = () => S.cardDay === today() ? Math.max(0, CARD_PER_DAY - (S.cardN || 1)) : CARD_PER_DAY;
     async function giveCard() {
-        if (!hasPerk('kingcard') || S.cardDay === today()) return;
-        if (S.applicants.length && !await ask('遞出大王的名片？', '現在這一批應徵者會換掉，換成看了大王的名片來的優質求職者。今天只能遞一次。', { ok: '遞出去' })) return;
+        if (!hasPerk('kingcard') || cardLeft() <= 0) return;
+        if (S.applicants.length && !await ask('遞出大王的名片？', `現在這一批應徵者會換掉，換成看了大王的名片來的優質求職者。今天還能遞 ${cardLeft()} 張。`, { ok: '遞出去' })) return;
         show(`<div style="padding:8px 0 4px;text-align:center"><div class="kc-pop">${kcardHtml()}</div><div style="margin-top:14px;font-size:12.5px;letter-spacing:.18em">大王親自面試中…</div></div>`, { center: true, lock: true });
         await new Promise(r => setTimeout(r, 1600));
-        S.cardDay = today(); S.applicants = R.vipApplicants(S.stage, S.hiredSp); save(); push(true);
+        S.cardN = S.cardDay === today() ? (S.cardN || 1) + 1 : 1; S.cardDay = today(); S.applicants = R.vipApplicants(S.stage, S.hiredSp); save(); push(true);
         openApply(); toast('看了大王的名片，來了一批優質的');
     }
     function openApply() {
