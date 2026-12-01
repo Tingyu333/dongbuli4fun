@@ -73,7 +73,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-01b';
+var BACKEND_VERSION = '2026-12-01c';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -108,6 +108,7 @@ function doPost(e) {
   try {
     var input = JSON.parse(e.postData.contents);
     var type = input.type || 'booking'; // 預設為 booking (相容舊版)
+    countHit(type);
     if (LOCKED_TYPES[type]) return json(withLock(function () { return route(type, input); }));
     return json(route(type, input));
   } catch (err) {
@@ -212,6 +213,7 @@ function route(type, input) {
 
 // doGet 用於獲取資料 (訂房狀況 + 留言列表)
 function doGet(e) {
+  countHit('GET:' + (e.parameter.action || 'bookings'));
   if (e.parameter.action === 'getReviews') return json(readReviews());
   if (e.parameter.action === 'getTicket') return json(getTicket(e.parameter.id));
 
@@ -247,6 +249,66 @@ function isAdmin(token) {
 
 // 後台的完整名單：含電話、Email、已經領票的人
 // 後台「後端・況」：版本、排程上次／下次、每張分頁幾列、試算表用了幾 %、今天寄了幾封信
+// ===== 流量（2026-12-01，admin 後台「後端・況」看）=====
+// 每個請求在 CacheService 記一筆（每小時、每種請求一個計數，6 小時後自己消失），
+// cronBoard 每 5 分鐘把「比上次多出來的」加進 PropertiesService 的每日統計 TR:yyyyMMdd = { t: { 種類: 次數 }, h: [24 小時的總數] }，留 8 天。
+// 計數不是原子操作，同一瞬間很多人叫可能少算幾次；快取被清掉也會漏一點，所以是「大概」的數字。
+var TRAFFIC_DAYS = 8, TRAFFIC_TTL = 21600, TRAFFIC_MAX_TYPES = 120;
+function trafficHour(d) { return Utilities.formatDate(d || new Date(), 'Asia/Taipei', 'yyyyMMddHH'); }
+function countHit(type) {
+  try {
+    type = String(type || '').replace(/[^\w:]/g, '').slice(0, 40) || 'unknown';
+    var c = CacheService.getScriptCache(), h = trafficHour(), k = 'hit:' + h + ':' + type;
+    var n = Number(c.get(k) || 0) + 1;
+    if (n === 1) {   // 這個小時第一次看到這種請求：記進種類清單
+      var tk = 'hitT:' + h, ts = c.get(tk) || '', list = ts ? ts.split(',') : [];
+      if (list.indexOf(type) < 0) {
+        if (list.length >= TRAFFIC_MAX_TYPES) { type = 'other'; k = 'hit:' + h + ':other'; n = Number(c.get(k) || 0) + 1; if (list.indexOf('other') < 0) list.push('other'); }
+        else list.push(type);
+        c.put(tk, list.join(','), TRAFFIC_TTL);
+      }
+    }
+    c.put(k, String(n), TRAFFIC_TTL);
+  } catch (e) { }
+}
+function flushTraffic() {
+  var c = CacheService.getScriptCache(), props = PropertiesService.getScriptProperties(), now = new Date();
+  [new Date(now.getTime() - 3600000), now].forEach(function (d) {
+    var h = trafficHour(d), day = h.slice(0, 8), hr = Number(h.slice(8));
+    var ts = String(c.get('hitT:' + h) || '').split(',').filter(String);
+    if (!ts.length) return;
+    var keys = []; ts.forEach(function (t) { keys.push('hit:' + h + ':' + t, 'hitF:' + h + ':' + t); });
+    var got = c.getAll(keys), put = {}, add = {}, sum = 0;
+    ts.forEach(function (t) {
+      var n = Number(got['hit:' + h + ':' + t] || 0), f = Number(got['hitF:' + h + ':' + t] || 0);
+      if (n > f) { add[t] = n - f; sum += n - f; put['hitF:' + h + ':' + t] = String(n); }
+    });
+    if (!sum) return;
+    var pk = 'TR:' + day, rec = null;
+    try { rec = JSON.parse(props.getProperty(pk) || 'null'); } catch (e) { }
+    rec = rec || { t: {}, h: [] };
+    Object.keys(add).forEach(function (t) { rec.t[t] = (rec.t[t] || 0) + add[t]; });
+    rec.h[hr] = (rec.h[hr] || 0) + sum;
+    props.setProperty(pk, JSON.stringify(rec));
+    c.putAll(put, TRAFFIC_TTL);
+  });
+  var keep = {};
+  for (var i = 0; i < TRAFFIC_DAYS; i++) keep['TR:' + Utilities.formatDate(new Date(now.getTime() - i * 86400000), 'Asia/Taipei', 'yyyyMMdd')] = 1;
+  props.getKeys().forEach(function (k) { if (k.indexOf('TR:') === 0 && !keep[k]) props.deleteProperty(k); });
+}
+function trafficSummary() {
+  var props = PropertiesService.getScriptProperties(), now = new Date(), days = [];
+  for (var i = 0; i < 7; i++) {
+    var d = Utilities.formatDate(new Date(now.getTime() - i * 86400000), 'Asia/Taipei', 'yyyyMMdd'), rec = null;
+    try { rec = JSON.parse(props.getProperty('TR:' + d) || 'null'); } catch (e) { }
+    rec = rec || { t: {}, h: [] };
+    var total = 0; Object.keys(rec.t).forEach(function (t) { total += rec.t[t]; });
+    var hours = []; for (var j = 0; j < 24; j++) hours.push(rec.h[j] || 0);
+    days.push({ day: d, total: total, types: rec.t, hours: hours });
+  }
+  return { days: days, at: now.toISOString() };
+}
+
 function adminHealth() {
   var props = PropertiesService.getScriptProperties(), ss = SpreadsheetApp.getActiveSpreadsheet(), total = 0, sheets = [];
   ss.getSheets().forEach(function (sh) { total += sh.getMaxRows() * sh.getMaxColumns(); sheets.push({ name: sh.getName(), rows: Math.max(0, sh.getLastRow() - 1) }); });
@@ -258,7 +320,9 @@ function adminHealth() {
   try { triggers = ScriptApp.getProjectTriggers().map(function (t) { return t.getHandlerFunction(); }); } catch (e) { }
   var today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
   var mails = ['owner', 'guest'].map(function (k) { var v = String(props.getProperty('mailCount-' + k) || '').split('|'); return v[0] === today ? Number(v[1]) || 0 : 0; });
-  return { result: 'success', version: BACKEND_VERSION, crons: crons, triggers: triggers, sheets: sheets, cells: total, cellLimit: CELL_LIMIT,
+  var traffic = null;
+  try { flushTraffic(); traffic = trafficSummary(); } catch (e) { }
+  return { result: 'success', version: BACKEND_VERSION, crons: crons, triggers: triggers, sheets: sheets, cells: total, cellLimit: CELL_LIMIT, traffic: traffic,
     mails: { owner: mails[0], guest: mails[1], ownerMax: MAIL_LIMITS.owner, guestMax: MAIL_LIMITS.guest } };
 }
 
@@ -3666,6 +3730,7 @@ function cronRun(fn, work) {
 }
 
 function cronBoard() {
+  try { flushTraffic(); } catch (e) { console.warn('流量統計寫不進去：' + e); }
   var board = buildBoard();
   boardCachePut(board);
   // 看門狗：每日排程該跑卻超過 15 分鐘沒跑（觸發器不見了），補排

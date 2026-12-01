@@ -736,7 +736,7 @@
             $('bonusList').innerHTML = bonuses.map(bonusCard).join('');
         }
         // ===== 後端・況（2026-12-01 從預約後台搬來） =====
-        const BACKEND_EXPECT = '2026-12-01b';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
+        const BACKEND_EXPECT = '2026-12-01c';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
         const CRON_NAME = { cronNews: '20:58 晚報', cronSport: '00:00 運動派彩', cronBackup: '03:00 備份', cronMonthly: '每月 1 號 04:00 清舊注單、舊登入' };
         async function loadHealth() {
             const box = $('health');
@@ -758,8 +758,38 @@
                     ${(r.crons || []).map(c => `<li>${esc(CRON_NAME[c.fn] || c.fn)}：下次 ${t(c.next)}・上次 ${esc(c.last || '還沒跑過')}</li>`).join('')}
                 </ul>
                 <p class="mt-3">試算表用了 ${pct}%（${Number(r.cells).toLocaleString()} 格，上限 ${Number(r.cellLimit).toLocaleString()}）・今天寄信：給自己 ${r.mails.owner}/${r.mails.ownerMax}、給旅人 ${r.mails.guest}/${r.mails.guestMax}</p>
+                ${trafficHtml(r.traffic)}
                 <details class="mt-2"><summary class="cursor-pointer text-stone-400">每張分頁幾列</summary>
                     <p class="mt-2 text-stone-400">${(r.sheets || []).map(s => `${esc(s.name)} ${s.rows}`).join('・')}</p></details>`;
+        }
+        // 流量：後端每天、每小時被叫了幾次，哪幾種最多（後端每 5 分鐘整理一次，數字是大概的）
+        const TYPE_NAME = {
+            walletSync: '錢包同步', profile: '會員資料', leaderboard: '排行榜', ping: '看版本', lineLogin: 'LINE 登入', lineLogout: 'LINE 登出', announce: '公告',
+            'GET:bookings': '首頁月曆', 'GET:getReviews': '留言板', 'GET:getTicket': '入住券', booking: '訂房', review: '留言', lookup: '查預約', claim: '領入住券',
+            zaocanLog: '早餐紀錄', mineLog: '礦坑紀錄', stackLog: '疊巢紀錄', washLog: '坐洗紀錄', cleanLog: '房務紀錄', farmLog: '菜園紀錄', wifiLog: '蹭網紀錄', shipLog: '貨運紀錄', dessertLog: '甜點紀錄', gongdeLog: '功德',
+            companyLoad: '公司讀檔', companySave: '公司存檔', companyPay: '公司收款', islandLoad: '小島讀檔', islandAct: '小島動作',
+            stockQuote: '股市報價', stockTrade: '股市交易', stockMine: '股市持股', coinQuote: '紀念幣報價', coinTrade: '紀念幣交易', coinMine: '紀念幣持有',
+            sportQuote: '運動押注盤口', sportBet: '運動押注', sportMine: '運動押注紀錄', policyList: '保險', wishList: '許願池', wishAdd: '許願', wishVote: '許願投票', bonusClaim: '領紅包',
+        };
+        function trafficHtml(tr) {
+            if (!tr || !tr.days) return '<p class="mt-3 text-stone-400">流量：後端還沒有這個功能，部署新版本後開始算。</p>';
+            const d0 = tr.days[0], max7 = Math.max(1, ...tr.days.map(d => d.total)), maxH = Math.max(1, ...d0.hours);
+            const md = s => `${Number(s.slice(4, 6))}/${Number(s.slice(6, 8))}`;
+            const top = Object.entries(d0.types).sort((a, b) => b[1] - a[1]);
+            const nowH = new Date().getHours();
+            const bar = (n, m, h) => `<span style="display:inline-block;vertical-align:bottom;width:100%;height:${Math.max(n ? 2 : 0, Math.round(n / m * h))}px;background:rgb(var(--wabi-accent) / .55)"></span>`;
+            return `
+                <div class="mt-4 pt-3" style="border-top:1px solid rgb(var(--wabi-sub))">
+                    <p class="text-wabi-dark">流量・今天到現在後端被叫了 ${d0.total.toLocaleString()} 次（大概，每 5 分鐘更新）</p>
+                    <p class="mt-1">最多的：${top.slice(0, 5).map(([k, n]) => `${esc(TYPE_NAME[k] || k)} ${n.toLocaleString()}`).join('、') || '還沒有'}</p>
+                    <p class="mt-3 text-stone-400">今天每小時</p>
+                    <div style="display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:44px">${d0.hours.map((n, i) => `<div title="${i} 點 ${n}" style="opacity:${i > nowH ? .25 : 1}">${bar(n, maxH, 40)}</div>`).join('')}</div>
+                    <div style="display:grid;grid-template-columns:repeat(24,1fr);font-size:9px" class="text-stone-400">${d0.hours.map((n, i) => `<span>${i % 6 ? '' : i}</span>`).join('')}</div>
+                    <p class="mt-3 text-stone-400">最近 7 天</p>
+                    <ul class="mt-1 space-y-1">${tr.days.map(d => `<li style="display:grid;grid-template-columns:3.2rem 1fr 4.5rem;gap:.5rem;align-items:center"><span>${md(d.day)}</span><span style="display:block;height:8px;width:${Math.max(d.total ? 1 : 0, Math.round(d.total / max7 * 100))}%;background:rgb(var(--wabi-accent) / .55)"></span><span style="text-align:right">${d.total.toLocaleString()}</span></li>`).join('')}</ul>
+                    <details class="mt-2"><summary class="cursor-pointer text-stone-400">今天每一種請求幾次</summary>
+                        <p class="mt-2 text-stone-400">${top.map(([k, n]) => `${esc(TYPE_NAME[k] || k)} ${n}`).join('・') || '還沒有'}</p></details>
+                </div>`;
         }
 
         async function loadBonuses() {
