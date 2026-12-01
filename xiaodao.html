@@ -960,6 +960,8 @@
                 { t: '打開下面的「商店」→「設施」，蓋一座碼頭', s: '按碼頭那一行的「蓋」', tab: 'shop', st: 'fac', done: () => X.level(S, 'dock') > 0 },   // 2026-12-01 使用者：教學改蓋碼頭（原本車庫）
                 { t: '到「商店」→「載具」買一艘竹筏，買了會自己停進碼頭', s: '到「載具」買一艘竹筏（按「買」），會自己停進碼頭', tab: 'shop', st: 'veh', vk: 'dock', done: () => X.vehicles(S).some(v => v.in === 'f-dock') },
                 { t: '設施會自己存錢（停著的船也算）。點帳篷，按「收租」收第一筆', s: '按右上「關上」，回島上點帳篷，按「收租」', at: 'house', btn: '[data-a=rent]', done: () => tutFlags.rent },
+                // 2026-12-01 使用者：新手要知道可以買地 → 第 5 步買第一塊地（離家最近、買得起的那一格吊「點這裡」）
+                { t: '島可以變大：點地圖上虛線的格子，買下第一塊地。買滿 11 塊島會升級、解鎖新東西', s: '按右上「關上」，點地圖上虛線的格子，買下第一塊地', plot: true, btn: '[data-a=buy]', done: () => (X.island(S).bought || 0) > 0 },
             ];
             const tutFlags = { door: false, rent: false };
             let tutStep = 0;
@@ -970,7 +972,7 @@
                 const was = tutStep;
                 while (tutStep < TUT.length && TUT[tutStep].done()) tutStep++;
                 if (tutStep >= TUT.length) { tutStep = TUT.length + 1; tutSave(); tutShow(); if (was <= TUT.length) setTimeout(tutDoneNote, 900); return; }
-                if (tutStep !== was) tutSave();
+                if (tutStep !== was) { tutSave(); if (TUT[tutStep].plot && card.classList.contains('on')) setTimeout(closeCard, 700); }   // 收完租接著買地：把帳篷卡片收起來，地圖上才看得到「點這裡」
                 tutShow();
             }
             function tutShow() {
@@ -978,17 +980,26 @@
                 if (on && st.vk && stab !== 'veh') vkind = st.vk;   // 還在商店裡就切到「載具」：直接是船那一類
                 $('tut').hidden = !on;
                 document.querySelectorAll('.tab').forEach(b => b.classList.toggle('tut-glow', !!(on && st.tab && b.dataset.tab === st.tab)));
-                if (on) { $('tutN').textContent = `${tutStep + 1}／${TUT.length}`; $('tutT').textContent = st.t; }
+                if (on) { const tp = st.plot ? tutPlot() : null, poor = tp != null && money < X.plotInfo(S, tp).price; $('tutN').textContent = `${tutStep + 1}／${TUT.length}`; $('tutT').textContent = st.t + (poor ? '（錢包不夠的話，去打工賺一點再回來）' : ''); }
                 const sl = $('tutS'); sl.hidden = !(on && smode === 'shop'); if (!sl.hidden) sl.textContent = `教學 ${tutStep + 1}／${TUT.length}：${st.s || st.t}`;
                 document.querySelectorAll('.stab').forEach(b => b.classList.toggle('tut-btn', !!(on && st.st && smode === 'shop' && b.dataset.s === st.st && stab !== st.st)));
                 const cb = on && st.btn ? card.querySelector(st.btn) : null; card.querySelectorAll('.tut-btn').forEach(b => { if (b !== cb) b.classList.remove('tut-btn'); }); if (cb) cb.classList.add('tut-btn');
                 placeTut();
             }
+            // 第 5 步要指的那一格：買得起（或最便宜）、離家最近的那一塊
+            function tutPlot() {
+                const W = X.world(), h = X.rect('house', X.level(S, 'house') || 1), hx = h.x + h.w / 2, hy = h.y + h.h / 2; let best = null, bd = 1e9;
+                for (let p = 0; p < W.P; p++) { const i = X.plotInfo(S, p); if (!i.ok || i.lot) continue; const at = D.lockAt(S, p); if (!at) continue; const d = Math.hypot(at[0] - hx, at[1] - hy); if (d < bd) { bd = d; best = p; } }
+                return best;
+            }
             function placeTut() {
-                const pinEl = $('tutPin'), st = tutStep < TUT.length ? TUT[tutStep] : null, lv = st && st.at ? X.level(S, st.at) : 0;
-                if (!st || !lv || park || roomOn || card.classList.contains('on')) { pinEl.hidden = true; return; }
-                const r = X.rect(st.at, lv); pinEl.hidden = false;
-                pinEl.style.left = ((r.x + r.w / 2 - cam.x) * cam.s) + 'px'; pinEl.style.top = ((r.y - cam.y) * cam.s - 4) + 'px';
+                const pinEl = $('tutPin'), st = tutStep < TUT.length ? TUT[tutStep] : null;
+                if (!st || park || roomOn || card.classList.contains('on')) { pinEl.hidden = true; return; }
+                let at = null;
+                if (st.plot) { const p = tutPlot(); if (p != null) { const a = D.lockAt(S, p); if (a) at = [a[0], a[1] - 6]; } }
+                else if (st.at && X.level(S, st.at)) { const r = X.rect(st.at, X.level(S, st.at)); at = [r.x + r.w / 2, r.y]; }
+                if (!at) { pinEl.hidden = true; return; }
+                pinEl.hidden = false; pinEl.style.left = ((at[0] - cam.x) * cam.s) + 'px'; pinEl.style.top = ((at[1] - cam.y) * cam.s - 4) + 'px';
             }
             function tutDoneNote() {
                 if (card.classList.contains('on')) closeCard();
@@ -996,7 +1007,7 @@
                 dim.className = 'rdim'; box.className = 'rnote tutdone';
                 box.innerHTML = `<span class="stamp">登島</span><h3>教學完成</h3>
                     <div class="msg">島上的設施會一直幫你存錢，最多存 12 小時。<br>存多了設施上會冒出「租」紙牌，點一下就收；<br>沒冒出來也可以點設施，從卡片收。</div>
-                    <ol><li>帳篷按「升級」變木屋，每小時多 ${fmt(X.rentRate(S, 'house', 2).total - X.rentRate(S, 'house', 1).total)}</li><li>擺家具：「商店」→「家具」買，回家按「擺放」</li><li>換衣服：先擺一個衣櫃，再到「商店」→「衣服」買</li><li>扭蛋收集公仔：下面的「扭蛋」</li><li>買地蓋車庫、停機坪：點虛線的格子</li></ol>
+                    <ol><li>帳篷按「升級」變木屋，每小時多 ${fmt(X.rentRate(S, 'house', 2).total - X.rentRate(S, 'house', 1).total)}</li><li>擺家具：「商店」→「家具」買，回家按「擺放」</li><li>換衣服：先擺一個衣櫃，再到「商店」→「衣服」買</li><li>扭蛋收集公仔：下面的「扭蛋」</li><li>多買地讓島升級：車庫、停機坪、發射台一個一個解鎖</li></ol>
                     <button type="button" class="ok">開始玩</button>`;
                 const close = () => { dim.remove(); box.remove(); };
                 dim.onclick = close; box.querySelector('.ok').onclick = close;
@@ -1646,7 +1657,7 @@
             }
 
             // 教學：商店、設施卡片重畫之後，再把要按的那顆框起來
-            { const rs0 = renderSheet, of0 = openFac; renderSheet = function () { rs0(); tutShow(); }; openFac = function (k) { of0(k); tutShow(); }; }
+            { const rs0 = renderSheet, of0 = openFac, op0 = openPlot; renderSheet = function () { rs0(); tutShow(); }; openFac = function (k) { of0(k); tutShow(); }; openPlot = function (p) { op0(p); tutShow(); }; }
             // ----- 開始 -----
             size();
             new ResizeObserver(() => { if (size()) { if (world) { if (zoomed()) { clampCam(); draw(); } else fit(); } } }).observe(view);
