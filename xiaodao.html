@@ -433,7 +433,7 @@
             window.addEventListener('resize', fitApp); window.addEventListener('pageshow', both);
             document.addEventListener('DOMContentLoaded', () => { fitApp(); const tip = document.getElementById('zoomTip'); if (tip) tip.onclick = () => { busy = false; unzoom(); setTimeout(fitApp, 300); if (window.visualViewport && visualViewport.scale <= 1.02) showToast('如果還是很大：瀏覽器右上「⋯」→「縮放」→ 100%'); }; });
         })();
-        const OPEN = false;
+        const OPEN = true;   // 2026-12-01 23:40 使用者：「開放吧」
         const PREVIEW = /[?&]preview\b/.test(location.search);
         const BETA = /[?&]beta\b/.test(location.search);   // 開放前用真的錢包、LINE 帳號試（接好後端，2026-12-01）；開放之後不用加
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
@@ -518,7 +518,7 @@
                 renderTop(); refreshUI(); refreshTags(); flush();
             }
             // 會員中心「花掉」拆出小島用的（跟公司一樣存一份在這支手機）
-            function mirrorLedger(r) { try { if (r && r.ledger) localStorage.setItem('dongbuli-xiaodao-ledger', JSON.stringify({ who: (localStorage.getItem('dongbuli-session') || '').slice(0, 8), paid: r.ledger.paid || 0, rentGot: r.ledger.rentGot || 0 })); } catch (e) { } }
+            function mirrorLedger(r) { try { if (r && r.ledger) localStorage.setItem('dongbuli-xiaodao-ledger', JSON.stringify({ who: (localStorage.getItem('dongbuli-session') || '').slice(0, 8), paid: r.ledger.paid || 0, rentGot: r.ledger.rentGot || 0, worth: r.ledger.worth || 0, tier: r.ledger.tier || 0, plots: r.ledger.plots || 0, house: r.ledger.house || '' })); } catch (e) { } }
 
             // ----- 送到後端（正式）：做的事先排隊，一次送一批；送的時候又做了新的就等這批回來再送 -----
             // 在屋裡擺家具、換地板壁紙的時候先不送（按「取消」要整個還原），按「完成」才送。扭蛋要等後端擲完才知道抽到什麼。

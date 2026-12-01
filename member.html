@@ -141,7 +141,7 @@
         }
     </style>
     <!-- 先打包好的 Tailwind（CDN 被擋或太慢時排版也不會跑掉；放在 head 最後，跟 CDN 插入的位置一樣） -->
-    <link rel="stylesheet" href="assets/tailwind.css?v=20261121c">
+    <link rel="stylesheet" href="assets/tailwind.css?v=20261201a">
 </head>
 
 <body
@@ -192,15 +192,15 @@
             <dl id="ledger" class="mt-5 font-sans text-xs tracking-wider text-stone-500 space-y-2"></dl>
         </section>
 
-        <!-- 我的小島（2026-11-21，使用者定：獨立一個區塊，放錢包下面、小遊戲上面）。六批都做完、使用者試過才開放，之前只放預告圖；開放後換成自己島的縮圖、「島 壹・N 塊地」、「登島」 -->
-        <section class="mt-6 bg-white border border-stone-100 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] rounded-sm p-6">
+        <!-- 我的小島（2026-11-21，使用者定：獨立一個區塊，放錢包下面、小遊戲上面）。2026-12-01 開放：整格是連結，只放字（使用者：會員中心不要放圖）。
+             去過的人寫自己島的「島 貳・13 塊地・身價 7 萬」（小島頁存在這支手機的 dongbuli-xiaodao-ledger），沒去過寫一句介紹 -->
+        <a href="xiaodao.html" class="block mt-6 bg-white border border-stone-100 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] rounded-sm p-6 active:opacity-70 transition-opacity">
             <div class="flex items-baseline justify-between">
                 <h2 class="text-sm tracking-[0.3em] text-wabi-dark">我的小島</h2>
-                <span class="text-[11px] font-sans tracking-widest text-stone-400">即將登島</span>
+                <span class="text-[11px] font-sans tracking-widest text-wabi-shu">登島 →</span>
             </div>
-            <!-- 預告圖 2026-11-24 拿掉了（使用者：小島不要預覽圖），只留一句話 -->
-            <p class="mt-3 text-[11px] font-sans tracking-widest text-stone-400">外海某處，地圖上沒有的一座島。霧散開之前，誰也不知道上面有什麼。</p>
-        </section>
+            <p id="islandLine" class="mt-3 text-[11px] font-sans tracking-widest text-stone-400 leading-relaxed">外海某處多了一座島。從一頂帳篷開始，買地、蓋碼頭、收租。</p>
+        </a>
 
         <!-- 小遊戲：分四區 -->
         <section class="mt-6 bg-white border border-stone-100 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] rounded-sm px-4 pt-6 pb-5">
@@ -411,6 +411,8 @@
             // 我的小島（2026-12-01）：買地、蓋、買車、家具、扭蛋用錢包付的，數字是小島頁存在這支手機的
             let isl = null;
             try { const c = JSON.parse(localStorage.getItem('dongbuli-xiaodao-ledger') || 'null'); const who = (localStorage.getItem('dongbuli-session') || '').slice(0, 8); isl = Line.loggedIn && c && c.who === who ? c : null; } catch (e) { }
+            // 會員中心那格：去過的人寫自己的島
+            if (isl && isl.plots) { const TN = ['壹', '貳', '參', '肆', '伍'], sw = n => n >= 1e8 ? (n / 1e8).toFixed(2).replace(/\.?0+$/, '') + ' 億' : n >= 1e4 ? Math.floor(n / 1e4).toLocaleString('en-US') + ' 萬' : '$' + Math.round(n).toLocaleString('en-US'); $('islandLine').textContent = [`島 ${TN[isl.tier] || '壹'}`, `${isl.plots} 塊地`, isl.house, isl.worth ? `身價 ${sw(isl.worth)}` : ''].filter(Boolean).join('・'); }
             if (isl && isl.paid > 0) parts.push([Math.min(isl.paid, Math.max(0, w.spent - parts.reduce((t, x) => t + x[0], 0))), '小島']);
             const scratchSpent = Math.max(0, w.spent - parts.reduce((t, x) => t + x[0], 0));
             if (scratchSpent) parts.push([scratchSpent, '刮刮樂']);
