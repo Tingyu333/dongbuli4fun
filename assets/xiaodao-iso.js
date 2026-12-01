@@ -559,13 +559,18 @@
     return [top, fy, fx];
   }
   // 展示櫃的玻璃（2026-11-27 審稿：一倍下看起來像空的木框）：淡淡一層、上緣和左緣一顆亮邊、兩條粗的斜反光
-  function caseGlass(x, iso, b) {
-    const q = (pts, col) => poly(x, pts, col), ga = x.globalAlpha;
+  // 2026-12-01 使用者：「展示櫃的燈怪怪的」→ 櫃子轉向（正面朝 +x）時，反光和夜裡的燈都還畫在 +y 那一面（側面的窄邊），變成側面一塊亮板。
+  //   現在照正面朝哪邊畫：front 是正面的世界方向（'+y'／'+x'；背對鏡頭時傳 null，照舊畫在 +y）
+  const caseFace = (iso, b, f) => f === '+x' ? (t, z) => iso(b.x1, b.y1 - t * (b.y1 - b.y0), z) : (t, z) => iso(b.x0 + t * (b.x1 - b.x0), b.y1, z);   // t：螢幕上由左到右 0～1
+  function caseGlass(x, iso, b, front) {
+    const q = (pts, col) => poly(x, pts, col), ga = x.globalAlpha, F = caseFace(iso, b, front), len = front === '+x' ? b.y1 - b.y0 : b.x1 - b.x0;
     x.globalAlpha = ga * .24; q([iso(b.x0, b.y1, b.z0), iso(b.x1, b.y1, b.z0), iso(b.x1, b.y1, b.z1), iso(b.x0, b.y1, b.z1)], '#dff1f5'); q([iso(b.x1, b.y0, b.z0), iso(b.x1, b.y1, b.z0), iso(b.x1, b.y1, b.z1), iso(b.x1, b.y0, b.z1)], '#cde6ec');
-    x.globalAlpha = ga * .8; q([iso(b.x0, b.y1, b.z1 - 1), iso(b.x1, b.y1, b.z1 - 1), iso(b.x1, b.y1, b.z1), iso(b.x0, b.y1, b.z1)], '#f4fbfd'); q([iso(b.x0, b.y1, b.z0), iso(b.x0 + .07, b.y1, b.z0), iso(b.x0 + .07, b.y1, b.z1), iso(b.x0, b.y1, b.z1)], '#f4fbfd');
-    x.globalAlpha = ga * .6; [[.18, .16], [.58, .08]].forEach(([f, w]) => { const s0 = b.x0 + (b.x1 - b.x0) * f; q([iso(s0, b.y1, b.z0 + 2), iso(s0 + w, b.y1, b.z0 + 2), iso(s0 + w + .22, b.y1, b.z1 - 2), iso(s0 + .22, b.y1, b.z1 - 2)], '#ffffff'); });
+    x.globalAlpha = ga * .8; q([F(0, b.z1 - 1), F(1, b.z1 - 1), F(1, b.z1), F(0, b.z1)], '#f4fbfd'); q([F(0, b.z0), F(.07 / len, b.z0), F(.07 / len, b.z1), F(0, b.z1)], '#f4fbfd');
+    x.globalAlpha = ga * .6; [[.18, .16], [.58, .08]].forEach(([f, w]) => { const w2 = w / len, sl = .22 / len; q([F(f, b.z0 + 2), F(f + w2, b.z0 + 2), F(f + w2 + sl, b.z1 - 2), F(f + sl, b.z1 - 2)], '#ffffff'); });
     x.globalAlpha = ga;
   }
+  // 櫃子正面（+v）轉完朝世界哪邊
+  const caseFront = rot => NORMAL['+v'][rot & 3];
 
   // ---------- 畫一間 ----------
   // opt.z 放大幾倍、opt.night、opt.ghost { k, c, rot, room, x, y, bad }、opt.hide（移動中那件不畫）、opt.canvas
@@ -736,7 +741,10 @@
     // 燈的位置先算好（晚上地上、牆上的光要在家具之前畫，才不會蓋到家具和前面的矮牆；第三輪審稿）
     items.filter(it => !it.ghost).forEach(it => { const P = (u, v, zz) => { const [a, b] = it.tf(u, v); return iso(a, b, zz); };
       it.bd.lights.forEach(l => lights.push({ at: P(l.u, l.v, l.z), fl: P(l.u, l.v, 0), kind: l.kind }));
-      it.bd.parts.forEach(p => { if (p.t !== 'case') return; const b = worldBox(p, it.tf); lights.push({ at: iso((b.x0 + b.x1) / 2, b.y1, (b.z0 + b.z1) / 2), fl: iso((b.x0 + b.x1) / 2, b.y1 + .3, 0), kind: 'case' }); }); });
+      it.bd.parts.forEach(p => { if (p.t !== 'case') return; const b = worldBox(p, it.tf), f = caseFront(it.rot), xm = (b.x0 + b.x1) / 2, ym = (b.y0 + b.y1) / 2, zm = (b.z0 + b.z1) / 2;
+        // 燈在正面的中間、地上的光往正面外面一點；背對鏡頭的照在櫃子底下
+        const at = f === '+y' ? [xm, b.y1] : f === '+x' ? [b.x1, ym] : [xm, ym], fl = f === '+y' ? [xm, b.y1 + .3] : f === '+x' ? [b.x1 + .3, ym] : [xm, ym];
+        lights.push({ at: iso(at[0], at[1], zm), fl: iso(fl[0], fl[1], 0), kind: 'case' }); }); });
     // 影子（地毯以外，先全部畫）
     x.save(); x.fillStyle = 'rgba(40,28,18,.18)';
     items.filter(it => !it.rug && !it.ghost).forEach(it => { const rs = shadowRects(it.t.key), s2 = .22;
@@ -787,8 +795,9 @@
             const [a, c] = P(u, v, zz), cdat = X.COLL[itm.key];
             if (cdat.r !== 'n') { x.fillStyle = X.RARE[cdat.r][1]; x.fillRect(Math.round(a) - 3, Math.round(c), 7, 1); }
             if (COLL) { const mi = collMini(itm.key, cdat.d); if (mi) x.drawImage(mi, Math.round(a) - (mi.width >> 1), Math.round(c) - mi.height); } });   // 硬邊小圖（2026-11-30 藏品審稿：原本平滑縮小、糊成一團）
-          caseGlass(x, iso, b);
-          if (night) emit.push(() => { x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .22; q([iso(b.x0, b.y1, b.z0), iso(b.x1, b.y1, b.z0), iso(b.x1, b.y1, b.z1), iso(b.x0, b.y1, b.z1)], '#ffd98a'); x.restore(); });
+          const fr = caseFront(rot), vf = fr === '+y' || fr === '+x' ? fr : null;
+          caseGlass(x, iso, b, vf);
+          if (night && vf) emit.push(() => { x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .22; const F = caseFace(iso, b, vf); q([F(0, b.z0), F(1, b.z0), F(1, b.z1), F(0, b.z1)], '#ffd98a'); x.restore(); });   // 正面的玻璃發光（背對鏡頭就不畫，看不到正面）
         }
       });
       return shapes;
@@ -855,7 +864,7 @@
         if (p.t === 'box') drawBox(x, iso, p, b, P, face => face === '+v' ? '+y' : face === '+u' ? '+x' : null);
         else if (p.t === 'fn') { const [a, cc] = P(p.u, p.v, p.z); p.draw(x, Math.round(a), Math.round(cc), false, P); }
         else if (p.t === 'disc') discDraw(x, P, p);
-        else if (p.t === 'case') caseGlass(x, iso, b); });
+        else if (p.t === 'case') caseGlass(x, iso, b, '+y'); });
     }
     // 切掉四周空白
     const d = x.getImageData(0, 0, cv.width, cv.height).data; let a0 = cv.width, a1 = -1, b0 = cv.height, b1 = -1;
