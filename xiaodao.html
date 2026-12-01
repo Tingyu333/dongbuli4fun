@@ -268,6 +268,17 @@
         .gate button.go { background: #2c2c2c; color: #fcfaf8; cursor: pointer; }
         html.night .gate h1, html.night .gate p { color: #e9e6df; }
         html.night .gate button.go { background: #e9e6df; color: #1f2624; }
+        .trial { flex-wrap: wrap; }   /* 試玩多了「快轉 3 小時」，375 寬放不下就換行（2026-12-01） */
+        /* 第一次上島的教學（2026-12-01）：上面一張紙條帶著做四件事，指著要按的地方 */
+        .tut { position: absolute; left: 54px; right: 10px; top: 10px; z-index: 6; display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px 9px 12px; background: #fcfaf8; color: #2c2c2c; border-left: 3px solid #b33a2f; border-radius: 2px; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); font-family: 'Noto Sans TC', sans-serif; font-size: 12.5px; line-height: 1.6; letter-spacing: .04em; }
+        .tut[hidden] { display: none; }
+        .tut b { flex: none; color: #b33a2f; font-weight: 500; letter-spacing: .1em; }
+        .tut span { flex: 1 1 auto; }
+        .tut button { flex: none; font: inherit; font-size: 11px; color: #8e8070; background: transparent; border: 1px solid rgba(142, 128, 112, .5); border-radius: 999px; padding: 2px 8px; min-height: 28px; }
+        .tutpin { z-index: 5; animation: rb 1.2s ease-in-out infinite; }
+        .tab.tut-glow { position: relative; }
+        .tab.tut-glow::after { content: ''; position: absolute; inset: 2px 6px; border: 2px solid #b33a2f; border-radius: 6px; animation: tg 1.2s ease-in-out infinite; pointer-events: none; }
+        @keyframes tg { 50% { opacity: .25; } }
         /* 這頁自己有晝夜（島之後才換夜景），左下角的晝夜鈕會擋到地圖，先藏起來 */
         .theme-toggle { display: none !important; }
         @media (prefers-reduced-motion: reduce) { .card, .sheet, .sheet-in { transition: none; } }
@@ -306,7 +317,7 @@
             <button type="button" id="zoomTip" class="zoomtip" hidden>畫面被放大了・點這裡縮回<small>還是很大的話：瀏覽器右上「⋯」→「縮放」→ 100%</small></button>
             <div id="trial" class="trial" hidden>
                 <span>監修中試玩・試玩錢包，不會動到真的錢包</span>
-                <span style="display:flex;gap:6px"><button type="button" id="ffRent">快轉 3 小時</button><button type="button" id="addMoney">＋1000 萬</button><button type="button" id="resetTrial">重來</button></span>
+                <span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><button type="button" id="ffRent">快轉 3 小時</button><button type="button" id="addMoney">＋1000 萬</button><button type="button" id="resetTrial">重來</button></span>
             </div>
         </div>
 
@@ -317,6 +328,8 @@
             <button type="button" id="zoomOut" class="zoomout" hidden aria-label="縮回去看全島">－</button>
             <div id="pin" class="pin" hidden>這一塊</div>
             <div id="rtags"></div>
+            <div id="tutPin" class="pin tutpin" hidden>點這裡</div>
+            <div id="tut" class="tut" hidden><b id="tutN"></b><span id="tutT"></span><button type="button" id="tutSkip">略過</button></div>
             <button type="button" id="dn" class="dn" aria-label="切換晝夜">夜</button>
             <p id="hint" class="hint">點兩下放大・點設施看看</p>
             <div id="card" class="card" role="dialog" aria-live="polite"></div>
@@ -451,7 +464,7 @@
                 $('trial').hidden = false;
                 $('addMoney').onclick = () => { money += 10000000; save(); renderTop(); refreshUI(); showToast('試玩錢包多了 1000 萬'); };
                 $('ffRent').onclick = () => { shift += 3 * 3600000; save(); renderTop(); refreshUI(); refreshTags(); showToast('時間快轉 3 小時・金庫多存了一點'); };
-                $('resetTrial').onclick = () => { try { localStorage.removeItem(TRIAL_KEY); } catch (e) { } loadTrial(); sel = null; closeCard(); rebuild(true); refreshTags(); showToast('島回到第一天了'); };
+                $('resetTrial').onclick = () => { try { localStorage.removeItem(TRIAL_KEY); localStorage.removeItem('dongbuli-xiaodao-tut'); localStorage.removeItem('dongbuli-xiaodao-seen'); } catch (e) { } tutStep = 0; tutFlags.door = tutFlags.rent = false; loadTrial(); sel = null; closeCard(); rebuild(true); refreshTags(); showToast('島回到第一天了'); };
             }
             // 會員中心「花掉」拆出小島用的（跟公司一樣存一份在這支手機）
             function mirrorLedger(r) { try { if (r && r.ledger) localStorage.setItem('dongbuli-xiaodao-ledger', JSON.stringify({ who: (localStorage.getItem('dongbuli-session') || '').slice(0, 8), paid: r.ledger.paid || 0, rentGot: r.ledger.rentGot || 0 })); } catch (e) { } }
@@ -470,7 +483,7 @@
                 if (r.result === 'unauthorized') { gate('登入過期了，再登入一次。', true); return; }
                 if (r.result !== 'success' && r.result !== 'conflict') {
                     showToast(/不認得的請求/.test(r.error || '') ? '後端還是舊版，要重新部署' : (r.error || '後端沒回應'));
-                    queue.length = 0; gachaWait = false; return resync(true);
+                    queue.length = 0; gachaAbort(''); return resync(true);
                 }
                 rev = r.rev; rent = r.rent || rent; clockOff = r.now - Date.now(); mirrorLedger(r);
                 const bad = r.result === 'conflict' || r.stop >= 0;
@@ -478,13 +491,15 @@
                 if (r.wallet) Wallet.adopt(r.wallet);
                 if (bad || !queue.length) {
                     money = r.wallet.money - pendingCost();
-                    if (JSON.stringify(X.clean(r.save)) !== JSON.stringify(S)) adoptSave(r.save);
+                    const sv = X.clean(r.save);
+                    if (JSON.stringify(sv) !== JSON.stringify(S)) { if (!bad && visKey(sv) === visKey(S)) S = sv; else adoptSave(r.save); }   // 島上看得到的沒變（例如扭蛋只多了藏品）就不用整座島重畫
                 } else money = r.wallet.money - pendingCost();
                 renderTop(); refreshUI(); refreshTags();
                 batch.forEach((b, i) => { if (b.done) b.done(r.results && r.results[i]); });
-                if (bad) { gachaWait = false; showToast(r.result === 'conflict' ? '另一支手機動過小島・換成最新的' : `${r.err}・換回後端的島`); }
+                if (bad) { gachaAbort(''); showToast(r.result === 'conflict' ? '另一支手機動過小島・換成最新的' : `${r.err}・換回後端的島`); }
                 if (queue.length) flush();
             }
+            const visKey = st => JSON.stringify([X.island(st).plots, X.FAC_KEYS.map(k => X.level(st, k)), X.vehicles(st).map(v => [v.key, v.in, v.slot])]);
             // 換成後端那份（另一支手機動過、或手機算的跟後端不一樣）
             function adoptSave(save) {
                 S = X.clean(save);
@@ -807,6 +822,7 @@
             }
             function placeTags() {
                 const off = park || roomOn;
+                placeTut();
                 X.FAC_KEYS.forEach(k => {
                     const el = tagEls[k]; if (!el) return;
                     const lv = X.level(S, k); if (!lv) { el.hidden = true; return; }
@@ -828,7 +844,7 @@
                 if (LIVE && gachaWait) { showToast('扭蛋機還在轉'); return; }
                 const now = nowMs(), v = X.rentView(rent, S, k, now), c = X.rentCollect(rent, S, k, now);
                 if (c.amount < 1) { showToast('金庫還是空的'); return; }
-                rent = c.rent; money += c.amount; save();
+                rent = c.rent; money += c.amount; save(); tutFlags.rent = true; tutCheck();
                 if (LIVE) push({ t: 'rent', k }, -c.amount);   // 後端用它的時鐘算，差一點點以後端的為準
                 coinsFrom(k); refreshTags(); renderTop(); refreshUI();
                 const lv = X.level(S, k), nm = X.RENT_NAME[k];
@@ -853,15 +869,76 @@
                     an.onfinish = () => d.remove();
                 }
             }
-            // 正式的扭蛋：先在手機上看錢夠不夠，再等後端擲（抽到什麼後端說了算）
+            // 正式的扭蛋：先在手機上看錢夠不夠，再等後端擲（抽到什麼後端說了算）。
+            // 2026-12-01 使用者回報「扭蛋畫面卡死、重整有拿到東西」：後端要好幾秒才回來，這段時間沒有畫面、其他按鈕又都擋著，看起來像當掉。
+            //   → 一按就打開扭蛋畫面，把手一直轉、機器一直晃，等後端回來再接著掉蛋；25 秒還沒回來就收起來、重讀一次（後端有扭到的話東西還是在）
+            let gWaitAnims = [], gWaitT = 0;
+            function gachaWaitStart() {
+                const fx = $('gfx'), m = fx.querySelector('.gfx-m'), knob = fx.querySelector('.gfx-knob');
+                fx.hidden = false; $('gfxOut').innerHTML = ''; $('gfxTxt').innerHTML = '<small>扭蛋機轉轉轉…</small>'; $('gfxOk').hidden = true; fx.onclick = null;
+                gWaitAnims = [knob.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 900, iterations: Infinity }),
+                    m.animate([0, -3, 3, -2, 2, -1, 0].map(v => ({ transform: `translateX(${v}px)` })), { duration: 650, iterations: Infinity })];
+                clearTimeout(gWaitT); gWaitT = setTimeout(() => gachaAbort('扭蛋機卡住了・重新讀一次（扭到的話東西還在）', true), 25000);
+            }
+            function gachaWaitStop() { clearTimeout(gWaitT); gWaitAnims.forEach(a => { try { a.cancel(); } catch (e) { } }); gWaitAnims = []; }
+            function gachaAbort(msg, reload) {
+                if (!gachaWait) return;
+                gachaWait = false; gachaWaitStop(); $('gfx').hidden = true; $('gfxTxt').innerHTML = '';
+                if (msg) showToast(msg);
+                if (reload) resync(true);
+            }
             function liveGacha(a) {
                 const chk = X.apply(S, a, money); if (!chk.ok) { showToast(chk.err); return; }
-                gachaWait = true; showToast('扭蛋機轉轉轉…');
+                gachaWait = true; gachaWaitStart();
                 push(a, chk.cost, res => {
-                    gachaWait = false;
-                    if (!res || !res.ok || !res.got) return;
+                    if (!gachaWait) return;
+                    gachaWait = false; gachaWaitStop();
+                    if (!res || !res.ok || !res.got) { $('gfx').hidden = true; return; }
                     lastGot = res.got; playGacha(res.got); renderTop(); refreshUI();
                 });
+            }
+
+            // ----- 第一次上島的教學（2026-12-01）：照順序帶做四件事，做完自己跳下一步、可以略過；記在這支手機（使用者選的） -----
+            // 已經做過的（例如另一支手機蓋過車庫）會自己跳過。其他功能不放進教學，第一次打開那個畫面跳一行（onceHint）
+            const TUT_KEY = 'dongbuli-xiaodao-tut', SEEN_KEY = 'dongbuli-xiaodao-seen';
+            const TUT = [
+                { t: '這是你的家。點一下帳篷，再按「進屋」看看裡面', at: 'house', done: () => tutFlags.door },
+                { t: '打開下面的「商店」→「設施」，蓋一間車庫', tab: 'shop', done: () => X.level(S, 'garage') > 0 },
+                { t: '在「商店」→「載具」買一台腳踏車，停進車庫', tab: 'shop', done: () => X.vehicles(S).some(v => v.in === 'f-garage') },
+                { t: '設施會自己賺錢，停著的車也算。點車庫，按「收租」收第一筆', at: 'garage', done: () => tutFlags.rent },
+            ];
+            const tutFlags = { door: false, rent: false };
+            let tutStep = 0;
+            try { const v = localStorage.getItem(TUT_KEY); tutStep = v === 'done' ? TUT.length + 1 : Math.max(0, Number(v) || 0); } catch (e) { }
+            function tutSave() { try { localStorage.setItem(TUT_KEY, tutStep > TUT.length ? 'done' : String(tutStep)); } catch (e) { } }
+            function tutCheck() {
+                if (tutStep > TUT.length) return;
+                const was = tutStep;
+                while (tutStep < TUT.length && TUT[tutStep].done()) tutStep++;
+                if (tutStep >= TUT.length) { tutStep = TUT.length + 1; tutSave(); tutShow(); if (was <= TUT.length) setTimeout(() => showToast('教學完成・扭蛋、擺家具、換衣服都在下面，慢慢逛'), 900); return; }
+                if (tutStep !== was) tutSave();
+                tutShow();
+            }
+            function tutShow() {
+                const on = tutStep < TUT.length, st = TUT[tutStep];
+                $('tut').hidden = !on;
+                document.querySelectorAll('.tab').forEach(b => b.classList.toggle('tut-glow', !!(on && st.tab && b.dataset.tab === st.tab)));
+                if (on) { $('tutN').textContent = `${tutStep + 1}／${TUT.length}`; $('tutT').textContent = st.t; }
+                placeTut();
+            }
+            function placeTut() {
+                const pinEl = $('tutPin'), st = tutStep < TUT.length ? TUT[tutStep] : null, lv = st && st.at ? X.level(S, st.at) : 0;
+                if (!st || !lv || park || roomOn || card.classList.contains('on')) { pinEl.hidden = true; return; }
+                const r = X.rect(st.at, lv); pinEl.hidden = false;
+                pinEl.style.left = ((r.x + r.w / 2 - cam.x) * cam.s) + 'px'; pinEl.style.top = ((r.y - cam.y) * cam.s - 4) + 'px';
+            }
+            $('tutSkip').onclick = () => { tutStep = TUT.length + 1; tutSave(); tutShow(); showToast('略過教學・左下角那行字會提醒你'); };
+            const HINTS = { 'sheet-gacha': '扭到的公仔放在倉庫的「藏品」，屋裡擺了展示櫃就能放進去看', 'sheet-depot': '倉庫放買了、還沒擺出來的東西：車可以停回設施、家具到屋裡按「擺放」拿出來', 'sheet-book': '圖鑑記得你擁有過的每一樣東西，灰色的是還沒有的' };
+            function onceHint(k) {
+                if (!HINTS[k]) return; let seen = {};
+                try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; } catch (e) { }
+                if (seen[k]) return; seen[k] = 1; try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen)); } catch (e) { }
+                setTimeout(() => showToast(HINTS[k]), 400);
             }
 
             // ----- 買、蓋 -----
@@ -874,7 +951,7 @@
                 if (!r.ok) { showToast(r.err); return; }
                 S = r.state; money -= r.cost; rent = X.rentSettle(rent, S, nowMs()); save();
                 if (LIVE) push(a, r.cost);
-                refreshTags();
+                refreshTags(); tutCheck();
                 const V = a.k && X.VEH[a.k], F = V && X.FAC[V.fac];
                 if (a.t === 'plot') { showToast('買下來了・海岸線長出去'); if (!a.f) { sel = null; card.classList.remove('on'); } }   // 從設施卡片買工地的地：卡片留著，接著就能蓋
                 else if (a.t === 'build') { const off = before - X.vehicles(S).filter(v => v.in !== 'depot').length; showToast(`${X.FAC[a.k].levels[r.lv - 1]}・蓋好了` + (off > 0 ? `（${off} 台先收進寄放處）` : '')); }
@@ -951,7 +1028,7 @@
                 gacha: [['g', '扭蛋機'], ['odds', '機率']], book: [['all', '總覽'], ['car', '車'], ['boat', '船'], ['plane', '飛機'], ['rocket', '火箭'], ['furn', '家具'], ['cloth', '衣服'], ['coll', '藏品']], hold: [['h', '裡面']] };
             const LATER = {};
             const SHEET_TITLE = { shop: '商店', depot: '倉庫', gacha: '扭蛋', book: '圖鑑', hold: '收納' };
-            function openSheet(mode, t) { smode = mode || 'shop'; if (t) stab = t; else stab = (TABS[smode] || TABS.shop)[0][0]; renderSheet(); $('sheetBody').scrollTop = 0; sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); }
+            function openSheet(mode, t) { onceHint('sheet-' + (mode || 'shop')); smode = mode || 'shop'; if (t) stab = t; else stab = (TABS[smode] || TABS.shop)[0][0]; renderSheet(); $('sheetBody').scrollTop = 0; sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); }
             function closeSheet() { sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); }
             $('sheetClose').onclick = closeSheet;
             $('worthBtn').onclick = () => openSheet('book', 'all');
@@ -1043,6 +1120,7 @@
             const myClothes = () => S.items.filter(i => X.CLOTH[i.key] && i.qty > 0).sort((a, b) => (a.key + a.c).localeCompare(b.key + b.c)).map(i => ({ t: CLOTH_T(i.key), c: X.CLOTH[i.key].colors[i.c].sw }));
             function openDoor() {
                 if (!X.level(S, 'house')) return;
+                tutFlags.door = true; tutCheck();
                 closeCard(); closeSheet(); if (park) exitPark(); if (roomOn) { roomOn = false; $('room').hidden = true; }
                 doorOn = true; $('view').hidden = true; document.querySelector('.tabs').hidden = true; $('door').hidden = false;
                 renderDoor();
@@ -1495,7 +1573,7 @@
             size();
             new ResizeObserver(() => { if (size()) { if (world) { if (zoomed()) { clampCam(); draw(); } else fit(); } } }).observe(view);
             renderTop();
-            D.load('assets/xiaodao/', '20261126p').then(() => setTimeout(() => { rebuild(true); refreshTags(); }, 30));
+            D.load('assets/xiaodao/', '20261126p').then(() => setTimeout(() => { rebuild(true); refreshTags(); tutCheck(); }, 30));
             roomLoaded = Promise.all([RM.load('assets/xiaodao/', '20261122a', '20261122a'), RI.load('assets/xiaodao/', '20261122a')]);   // 家具的圖先載好（商店、倉庫的小圖要用）
             roomLoaded.then(() => { if ($('sheet').classList.contains('on')) renderSheet(); if (roomOn) renderRoom(); });
         }
