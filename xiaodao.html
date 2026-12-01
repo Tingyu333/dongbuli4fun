@@ -276,6 +276,13 @@
         .tut span { flex: 1 1 auto; }
         .tut button { flex: none; font: inherit; font-size: 11px; color: #8e8070; background: transparent; border: 1px solid rgba(142, 128, 112, .5); border-radius: 999px; padding: 2px 8px; min-height: 28px; }
         .tutpin { z-index: 5; animation: rb 1.2s ease-in-out infinite; }
+        .tutline { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid #b33a2f; background: rgb(var(--wabi-shu) / .07); font-family: 'Noto Sans TC', sans-serif; font-size: 12px; line-height: 1.6; letter-spacing: .04em; color: rgb(var(--wabi-dark)); }
+        .tutline[hidden] { display: none; }
+        .tut-btn, .stab.tut-btn { outline: 2px solid #b33a2f; outline-offset: 2px; animation: tgo 1.2s ease-in-out infinite; }
+        @keyframes tgo { 50% { outline-color: rgba(179, 58, 47, .2); } }   /* 只讓框閃，字不要跟著變淡（新手：看起來像不能按） */
+        .tutdone .msg { border-left-color: #b33a2f; } .tutdone ol { margin: 10px 0 0; padding-left: 1.4em; font-size: 12.5px; line-height: 2; letter-spacing: .04em; }
+        /* 提示紙條：長的字換行，不要超出螢幕（新手試玩 2026-12-01：倉庫、扭蛋的說明左右被切掉） */
+        .toast { white-space: normal; max-width: calc(100vw - 48px); width: max-content; text-align: center; line-height: 1.7; }
         .tab.tut-glow { position: relative; }
         .tab.tut-glow::after { content: ''; position: absolute; inset: 2px 6px; border: 2px solid #b33a2f; border-radius: 6px; animation: tg 1.2s ease-in-out infinite; pointer-events: none; }
         @keyframes tg { 50% { opacity: .25; } }
@@ -361,6 +368,7 @@
     <div id="sheet" class="sheet" aria-hidden="true">
         <div class="sheet-in" role="dialog" aria-label="商店">
             <div class="sheet-head"><h2 id="sheetTitle">商店</h2><button type="button" class="x" id="sheetClose">關上</button></div>
+            <p id="tutS" class="tutline" hidden></p>
             <div class="stabs" id="stabs"></div>
             <div class="sheet-body" id="sheetBody"></div>
         </div>
@@ -773,7 +781,7 @@
                 card.innerHTML = `<h2>${lv ? f.levels[lv - 1] : f.name + '・空地'}${lv ? `<span class="seal lvseal">${NUM[lv]}</span>` : ''}</h2>
                     <p class="line">${f.name}・${facLine(k)}</p>
                     ${note ? `<p class="note">${note}</p>` : ''}
-                    ${rentLines(k, i)}
+                    <div class="rbox" data-k="${k}">${rentLines(k, i)}</div>
                     ${k === 'house' && lv ? `<button type="button" class="btn" data-a="in" style="width:100%;margin-top:12px">回家・${X.floorsOf(S).reduce((n, f) => n + f.rooms.length, 0)} 間・擺了 ${S.items.filter(t => X.FURN[t.key] && t.in !== 'depot').length} 件家具</button>` : ''}
                     ${sl && TRIP[k] && fx && fx.can(k) ? `<button type="button" class="btn" data-a="trip" style="width:100%;margin-top:12px">${TRIP[k]}</button>` : ''}
                     ${sl ? `<button type="button" class="btn" data-a="park" style="width:100%;margin-top:12px">${KIND[k].park}・${k === 'launchpad' ? (sl[0].v ? `立著「${X.VEH[sl[0].v].name}」` : '還沒有火箭') : `停了 ${sl.filter(q => q.v).length}／${sl.length}`}</button>` : ''}
@@ -782,7 +790,7 @@
                 card.querySelector('[data-a=no]').onclick = closeCard;
                 const pb = card.querySelector('[data-a=park]'); if (pb) pb.onclick = () => enterPark(k);
                 const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor();
-                const rb = card.querySelector('[data-a=rent]'); if (rb) rb.onclick = () => collectRent(k, false);
+                bindRent(k);
                 const tb = card.querySelector('[data-a=trip]'); if (tb) tb.onclick = () => goTrip(k);
                 const b = card.querySelector('[data-a=build]'); if (b) b.onclick = () => act({ t: 'build', k });
                 const lb = card.querySelector('[data-a=lot]'); if (lb) lb.onclick = () => act({ t: 'plot', p: +card.dataset.lot, f: k });
@@ -802,9 +810,18 @@
                 const rt = X.rentRate(S, k), v = X.rentView(rent, S, k, nowMs());
                 let h = `<p class="rline">${nm}・每小時 <b>${fmt(rt.total)}</b>${rt.veh >= 1 ? ` <small>（含停著的${VEH_WORD[k] || ''}）</small>` : ''}</p>`;
                 if (v.bank >= 1) h += `<button type="button" class="rbtn" data-a="rent">${v.full ? '金庫滿了・' : ''}收租 ${fmt(Math.floor(v.bank))}</button>`;
+                else h += `<p class="rline"><small>金庫還不到 $1・每分鐘存 ${fmt(Math.round(rt.total / 60 * 10) / 10)}，等一下就有</small></p>`;   // 新手試玩：剛蓋好看不到「收租」以為壞掉
                 if (i && i.ok && !i.max && i.next) { const d = X.rentRate(S, k, i.next).total - rt.total; if (d > 0) h += `<p class="rline">升到${i.name}：每小時多賺 <b>${fmt(d)}</b>・回本約 ${Math.max(1, Math.round(i.price / (d * 24)))} 天</p>`; }
                 return h;
             }
+            // 卡片開著的時候金庫數字每 3 秒更新、錢一到 $1 就換上「收租」（新手試玩：卡片開著一直寫「不到 $1」等不到）
+            function bindRent(k) { const rb = card.querySelector('[data-a=rent]'); if (rb) rb.onclick = () => collectRent(k, false); }
+            setInterval(() => {
+                if (document.hidden || !card.classList.contains('on')) return;
+                const box = card.querySelector('.rbox'); if (!box) return;
+                const k = box.dataset.k, h = rentLines(k, X.facInfo(S, k)); if (h === (box._h || (box._h = box.innerHTML, ''))) return;
+                box._h = h; box.innerHTML = h; bindRent(k); tutShow();
+            }, 3000);
             // 設施上的紙牌：位置每畫一次就跟著鏡頭移（placeTags），金額和要不要吊每 20 秒、做完事更新一次（refreshTags）
             const tagEls = {};
             function refreshTags() {
@@ -901,11 +918,14 @@
             // ----- 第一次上島的教學（2026-12-01）：照順序帶做四件事，做完自己跳下一步、可以略過；記在這支手機（使用者選的） -----
             // 已經做過的（例如另一支手機蓋過車庫）會自己跳過。其他功能不放進教學，第一次打開那個畫面跳一行（onceHint）
             const TUT_KEY = 'dongbuli-xiaodao-tut', SEEN_KEY = 'dongbuli-xiaodao-seen';
+            // 2026-12-01 新手試玩後改：① 卡片上那顆叫「回家」不是「進屋」，教學寫「回家」、那顆按鈕外面一圈朱框 ② 商店直接開在要用的那一頁、那一頁的分頁也框起來、
+            //   商店最上面也有同一句（商店會蓋住上面的紙條）③ 買車會自己停進車庫，寫清楚 ④ 剛蓋好的金庫幾乎是空的、要等很久才有「收租」→ 改成收帳篷的（從上島就在存）、
+            //   卡片上金庫還不到 $1 也看得到在存多少；做完跳一張要按才關的紙條，寫下一步可以玩什麼
             const TUT = [
-                { t: '這是你的家。點一下帳篷，再按「進屋」看看裡面', at: 'house', done: () => tutFlags.door },
-                { t: '打開下面的「商店」→「設施」，蓋一間車庫', tab: 'shop', done: () => X.level(S, 'garage') > 0 },
-                { t: '在「商店」→「載具」買一台腳踏車，停進車庫', tab: 'shop', done: () => X.vehicles(S).some(v => v.in === 'f-garage') },
-                { t: '設施會自己賺錢，停著的車也算。點車庫，按「收租」收第一筆', at: 'garage', done: () => tutFlags.rent },
+                { t: '這是你的家。點一下帳篷，按「回家」看看（看完按左上「回島上」）', at: 'house', btn: '[data-a=in]', done: () => tutFlags.door },
+                { t: '打開下面的「商店」→「設施」，蓋一間車庫', s: '按車庫那一行的「蓋」', tab: 'shop', st: 'fac', done: () => X.level(S, 'garage') > 0 },
+                { t: '到「商店」→「載具」買一台腳踏車，買了會自己停進車庫', s: '到「載具」買一台腳踏車（按「買」），會自己停進車庫', tab: 'shop', st: 'veh', done: () => X.vehicles(S).some(v => v.in === 'f-garage') },
+                { t: '設施會自己存錢（停著的車也算）。點帳篷，按「收租」收第一筆', s: '按右上「關上」，回島上點帳篷，按「收租」', at: 'house', btn: '[data-a=rent]', done: () => tutFlags.rent },
             ];
             const tutFlags = { door: false, rent: false };
             let tutStep = 0;
@@ -915,7 +935,7 @@
                 if (tutStep > TUT.length) return;
                 const was = tutStep;
                 while (tutStep < TUT.length && TUT[tutStep].done()) tutStep++;
-                if (tutStep >= TUT.length) { tutStep = TUT.length + 1; tutSave(); tutShow(); if (was <= TUT.length) setTimeout(() => showToast('教學完成・扭蛋、擺家具、換衣服都在下面，慢慢逛'), 900); return; }
+                if (tutStep >= TUT.length) { tutStep = TUT.length + 1; tutSave(); tutShow(); if (was <= TUT.length) setTimeout(tutDoneNote, 900); return; }
                 if (tutStep !== was) tutSave();
                 tutShow();
             }
@@ -924,6 +944,9 @@
                 $('tut').hidden = !on;
                 document.querySelectorAll('.tab').forEach(b => b.classList.toggle('tut-glow', !!(on && st.tab && b.dataset.tab === st.tab)));
                 if (on) { $('tutN').textContent = `${tutStep + 1}／${TUT.length}`; $('tutT').textContent = st.t; }
+                const sl = $('tutS'); sl.hidden = !(on && smode === 'shop'); if (!sl.hidden) sl.textContent = `教學 ${tutStep + 1}／${TUT.length}：${st.s || st.t}`;
+                document.querySelectorAll('.stab').forEach(b => b.classList.toggle('tut-btn', !!(on && st.st && smode === 'shop' && b.dataset.s === st.st && stab !== st.st)));
+                const cb = on && st.btn ? card.querySelector(st.btn) : null; card.querySelectorAll('.tut-btn').forEach(b => { if (b !== cb) b.classList.remove('tut-btn'); }); if (cb) cb.classList.add('tut-btn');
                 placeTut();
             }
             function placeTut() {
@@ -931,6 +954,18 @@
                 if (!st || !lv || park || roomOn || card.classList.contains('on')) { pinEl.hidden = true; return; }
                 const r = X.rect(st.at, lv); pinEl.hidden = false;
                 pinEl.style.left = ((r.x + r.w / 2 - cam.x) * cam.s) + 'px'; pinEl.style.top = ((r.y - cam.y) * cam.s - 4) + 'px';
+            }
+            function tutDoneNote() {
+                if (card.classList.contains('on')) closeCard();
+                const view = $('view'), dim = document.createElement('div'), box = document.createElement('div');
+                dim.className = 'rdim'; box.className = 'rnote tutdone';
+                box.innerHTML = `<span class="stamp">登島</span><h3>教學完成</h3>
+                    <div class="msg">島上的設施會一直幫你存錢，最多存 12 小時。<br>存多了設施上會冒出「租」紙牌，點一下就收；<br>沒冒出來也可以點設施，從卡片收。</div>
+                    <ol><li>帳篷按「升級」變木屋，每小時多 ${fmt(X.rentRate(S, 'house', 2).total - X.rentRate(S, 'house', 1).total)}</li><li>擺家具：「商店」→「家具」買，回家按「擺放」</li><li>換衣服：先擺一個衣櫃，再到「商店」→「衣服」買</li><li>扭蛋收集公仔：下面的「扭蛋」</li><li>買地蓋碼頭、停機坪：點虛線的格子</li></ol>
+                    <button type="button" class="ok">開始玩</button>`;
+                const close = () => { dim.remove(); box.remove(); };
+                dim.onclick = close; box.querySelector('.ok').onclick = close;
+                view.appendChild(dim); view.appendChild(box);
             }
             $('tutSkip').onclick = () => { tutStep = TUT.length + 1; tutSave(); tutShow(); showToast('略過教學・左下角那行字會提醒你'); };
             const HINTS = { 'sheet-gacha': '扭到的公仔放在倉庫的「藏品」，屋裡擺了展示櫃就能放進去看', 'sheet-depot': '倉庫放買了、還沒擺出來的東西：車可以停回設施、家具到屋裡按「擺放」拿出來', 'sheet-book': '圖鑑記得你擁有過的每一樣東西，灰色的是還沒有的' };
@@ -1028,7 +1063,7 @@
                 gacha: [['g', '扭蛋機'], ['odds', '機率']], book: [['all', '總覽'], ['car', '車'], ['boat', '船'], ['plane', '飛機'], ['rocket', '火箭'], ['furn', '家具'], ['cloth', '衣服'], ['coll', '藏品']], hold: [['h', '裡面']] };
             const LATER = {};
             const SHEET_TITLE = { shop: '商店', depot: '倉庫', gacha: '扭蛋', book: '圖鑑', hold: '收納' };
-            function openSheet(mode, t) { onceHint('sheet-' + (mode || 'shop')); smode = mode || 'shop'; if (t) stab = t; else stab = (TABS[smode] || TABS.shop)[0][0]; renderSheet(); $('sheetBody').scrollTop = 0; sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); }
+            function openSheet(mode, t) { onceHint('sheet-' + (mode || 'shop')); if (!t && (mode || 'shop') === 'shop' && tutStep < TUT.length && TUT[tutStep].st) t = TUT[tutStep].st; smode = mode || 'shop'; if (t) stab = t; else stab = (TABS[smode] || TABS.shop)[0][0]; renderSheet(); $('sheetBody').scrollTop = 0; sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); }
             function closeSheet() { sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); }
             $('sheetClose').onclick = closeSheet;
             $('worthBtn').onclick = () => openSheet('book', 'all');
@@ -1575,6 +1610,8 @@
                 ok.hidden = false;
             }
 
+            // 教學：商店、設施卡片重畫之後，再把要按的那顆框起來
+            { const rs0 = renderSheet, of0 = openFac; renderSheet = function () { rs0(); tutShow(); }; openFac = function (k) { of0(k); tutShow(); }; }
             // ----- 開始 -----
             size();
             new ResizeObserver(() => { if (size()) { if (world) { if (zoomed()) { clampCam(); draw(); } else fit(); } } }).observe(view);
