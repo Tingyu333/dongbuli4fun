@@ -304,6 +304,9 @@
               tiers: ['', '刻度杯', '自動定量機'], fx: v => v >= 2 ? '點一下就自己倒到剛好，手可以去顧鐵板（也不會滿出來）' : '「剛好」的範圍變寬，倒滿會自己停，不會滿出來' },
             { key: 'belt', name: '飲料輸送帶', sub: '送餐', prices: [40000], vals: [1],
               tiers: ['', '飲料輸送帶'], fx: () => '倒好的飲料直接送到點它的客人手上（好幾位點就給等最久的），不佔保溫台' },
+            // 茱莉鴨的照片（使用者要的，2026-12-01）：掛在牆上，前夫在門口看到就掉頭走（換一般客人進來）
+            { key: 'duckphoto', name: '茱莉鴨的照片', sub: '前夫', prices: [8000, 25000], vals: [0.5, 0.2],
+              tiers: ['', '貼在牆上的照片', '裱框簽名照'], fx: v => `前夫上門的機會剩 ${+(4 * v).toFixed(1)}%（原本 4%），看到照片就掉頭走` },
         ];
         const SHOP_BY = Object.fromEntries(SHOP.map(u => [u.key, u]));
         function loadShop() {
@@ -342,6 +345,7 @@
             spill: ['奶茶滿出來了！', '地板黏黏的……'],
             served: ['讚喔。', '很好很好。', '再來一位。', '手腳很快喔。'],
             ex: ['終於把他送走了，這個月給你加薪。'],
+            exBlocked: ['前夫在門口看到茱莉鴨的照片，掉頭走了。', '剛剛門口那個是前夫嗎？看到照片就跑了。', '照片掛對了，前夫連門都不敢進。'],
         };
 
         // ===== 2. 狀態 =====
@@ -378,7 +382,7 @@
                 tally: {
                     customers: 0, served: 0, angry: 0, items: 0, wrong: 0, burnt: 0, spilled: 0, trashed: 0,
                     rollsNice: 0, rollsMessy: 0, drinksPerfect: 0, drinksShort: 0, eggsHalf: 0, eggsFull: 0,
-                    waits: [], fastest: 0, specials: {}, exN: 0, itoN: 0, itoWins: 0, niceN: 0, flips: 0, extends: 0, autoFlips: 0, menuN: 0, beltSent: 0,
+                    waits: [], fastest: 0, specials: {}, exN: 0, exBlocked: 0, itoN: 0, itoWins: 0, niceN: 0, flips: 0, extends: 0, autoFlips: 0, menuN: 0, beltSent: 0,
                 },
             };
             spawn(0);   // 第一位客人先站著（開始之前不會等到生氣）
@@ -422,6 +426,10 @@
             let who = null, r = Math.random();
             for (const s of SPECIALS) { if (r < s.p) { who = s; break; } r -= s.p; }
             if (who && G.custs.some(c => c && c.who.key === who.key)) who = null;   // 同一個熟面孔不會同時來兩個
+            if (who && who.key === 'ex' && lv('duckphoto') && Math.random() >= val('duckphoto')) {   // 茱莉鴨的照片：前夫在門口看到就走了
+                who = null; G.tally.exBlocked++;
+                note('老闆：' + pick(BOSS.exBlocked));
+            }
             const special = !!who;
             if (!who) who = pick(PEOPLE);
             const items = makeOrder(who, p);
@@ -429,7 +437,7 @@
             G.custs[i] = {
                 who, special, items, patience, left: patience, state: 'wait', since: G.clock, goneAt: 0,
                 look: { skin: pick(['#f0cfae', '#e6bd98', '#d8a77f', '#c48f68']), hair: pick(['#1f1a18', '#3b2a20', '#5a3d2b', '#8a8580']), shirt: pick(['#6d8fb0', '#b0605a', '#7a9a6a', '#c9a24a', '#8b7aa8', '#5f6b75']), style: pick(['short', 'long', 'bun', 'cap']) },
-                say: pick(who.hi), sayAt: G.clock, bob: Math.random() * TAU, in: G.clock,
+                say: who.key === 'ex' && lv('duckphoto') ? '（瞄了牆上的照片一眼）……記帳' : pick(who.hi), sayAt: G.clock, bob: Math.random() * TAU, in: G.clock,
             };
             if (who.key === 'uncle') G.custs[i].look.style = 'bald';
             G.tally.customers++;
@@ -811,6 +819,39 @@
             for (let yy = 30, r = 0; yy < 196; yy += 18, r++) for (let xx = (r % 2) * 18; xx < W; xx += 36) { c.beginPath(); c.moveTo(xx, yy); c.lineTo(xx, yy + 18); c.stroke(); }
             // 招牌（招牌升級會換）
             drawSign(c, 180, 13.5, lv('menuboard'), now);
+            // 茱莉鴨的照片：掛在第一、第二位客人中間的牆上
+            if (lv('duckphoto')) drawDuckPhoto(c, 120, 104, lv('duckphoto'));
+        }
+        function drawDuckPhoto(c, cx, cy, level) {
+            c.save(); c.translate(cx, cy);
+            if (level >= 2) {
+                // 裱框簽名照：釘子、掛繩、木框、金色內框、右下角簽名
+                c.strokeStyle = 'rgba(60,40,25,0.55)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-10, -20); c.lineTo(0, -29); c.lineTo(10, -20); c.stroke();
+                c.fillStyle = '#6b6f75'; c.beginPath(); c.arc(0, -29, 1.8, 0, TAU); c.fill();
+                c.fillStyle = 'rgba(0,0,0,0.12)'; c.fillRect(-15, -19, 32, 40);
+                c.fillStyle = '#7a4f2c'; c.fillRect(-17, -21, 34, 42);
+                c.fillStyle = '#c9a24a'; c.fillRect(-14, -18, 28, 36);
+                c.fillStyle = '#dfe9f0'; c.fillRect(-12.5, -16.5, 25, 33);
+            } else {
+                // 拍立得：歪歪的，上面一條紙膠帶
+                c.rotate(-0.08);
+                c.fillStyle = 'rgba(0,0,0,0.1)'; c.fillRect(-13, -17, 28, 36);
+                c.fillStyle = '#fbfaf6'; c.fillRect(-14, -18, 28, 36);
+                c.fillStyle = '#dfe9f0'; c.fillRect(-11.5, -15.5, 23, 23);
+            }
+            // 照片裡的茱莉鴨（跟客人同一套畫法，縮小）
+            c.save();
+            c.beginPath(); level >= 2 ? c.rect(-12.5, -16.5, 25, 33) : c.rect(-11.5, -15.5, 23, 23); c.clip();
+            c.translate(0, level >= 2 ? -9 : -9); c.scale(0.42, 0.42);
+            drawPerson(c, { look: {}, who: { key: 'duck' } }, 0, 0, 'happy');
+            c.restore();
+            if (level >= 2) {
+                c.strokeStyle = '#4b6fb8'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(1, 12); c.bezierCurveTo(4, 8, 5, 15, 7, 11); c.bezierCurveTo(8, 9, 9, 14, 11, 12); c.stroke();
+            } else {
+                c.fillStyle = 'rgba(232,214,160,0.85)'; c.save(); c.translate(0, -18); c.rotate(0.12); c.fillRect(-7, -3, 14, 6); c.restore();
+                c.fillStyle = 'rgba(60,60,60,0.55)'; c.font = `500 5px ${SANS}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('茱莉鴨', 0, 13);
+            }
+            c.restore();
         }
         function drawSign(c, cx, cy, level, now) {
             const w = 176, h = 22, x0 = cx - w / 2, y0 = cy - h / 2 - 0.5;
@@ -1614,6 +1655,8 @@
                     if (L >= 2) { c.fillStyle = '#7cf29a'; c.beginPath(); c.arc(46, 10, 4, 0, TAU); c.fill(); }
                 }
                 if (u.key === 'spout') { c.fillStyle = K.ink; c.font = `600 8px ${SANS}`; c.textAlign = 'right'; c.textBaseline = 'middle'; c.fillText(`${u.vals[L - 1]}s`, 55, 50); }
+            } else if (u.key === 'duckphoto') {
+                c.save(); c.translate(28, 30); c.scale(1.2, 1.2); drawDuckPhoto(c, 0, 0, L); c.restore();
             } else if (u.key === 'belt') {
                 c.fillStyle = '#4a4d52'; c.save(); c.translate(28, 32); c.rotate(-0.5); rr(c, -24, -5, 48, 10, 4); c.fill();
                 c.fillStyle = '#8f9399'; for (let x = -20; x < 22; x += 7) c.fillRect(x, -3, 2, 6);
