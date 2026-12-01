@@ -452,7 +452,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-11-27h';
+    const PAGE_VER = '2026-12-01a';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -759,6 +759,8 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         const max = R.BOARD_MAX + (S.adUntil > t ? 1 : 0);
         if (!S.tut) {
             if (S.nextBoardAt <= t) {
+                // 很久沒來：從最近幾格的時間開始貼（2026-12-01 使用者：第一次進公司都是 0 委託——以前用很久以前的時間貼，一貼上去就已經過期、馬上被清掉）
+                S.nextBoardAt = Math.max(S.nextBoardAt, t - (max - S.board.length - 1) * R.BOARD_EVERY * 60000);
                 while (S.board.length < max && S.nextBoardAt <= t) { addCase(S.nextBoardAt); S.nextBoardAt += R.BOARD_EVERY * 60000; changed = true; }
                 if (S.nextBoardAt <= t) S.nextBoardAt = t + R.BOARD_EVERY * 60000;
             }
