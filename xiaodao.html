@@ -957,9 +957,9 @@
             //   卡片上金庫還不到 $1 也看得到在存多少；做完跳一張要按才關的紙條，寫下一步可以玩什麼
             const TUT = [
                 { t: '這是你的家。點一下帳篷，按「回家」看看（看完按左上「回島上」）', at: 'house', btn: '[data-a=in]', done: () => tutFlags.door },
-                { t: '打開下面的「商店」→「設施」，蓋一間車庫', s: '按車庫那一行的「蓋」', tab: 'shop', st: 'fac', done: () => X.level(S, 'garage') > 0 },
-                { t: '到「商店」→「載具」買一台腳踏車，買了會自己停進車庫', s: '到「載具」買一台腳踏車（按「買」），會自己停進車庫', tab: 'shop', st: 'veh', done: () => X.vehicles(S).some(v => v.in === 'f-garage') },
-                { t: '設施會自己存錢（停著的車也算）。點帳篷，按「收租」收第一筆', s: '按右上「關上」，回島上點帳篷，按「收租」', at: 'house', btn: '[data-a=rent]', done: () => tutFlags.rent },
+                { t: '打開下面的「商店」→「設施」，蓋一座碼頭', s: '按碼頭那一行的「蓋」', tab: 'shop', st: 'fac', done: () => X.level(S, 'dock') > 0 },   // 2026-12-01 使用者：教學改蓋碼頭（原本車庫）
+                { t: '到「商店」→「載具」買一艘竹筏，買了會自己停進碼頭', s: '到「載具」買一艘竹筏（按「買」），會自己停進碼頭', tab: 'shop', st: 'veh', vk: 'dock', done: () => X.vehicles(S).some(v => v.in === 'f-dock') },
+                { t: '設施會自己存錢（停著的船也算）。點帳篷，按「收租」收第一筆', s: '按右上「關上」，回島上點帳篷，按「收租」', at: 'house', btn: '[data-a=rent]', done: () => tutFlags.rent },
             ];
             const tutFlags = { door: false, rent: false };
             let tutStep = 0;
@@ -975,6 +975,7 @@
             }
             function tutShow() {
                 const on = tutStep < TUT.length, st = TUT[tutStep];
+                if (on && st.vk && stab !== 'veh') vkind = st.vk;   // 還在商店裡就切到「載具」：直接是船那一類
                 $('tut').hidden = !on;
                 document.querySelectorAll('.tab').forEach(b => b.classList.toggle('tut-glow', !!(on && st.tab && b.dataset.tab === st.tab)));
                 if (on) { $('tutN').textContent = `${tutStep + 1}／${TUT.length}`; $('tutT').textContent = st.t; }
@@ -995,7 +996,7 @@
                 dim.className = 'rdim'; box.className = 'rnote tutdone';
                 box.innerHTML = `<span class="stamp">登島</span><h3>教學完成</h3>
                     <div class="msg">島上的設施會一直幫你存錢，最多存 12 小時。<br>存多了設施上會冒出「租」紙牌，點一下就收；<br>沒冒出來也可以點設施，從卡片收。</div>
-                    <ol><li>帳篷按「升級」變木屋，每小時多 ${fmt(X.rentRate(S, 'house', 2).total - X.rentRate(S, 'house', 1).total)}</li><li>擺家具：「商店」→「家具」買，回家按「擺放」</li><li>換衣服：先擺一個衣櫃，再到「商店」→「衣服」買</li><li>扭蛋收集公仔：下面的「扭蛋」</li><li>買地蓋碼頭、停機坪：點虛線的格子</li></ol>
+                    <ol><li>帳篷按「升級」變木屋，每小時多 ${fmt(X.rentRate(S, 'house', 2).total - X.rentRate(S, 'house', 1).total)}</li><li>擺家具：「商店」→「家具」買，回家按「擺放」</li><li>換衣服：先擺一個衣櫃，再到「商店」→「衣服」買</li><li>扭蛋收集公仔：下面的「扭蛋」</li><li>買地蓋車庫、停機坪：點虛線的格子</li></ol>
                     <button type="button" class="ok">開始玩</button>`;
                 const close = () => { dim.remove(); box.remove(); };
                 dim.onclick = close; box.querySelector('.ok').onclick = close;
@@ -1097,7 +1098,7 @@
                 gacha: [['g', '扭蛋機'], ['odds', '機率']], book: [['all', '總覽'], ['car', '車'], ['boat', '船'], ['plane', '飛機'], ['rocket', '火箭'], ['furn', '家具'], ['cloth', '衣服'], ['coll', '藏品']], hold: [['h', '裡面']] };
             const LATER = {};
             const SHEET_TITLE = { shop: '商店', depot: '倉庫', gacha: '扭蛋', book: '圖鑑', hold: '收納' };
-            function openSheet(mode, t) { onceHint('sheet-' + (mode || 'shop')); if (!t && (mode || 'shop') === 'shop' && tutStep < TUT.length && TUT[tutStep].st) t = TUT[tutStep].st; smode = mode || 'shop'; if (t) stab = t; else stab = (TABS[smode] || TABS.shop)[0][0]; renderSheet(); $('sheetBody').scrollTop = 0; sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); }
+            function openSheet(mode, t) { onceHint('sheet-' + (mode || 'shop')); if (!t && (mode || 'shop') === 'shop' && tutStep < TUT.length && TUT[tutStep].st) { t = TUT[tutStep].st; if (TUT[tutStep].vk) vkind = TUT[tutStep].vk; } smode = mode || 'shop'; if (t) stab = t; else stab = (TABS[smode] || TABS.shop)[0][0]; renderSheet(); $('sheetBody').scrollTop = 0; sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); }
             function closeSheet() { sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); }
             $('sheetClose').onclick = closeSheet;
             $('worthBtn').onclick = () => openSheet('book', 'all');
