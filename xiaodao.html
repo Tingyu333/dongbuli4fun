@@ -71,7 +71,8 @@
         .zoomout { position: absolute; right: 10px; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(252, 250, 248, .92); color: rgb(44 44 44); font-size: 22px; line-height: 40px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); touch-action: manipulation; }
         .dn { position: absolute; left: 10px; top: 10px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(243, 241, 236, .6); background: rgba(30, 40, 30, .5); color: #f3f1ec; font-family: 'Noto Serif TC', serif; font-size: 14px; line-height: 1; touch-action: manipulation; }
         .worth { margin-left: auto; flex: none; padding: 0; border: 0; background: none; font: inherit; letter-spacing: .06em; color: rgb(var(--wabi-shu)); cursor: pointer; }
-        #nextTier { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        #nextTier { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; padding: 0 0 4px; margin-bottom: -4px; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; cursor: pointer; }
+        #nextTier .rsum, .worth { text-decoration: underline dotted rgb(var(--wabi-accent) / .7); text-underline-offset: 3px; }   /* 新手不知道「每小時」「身價」是什麼：虛線底線＝點得到 */
         .wtab { width: 100%; margin-top: 8px; border-collapse: collapse; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; }
         .wtab td { padding: 5px 0; border-bottom: 1px solid rgb(var(--wabi-sub) / .6); color: rgb(var(--wabi-text)); }
         .wtab td:last-child { text-align: right; } .wtab .bar2 { display: block; height: 3px; margin-top: 3px; background: rgb(var(--wabi-shu) / .55); }
@@ -282,7 +283,7 @@
         .tutline[hidden] { display: none; }
         .tut-btn, .stab.tut-btn { outline: 2px solid #b33a2f; outline-offset: 2px; animation: tgo 1.2s ease-in-out infinite; }
         @keyframes tgo { 50% { outline-color: rgba(179, 58, 47, .2); } }   /* 只讓框閃，字不要跟著變淡（新手：看起來像不能按） */
-        .tutdone .msg { border-left-color: #b33a2f; } .tutdone ol { margin: 10px 0 0; padding-left: 1.4em; font-size: 12.5px; line-height: 2; letter-spacing: .04em; }
+        .tutdone .tutkey { margin: 10px 0 0; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; line-height: 1.8; letter-spacing: .04em; color: #6b6259; } .tutdone .msg { border-left-color: #b33a2f; } .tutdone ol { margin: 10px 0 0; padding-left: 1.4em; font-size: 12.5px; line-height: 2; letter-spacing: .04em; }
         /* 提示紙條：長的字換行，不要超出螢幕（新手試玩 2026-12-01：倉庫、扭蛋的說明左右被切掉） */
         .toast { white-space: normal; max-width: calc(100vw - 48px); width: max-content; text-align: center; line-height: 1.7; }
         .tab.tut-glow { position: relative; }
@@ -320,7 +321,7 @@
             <div class="sub">
                 <span id="tierSeal" class="seal">島 壹</span>
                 <span><b id="nPlots">0</b> 塊地</span>
-                <span id="nextTier"></span>
+                <button type="button" id="nextTier" class="rtip"></button>
                 <button type="button" id="worthBtn" class="worth" aria-label="身價"></button>
             </div>
             <button type="button" id="zoomTip" class="zoomtip" hidden>畫面被放大了・點這裡縮回<small>還是很大的話：瀏覽器右上「⋯」→「縮放」→ 100%</small></button>
@@ -574,7 +575,7 @@
                 $('tierSeal').textContent = '島 ' + X.TIERS[t].name;
                 { const nt2 = X.TIERS[X.tierOf(S) + 1]; $('nPlots').textContent = nt2 ? `${n}／${nt2.n}` : n; }   // 新手試玩：看不出還差幾塊升級 → 寫成「10／11 塊地」（下一級要幾塊）
                 const full = X.FAC_KEYS.some(k => X.level(S, k) && X.rentView(rent, S, k, nowMs()).full);
-                $('nextTier').innerHTML = full ? '・<span class="rsum">金庫<b>滿了</b>・快來收</span>' : `・<span class="rsum">每小時 <b>${fmt(X.rentHourly(S))}</b></span>`;   // 收租（2026-12-01）：原本寫「再買 N 塊升級」，商店「地」那一頁還看得到
+                $('nextTier').innerHTML = full ? '・<span class="rsum">金庫<b>滿了</b>・快來收</span>' : `・<span class="rsum">租金每小時 <b>${fmt(X.rentHourly(S))}</b></span>`;   // 收租（2026-12-01）：原本寫「再買 N 塊升級」，商店「地」那一頁還看得到
                 $('worthBtn').textContent = '身價 ' + short(X.worth(S));
             }
 
@@ -786,7 +787,7 @@
             function openPlot(p) {
                 const i = X.plotInfo(S, p), n = X.island(S).plots.length, nt = X.TIERS[X.tierOf(S) + 1];
                 const left = nt ? nt.n - n : 0, own = new Set(X.island(S).plots), lagoon = X.world().nbLand[p].every(q => own.has(q));   // 四周都是自己的地＝島中間的內海（2026-11-26：玩家看到湖裡有鎖會以為「我家的湖要錢？」）
-                card.innerHTML = `<h2>${i.lot ? X.FAC[i.lot.k].name + '的工地' : '買這塊地'}</h2>
+                card.innerHTML = `<h2>${i.lot ? (X.level(S, i.lot.k) ? X.FAC[i.lot.k].name + '升級要用的地' : '蓋' + X.FAC[i.lot.k].name + '要用的地') : '買這塊地'}</h2>
                     <p class="line">${i.n > 1 ? `${i.n} 塊地合成一塊，一次買下` : lagoon ? '被你的地圍起來的內海：買下來就填海造地，變成陸地' : '跟你的地連著，會填海接起來'}</p>
                     <p class="price">${fmt(i.price)}</p>
                     <p class="note">價錢之後會變：越後面買的地越貴。${nt ? (left <= i.n ? `買了這塊，島就升到「${nt.name}」：${unlockText(X.tierOf(S) + 1)}。` : `再買 ${left} 塊，島升到「${nt.name}」：${unlockText(X.tierOf(S) + 1)}。`) : ''}</p>
@@ -799,6 +800,12 @@
                 const lv = X.level(S, k), f = X.FAC[k];
                 return `<span class="dots">${f.levels.map((n, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span> ${lv ? `第 ${NUM[lv]} 階` : '還沒蓋'}・最高 ${f.levels.length} 階`;
             }
+            // 規則檔的 why 是給「蓋」寫的；畫面上照情況改說法（新手看不懂「工地還差 1 塊地」、「島升到貳」不知道要做什麼）
+            function whyText(i, lv) {
+                if (i.miss) return `還要 ${i.miss.length} 塊地`;
+                if (i.needTier != null) { const left = X.TIERS[i.needTier].n - X.island(S).plots.length; return `島升到「${X.TIERS[i.needTier].name}」才能${lv ? '升級' : '蓋'}${left > 0 ? `（再買 ${left} 塊地）` : ''}`; }
+                return i.why;
+            }
             function openFac(k) {
                 const lv = X.level(S, k), f = X.FAC[k], i = X.facInfo(S, k);
                 let note = '', btn = '';
@@ -806,11 +813,13 @@
                 else if (i.ok) btn = `<button type="button" class="btn main" data-a="build" ${money < i.price ? 'disabled' : ''}>${money < i.price ? '錢包不夠' : (lv ? '升級' : '蓋') + `：${i.name} ${fmt(i.price)}`}</button>`;
                 else if (i.miss) {   // 工地的地還沒買齊：卡片上直接買（不用在地圖上瞄準那一小塊）
                     const q = i.miss.find(p => X.plotInfo(S, p).ok), pi = q != null ? X.plotInfo(S, q) : null;
-                    note = pi ? `工地還差 ${i.miss.length} 塊地（地圖上紅色的），先買下來才能${lv ? '升級' : '蓋'}。` : `工地還差 ${i.miss.length} 塊地（地圖上紅色的），要先買到跟工地連著的地。`;
-                    btn = pi ? `<button type="button" class="btn main" data-a="lot" ${money < pi.price ? 'disabled' : ''}>${money < pi.price ? '錢包不夠' : `買工地的地：${pi.n} 塊 ${fmt(pi.price)}`}</button>` : `<button type="button" class="btn main" disabled>${lv ? '升級' : '蓋'}：${i.name} ${fmt(i.price)}</button>`;
+                    // 新手試玩：剛蓋好，卡片就寫「工地還差 1 塊地」，以為蓋失敗 → 蓋好的寫成「下一階要更大的地」，「工地」兩個字不用了
+                    const need = lv ? `下一階「${i.name}」比較大，還要 ${i.miss.length} 塊地（地圖上紅色的）。想升級再買就好。` : `蓋${f.name}要用到旁邊的地：還差 ${i.miss.length} 塊沒買（地圖上紅色的）。`;
+                    note = pi ? need + (lv ? '' : '先買下來就能蓋。') : need + '要先買到跟它連著的地。';
+                    btn = pi ? `<button type="button" class="btn main" data-a="lot" ${money < pi.price ? 'disabled' : ''}>${money < pi.price ? '錢包不夠' : `先買地：${pi.n} 塊 ${fmt(pi.price)}`}</button>` : `<button type="button" class="btn main" disabled>${lv ? '升級' : '蓋'}：${i.name} ${fmt(i.price)}</button>`;
                     card.dataset.lot = q != null ? q : '';
                 }
-                else { note = i.why + '。'; btn = `<button type="button" class="btn main" disabled>${lv ? '升級' : '蓋'}：${i.name} ${fmt(i.price)}</button>`; }
+                else { note = whyText(i, lv) + '。'; btn = `<button type="button" class="btn main" disabled>${lv ? '升級' : '蓋'}：${i.name} ${fmt(i.price)}</button>`; }
                 const sl = lv && f.slots ? X.slotsOf(S, k) : null;
                 card.innerHTML = `<h2>${lv ? f.levels[lv - 1] : f.name + '・空地'}${lv ? `<span class="seal lvseal">${NUM[lv]}</span>` : ''}</h2>
                     <p class="line">${f.name}・${facLine(k)}</p>
@@ -1008,6 +1017,7 @@
                 dim.className = 'rdim'; box.className = 'rnote tutdone';
                 box.innerHTML = `<span class="stamp">登島</span><h3>教學完成</h3>
                     <div class="msg">島上的設施會一直幫你存錢，最多存 12 小時。<br>存多了設施上會冒出「租」紙牌，點一下就收；<br>沒冒出來也可以點設施，從卡片收。</div>
+                    <p class="tutkey">上面那一列：「租金每小時」是全島一小時存多少；「身價」是島上東西照買價加起來，點了看細項。</p>
                     <ol><li>帳篷按「升級」變木屋，每小時多 ${fmt(X.rentRate(S, 'house', 2).total - X.rentRate(S, 'house', 1).total)}</li><li>擺家具：「商店」→「家具」買，回家按「擺放」</li><li>換衣服：先擺一個衣櫃，再到「商店」→「衣服」買</li><li>扭蛋收集公仔：下面的「扭蛋」</li><li>多買地讓島升級：更大的家、停機坪、發射台一個一個解鎖（上面「10／11 塊地」是還差幾塊）</li></ol>
                     <button type="button" class="ok">開始玩</button>`;
                 const close = () => { dim.remove(); box.remove(); };
@@ -1114,6 +1124,21 @@
             function closeSheet() { sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); }
             $('sheetClose').onclick = closeSheet;
             $('worthBtn').onclick = () => openSheet('book', 'all');
+            // 新手不知道「每小時」是什麼：點了出一張紙條，寫清楚、列出每個設施（2026-12-01）
+            $('nextTier').onclick = () => {
+                if (card.classList.contains('on')) closeCard();
+                const view = $('view'), dim = document.createElement('div'), box = document.createElement('div');
+                dim.className = 'rdim'; box.className = 'rnote tutdone';
+                const rows = X.FAC_KEYS.filter(k => X.level(S, k)).map(k => `<li>${X.FAC[k].levels[X.level(S, k) - 1]}・每小時 ${fmt(X.rentRate(S, k, X.level(S, k)).total)}</li>`).join('');
+                box.innerHTML = `<h3>租金每小時 ${fmt(X.rentHourly(S))}</h3>
+                    <div class="msg">島上每個設施一小時會存進自己金庫的錢，加起來就是這個數字（停著的車船也算）。<br>每個金庫最多存 12 小時，滿了就不再存；點設施按「收租」拿。</div>
+                    ${rows ? `<ol>${rows}</ol>` : ''}
+                    <p class="tutkey">要多賺：升級設施、停更貴的車船。「身價」是另一回事：島上東西照買價加起來，點它看細項。</p>
+                    <button type="button" class="ok">知道了</button>`;
+                const close = () => { dim.remove(); box.remove(); };
+                dim.onclick = close; box.querySelector('.ok').onclick = close;
+                view.appendChild(dim); view.appendChild(box);
+            };
             sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
             $('stabs').addEventListener('click', e => { const b = e.target.closest('.stab'); if (!b) return; if (b.classList.contains('later')) { showToast(LATER[b.dataset.s]); return; } stab = b.dataset.s; renderSheet(); });
             const LEGAL = `<p class="legal">島上的東西都用遊戲幣買，不能儲值，也不能換成現金或任何獎品。</p>`;
@@ -1130,7 +1155,7 @@
                         const can = i.ok && money >= i.price;
                         const label = i.max ? '最高了' : !i.ok ? (i.needTier != null ? `島「${X.TIERS[i.needTier].name}」` : i.miss ? `差 ${i.miss.length} 塊地` : '還不能蓋') : money < i.price ? '錢包不夠' : `${lv ? '升級' : '蓋'}<br>${fmt(i.price)}`;
                         return `<div class="row"><div class="thumb ${k === 'dock' ? 'sea' : ''}"><img src="assets/xiaodao/${k}${showLv}.png" alt=""></div>
-                            <div class="info"><p class="nm">${lv ? f.levels[lv - 1] : f.name}</p><p class="sm">${facLine(k)}</p><p class="sm">${i.max ? '' : `下一階：${i.name} ${fmt(i.price)}${!i.ok ? '・' + i.why : ''}`}</p></div>
+                            <div class="info"><p class="nm">${lv ? f.levels[lv - 1] : f.name}</p><p class="sm">${facLine(k)}</p><p class="sm">${i.max ? '' : `下一階：${i.name} ${fmt(i.price)}${!i.ok ? '・' + whyText(i, lv) : ''}`}</p></div>
                             <button type="button" class="buy" data-k="${k}" ${can ? '' : 'disabled'}>${label}</button></div>`;
                     }).join('') + LEGAL;
                     body.querySelectorAll('.buy[data-k]').forEach(b => b.onclick = () => { act({ t: 'build', k: b.dataset.k }); });
