@@ -26,7 +26,7 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/gongde.js?v=20261121a"></script>
+    <script src="assets/gongde.js?v=20261202a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <style>
         /* 這頁走彩券行的熱鬧風格，不跟網站的侘寂風；彩券是紙本，顏色固定 */
@@ -1075,17 +1075,22 @@
             for (const [v, p] of table) { if (r < p) return v; r -= p; }
             return 0;
         }
-        // 神明加持（assets/gongde.js）：買票那一刻，這張第一次抽到「沒中」（張張有獎的是最小獎）時，有 BLESS.q 的機會再抽一次
+        // 神明加持（assets/gongde.js）：買票那一刻決定
+        //   位階：第一次抽到不賺錢的（沒中、中回票價、張張有獎的小獎），有 BLESS.upQ 的機會升級成最小的賺錢獎（2026-12-02）
+        //   光明燈：升級後還是沒中（一般刮刮樂），有 BLESS.lampQ 的機會再抽一次
         let BLESS = null;
         function rollT(table) {
             let v = draw(table);
             if (BLESS && !BLESS.done) {
                 BLESS.done = true;
-                if (v <= BLESS.minV) BLESS.lost = true;  // 第一次抽到沒中：光明燈的燈油這時候才扣
-                if (v <= BLESS.minV && Math.random() < BLESS.q) {
-                    const again = draw(table);
-                    if (again > v) BLESS.blessed = true;
-                    v = again;
+                if (BLESS.upQ && !BLESS.profitKeys.includes(v) && Math.random() < BLESS.upQ) { BLESS.blessed = true; return BLESS.upTo; }
+                if (!BLESS.allWin && v <= BLESS.minV) {
+                    BLESS.lost = true;  // 沒中：光明燈的燈油這時候才扣
+                    if (Math.random() < BLESS.lampQ) {
+                        const again = draw(table);
+                        if (again > v) BLESS.blessed = true;
+                        v = again;
+                    }
                 }
             }
             return v;
@@ -1733,7 +1738,7 @@
             const g = GAMES[type];
             let t = null;
             const b = blessOf(g);
-            if (b.q > 0) BLESS = { q: b.q, minV: b.allWin ? Math.min(...g.table.map(x => x[0])) : 0, done: false, blessed: false };
+            if (b.any) BLESS = { upQ: b.upQ, upTo: b.upTo, profitKeys: b.profitKeys, lampQ: b.lampQ, allWin: b.allWin, minV: b.minV, done: false, blessed: false };
             let lost = false;
             try { while (!t) t = g.gen(); } finally { t && BLESS && (t.blessed = BLESS.blessed); lost = !!(BLESS && BLESS.lost); BLESS = null; }
             if (b.oilUse && lost) Wallet.useOil(b.oilUse);  // 光明燈：第一次抽到沒中才扣燈油（照票價）
@@ -1994,33 +1999,36 @@
 
         // 財神燈加碼（中獎金額的兩成，燈油不夠一張就照比例），兌獎時另外給
         const caiBonus = t => t.cai && t.total > 0 ? Math.max(10, Math.round(t.total * t.cai / 10) * 10) : 0;
-        // 這種刮刮樂現在的加持（位階永久加持＋光明燈）
-        function blessOf(g) { return window.Gongde ? Gongde.blessing(odds(g), g.price) : { q: 0, win: odds(g).win, ret: odds(g).ret }; }
+        // 這種刮刮樂現在的加持（位階賺錢率加成＋光明燈）
+        const profitOf = g => { const o = odds(g); return o.manual ? 0 : o.rows.filter(r => r.v > g.price).reduce((s, r) => s + r.p, 0); };   // 賺錢率：中到比票價高的獎
+        function blessOf(g) { return window.Gongde ? Gongde.blessing(odds(g), g.price) : { any: false, up: 0, win: odds(g).win, ret: odds(g).ret, profit0: profitOf(g), profit: profitOf(g) }; }
         function renderBless() {
             const gd = Wallet.gongde, tier = Gongde.tierOf(gd.donated);
             const lamps = Gongde.lit(gd).filter(l => l.where === '彩券行' || l.where === '挖金礦');
             $('blessBar').innerHTML = gd.donated || lamps.length
-                ? `<span class="seal">佑</span><span class="flex-1 min-w-0"><b>神明加持・${tier.name}</b>${tier.q ? `　永久加持 ${Math.round(tier.q * 100)}%` : ''}<br>${lamps.length ? lamps.map(l => `${l.name} ${l.unit === 'money' ? fmt(l.oilLeft) : l.oilLeft + ' ' + l.unit}`).join('・') : '沒有點燈'}</span><span class="font-bold underline underline-offset-4 shrink-0">添香油</span>`
-                : `<span class="seal">佑</span><span class="flex-1 min-w-0">去功德箱捐點香油錢，<b>沒中的票神明會幫你再抽一次</b></span><span class="font-bold underline underline-offset-4 shrink-0">功德箱</span>`;
+                ? `<span class="seal">佑</span><span class="flex-1 min-w-0"><b>神明加持・${tier.name}</b>${tier.up ? `　賺錢率 +${Math.round(tier.up * 100)}%` : ''}<br>${lamps.length ? lamps.map(l => `${l.name} ${l.unit === 'money' ? fmt(l.oilLeft) : l.oilLeft + ' ' + l.unit}`).join('・') : '沒有點燈'}</span><span class="font-bold underline underline-offset-4 shrink-0">添香油</span>`
+                : `<span class="seal">佑</span><span class="flex-1 min-w-0">去功德箱捐點香油錢，<b>位階越高，刮到賺錢的獎機會越大</b></span><span class="font-bold underline underline-offset-4 shrink-0">功德箱</span>`;
         }
         function blessHTML(g) {
             const gd = Wallet.gongde, tier = Gongde.tierOf(gd.donated), o = odds(g);
             if (g.manual) {
                 const n = Wallet.oilOf('taisui');
-                return `<div class="bless-box"><b>神明加持</b>：挖金礦靠自己挖，永久加持和光明燈都不管這裡。${n ? `<br><b>太歲燈</b>亮著：挖到炸彈會擋一次（變啞彈），一張用一次，還能擋 ${n} 次。` : `<br>點<a href="gongde.html" class="font-bold underline underline-offset-4">太歲燈</a>的話，挖到炸彈會幫你擋一次。`}</div>`;
+                return `<div class="bless-box"><b>神明加持</b>：挖金礦靠自己挖，位階和光明燈都不管這裡。${n ? `<br><b>太歲燈</b>亮著：挖到炸彈會擋一次（變啞彈），一張用一次，還能擋 ${n} 次。` : `<br>點<a href="gongde.html" class="font-bold underline underline-offset-4">太歲燈</a>的話，挖到炸彈會幫你擋一次。`}</div>`;
             }
             const b = blessOf(g);
             const caiLine = b.cai ? `<br>財神燈：中獎多 ${pct(b.cai)}（財神加碼，這張會用掉燈油 ${fmt(b.caiUse)}）` : '';
-            if (!b.q && b.cai) return `<div class="bless-box"><b>神明加持</b>：${caiLine.slice(4)}<div class="mt-2 text-center">回收率<br><b class="text-sm">${pct(o.ret)} → ${pct(b.ret)}</b></div><p class="mt-1 text-[10px] opacity-75">點燈的錢沒算進去；算進去，平均還是虧的。</p></div>`;
-            if (!b.q) return `<div class="bless-box"><b>神明加持</b>：還沒有。<a href="gongde.html" class="font-bold underline underline-offset-4">去功德箱</a>捐香油錢，${b.allWin ? '抽到最小獎時' : '沒中的票'}神明會幫你再抽一次。</div>`;
-            const parts = [];
-            if (b.tierQ) parts.push(`${tier.name}永久加持 ${pct(b.tierQ)}${b.tierQ < tier.q - 1e-9 ? '（這種刮刮樂有上限，加持後回收率最多 98%）' : ''}`);
-            if (b.lampQ) parts.push(`光明燈 ${pct(b.lampQ)}（這張沒中才會用掉燈油 ${fmt(b.oilUse)}）`);
-            return `<div class="bless-box"><b>神明加持</b>：${b.allWin ? '抽到最小獎時' : '沒中的票'}有 <b>${pct(b.q)}</b> 的機會神明再抽一次。<br>${parts.join('<br>')}${caiLine}
-                <div class="mt-2 grid grid-cols-2 gap-2 text-center">
+            const nums = `<div class="mt-2 grid grid-cols-3 gap-2 text-center">
+                    <div>賺錢率<br><b class="text-sm">${pct(b.profit0)} → ${pct(b.profit)}</b></div>
                     <div>中獎率<br><b class="text-sm">${pct(o.win)} → ${pct(b.win)}</b></div>
                     <div>回收率<br><b class="text-sm">${pct(o.ret)} → ${pct(b.ret)}</b></div>
-                </div>${b.lampQ || b.cai ? '<p class="mt-1 text-[10px] opacity-75">點燈的錢沒算進去；算進去，平均還是虧的。</p>' : ''}</div>`;
+                </div>`;
+            const foot = b.retBless > 1 ? '<p class="mt-1 text-[10px] opacity-75">回收率超過 100%：神明罩你，平均刮越多越賺。</p>' : b.lampQ || b.cai ? '<p class="mt-1 text-[10px] opacity-75">點燈的錢沒算進去；算進去，平均還是虧的。</p>' : '';
+            if (!b.any && b.cai) return `<div class="bless-box"><b>神明加持</b>：${caiLine.slice(4)}${nums}${foot}</div>`;
+            if (!b.any) return `<div class="bless-box"><b>神明加持</b>：還沒有。<a href="gongde.html" class="font-bold underline underline-offset-4">去功德箱</a>捐香油錢，位階越高賺錢率越高（善信 +2%，活菩薩 +20%）。</div>`;
+            const parts = [];
+            if (b.up) parts.push(`<b>${tier.name}・賺錢率 +${pct(b.up)}</b>：沒賺到的票，神明有 ${pct(b.upQ)} 的機會升級成 ${fmt(b.upPrize)}`);
+            if (b.lampQ) parts.push(`光明燈：沒中的票有 ${pct(b.lampQ)} 的機會再抽一次（這張沒中才會用掉燈油 ${fmt(b.oilUse)}）`);
+            return `<div class="bless-box"><b>神明加持</b><br>${parts.join('<br>')}${caiLine}${nums}${foot}</div>`;
         }
 
         function showOdds(key) {
@@ -2034,7 +2042,8 @@
                 <table class="odds-t mt-2"><thead><tr><th>金額</th><th>機率</th></tr></thead><tbody>
                 ${o.values.map(([v, p]) => `<tr><td class="money">${fmt(v)}</td><td>${pct(p)}</td></tr>`).join('')}
                 </tbody></table>` : `
-                <div class="grid grid-cols-2 gap-2 text-center">
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="odds-big"><span>賺錢率</span><b>${pct(profitOf(g))}</b><small>中到比票價高的獎</small></div>
                     <div class="odds-big"><span>中獎率</span><b>${pct(o.win)}</b><small>${o.win > 0.9999 ? '張張有獎' : `大約每 ${(1 / o.win).toFixed(1)} 張中 1 張`}</small></div>
                     <div class="odds-big"><span>回收率</span><b>${pct(o.ret)}</b><small>平均一張拿回 ${fmt(Math.round(o.ret * g.price))}</small></div>
                 </div>
@@ -2070,7 +2079,7 @@
                 <div class="cover p-2.5 flex flex-col" style="--c1:${g.c1};--c2:${g.c2};--hi:${g.hi}">
                     <div class="relative z-[1] cover-name">${g.name}</div>
                     <div class="relative z-[1] text-[10px] font-bold opacity-90 leading-snug min-h-[1.9rem]">${g.desc}</div>
-                    <button type="button" class="cover-odds" data-odds="${key}">${(o => o.manual ? `第一格是金子 <b>${pct(o.win)}</b>` : (b => `中獎率 <b>${pct(b.q && !b.allWin ? b.win : o.win)}</b>${b.q || b.cai ? '<i class="cover-bless">佑</i>' : ''}`)(blessOf(g)))(odds(g))}<span>獎金表</span></button>
+                    <button type="button" class="cover-odds" data-odds="${key}">${(o => o.manual ? `第一格是金子 <b>${pct(o.win)}</b>` : (b => `賺錢率 <b>${pct(b.profit)}</b>${b.any || b.cai ? '<i class="cover-bless">佑</i>' : ''}`)(blessOf(g)))(odds(g))}<span>獎金表</span></button>
                     <div class="relative z-[1] mt-1 flex items-center justify-between gap-1">
                         <span class="cover-price">${fmt(g.price)}</span>
                         <span class="text-[10px] font-bold text-right leading-tight">${g.jackpotText ? `<span class="text-sm font-black" style="color:var(--hi)">${g.jackpotText}</span>` : `頭獎 <span class="text-sm font-black" style="color:var(--hi)">${wan(g.jackpot)}</span>`}</span>

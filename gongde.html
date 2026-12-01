@@ -25,7 +25,7 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/gongde.js?v=20261121a"></script>
+    <script src="assets/gongde.js?v=20261202a"></script>
     <style>
         /* 功德箱、光明燈是實物：木頭、金字、燈火，顏色固定，不跟晝夜 */
         .box-wrap {
@@ -342,14 +342,15 @@
         <section class="mt-6 border border-dashed border-stone-200 rounded-sm p-6">
             <h2 class="text-sm tracking-[0.3em] text-wabi-dark">神明怎麼加持</h2>
             <ul class="mt-3 text-xs font-sans tracking-wider text-stone-500 leading-relaxed space-y-2 list-disc pl-4">
-                <li>買刮刮樂的那一刻，這張如果沒中（張張有獎的是抽到最小獎），有一定機會神明幫你<b class="text-wabi-dark font-normal">再抽一次</b>，只重抽一次。加持過還中獎的，票上會寫「神明加持」。</li>
-                <li>機會 = 位階的永久加持＋光明燈。彩券行每種刮刮樂的「獎金表」裡都看得到加持後的中獎率。</li>
-                <li>永久加持每一種都有上限：加持後回收率最多 98%，捐再多也不會越刮越賺。</li>
-                <li>挖金礦靠自己挖，永久加持和光明燈都不管；要點太歲燈，挖到炸彈才會擋一次。</li>
+                <li><b class="text-wabi-dark font-normal">賺錢率</b>：刮到比票價高的獎的機會。位階越高加越多：善信 +2%、功德主 +4%、大護法 +6%、<b class="text-wabi-dark font-normal">活菩薩 +20%</b>。</li>
+                <li>買刮刮樂的那一刻，這張如果沒賺到，神明有機會把它升級成最小的賺錢獎（大約兩倍票價）。加持過的票上會寫「神明加持」。</li>
+                <li>光明燈另外算：升級後還是沒中的票，一半機會神明再抽一次。彩券行每種刮刮樂的「獎金表」裡都看得到加持後的賺錢率、中獎率、回收率。</li>
+                <li>活菩薩每一種刮刮樂都會變成賺錢的票，其他位階大多還是小虧。</li>
+                <li>挖金礦靠自己挖，位階和光明燈都不管；要點太歲燈，挖到炸彈才會擋一次。</li>
                 <li>財神燈的加碼在兌獎時另外給；文昌燈、月老燈是坐洗部的，洗完一顆頭用一次。</li>
             </ul>
             <table class="mt-4 w-full text-xs font-sans tracking-wider text-stone-500">
-                <thead><tr class="text-stone-400"><th class="text-left font-normal py-1">位階</th><th class="text-right font-normal">累積捐到</th><th class="text-right font-normal">永久加持</th></tr></thead>
+                <thead><tr class="text-stone-400"><th class="text-left font-normal py-1">位階</th><th class="text-right font-normal">累積捐到</th><th class="text-right font-normal">刮刮樂賺錢率</th></tr></thead>
                 <tbody id="tierTable"></tbody>
             </table>
         </section>
@@ -444,12 +445,12 @@
             if (tier.next) {
                 const k = (g.donated - tier.min) / (tier.next.min - tier.min);
                 $('tierBar').style.width = Math.max(2, k * 100) + '%';
-                $('tierNext').textContent = `再捐 ${fmt(tier.next.min - g.donated)} 升「${tier.next.name}」，永久加持變 ${pctQ(tier.next.q)}`;
+                $('tierNext').textContent = `再捐 ${fmt(tier.next.min - g.donated)} 升「${tier.next.name}」，刮刮樂賺錢率 +${pctQ(tier.next.up)}`;
             } else {
                 $('tierBar').style.width = '100%';
                 $('tierNext').textContent = '已經是最高位階了。神明說你可以休息了。';
             }
-            $('tierQ').textContent = tier.q ? `永久加持：沒中的刮刮樂有 ${pctQ(tier.q)} 的機會神明再抽一次（每種有上限）` : '捐到 $10,000 升「善信」，就有永久加持。';
+            $('tierQ').textContent = tier.up ? `刮刮樂賺錢率 +${pctQ(tier.up)}：沒賺到的票，神明有機會升級成最小的賺錢獎${tier.up >= 0.2 ? '。每一種都變成賺錢的票' : ''}` : '捐到 $10,000 升「善信」，刮刮樂賺錢率 +2%。';
 
             $('amounts').innerHTML = AMOUNTS.map(a => `<button type="button" class="amt" data-amt="${a}" ${w.money < a ? 'disabled' : ''}>${a >= 10000 ? (a / 10000) + ' 萬' : fmt(a)}</button>`).join('');
             $('customBtn').disabled = w.money < 100;
@@ -473,7 +474,7 @@
                 </div>`;
             }).join('');
 
-            $('tierTable').innerHTML = Gongde.TIERS.map((t, i) => `<tr class="${i === tier.index ? 'text-wabi-dark' : ''} border-t border-stone-100"><td class="py-1.5">${t.name}</td><td class="text-right">${t.min ? fmt(t.min) : '—'}</td><td class="text-right">${t.q ? pctQ(t.q) : '—'}</td></tr>`).join('');
+            $('tierTable').innerHTML = Gongde.TIERS.map((t, i) => `<tr class="${i === tier.index ? 'text-wabi-dark' : ''} border-t border-stone-100"><td class="py-1.5">${t.name}</td><td class="text-right">${t.min ? fmt(t.min) : '—'}</td><td class="text-right">${t.up ? '+' + pctQ(t.up) : '—'}</td></tr>`).join('');
 
             const book = Gongde.recent();
             $('book').innerHTML = book.length ? book.slice(0, 10).map(r => {

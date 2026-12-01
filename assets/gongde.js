@@ -2,11 +2,12 @@
 // 捐的錢、光明燈的燈油存在共用錢包（Wallet.gongde），登入 LINE 就跟著帳號走。
 //
 // 加持怎麼算（彩券行買票的那一刻）：
-//   這張本來沒中（張張有獎的是抽到最小獎），有 q 的機會「神明再抽一次」，只重抽一次。
-//   q = 位階的永久加持（每種刮刮樂各自設上限，加持後回收率最多 98%，不會越捐越賺）
-//     + 光明燈（燈油夠這張的票價就 +50%；燈油只給一般刮刮樂用，張張有獎和挖金礦不點燈）
-//       光明燈的燈油只有「第一次抽到沒中」的票才扣（中了的票神明沒出手，不收錢）。
-//       這樣不管哪種刮刮樂，點 $1 都換回大約 0.75 × 回收率（$0.53～0.72），中獎率高的票也不吃虧
+//   一　位階：賺錢率加成（2026-12-02 使用者要的，取代以前的「永久加持：沒中的票重抽」）
+//       賺錢率 = 中到比票價高的獎的機率。位階加 up（善信 +2%、功德主 +4%、大護法 +6%、活菩薩 +20%）：
+//       這張第一次抽到的不賺錢（沒中、中回票價、張張有獎的小獎）時，有 up/(1-賺錢率) 的機會神明把它升級成「最小的賺錢獎」。
+//       只升級到最小的賺錢獎（大約兩倍票價），回收率才不會暴衝；活菩薩每一種都會變成賺錢的票（使用者選的：只有活菩薩大加成）。
+//   二　光明燈：升級之後還是「沒中」的票（張張有獎的不算），一半機會（燈油夠這張票價）神明再抽一次。
+//       燈油只有這種票才扣（照票價）。
 //   挖金礦靠自己挖，神明不管。
 // 其他燈（LAMPS，各自有燈油，存在 Wallet.gongde.oils）：
 //   財神燈：刮刮樂中獎多兩成（財神加碼，兌獎時另外給），燈油照票價扣，張張有獎也算
@@ -18,13 +19,13 @@
     const API_URL = (window.Line && Line.API_URL) || "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpfbCoK2mffmpRootu2Hv2lYiASpDbb7n8COwnr_K/exec";
     const LOG_KEY = 'dongbuli-gongde-log';
 
-    // 位階：累積捐到多少。q 是永久加持（沒中的票重抽一次的機會）
+    // 位階：累積捐到多少。up 是賺錢率加成（中到比票價高的獎的機率多幾成）
     const TIERS = [
-        { min: 0, name: '路人', q: 0, line: '還沒捐過。神明不認識你，但神明人很好。' },
-        { min: 10000, name: '善信', q: 0.1, line: '神明開始記得你的名字了。' },
-        { min: 50000, name: '功德主', q: 0.2, line: '廟口的阿伯會跟你點頭。' },
-        { min: 200000, name: '大護法', q: 0.3, line: '香爐的煙會往你這邊飄。' },
-        { min: 1000000, name: '活菩薩', q: 0.4, line: '神明看到你會站起來。' },
+        { min: 0, name: '路人', up: 0, line: '還沒捐過。神明不認識你，但神明人很好。' },
+        { min: 10000, name: '善信', up: 0.02, line: '神明開始記得你的名字了。' },
+        { min: 50000, name: '功德主', up: 0.04, line: '廟口的阿伯會跟你點頭。' },
+        { min: 200000, name: '大護法', up: 0.06, line: '香爐的煙會往你這邊飄。' },
+        { min: 1000000, name: '活菩薩', up: 0.2, line: '神明看到你會站起來。刮刮樂賺錢率多兩成。' },
     ];
     // 點燈：一盞 price 換 amount 的燈油；unit 是燈油的單位（money：照多少錢的刮刮樂；次、顆）
     // packs：一次點幾盞（點越多盞不會比較便宜，只是方便）
@@ -41,7 +42,7 @@
           fx: '有緣人（貓、狗、阿伯、墨鏡）來的機會兩倍，來了多給 $1,000 紅包', left: n => `還有 ${n} 顆頭` },
     ];
     const PACKS = [1, 5, 20];
-    const LAMP_Q = 0.5, CAI = 0.2, CAP = 0.98, MAX_Q = 0.9;
+    const LAMP_Q = 0.5, CAI = 0.2;
     const fmtMoney = n => '$' + Number(n).toLocaleString('en-US');
     const oilOf = (g, key) => key === 'guangming' ? (g.oil || 0) : ((g.oils || {})[key] || 0);
 
@@ -51,29 +52,37 @@
         return { ...TIERS[i], index: i, next: TIERS[i + 1] || null };
     }
 
-    // 某一種刮刮樂現在的加持。o 是彩券行 odds() 算出來的 { win, ret, rows }，price 是票價
-    // 回傳 { q 重抽機會, tierQ, lampQ, win, ret（加持後）, allWin, oilUse（這張沒中的話會用掉多少燈油） }
+    // 某一種刮刮樂現在的加持。o 是彩券行 odds() 算出來的 { win, ret, rows }（rows 的 v 是獎金，賓果的 k 是連線數），price 是票價
+    // 回傳 { up 賺錢率加成, upQ 不賺錢的票被升級的機會, upTo 升級成哪一格（機率表裡的值）, profitKeys 哪些值算賺錢,
+    //        profit0／profit 賺錢率（加持前後）, lampQ 光明燈重抽機會, minV, win, ret（加持後，含財神）, retBless（不含財神）,
+    //        allWin, oilUse, caiUse, cai, any 有沒有任何加持 }
     function blessing(o, price, g) {
         g = g || (window.Wallet ? Wallet.gongde : { donated: 0, oil: 0 });
         const t = tierOf(g.donated);
-        if (!o || o.manual) return { q: 0, tierQ: 0, lampQ: 0, win: o && o.win, ret: o && o.ret, manual: true, oilUse: 0, caiUse: 0, cai: 0, shield: oilOf(g, 'taisui') > 0 };
+        if (!o || o.manual) return { up: 0, upQ: 0, lampQ: 0, win: o && o.win, ret: o && o.ret, manual: true, oilUse: 0, caiUse: 0, cai: 0, shield: oilOf(g, 'taisui') > 0 };
         const allWin = o.win > 0.9999;
-        const minV = Math.min(...o.rows.map(r => r.v));
-        const pMin = o.rows.filter(r => r.v === minV).reduce((s, r) => s + r.p, 0);
-        // 每一點 q 讓回收率多多少
-        const per = allWin ? pMin * Math.max(0, o.ret - minV / price) : o.ret * (1 - o.win);
-        const tierCap = per > 0 ? Math.max(0, (CAP - o.ret) / per) : 0;
-        const tierQ = Math.min(t.q, tierCap);
+        const key = r => r.k || r.v;                                  // 機率表裡的值（賓果是連線數）
+        const prof = o.rows.filter(r => r.v > price), nonP = o.rows.filter(r => r.v <= price);
+        const profit0 = prof.reduce((s, r) => s + r.p, 0);
+        const small = prof.reduce((a, r) => (!a || r.v < a.v ? r : a), null);
+        const pNon = 1 - profit0, avgNon = pNon > 0 ? nonP.reduce((s, r) => s + r.v * r.p, 0) / pNon : 0;
+        const up = small && pNon > 0 ? Math.min(t.up || 0, pNon) : 0;
+        const upQ = up ? up / pNon : 0;
+        // 升級：不賺錢的票（含沒中）有 upQ 變成最小的賺錢獎
+        const winUp = allWin ? 1 : o.win + (1 - o.win) * upQ;
+        const retUp = o.ret + (small ? up * (small.v - avgNon) / price : 0);
+        // 光明燈：升級後還是沒中的（只有一般刮刮樂），重抽一次（照原本的機率表）
         const lampQ = allWin ? 0 : LAMP_Q * Math.min(1, (g.oil || 0) / price);
-        const q = Math.min(MAX_Q, tierQ + lampQ);
-        // 財神燈：中獎多兩成（燈油不夠一張票價就照比例）
+        const lose = allWin ? 0 : (1 - o.win) * (1 - upQ);
+        const win = winUp + lose * lampQ * o.win;
+        const retBless = retUp + lose * lampQ * o.ret;
+        const profit = profit0 + up + lose * lampQ * profit0;
         const caiOil = oilOf(g, 'caishen'), cai = CAI * Math.min(1, caiOil / price);
-        const retBless = o.ret + per * q;
+        const minV = allWin ? Math.min(...o.rows.map(key)) : 0;
         return {
-            q, tierQ, lampQ, allWin, cai,
-            win: allWin ? 1 : o.win + (1 - o.win) * q * o.win,
-            retBless,
-            ret: retBless * (1 + cai),
+            up, upQ, upTo: small ? key(small) : null, upPrize: small ? small.v : 0, profitKeys: prof.map(key), profit0, profit,
+            lampQ, q: lampQ, minV, allWin, cai, win, retBless, ret: retBless * (1 + cai),
+            any: !!(up || lampQ),
             oilUse: allWin || !(g.oil > 0) ? 0 : Math.min(g.oil, price),
             caiUse: caiOil > 0 ? Math.min(caiOil, price) : 0,
         };
@@ -129,7 +138,7 @@
         return LAMPS.map(l => ({ ...l, oilLeft: oilOf(g, l.key) })).filter(l => l.oilLeft > 0);
     }
 
-    window.Gongde = { TIERS, LAMPS, PACKS, LAMP_Q, CAI, CAP, tierOf, blessing, lit, oilOf, log, upload, recent: () => read().recent || [] };
+    window.Gongde = { TIERS, LAMPS, PACKS, LAMP_Q, CAI, tierOf, blessing, lit, oilOf, log, upload, recent: () => read().recent || [] };
     // 打開頁面時補送上次沒送成功的
     setTimeout(upload, 3000);
 })();
