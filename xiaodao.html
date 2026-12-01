@@ -1518,9 +1518,15 @@
             const capCol = k => { const r = X.COLL[k].r, list = CAP_COL[r]; return list[Math.floor(Math.random() * list.length)]; };
             const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
             let gfxSkip = false, gfxAnims = [];
-            const anim = (el, kf, opt) => { const a = el.animate(kf, Object.assign({ fill: 'forwards', easing: 'ease-out' }, opt)); gfxAnims.push(a); if (gfxSkip) a.finish(); return a.finished.catch(() => { }); };
+            // 2026-12-01 使用者回報「卡在扭蛋畫面、點了沒反應」：點畫面跳過（或手機開了減少動態）時，稀有、傳說那個一直轉的光芒（iterations: Infinity）不能 finish()，會丟錯、整個扭蛋動畫停在半路、「好」也不出來 → 包起來
+            const anim = (el, kf, opt) => { const a = el.animate(kf, Object.assign({ fill: 'forwards', easing: 'ease-out' }, opt)); gfxAnims.push(a); if (gfxSkip) { try { a.finish(); } catch (e) { } } return a.finished.catch(() => { }); };
             const gwait = ms => new Promise(ok => { const t0 = performance.now(); const tick = () => { if (gfxSkip || performance.now() - t0 >= ms) ok(); else requestAnimationFrame(tick); }; tick(); });
-            async function playGacha(got) {
+            async function playGacha(got) {   // 出了什麼錯也要讓「好」出來，不能卡在這個畫面
+                try { await playGachaInner(got); } catch (e) { console.warn('扭蛋動畫', e); }
+                const fx = $('gfx'); $('gfxOk').hidden = false; $('gfxOk').onclick = () => { fx.hidden = true; };
+                if (!$('gfxTxt').innerHTML && got && got.length) $('gfxTxt').innerHTML = got.length === 1 ? X.COLL[got[0].k].name : '扭了十次';
+            }
+            async function playGachaInner(got) {
                 const fx = $('gfx'), out = $('gfxOut'), txt = $('gfxTxt'), ok = $('gfxOk'), m = fx.querySelector('.gfx-m'), knob = fx.querySelector('.gfx-knob');
                 fx.hidden = false; out.innerHTML = ''; txt.innerHTML = ''; ok.hidden = true; gfxSkip = reduce; gfxAnims = [];
                 fx.onclick = e => { if (e.target === ok) return; if (!gfxSkip) { gfxSkip = true; gfxAnims.forEach(a => { try { a.finish(); } catch (er) { } }); } };
