@@ -261,6 +261,8 @@
         .rline b { color: rgb(var(--wabi-shu)); font-weight: 500; } .rline small { color: rgb(var(--wabi-accent)); font-size: 11px; }
         .rbtn { display: block; width: 100%; margin-top: 10px; min-height: 44px; border: 1px solid rgb(var(--wabi-shu)); color: rgb(var(--wabi-shu)); background: transparent; border-radius: 3px; font-family: 'Noto Sans TC', sans-serif; font-size: 13px; letter-spacing: .15em; }
         .rsum b { color: rgb(var(--wabi-shu)); font-weight: 500; }
+        .synctag { position: absolute; right: 12px; bottom: 12px; margin: 0; padding: 5px 10px; border-radius: 999px; background: rgba(30, 40, 30, .55); color: #f3f1ec; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .1em; z-index: 4; animation: tg 1.4s ease-in-out infinite; }
+        .synctag[hidden] { display: none; }
         .gate { display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .gate[hidden] { display: none; }
         .gate h1 { margin: 0 0 14px; font-family: 'Noto Serif TC', serif; font-weight: 400; font-size: 20px; letter-spacing: .4em; color: #2c2c2c; }
@@ -335,6 +337,7 @@
             <button type="button" id="zoomOut" class="zoomout" hidden aria-label="縮回去看全島">－</button>
             <div id="pin" class="pin" hidden>這一塊</div>
             <div id="rtags"></div>
+            <p id="syncTag" class="synctag" hidden>同步中…</p>
             <div id="tutPin" class="pin tutpin" hidden>點這裡</div>
             <div id="tut" class="tut" hidden><b id="tutN"></b><span id="tutT"></span><button type="button" id="tutSkip">略過</button></div>
             <button type="button" id="dn" class="dn" aria-label="切換晝夜">夜</button>
@@ -431,7 +434,7 @@
         const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
         if (!OPEN && !PREVIEW && !BETA) { $('teaser').hidden = false; }
         else if (PREVIEW) start(null);
-        else liveBoot();
+        else Promise.resolve().then(liveBoot);   // 等這段程式全部跑完（下面的 CACHE_KEY 那些才準備好）再開始
 
         // 正式：先 LINE 登入、從後端讀小島（存檔、錢包、金庫都在後端），讀到了才開始畫
         function gate(html, login) {
@@ -439,16 +442,29 @@
             const b = $('gateBtn'); b.textContent = login ? '用 LINE 登入' : '再試一次';
             b.onclick = () => login ? Line.login() : location.reload();
         }
-        async function liveBoot() {
-            $('app').hidden = false; $('loading').textContent = '登島中';
-            try { await Line.ready; } catch (e) { }
-            if (!Line.loggedIn) return gate('島上的地、房子和收租<br>都記在 LINE 帳號上，<br>先登入才能上島。', true);
+        // 2026-12-01 使用者：「每次登島時間都蠻長的」→ ① 已經登入就不等 LINE 的 SDK（通行證在這支手機，直接呼叫後端）② 島的圖跟後端同時開始載
+        //   ③ 上次的島存一份在這支手機（`dongbuli-xiaodao-cache`），有就先畫出來、右下角寫「同步中」，後端在背景讀，回來了再換成最新的；
+        //      同步好之前做的事先排著，同步好才送（後端那份跟上次不一樣 → conflict，換成後端的）
+        const CACHE_KEY = 'dongbuli-xiaodao-cache';
+        function whoAmI() { try { return (localStorage.getItem('dongbuli-session') || '').slice(0, 8); } catch (e) { return ''; } }
+        async function loadIsland() {
             let r = null;
             try { await Wallet.settle(); r = await Line.call({ type: 'islandLoad' }); } catch (e) { }
-            if (!r) return gate('連不到後端，可能是網路不穩。');
-            if (r.result === 'unauthorized') return gate('登入過期了，再登入一次。', true);
-            if (r.result !== 'success') return gate(/不認得的請求/.test(r.error || '') ? '後端還是舊版，<br>要在 Apps Script 重新部署「新版本」。' : esc(r.error || '後端沒回應'));
-            start(r);
+            if (!r) return { err: '連不到後端，可能是網路不穩。' };
+            if (r.result === 'unauthorized') return { err: '登入過期了，再登入一次。', login: true };
+            if (r.result !== 'success') return { err: /不認得的請求/.test(r.error || '') ? '後端還是舊版，<br>要在 Apps Script 重新部署「新版本」。' : esc(r.error || '後端沒回應') };
+            return { data: r };
+        }
+        async function liveBoot() {
+            $('app').hidden = false; $('loading').textContent = '登島中';
+            D.load('assets/xiaodao/', '20261126p');   // 圖先開始載，跟後端同時
+            if (!Line.loggedIn) { try { await Line.ready; } catch (e) { } }   // 還沒登入才等 LINE（在 LINE 裡打開會自動登入）
+            if (!Line.loggedIn) return gate('島上的地、房子和收租<br>都記在 LINE 帳號上，<br>先登入才能上島。', true);
+            let cache = null; try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { }
+            if (cache && cache.who === whoAmI() && cache.boot && cache.boot.save) return start(Object.assign({}, cache.boot, { cached: true }));
+            const res = await loadIsland();
+            if (res.err) return gate(res.err, res.login);
+            start(res.data);
         }
 
         function start(boot) {
@@ -464,15 +480,33 @@
                 shift = d && d.shift > 0 ? d.shift : 0; rent = X.rentSettle(d && d.rent, S, nowMs());
             }
             function save() { if (LIVE) return; try { localStorage.setItem(TRIAL_KEY, JSON.stringify({ s: S, money, rent, shift })); } catch (e) { } }
+            let synced = !(boot && boot.cached);
             if (LIVE) {
-                S = X.clean(boot.save); rev = boot.rev; rent = boot.rent || {}; clockOff = boot.now - Date.now();
-                Wallet.adopt(boot.wallet); money = boot.wallet.money; mirrorLedger(boot);
+                S = X.clean(boot.save); rev = boot.rev; rent = boot.rent || {};
+                if (synced) { clockOff = boot.now - Date.now(); Wallet.adopt(boot.wallet); money = boot.wallet.money; mirrorLedger(boot); cacheWrite(boot); }
+                else { clockOff = 0; money = Wallet.money; rent = X.rentSettle(rent, S, nowMs()); $('syncTag').hidden = false; setTimeout(bgSync, 0); }
             } else {
                 loadTrial();
                 $('trial').hidden = false;
                 $('addMoney').onclick = () => { money += 10000000; save(); renderTop(); refreshUI(); showToast('試玩錢包多了 1000 萬'); };
                 $('ffRent').onclick = () => { shift += 3 * 3600000; save(); renderTop(); refreshUI(); refreshTags(); showToast('時間快轉 3 小時・金庫多存了一點'); };
                 $('resetTrial').onclick = () => { try { localStorage.removeItem(TRIAL_KEY); localStorage.removeItem('dongbuli-xiaodao-tut'); localStorage.removeItem('dongbuli-xiaodao-seen'); } catch (e) { } tutStep = 0; tutFlags.door = tutFlags.rent = false; loadTrial(); sel = null; closeCard(); rebuild(true); refreshTags(); showToast('島回到第一天了'); };
+            }
+            // 上次的島存一份在這支手機（下次打開先畫這個）
+            function cacheWrite(r) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ who: whoAmI(), boot: { save: r.save, rev: r.rev, rent: r.rent || {}, now: r.now, wallet: r.wallet, ledger: r.ledger } })); } catch (e) { } }
+            // 先畫了上次的島：背景跟後端要最新的
+            async function bgSync() {
+                const res = await loadIsland();
+                if (res.err) {
+                    if (res.login) return gate(res.err, true);
+                    showToast('連不到後端・先看上次的島，等一下自動再試'); setTimeout(bgSync, 6000); return;
+                }
+                const r = res.data;
+                clockOff = r.now - Date.now(); rent = r.rent || {}; mirrorLedger(r); Wallet.adopt(r.wallet);
+                if (r.rev !== rev) { rev = r.rev; queue.length = 0; gachaAbort(''); adoptSave(r.save); }   // 另一支手機動過（排著的就丟掉）
+                money = r.wallet.money - pendingCost(); cacheWrite(r);
+                synced = true; $('syncTag').hidden = true;
+                renderTop(); refreshUI(); refreshTags(); flush();
             }
             // 會員中心「花掉」拆出小島用的（跟公司一樣存一份在這支手機）
             function mirrorLedger(r) { try { if (r && r.ledger) localStorage.setItem('dongbuli-xiaodao-ledger', JSON.stringify({ who: (localStorage.getItem('dongbuli-session') || '').slice(0, 8), paid: r.ledger.paid || 0, rentGot: r.ledger.rentGot || 0 })); } catch (e) { } }
@@ -483,7 +517,7 @@
             const pendingCost = () => queue.reduce((n, b) => n + b.cost, 0);
             function push(a, cost, done) { queue.push({ a, cost, done }); flush(); }
             async function flush() {
-                if (!LIVE || sending || !queue.length || rsnap) return;
+                if (!LIVE || sending || !queue.length || rsnap || !synced) return;
                 const batch = queue.splice(0, 40); sending = true; let r = null;
                 try { await Wallet.settle(); r = await Line.call({ type: 'islandAct', acts: batch.map(b => b.a), rev }); } catch (e) { }
                 sending = false;
@@ -493,7 +527,7 @@
                     showToast(/不認得的請求/.test(r.error || '') ? '後端還是舊版，要重新部署' : (r.error || '後端沒回應'));
                     queue.length = 0; gachaAbort(''); return resync(true);
                 }
-                rev = r.rev; rent = r.rent || rent; clockOff = r.now - Date.now(); mirrorLedger(r);
+                rev = r.rev; rent = r.rent || rent; clockOff = r.now - Date.now(); mirrorLedger(r); cacheWrite(r);
                 const bad = r.result === 'conflict' || r.stop >= 0;
                 if (bad) queue.length = 0;
                 if (r.wallet) Wallet.adopt(r.wallet);
@@ -518,10 +552,10 @@
             // 離開一陣子回來：重讀一次（另一支手機可能動過、金庫也多了）
             let hiddenAt = 0;
             async function resync(force) {
-                if (!LIVE || sending || queue.length) return;
+                if (!LIVE || sending || queue.length || !synced) return;
                 let r = null; try { r = await Line.call({ type: 'islandLoad' }); } catch (e) { }
                 if (!r || r.result !== 'success') { if (r && r.result === 'unauthorized') gate('登入過期了，再登入一次。', true); return; }
-                rent = r.rent || {}; clockOff = r.now - Date.now(); mirrorLedger(r); Wallet.adopt(r.wallet); money = r.wallet.money;
+                rent = r.rent || {}; clockOff = r.now - Date.now(); mirrorLedger(r); Wallet.adopt(r.wallet); money = r.wallet.money; cacheWrite(r);
                 if (force || r.rev !== rev) { rev = r.rev; adoptSave(r.save); }
                 renderTop(); refreshUI(); refreshTags();
             }
