@@ -89,7 +89,7 @@
 
 ## 2026-11-18 第二批（版本 `2026-11-18a`）
 
-- **後端版本**：`BACKEND_VERSION`（Code.gs 最上面）；公開 `{ type: 'ping' }` → `{ result, version }`（只回版本）。後台 `{ type: 'adminHealth', token }` → `{ version, crons: [{ fn, next, last }], triggers: [函式名], sheets: [{ name, rows }], cells, cellLimit, mails: { owner, guest, ownerMax, guestMax } }`，`admin_dashboard.html` 最下面「後端・況」顯示，跟頁內 `BACKEND_EXPECT` 比對。
+- **後端版本**：`BACKEND_VERSION`（Code.gs 最上面）；公開 `{ type: 'ping' }` → `{ result, version }`（只回版本）。admin 後台 `{ type: 'gaHealth', token }`（2026-12-01 以前是預約後台的 `adminHealth`，搬到 admin 後台後拿掉了；要 admin 後台的通行證） → `{ version, crons: [{ fn, next, last }], triggers: [函式名], sheets: [{ name, rows }], cells, cellLimit, mails: { owner, guest, ownerMax, guestMax } }`，`admin.html` 最下面「後端・況」顯示，跟頁內 `BACKEND_EXPECT` 比對。
 - **紀錄的限流和擋重送**（`logGate(kind, device, hour)`）：七個打工和功德紀錄，每支手機每種紀錄只佔一筆快取 `gate:<種類>:<裝置>`（`{ h: 這小時, n: 送了幾次, t: 最近 80 輪的時間 }`，6 小時）。以前一輪一筆 `wash:<裝置>:<時間>`、一小時一筆 `washLog:<裝置>:<小時>`，人多會把 CacheService（總共最多 1,000 筆）塞滿、把通行證和排行榜的快取擠掉。全站每小時的計數（`washRows:<小時>` 等）照舊。
 - **紅包只排一次隊**：`bonusClaim` 帶 `session`（登入了）就在同一次排隊直接把錢加進 `Players`（`earned.bonus`），回傳多 `credited: true`、`wallet`；網頁 `Wallet.adopt(wallet)`、不再 `Wallet.earn`，所以不用再送一次錢包同步。沒登入、通行證不對的照舊（手機自己加）。
 - **看持股不排隊**：`stockMine` 拿出 `LOCKED_TYPES`。`stockEnsure(now, false)`（要補價格、寫晚報才自己排隊）；有通知要清才排隊，排進去重讀一次、只清掉看過的那幾則（`slice(seen)`）。

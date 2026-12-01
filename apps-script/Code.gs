@@ -73,7 +73,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-01a';
+var BACKEND_VERSION = '2026-12-01b';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -191,6 +191,7 @@ function route(type, input) {
       if (type === 'gaBonusList') return bonusList();           // 發紅包 2026-11-21：admin 後台也能發（跟預約後台同一份 Bonuses，兩邊都看得到）
       if (type === 'gaBonusCreate') return bonusCreate(input);
       if (type === 'gaBonusClose') return bonusClose(input);
+      if (type === 'gaHealth') return adminHealth();             // 後端・況（2026-12-01 從預約後台搬到 admin 後台）
       if (type === 'gaFund') return gaFund();                   // 國安基金（2026-11-26）：股市拉抬
       if (type === 'gaFundStart') return gaFundStart(input);
       if (type === 'gaFundEnd') return gaFundEnd();
@@ -198,9 +199,8 @@ function route(type, input) {
     }
 
     // 以下只有後台能用，要帶登入拿到的通行證
-    if (type === 'updateStatus' || type === 'adminList' || type === 'bonusCreate' || type === 'bonusList' || type === 'bonusClose' || type === 'adminHealth') {
+    if (type === 'updateStatus' || type === 'adminList' || type === 'bonusCreate' || type === 'bonusList' || type === 'bonusClose') {
       if (!isAdmin(input.token)) return { result: 'unauthorized' };
-      if (type === 'adminHealth') return adminHealth();
       if (type === 'updateStatus') return updateStatus(input);
       if (type === 'bonusCreate') return bonusCreate(input);
       if (type === 'bonusList') return bonusList();

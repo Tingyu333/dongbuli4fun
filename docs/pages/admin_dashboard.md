@@ -7,6 +7,6 @@
 
 **許願池**：2026-11-21 搬到 admin 後台（`admin.html` 的「許願池」分頁，見 `docs/pages/admin.md`）。這裡只剩一行字連過去，`adminWishes`／`adminWishSet` 後端也拿掉了（現在是 `gaWishes`／`gaWishSet`，要 admin 後台的通行證）。
 
-**後端・況（2026-11-18）**：最下面一塊 `#healthSection`，打開頁面叫 `adminHealth`：後端版本（跟頁內 `BACKEND_EXPECT` 一樣寫「是最新的」，不一樣用朱色寫要重新部署；舊後端沒有這個請求就寫「後端還是舊版」）、排程有沒有設（沒有觸發器就提醒執行 `setupTriggers`）、排行榜每 5 分鐘、每個每日／每月排程的下次和上次結果、試算表用了幾 %、今天寄了幾封信、每張分頁幾列（摺起來）。
+**後端・況（2026-11-18）**：**2026-12-01 搬到 admin 後台**（`admin.html` 最下面，見 `docs/pages/admin.md`），這裡只剩一行字連過去，後端的 `adminHealth` 也拿掉了（現在是 `gaHealth`）。以下是搬走前的樣子：最下面一塊 `#healthSection`，打開頁面叫 `adminHealth`：後端版本（跟頁內 `BACKEND_EXPECT` 一樣寫「是最新的」，不一樣用朱色寫要重新部署；舊後端沒有這個請求就寫「後端還是舊版」）、排程有沒有設（沒有觸發器就提醒執行 `setupTriggers`）、排行榜每 5 分鐘、每個每日／每月排程的下次和上次結果、試算表用了幾 %、今天寄了幾封信、每張分頁幾列（摺起來）。
 
 **連到 admin 後台**（2026-11-20）：「後端・況」下面一行「admin 後台：玩家・道具・經濟（另一組密碼）」連到 `admin.html`（見 `docs/pages/admin.md`）。
