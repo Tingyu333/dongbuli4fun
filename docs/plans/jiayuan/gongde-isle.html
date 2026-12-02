@@ -149,9 +149,9 @@ function ground(x, W, H, o) {
     else if (d < 1 && edge > 6) c = n > .9 ? K.g3 : n > .74 ? K.g2 : n < .05 ? K.g4 : K.g1;
     else if (d < 1) { c = n > .85 ? K.sand2 : n < .08 ? K.sand3 : K.sand; if (edge > 5 && (a + b) % 2) c = K.g2; }
     else {
-      const t = Math.min(a - sl, (d - 1) * Math.min(hw, hh), flat && b >= flat && rawD(a, b) < 1 ? (b - flat) : 99), dith = lim => t < lim || (t < lim + 3 && (a + b) % 2 === 0);
+      const R0 = Math.min(hw, hh), dd = flat && b >= flat ? Math.max((rawD(a, b) - 1) * R0, b - flat) : (d - 1) * R0, t = Math.min(a - sl, dd), dith = lim => t < lim || (t < lim + 3 && (a + b) % 2 === 0);
       c = t < 1.6 && n > .2 ? SEA.foam : dith(4) ? SEA.shallow : dith(11) ? SEA.sea2 : dith(26) ? SEA.sea : SEA.deep;
-      if (n > .992) c = SEA.foam;
+      if (n > .997) c = '#9ee6dc';
     }
     P(x, a, b, c);
   }
@@ -182,7 +182,6 @@ function banyan(x, a, b, rx, ry) {   // 老榕：大、深綠、垂幾條氣根
   x.fillStyle = K.shadow; for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++) if ((xx / rx) ** 2 + (yy / ry) ** 2 <= 1) x.fillRect(a + xx + 4, b + yy + 4, 1, 1);
   for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++) { const e = (xx / rx) ** 2 + (yy / ry) ** 2; if (e > 1 + (hash(a + xx, b + yy) - .5) * .25) continue; const lit = (xx + yy) / (rx + ry), n = hash(a + xx * 3, b + yy * 5); P(x, a + xx, b + yy, lit < -.45 && n > .4 ? '#7a9a55' : lit < -.1 ? (n > .7 ? '#5d7c43' : '#4f6f3a') : (n > .75 ? '#4a6634' : '#3f5a2d')); }
   for (let i = 0; i < 12; i++) { const t = hash(a, i) * TAU, rr = hash(i, b) * .7; const u = a + Math.cos(t) * rx * rr, v = b + Math.sin(t) * ry * rr; circ(x, u, v, 2, hash(i, i) > .5 ? '#5d7c43' : '#466432'); P(x, u - 1, v - 1, '#7a9a55'); }
-  for (let i = 0; i < 4; i++) { const u = a - rx + 4 + i * (rx / 2), v = b + ry - 2; R(x, u, v, 1, 3, '#7a5a3a'); }
 }
 function juniper(x, a, b) { circ(x, a + 2, b + 3, 3, K.shadow); circ(x, a, b, 3, '#3d5f3a'); circ(x, a - 1, b - 1, 2, '#4e7347'); P(x, a - 1, b - 2, '#6f9564'); }   // 龍柏
 function frangipani(x, a, b) { tree(x, a, b, 5); [[-2, -2], [1, -3], [2, 0], [-1, 1], [-3, 0]].forEach(([u, v]) => { P(x, a + u, b + v, '#fbf6ea'); P(x, a + u + 1, b + v, '#f4d36b'); }); }   // 雞蛋花：白花黃心
@@ -191,7 +190,7 @@ function forest(x, pts) { pts.forEach(([a, b, r]) => banyan(x, a, b, r, Math.rou
 // ---- 屋頂 ----
 // 歇山頂（正上方）：a,b 左上、w 寬、h 屋頂高（不含立面）；opts.col 瓦色（三階＋瓦溝）、sh 影子長、yan 燕尾
 function xieshan(x, a, b, w, h, o = {}) {
-  const col = o.col || C.tile, sh = o.sh ?? 5, ins = Math.round(h * .38), ry = b + Math.floor(h / 2) - 1;
+  const col = o.col || C.tile, sh = o.sh ?? 5, ins = Math.round(Math.max(h * .38, w * .2)), ry = b + Math.floor(h / 2) - 1;
   if (sh) R(x, a + sh, b + sh, w, h + (o.face || 4), C.sh);
   // 瓦：北坡亮、南坡本色、西端亮、東端暗；筒瓦每 2 顆一壠
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
@@ -205,7 +204,7 @@ function xieshan(x, a, b, w, h, o = {}) {
   // 戧脊：從正脊兩端斜到四個角，角尖往外翹 2 顆、點 1 顆剪黏
   const rl = a + ins, rr = a + w - 1 - ins;
   const line = (x0, y0, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) P(x, Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), c); };
-  [[a, b, -1, -1], [a + w - 1, b, 1, -1], [a, b + h - 1, -1, 1], [a + w - 1, b + h - 1, 1, 1]].forEach(([u, v, sx, sy]) => { const ex = sx < 0 ? rl : rr; line(u, v, ex, ry + (sy < 0 ? -1 : 1), C.ridge[1]); P(x, u + sx, v + sy, C.ridge[0]); P(x, u + sx * 2, v + sy * 2, C.ridge[0]); P(x, u + sx * 2, v + sy, JIAN[(u + v) % 4]); });
+  [[a, b, -1, -1], [a + w - 1, b, 1, -1], [a, b + h - 1, -1, 1], [a + w - 1, b + h - 1, 1, 1]].forEach(([u, v, sx, sy]) => { const ex = sx < 0 ? rl : rr; line(u, v, ex, ry + (sy < 0 ? -1 : 1), C.ridge[1]); P(x, u + sx, v + sy, C.ridge[0]); P(x, u + sx * 2, v + sy * 2, C.ridge[0]); });
   // 正脊：3 顆高，中間那排輪流點剪黏四色
   for (let i = rl; i <= rr; i++) { P(x, i, ry - 1, C.ridge[0]); P(x, i, ry, (i - rl) % 3 === 1 ? JIAN[Math.floor((i - rl) / 3) % 4] : C.ridge[1]); P(x, i, ry + 1, C.ridge[2]); }
   if (o.yan !== false) yanwei(x, rl, rr, ry);
@@ -343,13 +342,10 @@ const FRONT = [0, 107, 124, 146, 172];                                          
 const westX = (s, y) => Math.round(NCX - s.hw * Math.sqrt(Math.max(0, 1 - ((y - NCY) / s.hh) ** 2)));
 function gardenTD(x, s, lv, by, inIsle, flat) {
   const b = BOX[lv].map((v, k) => v + (k % 2 ? TDY : TDX)), fy = FRONT[lv] + TDY, out = [];
-  for (let k = 0; k < 900 && out.length < Math.round(s.hw * s.hh / 150); k++) {
-    const a = Math.round(NCX + (hash(k, lv * 13) * 2 - 1) * s.hw), c = Math.round(NCY + (hash(lv * 13, k) * 2 - 1) * s.hh);
-    if (inIsle(a, c) > .82 || (flat && c > flat - 18)) continue;
-    if (a > b[0] - 8 && a < b[2] + 8 && c > b[1] - 8 && c < b[3] + 8) continue;
-    if (Math.abs(a - NCX) < 12 && c > fy - 4) continue; if (Math.abs(c - by) < 10 && a < NCX + 8) continue;
-    if (out.some(([p, q]) => Math.hypot(a - p, c - q) < 13)) continue;
-    out.push([a, c]);
+  const ok = (a, c) => !(inIsle(a, c) > .82 || (flat && c > flat - 18)) && !(a > b[0] - 8 && a < b[2] + 8 && c > b[1] - 8 && c < b[3] + 8) && !(Math.abs(a - NCX) < 14 && c > fy - 4) && !(Math.abs(c - by) < 10 && a < NCX + 8) && !out.some(([p, q]) => Math.hypot(a - p, c - q) < 9);
+  for (let g = 0; g < 400 && out.length < Math.round(s.hw * s.hh / 110); g++) {   // 第四輪：先撒叢心，每叢 3～5 棵（審稿：平均撒像種苗圃）
+    const ca = Math.round(NCX + (hash(g, lv * 13) * 2 - 1) * s.hw), cc = Math.round(NCY + (hash(lv * 13, g) * 2 - 1) * s.hh), n = 3 + Math.floor(hash(g, g + lv) * 3);
+    for (let k = 0; k < n * 3; k++) { const a = Math.round(ca + (hash(k, g * 7 + lv) - .5) * 26), c = Math.round(cc + (hash(g * 7 + lv, k) - .5) * 22); if (ok(a, c)) out.push([a, c]); if (out.filter(([p, q]) => Math.hypot(p - ca, q - cc) < 20).length >= n) break; }
   }
   out.sort((p, q) => p[1] - q[1]).forEach(([a, c], k) => { const t = k % 5; if (t === 1) juniper(x, a, c); else if (t === 2) frangipani(x, a, c); else if (t === 4 && lv > 1) banyan(x, a, c, 8, 6); else tree(x, a, c, 5); });
 }
@@ -360,16 +356,18 @@ function base(id, lv) {
   const inIsle = ground(x, W, H, { ...s, seed: lv * 5, flat });
   tree(x, 8, 24, 6); tree(x, 10, 240, 5);
   if (lv === 0) return { x, s, inIsle };
-  const by = lv === 4 ? flat - 24 : Math.round(NCY + s.hh * .62), wx = westX(s, by), fy = FRONT[lv] + TDY;
+  const by = lv === 4 ? flat - 5 : Math.round(NCY + s.hh * .62), wx = westX(s, by), fy = FRONT[lv] + TDY;
   if (lv === 3) coralShore(x, inIsle, NCY + 30, NCY + s.hh + 2);
   if (lv === 4) {   // 石堤＋石欄杆在島的前緣，中軸石階下海；參道兩邊宮燈柱
     for (let j = flat - 10; j < flat; j++) for (let i = NCX - s.hw; i < NCX + s.hw; i++) { if (inIsle(i, flat - 11) > 1.02 && inIsle(i, j) > 1.02) continue; const n = hash(i, j); P(x, i, j, j === flat - 10 ? C.stone[0] : j > flat - 3 ? C.stone[2] : ((i + (j % 4 < 2 ? 0 : 3)) % 6 === 0 || j % 4 === 0 ? C.stone[3] : n > .85 ? C.stone[0] : C.stone[1])); }
     for (let k = 0; k < 4; k++) R(x, NCX - 8, flat + k * 2, 16, 2, k % 2 ? C.stone[1] : C.stone[0]);
+    for (let j = flat - 30; j < flat; j++) for (let i = NCX - s.hw - 4; i < NCX + s.hw + 4; i++) { const r = inIsle(i, j); if (r > .955 && r < 1.035 && inIsle(i, flat - 11) > .9) P(x, i, j, r > 1.01 ? C.stone[2] : r > .985 ? C.stone[1] : C.stone[0]); }   // 第四輪：石堤兩端沿著岸收回去（不再一刀切）
     stoneBridge(x, 18, wx + 4, by);
   } else woodBridge(x, 18, wx + 3, by);
-  stonePath(x, [[wx + 2, by - 1, NCX - 1, by - 1], [NCX - 1, fy, NCX - 1, lv === 4 ? flat - 10 : by - 1]], lv === 4 ? 5 : 3);
+  if (lv === 4) { stonePath(x, [[wx + 2, by - 2, NCX - 5, by - 2]], 3); stonePath(x, [[NCX - 5, fy, NCX - 5, flat - 10]], 10); }
+  else stonePath(x, [[wx + 2, by - 1, NCX - 1, by - 1], [NCX - 1, fy, NCX - 1, by - 1]], 3);
   gardenTD(x, s, lv, by, inIsle, flat);
-  if (lv === 4) for (let v = fy + 8; v < flat - 12; v += 10) { palacePost(x, NCX - 8, v); palacePost(x, NCX + 7, v); }
+  if (lv === 4) for (let v = fy + 8; v < flat - 12; v += 10) { palacePost(x, NCX - 11, v); palacePost(x, NCX + 10, v); }
   CX = 142; CY = 104; x.save(); x.translate(TDX, TDY);
   return { x, s, inIsle, flat };
 }
@@ -458,11 +456,15 @@ function draw4(id, night = false) {   // 活菩薩：三進兩廊、回字形、
   return x;
 }
 // 夜：蓋一層夜色（multiply），再把燈加亮（lighter），一圈一圈往外淡
-function glow(x, a, b, r, col, k = 1) { x.save(); x.globalCompositeOperation = 'lighter'; [[r, .09], [r * .65, .13], [r * .35, .2]].forEach(([rr, al]) => { x.globalAlpha = al * k; circ(x, Math.round(a), Math.round(b), Math.max(1, Math.round(rr)), col); }); x.restore(); }
+function glow(x, a, b, r, col, k = 1) {   // 第四輪：不再一圈一圈實心圓 → 內圈實心、中圈隔一顆、外圈四顆一顆
+  a = Math.round(a); b = Math.round(b); r = Math.max(2, Math.round(r)); x.save(); x.globalCompositeOperation = 'lighter'; x.fillStyle = col;
+  for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) { const d = Math.hypot(xx, yy) / r; if (d > 1) continue; const px = a + xx, py = b + yy;
+    if (d < .35) { x.globalAlpha = .28 * k; x.fillRect(px, py, 1, 1); } else if (d < .7) { if ((px + py) % 2 === 0) { x.globalAlpha = .14 * k; x.fillRect(px, py, 1, 1); } } else if (px % 2 === 0 && py % 2 === 0) { x.globalAlpha = .07 * k; x.fillRect(px, py, 1, 1); } }
+  x.restore(); }
 function night4(id) {
   const x = draw4(id, true);
   x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = '#56679e'; x.fillRect(0, 0, x.canvas.width, x.canvas.height); x.restore();
-  { const fl = NCY + Math.round(STAGES[4].hh * .8); for (let k = 0; k < 3; k++) for (let i = 0; i < 8; i++) { x.save(); x.globalAlpha = .45; P(x, NCX - 7 + k * 7 + (i % 2), fl + 9 + i, '#ffcf7a'); x.restore(); } for (let v = FRONT[4] + TDY + 8; v < fl - 12; v += 10) { glow(x, NCX - 7, v - 7, 5, '#f6cd72'); glow(x, NCX + 8, v - 7, 5, '#f6cd72'); } }
+  { const fl = NCY + Math.round(STAGES[4].hh * .8); for (let k = 0; k < 3; k++) for (let i = 0; i < 8; i++) { x.save(); x.globalAlpha = .45; P(x, NCX - 7 + k * 7 + (i % 2), fl + 9 + i, '#ffcf7a'); x.restore(); } for (let v = FRONT[4] + TDY + 8; v < fl - 12; v += 10) { glow(x, NCX - 10, v - 7, 5, '#f6cd72'); glow(x, NCX + 11, v - 7, 5, '#f6cd72'); } }
   x.save(); x.translate(TDX, TDY);
   // 一直亮的：三川殿簷下五盞宮燈、宮燈柱、天公爐炭火、金爐口、屋脊 LED、海面倒影
   [126, 134, 142, 150, 158].forEach(u => { R(x, u - 1, 127, 2, 2, '#ffd27a'); glow(x, u, 128, 6, '#ffd27a'); });
