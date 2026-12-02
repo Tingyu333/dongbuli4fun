@@ -3,7 +3,7 @@
 "use strict";
 // ===== 小工具（跟 style-mockup.html 同一套：硬邊、整數座標）=====
 const TAU = Math.PI * 2;
-function make(id) { const c = document.getElementById(id), x = c.getContext('2d'); x.imageSmoothingEnabled = false; return { c, x, W: c.width, H: c.height }; }
+function make(id) { const c = typeof id === 'string' ? document.getElementById(id) : id, x = c.getContext('2d'); x.imageSmoothingEnabled = false; return { c, x, W: c.width, H: c.height }; }
 const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
 function P(x, a, b, col) { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), 1, 1); }
 function R(x, a, b, w, h, col) { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); }
@@ -84,6 +84,7 @@ const C = {   // 設計師給的色票（亮、本、暗）
 let CX = 142, CY = 104; const AX = 142;
 // 2026-12-02「都改」：正上方也照善信的比例，島比廟大一圈、四周種樹。畫布 380 × 320，島中心 (196, 170)；廟照舊的座標畫，用 translate(54, 66) 搬過去
 const NCX = 196, NCY = 170, TDX = 54, TDY = 66;
+let EMBED = false;   // 2026-12-02：放進小島（xiaodao.html）的海上用：深海透明、不畫左邊的主島和往西的橋（橋由小島那邊接），EMBED 會變成 { x, y, stone } 橋轉角
 const JIAN = [C.blue[1], C.yellow[1], C.green[1], C.red[1]];   // 剪黏四色
 
 // ---- 地形 ----
@@ -96,16 +97,18 @@ function ground(x, W, H, o) {
     const n = hash(a + seed, b), sl = 18 + Math.round(Math.sin((b + seed) / 11) * 2 + Math.sin((b + seed) / 4));
     const d = inIsle(a, b), edge = (1 - d) * Math.min(hw, hh);   // 離海岸幾顆（島裡面是正的）
     let c;
-    if (a < sl - 9) c = n > .9 ? K.g3 : n > .74 ? K.g2 : n < .05 ? K.g4 : K.g1;
+    if (EMBED && a < sl) c = null;
+    else if (a < sl - 9) c = n > .9 ? K.g3 : n > .74 ? K.g2 : n < .05 ? K.g4 : K.g1;
     else if (a < sl) { c = n > .85 ? K.sand2 : n < .08 ? K.sand3 : K.sand; if (a < sl - 7 && (a + b) % 2) c = K.g2; }
     else if (d < 1 && edge > 6) c = n > .9 ? K.g3 : n > .74 ? K.g2 : n < .05 ? K.g4 : K.g1;
     else if (d < 1) { c = n > .85 ? K.sand2 : n < .08 ? K.sand3 : K.sand; if (edge > 5 && (a + b) % 2) c = K.g2; }
     else {
-      const R0 = Math.min(hw, hh), dd = flat && b >= flat ? Math.max((rawD(a, b) - 1) * R0, b - flat) : (d - 1) * R0, t = Math.min(a - sl, dd), dith = lim => t < lim || (t < lim + 3 && (a + b) % 2 === 0);
+      const R0 = Math.min(hw, hh), dd = flat && b >= flat ? Math.max((rawD(a, b) - 1) * R0, b - flat) : (d - 1) * R0, t = EMBED ? dd : Math.min(a - sl, dd), dith = lim => t < lim || (t < lim + 3 && (a + b) % 2 === 0);
       c = t < 1.6 && n > .2 ? SEA.foam : dith(4) ? SEA.shallow : dith(11) ? SEA.sea2 : dith(26) ? SEA.sea : SEA.deep;
-      if (n > .997) c = '#9ee6dc';
+      if (EMBED && c === SEA.deep) c = null;   // 放進小島的海上時，深海那層不畫（透明，露出小島的海）
+      if (c && n > .997) c = '#9ee6dc';
     }
-    P(x, a, b, c);
+    if (c) P(x, a, b, c);
   }
   return inIsle;
 }
@@ -281,7 +284,7 @@ function tudiShrine(x, a, b, w = 16, h = 9, f = 3, lanterns = false) {
   const dw = Math.max(3, Math.round(w / 4)), dx = a + Math.round((w - dw) / 2); R(x, dx, b + h + 1, dw, f - 1, C.red[1]); P(x, dx - 2, b + h + 1, C.red[1]); P(x, dx + dw + 1, b + h + 1, C.red[1]); P(x, dx - 2, b + h + 2, C.nail[1]); P(x, dx + dw + 1, b + h + 2, C.nail[1]);
   if (lanterns) { R(x, a + 1, b + h, 2, 2, C.shu); R(x, a + w - 3, b + h, 2, 2, C.shu); }
 }
-function gull(x, a, b) { P(x, a, b, '#f4fcfa'); P(x, a - 1, b - 1, '#f4fcfa'); P(x, a + 1, b - 1, '#f4fcfa'); P(x, a - 2, b, '#d9e3e6'); P(x, a + 2, b, '#d9e3e6'); }
+function gull(x, a, b) { if (EMBED) return; P(x, a, b, '#f4fcfa'); P(x, a - 1, b - 1, '#f4fcfa'); P(x, a + 1, b - 1, '#f4fcfa'); P(x, a - 2, b, '#d9e3e6'); P(x, a + 2, b, '#d9e3e6'); }
 function fog(x, hw, hh) {
   for (let b = 0; b < 200; b++) for (let a = 20; a < 240; a++) {
     const d = Math.hypot((a - CX) / (hw + 12), (b - CY) / (hh + 10)), n = hash(a * 3, b * 5), blob = Math.sin(a / 7 + b / 9) * .08 + Math.sin(a / 5 - b / 6) * .05;
@@ -311,7 +314,7 @@ function base(id, lv) {
   CX = NCX; CY = NCY;
   const flat = lv === 4 ? NCY + Math.round(s.hh * .8) : 0;
   const inIsle = ground(x, W, H, { ...s, seed: lv * 5, flat });
-  tree(x, 8, 24, 6); tree(x, 10, 240, 5);
+  if (!EMBED) { tree(x, 8, 24, 6); tree(x, 10, 240, 5); }
   if (lv === 0) return { x, s, inIsle };
   const by = lv === 4 ? flat - 5 : Math.round(NCY + s.hh * .62), wx = westX(s, by), fy = FRONT[lv] + TDY;
   if (lv === 3) coralShore(x, inIsle, NCY + 30, NCY + s.hh + 2);
@@ -320,15 +323,15 @@ function base(id, lv) {
     for (let k = 0; k < 4; k++) R(x, NCX - 8, flat + k * 2, 16, 2, k % 2 ? C.stone[1] : C.stone[0]);
     for (let j = flat - 30; j < flat; j++) for (let i = NCX - s.hw - 4; i < NCX + s.hw + 4; i++) { const r = inIsle(i, j); if (r > .955 && r < 1.035 && inIsle(i, flat - 11) > .9) P(x, i, j, r > 1.01 ? C.stone[2] : r > .985 ? C.stone[1] : C.stone[0]); }   // 第四輪：石堤兩端沿著岸收回去（不再一刀切）
     const yb = flat + 20;   // 2026-12-02 使用者：廟正門的路接到橋上 → 石階下去直接上橋，橋往南再轉西接主島
-    stoneBridgeV(x, NCX - 6, flat + 7, yb + 4); stoneBridge(x, 18, NCX + 6, yb);
+    stoneBridgeV(x, NCX - 6, flat + 7, yb + 4); if (EMBED) EMBED = { x: NCX, y: yb, stone: true }; else stoneBridge(x, 18, NCX + 6, yb);
     stonePath(x, [[NCX - 5, fy, NCX - 5, flat - 10]], 10);
   } else {
     let sy = NCY; while (inIsle(NCX, sy + 1) < 1) sy++;   // 島的南岸
     const yb = sy + 14;
-    if (lv === 3) { stoneBridgeV(x, NCX - 6, sy - 3, yb + 4); stoneBridge(x, 18, NCX + 6, yb); }   // 第六輪：大護法跟 2.5D 一樣是石橋
+    if (lv === 3) { stoneBridgeV(x, NCX - 6, sy - 3, yb + 4); if (EMBED) EMBED = { x: NCX, y: yb, stone: true }; else stoneBridge(x, 18, NCX + 6, yb); }   // 第六輪：大護法跟 2.5D 一樣是石橋
     else { planks(x, NCX - 3, sy - 3, 8, yb - sy + 6, false); for (let b = sy + 2; b < yb; b += 6) { R(x, NCX - 5, b, 2, 2, K.post); R(x, NCX + 5, b, 2, 2, K.post); ripple(x, NCX + 7, b + 2, 3); }
     for (let b = sy - 3; b < yb; b++) { P(x, NCX - 4, b, '#d9cba5'); P(x, NCX + 5, b, '#c9b48a'); }
-    woodBridge(x, 18, NCX + 5, yb); }
+    if (EMBED) EMBED = { x: NCX, y: yb, stone: false }; else woodBridge(x, 18, NCX + 5, yb); }
     stonePath(x, [[NCX - 1, fy, NCX - 1, sy - 2]], 3);
   }
   gardenTD(x, s, lv, by, inIsle, flat);
@@ -1845,6 +1848,29 @@ function isoFog(id, night) { render(id, night, (x, W, H) => {
   for (let b = 0; b < H; b++) for (let a = (b % 2); a < W; a += 2) x.fillRect(a, b, 1, 1);   // 霧：隔一顆蓋一層
   x.restore();
 }); }
+// ---- 正上方：放進小島（xiaodao.html）的海上 ----
+// 畫一張 380 × 320 的正上方圖（深海透明、沒有左邊的主島和往西的橋），裁成只剩島和淺灘；回 { canvas, bx, by（橋轉角，在裁好的圖裡）, stone }
+function tdFair(x, lv) {   // 今天辦過廟會：參道兩邊幾個紅白條紋小攤、一串燈籠、人
+  const st = STAGES[lv], fy = FRONT[lv] + TDY, sy = lv === 4 ? NCY + Math.round(st.hh * .8) - 12 : NCY + st.hh - 4, half = lv === 4 ? 17 : lv >= 2 ? 9 : 7;
+  for (let v = fy + 8, k = 0; v < sy - 6; v += 10, k++) [NCX - half - 4, NCX + half].forEach((a, q) => {
+    R(x, a + 1, v + 1, 5, 4, 'rgba(30,40,30,.28)'); for (let i = 0; i < 5; i++) R(x, a + i, v, 1, 4, (i + k + q) % 2 ? '#f6efe2' : (k % 2 ? '#3f8f7a' : C.red[1]));
+    P(x, a + 2 + (q ? -6 : 7), v + 2, ['#5f7fa3', '#b07a52', '#a86a6a'][k % 3]); P(x, a + 3 + (q ? -7 : 8), v + 4, ['#c9a24a', '#7d8f5c', '#5f7fa3'][k % 3]);
+  });
+  for (let a = NCX - half - 2; a <= NCX + half + 2; a += 2) P(x, a, fy + 4 + Math.round(Math.sin((a - NCX + half) / (2 * half + 4) * Math.PI) * 2), (a / 2) % 2 ? C.red[1] : '#5e2a20');
+}
+function topIsle(tier, o = {}) {
+  const lv = Math.max(0, Math.min(4, tier | 0)), c = document.createElement('canvas'); c.width = 380; c.height = 320;
+  EMBED = true;
+  try { [draw0, draw1, draw2, draw3, draw4][lv](c); } finally { }
+  const br = typeof EMBED === 'object' ? EMBED : null; EMBED = false;
+  const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0);
+  if (o.fair && lv >= 1) tdFair(x, lv);
+  const st = STAGES[lv], pad = 30, x0 = Math.max(0, NCX - st.hw - pad), y0 = Math.max(0, NCY - st.hh - pad), x1 = Math.min(380, NCX + st.hw + pad), y1 = Math.min(320, Math.max(NCY + st.hh + pad, br ? br.y + 10 : 0));
+  const out = document.createElement('canvas'); out.width = x1 - x0; out.height = y1 - y0; out.getContext('2d').drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+  return { canvas: out, bx: br ? br.x - x0 : out.width / 2, by: br ? br.y - y0 : out.height - 6, stone: br ? br.stone : false, cx: NCX - x0, cy: NCY - y0 };
+}
+// 往西接回小島的那一段橋（畫在小島的世界座標上）：從 x0 到 x1、高度 y
+function bridgeTo(ctx, x0, x1, y, stone) { if (x1 <= x0) return; if (stone) stoneBridge(ctx, x0, x1, y); else woodBridge(ctx, x0, x1, y); }
 window.GongdeyuDraw = {
   draw(id, tier, o = {}) {
     const night = !!o.night, fair = !!o.fair;
@@ -1854,5 +1880,6 @@ window.GongdeyuDraw = {
     if (tier === 3) return isoLv3(id, night, fair ? fairLv3 : null);
     return isoScene(id, night, fair ? fairExtra : null);
   },
+  topIsle, bridgeTo,
 };
 })();

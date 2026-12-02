@@ -2,7 +2,7 @@
 
 # gongdeyu.html
 
-功德・嶼（2026-12-02 使用者要的「跟功德有關的聯外島嶼」；樣張在 `docs/plans/jiayuan/`，三位審稿看了七輪定稿，紀錄在 `gongde-temple-review.md`）。不在導覽列，入口：**小島**（`xiaodao.html` 畫面左上「功德嶼 →」）、**功德・添**（`gongde.html` 位階卡下面）。載 `theme.js`、`line.js`、`wallet.js`、`gongde.js`、`assets/gongdeyu-draw.js`；後端用 `Line.call()`。
+功德・嶼（2026-12-02 使用者要的「跟功德有關的聯外島嶼」；樣張在 `docs/plans/jiayuan/`，三位審稿看了七輪定稿，紀錄在 `gongde-temple-review.md`）。不在導覽列，入口：**小島**（`xiaodao.html` 的海上畫著功德嶼，點它跳卡片「過橋去功德嶼」，見 `docs/pages/xiaodao.md`）、**功德・添**（`gongde.html` 位階卡下面）。載 `theme.js`、`line.js`、`wallet.js`、`gongde.js`、`assets/gongdeyu-draw.js`；後端用 `Line.call()`。
 
 **規則**（使用者 2026-12-02 定的）：
 - 廟跟著功德位階長：路人（還在霧裡）→ 壹・土地公祠（善信 $1 萬）→ 貳・單殿小廟（功德主 $5 萬）→ 參・三川殿＋正殿（大護法 $20 萬）→ 肆・三進兩廊（活菩薩 $100 萬）。門檻跟 `Gongde.TIERS` 一樣（後端 `ISLE_TIERS`）。

@@ -27,7 +27,7 @@
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/gongde.js?v=20261202a"></script>
-    <script src="assets/gongdeyu-draw.js?v=20261202a" defer></script>
+    <script src="assets/gongdeyu-draw.js?v=20261202b" defer></script>
     <style>
         .btn { display: block; width: 100%; min-height: 48px; padding: 0 1rem; border-radius: 2px; font-family: 'Noto Sans TC', sans-serif; font-size: .88rem; letter-spacing: .2em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: opacity .2s, transform .1s; }
         .btn:active { transform: scale(.98); }
@@ -220,6 +220,7 @@
         function take(r) {
             if (r.tiers) TIERS = r.tiers; if (r.fair) FAIR = r.fair;
             S.built = r.built; S.eligible = r.eligible; S.fairToday = !!r.fairToday; S.donated = r.donated || 0;
+            try { if (!PREVIEW) localStorage.setItem('dongbuli-isle', JSON.stringify({ built: S.built, fair: S.fairToday ? new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) : '' })); } catch (e) { }   // 小島的海上畫功德嶼用（後端還舊的時候）
             if (r.wallet) Wallet.adopt(r.wallet);
         }
         async function load() {
