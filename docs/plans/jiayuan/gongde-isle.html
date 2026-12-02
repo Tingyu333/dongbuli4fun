@@ -372,9 +372,11 @@ function base(id, lv) {
     stonePath(x, [[NCX - 5, fy, NCX - 5, flat - 10]], 10);
   } else {
     let sy = NCY; while (inIsle(NCX, sy + 1) < 1) sy++;   // 島的南岸
-    const yb = sy + 14; planks(x, NCX - 3, sy - 3, 8, yb - sy + 6, false); for (let b = sy + 2; b < yb; b += 6) { R(x, NCX - 5, b, 2, 2, K.post); R(x, NCX + 5, b, 2, 2, K.post); ripple(x, NCX + 7, b + 2, 3); }
+    const yb = sy + 14;
+    if (lv === 3) { stoneBridgeV(x, NCX - 6, sy - 3, yb + 4); stoneBridge(x, 18, NCX + 6, yb); }   // 第六輪：大護法跟 2.5D 一樣是石橋
+    else { planks(x, NCX - 3, sy - 3, 8, yb - sy + 6, false); for (let b = sy + 2; b < yb; b += 6) { R(x, NCX - 5, b, 2, 2, K.post); R(x, NCX + 5, b, 2, 2, K.post); ripple(x, NCX + 7, b + 2, 3); }
     for (let b = sy - 3; b < yb; b++) { P(x, NCX - 4, b, '#d9cba5'); P(x, NCX + 5, b, '#c9b48a'); }
-    woodBridge(x, 18, NCX + 5, yb);
+    woodBridge(x, 18, NCX + 5, yb); }
     stonePath(x, [[NCX - 1, fy, NCX - 1, sy - 2]], 3);
   }
   gardenTD(x, s, lv, by, inIsle, flat);

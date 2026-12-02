@@ -56,7 +56,7 @@
     <p class="d">一天辦一次。參道兩邊搭起攤販紅棚，陣頭從三川殿出來往石階走：鑼鼓車、令旗、千里眼（綠臉）和順風耳（紅臉）、涼傘、神轎；石階前一地鞭炮紙和煙，香客多一倍。真的做的時候這幾秒會動。</p></section>
   <section class="card"><h2>廟會・肆　活菩薩（晚上）</h2><div class="zv"><canvas id="fairN" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
     <p class="d">晚上辦：每個攤販棚下一顆燈泡，參道上兩串紅燈籠亮起來。</p></section>
-  <section class="card fair-card"><h2>廟會圓滿</h2>
+  <section class="card fair-card"><h2>廟會卡片（辦完跳出來）</h2>
     <div class="fc"><div class="fc-seal">緣</div><div class="fc-t">恭喜　廟會圓滿</div><div class="fc-k">信眾添的香油錢</div><div class="fc-n">$88,888</div><div class="fc-s">明天再來辦</div><button type="button" class="fc-b">收下</button><div class="fc-f">遊戲幣，不能儲值或換現金</div></div>
     <p class="d">（樣張說明，不放進卡片）位階對照：善信 $6,666、功德主 $16,888、大護法 $36,888、活菩薩 $88,888，一天一次、進錢包、不算進功德累計。</p></section>
 </main>
@@ -384,9 +384,11 @@ function base(id, lv) {
     stonePath(x, [[NCX - 5, fy, NCX - 5, flat - 10]], 10);
   } else {
     let sy = NCY; while (inIsle(NCX, sy + 1) < 1) sy++;   // 島的南岸
-    const yb = sy + 14; planks(x, NCX - 3, sy - 3, 8, yb - sy + 6, false); for (let b = sy + 2; b < yb; b += 6) { R(x, NCX - 5, b, 2, 2, K.post); R(x, NCX + 5, b, 2, 2, K.post); ripple(x, NCX + 7, b + 2, 3); }
+    const yb = sy + 14;
+    if (lv === 3) { stoneBridgeV(x, NCX - 6, sy - 3, yb + 4); stoneBridge(x, 18, NCX + 6, yb); }   // 第六輪：大護法跟 2.5D 一樣是石橋
+    else { planks(x, NCX - 3, sy - 3, 8, yb - sy + 6, false); for (let b = sy + 2; b < yb; b += 6) { R(x, NCX - 5, b, 2, 2, K.post); R(x, NCX + 5, b, 2, 2, K.post); ripple(x, NCX + 7, b + 2, 3); }
     for (let b = sy - 3; b < yb; b++) { P(x, NCX - 4, b, '#d9cba5'); P(x, NCX + 5, b, '#c9b48a'); }
-    woodBridge(x, 18, NCX + 5, yb);
+    woodBridge(x, 18, NCX + 5, yb); }
     stonePath(x, [[NCX - 1, fy, NCX - 1, sy - 2]], 3);
   }
   gardenTD(x, s, lv, by, inIsle, flat);
@@ -521,7 +523,8 @@ const SH = 'rgba(30,40,30,.22)';
 let YAN_K = 1;
 // 第五輪：夜裡會亮的東西用「記號色」畫在正確的深度（會被前面的東西擋住），調暗以後再把看得到的記號色換成燈色、加光暈
 let NIGHT = false;
-const EMK = ['door', 'lattice', 'lamp', 'redlamp', 'taisui', 'wenchang', 'caishen', 'fire', 'led'];
+const EMK = ['door', 'lattice', 'lamp', 'redlamp', 'taisui', 'wenchang', 'caishen', 'fire', 'led', 'redsmall', 'stage'];
+const GOLDN = ['#f6c070', '#dc9444', '#ac682c', '#7c4818'];   // 第六輪：夜裡的金瓦先往紅推，調暗以後才是暖金不是卡其
 const EM = (k, day) => NIGHT ? '#fd00' + (EMK.indexOf(k) + 1).toString(16).padStart(2, '0') : day;
 function latticeEm(x, a, w, j, z0, h) { faceF(x, a, a + w, j + .01, z0 + 3, z0 + h, EM('door')); for (let i = a + .17; i < a + w - .05; i += .17) lineI(x, [i, j + .02, z0 + 3], [i, j + .02, z0 + h], EM('lattice')); for (let z = z0 + 7; z < z0 + h; z += 4) lineI(x, [a, j + .02, z], [a + w, j + .02, z], EM('lattice')); faceF(x, a, a + w, j + .02, z0, z0 + 3, '#5a3524'); }   // 燕尾長度倍數（第一階小廟用 .5）
 function groundShadow(x, i0, i1, j0, j1, k = .35) { qI(x, [[i0 + k, j0 + k * .3, 0], [i1 + k, j0 + k * .3, 0], [i1 + k, j1 + k * .3, 0], [i0 + k, j1 + k * .3, 0]], SH); }
@@ -551,12 +554,13 @@ const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16), f = v => Math.
 function roof(x, i0, i1, j0, j1, ze, zr, col, o = {}) {
   // 2026-12-02 第四輪（三位審稿）：凹曲指數 1.7→1.4（太陡像日式唐破風）；主殿正脊 5 顆＋剪黏脊堵；燕尾用立體座標畫、加長分叉、左右對稱；
   // 山花改紅底、白框、金懸魚；次要建築（o.dim）瓦色調暗一階；簷口只留一條金線＋暗邊，不點白點；屋角的單顆綠點拿掉；簷下一條陰影壓住牆
+  if (NIGHT && col === C.gold) col = GOLDN;
   const RO = o.ov ?? .35, RY = (j0 + j1) / 2, xie = o.xie !== false, sk = xie ? (zr - ze) * .38 : 0;
   const pal = o.dim ? col.map(c => shade(c, -.12)) : col, base = pal[1];
   const up = o.qiao ?? Math.max(2, Math.round((zr - ze) * .2)), sg = o.sheng ?? 3;
-  if (o.wallShadow !== false) faceF(x, i0, i1, j1 + .01, ze - 3, ze, 'rgba(40,20,15,.25)');   // 簷下陰影
-  qI(x, [[i0 - RO, j0 - RO, ze], [i1 + RO, j0 - RO, ze], [i1 + RO, RY, zr], [i0 - RO, RY, zr]], shade(base, -.3));   // 後坡
-  if (xie) {
+  if (o.wallShadow !== false && !o.noBack) faceF(x, i0, i1, j1 + .01, ze - 3, ze, 'rgba(40,20,15,.25)');   // 簷下陰影
+  if (!o.noBack) qI(x, [[i0 - RO, j0 - RO, ze], [i1 + RO, j0 - RO, ze], [i1 + RO, RY, zr], [i0 - RO, RY, zr]], shade(base, -.3));   // 後坡
+  if (o.noBack) {} else if (xie) {
     qI(x, [[i1 + RO, j0 - RO, ze + up], [i1 + RO, j1 + RO, ze + up], [i1 - .15, j1 - .1, ze + sk], [i1 - .15, j0 + .1, ze + sk]], shade(base, -.32));   // 歇山斜裙
     qI(x, [[i1 - .15, j0 + .1, ze + sk], [i1 - .15, j1 - .1, ze + sk], [i1 - .15, RY, zr]], C.ridge[0]);                      // 山花：白框
     qI(x, [[i1 - .14, j0 + .22, ze + sk + 1], [i1 - .14, j1 - .22, ze + sk + 1], [i1 - .14, RY, zr - 2]], dark(C.red[1], .9));   //       紅底
@@ -1005,8 +1009,8 @@ function baiting(x, i0, i1, j0, j1, zb, zt, col) {
 // 石階＋龍陛：中間一塊斜放的青斗石浮雕（點綠和金），人走兩邊
 function steps(x, i0, i1, j, n, h, long = false) {
   for (let k = 0; k < n; k++) { const z = h - (k + 1) * h / n, jj = j + (k + 1) * .22; faceF(x, i0, i1, jj, z, z + h / n, k % 2 ? C.stone[2] : C.stone[1]); topQ(x, i0, i1, jj - .22, jj, z + h / n, C.stone[0]); }
-  if (!long) return; const im = (i0 + i1) / 2, w = Math.min(.4, (i1 - i0) * .22);
-  qI(x, [[im - w, j, h], [im + w, j, h], [im + w, j + n * .22, 0], [im - w, j + n * .22, 0]], C.qing[1]);
+  if (!long) return; const im = (i0 + i1) / 2, w = Math.min(.3, (i1 - i0) * .17);
+  qI(x, [[im - w, j, h], [im + w, j, h], [im + w, j + n * .22, 0], [im - w, j + n * .22, 0]], '#aab1a8');   // 第六輪：龍陛改淺（深灰看起來像地上破洞）
   for (let k = 0; k < 6; k++) { const [u, v] = iso(im - w + .1 + hash(k, 3) * (2 * w - .2), j + hash(3, k) * n * .22, h * (1 - hash(3, k))); P(x, u, v, k % 2 ? C.green[0] : C.nail[1]); }
 }
 // 鐘鼓樓：上層樓身收窄（審稿：寬得像一座殿）
@@ -1341,7 +1345,7 @@ function fairExtra(x) {
 }
 // ===== 第五輪（2026-12-02 三位審稿，使用者「十條整批改」）=====
 // ---- 夜：記號色 → 燈色＋光暈；整體調亮一點、金瓦保持暖色 ----
-const EMLIT = { door: ['#ffd98a', '#fff3c8', 7], lattice: ['#c98a3a', null, 0], lamp: ['#ffe9a8', '#f6cd72', 5], redlamp: ['#ff9a5c', '#ff8a4c', 3], taisui: ['#ff9a5c', '#ff8a4c', 6], wenchang: ['#ffe2a0', '#ffd98a', 6], caishen: ['#ffd970', '#ffc94a', 6], fire: ['#ff9a3c', '#ff8a3c', 4], led: ['#ffe08a', null, 0] };
+const EMLIT = { redsmall: ['#ff9a5c', null, 0], stage: ['#ffe2a8', '#ffe9b8', 9], door: ['#ffd98a', '#fff3c8', 7], lattice: ['#c98a3a', null, 0], lamp: ['#ffe9a8', '#f6cd72', 5], redlamp: ['#ff9a5c', '#ff8a4c', 3], taisui: ['#ff9a5c', '#ff8a4c', 6], wenchang: ['#ffe2a0', '#ffd98a', 6], caishen: ['#ffd970', '#ffc94a', 6], fire: ['#ff9a3c', '#ff8a3c', 4], led: ['#ffe08a', null, 0] };
 const NIGHT_TINT = '#6a70a0';   // 第四輪的 #4a5a8c 太暗、金瓦會變橄欖綠
 function render(id, night, draw) {
   const { x: X0, W, H } = make(id);
@@ -1461,11 +1465,15 @@ function isoScene(id, night = false, extra = null) { render(id, night, (x, W, H)
   // 正殿：下簷四面環繞（東端也有瓦）、腰帶細細一條斗拱、上簷歇山有山花
   plinth(x, 3.8, 11.2, 2.4, 5.9, 9); railing(x, 3.8, 11.2, 5.9, 9, [6.6, 8.4]);
   for (let j = 2.4; j <= 5.9; j += .3) { const [u, v] = iso(11.2, j, 9); R(x, u, v - 3, 1, 3, C.stone[2]); }
-  wallBox(x, 4.3, 10.7, 2.7, 5.5, 9, 58, { doors: [[6.9, 1.2, 34, true], [5.2, 1, 28, true], [8.8, 1, 28, true]], pillars: [6.5, 8.5, 4.9, 10.1], plaque: [7, 1], beam: true, sideWin: true, lit: true });
-  roof(x, 4.3, 10.7, 2.7, 5.5, 58, 70, C.gold, { ov: .7, xie: false, noRidge: true, rows: 2, gold: true, skirt: true });
-  waistBand(x, 4.9, 10.1, 3.1, 5.1, 70);
-  roof(x, 4.9, 10.1, 3.1, 5.1, 74, 96, C.gold, { sheng: 5, rows: 5, gold: true, main: true });
-  { const [u, v] = at(7.5, 4.1, 96); pagodaS(x, u, v - 4); dragonM(x, u - 23, v - 5, 17, 1); dragonM(x, u + 23, v - 5, 17, -1); }
+  // 第六輪（設計師）：重簷要正面也看得到下簷 → 下層殿身（門、格扇都在這層）→ 下簷四面環繞 → 上層殿身（紅牆、直匾、斗拱）→ 上簷
+  wallBox(x, 4.3, 10.7, 2.7, 5.5, 9, 44, { doors: [[6.9, 1.2, 30, true], [5.2, 1, 26, true], [8.8, 1, 26, true]], pillars: [6.5, 8.5, 4.9, 10.1], beam: true, sideWin: true, lit: true });
+  roof(x, 4.3, 10.7, 3.9, 5.5, 44, 54, C.gold, { ov: .7, xie: false, noRidge: true, rows: 2, gold: true, skirt: true });
+  faceS(x, 10.1, 3.1, 5.1, 44, 66, dark(C.red[2], .8)); faceF(x, 4.9, 10.1, 5.1, 44, 66, C.red[2]);
+  faceF(x, 7.15, 7.85, 5.11, 49, 61, C.nail[2]); faceF(x, 7.25, 7.75, 5.12, 50, 60, '#26324a'); [52, 55, 58].forEach(z => { const [u, v] = iso(7.5, 5.12, z); P(x, u, v, C.nail[0]); });   // 直匾
+  roof(x, 4.3, 10.7, 3.9, 5.5, 44, 54, C.gold, { ov: .7, xie: false, noRidge: true, rows: 2, gold: true, skirt: true, noBack: true });
+  waistBand(x, 4.9, 10.1, 3.1, 5.1, 62);
+  roof(x, 4.9, 10.1, 3.1, 5.1, 66, 90, C.gold, { sheng: 5, rows: 5, gold: true, main: true });
+  { const [u, v] = at(7.5, 4.1, 90); pagodaS(x, u, v - 4); dragonM(x, u - 23, v - 5, 17, 1); dragonM(x, u + 23, v - 5, 17, -1); }
   steps(x, 6.7, 8.3, 5.9, 4, 9, true);
   baiting(x, 6.5, 8.5, 6.0, 6.9, 0, 32, C.gold);
   { const [u, v] = at(7.5, 8.2); R(x, u - 3, v - 6, 7, 5, C.bronze[1]); R(x, u - 3, v - 6, 7, 1, C.bronze[0]); R(x, u - 4, v - 1, 9, 2, C.stone[1]); puffs(x, u - 1, v - 9, 2); }
@@ -1482,6 +1490,7 @@ function isoScene(id, night = false, extra = null) { render(id, night, (x, W, H)
   wallBox(x, 5.7, 9.3, 6.8, 8.2, 47, 53, { brick: false }); faceF(x, 5.7, 9.3, 8.2, 47, 53, C.ridge[1]);
   roof(x, 5.7, 9.3, 6.7, 8.3, 53, 72, C.tile, { sheng: 6, gold: true, main: true });
   { const [u, v] = at(7.5, 7.5, 72); pearlS(x, u, v - 6); dragonS(x, u - 17, v - 5, 13, 1); dragonS(x, u + 17, v - 5, 13, -1); }
+  if (typeof dragonPillar === 'function') { [6.4, 8.6].forEach(a => dragonPillar(x, a, 8.6, 5, 38)); if (!NIGHT) doorGods(x, 6.9, 1.2, 8.6, 5, 28); }   // 第六輪：活菩薩才有的龍柱、彩色門神
   steps(x, 6.4, 8.6, 9, 4, 5, true);
   const LANT = [2.6, 3.8, 5.0, 6.2, 7.5, 8.8, 10.0, 11.2, 12.4]; LANT.forEach(i => lantern(x, i, 8.95, 33));
   towerS(x, 13.4, 15, 6.4, 8, true);
@@ -1490,10 +1499,10 @@ function isoScene(id, night = false, extra = null) { render(id, night, (x, W, H)
   yuelaoTree(x, -1.2, 11, 28, 11, 9);
   pigeon(x, 5.2, 10.6); pigeon(x, 5.6, 10.9); pigeon(x, 10.3, 11.4);
   ludingS(x, 7.5, 11.4);
-  furnaceS(x, .9, 1.7, 13.6, 14.4, 34);
+  furnaceS(x, 1.7, 2.5, 11.6, 12.4, 34);   // 第六輪：往廟埕裡收，離牌樓、護室、三川殿都一格以上
   fudeShrine(x, 12.6, 14.0, 13.2, 14.6, 16);
   const POSTS = []; for (let j = 12.6; j < PJ - .4; j += 1.4) POSTS.push([5.4, j], [9.6, j]);
-  const PEOPLE = [[6.6, 12.1, '#5f7fa3', true], [8.6, 12.3, '#b07a52', true], [6.0, 11.8, '#c9a24a', true], [9.4, 11.6, '#5f7fa3', false], [4.2, 12.9, '#a86a6a', false], [7.9, 12.9, '#7d8f5c', true], [11.2, 13.4, '#6b7a8f', true], [3.4, 11.2, '#8a6a9a', false], [10.6, 15.0, '#b07a52', false], [4.2, 15.4, '#5f7fa3', false]];
+  const PEOPLE = [[6.6, 12.1, '#5f7fa3', true], [8.6, 12.3, '#b07a52', true], [6.0, 11.8, '#c9a24a', true], [9.4, 11.6, '#5f7fa3', false], [4.2, 12.9, '#a86a6a', false], [7.9, 12.9, '#7d8f5c', true], [11.2, 13.4, '#6b7a8f', true], [3.6, 13.6, '#8a6a9a', false], [10.6, 15.0, '#b07a52', false], [4.2, 15.4, '#5f7fa3', false]];
   [...POSTS.map(p => ['post', ...p]), ...PEOPLE.map(p => ['p', ...p])].sort((a, b) => (a[1] + a[2]) - (b[1] + b[2])).forEach(([k, i, j, c, bow]) => { if (k === 'post') postS(x, i, j); else { personS(x, i, j, c, bow); const [u, v] = at(i, j); puffs(x, u + 3, v - 13, 2); } });
   [[4.4, 15.9, C.red], [10.6, 15.9, C.yellow]].forEach(([i, j, c]) => { const [u, v] = at(i, j); R(x, u - 2, v - 3, 5, 3, C.stone[1]); R(x, u + 1, v, 5, 1, SH); R(x, u, v - 58, 1, 56, '#7c5230'); P(x, u, v - 59, C.nail[1]); for (let k = 0; k < 14; k++) R(x, u + 1, v - 56 + k, 8 - Math.round(k * .2) + Math.round(Math.sin(k / 2)), 1, k % 5 === 0 ? c[0] : c[1]); });
   if (extra && extra.plaza) { const sv = [IOFF, JB, JOFF]; IOFF = 0; JB = 0; JOFF = 0; extra.plaza(x); [IOFF, JB, JOFF] = sv; }
@@ -1502,7 +1511,7 @@ function isoScene(id, night = false, extra = null) { render(id, night, (x, W, H)
   IOFF = 0; JB = 0; JOFF = 0; TREES.filter(t => t[0] > BLOCK[2] || t[1] > BLOCK[3]).forEach(t => gardenTree(x, t)); frontPosts(x, AX, BLOCK[3] + .2, BJ - .6);
   const exL = extra ? extra(x) : null;
   return X => {   // 屋脊的燈（只在最上面，不會被擋）
-    IOFF = BO[0]; JB = BO[1]; JOFF = 0; ridgeLED(X, 4.9, 10.1, 4.1, 96);
+    IOFF = BO[0]; JB = BO[1]; JOFF = 0; ridgeLED(X, 4.9, 10.1, 4.1, 90);
     JOFF = DJ; ridgeLED(X, 5.7, 9.3, 7.5, 72); ridgeLED(X, 1.6, 5.6, 7.5, 56); ridgeLED(X, 9.4, 13.4, 7.5, 56);
     IOFF = 0; JB = 0; JOFF = 0; for (let k = 0; k < 3; k++) for (let q = 0; q < 10; q += 2) { const [u, v] = at(AX - .7 + k * .7, BJ + .6, -16); X.save(); X.globalAlpha = .4; P(X, u, v + 4 + q, '#ffcf7a'); X.restore(); }
     if (exL) exL(X);
@@ -1592,10 +1601,10 @@ function isoLv3(id, night, extra = null) { render(id, night, (x, W, H) => {
   lionS(x, 5.0, 9.45, false, 4); lionS(x, 8.0, 9.45, true, 4);
   yuelaoTree(x, -.6, 10.8, 26, 12, 10);
   ludingS(x, 6.5, 11.6);
-  furnaceS(x, .8, 1.6, 12.4, 13.2, 30);
+  furnaceS(x, 1.3, 2.1, 11.0, 11.8, 30);
   fudeShrine(x, 11, 12.4, 12.2, 13.4, 15);
   const POSTS = []; for (let j = 12.4; j < PJ - .3; j += 1.3) POSTS.push([4.6, j], [8.4, j]);
-  const PEOPLE = [[5.9, 12.3, '#5f7fa3', true], [7.6, 12.5, '#b07a52', true], [9.4, 11.6, '#7d8f5c', false], [3.6, 12.8, '#a86a6a', true], [3.2, 11.0, '#c9a24a', false]];
+  const PEOPLE = [[5.9, 12.3, '#5f7fa3', true], [7.6, 12.5, '#b07a52', true], [9.4, 11.6, '#7d8f5c', false], [3.6, 12.8, '#a86a6a', true], [3.2, 12.9, '#c9a24a', false]];
   [...POSTS.map(p => ['post', ...p]), ...PEOPLE.map(p => ['p', ...p])].sort((a, b) => (a[1] + a[2]) - (b[1] + b[2])).forEach(([k, i, j, c, bow]) => { if (k === 'post') postS(x, i, j); else { personS(x, i, j, c, bow); const [u, v] = at(i, j); puffs(x, u + 3, v - 13, 2); } });
   if (extra && extra.plaza) { const sv = [IOFF, JB, JOFF]; IOFF = 0; JB = 0; JOFF = 0; extra.plaza(x); [IOFF, JB, JOFF] = sv; }
   paifangS(x, 3.6, 9.4, PJ);
@@ -1705,6 +1714,106 @@ function bridgeFront(x, ic, Jd, w, stone) {
   if (stone) [ic - w, ic + w].forEach(i => { for (let j = Jd + .5; j < jE; j += .25) { const [u, v] = at(i, j, -8); R(x, u, v - 3, 2, 1, C.stone[0]); if (Math.round(j * 4) % 3 === 0) R(x, u, v - 4, 1, 4, C.stone[1]); } });
   else [ic - w, ic + w].forEach(i => lineI(x, [i, Jd + .5, -3], [i, jE, -3], '#d9cba5'));
 }
+// ===== 第六輪（2026-12-02 三位審稿，使用者「九條整批改」）=====
+// 活菩薩三川殿：中門兩側石雕龍柱（青斗石底、淺色盤龍一圈一圈、柱頭柱腳金點）、中門彩色門神
+function dragonPillar(x, a, j, z0, z1) {
+  const [p, q] = [iso(a, j + .35, z0), iso(a, j + .35, z1 + 2)].map(t => t.map(Math.round));
+  for (let y = q[1]; y <= p[1]; y++) { R(x, p[0] - 2, y, 4, 1, '#4a5258'); P(x, p[0] + 1, y, '#363c41'); const s = Math.round(Math.sin((y - q[1]) / 2.4) * 1.6); P(x, p[0] + s, y, '#cfd6cc'); if ((y - q[1]) % 5 === 0) P(x, p[0] + s - 1, y, '#9fb8a8'); }
+  R(x, q[0] - 2, q[1] - 2, 5, 2, C.nail[1]); P(x, q[0], q[1] - 3, C.nail[0]); R(x, p[0] - 2, p[1] - 1, 5, 2, C.nail[2]);
+  P(x, q[0] - 1, q[1] + 2, C.red[1]); P(x, q[0] + 1, q[1] + 2, C.red[1]);   // 龍頭（紅舌）
+}
+function doorGods(x, a, w, j, z0, h) {   // 兩扇門各一尊：金盔、紅臉／白臉、綠甲、紅旗
+  const m = a + w / 2;
+  [[a + .1, m - .04, '#e8a07a'], [m + .04, a + w - .1, '#f0d2b4']].forEach(([u0, u1, face], k) => {
+    faceF(x, u0, u1, j + .015, z0 + 2, z0 + h - 2, '#b8302a');
+    faceF(x, u0 + .06, u1 - .06, j + .02, z0 + h - 9, z0 + h - 4, face); faceF(x, u0 + .04, u1 - .04, j + .02, z0 + h - 4, z0 + h - 2, C.nail[1]);
+    faceF(x, u0 + .04, u1 - .04, j + .02, z0 + 6, z0 + h - 10, k ? '#4f7fa8' : '#3f8f7a'); faceF(x, u0 + .1, u1 - .1, j + .02, z0 + 10, z0 + 12, C.nail[1]);
+    const [fu, fv] = iso(k ? u1 - .05 : u0 + .05, j + .02, z0 + h - 2).map(Math.round); R(x, fu, fv - 3, 1, 4, '#7c5230'); R(x, fu + (k ? -3 : 1), fv - 3, 2, 2, C.red[1]);
+  });
+}
+// 燈籠串：兩端各一根竹竿，中間一條往下垂的暗線，燈籠間隔放大；只有中間一兩顆帶光暈（審稿：一片亂撒的橘點）
+function lanternString(x, i0, i1, j, z) {
+  const L = [], n = Math.max(4, Math.round((i1 - i0) / .9));
+  [i0, i1].forEach(i => { const [u, v] = at(i, j); R(x, u, v - z - 2, 1, z + 2, '#7c5230'); });
+  let prev = null; for (let k = 0; k <= 40; k++) { const t = k / 40, i = i0 + (i1 - i0) * t, [u, v] = at(i, j, z - Math.sin(t * Math.PI) * 5); if (prev) { const [pu, pv] = prev; if (Math.abs(u - pu) + Math.abs(v - pv) > 0) lineS(x, pu, pv, u, v, '#5e2a20'); } prev = [u, v]; }
+  for (let k = 1; k < n; k++) { const t = k / n, i = i0 + (i1 - i0) * t, [u, v] = at(i, j, z - Math.sin(t * Math.PI) * 5), mid = Math.abs(k - n / 2) < .6; R(x, u - 1, v + 1, 3, 3, EM(mid ? 'redlamp' : 'redsmall', C.red[1])); P(x, u, v + 4, C.nail[1]); L.push([u, v + 2]); }
+  return L;
+}
+// 戲台（酬神戲）：台口朝廟（往 −j），玩家看到的是後台的布幕牆和側面；側面看進去是亮的台上和演員
+function stageFacingTemple(x, i0, i1, j0, j1) {
+  plinth(x, i0, i1, j0, j1, 8);
+  faceS(x, i1 - .05, j0 + .1, j1 - .1, 8, 30, EM('stage', '#3d2a24'));   // 從側面看進去的台上（晚上是全場最亮）
+  topQ(x, i0 + .2, i1 - .2, j0 + .2, j1 - .2, 8.01, '#a8423a');
+  performer(x, i1 - .5, j0 + .9, 8, [C.yellow[0], C.yellow[1]], C.red[1]); performer(x, i1 - .4, j0 + 1.6, 8, ['#9fc4e0', '#4f7fa8'], '#2c2c2c');
+  faceF(x, i0 + .05, i1 - .05, j1 - .1, 8, 30, '#6a2a24'); for (let i = i0 + .3; i < i1 - .2; i += .5) { lineI(x, [i, j1 - .09, 10], [i, j1 - .09, 28], '#8a3a30'); }   // 後台布幕
+  faceF(x, i0 + .8, i1 - .8, j1 - .08, 20, 26, C.nail[2]); faceF(x, i0 + .9, i1 - .9, j1 - .07, 21, 25, '#26324a');   // 後台的小匾
+  [[i0, j1], [i1 - .15, j1], [i1 - .15, j0 + .1]].forEach(([a, b]) => { faceF(x, a, a + .15, b, 8, 32, C.red[1]); faceS(x, a + .15, b - .15, b, 8, 32, dark(C.red[1])); });
+  faceS(x, i1, j0, j1, 30, 34, C.blue[2]); for (let j = j0 + .2; j < j1; j += .4) { const [u, v] = iso(i1, j, 32); P(x, u, v, C.nail[1]); }   // 台口上方彩色橫楣（側面看到一段）
+  faceF(x, i0, i1, j1, 30, 34, C.blue[1]); for (let i = i0 + .2; i < i1; i += .4) { const [u, v] = iso(i, j1, 32); P(x, u, v, C.nail[1]); }
+  roof(x, i0, i1, j0, j1, 34, 46, C.tile, { sheng: 2, gold: true, wallShadow: false });
+}
+// ---- 廟會・肆：陣頭整隊往廟口移（神轎完整停在牌樓和天公爐之間）、戲台搬到牌樓外龍邊草地、台口朝廟 ----
+function fairExtra(x) {
+  const AX = 12, RED = FAIR_COL[0], YEL = FAIR_COL[1], GRN = FAIR_COL[2], items = [], add = (i, j, f) => items.push([i + j, f]);
+  const ST = [[AX - 4.4, 25.4], [AX - 4.4, 26.9], [AX - 4.4, 28.4], [AX - 4.4, 29.8], [AX + 2.7, 25.4], [AX + 2.7, 27.4], [AX + 2.7, 29.4]];
+  ST.forEach(([i, j], k) => add(i + .7, j + .5, () => stallS(x, i, j, [RED, GRN, YEL][k % 3], k % 2 ? ['#9fc46a', '#f0d2b4', '#c9a24a'] : ['#f2c14e', '#e46a5c', '#fbf6ea'])));
+  add(19.5, 27.6, () => stageFacingTemple(x, 17.6, 20.6, 26.2, 28.6));
+  for (let k = 0; k < 12; k++) { const i = 17.8 + (k % 4) * .75, j = 24.8 + Math.floor(k / 4) * .45; add(i, j, () => personS(x, i, j, FAIR_PEO[k % 6], false)); }   // 看戲的人：站在戲台跟廟中間
+  for (let k = 0; k < 30; k++) { const side = k % 2 ? 1 : -1, i = AX + side * (1.5 + hash(k, 5) * .8), j = 25 + hash(5, k) * 5.4; add(i, j, () => personS(x, i, j, FAIR_PEO[k % 6], k % 5 === 0)); }
+  firecrackers(x, AX - 1.1, AX + 1.1, 24.7, 25.3);
+  fairDraw(items);
+  if (NIGHT) ST.forEach(([i, j]) => { const [u, v] = at(i + .7, j + 1.15, 10); R(x, u, v, 2, 2, EM('lamp')); });
+  [26.2, 28.2].forEach(j => lanternString(x, AX - 2.6, AX + 2.6, j, 32));
+  return null;
+}
+fairExtra.plaza = function (x) {   // 廟埕裡：令旗夾著天公爐、鑼鼓、千里眼順風耳、涼傘、神轎（停在牌樓和天公爐之間）
+  const AX = 12, items = [], padd = (i, j, f) => items.push([i + j, f]);
+  firecrackers(x, AX - 1.6, AX + 1.6, 17.8, 18.4);
+  padd(AX - 1.2, 18.7, () => flagS(x, AX - 1.2, 18.7, [C.yellow[0], C.yellow[1]])); padd(AX + 1.2, 18.7, () => flagS(x, AX + 1.2, 18.7, [C.red[0], C.red[1]]));
+  // 斜看時牌樓正後方會被擋住 → 陣頭靠龍邊一點排成一列（i 比中軸大 1～1.5 格），整隊露在牌樓右邊
+  padd(12.9, 19.7, () => drumCart(x, 12.6, 19.7));
+  padd(13.2, 20.3, () => godPuppet(x, 13.2, 20.3, ['#7fc8a8', '#3f8f7a'], FAIR_COL[0]));
+  padd(13.6, 20.8, () => godPuppet(x, 13.6, 20.8, ['#f08a6a', '#c2493a'], ['#9fc4e0', '#4f7fa8', '#355d80']));
+  padd(13.9, 21.3, () => umbrellaS(x, 13.9, 21.3)); padd(14.3, 21.9, () => sedanS(x, 14.3, 21.9));
+  for (let k = 0; k < 18; k++) { const side = k % 2 ? 1 : -1, i = side > 0 ? 15.1 + hash(k, 13) * .7 : AX - 1.2 - hash(k, 13) * 2.4, j = 19.2 + hash(13, k) * 4.0; padd(i, j, () => personS(x, i, j, FAIR_PEO[(k + 3) % 6], k % 3 === 0)); }
+  fairDraw(items);
+};
+fairExtra.avoid = [[19.1, 26.6, 3], [7.6, 27.6, 2.4], [15.4, 27.4, 1.8]];
+// ---- 廟會・參：攤販往外退、中間留走道；陣頭只有令旗、鑼鼓、涼傘、神轎（千里眼順風耳留給活菩薩）----
+function fairLv3(x) {
+  const AX = 10.5, it = [], add = (i, j, f) => it.push([i + j, f]);
+  [[AX - 4.6, 21.6], [AX - 4.6, 23.0], [AX + 3.0, 20.4], [AX + 3.0, 21.9], [AX + 3.0, 23.3]].forEach(([i, j], k) => add(i + .7, j + .5, () => stallS(x, i, j, [FAIR_COL[0], FAIR_COL[2], FAIR_COL[1], FAIR_COL[0], FAIR_COL[2]][k], k % 2 ? ['#9fc46a', '#f0d2b4', '#c9a24a'] : ['#f2c14e', '#e46a5c', '#fbf6ea'])));
+  add(AX - .7, 20.4, () => flagS(x, AX - .7, 20.4, [C.yellow[0], C.yellow[1]])); add(AX + .7, 20.4, () => flagS(x, AX + .7, 20.4, [C.red[0], C.red[1]]));
+  add(AX, 21.3, () => drumCart(x, AX - .3, 21.3)); add(AX, 22.3, () => umbrellaS(x, AX, 22.3)); add(AX, 23.2, () => sedanS(x, AX, 23.2));
+  for (let k = 0; k < 24; k++) { const side = k % 2 ? 1 : -1, i = AX + side * (1.5 + hash(k, 31) * 1.0), j = 20.2 + hash(31, k) * 4; add(i, j, () => personS(x, i, j, FAIR_PEO[k % 6], k % 4 === 0)); }
+  fairDraw(it);
+  if (NIGHT) [[AX - 4.6, 21.6], [AX - 4.6, 23.0], [AX + 3.0, 20.4], [AX + 3.0, 21.9], [AX + 3.0, 23.3]].forEach(([i, j]) => { const [u, v] = at(i + .7, j + 1.15, 10); R(x, u, v, 2, 2, EM('lamp')); });
+  [21.4, 23.4].forEach(j => lanternString(x, AX - 2.4, AX + 2.4, j, 30));
+}
+fairLv3.avoid = [[5.6, 22.3, 2], [14.2, 21.9, 2]];
+// ---- 廟會・貳：神轎旁邊的攤改紅、綠（審稿：金頂跟黃條紋混在一起）----
+function fairLv2(x) {
+  const AX = 8.5, it = [], add = (i, j, f) => it.push([i + j, f]);
+  [[AX - 3.8, 13.0, FAIR_COL[1]], [AX - 3.8, 14.4, FAIR_COL[0]], [AX + 2.2, 13.0, FAIR_COL[2]], [AX + 2.2, 14.4, FAIR_COL[0]]].forEach(([i, j, c], k) => add(i + .7, j + .5, () => stallS(x, i, j, c, k % 2 ? ['#9fc46a', '#f0d2b4', '#c9a24a'] : ['#f2c14e', '#e46a5c', '#fbf6ea'])));
+  add(AX - .6, 13.0, () => flagS(x, AX - .6, 13.0, [C.yellow[0], C.yellow[1]])); add(AX + .6, 13.0, () => flagS(x, AX + .6, 13.0, [C.red[0], C.red[1]]));
+  add(AX, 13.7, () => drumCart(x, AX - .3, 13.7)); add(AX, 14.4, () => umbrellaS(x, AX, 14.4)); add(AX, 15.1, () => sedanS(x, AX, 15.1));
+  for (let k = 0; k < 18; k++) { const side = k % 2 ? 1 : -1, i = AX + side * (1.3 + hash(k, 21) * .6), j = 12.8 + hash(21, k) * 2.8; add(i, j, () => personS(x, i, j, FAIR_PEO[k % 6], k % 4 === 0)); }
+  firecrackers(x, AX - 1.2, AX + 1.2, 11.9, 12.6);
+  fairDraw(it);
+  if (NIGHT) [[AX - 3.8, 13.0], [AX - 3.8, 14.4], [AX + 2.2, 13.0], [AX + 2.2, 14.4]].forEach(([i, j]) => { const [u, v] = at(i + .7, j + 1.15, 10); R(x, u, v, 2, 2, EM('lamp')); });
+  [13.4].forEach(j => lanternString(x, AX - 2.2, AX + 2.2, j, 28));
+}
+fairLv2.avoid = [[4.6, 13.9, 1.9], [12.3, 13.9, 1.9]];
+function fairLv1(x) {
+  const it = [], add = (i, j, f) => it.push([i + j, f]);
+  add(7.3, 5.7, () => stallS(x, 6.6, 5.2, FAIR_COL[0], ['#f2c14e', '#e46a5c', '#fbf6ea']));
+  add(6.9, 6.3, () => flagS(x, 6.9, 6.3, [C.red[0], C.red[1]], 24));
+  [[3.4, 5.5], [5.9, 5.9], [2.6, 6.6], [6.3, 6.9], [4.0, 7.1], [5.6, 7.3], [3.2, 7.3]].forEach(([i, j], k) => add(i, j, () => personS(x, i, j, FAIR_PEO[k % 6], k % 3 === 0)));
+  firecrackers(x, 4.3, 5.7, 6.0, 7.4);
+  fairDraw(it);
+  if (NIGHT) { const [u, v] = at(7.3, 6.35, 10); R(x, u, v, 2, 2, EM('lamp')); }
+}
+fairLv1.avoid = [];
 isoLv1('l1'); isoLv1('l1N', true); isoLv2('l2'); isoLv2('l2N', true); isoLv3('l3'); isoLv3('l3N', true); isoScene('iso'); isoScene('isoN', true); isoLv1('fair1', false, fairLv1); isoLv1('fair1N', true, fairLv1); isoLv2('fair2', false, fairLv2); isoLv2('fair2N', true, fairLv2); isoLv3('fair3', false, fairLv3); isoLv3('fair3N', true, fairLv3); isoScene('fair', false, fairExtra); isoScene('fairN', true, fairExtra);
 // ---- 放大縮小：兩指捏、雙擊、按鈕；放大後一指拖 ----
 // 第四輪（審稿）：放大停在「一顆像素＝整數顆螢幕像素」的倍數（看 devicePixelRatio 算），像素才不會大小不一、邊緣糊；捏的時候跟手，放開吸到最近的一格
