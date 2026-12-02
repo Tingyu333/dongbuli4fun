@@ -266,6 +266,7 @@
         /* 收租（2026-12-01，樣張 docs/plans/jiayuan/rent-ui.png）：設施上吊的紙牌、收租紙條、卡片上的一行 */
         .rtag { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; animation: rb 2.2s ease-in-out infinite; z-index: 4; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .rtag[hidden] { display: none; }
+        .rtag.isle .pp { padding: 4px 9px 4px 5px; font-family: 'Noto Serif TC', serif; letter-spacing: .12em; } .rtag.isle .pp em { font-style: normal; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; color: #b33a2f; letter-spacing: .03em; }   /* 功德・山的名牌（2026-12-02 使用者：「標示一下，真的不明顯」） */
         .rtag .str { width: 1px; height: 10px; background: rgba(60, 50, 40, .7); order: 2; }
         .rtag .pp { order: 1; white-space: nowrap; display: flex; align-items: center; gap: 6px; background: #fcfaf8; color: #2c2c2c; padding: 5px 9px 5px 6px; border-radius: 3px; box-shadow: 0 3px 8px rgba(0, 0, 0, .3); font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .03em; }
         .rtag .sl { width: 20px; height: 20px; border: 1.5px solid #b33a2f; color: #b33a2f; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif TC', serif; font-size: 12px; transform: rotate(-6deg); border-radius: 2px; }
@@ -695,6 +696,7 @@
                 const x0 = ISLE_AT[0] - 33, y0 = ISLE_AT[1] - 52;
                 isleLay = { day: L, night: N, x: x0, y: y0, w: L.width, h: L.height, hit: { x: x0 + 6, y: y0 + 4, w: L.width - 12, h: L.height - 8 } };
                 // 還沒點過小山：每次打開小島跳一張紙條（點過一次就不再跳；等島畫好、看得到了才跳，不然會被「同步中」蓋掉）
+                isleTagUpdate();
                 if (!isleHinted) { isleHinted = true; let seen = false; try { seen = !!localStorage.getItem('dongbuli-isle-hint'); } catch (e) { } if (!seen) setTimeout(function hint(n) { if (islandVisible() && isleLay) showToast('家後面的山上多了一座廟・點小山看看'); else if ((n | 0) < 10) setTimeout(() => hint((n | 0) + 1), 1500); }, 2500); }
             }
             // 鏡頭的範圍：島＋山（山在島的範圍裡，通常不會變）
@@ -987,8 +989,19 @@
                 placeTags();
                 if ($('nextTier')) renderTop();
             }
+            // 功德・山的名牌：一直掛在小山上（點了一樣跳卡片）；今天還沒辦廟會、位階到了可以擴建，名牌上多一行朱色小字
+            let isleTagEl = null;
+            function isleTagUpdate() {
+                if (!isleLay) { if (isleTagEl) isleTagEl.hidden = true; return; }
+                if (!isleTagEl) { isleTagEl = document.createElement('div'); isleTagEl.className = 'rtag isle'; isleTagEl.onclick = e => { e.stopPropagation(); openIsle(); }; $('rtags').appendChild(isleTagEl); }
+                const b = isleInfo.built, todo = isleInfo.eligible > b ? (b ? '可以擴建' : '可以蓋廟') : (b && !isleInfo.fairToday ? '今天的廟會' : '');
+                isleTagEl.hidden = false;
+                isleTagEl.innerHTML = `<span class="pp"><span class="sl">廟</span>功德・山${todo ? `<em>${todo}</em>` : ''}</span><span class="str"></span>`;
+                placeTags();
+            }
             function placeTags() {
                 const off = park || roomOn;
+                if (isleTagEl && isleLay) { isleTagEl.style.visibility = off ? 'hidden' : ''; isleTagEl.style.left = ((isleLay.x + 33 - cam.x) * cam.s) + 'px'; isleTagEl.style.top = ((isleLay.y + 16 - cam.y) * cam.s) + 'px'; }
                 placeTut();
                 X.FAC_KEYS.forEach(k => {
                     const el = tagEls[k]; if (!el) return;
