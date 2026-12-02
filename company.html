@@ -24,6 +24,7 @@
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/company-office.js?v=20261125c"></script>
+    <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/company-rules.js?v=20261202b"></script>
     <style>
 :root { --ink: #26303a; --sub: #6a7884; --teal: #2f7d90; --sub2: #51606d; --paper: #f2f6f8; --bg2: #dfe3e6; }
@@ -381,6 +382,22 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
 .vipbox { margin: 12px 0 0; padding: 12px; text-align: center; border-radius: 16px; } .vipbox .cta { margin: 10px 0 0; }
 .vip-tag { font-size: 9.5px; color: #a8822f; letter-spacing: .08em; }
 @media (prefers-reduced-motion: reduce) { .kcard::after, .kc-pop { animation: none; } }
+
+/* 發名片（2026-12-02） */
+.bizrow { display: flex; align-items: center; gap: 12px; padding: 11px 14px; margin: 2px 12px 10px; cursor: pointer; }
+.bizrow canvas { width: 66px; height: auto; border-radius: 2px; box-shadow: 0 2px 8px -3px rgba(0,0,0,.35); flex: none; }
+.bizrow b { display: block; font-weight: 500; font-size: 13px; letter-spacing: .15em; }
+.bizrow small { display: block; font-size: 10.5px; color: var(--sub); letter-spacing: .06em; margin-top: 3px; line-height: 1.6; }
+.bizrow .go { margin-left: auto; color: var(--teal); font-size: 12px; }
+.bc-wrap { position: relative; perspective: 900px; margin: 4px 0 12px; }
+.bc-wrap canvas { display: block; width: 100%; height: auto; border-radius: 4px; box-shadow: 0 14px 30px -14px rgba(0,0,0,.55); background: #fcfaf8; }
+.bc-wrap canvas.bc-fly { animation: bcFly .7s cubic-bezier(.5,0,.8,.4) forwards; }
+.bc-wrap canvas.bc-in { animation: bcBack .45s ease-out; }
+@keyframes bcFly { 0% { transform: none; opacity: 1; } 20% { transform: translate(-4%, 3%) rotate(-3deg); } 100% { transform: translate(130%, -60%) rotate(24deg) scale(.6); opacity: 0; } }
+@keyframes bcBack { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+.bc-msg { font-size: 12px; line-height: 1.8; letter-spacing: .06em; text-align: center; min-height: 44px; padding: 0 6px; }
+.bc-msg b { font-weight: 500; }
+.bc-msg .yes { color: var(--teal); }
 </style>
 </head>
 
@@ -452,7 +469,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-02c';
+    const PAGE_VER = '2026-12-02d';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -964,6 +981,87 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         };
     }
     const kcardHtml = (cls = '') => `<div class="kcard ${cls}"><div class="pic"><img src="assets/company/raccoon.png?v=20261125b" alt=""></div><div class="tx"><small>二十七樓・大王的山洞</small><span class="kc-who">浣熊大王</span><span class="kc-ttl">洞主・首席發光長</span><div class="kc-ln"></div><small style="letter-spacing:.12em;line-height:1.6">專收會挖的、會數錢的、<br>會閃閃發光的</small></div><span class="stamp">王</span></div>`;
+    // ---------- 發名片（使用者 2026-12-02：做個有趣的小功能 發名片）----------
+    // 公司頁有一張自己的名片（公司名、執行長、辦公室地址、一句標語、王牌員工），可以換標語、存圖片分享。
+    // 每天能發 3 張給路上的人：大部分人收下就沒了（墊桌腳、折紙飛機……），三成多會打來，委託板多一件「看了名片打來的」。不用錢。
+    const BC_DAY = 3, BC_W = 900, BC_H = 540;
+    const BC_ADDR = ['某條巷子・車庫鐵捲門後面', '老公寓二樓・樓梯有點陡', '商辦大樓・整層都是我們的', '二十七樓・電梯出來右轉', '自己的大樓・整棟都是'];
+    const BC_SLOGAN = ['準時交稿，偶爾。', '我們不加班，只是還沒下班。', '客人說要大一點，我們就大一點。', '做砸了只收一成，良心事業。', '標誌可以再閃一點。', '有問題請先洗頭再想。', '開會很短，午睡很長。', '一切都在掌握之中（大概）。', '員工都很香，尤其是雞塊。', '提案像變魔術，報價也是。', '從車庫走到這裡，靠的是運氣。', '請不要沾醬。', '我們很專業，只是看起來不像。', '交稿前一晚最有靈感。'];
+    const BC_WHO = ['電梯裡的人', '樓下早餐店老闆', '隔壁公司的實習生', '外送員', '管理員伯伯', '在超商排隊的人', '捷運上坐你旁邊的人', '來推銷保險的人', '路過的鴿子', '公園下棋的阿伯'];
+    const BC_NO = ['收下了，說會再聯絡（應該不會）。', '拿去墊桌腳了。', '折成紙飛機，飛走了。', '回你一張他自己的名片。', '說名字很好聽，但不知道你們在做什麼。', '收進皮夾，跟集點卡放在一起。', '看了很久，問你是不是詐騙。', '在背面寫了電話號碼，拿給別人了。', '說會貼在冰箱上。', '拿去當書籤。'];
+    const BC_YES = ['當場打電話來：「我有一件案子。」', '隔天就傳訊息來問報價。', '說他老闆剛好在找人做。', '翻到背面看了一下：「這個我需要。」'];
+    const bcToday = () => { if (!S.bc || S.bc.d !== today()) S.bc = { d: today(), n: 0, out: (S.bc && S.bc.out) || 0, s: (S.bc && S.bc.s) || 0 }; return S.bc; };
+    const bcLeft = () => BC_DAY - bcToday().n;
+    function meName() {
+        let n = ''; try { n = (JSON.parse(localStorage.getItem('dongbuli-me') || '{}') || {}).nick || ''; } catch (e) { }
+        if (!n && window.Line && Line.profile) n = Line.profile.name || '';
+        return [...(n || (PREVIEW ? '試玩的執行長' : '執行長本人'))].slice(0, 10).join('');
+    }
+    function aceOf() {   // 王牌員工：等級最高的，一樣高先挑特別角色
+        const a = S.staff.slice().sort((x, y) => (y.lv - x.lv) || ((y.special ? 1 : 0) - (x.special ? 1 : 0)))[0];
+        return a ? { key: spriteKey(a), name: a.special ? R.SPECIALS[a.key].name : R.staffName(a) } : null;
+    }
+    function spaced(x, t, px, py, sp, align = 'left') {   // 寬字距（canvas 的 letterSpacing 舊手機沒有）
+        const ch = [...t], w = ch.reduce((a, c) => a + x.measureText(c).width, 0) + sp * (ch.length - 1);
+        let cx = align === 'right' ? px - w : align === 'center' ? px - w / 2 : px;
+        ch.forEach(c => { x.fillText(c, cx, py); cx += x.measureText(c).width + sp; }); return w;
+    }
+    async function drawBizCard(cv) {   // 名片是「紙本」：固定用白天的顏色
+        try { await Promise.race([Promise.all(['600 52px "Noto Serif TC"', '400 24px "Noto Serif TC"', '400 18px "Noto Sans TC"'].map(f => document.fonts.load(f, S.name + meName() + '執行長員工'))), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
+        const x = cv.getContext('2d'), bc = bcToday(), serif = '"Noto Serif TC", serif', sans = '"Noto Sans TC", sans-serif';
+        x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#fcfaf8'; x.fillRect(0, 0, BC_W, BC_H);
+        let sd = 27; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;   // 紙的小點點（固定的，每次一樣）
+        for (let k = 0; k < 900; k++) { x.fillStyle = 'rgba(142,128,112,' + (.03 + rnd() * .05).toFixed(3) + ')'; x.fillRect(rnd() * BC_W, rnd() * BC_H, 1.5, 1.5); }
+        x.strokeStyle = '#dcdcdc'; x.lineWidth = 2; x.strokeRect(22, 22, BC_W - 44, BC_H - 44);
+        x.save(); x.translate(106, 108); x.rotate(-.06); x.fillStyle = '#b33a2f'; x.fillRect(-46, -46, 92, 92); x.strokeStyle = 'rgba(252,250,248,.85)'; x.lineWidth = 3; x.strokeRect(-39, -39, 78, 78);
+        x.fillStyle = '#fcfaf8'; x.font = '600 54px ' + serif; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText([...S.name][0] || '絆', 0, 3); x.restore();
+        x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+        x.fillStyle = '#2c2c2c'; x.font = '600 ' + ([...S.name].length > 9 ? 36 : 44) + 'px ' + serif; spaced(x, S.name, 176, 112, 6);
+        x.fillStyle = '#8e8070'; x.font = '400 18px ' + sans; spaced(x, BC_ADDR[S.stage] || '', 178, 150, 3);
+        x.fillStyle = '#b33a2f'; x.fillRect(178, 188, 84, 2);
+        x.fillStyle = '#8e8070'; x.font = '400 20px ' + sans; spaced(x, ceo(), 178, 252, 6);
+        x.fillStyle = '#2c2c2c'; x.font = '600 52px ' + serif; spaced(x, meName(), 176, 318, 10);
+        x.fillStyle = '#4a4a4a'; x.font = '400 24px ' + serif; spaced(x, '「' + BC_SLOGAN[bc.s % BC_SLOGAN.length] + '」', 168, 392, 2);
+        x.fillStyle = '#8e8070'; x.font = '400 16px ' + sans;
+        spaced(x, '成立第 ' + (Math.floor((now() - S.created) / 864e5) + 1) + ' 天　員工 ' + S.staff.length + ' 位　結案 ' + S.jobsDone + ' 件', 178, 474, 2);
+        spaced(x, 'No. ' + String(bc.out + 1).padStart(4, '0'), BC_W - 60, 76, 4, 'right');
+        const a = aceOf(), im = a && SP[a.key];
+        if (im && im.complete && im.naturalWidth) { const sc = Math.min(3, 150 / im.naturalHeight, 190 / im.naturalWidth); x.imageSmoothingEnabled = false;
+            x.drawImage(im, Math.round(BC_W - 62 - im.naturalWidth * sc), Math.round(440 - im.naturalHeight * sc), Math.round(im.naturalWidth * sc), Math.round(im.naturalHeight * sc)); x.imageSmoothingEnabled = true;
+            x.fillStyle = '#8e8070'; x.font = '400 14px ' + sans; spaced(x, '王牌員工・' + a.name, BC_W - 60, 474, 2, 'right'); }
+    }
+    function bizRow() {
+        const left = bcLeft();
+        return `<div class="bizrow glass" id="bizcard"><canvas id="bcThumb" width="${BC_W}" height="${BC_H}"></canvas><div><b>我的名片</b><small>${left ? '今天還能發 ' + left + ' 張・說不定有人打來接案' : '今天三張都發完了・明天再發'}<br>已經發出去 ${bcToday().out} 張</small></div><span class="go">›</span></div>`;
+    }
+    const paintBizThumb = () => { const c = $('bcThumb'); if (c) drawBizCard(c); };
+    function openBizCard() {
+        const left = bcLeft(), canShare = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'a.png', { type: 'image/png' })] })); } catch (e) { return false; } })();
+        show(`<div class="hd2"><h2>發名片</h2><button class="x" id="bcX">關</button></div>
+              <div class="bc-wrap"><canvas id="bcCv" width="${BC_W}" height="${BC_H}"></canvas></div>
+              <div class="bc-msg" id="bcMsg">${left ? `今天還能發 <b class="num">${left}</b> 張。發給路上的人，說不定有人打來接案。` : '今天三張都發完了，明天再發。'}</div>
+              <div class="cta"><button id="bcSlogan">換一句標語</button><button id="bcSave">${canShare ? '分享名片' : (window.SaveImg && SaveImg.inApp) ? '存名片圖片' : '下載名片'}</button></div>
+              <div class="cta"><button class="main num" id="bcGive" style="flex:1" ${left ? '' : 'disabled'}>${left ? '發出去（今天還有 ' + left + ' 張）' : '明天再發'}</button></div>`, { center: true });
+        const cv = $('bcCv'); drawBizCard(cv); $('bcX').onclick = () => { hide(); render(); };
+        $('bcSlogan').onclick = () => { bcToday().s++; save(); drawBizCard(cv); };
+        $('bcSave').onclick = async () => { await drawBizCard(cv); cv.toBlob(async b => { if (!b) return; const f = new File([b], 'dongbuli-card.png', { type: 'image/png' }); if (window.SaveImg) await SaveImg.save(f, { title: '丼步喱・絆 ' + S.name + '的名片', text: S.name + '・' + ceo() + ' ' + meName() }); }, 'image/png'); };
+        $('bcGive').onclick = giveBizCard;
+    }
+    let bcBusy = false;
+    async function giveBizCard() {
+        if (bcBusy || bcLeft() <= 0) return; bcBusy = true;
+        const cv = $('bcCv'); $('bcGive').disabled = true; cv.classList.remove('bc-in'); void cv.offsetWidth; cv.classList.add('bc-fly');
+        await new Promise(r => setTimeout(r, 720));
+        const bc = bcToday(), who = R.pick(BC_WHO), max = R.BOARD_MAX + (S.adUntil > now() ? 1 : 0);
+        bc.n++; bc.out++;
+        let msg;
+        if (who === '路過的鴿子') msg = `發給了<b>路過的鴿子</b>。<br>牠叼走了，往窗外飛。`;
+        else if (Math.random() < .35 && !S.tut && S.board.length < max + 2) { addCase(now()); const c = S.board[S.board.length - 1]; c.byCard = true; msg = `發給了<b>${who}</b>。<br><span class="yes">${R.pick(BC_YES)}委託板多了一件〈${esc(c.title)}〉。</span>`; }
+        else msg = `發給了<b>${who}</b>。<br>${R.pick(BC_NO)}`;
+        save(); if ($('bcMsg')) { $('bcMsg').innerHTML = msg; await drawBizCard(cv); cv.classList.remove('bc-fly'); void cv.offsetWidth; cv.classList.add('bc-in');
+            const left = bcLeft(); $('bcGive').disabled = !left; $('bcGive').textContent = left ? '再發一張（今天還有 ' + left + ' 張）' : '今天三張都發完了'; }
+        bcBusy = false;
+    }
     function cardBox() {
         if (!hasPerk('kingcard')) return '';
         const left = cardLeft(), used = left <= 0;
@@ -1340,7 +1438,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             const cl = R.CLIENTS[c.client];
             return `<div class="card glass${c.tag === 'big' ? ' big' : ''}${c.tutorial ? ' tutc' : ''}${c.easy ? ' easyc' : ''}${no ? ' cant' : ''}" data-k="${k}">${jobHtml(c)}<div><h3>〈${esc(c.title)}〉</h3><div class="who">${esc(cl.who)}・${c.tutorial ? '3 秒' : R.dur(c.m)}</div></div>
                 <div class="pay num">${R.fmt(c.gross)}<small>${c.seriesNo ? '系列 ' + c.seriesNo + ' / 5' : c.tag === 'super' || c.tag === 'rush' || c.expires - t < 3600000 ? R.clock((c.expires - t) / 1000) + ' 後撤' : ''}</small></div>
-                <div class="req"><span class="chip mute">${c.ppl} 人</span>${c.req.map(q => `<span class="chip">${reqText(q)}</span>`).join('')}${c.easy ? '<span class="chip">新手</span>' : ''}${tagChip(c)}${c.seriesNo === 5 ? '<span class="chip gold">做完送紀念品</span>' : ''}</div>${no ? `<div class="cantw">${esc(no)}</div>` : ''}</div>`;
+                <div class="req"><span class="chip mute">${c.ppl} 人</span>${c.req.map(q => `<span class="chip">${reqText(q)}</span>`).join('')}${c.easy ? '<span class="chip">新手</span>' : ''}${c.byCard ? '<span class="chip">看了名片打來的</span>' : ''}${tagChip(c)}${c.seriesNo === 5 ? '<span class="chip gold">做完送紀念品</span>' : ''}</div>${no ? `<div class="cantw">${esc(no)}</div>` : ''}</div>`;
         }).join('') || '<div class="empty glass">委託板空了・新案子等一下就來</div>';
         document.querySelectorAll('#cards .card').forEach(e => e.onclick = () => openDispatch(S.board[+e.dataset.k]));
     }
@@ -1450,6 +1548,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             const injLeft = Math.max(0, st().inject - S.inject.amt);
             B.innerHTML = `<div class="co glass"><div><b>${esc(inName())}</b><small>${inName() !== S.name ? '對外：' + esc(S.name) + '<br>' : ''}${ceo()}・成立第 ${Math.floor((now() - S.created) / 864e5) + 1} 天</small></div><div style="text-align:right"><b class="num" style="font-weight:300">${S.jobsDone} 件</b><small>做完的案子</small></div></div>
                 <div style="text-align:right;margin:-4px 2px 6px">${hasPerk('kingcave') ? '<button class="linkbtn" id="inname" style="margin-right:14px">改對內的名字</button>' : ''}<button class="linkbtn num" id="rename">更換公司行號・${R.fmt(RENAME_PRICE)}</button></div>
+                ${bizRow()}
                 <div class="lvls glass">${lvlRow(S.stage)}<div class="lvl" id="allOffices" style="display:block;text-align:center;font-size:11px;color:var(--teal);letter-spacing:.15em;padding:11px;cursor:pointer">看所有辦公室 ›</div></div>
                 ${next ? `<div class="cta"><button class="main num" id="mv" style="flex:1" ${canMove ? '' : 'disabled'}>搬到${next.name}・${R.fmt(next.cost)}${S.jobsDone < next.jobs ? '（還差 ' + (next.jobs - S.jobsDone) + ' 件）' : S.acct < next.cost ? '（帳戶還差 ' + R.fmt(next.cost - S.acct) + '）' : ''}</button></div>` : ''}
                 <div class="goal glass"><div class="gt"><span>公司帳戶 <b class="num" style="font-weight:400;color:var(--ink)">${R.fmt(S.acct)}</b></span><span class="r num">錢包 ${R.fmt(wal())}</span></div>
@@ -1464,7 +1563,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             paintThumbs(); $('allOffices').onclick = openOffices; document.querySelectorAll('.help2').forEach(e => e.onclick = openHelp);
             if ($('mv')) $('mv').onclick = async () => { if (!await ask('搬到' + next.name + '？', '用公司帳戶付 ' + R.fmt(next.cost) + '。舊燈泡會一起帶走。', { ok: '搬家' })) return; const old = st(); S.acct -= next.cost; S.stage++; S.look = S.stage; S.applicants = R.applicants(S.stage, S.hiredSp); S.staff.forEach((x, k) => walk.set(x.id, { box: true, delay: k * .35, at: null })); save(); go('office'); movedCard(old); };   // 搬家：大家扛紙箱一個一個走進新辦公室
             $('inj').onclick = () => openInject(injLeft, next);
-            $('rename').onclick = openRename; if ($('inname')) $('inname').onclick = openInName;
+            $('rename').onclick = openRename; $('bizcard').onclick = openBizCard; paintBizThumb(); if ($('inname')) $('inname').onclick = openInName;
             $('out').onclick = async () => { const n = Math.max(0, S.acct); if (!await ask('轉進錢包？', '把公司帳戶的 ' + R.fmt(n) + ' 全部轉進錢包。' + (next ? '搬家只能用公司帳戶付，' : '') + '轉出去不能直接轉回來，只能靠增資（每天最多 ' + R.fmt(st().inject) + '）。', { ok: '轉進錢包', warn: true })) return;
                 if (LIVE) { if (await serverAct('out', { type: 'companyCashOut', amount: n }, '轉進錢包 ' + R.fmt(n))) renderCompany(); return; }   // 正式：後端一次扣公司帳戶、加錢包
                 S.acct -= n; S.wallet += n; S.book.out += n; save(); renderCompany(); };
