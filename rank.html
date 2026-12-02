@@ -517,7 +517,7 @@
         const COMPANY_IND = { design: '設計工作室', soft: '軟體公司', ad: '廣告公關', arch: '建築室內', film: '影音製作', food: '餐飲顧問', idol: '娛樂經紀', logi: '物流倉儲', hotel: '旅宿經營' };   // 跟 assets/company-rules.js 的 INDUSTRIES 一樣（2026-12-02 使用者：排行榜要顯示產業）
         const wan = v => v >= 1e6 ? '$' + Math.round(v / 1e4).toLocaleString() + '萬' : v >= 1e5 ? '$' + (Math.round(v / 1e3) / 10) + '萬' : fmt(v);   // 公司的錢大：十萬以上寫「萬」，375 寬才放得下名字
         const hasCompany = () => !!(players && (COMPANY_OPEN || /[?&]company\b/.test(location.search)) && players.some(p => p.company));
-        function companyEntry(p) { const c = p.company; return c && c.earned > 0 ? { v: c.earned, main: wan(c.earned), sub: `${c.founder ? '' : '執行長 '}${p.name}・${COMPANY_IND[c.ind] || COMPANY_STAGE[c.stage] || ''}・第 ${c.days} 天`, co: c } : null; }
+        function companyEntry(p) { const c = p.company; return c && c.earned > 0 ? { v: c.earned, main: wan(c.earned), sub: `${c.founder ? '' : '執行長 '}${p.name}・${COMPANY_STAGE[c.stage] || ''}・第 ${c.days} 天`, co: c } : null; }
         function entry(p) {
             if (book === 'worth') return worthEntry(p);
             if (book === 'company') return companyEntry(p);
@@ -693,7 +693,7 @@
                     <span class="rank${place ? ' is-top' : ''}">${place ? TOP[place - 1] : r.rank}</span>
                     ${pic}
                     <span class="flex-1 min-w-0">
-                        ${r.e.co ? `<span class="flex items-center min-w-0"><span class="cplate cp${r.e.co.stage + 1}">${esc(r.e.co.name)}</span></span>`
+                        ${r.e.co ? `<span class="flex items-center min-w-0"><span class="cplate cp${r.e.co.stage + 1}">${esc(r.e.co.name)}</span></span>${COMPANY_IND[r.e.co.ind] ? `<span class="block mt-1 text-[11px] font-sans tracking-[0.15em] leading-snug text-wabi-accent">${COMPANY_IND[r.e.co.ind]}</span>` : ''}`
                         : `<span class="flex items-baseline text-sm text-wabi-dark tracking-wider"><span class="truncate min-w-0 ${place ? 'gname' : ''}">${esc(r.p.name)}</span>${r.p.me ? '<span class="me-tag shrink-0">我</span>' : ''}</span>`}
                         ${r.e.co ? `<span class="flex items-end gap-2 mt-1"><span class="flex-1 min-w-0 text-[11px] font-sans tracking-wide leading-snug text-stone-400">${r.e.co.founder ? '<span class="founder">創始執行長</span>' : ''}${esc(r.e.sub)}${r.p.me ? '<span class="me-tag">我</span>' : ''}</span><span class="shrink-0 font-sans text-sm ${place ? 'gval' : 'text-wabi-dark'}">${esc(r.e.main)}</span></span>`
                             : `<span class="block text-[11px] font-sans tracking-wide leading-snug text-stone-400">${esc(r.e.sub)}</span>`}
