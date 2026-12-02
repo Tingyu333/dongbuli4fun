@@ -29,22 +29,22 @@
 <main>
   <h1>功德嶼</h1>
   <p class="sub">我的小島外海的一座小島（樣張第二版・正上方）<br>捐香油錢、功德位階升一級，廟蓋大一級、島也跟著長</p>
-  <section class="card"><div class="h"><span class="no">零</span><span class="name">霧裡的島</span><span class="tag">路人</span></div><canvas id="s0" width="240" height="200"></canvas>
+  <section class="card"><div class="h"><span class="no">零</span><span class="name">霧裡的島</span><span class="tag">路人</span></div><canvas id="s0" width="380" height="320"></canvas>
     <p class="d">外海一座被霧蓋住的小島，看得到、上不去。</p></section>
   <p class="arrow">↓ 善信（捐滿 1 萬）</p>
-  <section class="card"><div class="h"><span class="no">壹</span><span class="name">土地公祠</span><span class="tag">老榕樹下</span></div><canvas id="s1" width="240" height="200"></canvas>
+  <section class="card"><div class="h"><span class="no">壹</span><span class="name">土地公祠</span><span class="tag">老榕樹下</span></div><canvas id="s1" width="380" height="320"></canvas>
     <p class="d">霧散了，木棧橋接上主島。老榕樹下一間土地公祠：燕尾脊、脊中寶珠、朱門加對聯；門前香爐、旁邊小金爐；簷下五顆小燈（太歲、月老、光明、財神、文昌）。</p></section>
   <p class="arrow">↓ 功德主（捐滿 5 萬）・島約 2.4 倍</p>
-  <section class="card"><div class="h"><span class="no">貳</span><span class="name">單殿小廟</span><span class="tag">有廟埕了</span></div><canvas id="s2" width="240" height="200"></canvas>
+  <section class="card"><div class="h"><span class="no">貳</span><span class="name">單殿小廟</span><span class="tag">有廟埕了</span></div><canvas id="s2" width="380" height="320"></canvas>
     <p class="d">歇山頂正殿（脊上葫蘆、兩條小龍）、捲棚拜亭、白石廟埕、天公爐、一對石獅、宮燈柱。土地公遷到右前角，改稱福德祠，照樣有香火；左前角是金爐。</p></section>
   <p class="arrow">↓ 大護法（捐滿 20 萬）・島約 5 倍</p>
-  <section class="card"><div class="h"><span class="no">參</span><span class="name">三川殿・正殿</span><span class="tag">兩進、鐘鼓樓</span></div><canvas id="s3" width="240" height="200"></canvas>
+  <section class="card"><div class="h"><span class="no">參</span><span class="name">三川殿・正殿</span><span class="tag">兩進、鐘鼓樓</span></div><canvas id="s3" width="380" height="320"></canvas>
     <p class="d">前面三川殿（三川脊：中段抬高，一共 6 個燕尾尖，脊上雙龍搶珠），後面正殿（雙龍拜塔），兩側護廊、中庭。左鼓右鐘，一對鐘鼓樓。後山三團樹、南岸咕咾石護岸。</p></section>
   <p class="arrow">↓ 活菩薩（捐滿 100 萬）・島約 9 倍</p>
-  <section class="card"><div class="h"><span class="no">肆</span><span class="name">三進兩廊</span><span class="tag">最華麗、最莊嚴</span></div><canvas id="s4" width="240" height="200"></canvas>
+  <section class="card"><div class="h"><span class="no">肆</span><span class="name">三進兩廊</span><span class="tag">最華麗、最莊嚴</span></div><canvas id="s4" width="380" height="320"></canvas>
     <p class="d">回字形：三川殿（五門、四根龍柱）、龍虎護室、後殿（脊上福祿壽三仙）圍成一圈，正殿獨立在正中央：重簷歇山、全島唯一的金黃琉璃瓦、雙龍拜塔。前面大廟埕、中軸御路、天公爐、石獅、金爐、福德祠、八根宮燈柱；南緣三間四柱的石牌樓、石堤、石階下海；橋換成石欄杆橋。左邊老榕和姻緣樹，右邊敬字亭、雞蛋花、放生池。</p></section>
   <h2>晚上・五種燈都點著</h2>
-  <section class="card"><div class="h"><span class="name">活菩薩的夜</span><span class="tag">燈油燒完就安靜地暗</span></div><canvas id="night" width="240" height="200"></canvas>
+  <section class="card"><div class="h"><span class="name">活菩薩的夜</span><span class="tag">燈油燒完就安靜地暗</span></div><canvas id="night" width="380" height="320"></canvas>
     <div class="legend"><b>光明燈</b><span>正殿（全島最亮）、兩側燈牆</span><b>太歲燈</b><span>後殿左段，橘紅</span><b>文昌燈</b><span>後殿右段＋敬字亭，冷白</span><b>月老燈</b><span>左邊護室＋姻緣樹，粉紅</span><b>財神燈</b><span>右前角福德祠，金黃</span></div>
     <p class="d">不管點沒點燈都亮的：三川殿簷下五盞宮燈、宮燈柱、天公爐炭火、金爐口、屋脊的燈、石階前的海面倒影。</p></section>
 </main>
@@ -129,14 +129,17 @@ const C = {   // 設計師給的色票（亮、本、暗）
   qing: ['#8e959a', '#6b7378', '#474e53'], bronze: ['#c9a24a', '#9a7a33', '#6a5222'], brick: ['#c8724f', '#a85538', '#7a3a26'], coral: ['#cfc6b0', '#b3a990', '#8a8170'],
   shu: '#b33a2f', sh: 'rgba(30,40,30,.24)', smoke: 'rgba(240,236,228,.7)'
 };
-const CX = 142, CY = 104, AX = 142;
+let CX = 142, CY = 104; const AX = 142;
+// 2026-12-02「都改」：正上方也照善信的比例，島比廟大一圈、四周種樹。畫布 380 × 320，島中心 (196, 170)；廟照舊的座標畫，用 translate(54, 66) 搬過去
+const NCX = 196, NCY = 170, TDX = 54, TDY = 66;
 const JIAN = [C.blue[1], C.yellow[1], C.green[1], C.red[1]];   // 剪黏四色
 
 // ---- 地形 ----
 // 島：橢圓＋一點起伏；flat 是最後一階的石堤（y 大於它就是海）
 function ground(x, W, H, o) {
   const { hw, hh, seed = 0, flat = 0 } = o;
-  const inIsle = (a, b) => { const ang = Math.atan2(b - CY, a - CX), k = 1 + Math.sin(ang * 3 + seed) * .035 + Math.sin(ang * 7 + seed * 2) * .02; const d = Math.hypot((a - CX) / hw, (b - CY) / hh) / k; return flat && b >= flat ? 9 : d; };
+  const rawD = (a, b) => { const ang = Math.atan2(b - CY, a - CX), k = 1 + Math.sin(ang * 3 + seed) * .035 + Math.sin(ang * 7 + seed * 2) * .02; return Math.hypot((a - CX) / hw, (b - CY) / hh) / k; };
+  const inIsle = (a, b) => flat && b >= flat ? 9 : rawD(a, b);
   for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) {
     const n = hash(a + seed, b), sl = 18 + Math.round(Math.sin((b + seed) / 11) * 2 + Math.sin((b + seed) / 4));
     const d = inIsle(a, b), edge = (1 - d) * Math.min(hw, hh);   // 離海岸幾顆（島裡面是正的）
@@ -146,7 +149,7 @@ function ground(x, W, H, o) {
     else if (d < 1 && edge > 6) c = n > .9 ? K.g3 : n > .74 ? K.g2 : n < .05 ? K.g4 : K.g1;
     else if (d < 1) { c = n > .85 ? K.sand2 : n < .08 ? K.sand3 : K.sand; if (edge > 5 && (a + b) % 2) c = K.g2; }
     else {
-      const t = Math.min(a - sl, (d - 1) * Math.min(hw, hh), flat && b >= flat ? (b - flat) : 99), dith = lim => t < lim || (t < lim + 3 && (a + b) % 2 === 0);
+      const t = Math.min(a - sl, (d - 1) * Math.min(hw, hh), flat && b >= flat && rawD(a, b) < 1 ? (b - flat) : 99), dith = lim => t < lim || (t < lim + 3 && (a + b) % 2 === 0);
       c = t < 1.6 && n > .2 ? SEA.foam : dith(4) ? SEA.shallow : dith(11) ? SEA.sea2 : dith(26) ? SEA.sea : SEA.deep;
       if (n > .992) c = SEA.foam;
     }
@@ -334,31 +337,54 @@ function fog(x, hw, hh) {
 const FIVE = [['taisui', '#ff8a4c'], ['yuelao', '#ff9aae'], ['guangming', '#fff3c8'], ['caishen', '#ffc94a'], ['wenchang', '#dff0ff']];
 
 // ===== 四階 =====
-const STAGES = [{ hw: 30, hh: 26 }, { hw: 30, hh: 26 }, { hw: 46, hh: 40 }, { hw: 64, hh: 62 }, { hw: 82, hh: 88 }];
-const bridgeY = s => s.hh >= 88 ? 178 : Math.round(CY + s.hh * .55);
-const westX = (s, y) => Math.round(CX - s.hw * Math.sqrt(Math.max(0, 1 - ((y - CY) / s.hh) ** 2)));
+const STAGES = [{ hw: 30, hh: 26 }, { hw: 30, hh: 26 }, { hw: 66, hh: 60 }, { hw: 92, hh: 86 }, { hw: 122, hh: 124 }];
+const BOX = [null, [118, 78, 154, 112], [100, 60, 186, 128], [80, 38, 194, 150], [60, 12, 222, 186]];   // 廟（舊座標）佔的範圍，種樹要避開
+const FRONT = [0, 107, 124, 146, 172];                                                                   // 廟最前面（舊座標的 y），參道從這裡往下
+const westX = (s, y) => Math.round(NCX - s.hw * Math.sqrt(Math.max(0, 1 - ((y - NCY) / s.hh) ** 2)));
+function gardenTD(x, s, lv, by, inIsle, flat) {
+  const b = BOX[lv].map((v, k) => v + (k % 2 ? TDY : TDX)), fy = FRONT[lv] + TDY, out = [];
+  for (let k = 0; k < 900 && out.length < Math.round(s.hw * s.hh / 150); k++) {
+    const a = Math.round(NCX + (hash(k, lv * 13) * 2 - 1) * s.hw), c = Math.round(NCY + (hash(lv * 13, k) * 2 - 1) * s.hh);
+    if (inIsle(a, c) > .82 || (flat && c > flat - 18)) continue;
+    if (a > b[0] - 8 && a < b[2] + 8 && c > b[1] - 8 && c < b[3] + 8) continue;
+    if (Math.abs(a - NCX) < 12 && c > fy - 4) continue; if (Math.abs(c - by) < 10 && a < NCX + 8) continue;
+    if (out.some(([p, q]) => Math.hypot(a - p, c - q) < 13)) continue;
+    out.push([a, c]);
+  }
+  out.sort((p, q) => p[1] - q[1]).forEach(([a, c], k) => { const t = k % 5; if (t === 1) juniper(x, a, c); else if (t === 2) frangipani(x, a, c); else if (t === 4 && lv > 1) banyan(x, a, c, 8, 6); else tree(x, a, c, 5); });
+}
 function base(id, lv) {
   const { x, W, H } = make(id), s = STAGES[lv];
-  const inIsle = ground(x, W, H, { ...s, seed: lv * 5, flat: lv === 4 ? 184 : 0 });
-  tree(x, 8, 24, 6); tree(x, 10, 160, 5);
-  return { x, s, inIsle };
+  CX = NCX; CY = NCY;
+  const flat = lv === 4 ? NCY + Math.round(s.hh * .8) : 0;
+  const inIsle = ground(x, W, H, { ...s, seed: lv * 5, flat });
+  tree(x, 8, 24, 6); tree(x, 10, 240, 5);
+  if (lv === 0) return { x, s, inIsle };
+  const by = lv === 4 ? flat - 24 : Math.round(NCY + s.hh * .62), wx = westX(s, by), fy = FRONT[lv] + TDY;
+  if (lv === 3) coralShore(x, inIsle, NCY + 30, NCY + s.hh + 2);
+  if (lv === 4) {   // 石堤＋石欄杆在島的前緣，中軸石階下海；參道兩邊宮燈柱
+    for (let j = flat - 10; j < flat; j++) for (let i = NCX - s.hw; i < NCX + s.hw; i++) { if (inIsle(i, flat - 11) > 1.02 && inIsle(i, j) > 1.02) continue; const n = hash(i, j); P(x, i, j, j === flat - 10 ? C.stone[0] : j > flat - 3 ? C.stone[2] : ((i + (j % 4 < 2 ? 0 : 3)) % 6 === 0 || j % 4 === 0 ? C.stone[3] : n > .85 ? C.stone[0] : C.stone[1])); }
+    for (let k = 0; k < 4; k++) R(x, NCX - 8, flat + k * 2, 16, 2, k % 2 ? C.stone[1] : C.stone[0]);
+    stoneBridge(x, 18, wx + 4, by);
+  } else woodBridge(x, 18, wx + 3, by);
+  stonePath(x, [[wx + 2, by - 1, NCX - 1, by - 1], [NCX - 1, fy, NCX - 1, lv === 4 ? flat - 10 : by - 1]], lv === 4 ? 5 : 3);
+  gardenTD(x, s, lv, by, inIsle, flat);
+  if (lv === 4) for (let v = fy + 8; v < flat - 12; v += 10) { palacePost(x, NCX - 8, v); palacePost(x, NCX + 7, v); }
+  CX = 142; CY = 104; x.save(); x.translate(TDX, TDY);
+  return { x, s, inIsle, flat };
 }
-function draw0(id) { const { x, s } = base(id, 0); fog(x, s.hw, s.hh); gull(x, 80, 60); gull(x, 90, 56); gull(x, 200, 170); }
+function draw0(id) { const { x, s } = base(id, 0); fog(x, s.hw, s.hh); CX = 142; CY = 104; gull(x, 120, 110); gull(x, 130, 106); gull(x, 300, 260); }
 function draw1(id) {   // 善信：老榕下的土地公祠
-  const { x, s } = base(id, 1), by = bridgeY(s), wx = westX(s, by);
-  woodBridge(x, 18, wx + 3, by);
-  stonePath(x, [[wx + 2, by - 1, AX - 1, by - 1], [AX - 1, 107, AX - 1, by - 1]]);
+  const { x, s } = base(id, 1);
   banyan(x, 131, 89, 10, 8);
   tudiShrine(x, 134, 92, 16, 9, 3);
   FIVE.forEach(([, c], i) => { R(x, 135 + i * 3, 101, 2, 2, C.red[1]); P(x, 135 + i * 3, 102, C.nail[1]); });
   censer(x, 141, 106); goldFurnace(x, 124, 104, 7, 4);
-  gull(x, 70, 40); gull(x, 210, 170);
+  x.restore(); gull(x, 90, 70); gull(x, 330, 280);
 }
 function draw2(id) {   // 功德主：單殿小廟
-  const { x, s } = base(id, 2), by = bridgeY(s), wx = westX(s, by);
+  const { x, s } = base(id, 2), by = 160;
   banyan(x, 112, 84, 11, 9); juniper(x, 124, 72); juniper(x, 160, 72); frangipani(x, 174, 92);
-  woodBridge(x, 18, wx + 3, by);
-  stonePath(x, [[wx + 2, by - 1, AX - 1, by - 1], [AX - 1, 124, AX - 1, by - 1]]);
   paving(x, 120, 108, 44, 16, 6);
   xieshan(x, 124, 78, 36, 18, { sh: 5 }); facade(x, 124, 96, 36, 4, [[139, 6], [130, 3], [151, 3]], { pillars: [136, 146] });
   gourd(x, 141, 83); dragon(x, 131, 86, 7, 1); dragon(x, 146, 86, 7, -1);
@@ -366,15 +392,13 @@ function draw2(id) {   // 功德主：單殿小廟
   lion(x, 129, 107, false); lion(x, 152, 107, true);
   tiangongLu(x, 139, 117, false);
   goldFurnace(x, 108, 118, 10, 6); tudiShrine(x, 166, 110, 12, 7, 3, true);
-  [[136, 129], [148, 129], [124, by - 4], [132, by - 4]].forEach(([a, b]) => palacePost(x, a, b));
+  [[136, 129], [148, 129]].forEach(([a, b]) => palacePost(x, a, b));
+  x.restore();
 }
 function draw3(id) {   // 大護法：三川殿＋正殿、鐘鼓樓
-  const { x, s, inIsle } = base(id, 3), by = bridgeY(s), wx = westX(s, by);
-  coralShore(x, inIsle, 130, 170);
+  const { x, s } = base(id, 3), by = 160;
   forest(x, [[118, 52, 8], [142, 48, 9], [166, 52, 8]]);
   banyan(x, 92, 120, 11, 9); tree(x, 90, 88, 6);
-  woodBridge(x, 18, wx + 3, by);
-  stonePath(x, [[wx + 2, by - 1, AX - 1, by - 1], [AX - 1, 146, AX - 1, by - 1]]);
   paving(x, 110, 124, 64, 22, 6); for (let j = 124; j < 146; j++) for (let i = 138; i < 147; i++) if ((i - 138) % 6 && (j - 124) % 6) P(x, i, j, '#efe9de');
   paving(x, 118, 88, 48, 16, 6, true);   // 中庭
   wing(x, 110, 66, 8, 38); wing(x, 166, 66, 8, 38);
@@ -390,15 +414,10 @@ function draw3(id) {   // 大護法：三川殿＋正殿、鐘鼓樓
   tiangongLu(x, 138, 136, true);
   goldFurnace(x, 112, 142, 11, 7); tudiShrine(x, 160, 132, 12, 7, 3, true);
   [[112, 128], [172, 128], [112, 136], [172, 140], [124, 145], [160, 145]].forEach(([a, b]) => palacePost(x, a, b));
+  x.restore();
 }
 function draw4(id, night = false) {   // 活菩薩：三進兩廊、回字形、牌樓、石堤
-  const { x, s } = base(id, 4), by = bridgeY(s);
-  // 石堤＋石欄杆（y 174～184），中軸 4 階石階下海
-  for (let j = 174; j < 184; j++) for (let i = 70; i < 214; i++) { const n = hash(i, j); P(x, i, j, j === 174 ? C.stone[0] : j > 181 ? C.stone[2] : ((i + (j % 4 < 2 ? 0 : 3)) % 6 === 0 || j % 4 === 0 ? C.stone[3] : n > .85 ? C.stone[0] : C.stone[1])); }
-  for (let i = 70; i < 214; i++) { P(x, i, 172, C.stone[0]); if ((i - 70) % 6 === 0) R(x, i, 171, 2, 2, C.stone[1]); }
-  for (let k = 0; k < 4; k++) R(x, 134, 184 + k * 2, 16, 2, k % 2 ? C.stone[1] : C.stone[0]);
-  for (let k = 0; k < 3; k++) for (let i = 0; i < 6; i++) P(x, 132 + k * 9 + i % 2, 194 + i, 'rgba(244,252,250,.6)');
-  stoneBridge(x, 18, 72, by);
+  const { x, s } = base(id, 4);
   // 庭園：後山林、老榕和石椅、姻緣樹、敬字亭、雞蛋花、放生池
   forest(x, [[104, 24, 8], [124, 21, 9], [142, 20, 9], [160, 21, 9], [180, 24, 8]]);
   banyan(x, 76, 130, 12, 10); R(x, 70, 144, 5, 2, C.stone[1]); R(x, 80, 144, 5, 2, C.stone[1]);
@@ -434,20 +453,22 @@ function draw4(id, night = false) {   // 活菩薩：三進兩廊、回字形、
   goldFurnace(x, 100, 162, 14, 10); tudiShrine(x, 172, 150, 14, 8, 4, true);
   [138, 147, 156, 165].forEach(v => { palacePost(x, 98, v); palacePost(x, 185, v); });
   paifang(x, 122, 172, 40);
-  if (!night) { gull(x, 40, 120); gull(x, 226, 186); }
+  x.restore();
+  if (!night) { gull(x, 40, 150); gull(x, 340, 300); }
   return x;
 }
 // 夜：蓋一層夜色（multiply），再把燈加亮（lighter），一圈一圈往外淡
 function glow(x, a, b, r, col, k = 1) { x.save(); x.globalCompositeOperation = 'lighter'; [[r, .09], [r * .65, .13], [r * .35, .2]].forEach(([rr, al]) => { x.globalAlpha = al * k; circ(x, Math.round(a), Math.round(b), Math.max(1, Math.round(rr)), col); }); x.restore(); }
 function night4(id) {
   const x = draw4(id, true);
-  x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = '#56679e'; x.fillRect(0, 0, 240, 200); x.restore();
+  x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = '#56679e'; x.fillRect(0, 0, x.canvas.width, x.canvas.height); x.restore();
+  { const fl = NCY + Math.round(STAGES[4].hh * .8); for (let k = 0; k < 3; k++) for (let i = 0; i < 8; i++) { x.save(); x.globalAlpha = .45; P(x, NCX - 7 + k * 7 + (i % 2), fl + 9 + i, '#ffcf7a'); x.restore(); } for (let v = FRONT[4] + TDY + 8; v < fl - 12; v += 10) { glow(x, NCX - 7, v - 7, 5, '#f6cd72'); glow(x, NCX + 8, v - 7, 5, '#f6cd72'); } }
+  x.save(); x.translate(TDX, TDY);
   // 一直亮的：三川殿簷下五盞宮燈、宮燈柱、天公爐炭火、金爐口、屋脊 LED、海面倒影
   [126, 134, 142, 150, 158].forEach(u => { R(x, u - 1, 127, 2, 2, '#ffd27a'); glow(x, u, 128, 6, '#ffd27a'); });
   [138, 147, 156, 165].forEach(v => { glow(x, 99, v - 7, 5, '#f6cd72'); glow(x, 186, v - 7, 5, '#f6cd72'); R(x, 98, v - 8, 2, 2, '#ffe9a8'); R(x, 185, v - 8, 2, 2, '#ffe9a8'); });
   glow(x, 142, 140, 7, '#ff9a3c'); glow(x, 105, 158, 5, '#ff8a3c');
   for (const [l, r, y] of [[109, 175, 113], [131, 153, 110], [127, 157, 72], [108, 176, 39]]) for (let i = l; i <= r; i += 3) { x.save(); x.globalAlpha = .6; P(x, i, y, '#ffe08a'); x.restore(); }
-  for (let k = 0; k < 3; k++) for (let i = 0; i < 8; i++) { x.save(); x.globalAlpha = .45; P(x, 134 + k * 7 + (i % 2), 192 + i, '#ffcf7a'); x.restore(); }
   R(x, 140, 161, 4, 1, '#ffe9a8');   // 牌樓匾額微微亮
   // 五種燈（點了才亮）
   glow(x, 142, 76, 16, '#fff3c8', 1.3); for (let j = 66; j < 86; j += 2) { P(x, 118, j, '#fff8e0'); P(x, 165, j, '#fff8e0'); } R(x, 138, 87, 8, 2, '#fff3c8');   // 光明燈：正殿
@@ -455,6 +476,7 @@ function night4(id) {
   glow(x, 170, 50, 9, '#dff0ff'); [164, 168, 172, 176].forEach(u => P(x, u, 50, '#dff0ff')); glow(x, 203, 50, 4, '#dff0ff');   // 文昌：後殿右＋敬字亭
   glow(x, 101, 82, 8, '#ff9aae'); glow(x, 78, 104, 9, '#ff9aae'); [[-3, 107], [2, 105], [4, 108]].forEach(([u, v]) => P(x, 78 + u, v, '#ffc2cf'));   // 月老：左護室＋姻緣樹
   glow(x, 179, 160, 9, '#ffc94a'); R(x, 177, 159, 4, 2, '#ffd970');   // 財神：福德祠
+  x.restore();
 }
 draw0('s0'); draw1('s1'); draw2('s2'); draw3('s3'); draw4('s4'); night4('night');
 </script>

@@ -481,23 +481,27 @@ function roof(x, i0, i1, j0, j1, ze, zr, col, o = {}) {
   qI(x, [[i0 - RO, j0 - RO, ze], [i1 + RO, j0 - RO, ze], [i1 + RO, RY, zr], [i0 - RO, RY, zr]], shade(base, -.3));
   // 東端：歇山的斜裙＋山花三角
   if (xie) {
-    qI(x, [[i1 + RO, j0 - RO, ze], [i1 + RO, j1 + RO, ze], [i1 - .15, j1 - .1, ze + sk], [i1 - .15, j0 + .1, ze + sk]], shade(base, -.32));
+    { const upE = o.qiao ?? Math.max(2, Math.round((zr - ze) * .22)); qI(x, [[i1 + RO, j0 - RO, ze + upE], [i1 + RO, j1 + RO, ze + upE], [i1 - .15, j1 - .1, ze + sk], [i1 - .15, j0 + .1, ze + sk]], shade(base, -.32)); }
     qI(x, [[i1 - .15, j0 + .1, ze + sk], [i1 - .15, j1 - .1, ze + sk], [i1 - .15, RY, zr]], C.ridge[1]);
     qI(x, [[i1 - .14, RY - .25, ze + sk + 2], [i1 - .14, RY + .25, ze + sk + 2], [i1 - .14, RY, zr - 3]], C.blue[1]);
     const [u, v] = iso(i1 - .14, RY, ze + sk + (zr - ze - sk) * .45); R(x, u - 1, v, 2, 3, C.nail[1]);
   } else qI(x, [[i1, j0, ze], [i1, j1, ze], [i1, RY, zr]], shade(C.stone[1], -.15));
-  // 前坡
-  const F = [[i0 - RO, RY, zr], [i1 + RO, RY, zr], [i1 + RO, j1 + RO, ze], [i0 - RO, j1 + RO, ze]];
-  qI(x, F, base);
-  for (let i = i0 - RO + .25; i < i1 + RO - .05; i += .25) { lineI(x, [i, RY, zr], [i, j1 + RO, ze], shade(base, -.16)); lineI(x, [i - .05, RY, zr], [i - .05, j1 + RO, ze], shade(base, .1)); }
-  const rows = o.rows || 4; for (let k = 1; k < rows; k++) { const t = k / rows; lineI(x, [i0 - RO, RY + t * (j1 + RO - RY), zr + t * (ze - zr)], [i1 + RO, RY + t * (j1 + RO - RY), zr + t * (ze - zr)], shade(base, -.2)); }
-  qI(x, [[i0 - RO, j1 + RO, ze], [i1 + RO, j1 + RO, ze], [i1 + RO, j1 + RO, ze - 2], [i0 - RO, j1 + RO, ze - 2]], shade(base, -.35));   // 簷口
-  for (let i = i0 - RO; i <= i1 + RO; i += .17) { const [u, v] = iso(i, j1 + RO, ze); P(x, u, v, o.gold ? C.nail[0] : shade(base, .25)); }                    // 瓦當（豪華的殿用金色）
-  if (o.gold) { lineI(x, [i0 - RO, j1 + RO, ze - 2], [i1 + RO, j1 + RO, ze - 2], C.nail[1]); lineI(x, [i1 + RO, RY, zr - 1], [i1 + RO, j1 + RO, ze - 1], C.nail[2]); }
-  qI(x, [[i1 + RO, RY, zr], [i1 + RO, j1 + RO, ze], [i1 + RO, j1 + RO, ze - 2], [i1 + RO, RY, zr - 2]], shade(base, -.42));                 // 坡的厚度
-  // 翹角：前坡兩個角往上翹一點
-  [[i0 - RO, -1], [i1 + RO, 1]].forEach(([i, s]) => { const [u, v] = iso(i, j1 + RO, ze); P(x, u + s, v - 1, shade(base, .1)); P(x, u + s * 2, v - 2, shade(base, .1)); P(x, u + s * 2, v - 3, C.ridge[0]); });
-  if (o.gold) [[i0 - RO, -1], [i1 + RO, 1]].forEach(([i, s2]) => { const [u, v] = iso(i, j1 + RO, ze); R(x, u + s2 * 2 - 1, v - 7, 2, 4, C.green[1]); P(x, u + s2 * 2 - 1, v - 7, C.yellow[0]); P(x, u + s2 * 3, v - 8, C.red[1]); });   // 角上的剪黏鳳
+  // 前坡（2026-12-02「都改」：改成台灣廟的凹曲屋面——靠脊陡、靠簷緩；簷口兩端往上翹〔起翹〕、脊中間低兩端高〔生起〕）
+  const iL = i0 - RO, iR = i1 + RO, jE = j1 + RO, up = o.qiao ?? Math.max(2, Math.round((zr - ze) * .22)), sg = o.sheng ?? 3;
+  const S = (t, f) => { const e = Math.abs(2 * t - 1), zR = zr + sg * (2 * t - 1) ** 2, zE = ze + up * e ** 5; return [iL + (iR - iL) * t + (t < .5 ? -1 : 1) * .12 * e ** 6 * f, RY + (jE - RY) * f, zE + (zR - zE) * (1 - f) ** 1.7]; };
+  const NB = 10, NT = Math.max(12, Math.round((iR - iL) * 5));
+  for (let k = 0; k < NB; k++) for (let m = 0; m < NT; m++) { const f0 = k / NB, f1 = (k + 1) / NB, t0 = m / NT, t1 = (m + 1) / NT; qI(x, [S(t0, f0), S(t1, f0), S(t1, f1), S(t0, f1)], base); }
+  const poly2 = (pts, c, dy = 0) => { for (let k = 0; k < pts.length - 1; k++) { const p = iso(...pts[k]), q = iso(...pts[k + 1]); lineS(x, Math.round(p[0]), Math.round(p[1]) + dy, Math.round(q[0]), Math.round(q[1]) + dy, c); } };
+  const nStr = Math.round((iR - iL) / .25);
+  for (let m = 1; m < nStr; m++) { const t = m / nStr, ln = []; for (let k = 0; k <= NB; k++) ln.push(S(t, k / NB)); poly2(ln, shade(base, -.16)); const t2 = t - .3 / nStr, ln2 = []; for (let k = 0; k <= NB; k++) ln2.push(S(t2, k / NB)); poly2(ln2, shade(base, .1)); }   // 筒瓦一壠一壠（順著弧往下）
+  const rows = o.rows || 4; for (let r = 1; r < rows; r++) { const f = 1 - (1 - r / rows) ** 1.3, ln = []; for (let m = 0; m <= NT; m++) ln.push(S(m / NT, f)); poly2(ln, shade(base, -.2)); }
+  const eave = []; for (let m = 0; m <= NT; m++) eave.push(S(m / NT, 1));
+  poly2(eave, shade(base, -.35), 1); poly2(eave, shade(base, -.35), 2);                                                             // 簷口的厚度
+  for (let m = 0; m <= NT * 2; m += 1) { const [u, v] = iso(...S(m / (NT * 2), 1)); if (m % 2 === 0) P(x, Math.round(u), Math.round(v), o.gold ? C.nail[0] : shade(base, .25)); }   // 瓦當（豪華的殿用金色）
+  if (o.gold) poly2(eave, C.nail[1], 3);
+  { const ln = []; for (let k = 0; k <= NB; k++) ln.push(S(1, k / NB)); poly2(ln, shade(base, -.42), 1); poly2(ln, shade(base, -.42), 2); if (o.gold) poly2(ln, C.nail[2], 2); }   // 東端坡的厚度
+  // 翹角：簷口兩端的尖再往外上方勾一點
+  [[0, -1], [1, 1]].forEach(([t, s2]) => { const [u, v] = iso(...S(t, 1)); const U = Math.round(u), V = Math.round(v); P(x, U + s2, V - 1, shade(base, .15)); P(x, U + s2 * 2, V - 2, C.ridge[0]); P(x, U + s2 * 2, V - 3, C.ridge[0]); if (o.gold) { R(x, U + s2 * 2 - 1, V - 8, 2, 4, C.green[1]); P(x, U + s2 * 2 - 1, V - 8, C.yellow[0]); P(x, U + s2 * 3, V - 9, C.red[1]); } });
   if (o.noRidge) return;
   ridgeLine(x, [i0 - RO + .1, RY, zr], [i1 + RO - .1, RY, zr], o.sheng ?? 3, o.yan !== false, o.yanUp ?? 7);
 }
