@@ -69,6 +69,7 @@
         .hint { position: absolute; left: 12px; bottom: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(30, 40, 30, .55); color: #f3f1ec; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .08em; pointer-events: none; transition: opacity .3s; }
         .mini { position: absolute; right: 10px; top: 10px; width: 92px; border: 2px solid #f3f1ec; border-radius: 4px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); image-rendering: pixelated; pointer-events: none; }
         .zoomout { position: absolute; right: 10px; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(252, 250, 248, .92); color: rgb(44 44 44); font-size: 22px; line-height: 40px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); touch-action: manipulation; }
+        .toisle { position: absolute; left: 52px; top: 10px; height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid rgba(243, 241, 236, .6); background: rgba(30, 40, 30, .5); color: #f3f1ec; font-family: 'Noto Serif TC', serif; font-size: 13px; letter-spacing: .12em; line-height: 32px; text-decoration: none; touch-action: manipulation; white-space: nowrap; }
         .dn { position: absolute; left: 10px; top: 10px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(243, 241, 236, .6); background: rgba(30, 40, 30, .5); color: #f3f1ec; font-family: 'Noto Serif TC', serif; font-size: 14px; line-height: 1; touch-action: manipulation; }
         .worth { margin-left: auto; flex: none; padding: 0; border: 0; background: none; font: inherit; letter-spacing: .06em; color: rgb(var(--wabi-shu)); cursor: pointer; }
         #nextTier { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; padding: 0 0 4px; margin-bottom: -4px; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; cursor: pointer; }
@@ -366,6 +367,7 @@
             <div id="tutPin" class="pin tutpin" hidden>點這裡</div>
             <div id="tut" class="tut" hidden><b id="tutN"></b><span id="tutT"></span><button type="button" id="tutSkip">略過</button></div>
             <button type="button" id="dn" class="dn" aria-label="切換晝夜">夜</button>
+            <a class="toisle" href="gongdeyu.html" aria-label="過橋去功德嶼">功德嶼 →</a>
             <p id="hint" class="hint">點兩下放大・點設施看看</p>
             <div id="card" class="card" role="dialog" aria-live="polite"></div>
         </div>

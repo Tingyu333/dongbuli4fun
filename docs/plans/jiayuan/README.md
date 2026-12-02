@@ -318,7 +318,7 @@
 
 ## 功德嶼（2026-12-02，樣張）
 
-使用者：「想增加一座聯外島嶼，跟功德有關」→「先設計畫面給我看看」。**樣張 2026-12-02 定稿**（三位審稿看了七輪）：正上方 `gongde-isle.html`、2.5D 和廟會 `gongde-isle-iso.html`，對照圖 `gongde-isle-iso-4day.png`、`gongde-isle-iso-4night.png`、`gongde-fair-4day.png`、`gongde-fair-4night.png`、`gongde-isle-stages-v5.png`；審稿和每一輪改了什麼在 `gongde-temple-review.md`。還沒做進遊戲。
+使用者：「想增加一座聯外島嶼，跟功德有關」→「先設計畫面給我看看」。**樣張 2026-12-02 定稿**（三位審稿看了七輪）：正上方 `gongde-isle.html`、2.5D 和廟會 `gongde-isle-iso.html`，對照圖 `gongde-isle-iso-4day.png`、`gongde-isle-iso-4night.png`、`gongde-fair-4day.png`、`gongde-fair-4night.png`、`gongde-isle-stages-v5.png`；審稿和每一輪改了什麼在 `gongde-temple-review.md`。**2026-12-02 做進遊戲了**：`gongdeyu.html`（見 `docs/pages/gongdeyu.md`），畫圖程式的原始碼搬到 `tools/gongdeyu/src/`。
 - 構想：主島外海一座小島，**照功德位階長**，不用錢包買：路人（霧裡看得到、上不去）→ 善信（霧散、木棧橋、土地公小祠）→ 功德主（石板路、四座石燈籠）→ 大護法（鐘樓）→ 活菩薩（大殿、光明燈塔、月老樹、紅燈籠，小祠併進大殿）。
 - 晚上：五種燈有燈油的那一處亮（光明燈＝燈塔、財神燈＝紅燈籠、月老燈＝紅線樹、太歲燈＝香爐、文昌燈＝鐘樓）。
 - 另一種接法：渡船（兩邊小木台、紅篷渡船）。

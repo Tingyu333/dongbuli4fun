@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的小島：功德嶼 2.5D（樣張）</title>
+<!-- 2026-12-02 使用者：「點進去會有 2.5D 的視角」。照廟宇設計師第 7～9 題（gongde-temple-review.md）畫活菩薩那一階。還不是遊戲本身。 -->
+<style>
+  :root { --bg: #fcfaf8; --text: #4a4a4a; --dark: #2c2c2c; --accent: #8e8070; --sub: #dcdcdc; --shu: #b33a2f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans TC', 'PingFang TC', sans-serif; }
+  main { max-width: 390px; margin: 0 auto; padding: 22px 13px 28px; }
+  h1 { font-family: 'Noto Serif TC', serif; font-weight: 300; font-size: 20px; letter-spacing: .3em; color: var(--dark); margin: 0; text-align: center; }
+  .sub { text-align: center; font-size: 11px; letter-spacing: .12em; color: var(--accent); margin: 6px 0 10px; line-height: 1.7; }
+  .card { border: 1px solid var(--sub); border-radius: 4px; padding: 0 0 10px; background: #fff; margin-top: 12px; overflow: hidden; }
+  .card h2 { margin: 10px 12px 0; font-family: 'Noto Serif TC', serif; font-weight: 400; font-size: 14px; letter-spacing: .25em; color: var(--dark); }
+  canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; transform-origin: 0 0; }
+  /* 放大縮小（2026-12-02 使用者：2.5D 要能放大縮小看細節）：兩指捏、雙擊、或按右下的鈕；放大後一指拖著看 */
+  .zv { position: relative; overflow: hidden; margin-top: 8px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .zv.zoomed { touch-action: none; }
+  .zb { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+  .zb button { min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid rgba(44,44,44,.25); border-radius: 17px; background: rgba(252,250,248,.88); color: #2c2c2c; font: 500 14px 'Noto Sans TC', sans-serif; letter-spacing: .05em; }
+  .zb button[data-z=reset] { font-size: 11px; letter-spacing: .15em; }
+  p.d { margin: 8px 12px 0; font-size: 12px; line-height: 1.75; letter-spacing: .04em; }
+  .fc { margin: 12px; padding: 22px 12px 16px; border: 1px solid #d9b8a0; text-align: center; position: relative; background: #fcfaf8; box-shadow: inset 0 0 0 4px #fcfaf8, inset 0 0 0 5px rgba(179,58,47,.35); }
+  .fc-seal { position: absolute; right: 14px; top: 12px; width: 34px; height: 34px; border: 2px solid #b33a2f; color: #b33a2f; font: 400 18px/30px 'Noto Serif TC', serif; transform: rotate(-8deg); }
+  .fc-t { font: 400 16px 'Noto Serif TC', serif; letter-spacing: .3em; color: #b33a2f; }
+  .fc-k { font: 300 12px 'Noto Serif TC', serif; letter-spacing: .3em; color: #8e8070; margin-top: 10px; }
+  .fc-n { font: 500 34px 'Noto Sans TC', sans-serif; letter-spacing: .04em; color: #2c2c2c; margin: 4px 0 4px; }
+  .fc-s { font: 400 11px 'Noto Sans TC', sans-serif; letter-spacing: .2em; color: #8e8070; }
+  .fc-b { margin-top: 14px; padding: 9px 30px; border: 1px solid #b33a2f; background: #b33a2f; color: #fcfaf8; font: 500 14px 'Noto Sans TC', sans-serif; letter-spacing: .3em; border-radius: 2px; }
+  .fc-f { margin-top: 12px; font: 400 10px 'Noto Sans TC', sans-serif; letter-spacing: .1em; color: #b0a698; }
+</style>
+</head>
+<body>
+<main>
+  <h1>功德嶼・2.5D</h1>
+  <p class="sub">在地圖上點功德嶼，進到島上的 2.5D 斜看（樣張）<br>四階同一個比例、同一個位置，看得出廟和島在長大</p>
+  <section class="card"><h2>壹・善信　土地公祠</h2><div class="zv"><canvas id="l1" width="700" height="540" data-z0="2"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div><div class="zv"><canvas id="l1N" width="700" height="540" data-z0="2"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
+    <p class="d">老榕樹下的土地公祠（燕尾脊、脊中寶珠、朱門、對聯），供桌三顆水果、香爐、小金爐；簷下五顆小燈，晚上各亮各的顏色（太歲、月老、光明、財神、文昌）。</p></section>
+  <section class="card"><h2>貳・功德主　單殿小廟</h2><div class="zv"><canvas id="l2" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div><div class="zv"><canvas id="l2N" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
+    <p class="d">歇山正殿（葫蘆、兩條小龍、龍柱、門神）、捲棚拜亭、白石廟埕、天公爐、石獅（公右母左）、宮燈柱；左前金爐、右前福德祠（土地公遷位）。晚上：正殿門裡光明燈、左窗太歲、右窗文昌、老榕紅線月老、福德祠財神。</p></section>
+  <section class="card"><h2>參・大護法　三川殿＋正殿</h2><div class="zv"><canvas id="l3" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div><div class="zv"><canvas id="l3N" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
+    <p class="d">三川殿（中段抬高、金邊、雙龍搶珠、五盞宮燈）、左鼓右鐘、兩側護廊、天井、正殿（雙龍拜塔、金邊）；南岸咕咾石。晚上光明燈從中門透出來、往上照亮正殿。</p></section>
+  <section class="card"><h2>肆・活菩薩　三進兩廊（白天）</h2><div class="zv"><canvas id="iso" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
+    <p class="d">由近到遠：石堤和石階 → 石牌樓（匾只點兩顆金，不寫字）→ 廟埕（天公爐、石獅公右母左、金爐、福德祠、姻緣樹、宮燈柱、香客、鴿子）→ 三川殿（五門、門神、四根龍柱、匾、簷下五盞宮燈、三川脊）＋左鼓右鐘 → 正殿重簷、金黃琉璃、雙龍拜塔（全畫面最高）→ 後殿兩端燕尾 → 後山。左前角老榕當前景。</p></section>
+  <section class="card"><h2>肆・活菩薩（晚上・五種燈都點著）</h2><div class="zv"><canvas id="isoN" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
+    <p class="d">光明燈：中門裡一面燈牆＋天井往上的光，打亮正殿（最亮）；財神：福德祠；文昌：後殿右端＋敬字亭；月老：姻緣樹上的小紅牌變成粉紅亮珠；太歲：左後方一團橘光。一直亮的：簷下宮燈、宮燈柱、天公爐炭火、金爐口、龍柱門神的投光、屋脊的燈、石階前海面的倒影。</p></section>
+  <section class="card"><h2>廟會・壹　善信（一天 $6,666）</h2><div class="zv"><canvas id="fair1" width="700" height="540" data-z0="2"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div><div class="zv"><canvas id="fair1N" width="700" height="540" data-z0="2"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
+    <p class="d">土地公祠前：一個小攤、一串燈籠、一面令旗、門口一地鞭炮紙、七個來拜拜的人。上白天、下晚上。</p></section>
+  <section class="card"><h2>廟會・貳　功德主（一天 $16,888）</h2><div class="zv"><canvas id="fair2" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div><div class="zv"><canvas id="fair2N" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
+    <p class="d">參道兩邊四個攤、兩串燈籠；小陣頭：令旗、鑼鼓車、涼傘、神轎；廟前一地鞭炮紙，人多起來。</p></section>
+  <section class="card"><h2>廟會・參　大護法（一天 $36,888）</h2><div class="zv"><canvas id="fair3" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div><div class="zv"><canvas id="fair3N" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
+    <p class="d">陣頭從牌樓外往廟走：令旗、鑼鼓、千里眼（綠臉）和順風耳（紅臉）、涼傘、神轎；牌樓裡鞭炮紙鋪到廟口迎駕；五個攤、三串燈籠。</p></section>
+  <section class="card"><h2>廟會・肆　活菩薩（一天 $88,888，白天）</h2><div class="zv"><canvas id="fair" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
+    <p class="d">一天辦一次。參道兩邊搭起攤販紅棚，陣頭從三川殿出來往石階走：鑼鼓車、令旗、千里眼（綠臉）和順風耳（紅臉）、涼傘、神轎；石階前一地鞭炮紙和煙，香客多一倍。真的做的時候這幾秒會動。</p></section>
+  <section class="card"><h2>廟會・肆　活菩薩（晚上）</h2><div class="zv"><canvas id="fairN" width="700" height="540"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
+    <p class="d">晚上辦：每個攤販棚下一顆燈泡，參道上兩串紅燈籠亮起來。</p></section>
+  <section class="card fair-card"><h2>廟會卡片（辦完跳出來）</h2>
+    <div class="fc"><div class="fc-seal">緣</div><div class="fc-t">恭喜　廟會圓滿</div><div class="fc-k">信眾添的香油錢</div><div class="fc-n">$88,888</div><div class="fc-s">明天再來辦</div><button type="button" class="fc-b">收下</button><div class="fc-f">遊戲幣，不能儲值或換現金</div></div>
+    <p class="d">（樣張說明，不放進卡片）位階對照：善信 $6,666、功德主 $16,888、大護法 $36,888、活菩薩 $88,888，一天一次、進錢包、不算進功德累計。</p></section>
+</main>
+<script>

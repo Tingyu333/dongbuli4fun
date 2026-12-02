@@ -31,3 +31,5 @@
 - **解鎖隱藏商品**（2026-11-21）：店面升級的項目可以掛 `perk: '效果'`（礦坑的磁力夾 `minemag`、貨運的探照燈 `shiplamp`）：沒有那個道具就不列出來、效果也不算（頁內 `perkOk(u)`）；價錢照定價（$1），**不過 `Wallet.shopPrice()`**（不然 $1 會被四捨五入成 $10）、按鈕直接寫 `Wallet.fmt()`；名字旁朱色小章「專屬」，下一行「〇〇解鎖的」（道具名字）。買過的等級照樣存在 `shop.lv`。
 
 **我的小島（2026-12-01，接後端）**：買地、蓋、買車、家具、衣服、扭蛋都由後端 `islandAct` 直接從錢包扣（算 `spent`），網頁不用 `Wallet.spend`，回來用 `Wallet.adopt(r.wallet)`；收租加進錢包、記在 `earned.island`（會員中心「小島收租」），不算打工・榜。會員中心「花掉」拆出「小島」用 localStorage `dongbuli-xiaodao-ledger`（`{ who, paid, rentGot }`）。
+
+**功德・嶼（2026-12-02）**：每天辦一次廟會，後端直接把香油錢加進帳號（`earned.fair`，善信 $6,666、功德主 $16,888、大護法 $36,888、活菩薩 $88,888），跟許願池一樣不走手機加；網頁先 `await Wallet.settle()`（剛捐的錢送上去，位階才算得對），回來 `Wallet.adopt()`。不算進功德累計（`gongde.donated` 不動）。擴建免費。見 `docs/pages/gongdeyu.md`。

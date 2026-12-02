@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的小島：功德嶼（樣張・第二版）</title>
+<!-- 2026-12-02 第二版：使用者要「隨著廟宇變大，小島也要變大，最大的要最華麗、最莊嚴，請台灣廟宇設計師協助」。照設計師的施工說明（gongde-temple-review.md）重畫。還不是遊戲本身。 -->
+<style>
+  :root { --bg: #fcfaf8; --text: #4a4a4a; --dark: #2c2c2c; --accent: #8e8070; --sub: #dcdcdc; --shu: #b33a2f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans TC', 'PingFang TC', sans-serif; }
+  main { max-width: 390px; margin: 0 auto; padding: 22px 16px 28px; }
+  h1 { font-family: 'Noto Serif TC', serif; font-weight: 300; font-size: 22px; letter-spacing: .3em; color: var(--dark); margin: 0; text-align: center; }
+  h2 { font-family: 'Noto Serif TC', serif; font-weight: 400; font-size: 15px; letter-spacing: .25em; color: var(--dark); margin: 26px 0 0; }
+  .sub { text-align: center; font-size: 11px; letter-spacing: .12em; color: var(--accent); margin: 6px 0 10px; line-height: 1.7; }
+  .card { border: 1px solid var(--sub); border-radius: 4px; padding: 12px; background: #fff; margin-top: 12px; }
+  .h { display: flex; align-items: baseline; gap: 8px; }
+  .no { font-size: 12px; color: var(--shu); border: 1px solid var(--shu); padding: 0 5px; line-height: 1.5; font-family: 'Noto Serif TC', serif; }
+  .name { font-family: 'Noto Serif TC', serif; font-size: 16px; letter-spacing: .2em; color: var(--dark); }
+  .tag { margin-left: auto; font-size: 10px; letter-spacing: .1em; color: var(--accent); }
+  canvas { display: block; width: 100%; border-radius: 3px; margin-top: 10px; image-rendering: pixelated; image-rendering: crisp-edges; }
+  p.d { margin: 8px 0 0; font-size: 12px; line-height: 1.75; letter-spacing: .04em; }
+  .arrow { text-align: center; color: var(--accent); font-size: 12px; letter-spacing: .3em; margin-top: 12px; }
+  .legend { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin-top: 8px; font-size: 11.5px; line-height: 1.6; }
+  .legend b { font-weight: 500; color: var(--dark); }
+</style>
+</head>
+<body>
+<main>
+  <h1>功德嶼</h1>
+  <p class="sub">我的小島外海的一座小島（樣張第二版・正上方）<br>捐香油錢、功德位階升一級，廟蓋大一級、島也跟著長</p>
+  <section class="card"><div class="h"><span class="no">零</span><span class="name">霧裡的島</span><span class="tag">路人</span></div><canvas id="s0" width="380" height="320"></canvas>
+    <p class="d">外海一座被霧蓋住的小島，看得到、上不去。</p></section>
+  <p class="arrow">↓ 善信（捐滿 1 萬）</p>
+  <section class="card"><div class="h"><span class="no">壹</span><span class="name">土地公祠</span><span class="tag">老榕樹下</span></div><canvas id="s1" width="380" height="320"></canvas>
+    <p class="d">霧散了，木棧橋接上主島。老榕樹下一間土地公祠：燕尾脊、脊中寶珠、朱門加對聯；門前香爐、旁邊小金爐；簷下五顆小燈（太歲、月老、光明、財神、文昌）。</p></section>
+  <p class="arrow">↓ 功德主（捐滿 5 萬）・島約 2.4 倍</p>
+  <section class="card"><div class="h"><span class="no">貳</span><span class="name">單殿小廟</span><span class="tag">有廟埕了</span></div><canvas id="s2" width="380" height="320"></canvas>
+    <p class="d">歇山頂正殿（脊上葫蘆、兩條小龍）、捲棚拜亭、白石廟埕、天公爐、一對石獅、宮燈柱。土地公遷到右前角，改稱福德祠，照樣有香火；左前角是金爐。</p></section>
+  <p class="arrow">↓ 大護法（捐滿 20 萬）・島約 5 倍</p>
+  <section class="card"><div class="h"><span class="no">參</span><span class="name">三川殿・正殿</span><span class="tag">兩進、鐘鼓樓</span></div><canvas id="s3" width="380" height="320"></canvas>
+    <p class="d">前面三川殿（三川脊：中段抬高，一共 6 個燕尾尖，脊上雙龍搶珠），後面正殿（雙龍拜塔），兩側護廊、中庭。左鼓右鐘，一對鐘鼓樓。後山三團樹、南岸咕咾石護岸。</p></section>
+  <p class="arrow">↓ 活菩薩（捐滿 100 萬）・島約 9 倍</p>
+  <section class="card"><div class="h"><span class="no">肆</span><span class="name">三進兩廊</span><span class="tag">最華麗、最莊嚴</span></div><canvas id="s4" width="380" height="320"></canvas>
+    <p class="d">回字形：三川殿（五門、四根龍柱）、龍虎護室、後殿（脊上福祿壽三仙）圍成一圈，正殿獨立在正中央：重簷歇山、全島唯一的金黃琉璃瓦、雙龍拜塔。前面大廟埕、中軸御路、天公爐、石獅、金爐、福德祠、八根宮燈柱；南緣三間四柱的石牌樓、石堤、石階下海；橋換成石欄杆橋。左邊老榕和姻緣樹，右邊敬字亭、雞蛋花、放生池。</p></section>
+  <h2>晚上・五種燈都點著</h2>
+  <section class="card"><div class="h"><span class="name">活菩薩的夜</span><span class="tag">燈油燒完就安靜地暗</span></div><canvas id="night" width="380" height="320"></canvas>
+    <div class="legend"><b>光明燈</b><span>正殿（全島最亮）、兩側燈牆</span><b>太歲燈</b><span>後殿左段，橘紅</span><b>文昌燈</b><span>後殿右段＋敬字亭，冷白</span><b>月老燈</b><span>左邊護室＋姻緣樹，粉紅</span><b>財神燈</b><span>右前角福德祠，金黃</span></div>
+    <p class="d">不管點沒點燈都亮的：三川殿簷下五盞宮燈、宮燈柱、天公爐炭火、金爐口、屋脊的燈、石階前的海面倒影。</p></section>
+</main>
+<script>

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>功德・嶼 | 丼步喱</title>
+    <!-- 分享到 LINE、FB 時的預覽（標題、介紹、圖片）。圖片要用完整網址 -->
+    <meta name="description" content="小島外海的功德嶼：功德夠了就把廟蓋大一階，每天辦一場廟會。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="丼步喱・絆">
+    <meta property="og:title" content="功德・嶼｜丼步喱">
+    <meta property="og:description" content="小島外海的功德嶼：功德夠了就把廟蓋大一階，每天辦一場廟會。">
+    <meta property="og:image" content="https://tingyu333.github.io/dongbuli4fun/assets/og.png?v=2">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="1200">
+    <meta property="og:url" content="https://tingyu333.github.io/dongbuli4fun/gongdeyu.html">
+    <meta name="twitter:card" content="summary">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/theme.css?v=20261116d">
+    <script src="assets/theme.js?v=20261117c"></script>
+    <script src="assets/line.js?v=20261116d"></script>
+    <script src="assets/wallet.js?v=20261120c"></script>
+    <script src="assets/gongde.js?v=20261202a"></script>
+    <script src="assets/gongdeyu-draw.js?v=20261202a" defer></script>
+    <style>
+        .btn { display: block; width: 100%; min-height: 48px; padding: 0 1rem; border-radius: 2px; font-family: 'Noto Sans TC', sans-serif; font-size: .88rem; letter-spacing: .2em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: opacity .2s, transform .1s; }
+        .btn:active { transform: scale(.98); }
+        .btn:disabled { opacity: .45; }
+        .btn-shu { background: rgb(var(--wabi-shu)); color: #fff; }
+        .btn-line { border: 1px solid rgb(var(--wabi-shu) / .5); color: rgb(var(--wabi-shu)); background: transparent; }
+        .btn-green { background: #06c755; color: #fff; }
+
+        /* 島：畫布 700 × 540，寬度跟著螢幕；放大縮小停在「一顆像素 = 整數顆螢幕像素」 */
+        .zv { position: relative; overflow: hidden; touch-action: pan-y; border-radius: 3px; background: #2b93b8; }
+        .zv.zoomed { touch-action: none; }
+        .zv canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; transform-origin: 0 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        .zv canvas.fx { position: absolute; left: 0; top: 0; pointer-events: none; }
+        .zb { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+        .zb button { min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid rgba(44, 44, 44, .25); border-radius: 17px; background: rgba(252, 250, 248, .88); color: #2c2c2c; font: 500 14px 'Noto Sans TC', sans-serif; letter-spacing: .05em; touch-action: manipulation; }
+        .drawing { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(43, 147, 184, .6); color: #f4fcfa; font: 400 13px 'Noto Sans TC', sans-serif; letter-spacing: .3em; }
+        .drawing[hidden] { display: none; }
+
+        .seal { display: inline-block; padding: 2px 8px; border: 1.5px solid rgb(var(--wabi-shu)); color: rgb(var(--wabi-shu)); font-family: 'Noto Serif TC', serif; letter-spacing: .2em; transform: rotate(-2deg); }
+        .card { background: #fff; border: 1px solid rgb(var(--wabi-sub) / .6); border-radius: 2px; padding: 20px; }
+        .tt { width: 100%; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .05em; }
+        .tt th { font-weight: 400; color: rgb(var(--wabi-accent)); padding: 6px 0; text-align: right; }
+        .tt th:first-child, .tt td:first-child { text-align: left; }
+        .tt td { padding: 7px 0; border-top: 1px solid rgb(var(--wabi-sub) / .5); text-align: right; color: rgb(var(--wabi-text)); }
+        .tt tr.on td { color: rgb(var(--wabi-shu)); }
+
+        /* 廟會圓滿（辦完跳出來）*/
+        .pop { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(30, 30, 30, .45); opacity: 0; transition: opacity .3s; }
+        .pop.show { opacity: 1; }
+        .pop[hidden] { display: none; }
+        .fc { width: 100%; max-width: 330px; padding: 26px 14px 18px; border: 1px solid #d9b8a0; text-align: center; position: relative; background: #fcfaf8; box-shadow: inset 0 0 0 4px #fcfaf8, inset 0 0 0 5px rgba(179, 58, 47, .35), 0 20px 60px -10px rgba(0, 0, 0, .35); transform: scale(.94); transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); }
+        .pop.show .fc { transform: scale(1); }
+        .fc-seal { position: absolute; right: 16px; top: 14px; width: 36px; height: 36px; border: 2px solid #b33a2f; color: #b33a2f; font: 400 19px/32px 'Noto Serif TC', serif; transform: rotate(-8deg); }
+        .fc-t { font: 400 17px 'Noto Serif TC', serif; letter-spacing: .3em; color: #b33a2f; }
+        .fc-k { font: 300 12px 'Noto Serif TC', serif; letter-spacing: .3em; color: #8e8070; margin-top: 12px; }
+        .fc-n { font: 500 36px 'Noto Sans TC', sans-serif; letter-spacing: .03em; color: #2c2c2c; margin: 4px 0; }
+        .fc-s { font: 400 11px 'Noto Sans TC', sans-serif; letter-spacing: .2em; color: #8e8070; }
+        .fc-b { margin-top: 16px; padding: 10px 34px; border: 1px solid #b33a2f; background: #b33a2f; color: #fcfaf8; font: 500 14px 'Noto Sans TC', sans-serif; letter-spacing: .3em; border-radius: 2px; }
+        .fc-f { margin-top: 12px; font: 400 10px 'Noto Sans TC', sans-serif; letter-spacing: .1em; color: #b0a698; }
+        .trial { margin-top: 10px; padding: 8px 10px; border: 1px dashed rgb(var(--wabi-shu) / .5); color: rgb(var(--wabi-shu)); font: 400 11px 'Noto Sans TC', sans-serif; letter-spacing: .08em; line-height: 1.7; }
+        .trial button { margin: 4px 4px 0 0; padding: 2px 8px; border: 1px solid rgb(var(--wabi-shu) / .5); border-radius: 2px; }
+    </style>
+    <link rel="stylesheet" href="assets/tailwind.css?v=20261202a">
+</head>
+
+<body class="bg-wabi-bg text-wabi-text font-serif antialiased min-h-screen flex flex-col">
+
+    <nav class="fixed top-0 w-full px-4 py-5 md:p-8 flex justify-between items-center z-40 bg-wabi-bg/90 backdrop-blur-sm border-b border-stone-100">
+        <a href="index.html" class="text-base md:text-xl font-bold tracking-[0.1em] md:tracking-widest-xl uppercase whitespace-nowrap hover:text-black transition-colors duration-300">DongBuLi</a>
+        <div class="flex gap-3 md:gap-8">
+            <a href="index.html" class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">首頁・歸</a>
+            <a href="reviews.html" class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">留言・絆</a>
+            <a href="about.html" class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">關於・絆</a>
+            <a href="member.html" class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">會員・我</a>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-md mx-auto pt-24 md:pt-32 pb-16 px-4 w-full">
+        <div class="text-center mb-5">
+            <span class="text-xs font-sans tracking-widest text-wabi-accent block mb-2">GONGDE ISLE</span>
+            <h1 class="text-3xl font-light text-wabi-dark tracking-widest">功德・嶼</h1>
+            <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">小島外海、過一座橋就到。<br>功德夠了就把廟蓋大一階，每天辦一場廟會。</p>
+        </div>
+
+        <div class="zv" id="zv">
+            <canvas id="isle" width="700" height="540" aria-label="功德嶼：兩指捏或點兩下放大"></canvas>
+            <canvas id="fx" class="fx" width="700" height="540" aria-hidden="true"></canvas>
+            <div id="drawing" class="drawing">畫島中</div>
+            <div class="zb"><button type="button" data-z="in" aria-label="放大">＋</button><button type="button" data-z="out" aria-label="縮小">－</button><button type="button" data-z="reset">全圖</button></div>
+        </div>
+        <p id="isleNote" class="mt-2 text-center text-[11px] font-sans tracking-widest text-stone-400">&nbsp;</p>
+        <div id="trial" class="trial" hidden></div>
+
+        <section class="card mt-5" aria-live="polite">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-[11px] font-sans tracking-widest text-stone-400">島上的廟</p>
+                    <p class="mt-1"><span id="builtSeal" class="seal text-lg">還在霧裡</span></p>
+                </div>
+                <div class="text-right font-sans">
+                    <p class="text-[11px] tracking-widest text-stone-400">你的位階</p>
+                    <p id="tierName" class="text-lg font-light text-wabi-dark tracking-widest">路人</p>
+                </div>
+            </div>
+            <p id="builtLine" class="mt-3 text-xs text-stone-500 tracking-wider leading-relaxed"></p>
+            <div id="acts" class="mt-5 space-y-3"></div>
+        </section>
+
+        <section class="mt-10">
+            <h2 class="text-sm tracking-[0.3em] text-wabi-dark mb-2">四階的廟</h2>
+            <table class="tt">
+                <thead><tr><th>廟</th><th>位階要到</th><th>廟會一天</th></tr></thead>
+                <tbody id="tierTable"></tbody>
+            </table>
+        </section>
+
+        <section class="mt-10 text-[11px] font-sans tracking-wider text-stone-400 leading-relaxed">
+            <p>規則：在<a href="gongde.html" class="text-wabi-shu">功德・添</a>捐香油錢升位階。位階到了才可以把廟擴建到那一階，要不要擴建自己決定，擴建不用錢，一次蓋一階。</p>
+            <p class="mt-2">每天（台灣時間）可以在島上辦一次廟會，信眾添的香油錢照廟蓋到哪一階直接進錢包。廟會的錢不算進功德累計。要用 LINE 登入才能擴建、辦廟會。</p>
+            <p class="mt-2">香油錢和功德都是小遊戲的遊戲幣，不能儲值，也不能換成現金或獎品；跟真的捐款、宮廟都沒有關係。</p>
+        </section>
+    </main>
+
+    <div id="pop" class="pop" hidden>
+        <div class="fc" role="dialog" aria-label="廟會圓滿">
+            <div class="fc-seal">緣</div>
+            <div class="fc-t">恭喜　廟會圓滿</div>
+            <div class="fc-k">信眾添的香油錢</div>
+            <div class="fc-n" id="popAmt">$0</div>
+            <div class="fc-s">明天再來辦</div>
+            <button type="button" class="fc-b" id="popOk">收下</button>
+            <div class="fc-f">遊戲幣，不能儲值或換現金</div>
+        </div>
+    </div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        const fmt = n => Wallet.fmt(n);
+        const NAMES = ['路人', '善信', '功德主', '大護法', '活菩薩'];
+        const TEMPLE = ['還在霧裡', '土地公祠', '單殿小廟', '三川殿＋正殿', '三進兩廊'];
+        const TEMPLE_LINE = [
+            '霧還沒散，上不了島。捐香油錢到善信，霧就散了。',
+            '老榕樹下一間土地公祠，供桌上擺三顆水果。',
+            '一座單殿小廟，前面有拜亭、石獅、天公爐，兩邊多了廂房。',
+            '三川殿、天井、正殿，左鼓右鐘，廟埕前面一座石牌樓。',
+            '三進兩廊、正殿金黃琉璃重簷，全島最莊嚴的那一座。'
+        ];
+        let TIERS = [0, 10000, 50000, 200000, 1000000], FAIR = [0, 6666, 16888, 36888, 88888];
+        const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const isNight = () => document.documentElement.classList.contains('night');
+
+        // ?preview=0～4：主人試玩（不連後端、不發錢）
+        const PV = new URLSearchParams(location.search).get('preview');
+        const PREVIEW = PV !== null;
+        let S = { state: 'loading', built: 0, eligible: 0, fairToday: false, donated: 0 }, busy = false, drawnKey = '';
+
+        function localTier() {
+            const d = (Wallet.gongde && Wallet.gongde.donated) || 0;
+            let t = 0; TIERS.forEach((m, i) => { if (d >= m) t = i; });
+            return t;
+        }
+
+        // ===== 畫島 =====
+        function drawIsle(force) {
+            if (!window.GongdeyuDraw) return;
+            const tier = S.state === 'guest' ? Math.min(1, localTier()) : S.built;
+            const key = [tier, isNight(), S.fairToday].join(':');
+            if (key === drawnKey && !force) return;
+            drawnKey = key;
+            $('drawing').hidden = false;
+            setTimeout(() => {   // 先讓「畫島中」出來再畫（畫一次大約零點幾秒）
+                GongdeyuDraw.draw('isle', tier, { night: isNight(), fair: S.fairToday && tier > 0 });
+                $('drawing').hidden = true;
+                if (tier <= 1 && zoomCtl) zoomCtl.to(2); else if (zoomCtl) zoomCtl.to(1);
+            }, 30);
+            $('isleNote').textContent = S.fairToday && tier > 0 ? '今天的廟會正熱鬧' : tier > 0 ? '兩指捏或點兩下可以放大看細節' : '霧還沒散';
+        }
+
+        // ===== 畫面 =====
+        function render() {
+            const el = S.state === 'guest' ? localTier() : S.eligible, built = S.state === 'guest' ? 0 : S.built;
+            $('tierName').textContent = NAMES[el];
+            $('builtSeal').textContent = TEMPLE[S.state === 'guest' ? Math.min(1, el) : built];
+            $('builtLine').textContent = TEMPLE_LINE[S.state === 'guest' ? Math.min(1, el) : built];
+            $('tierTable').innerHTML = [1, 2, 3, 4].map(t => `<tr class="${t === built ? 'on' : ''}"><td>${['', '壹', '貳', '參', '肆'][t]}・${TEMPLE[t]}</td><td>${NAMES[t]}（${fmt(TIERS[t])}）</td><td>${fmt(FAIR[t])}</td></tr>`).join('');
+            const A = [];
+            if (S.state === 'loading') A.push('<p class="text-xs text-stone-400 font-sans tracking-widest">讀取中…</p>');
+            else if (S.state === 'guest') {
+                A.push('<p class="text-xs text-stone-500 font-sans tracking-wider leading-relaxed">用 LINE 登入才能擴建廟、辦廟會。</p>');
+                A.push('<button type="button" class="btn btn-green" data-login>用 LINE 登入</button>');
+            } else if (S.state === 'old') A.push('<p class="text-xs text-wabi-shu font-sans tracking-wider leading-relaxed">後端還沒更新，主人要把新版的後端部署上去，島才開得了。</p>');
+            else if (S.state === 'error') A.push('<p class="text-xs text-wabi-shu font-sans tracking-wider">連不到後端，可能是網路不穩。</p><button type="button" class="btn btn-line" data-retry>再試一次</button>');
+            else {
+                if (S.eligible > S.built) A.push(`<button type="button" class="btn btn-line" id="buildGo" ${busy ? 'disabled' : ''}>擴建到 ${['', '壹', '貳', '參', '肆'][S.built + 1]}・${TEMPLE[S.built + 1]}（免費）</button>`);
+                else if (S.built < 4) A.push(`<p class="text-xs text-stone-500 font-sans tracking-wider leading-relaxed">下一階要到「${NAMES[S.built + 1]}」（累積捐 ${fmt(TIERS[S.built + 1])}，你捐了 ${fmt(S.donated)}）。<a href="gongde.html" class="text-wabi-shu">去功德・添 →</a></p>`);
+                if (S.built >= 1) {
+                    if (S.fairToday) A.push('<button type="button" class="btn btn-shu" disabled>今天的廟會辦過了・明天再來</button>');
+                    else A.push(`<button type="button" class="btn btn-shu" id="fairGo" ${busy ? 'disabled' : ''}>辦廟會・信眾添香油錢 ${fmt(FAIR[S.built])}</button>`);
+                }
+                if (S.built >= 1 && S.eligible > S.built) A.push('<p class="text-[11px] text-stone-400 font-sans tracking-wider">廟會的香油錢照「蓋到哪一階」算，擴建了才會變多。</p>');
+            }
+            $('acts').innerHTML = A.join('');
+            if (PREVIEW) $('trial').innerHTML = `監修中試玩：不連後端、不發錢。<br><button type="button" data-pv="up">位階＋1</button><button type="button" data-pv="reset">重來</button><button type="button" data-pv="day">換一天</button>`;
+            $('trial').hidden = !PREVIEW;
+            drawIsle();
+        }
+
+        // ===== 後端 =====
+        async function call(body) { return Line.call(body); }
+        function take(r) {
+            if (r.tiers) TIERS = r.tiers; if (r.fair) FAIR = r.fair;
+            S.built = r.built; S.eligible = r.eligible; S.fairToday = !!r.fairToday; S.donated = r.donated || 0;
+            if (r.wallet) Wallet.adopt(r.wallet);
+        }
+        async function load() {
+            if (PREVIEW) return;
+            if (!Line.loggedIn) { S.state = 'guest'; return render(); }
+            try {
+                await Wallet.settle();   // 剛捐的香油錢先送上去，位階才算得對
+                const r = await call({ type: 'isleLoad' });
+                if (r.result === 'success') { take(r); S.state = 'ready'; }
+                else if (r.result === 'unauthorized') S.state = 'guest';
+                else if (/不認得|看不懂的請求|unknown/i.test(r.error || '')) S.state = 'old';
+                else S.state = 'error';
+            } catch (e) { S.state = 'error'; }
+            render();
+        }
+
+        async function build() {
+            if (busy) return; busy = true; render();
+            const to = S.built + 1;
+            try {
+                let r;
+                if (PREVIEW) r = { result: 'success', built: to, eligible: S.eligible, fairToday: S.fairToday, donated: S.donated };
+                else { await Wallet.settle(); r = await call({ type: 'isleBuild', to }); }
+                if (r.result === 'success') { take(r); showToast(`擴建好了：${TEMPLE[S.built]}`); }
+                else if (r.built !== undefined) { take(r); showToast(r.error || '蓋不了'); }
+                else showToast(r.result === 'unauthorized' ? '登入過期了，再登入一次' : (r.error || '後端沒有回應'));
+            } catch (e) { showToast('連不到後端，可能是網路不穩'); }
+            busy = false; render();
+        }
+
+        async function fair() {
+            if (busy || S.fairToday || S.built < 1) return; busy = true; render();
+            try {
+                let r;
+                if (PREVIEW) r = { result: 'success', built: S.built, eligible: S.eligible, fairToday: true, donated: S.donated, reward: FAIR[S.built] };
+                else { await Wallet.settle(); r = await call({ type: 'isleFair' }); }
+                if (r.result === 'success') { take(r); busy = false; render(); await sparkle(); showPop(r.reward); return; }
+                if (r.built !== undefined) take(r);
+                showToast(r.result === 'unauthorized' ? '登入過期了，再登入一次' : (r.error || '後端沒有回應'));
+            } catch (e) { showToast('連不到後端，可能是網路不穩'); }
+            busy = false; render();
+        }
+
+        // 廟會開場：鞭炮火花在廟埕一帶炸兩秒半（畫在上面那張透明畫布）
+        function sparkle() {
+            return new Promise(done => {
+                if (reduceMotion) return done();
+                const c = $('fx'), x = c.getContext('2d'), t0 = performance.now(), bursts = [];
+                const tick = now => {
+                    const t = now - t0;
+                    x.clearRect(0, 0, c.width, c.height);
+                    if (t < 2200 && Math.random() < .55) bursts.push({ x: 180 + Math.random() * 300, y: 250 + Math.random() * 160, t: now });
+                    bursts.forEach(b => {
+                        const a = (now - b.t) / 500; if (a > 1) return;
+                        const r = Math.round(2 + a * 9), col = a < .3 ? '#fff6c8' : a < .65 ? '#ffd27a' : '#e05a3a';
+                        x.fillStyle = col;
+                        for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4; x.fillRect(Math.round(b.x + Math.cos(ang) * r), Math.round(b.y + Math.sin(ang) * r * .7), 2, 2); }
+                        if (a < .4) { x.fillStyle = '#fffbe8'; x.fillRect(b.x - 1, b.y - 1, 3, 3); }
+                    });
+                    if (t < 2700) requestAnimationFrame(tick); else { x.clearRect(0, 0, c.width, c.height); done(); }
+                };
+                requestAnimationFrame(tick);
+            });
+        }
+        function showPop(amount) {
+            $('popAmt').textContent = fmt(amount || 0);
+            const p = $('pop'); p.hidden = false; requestAnimationFrame(() => p.classList.add('show'));
+        }
+        function hidePop() { const p = $('pop'); p.classList.remove('show'); setTimeout(() => { p.hidden = true; }, 300); }
+
+        // ===== 放大縮小（跟樣張頁同一套）=====
+        let zoomCtl = null;
+        (function () {
+            const box = $('zv'), cv = $('isle'), fx = $('fx'); let s = 1, tx = 0, ty = 0; const pts = new Map(); let pinch = null, drag = null, lastTap = 0;
+            const base = () => box.clientWidth * (window.devicePixelRatio || 1) / cv.width;
+            const levels = () => { const b = base(), out = [1]; for (let n = Math.floor(b) + 1; n / b <= 6; n++) out.push(n / b); return out; };
+            const clamp = () => { const W = box.clientWidth, H = box.clientHeight; s = Math.max(1, Math.min(6, s)); tx = Math.min(0, Math.max(W - W * s, tx)); ty = Math.min(0, Math.max(H - H * s, ty)); };
+            const apply = () => { clamp(); const d = window.devicePixelRatio || 1; tx = Math.round(tx * d) / d; ty = Math.round(ty * d) / d; const tf = `translate(${tx}px, ${ty}px) scale(${s})`; cv.style.transform = tf; fx.style.transform = tf; box.classList.toggle('zoomed', s > 1.01); };
+            const zoomAt = (ns, cx, cy) => { const k = Math.max(1, Math.min(6, ns)) / s; tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; s *= k; apply(); };
+            const snap = (cx, cy, dir = 0) => { const L = levels(); let t; if (dir > 0) t = L.find(v => v > s + .01) ?? L[L.length - 1]; else if (dir < 0) t = [...L].reverse().find(v => v < s - .01) ?? 1; else t = L.reduce((a, v) => Math.abs(v - s) < Math.abs(a - s) ? v : a, 1); zoomAt(t, cx, cy); };
+            const local = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+            box.querySelector('.zb').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const W = box.clientWidth / 2, H = box.clientHeight / 2; if (b.dataset.z === 'in') snap(W, H, 1); else if (b.dataset.z === 'out') snap(W, H, -1); else { s = 1; tx = ty = 0; apply(); } });
+            cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, local(e)); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 }; drag = null; } else if (s > 1.01) { drag = { x: e.clientX, y: e.clientY, tx, ty }; cv.setPointerCapture(e.pointerId); }
+                const now = Date.now(); if (pts.size === 1 && now - lastTap < 300) { const [cx, cy] = local(e); if (s > 1.01) { s = 1; tx = ty = 0; apply(); } else { const L = levels(); zoomAt(L[Math.min(2, L.length - 1)], cx, cy); } lastTap = 0; } else lastTap = now; });
+            cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, local(e));
+                if (pinch && pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt(pinch.s * d / pinch.d, pinch.cx, pinch.cy); e.preventDefault(); }
+                else if (drag) { tx = drag.tx + e.clientX - drag.x; ty = drag.ty + e.clientY - drag.y; apply(); e.preventDefault(); } });
+            const up = e => { pts.delete(e.pointerId); if (pinch && pts.size < 2) { snap(pinch.cx, pinch.cy); pinch = null; } if (!pts.size) drag = null; };
+            cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+            cv.addEventListener('wheel', e => { e.preventDefault(); const [cx, cy] = local(e); snap(cx, cy, e.deltaY < 0 ? 1 : -1); }, { passive: false });
+            cv.addEventListener('contextmenu', e => e.preventDefault());
+            // 第一階的島很小，一打開先放大約 2 倍（對準島的中心）
+            zoomCtl = { to(t) { s = 1; tx = ty = 0; if (t > 1) { const L = levels(), z = L.reduce((a, v) => Math.abs(v - t) < Math.abs(a - t) ? v : a, 1); zoomAt(z, box.clientWidth / 2, box.clientHeight * 300 / 540); } else apply(); } };
+        })();
+
+        // ===== 事件 =====
+        document.addEventListener('click', e => {
+            const t = e.target;
+            if (t.closest('[data-login]')) return Line.login();
+            if (t.closest('[data-retry]')) { S.state = 'loading'; render(); return load(); }
+            if (t.closest('#buildGo')) return build();
+            if (t.closest('#fairGo')) return fair();
+            if (t.closest('#popOk')) return hidePop();
+            const pv = t.closest('[data-pv]');
+            if (pv) {
+                if (pv.dataset.pv === 'up') S.eligible = Math.min(4, S.eligible + 1);
+                if (pv.dataset.pv === 'reset') { S.built = 0; S.eligible = 0; S.fairToday = false; }
+                if (pv.dataset.pv === 'day') S.fairToday = false;
+                render();
+            }
+        });
+        new MutationObserver(() => drawIsle()).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // 切晝夜就重畫
+        Wallet.on(type => {
+            if (type === 'login') { S.state = 'loading'; render(); setTimeout(load, 1200); }
+            else if (type === 'logout') { S.state = 'guest'; render(); }
+        });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && S.state === 'ready' && !busy) load(); });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (PREVIEW) { const n = Math.max(0, Math.min(4, Math.round(Number(PV) || 0))); S = { state: 'ready', built: n, eligible: n, fairToday: false, donated: TIERS[n] }; }
+            render();
+            if (!PREVIEW) Line.ready.then(load, load);
+        });
+    </script>
+</body>
+
+</html>
