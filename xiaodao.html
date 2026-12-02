@@ -989,19 +989,19 @@
                 placeTags();
                 if ($('nextTier')) renderTop();
             }
-            // 功德・山的名牌：一直掛在小山上（點了一樣跳卡片）；今天還沒辦廟會、位階到了可以擴建，名牌上多一行朱色小字
+            // 功德・山的名牌：今天還沒辦廟會、或位階到了可以擴建的時候才掛（點了一樣跳卡片），事情做完就收起來
             let isleTagEl = null;
             function isleTagUpdate() {
                 if (!isleLay) { if (isleTagEl) isleTagEl.hidden = true; return; }
                 if (!isleTagEl) { isleTagEl = document.createElement('div'); isleTagEl.className = 'rtag isle'; isleTagEl.onclick = e => { e.stopPropagation(); openIsle(); }; $('rtags').appendChild(isleTagEl); }
                 const b = isleInfo.built, todo = isleInfo.eligible > b ? (b ? '可以擴建' : '可以蓋廟') : (b && !isleInfo.fairToday ? '今天的廟會' : '');
-                isleTagEl.hidden = false;
-                isleTagEl.innerHTML = `<span class="pp"><span class="sl">廟</span>功德・山${todo ? `<em>${todo}</em>` : ''}</span><span class="str"></span>`;
+                isleTagEl.hidden = !todo;   // 使用者 2026-12-02：只有今天還沒辦廟會、或可以擴建的時候才掛，事情做完就收起來
+                isleTagEl.innerHTML = `<span class="pp"><span class="sl">廟</span>功德・山<em>${todo}</em></span><span class="str"></span>`;
                 placeTags();
             }
             function placeTags() {
                 const off = park || roomOn;
-                if (isleTagEl && isleLay) { isleTagEl.style.visibility = off ? 'hidden' : ''; isleTagEl.style.left = ((isleLay.x + 33 - cam.x) * cam.s) + 'px'; isleTagEl.style.top = ((isleLay.y + 16 - cam.y) * cam.s) + 'px'; }
+                if (isleTagEl && isleLay && !isleTagEl.hidden) { isleTagEl.style.visibility = off ? 'hidden' : ''; isleTagEl.style.left = ((isleLay.x + 33 - cam.x) * cam.s) + 'px'; isleTagEl.style.top = ((isleLay.y + 16 - cam.y) * cam.s) + 'px'; }
                 placeTut();
                 X.FAC_KEYS.forEach(k => {
                     const el = tagEls[k]; if (!el) return;
