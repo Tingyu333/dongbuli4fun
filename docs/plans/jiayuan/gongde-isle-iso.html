@@ -1500,8 +1500,8 @@ function isoScene(id, night = false, extra = null) { render(id, night, (x, W, H)
   pigeon(x, 5.2, 10.6); pigeon(x, 5.6, 10.9); pigeon(x, 10.3, 11.4);
   ludingS(x, 7.5, 11.4);
   furnaceS(x, 1.7, 2.5, 11.6, 12.4, 34);   // 第六輪：往廟埕裡收，離牌樓、護室、三川殿都一格以上
-  fudeShrine(x, 12.6, 14.0, 13.2, 14.6, 16);
-  const POSTS = []; for (let j = 12.6; j < PJ - .4; j += 1.4) POSTS.push([5.4, j], [9.6, j]);
+  fudeShrine(x, 12.8, 14.2, 14.8, 16.2, 16);   // 第七輪：福德祠移到廟埕龍邊最前角（靠牌樓那一側），讓出廟埕給陣頭
+  const POSTS = []; for (let j = 12.6; j < PJ - .4; j += 1.4) { POSTS.push([5.4, j]); if (!(extra && extra.noPostsR)) POSTS.push([9.6, j]); }   // 辦廟會那天龍邊那排宮燈柱讓給陣頭
   const PEOPLE = [[6.6, 12.1, '#5f7fa3', true], [8.6, 12.3, '#b07a52', true], [6.0, 11.8, '#c9a24a', true], [9.4, 11.6, '#5f7fa3', false], [4.2, 12.9, '#a86a6a', false], [7.9, 12.9, '#7d8f5c', true], [11.2, 13.4, '#6b7a8f', true], [3.6, 13.6, '#8a6a9a', false], [10.6, 15.0, '#b07a52', false], [4.2, 15.4, '#5f7fa3', false]];
   [...POSTS.map(p => ['post', ...p]), ...PEOPLE.map(p => ['p', ...p])].sort((a, b) => (a[1] + a[2]) - (b[1] + b[2])).forEach(([k, i, j, c, bow]) => { if (k === 'post') postS(x, i, j); else { personS(x, i, j, c, bow); const [u, v] = at(i, j); puffs(x, u + 3, v - 13, 2); } });
   [[4.4, 15.9, C.red], [10.6, 15.9, C.yellow]].forEach(([i, j, c]) => { const [u, v] = at(i, j); R(x, u - 2, v - 3, 5, 3, C.stone[1]); R(x, u + 1, v, 5, 1, SH); R(x, u, v - 58, 1, 56, '#7c5230'); P(x, u, v - 59, C.nail[1]); for (let k = 0; k < 14; k++) R(x, u + 1, v - 56 + k, 8 - Math.round(k * .2) + Math.round(Math.sin(k / 2)), 1, k % 5 === 0 ? c[0] : c[1]); });
@@ -1812,6 +1812,87 @@ function fairLv1(x) {
   firecrackers(x, 4.3, 5.7, 6.0, 7.4);
   fairDraw(it);
   if (NIGHT) { const [u, v] = at(7.3, 6.35, 10); R(x, u, v, 2, 2, EM('lamp')); }
+}
+fairLv1.avoid = [];
+
+// ===== 第七輪（2026-12-02 三位審稿：廟本身可以定稿，只修廟會）=====
+// 鞭炮：一小片地上的紅紙屑（約 10×5 顆、三階紅），只留兩三顆火花；晚上跟著夜色變暗紅，只留一顆火花亮
+function firePatch(x, i, j) {
+  const [u, v] = at(i, j);
+  for (let yy = -2; yy <= 2; yy++) for (let xx = -5; xx <= 5; xx++) { if (Math.abs(xx) / 5 + Math.abs(yy) / 2.5 > 1) continue; const n = hash(u + xx, v + yy); if (n < .25) continue; P(x, u + xx, v + yy, n > .8 ? C.red[0] : n > .5 ? C.red[1] : C.red[2]); }
+  [[-7, 1], [6, -1], [3, 3]].forEach(([a, b]) => P(x, u + a, v + b, C.red[1]));
+  x.save(); x.globalAlpha = .45; x.fillStyle = '#efe9e0'; x.fillRect(u - 2, v - 5, 4, 2); x.fillRect(u - 1, v - 7, 3, 2); x.restore();
+  P(x, u + 2, v - 3, NIGHT ? EM('redsmall') : '#ffe27a'); if (!NIGHT) P(x, u - 3, v - 2, '#fff3b0');
+}
+function firecrackers() {}   // 舊的「亂撒紅線」不用了
+// 戲台：再往海邊退、離福德祠兩格以上；台口那一端加一塊比屋脊高的「彩牌」（紅底金框，晚上亮），看不到台口也認得出前面朝廟；演員側身朝廟
+function performerL(x, i, j, z, robe, hat) { const [u, v] = at(i, j, z); R(x, u - 2, v - 8, 5, 7, robe[1]); R(x, u + 2, v - 8, 1, 7, robe[0]); R(x, u - 4, v - 7, 2, 1, '#f6f0e0'); R(x, u - 1, v - 11, 3, 3, '#f6e2cf'); P(x, u - 1, v - 10, C.red[1]); P(x, u - 1, v - 11, '#2c2c2c'); R(x, u - 2, v - 13, 5, 2, hat); P(x, u - 2, v - 15, hat); P(x, u - 3, v - 16, hat); }
+function stageFacingTemple(x, i0, i1, j0, j1) {
+  plinth(x, i0, i1, j0, j1, 8);
+  faceS(x, i1 - .05, j0 + .1, j1 - .1, 8, 30, EM('stage', '#3d2a24'));
+  topQ(x, i0 + .2, i1 - .2, j0 + .2, j1 - .2, 8.01, '#a8423a');
+  performerL(x, i1 - .5, j0 + 1.0, 8, [C.yellow[0], C.yellow[1]], C.red[1]); performerL(x, i1 - .4, j0 + 1.7, 8, ['#9fc4e0', '#4f7fa8'], '#2c2c2c');
+  faceF(x, i0 + .05, i1 - .05, j1 - .1, 8, 30, '#6a2a24'); for (let i = i0 + .3; i < i1 - .2; i += .5) lineI(x, [i, j1 - .09, 10], [i, j1 - .09, 28], '#8a3a30');
+  [[i0, j1], [i1 - .15, j1], [i1 - .15, j0 + .1]].forEach(([a, b]) => { faceF(x, a, a + .15, b, 8, 32, C.red[1]); faceS(x, a + .15, b - .15, b, 8, 32, dark(C.red[1])); });
+  // 彩牌：立在台口那一端（j0），比屋脊高；先畫，屋頂會蓋住下半截
+  const bi0 = i0 + .25, bi1 = i1 - .25;
+  faceF(x, bi0, bi1, j0, 30, 62, C.nail[2]); faceF(x, bi0 + .12, bi1 - .12, j0 + .005, 33, 59, '#9a2a24'); faceS(x, bi1, j0 - .12, j0, 30, 62, dark(C.nail[2]));
+  for (let i = bi0 + .2; i < bi1 - .1; i += .3) { const [u, v] = iso(i, j0 + .01, 60); P(x, Math.round(u), Math.round(v), EM('redsmall', C.nail[0])); }
+  for (let z = 36; z < 58; z += 4) [bi0 + .06, bi1 - .06].forEach(i => { const [u, v] = iso(i, j0 + .01, z); P(x, Math.round(u), Math.round(v), EM('redsmall', C.nail[0])); });
+  faceS(x, i1, j0, j1, 30, 34, C.blue[2]); for (let j = j0 + .2; j < j1; j += .4) { const [u, v] = iso(i1, j, 32); P(x, u, v, C.nail[1]); }
+  faceF(x, i0, i1, j1, 30, 34, C.blue[1]); for (let i = i0 + .2; i < i1; i += .4) { const [u, v] = iso(i, j1, 32); P(x, u, v, C.nail[1]); }
+  roof(x, i0, i1, j0, j1, 34, 46, C.tile, { sheng: 2, gold: true, wallShadow: false });
+}
+function fairExtra(x) {
+  const AX = 12, RED = FAIR_COL[0], YEL = FAIR_COL[1], GRN = FAIR_COL[2], items = [], add = (i, j, f) => items.push([i + j, f]);
+  const ST = [[AX - 4.4, 25.4], [AX - 4.4, 26.9], [AX - 4.4, 28.4], [AX - 4.4, 29.8], [AX + 2.7, 25.4], [AX + 2.7, 27.4], [AX + 2.7, 29.4]];
+  ST.forEach(([i, j], k) => add(i + .7, j + .5, () => stallS(x, i, j, [RED, GRN, YEL][k % 3], k % 2 ? ['#9fc46a', '#f0d2b4', '#c9a24a'] : ['#f2c14e', '#e46a5c', '#fbf6ea'])));
+  add(20, 28.6, () => stageFacingTemple(x, 18.6, 21.4, 27.4, 29.6));
+  for (let k = 0; k < 12; k++) { const i = 18.7 + (k % 4) * .7, j = 25.5 + Math.floor(k / 4) * .45; add(i, j, () => personS(x, i, j, FAIR_PEO[k % 6], false)); }   // 看戲的人：在戲台和廟中間
+  for (let k = 0; k < 30; k++) { const side = k % 2 ? 1 : -1, i = AX + side * (1.5 + hash(k, 5) * .8), j = 25 + hash(5, k) * 5.4; add(i, j, () => personS(x, i, j, FAIR_PEO[k % 6], k % 5 === 0)); }
+  fairDraw(items);
+  if (NIGHT) ST.forEach(([i, j]) => { const [u, v] = at(i + .7, j + 1.15, 10); R(x, u, v, 2, 2, EM('lamp')); });
+  [26.2, 28.2].forEach(j => lanternString(x, AX - 2.6, AX + 2.6, j, 32));
+  return null;
+}
+fairExtra.plaza = function (x) {   // 陣頭在天公爐前橫過廟埕、往龍門走（龍進虎出）：頭（令旗）在龍邊、神轎壓隊；橫著排在斜看時會一個一個分開，不會疊成一坨
+  const AX = 12, items = [], padd = (i, j, f) => items.push([i + j, f]);
+  firePatch(x, 16.4, 18.9);
+  padd(17.4, 19.8, () => { flagS(x, 17.2, 19.7, [C.yellow[0], C.yellow[1]]); flagS(x, 17.7, 20.0, [C.red[0], C.red[1]]); });
+  padd(16.4, 20.0, () => drumCart(x, 16.1, 20.0));
+  padd(15.4, 20.2, () => godPuppet(x, 15.4, 20.2, ['#7fc8a8', '#3f8f7a'], FAIR_COL[0]));
+  padd(14.5, 20.4, () => godPuppet(x, 14.5, 20.4, ['#f08a6a', '#c2493a'], ['#9fc4e0', '#4f7fa8', '#355d80']));
+  padd(13.6, 20.6, () => umbrellaS(x, 13.6, 20.6)); padd(12.7, 20.8, () => sedanS(x, 12.7, 20.8));
+  for (let k = 0; k < 16; k++) { const side = k % 2 ? 1 : -1, i = side > 0 ? 13.0 + hash(k, 13) * 3.8 : AX - 1.6 - hash(k, 13) * 2.2, j = side > 0 ? 18.7 + hash(13, k) * .6 : 19.2 + hash(13, k) * 4.0; padd(i, j, () => personS(x, i, j, FAIR_PEO[(k + 3) % 6], k % 3 === 0)); }
+  fairDraw(items);
+};
+fairExtra.avoid = [[20, 28.4, 3], [17.8, 26, 1.6], [7.6, 27.6, 2.4], [15.4, 27.4, 1.8]];
+fairExtra.noPostsR = true;
+// 參：鞭炮紙一小片在牌樓裡的中軸上
+const _fairLv3 = fairLv3; fairLv3 = function (x) { _fairLv3(x); }; fairLv3.avoid = _fairLv3.avoid;
+fairLv3.plaza = function (x) { const AX = 10.5, it = [], add = (i, j, f) => it.push([i + j, f]); firePatch(x, AX, 18.4); for (let k = 0; k < 12; k++) { const side = k % 2 ? 1 : -1, i = AX + side * (1.5 + hash(k, 41) * 1.1), j = 15.6 + hash(41, k) * 3.6; add(i, j, () => personS(x, i, j, FAIR_PEO[(k + 2) % 6], k % 3 === 0)); } fairDraw(it); };
+// 貳：攤販全部移到龍邊（不擋金爐口和三川殿之間），神轎旁邊沒有黃色
+function fairLv2(x) {
+  const AX = 8.5, it = [], add = (i, j, f) => it.push([i + j, f]);
+  [[AX + 2.0, 12.8, FAIR_COL[0]], [AX + 2.0, 14.2, FAIR_COL[2]], [AX + 3.5, 13.5, FAIR_COL[0]]].forEach(([i, j, c], k) => add(i + .7, j + .5, () => stallS(x, i, j, c, k % 2 ? ['#9fc46a', '#f0d2b4', '#c9a24a'] : ['#f2c14e', '#e46a5c', '#fbf6ea'])));
+  add(AX - .6, 13.0, () => flagS(x, AX - .6, 13.0, [C.yellow[0], C.yellow[1]])); add(AX + .6, 13.0, () => flagS(x, AX + .6, 13.0, [C.red[0], C.red[1]]));
+  add(AX, 13.7, () => drumCart(x, AX - .3, 13.7)); add(AX, 14.4, () => umbrellaS(x, AX, 14.4)); add(AX, 15.1, () => sedanS(x, AX, 15.1));
+  for (let k = 0; k < 16; k++) { const side = k % 2 ? 1 : -1, i = AX + side * (1.3 + hash(k, 21) * .6), j = 12.8 + hash(21, k) * 2.8; add(i, j, () => personS(x, i, j, FAIR_PEO[k % 6], k % 4 === 0)); }
+  firePatch(x, AX, 12.0);
+  fairDraw(it);
+  if (NIGHT) [[AX + 2.0, 12.8], [AX + 2.0, 14.2], [AX + 3.5, 13.5]].forEach(([i, j]) => { const [u, v] = at(i + .7, j + 1.15, 10); R(x, u, v, 2, 2, EM('lamp')); });
+  lanternString(x, AX - 2.2, AX + 2.2, 13.4, 28);
+}
+fairLv2.avoid = [[11.2, 13.9, 2.4]];
+// 壹：小攤往外移半格，不壓在祠門前
+function fairLv1(x) {
+  const it = [], add = (i, j, f) => it.push([i + j, f]);
+  add(7.7, 6.1, () => stallS(x, 7.0, 5.6, FAIR_COL[0], ['#f2c14e', '#e46a5c', '#fbf6ea']));
+  add(6.6, 6.9, () => flagS(x, 6.6, 6.9, [C.red[0], C.red[1]], 24));
+  [[3.4, 5.5], [5.9, 5.9], [2.6, 6.6], [6.0, 7.3], [4.0, 7.1], [3.2, 7.3]].forEach(([i, j], k) => add(i, j, () => personS(x, i, j, FAIR_PEO[k % 6], k % 3 === 0)));
+  firePatch(x, 5, 6.6);
+  fairDraw(it);
+  if (NIGHT) { const [u, v] = at(7.7, 6.75, 10); R(x, u, v, 2, 2, EM('lamp')); }
 }
 fairLv1.avoid = [];
 isoLv1('l1'); isoLv1('l1N', true); isoLv2('l2'); isoLv2('l2N', true); isoLv3('l3'); isoLv3('l3N', true); isoScene('iso'); isoScene('isoN', true); isoLv1('fair1', false, fairLv1); isoLv1('fair1N', true, fairLv1); isoLv2('fair2', false, fairLv2); isoLv2('fair2N', true, fairLv2); isoLv3('fair3', false, fairLv3); isoLv3('fair3N', true, fairLv3); isoScene('fair', false, fairExtra); isoScene('fairN', true, fairExtra);
