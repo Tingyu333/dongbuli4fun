@@ -452,7 +452,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-01b';
+    const PAGE_VER = '2026-12-02a';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -624,7 +624,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     const ANCHOR = { apple: 27, raccoon: 24, captain: 22, cat: 40, dog: 24, mole: 21, pigeon: 20, sparrow: 17, squirrel: 18, hamster: 17, rabbit: 16, hedgehog: 20, frog: 17, turtle: 25, xiaowu: 20, nugget: 24, julie: 29, 'julie-sleep': 36 };
     ['pigeon', 'sparrow', 'squirrel', 'hamster', 'rabbit', 'hedgehog', 'frog', 'turtle'].forEach(k => [1, 2, 3].forEach(c => ANCHOR[k + '-c' + c] = ANCHOR[k]));   // 一般員工的淺色、花色、深色（docs/plans/company/colors.py 算的）
     let spritesLeft = Object.keys(ANCHOR).length;
-    Object.keys(ANCHOR).forEach(k => { const im = new Image(); im.onload = () => { if (--spritesLeft === 0) drawScene(); }; im.src = 'assets/company/' + k + '.png?v=20261125b'; SP[k] = im; });
+    Object.keys(ANCHOR).forEach(k => { const im = new Image(); im.onload = () => { makeParts(k); if (--spritesLeft === 0) drawScene(); }; im.src = 'assets/company/' + k + '.png?v=20261125b'; SP[k] = im; });
     const spriteKey = s => s.special || !s.color ? s.key : s.key + '-c' + s.color;
     const jobHtml = c => `<div class="ava job k-${R.kindOf(c.title)}"><canvas width="16" height="16" data-job="${R.kindOf(c.title)}"></canvas></div>`;   // 委託的小圖：案子是哪一類（卡片、海報、網站…），不放角色
     const avaHtml = (key, cls = 'ava') => `<div class="${cls}"><img class="px" src="assets/company/${key}.png?v=20261125b" alt=""></div>`;
@@ -728,7 +728,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             if (!name) return toast('先取個名字');
             S = fresh(); S.name = name; S.lastSeen = Date.now();
             const trial = R.newStaff('hamster', false); trial.nick = '小麥'; trial.trial = true; trial.st = [3, 3, 2, 2]; trial.color = 0;
-            S.staff.push(trial); addDex(trial);
+            S.staff.push(trial); addDex(trial); walk.set(trial.id, { box: false, delay: .6, at: null });
             S.board = [R.tutorialCase(now())]; S.nextBoardAt = now() + 60000; S.tut = 1; S.coach = 1;
             S.applicants = R.applicants(0, [], Math.random, true); S.applyAt = now() + R.FREE_REFRESH * 60000;
             save(); push(true); hide(); go('board'); toast('送你一位試用期的員工：倉鼠・小麥');
@@ -786,7 +786,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         j.ups = [];
         team.forEach(s => { if (s.trial) { s.trial = false; j.trialOver = R.staffName(s); } s.job = null; s.done++; if (!j.ok) s.failed++; const ups = R.gainExp(s, j.ok ? (j.great ? 2 : 1) : 1); ups.forEach(([lv, i]) => j.ups.push([s.id, lv, i])); const dn = dexNote(s); dn.done++; dn.lv = Math.max(dn.lv, s.lv); });
         j.finAt = j.end;
-        if (view === 'office') { const T = performance.now() / 1000; j.team.forEach((id, k) => { const i = S.staff.findIndex(s => s.id === id), p = seats[i]; if (p && k === 0) floats.push({ x: Math.round(p[0]), y: Math.round(p[1]) - 40, txt: (j.res.net < 0 ? '−' : '+') + R.fmt(Math.abs(j.res.net)).replace('−', ''), bad: !j.ok, t0: T }); }); }
+        j.team.forEach((id, k) => { evs.push({ k: 'bang', id, life: 1.3, made: Date.now() }); if (k === 0) evs.push({ k: 'float', id, life: 1.8, delay: .45, made: Date.now(), txt: (j.res.net < 0 ? '−' : '+') + R.fmt(Math.abs(j.res.net)).replace('−', ''), bad: !j.ok }); });   // 做完：每個人頭上冒「！」，接著第一位頭上飄「+$」
     }
 
     // ---------- 收款 ----------
@@ -794,6 +794,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         if (j.collected) return null;
         j.collected = true;
         S.acct += j.res.net; S.jobsDone++; S.book.salary += j.res.salary || 0;
+        if (j.res.net > 0) evs.push({ k: 'coins', id: j.team[0], life: 1.1, made: Date.now() }); j.team.forEach((id, k) => evs.push({ k: 'hop', id, life: .55, delay: k * .08, made: Date.now() }));   // 收款：跳錢幣、做的人彈一下（雞塊是麻糬跳）
         if (S.today.d !== today()) S.today = { d: today(), net: 0 };
         S.today.net += j.res.net;
         let gift = null;
@@ -934,7 +935,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             if (!await pay(tp, 'train', () => { const x = staffById(id); x.exp = 0; x.lv++; dexNote(x).lv = Math.max(dexNote(x).lv, x.lv); const can = [0, 1, 2, 3].filter(i => x.st[i] < 5); if (can.length) x.st[R.pick(can)]++; else x.mast = (x.mast || 0) + 1; }, '訓練好了')) return;
             const x = staffById(id); if (!x) return; toast(R.staffName(x) + '升到 Lv.' + x.lv); openStaff(x); render();
         };
-        $('sFire').onclick = async () => { if (!await ask('請' + esc(R.staffName(s)) + '走？', '簽約金不退。', { ok: '請他走', warn: true })) return; S.staff = S.staff.filter(x => x !== s); if (s.special) S.hiredSp = S.hiredSp.filter(k => k !== s.key); save(); hide(); render(); toast(R.staffName(s) + '收拾東西走了'); };
+        $('sFire').onclick = async () => { if (!await ask('請' + esc(R.staffName(s)) + '走？', '簽約金不退。', { ok: '請他走', warn: true })) return; leaveOf(s); S.staff = S.staff.filter(x => x !== s); if (s.special) S.hiredSp = S.hiredSp.filter(k => k !== s.key); save(); hide(); render(); toast(R.staffName(s) + '收拾東西走了'); };
     }
     const DEX_MILES = [[10, '小動物收容所'], [20, '萬事屋人力銀行'], [41, '全員到齊']];
     const dexCount = () => Object.keys(S.dex.sp).length + Object.keys(R.SPECIES).reduce((a, k) => a + (S.dex.gen[k] || []).length, 0);
@@ -998,7 +999,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             if (free) toast('第一位的簽約金公司請客');
             let name = '';
             if (!await pay(free ? 0 : fee, 'hire', () => {
-                const x = S.applicants[k]; S.applicants.splice(k, 1); x.id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4); S.staff.push(x); if (x.special) S.hiredSp.push(x.key); addDex(x);
+                const x = S.applicants[k]; S.applicants.splice(k, 1); x.id = 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4); S.staff.push(x); if (x.special) S.hiredSp.push(x.key); addDex(x); walk.set(x.id, { box: false, delay: 0, at: null });   // 新員工從門口走進來
                 if (S.coach === 6 || S.coach === 7) S.coach = 8;
                 name = R.staffName(x);
             }, '簽好約了')) return;
@@ -1017,7 +1018,8 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     // 做事的員工跟著打字點頭、閒著的偶爾伸個懶腰、茱莉鴨睡著冒 Z、案子做完在頭上飄「+$」
     const firstCh = () => S && S.name ? Array.from(inName().trim())[0] : '';   // 門牌上的字：公司名字的第一個字（有大王的山洞就用對內的）
     if (document.fonts) document.fonts.ready.then(() => { if (window.CompanyOffice && CompanyOffice.clearGlyphs) CompanyOffice.clearGlyphs(); baseStage = -1; });   // 字型載好再重畫一次門牌
-    let baseName = '', baseCv = null, baseStage = -1, seats = [], ofx = { mon: [], bulb: [] }, dust = [], monBg = [], floats = [];
+    let baseName = '', baseCv = null, baseStage = -1, seats = [], ofx = { mon: [], bulb: [] }, dust = [], monBg = [], evs = [], leavers = [];
+    const walk = new Map(), RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     function drawScene() {
         if (!S || !S.name) return;
         const cv = $('cv'), x = cv.getContext('2d');
@@ -1037,20 +1039,43 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             x.fillStyle = monBg[k]; x.fillRect(mx, my, mw, mh); x.fillStyle = 'rgba(38,58,70,.45)';
             for (let r = 0; r < 3; r++) { const len = Math.min(n * 3 - r * 9, [9, 7, 8][r]); if (len > 0) x.fillRect(mx + 1, my + 1 + r * 2, len, 1); }
             if (Math.floor(T * 2.5) % 2) { const r = Math.min(2, Math.floor(n / 3)), len = Math.max(0, Math.min(n * 3 - r * 9, [9, 7, 8][r])); x.fillStyle = '#ffffff'; x.fillRect(mx + 1 + len, my + 1 + r * 2, 1, 1); } });   // 游標
-        (S.equip[L] || []).forEach(k => { const pos = (EQ_POS[L] || {})[k]; if (!pos) return; const key = k === 'fan' && Math.floor(T * 8) % 2 ? 'fan2' : k; paintEq(x, key, Math.round(pos[0]) - 8, Math.round(pos[1]) - 1 - eqBottom(key)); });   // 買了的設備（電風扇會轉）
+        (S.equip[L] || []).forEach(k => { const pos = (EQ_POS[L] || {})[k]; if (!pos) return; const key = k === 'fan' && Math.floor(T * 8) % 2 ? 'fan2' : k; const ex = Math.round(pos[0]) - 8, ey = Math.round(pos[1]) - 1 - eqBottom(key); paintEq(x, key, ex, ey);
+            if (k === 'holo' && !RM) { const r = Math.floor(T * 7) % 11; x.fillStyle = 'rgba(200,250,255,.85)'; [...EQ_ART.holo[r]].forEach((ch, c) => { if (ch !== '.') x.fillRect(ex + c, ey + r, 1, 1); }); } });   // 買了的設備（電風扇會轉、全息投影有一條掃描線往下掃）
         drawShelf(x, L);
-        const order = seats.map((p, i) => [p, i]).sort((a, b) => a[0][1] - b[0][1]);   // 後排先畫
-        const t = now();
-        order.forEach(([[sx, sy], i]) => {
-            const s = S.staff[i]; if (!s) return;
+        clockAt(x, L, T); steamAt(x, L, T);
+        const t = now(), live = $('layer').hidden && !RM;   // 事件等畫面上沒有視窗蓋住才開始（收款、搬家都會先跳一張單子）
+        evs = evs.filter(e => e.at != null ? T - e.at < e.life + (e.delay || 0) : Date.now() - e.made < 60000);
+        if (live) evs.forEach(e => { if (e.at == null) e.at = T; });
+        const items = [];   // 這一張要畫的人：坐位子上的、正在走進來的、正要離開的
+        S.staff.forEach((s, i) => { const p = seats[i]; if (!p) return;
             let key = spriteKey(s);
             const j = s.job ? S.jobs.find(q => q.id === s.job) : null;
             if (s.key === 'julie' && j && j.napped) { const u = (t - j.start) / (j.end - j.start); if (u > .35 && u < .7) key = 'julie-sleep'; }
+            const w = walk.get(s.id);
+            if (w) { if (L !== S.stage || RM) walk.delete(s.id); else { if (w.at == null) { if (!live) return; w.at = T; }
+                const pos = walkPos(DOOR[L], p, T - w.at - w.delay); if (!pos) return; if (pos.done) walk.delete(s.id); else { items.push({ s, i, key, x: pos.x, y: pos.y, a: pos.a, box: w.box, walking: true }); return; } } }
+            items.push({ s, i, key, x: p[0], y: p[1], j }); });
+        leavers = leavers.filter(v => { if (RM || L !== v.L) return false; if (v.at == null) { if (!live) return true; v.at = T; } const pos = walkPos(DOOR[L], [v.x, v.y], v.dur - (T - v.at), v.dur); if (!pos || T - v.at > v.dur) return false; items.push({ key: v.key, i: 99, x: pos.x, y: pos.y, a: pos.a, box: true, walking: true }); return true; });
+        items.sort((a, b) => a.y - b.y);   // 後排先畫
+        items.forEach(it => {
+            const { key, i, j } = it, sx = Math.round(it.x), sy = Math.round(it.y);
             const im = SP[key]; if (!im || !im.complete || !im.naturalWidth) return;
-            const bob = key === 'julie-sleep' ? 0 : j ? (Math.floor(T * 3 + i * .7) % 2) : ((T * .4 + i * .23) % 1 < .06 ? 1 : 0);   // 做事：打字點頭；閒著：偶爾伸個懶腰
-            x.drawImage(im, Math.round(sx) - ANCHOR[key], Math.round(sy) + 1 - im.naturalHeight - bob);
-            if (key === 'julie-sleep') for (let z = 0; z < 2; z++) { const u = (T * .5 + z * .5) % 1; x.globalAlpha = Math.sin(u * Math.PI); x.fillStyle = '#6a7884'; x.font = (6 + z * 2) + 'px sans-serif'; x.fillText('Z', Math.round(sx) + 8 + u * 6, Math.round(sy) - im.naturalHeight + 4 - u * 14); x.globalAlpha = 1; }
-            if (j) { const u = Math.min(1, Math.max(0, (t - j.start) / (j.end - j.start))); x.fillStyle = 'rgba(38,48,58,.55)'; x.fillRect(Math.round(sx) - 9, Math.round(sy) + 3, 18, 2); x.fillStyle = '#8fd3e0'; x.fillRect(Math.round(sx) - 9, Math.round(sy) + 3, Math.round(18 * u), 2); }
+            let bob = key === 'julie-sleep' ? 0 : it.walking ? Math.floor(T * 7 + i) % 2 : j ? (Math.floor(T * 3 + i * .7) % 2) : ((T * .4 + i * .23) % 1 < .06 ? 1 : 0);   // 走路一步一頓；做事：打字點頭；閒著：偶爾伸個懶腰
+            const hop = it.s && evs.find(e => e.k === 'hop' && e.id === it.s.id && e.at != null && T - e.at >= e.delay && T - e.at < e.delay + e.life), hu = hop ? (T - hop.at - hop.delay) / hop.life : -1;
+            if (hu >= 0 && key !== 'nugget') bob += Math.round(Math.sin(hu * Math.PI) * 4);
+            const ox = sx - ANCHOR[key], oy = sy + 1 - im.naturalHeight - bob;
+            if (it.a != null) x.globalAlpha = it.a;
+            drawChar(x, key, im, ox, oy, T, i, hu, !RM && !it.walking);
+            if (it.box) drawBox(x, sx, sy - Math.round(im.naturalHeight * .42) - bob);
+            x.globalAlpha = 1;
+            if (it.walking) return;
+            if (key === 'julie-sleep') for (let z = 0; z < 2; z++) { const u = (T * .5 + z * .5) % 1; x.globalAlpha = Math.sin(u * Math.PI); x.fillStyle = '#6a7884'; x.font = (6 + z * 2) + 'px sans-serif'; x.fillText('Z', sx + 8 + u * 6, sy - im.naturalHeight + 4 - u * 14); x.globalAlpha = 1; }
+            if (j) { const u = Math.min(1, Math.max(0, (t - j.start) / (j.end - j.start))); x.fillStyle = 'rgba(38,48,58,.55)'; x.fillRect(sx - 9, sy + 3, 18, 2); x.fillStyle = '#8fd3e0'; x.fillRect(sx - 9, sy + 3, Math.round(18 * u), 2);
+                if (j.c.tag === 'rush' && !RM) sweat(x, ox + im.naturalWidth - (ANCHOR[key] < im.naturalWidth / 2 ? 6 : 10), oy + 6, T + i * .4); }   // 急件：頭邊冒汗
+            if (!RM) evs.forEach(e => { if (e.at == null || e.id !== it.s.id) return; const u = T - e.at - (e.delay || 0); if (u < 0 || u > e.life) return;
+                if (e.k === 'bang') bang(x, sx, oy - 3, u, e.life);
+                else if (e.k === 'coins') coins(x, sx, oy + 4, u, e);
+                else if (e.k === 'float') { const v = u / e.life; x.globalAlpha = Math.min(1, (1 - v) * 2.2); x.font = '600 9px sans-serif'; x.textAlign = 'center'; x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.9)'; x.strokeText(e.txt, sx, oy - 4 - v * 18); x.fillStyle = e.bad ? '#b33a2f' : '#2f7d90'; x.fillText(e.txt, sx, oy - 4 - v * 18); x.textAlign = 'start'; x.globalAlpha = 1; } });
         });
         // 夜間模式：整間調暗偏藍，燈泡和螢幕還亮著（使用者 2026-11-25）
         if (document.documentElement.classList.contains('night')) {
@@ -1068,9 +1093,102 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             x.globalAlpha = Math.min(1, (2.8 - (T - talk.t0)) * 3); x.fillStyle = '#ffffff'; x.strokeStyle = '#3a4656'; x.lineWidth = 1; x.beginPath(); x.roundRect ? x.roundRect(bx + .5, by + .5, w, 14, 4) : x.rect(bx + .5, by + .5, w, 14); x.fill(); x.stroke();
             x.fillStyle = '#ffffff'; x.fillRect(Math.round(sx) - 2, by + 14, 5, 2); x.fillStyle = '#3a4656'; x.fillRect(Math.round(sx) - 3, by + 15, 1, 1); x.fillRect(Math.round(sx) + 3, by + 15, 1, 1); x.fillRect(Math.round(sx), by + 17, 1, 1);
             x.fillStyle = '#26303a'; x.textBaseline = 'middle'; x.fillText(talk.txt, bx + 5, by + 8); x.textBaseline = 'alphabetic'; x.globalAlpha = 1; }
-        // 做完的案子：頭上飄「+$」
-        floats = floats.filter(f => T - f.t0 < 1.8);
-        floats.forEach(f => { const u = (T - f.t0) / 1.8; x.globalAlpha = Math.min(1, (1 - u) * 2.2); x.font = '600 9px sans-serif'; x.textAlign = 'center'; x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.9)'; x.strokeText(f.txt, f.x, f.y - u * 18); x.fillStyle = f.bad ? '#b33a2f' : '#2f7d90'; x.fillText(f.txt, f.x, f.y - u * 18); x.textAlign = 'start'; x.globalAlpha = 1; });
+    }
+    // ---------- 辦公室的小動畫（使用者 2026-12-02：企劃第 32 條的建議全做）----------
+    const DOOR = [[27, 118], [27, 114], [27, 108], [25, 112], [25, 150]];   // 每間門口（中間、地板）：新員工從這裡走進來、被請走的人從這裡出去
+    const CLOCK = [[27, 38, 6, '#5d6670'], [305, 50, 6, '#7a5634'], [350, 32, 6, '#9aa3ad'], [24, 24, 4, '#2c3038'], [35, 40, 7, '#c9a35a']];   // 牆上的時鐘：x、y、半徑、外框色
+    const pxC = (x, cx, cy, r, fill, edge) => { for (let dy = -Math.ceil(r); dy <= r; dy++) for (let dx = -Math.ceil(r); dx <= r; dx++) { const d = dx * dx + dy * dy; if (d > r * r) continue; x.fillStyle = edge && d > (r - 1) * (r - 1) ? edge : fill; x.fillRect(Math.round(cx + dx), Math.round(cy + dy), 1, 1); } };
+    function clockAt(x, L, T) {   // 時鐘照手機的時間走，秒針一秒跳一格
+        const [cx, cy, r, rim] = CLOCK[L]; pxC(x, cx, cy, r + 1, rim); pxC(x, cx, cy, r, '#f6f1e6');
+        x.fillStyle = '#3a4656'; [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([a, b]) => x.fillRect(cx + a * (r - 1), cy + b * (r - 1), 1, 1));
+        const d = new Date(), hand = (ang, len, col) => { x.fillStyle = col; for (let k = 0; k <= len; k += .5) x.fillRect(Math.round(cx + Math.sin(ang) * k), Math.round(cy - Math.cos(ang) * k), 1, 1); };
+        hand((d.getHours() % 12 + d.getMinutes() / 60) / 12 * 6.283, r - 3, '#26303a'); hand((d.getMinutes() + d.getSeconds() / 60) / 60 * 6.283, r - 1.5, '#26303a');
+        if (!RM) hand(d.getSeconds() / 60 * 6.283, r - 1.5, '#b33a2f'); x.fillStyle = '#26303a'; x.fillRect(cx, cy, 1, 1);
+    }
+    function steamAt(x, L, T) {   // 杯子冒煙：整層樓的咖啡機、買了的咖啡機和員工餐廳
+        if (RM) return;
+        const src = L === 2 ? [[51, 64, 10, '150,160,170']] : [];
+        [['coffee', 0, 8, 4, '255,255,255'], ['canteen', 0, 4, 10, '150,160,170']].forEach(([k, dx, row, h, col]) => { const pos = (EQ_POS[L] || {})[k]; if (pos && (S.equip[L] || []).includes(k)) src.push([Math.round(pos[0]) + dx, Math.round(pos[1]) - 1 - eqBottom(k) + row, h, col]); });
+        src.forEach(([sx, sy, h, col]) => { for (let k = 0; k < 3; k++) { const u = (T * .45 + k / 3) % 1; x.fillStyle = 'rgba(' + col + ',' + (.6 * Math.sin(u * Math.PI)).toFixed(2) + ')'; x.fillRect(sx + Math.round(Math.sin(u * 6 + k * 2) * 1.2) + (k - 1), sy - Math.round(u * h), 1, 2); } });
+    }
+    const pathDur = (door, p) => Math.max(1.2, Math.min(5, (Math.abs(p[1] - door[1]) + Math.abs(p[0] - door[0])) / 50));
+    function walkPos(door, p, el, dur = pathDur(door, p)) {   // 從門口先往前走到那一排、再橫著走到位子
+        if (el < 0) return null; if (el >= dur) return { x: p[0], y: p[1], done: true };
+        const u = el / dur, a = Math.abs(p[1] - door[1]), b = Math.abs(p[0] - door[0]), d = u * (a + b);
+        return d < a ? { x: door[0], y: door[1] + Math.sign(p[1] - door[1]) * d, a: Math.min(1, u / .12) } : { x: door[0] + Math.sign(p[0] - door[0]) * (d - a), y: p[1], a: Math.min(1, u / .12) };
+    }
+    function leaveOf(s) {   // 被請走：抱著紙箱走到門口
+        const i = S.staff.indexOf(s), p = seats[i]; if (!p || RM) return;
+        const L = look(); leavers.push({ key: spriteKey(s), x: p[0], y: p[1], L, at: null, dur: pathDur(DOOR[L], p) });
+    }
+    function drawBox(x, cx, y) {   // 紙箱：牛皮紙色、上面一條膠帶
+        const l = cx - 6; x.fillStyle = '#7a5634'; x.fillRect(l, y, 13, 10); x.fillStyle = '#c8955a'; x.fillRect(l + 1, y + 1, 11, 8); x.fillStyle = '#dbb07a'; x.fillRect(l + 1, y + 1, 11, 2); x.fillStyle = '#a5743f'; x.fillRect(l + 10, y + 3, 2, 6); x.fillStyle = '#f0e2c0'; x.fillRect(cx, y + 1, 1, 4);
+    }
+    function sweat(x, sx, sy, T) {   // 一滴汗從頭邊滑下來
+        const u = (T % 1.1) / 1.1; if (u > .85) return; const y = sy + Math.round(u * 5);
+        x.globalAlpha = 1 - u * .8; x.fillStyle = '#5fb3c9'; x.fillRect(sx, y, 1, 1); x.fillRect(sx - 1, y + 1, 3, 2); x.fillStyle = '#ffffff'; x.fillRect(sx - 1, y + 1, 1, 1); x.globalAlpha = 1;
+    }
+    function bang(x, cx, top, u, life) {   // 做完：頭上蹦出一個「！」
+        const dy = u < .12 ? 3 - u / .12 * 4 : u < .22 ? -1 + (u - .12) / .1 : 0, y = Math.round(top - 11 + dy);
+        x.globalAlpha = Math.min(1, (life - u) / .25); x.fillStyle = '#ffffff'; x.fillRect(cx - 2, y - 1, 4, 7); x.fillRect(cx - 2, y + 7, 4, 4);
+        x.fillStyle = '#b33a2f'; x.fillRect(cx - 1, y, 2, 5); x.fillRect(cx - 1, y + 8, 2, 2); x.globalAlpha = 1;
+    }
+    function coins(x, cx, top, u, e) {   // 收款：頭上跳出一把金幣，轉著掉下去
+        if (!e.c) e.c = [0, 1, 2, 3, 4, 5].map(k => ({ vx: (k - 2.5) * 9 + Math.random() * 4 - 2, vy: -62 - Math.random() * 22 }));
+        x.globalAlpha = 1 - Math.max(0, (u - .7) / .4);
+        e.c.forEach((c, k) => { const px = Math.round(cx + c.vx * u), py = Math.round(top + c.vy * u + 120 * u * u), w = [4, 3, 1, 3][Math.floor(u * 12 + k) % 4], l = px - (w >> 1);
+            x.fillStyle = '#7a5a20'; x.fillRect(l - (w > 1), py - 2, w + 2 * (w > 1), 5); x.fillStyle = '#f0c24a'; x.fillRect(l, py - 1, w, 3); x.fillStyle = '#fff3b8'; x.fillRect(l, py - 1, 1, 1); });
+        x.globalAlpha = 1;
+    }
+    // 九隻角色各自的小動作（企劃 docs/plans/company 的小動畫定稿，搬到辦公室的圖上）：8 秒一輪，每個人錯開
+    const PARTS = {}, CUT = { apple: [10, 0, 26, 14], cat: [0, 40, 13, 44], 'julie-sleep': [0, 30, 10, 41], mole: [9, 0, 33, 32], nugget: [0, 0, 57, 26] };   // 會單獨動的那一塊：蘋果、筆、鼻涕泡泡、鼴鼠的頭、雞塊的身體
+    function makeParts(k) {
+        const c = CUT[k], im = SP[k]; if (!c) return;
+        const rest = document.createElement('canvas'); rest.width = im.naturalWidth; rest.height = im.naturalHeight; const rx = rest.getContext('2d'); rx.drawImage(im, 0, 0);
+        const [x0, y0, x1, y1] = c, w = x1 - x0, h = y1 - y0, part = document.createElement('canvas'); part.width = w; part.height = h; const px = part.getContext('2d');
+        const d = rx.getImageData(x0, y0, w, h), e = px.createImageData(w, h), side = rx.getImageData(8, 0, 1, rest.height).data;
+        for (let q = 0; q < d.data.length; q += 4) { const r = d.data[q], g = d.data[q + 1], row = y0 + Math.floor(q / 4 / w);
+            if (k === 'julie-sleep' && r > g + 30) continue;   // 嘴巴留著，只拿泡泡
+            if (k === 'mole' && row >= 29 && g > r + 15) continue;   // 筆筒邊留著
+            for (let m = 0; m < 4; m++) { e.data[q + m] = d.data[q + m]; d.data[q + m] = k === 'mole' && row >= 29 ? side[row * 4 + m] : 0; } }   // 鼴鼠縮下去後，手原本的地方補成筆筒的顏色
+        rx.putImageData(d, x0, y0); px.putImageData(e, 0, 0); PARTS[k] = { rest, part, x0, y0, w, h };
+    }
+    function mochi(x, P, ox, oy, u) {   // 雞塊：壓扁 → 拉長跳起來 → 落地壓扁 → 回彈，落地噴麵衣屑
+        let sy = 1, sx = 1, h = 0;
+        if (u < .15) { sy = 1 - .2 * u / .15; sx = 1 + .15 * u / .15; } else if (u < .65) { h = Math.sin((u - .15) / .5 * Math.PI) * 7; sy = 1.1; sx = .92; } else if (u < .8) { sy = .8; sx = 1.18; } else { const v = (u - .8) / .2; sy = .8 + .2 * v; sx = 1.18 - .18 * v; }
+        x.drawImage(P.rest, ox, oy);
+        const dw = Math.round(P.w * sx), dh = Math.round(P.h * sy), cx = ox + P.x0 + P.w / 2, bottom = oy + P.y0 + P.h - Math.round(h);
+        x.drawImage(P.part, Math.round(cx - dw / 2), bottom - dh, dw, dh);
+        if (u >= .65) { const v = (u - .65) / .35, a = x.globalAlpha; x.globalAlpha = a * (1 - v); x.fillStyle = '#c9873a'; [-1, 1, 1].forEach((sd, k) => x.fillRect(Math.round(cx + sd * (24 + k * 4) * (.4 + v)), Math.round(bottom - 3 - Math.sin(v * Math.PI) * (5 + k * 2) + v * 4), 1, 1)); x.globalAlpha = a; }
+    }
+    const star = (x, cx, cy, arm, col) => { if (arm < 1) return; x.fillStyle = col; x.fillRect(cx - arm, cy, arm * 2 + 1, 1); x.fillRect(cx, cy - arm, 1, arm * 2 + 1); };
+    function drawChar(x, key, im, ox, oy, T, i, hu, anim) {
+        const P = PARTS[key], p = (T + i * 1.3) % 8, a0 = x.globalAlpha;
+        if (key === 'nugget' && P && (hu >= 0 || (anim && p >= 1.2 && p < 2.4))) return mochi(x, P, ox, oy, hu >= 0 ? hu : (p - 1.2) / 1.2);   // 收款時也是麻糬跳
+        if (!anim) return x.drawImage(im, ox, oy);
+        if (key === 'apple' && P && p >= .6 && p < .95) { x.drawImage(P.rest, ox, oy); x.drawImage(P.part, ox + P.x0, oy + P.y0 - Math.round(Math.sin((p - .6) / .35 * Math.PI) * 3)); return; }   // 頭上的蘋果跳一下
+        if (key === 'cat' && P) {   // 店貓把筆推出桌邊、筆掉下去，過一下又一支新的
+            x.drawImage(P.rest, ox, oy); let dx = 0, dy = 0, a = 1;
+            if (p >= 4.4 && p < 4.8) dx = -Math.round((p - 4.4) / .4 * 4); else if (p >= 4.8 && p < 5.4) { const v = (p - 4.8) / .6; dx = -4 - Math.round(v * 3); dy = Math.round(v * v * 16); a = 1 - v; } else if (p >= 5.4 && p < 6.6) a = 0; else if (p >= 6.6 && p < 7) a = (p - 6.6) / .4;
+            if (a > 0) { x.globalAlpha = a0 * a; x.drawImage(P.part, ox + P.x0 + dx, oy + P.y0 + dy); x.globalAlpha = a0; } return; }
+        if (key === 'mole' && P && p >= 7) {   // 鼴鼠縮回筆筒，再「噗」冒出來
+            const u = p - 7, d = u < .2 ? u / .2 * 17 : u < .55 ? 17 : u < .72 ? 17 - (u - .55) / .17 * 17 : 0;
+            x.drawImage(P.rest, ox, oy); x.save(); x.beginPath(); x.rect(ox, oy - 4, im.naturalWidth, 33); x.clip(); x.drawImage(P.part, ox + P.x0, oy + P.y0 + Math.round(d)); x.restore();
+            if (u >= .55 && u < .9) { const v = (u - .55) / .35; x.globalAlpha = a0 * (1 - v); x.fillStyle = '#d9d2c3'; [[-1, 0], [1, 0], [0, 1]].forEach(([sx, k]) => x.fillRect(Math.round(ox + 21 + sx * (10 + v * 6)), Math.round(oy + 28 - v * 5 - k * 2), 1, 1)); x.globalAlpha = a0; } return; }
+        if (key === 'dog' && p >= 5.8 && p < 6.3) ox += Math.floor(p * 30) % 2 ? 1 : -1;   // 狗甩頭
+        if (key === 'julie-sleep' && P) {   // 鼻涕泡泡慢慢吹大、啵一聲破掉、嚇一跳「！」「？」，又睡回去
+            x.drawImage(P.rest, ox, oy); const q = (T + i) % 6;
+            if (q < 3) { const r = 1 + q / 3 * 3.5; pxC(x, ox + 7 - r, oy + 35, r, 'rgba(206,242,250,.9)', '#7fc8dc'); x.fillStyle = '#ffffff'; x.fillRect(Math.round(ox + 7 - r * 1.4), Math.round(oy + 35 - r * .5), 1, 1); }
+            else if (q < 3.3) { const v = (q - 3) / .3; x.fillStyle = '#7fc8dc'; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => x.fillRect(Math.round(ox + 3 + a * (2 + v * 5)), Math.round(oy + 35 + b * (2 + v * 4)), 1, 1)); }
+            if (q >= 3 && q < 4.6) { x.font = '700 9px sans-serif'; x.textAlign = 'center'; x.lineWidth = 3; x.strokeStyle = '#ffffff'; const ch = q < 3.9 ? '！' : '？', yy = oy + 24 - (q < 3.12 ? Math.round((q - 3) / .12 * 3) : 3); x.strokeText(ch, ox + 30, yy); x.fillStyle = q < 3.9 ? '#b33a2f' : '#3a4656'; x.fillText(ch, ox + 30, yy); x.textAlign = 'start'; }
+            return; }
+        x.drawImage(im, ox, oy);
+        if (key === 'xiaowu' && p >= 5 && p < 5.6) { const v = Math.sin((p - 5) / .6 * Math.PI); star(x, ox + 42, oy + 15, Math.round(v * 3), '#ffffff'); star(x, ox + 32, oy + 15, Math.round(v * 3) - 1, '#ffffff'); }   // 小吳鴨的眼鏡閃一道白光
+        else if (key === 'raccoon') { [[3, 16], [14, 17], [5, 38]].forEach(([a, b], k) => { if (Math.floor(T * 2.5 + k * 1.7) % 3 === 0) star(x, ox + a, oy + b, 1, '#fff8d6'); });   // 旁邊的小星星一閃一閃
+            if (p >= 2 && p < 2.6) { const v = Math.sin((p - 2) / .6 * Math.PI), r = Math.round(v * 4); star(x, ox + 8, oy + 20, r, '#fff6c8'); if (r > 2) { x.fillStyle = '#fff6c8'; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => x.fillRect(ox + 8 + a * 2, oy + 20 + b * 2, 1, 1)); } } }   // 金幣閃光四射
+        else if (key === 'captain') for (let k = 0; k < 5; k++) { const u = (T * .6 + k * .23 + i * .1) % 1; x.globalAlpha = a0 * Math.sin(u * Math.PI); x.fillStyle = '#ffffff'; x.fillRect(ox + 14 + (k * 4 + Math.floor(u * 3)) % 16, oy + 57 - Math.round(u * 12), 1, 1); x.globalAlpha = a0; }   // 杯子裡的泡泡一直往上冒
+        else if (key === 'dog' && p >= 5.8 && p < 6.8) { const v = p - 5.8; x.globalAlpha = a0 * (1 - v); [-1, -1, 1, 1].forEach((sd, k) => { const bx = Math.round(ox + 14 + k * 6 + sd * (8 + k * 3) * v), by = Math.round(oy + 3 - 10 * v + 14 * v * v + (k % 2) * 3); x.fillStyle = '#ffffff'; x.fillRect(bx, by, 2, 2); x.fillStyle = '#9cc4e0'; x.fillRect(bx + 1, by + 2, 1, 1); }); x.globalAlpha = a0; }   // 甩頭時泡泡飛出去
+        else if (key === 'mole' && p >= 3 && p < 3.2) pxC(x, ox + 13, oy + 9, 2, 'rgba(255,238,150,.85)');   // 頭燈閃一下
     }
     // 紀念品櫃：牆上一條小木架，拿到的紀念品擺上去（沒有就空架子），點了委託人說一句話（使用者 2026-11-25）
     const SHELF = [[150, 80], [110, 112], [110, 104], [150, 108], [520, 104]];   // 每間：木架左邊 x、木板的 y
@@ -1343,7 +1461,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
                 <div class="kv" style="justify-content:center;margin:14px 0 0"><span class="help2" style="color:var(--teal);letter-spacing:.15em;cursor:pointer;padding:6px">看不懂的字 ›</span></div>
                 <p class="foot">這裡的錢都是遊戲幣，不能儲值，也不能換現金或獎品。</p>`;
             paintThumbs(); $('allOffices').onclick = openOffices; document.querySelectorAll('.help2').forEach(e => e.onclick = openHelp);
-            if ($('mv')) $('mv').onclick = async () => { if (!await ask('搬到' + next.name + '？', '用公司帳戶付 ' + R.fmt(next.cost) + '。舊燈泡會一起帶走。', { ok: '搬家' })) return; const old = st(); S.acct -= next.cost; S.stage++; S.look = S.stage; S.applicants = R.applicants(S.stage, S.hiredSp); save(); go('office'); movedCard(old); };
+            if ($('mv')) $('mv').onclick = async () => { if (!await ask('搬到' + next.name + '？', '用公司帳戶付 ' + R.fmt(next.cost) + '。舊燈泡會一起帶走。', { ok: '搬家' })) return; const old = st(); S.acct -= next.cost; S.stage++; S.look = S.stage; S.applicants = R.applicants(S.stage, S.hiredSp); S.staff.forEach((x, k) => walk.set(x.id, { box: true, delay: k * .35, at: null })); save(); go('office'); movedCard(old); };   // 搬家：大家扛紙箱一個一個走進新辦公室
             $('inj').onclick = () => openInject(injLeft, next);
             $('rename').onclick = openRename; if ($('inname')) $('inname').onclick = openInName;
             $('out').onclick = async () => { const n = Math.max(0, S.acct); if (!await ask('轉進錢包？', '把公司帳戶的 ' + R.fmt(n) + ' 全部轉進錢包。' + (next ? '搬家只能用公司帳戶付，' : '') + '轉出去不能直接轉回來，只能靠增資（每天最多 ' + R.fmt(st().inject) + '）。', { ok: '轉進錢包', warn: true })) return;
@@ -1510,7 +1628,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         if (LIVE && hiddenAt && Date.now() - hiddenAt > 30000 && !blocking) await resync();   // 離開 30 秒以上回來先跟後端對一下（換手機玩）
         if (S && S.name) { away(); tick(); startAnim(); }
     });
-    window.__company = { get S() { return S; }, get rev() { return rev; }, Busy, push, save, tick, render, R, inc() { incAt = 1; }, away };   // 試玩時給測試用
+    window.__company = { get S() { return S; }, get rev() { return rev; }, Busy, push, save, tick, render, R, inc() { incAt = 1; }, away, anim: { get evs() { return evs; }, walk, leaveOf, finish, collect } };   // 試玩時給測試用
 })();
 </script>
 </body>
