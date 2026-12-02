@@ -24,7 +24,7 @@
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/company-office.js?v=20261125c"></script>
-    <script src="assets/company-rules.js?v=20261127g"></script>
+    <script src="assets/company-rules.js?v=20261202a"></script>
     <style>
 :root { --ink: #26303a; --sub: #6a7884; --teal: #2f7d90; --sub2: #51606d; --paper: #f2f6f8; --bg2: #dfe3e6; }
 /* 毛玻璃介面（跟 docs/plans/company/ui.css 的樣張同一套） */
@@ -452,7 +452,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-02a';
+    const PAGE_VER = '2026-12-02b';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -869,7 +869,8 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             <div class="cta"><button class="main" id="dGo" style="flex:1" ${enough ? '' : 'disabled'}>開工</button></div>`);
         if (c.tutorial) { $('sheet').scrollTop = 0; }
         $('dClose').onclick = hide;
-        $('dAuto').onclick = () => { const t = R.autoPick(c, idle()); if (!t) return toast('閒著的人不夠 ' + c.ppl + ' 位'); pickSel = t.map(s => s.id); drawDispatch(c); };
+        $('dAuto').onclick = () => { const t = R.autoPick(c, idle()); if (!t) return toast('閒著的人不夠 ' + c.ppl + ' 位'); pickSel = t.map(s => s.id); drawDispatch(c);
+            const fit = t.filter(s => s.special && ['raccoon', 'nugget', 'xiaowu', 'captain', 'mole'].includes(s.key) && R.skillFits(s, c)); if (fit.length) toast(fit.map(s => R.SPECIALS[s.key].name + '的「' + R.SPECIALS[s.key].skill + '」這件用得上').join('，')); };   // 特別角色的本事用得上就說一聲
         $('dLast').onclick = () => { const ids = S.last.ids.filter(id => idle().some(s => s.id === id)); if (ids.length < c.ppl) return toast('上次的人有的在忙'); pickSel = ids.slice(0, c.ppl); drawDispatch(c); };
         document.querySelectorAll('#sheet .staff').forEach(e => e.onclick = () => { const id = e.dataset.id, s = staffById(id); if (s.job) return; if (pickSel.includes(id)) pickSel = pickSel.filter(x => x !== id); else if (pickSel.length < c.ppl) pickSel.push(id); else { pickSel.shift(); pickSel.push(id); } drawDispatch(c); });
         $('dGo').onclick = async () => {

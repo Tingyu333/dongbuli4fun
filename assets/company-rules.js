@@ -191,16 +191,41 @@ window.CompanyRules = (() => {
     const napper = team.some(s => s.special && s.key === 'julie') && !top(team, 'julie');
     return { ok: short.every(x => x === 0), short, p, m: c.tutorial ? .05 : m, napper, who: c.req.map(([i, n]) => team.find(s => s.st[i] >= n)) };
   }
-  // 幫我派：從閒著的人裡挑，先滿足條件、再挑能力高的
+  // 幫我派（2026-12-02 重寫，使用者：配得有點隨便，浣熊大王適合大案也沒放）：
+  // 以前的分數只看成功率、快慢，還扣「份數」——特別角色份數 1.5，所以常被刷掉；但薪水總額是案子的三成、跟誰做無關，份數只影響怎麼分，不該扣。
+  // 現在照「這組人做這件，預估公司淨賺多少」挑：成功率、做得好、雞塊早餐店、浣熊大王大案、店貓招財、蘋果鴨小費、熟練都算進去；
+  // 做得快一點加一點分；特別角色的本事這件用不上（浣熊大王不是大案、雞塊不是早餐店、小吳鴨不是研究案、船長不是跨夜案、鼴鼠不是系列）就扣一點，留給用得上的案子；
+  // 錢一樣的話，留能力高的人給難的案子。
+  const SKILL_FITS = {
+    raccoon: c => c.tag === 'big', nugget: c => !!(CLIENTS[c.client] || {}).breakfast, xiaowu: c => c.req.some(q => q[0] === 2),
+    captain: c => c.m >= 480, mole: c => c.seriesNo > 0,
+  };
+  const skillFits = (s, c) => !s.special || !SKILL_FITS[s.key] || SKILL_FITS[s.key](c);
+  function expect(c, team) {   // 預估淨賺（不算設備、紀念品：誰做都一樣）
+    const pl = plan(c, team), has = k => team.some(s => s.special && s.key === k), g = c.gross, sal = g * SALARY;
+    let mods = (has('julie') ? .6 : .3) * .1;
+    if (has('nugget') && (CLIENTS[c.client] || {}).breakfast) mods += top(team, 'nugget') ? .4 : .2;
+    if (has('raccoon') && c.tag === 'big') mods += top(team, 'raccoon') ? .3 : .15;
+    if (has('cat')) mods += top(team, 'cat') ? .2 : .1;
+    if (has('apple')) mods += (top(team, 'apple') ? .5 : .3) * .1;
+    const mt = mastOf(team); if (mt) mods += mt * MAST_PAY;
+    return { pl, ev: pl.p * (g * (1 + mods) - sal) + (1 - pl.p) * (g * FAIL_PAY - sal / 2) };
+  }
   function autoPick(c, idle) {
     if (idle.length < c.ppl) return null;
-    let bestTeam = null, bestScore = -1;
-    const n = idle.length, k = c.ppl, combo = [];
-    const go = (start) => {
-      if (combo.length === k) { const t = combo.map(i => idle[i]), pl = plan(c, t); const sc = pl.p * 100 - pl.m / Math.max(1, c.m) * 3 - t.reduce((a, s) => a + shares(s), 0) * .5; if (sc > bestScore) { bestScore = sc; bestTeam = t; } return; }
-      for (let i = start; i < n && combo.length < k; i++) { combo.push(i); go(i + 1); combo.pop(); }
+    const g = Math.max(1, c.gross), score = t => { const { pl, ev } = expect(c, t);
+      return ev - g * .08 * pl.m / Math.max(.05, c.m)   // 快一點好一點
+        - t.filter(s => !skillFits(s, c)).length * g * .06   // 本事用不上的特別角色先留著
+        - t.reduce((a, s) => a + s.st.reduce((x, y) => x + y, 0) + s.lv, 0) * g * .0005; };   // 錢一樣就留強的人
+    let pool = idle;
+    if (pool.length > 18) pool = idle.slice().sort((a, b) => score([b]) - score([a])).slice(0, 18);   // 人太多先挑前 18 位再排組合
+    let bestTeam = null, bestScore = -Infinity;
+    const n = pool.length, k = c.ppl, combo = [];
+    const go = start => {
+      if (combo.length === k) { const t = combo.map(i => pool[i]), sc = score(t); if (sc > bestScore) { bestScore = sc; bestTeam = t; } return; }
+      for (let i = start; i <= n - (k - combo.length); i++) { combo.push(i); go(i + 1); combo.pop(); }
     };
-    if (n <= 12) go(0); else bestTeam = idle.slice().sort((a, b) => b.st.reduce((x, y) => x + y) - a.st.reduce((x, y) => x + y)).slice(0, k);
+    go(0);
     return bestTeam;
   }
   // 開工：結果開工時就決定（之後只是倒數），突發狀況可以改
@@ -248,5 +273,5 @@ window.CompanyRules = (() => {
   const incidentCost = (stage, k) => Math.round(STAGES[stage].base * 60 * 3 * k * 10) / 10 > 0 ? Math.max(100, Math.round(STAGES[stage].base * 60 * 3 * k / 10) * 10) : 100;
 
   return { STAGES, DURS, STATS, SPECIALS, SPECIES, COLORS, CLIENTS, INCIDENTS, EQUIP, EQUIP_BOOST, SALARY, BOARD_EVERY, BOARD_MAX, SUPER_LIFE, FREE_REFRESH, MAX_LV,
-    KINDS, kindOf, pick, fmt, dur, clock, odds, staffName, shares, expNeed, MAST_PAY, MAST_SPEED, mastOf, top, fixMast, newStaff, applicants, vipApplicants, hireFee, listFee, newCase, tutorialCase, plan, autoPick, start, settle, gainExp, trainPrice, overtimePrice, incidentCost };
+    KINDS, kindOf, pick, fmt, dur, clock, odds, staffName, shares, expNeed, skillFits, expect, MAST_PAY, MAST_SPEED, mastOf, top, fixMast, newStaff, applicants, vipApplicants, hireFee, listFee, newCase, tutorialCase, plan, autoPick, start, settle, gainExp, trainPrice, overtimePrice, incidentCost };
 })();
