@@ -1869,6 +1869,19 @@ function topIsle(tier, o = {}) {
   const out = document.createElement('canvas'); out.width = x1 - x0; out.height = y1 - y0; out.getContext('2d').drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
   return { canvas: out, bx: br ? br.x - x0 : out.width / 2, by: br ? br.y - y0 : out.height - 6, stone: br ? br.stone : false, cx: NCX - x0, cy: NCY - y0 };
 }
+// 彎的橋（2026-12-02 使用者：手機是直的，功德嶼放下面、橋從家裡出發、可以彎）：pts 是沿著橋的點（一顆像素左右一點），
+// onLand(x, y) 回 true 的地方畫成路（以後那塊地買下來就是路），其他畫成橋；stone 是石橋，否則木橋
+function bridgeCurve(ctx, pts, stone, onLand) {
+  if (pts.length < 2) return;
+  const w = stone ? 4 : 3, n = pts.map((p, i) => { const a = pts[Math.max(0, i - 2)], b = pts[Math.min(pts.length - 1, i + 2)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; });
+  const land = pts.map(p => onLand ? onLand(p[0], p[1]) : false);
+  const top = stone ? '#ddd5c7' : K.wood, seam = stone ? C.stone[3] : K.wood2, railA = stone ? C.stone[0] : '#d9cba5', railB = stone ? C.stone[2] : '#c9b48a';
+  pts.forEach((p, i) => { if (land[i]) return; for (let k = -w; k <= w; k++) P(ctx, p[0] + n[i][0] * k + 2, p[1] + n[i][1] * k + 3, 'rgba(20,40,50,.28)'); });   // 影子
+  let run = 0; pts.forEach((p, i) => { if (land[i]) return; run++; if (run % 12 === 0) [-w, w].forEach(k => { const a = Math.round(p[0] + n[i][0] * k), b = Math.round(p[1] + n[i][1] * k); R(ctx, a, b, 2, 4, stone ? C.stone[2] : K.post); ripple(ctx, a - 1, b + 5, 3); }); });   // 樁
+  pts.forEach((p, i) => { if (land[i]) { for (let k = -2; k <= 2; k++) P(ctx, p[0] + n[i][0] * k, p[1] + n[i][1] * k, stone ? '#d6cfc2' : '#c9b48a'); return; } for (let k = -w; k <= w; k++) P(ctx, p[0] + n[i][0] * k, p[1] + n[i][1] * k, top); });
+  let s = 0; for (let i = 1; i < pts.length; i++) { s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (land[i]) continue; if (Math.floor(s / (stone ? 5 : 3)) !== Math.floor((s - 1) / (stone ? 5 : 3))) for (let k = -w + 1; k < w; k++) P(ctx, pts[i][0] + n[i][0] * k, pts[i][1] + n[i][1] * k, seam); }   // 木板／石板的縫
+  pts.forEach((p, i) => { if (land[i]) return; P(ctx, p[0] + n[i][0] * -w, p[1] + n[i][1] * -w, railA); P(ctx, p[0] + n[i][0] * w, p[1] + n[i][1] * w, railB); });   // 兩邊的欄杆
+}
 // 往西接回小島的那一段橋（畫在小島的世界座標上）：從 x0 到 x1、高度 y
 function bridgeTo(ctx, x0, x1, y, stone) { if (x1 <= x0) return; if (stone) stoneBridge(ctx, x0, x1, y); else woodBridge(ctx, x0, x1, y); }
 window.GongdeyuDraw = {
@@ -1880,6 +1893,6 @@ window.GongdeyuDraw = {
     if (tier === 3) return isoLv3(id, night, fair ? fairLv3 : null);
     return isoScene(id, night, fair ? fairExtra : null);
   },
-  topIsle, bridgeTo,
+  topIsle, bridgeTo, bridgeCurve,
 };
 })();

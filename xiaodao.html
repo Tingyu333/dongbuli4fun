@@ -35,7 +35,7 @@
     <script src="assets/xiaodao-iso.js?v=20261201a"></script>
     <script src="assets/xiaodao-door.js?v=20261130a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/gongdeyu-draw.js?v=20261202b"></script>
+    <script src="assets/gongdeyu-draw.js?v=20261202c"></script>
     <style>
         /* 整頁是一個 App：上面標題列、中間整座島、下面四顆鈕。島是另一個世界（精緻像素風），外框照網站的紙張色 */
         html, body { height: 100%; }
@@ -656,9 +656,9 @@
             }
             const zoomed = () => cam.s > cam.base * 1.05;
 
-            // ----- 功德嶼（2026-12-02 使用者：「功德嶼在小島上看不到嗎？」）：畫在世界圖右邊的海上，橋往西接到小島這一列最東邊的陸地 -----
+            // ----- 功德嶼（2026-12-02 使用者：「功德嶼在小島上看不到嗎？」）：畫在世界圖下面的海上，橋從家門口出發、彎過去接廟正門 -----
             // 蓋到第幾階、今天辦過廟會沒：後端 islandLoad 回的 isle（舊後端沒有就用 gongdeyu.html 存在這支手機的那份；試玩可以帶 ?isle=0～4）
-            const ISLE_X0 = 900, ISLE_CY = 380, ISLE_KEY = 'dongbuli-isle', ISLE_TEMPLE = ['還在霧裡', '土地公祠', '單殿小廟', '三川殿＋正殿', '三進兩廊'];
+            const ISLE_KEY = 'dongbuli-isle', ISLE_TEMPLE = ['還在霧裡', '土地公祠', '單殿小廟', '三川殿＋正殿', '三進兩廊'];
             const twToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
             let isleInfo = { built: 0, fairToday: false }, isleLay = null; const isleCache = {};
             function isleRead(src) {
@@ -671,22 +671,32 @@
             function isleBuild() {
                 isleLay = null; if (!window.GongdeyuDraw || !out) return;
                 const key = isleInfo.built + ':' + isleInfo.fairToday, t = isleCache[key] || (isleCache[key] = GongdeyuDraw.topIsle(isleInfo.built, { fair: isleInfo.fairToday }));
-                // 橋要直直往西接到陸地：找小島最東邊的那一列，功德嶼上下挪，讓它的橋（廟正門往南、轉西那段）剛好對齊那一列
-                let row = ISLE_CY, xl = -1;
-                for (let y = 40; y < out.H - 40; y += 2) { let e = -1; for (let a = out.W - 1; a > xl; a--) if (out.F[y * out.W + a] >= .5) { e = a; break; } if (e > xl) { xl = e; row = y; } }
-                if (xl < 0) xl = out.W - 30;
-                const w = t.canvas.width, h = t.canvas.height, top = Math.round(row - t.by), by = row;
-                const x0 = Math.min(xl - 4, ISLE_X0), L = document.createElement('canvas'); L.width = ISLE_X0 + w - x0 + 4; L.height = h + 12;
+                // 2026-12-02 使用者：手機是直的 → 功德嶼放在小島下面（世界圖外面），橋從家門口出發往南、繞到功德嶼前面接廟正門那段（橋可以彎）
+                const w = t.canvas.width, h = t.canvas.height, door = D.doorOf('house', Math.max(1, X.level(S, 'house'))), A = [door[0], door[1] + 6];
+                const X0 = Math.round(Math.max(20, Math.min(out.W - w - 20, A[0] - 40))), top = out.H + 40, G = [X0 + t.bx, top + t.by + 3];
+                const left = A[0] < X0 + w / 2, side = left ? X0 - 24 : X0 + w + 24;
+                const ctl = [A, [A[0], top - 34], [side, top + h * .3], [side, top + h * .78], [left ? X0 + w * .3 : X0 + w * .7, G[1] + 16], [G[0], G[1] + 12], G];
+                const pts = []; for (let i = 0; i < ctl.length - 1; i++) {   // Catmull-Rom：照著控制點畫一條順的彎
+                    const p0 = ctl[Math.max(0, i - 1)], p1 = ctl[i], p2 = ctl[i + 1], p3 = ctl[Math.min(ctl.length - 1, i + 2)], n = Math.max(2, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / .6));
+                    for (let k = 0; k < n; k++) { const u = k / n, u2 = u * u, u3 = u2 * u; pts.push([0, 1].map(d => .5 * (2 * p1[d] + (-p0[d] + p2[d]) * u + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * u2 + (-p0[d] + 3 * p1[d] - 3 * p2[d] + p3[d]) * u3))); }
+                }
+                pts.push(G);
+                let x0 = X0, y0 = top, x1 = X0 + w, y1 = top + h; pts.forEach(([a, b]) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, a); y1 = Math.max(y1, b); });
+                x0 = Math.floor(x0 - 10); y0 = Math.floor(y0 - 10); x1 = Math.ceil(x1 + 12); y1 = Math.ceil(y1 + 12);
+                const L = document.createElement('canvas'); L.width = x1 - x0; L.height = y1 - y0;
                 const lx = L.getContext('2d'); lx.imageSmoothingEnabled = false;
-                GongdeyuDraw.bridgeTo(lx, xl - 4 - x0, ISLE_X0 + t.bx + 6 - x0, by - top, t.stone);
-                lx.drawImage(t.canvas, ISLE_X0 - x0, 0);
+                lx.drawImage(t.canvas, X0 - x0, top - y0);
+                lx.setTransform(1, 0, 0, 1, -x0, -y0);
+                const onLand = (a, b) => { a = Math.round(a); b = Math.round(b); return a >= 0 && b >= 0 && a < out.W && b < out.H && out.F[b * out.W + a] >= .5; };   // 以後買下來變陸地的那段畫成路
+                GongdeyuDraw.bridgeCurve(lx, pts, t.stone, onLand);
+                lx.setTransform(1, 0, 0, 1, 0, 0);
                 const N = document.createElement('canvas'); N.width = L.width; N.height = L.height; const nx = N.getContext('2d'); nx.drawImage(L, 0, 0); XiaodaoFX.nightify(nx, N.width, N.height, L);
-                isleLay = { day: L, night: N, x: x0, y: top, hit: { x: ISLE_X0, y: top, w, h } };
+                isleLay = { day: L, night: N, x: x0, y: y0, w: L.width, h: L.height, hit: { x: X0, y: top, w, h } };
             }
             // 鏡頭的範圍：島＋功德嶼
             function vb() {
                 const b = D.bounds(S, 24); if (!isleLay) return b;
-                const h = isleLay.hit, x0 = Math.min(b.x, h.x - 10), y0 = Math.min(b.y, h.y - 10), x1 = Math.max(b.x + b.w, h.x + h.w + 16), y1 = Math.max(b.y + b.h, h.y + h.h + 10);
+                const L = isleLay, x0 = Math.min(b.x, L.x), y0 = Math.min(b.y, L.y), x1 = Math.max(b.x + b.w, L.x + L.w), y1 = Math.max(b.y + b.h, L.y + L.h + 10);
                 return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
             }
             function openIsle() {
