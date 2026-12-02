@@ -73,7 +73,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-02f';
+var BACKEND_VERSION = '2026-12-02g';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5127,7 +5127,7 @@ function islandLoad(input) {
   }
   rec.meta.rent = XiaodaoRules.rentSettle(rec.meta.rent, rec.data, Date.now());   // 只是給網頁看，不寫回去
   var ir = isleRec(g.lineId);   // 功德・山（2026-12-02）：小島家後面的山坡要畫它蓋到第幾階、今天辦過廟會沒
-  return islandOut(rec, { wallet: walletView(p), isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay() } });
+  return islandOut(rec, { wallet: walletView(p), isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay(), eligible: isleEligible(p) } });   // eligible：功德位階（2026-12-02g，小島知道能不能擴建）
 }
 
 // 做事：{ acts: [動作…], rev }。動作照 XiaodaoRules.apply 的格式；另外 { t: 'rent', k } 收某個設施的租。

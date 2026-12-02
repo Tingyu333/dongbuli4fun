@@ -86,6 +86,7 @@
     </nav>
 
     <main class="flex-grow max-w-md mx-auto pt-24 md:pt-32 pb-16 px-4 w-full">
+        <div class="text-left mb-3"><a href="xiaodao.html" class="inline-block text-xs font-sans tracking-widest text-wabi-accent">← 下山回小島</a></div>
         <div class="text-center mb-5">
             <span class="text-xs font-sans tracking-widest text-wabi-accent block mb-2">GONGDE HILL</span>
             <h1 class="text-3xl font-light text-wabi-dark tracking-widest">功德・山</h1>
@@ -124,6 +125,7 @@
             <div id="acts" class="mt-5 space-y-3"></div>
         </section>
 
+        <a href="xiaodao.html" class="btn btn-line mt-6 text-center" style="line-height:48px">下山回小島</a>   <!-- 2026-12-02 使用者：「功德山要有回到小島的按鈕」 -->
         <section class="mt-10">
             <h2 class="text-sm tracking-[0.3em] text-wabi-dark mb-2">四階的廟</h2>
             <table class="tt">
@@ -173,6 +175,8 @@
         const PREVIEW = PV !== null;
         const OPEN = true;   // 2026-12-02 17:16 使用者說上線（改 false 會蓋「還在動土」，?preview 照舊能試玩）
         let S = { state: 'loading', built: 0, eligible: 0, fairToday: false, donated: 0 }, busy = false, drawnKey = '';
+        // 上次的結果存在這支手機（dongbuli-isle）：一打開先用它畫（不會先變路人），後端回來再換成最新的
+        try { const c = JSON.parse(localStorage.getItem('dongbuli-isle') || 'null'); if (c && !PREVIEW) { S.built = Math.max(0, Math.min(4, c.built | 0)); S.eligible = Math.max(0, Math.min(4, c.eligible | 0)); S.fairToday = c.fair === new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10); S.cached = true; } } catch (e) { }
 
         function localTier() {
             const d = (Wallet.gongde && Wallet.gongde.donated) || 0;
@@ -199,7 +203,7 @@
 
         // ===== 畫面 =====
         function render() {
-            const el = S.state === 'guest' ? localTier() : S.eligible, built = S.state === 'guest' ? 0 : S.built;
+            const el = S.state === 'guest' ? localTier() : S.state === 'loading' ? Math.max(S.eligible, localTier()) : S.eligible, built = S.state === 'guest' ? 0 : S.built;   // 讀取中：先用手機存的和錢包裡的功德，不會先顯示路人
             $('tierName').textContent = NAMES[el];
             $('builtSeal').textContent = TEMPLE[S.state === 'guest' ? Math.min(1, el) : built];
             $('builtLine').textContent = TEMPLE_LINE[S.state === 'guest' ? Math.min(1, el) : built];
@@ -231,7 +235,7 @@
         function take(r) {
             if (r.tiers) TIERS = r.tiers; if (r.fair) FAIR = r.fair;
             S.built = r.built; S.eligible = r.eligible; S.fairToday = !!r.fairToday; S.donated = r.donated || 0;
-            try { if (!PREVIEW) localStorage.setItem('dongbuli-isle', JSON.stringify({ built: S.built, fair: S.fairToday ? new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) : '' })); } catch (e) { }   // 小島家後面的山坡畫功德・山用（後端還舊的時候）
+            try { if (!PREVIEW) localStorage.setItem('dongbuli-isle', JSON.stringify({ built: S.built, fair: S.fairToday ? new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) : '', eligible: S.eligible })); } catch (e) { }   // 小島和下次打開這頁用（先畫上次的，不會先變路人）
             if (r.wallet) Wallet.adopt(r.wallet);
         }
         async function load() {

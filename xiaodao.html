@@ -660,12 +660,17 @@
             // 蓋到第幾階、今天辦過廟會沒：後端 islandLoad 回的 isle（舊後端沒有就用 gongdeyu.html 存在這支手機的那份；試玩可以帶 ?isle=0～4）
             const ISLE_KEY = 'dongbuli-isle', ISLE_TEMPLE = ['還在霧裡', '土地公祠', '單殿小廟', '三川殿＋正殿', '三進兩廊'];
             const twToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-            let isleInfo = { built: 0, fairToday: false }, isleLay = null; const isleCache = {};
+            let isleInfo = { built: 0, fairToday: false }, isleLay = null, isleHinted = false; const isleCache = {};
+            // 功德位階：後端 islandLoad 回的 isle.eligible（新後端），沒有就看錢包裡的功德累計；跟廟蓋到哪、今天辦過沒一起存在這支手機（dongbuli-isle），下次一打開就是對的，不會先變路人
+            const ISLE_TIERS = [0, 10000, 50000, 200000, 1000000], ISLE_NAMES = ['路人', '善信', '功德主', '大護法', '活菩薩'];
+            const walletTier = () => { const d = (window.Wallet && Wallet.gongde && Wallet.gongde.donated) || 0; let t = 0; ISLE_TIERS.forEach((m, i) => { if (d >= m) t = i; }); return t; };
+            const clamp4 = n => Math.max(0, Math.min(4, n | 0));
             function isleRead(src) {
-                if (src && src.built != null) { isleInfo = { built: Math.max(0, Math.min(4, src.built | 0)), fairToday: !!src.fairToday }; try { localStorage.setItem(ISLE_KEY, JSON.stringify({ built: isleInfo.built, fair: isleInfo.fairToday ? twToday() : '' })); } catch (e) { } return; }
                 let c = null; try { c = JSON.parse(localStorage.getItem(ISLE_KEY) || 'null'); } catch (e) { }
-                const pv = new URLSearchParams(location.search).get('isle'); if (pv != null) c = { built: +pv, fair: /[?&]fair\b/.test(location.search) ? twToday() : '' };
-                isleInfo = c ? { built: Math.max(0, Math.min(4, c.built | 0)), fairToday: c.fair === twToday() } : { built: 0, fairToday: false };
+                if (src && src.built != null) c = { built: src.built, fair: src.fairToday ? twToday() : '', eligible: src.eligible != null ? src.eligible : Math.max(walletTier(), (c && c.eligible) || 0) };
+                const pv = new URLSearchParams(location.search).get('isle'); if (pv != null) c = { built: +pv, fair: /[?&]fair\b/.test(location.search) ? twToday() : '', eligible: /[?&]up\b/.test(location.search) ? Math.min(4, +pv + 1) : +pv };
+                isleInfo = c ? { built: clamp4(c.built), fairToday: c.fair === twToday(), eligible: clamp4(Math.max(c.eligible || 0, walletTier())) } : { built: 0, fairToday: false, eligible: walletTier() };
+                if (pv == null) try { localStorage.setItem(ISLE_KEY, JSON.stringify({ built: isleInfo.built, fair: isleInfo.fairToday ? twToday() : '', eligible: isleInfo.eligible })); } catch (e) { }
             }
             isleRead(boot && boot.isle);
             // 2026-12-02 使用者：改成「家後面的山上」（山中寺廟），小島上只放簡易圖示（一座小山＋山頂的廟，照階數變大），點進去才看大圖
@@ -689,8 +694,8 @@
                 (L.lights || []).forEach(([a, b]) => { const g = nx.createRadialGradient(a + .5, b + .5, 0, a + .5, b + .5, 6); g.addColorStop(0, 'rgba(255,214,140,.55)'); g.addColorStop(1, 'rgba(255,214,140,0)'); nx.fillStyle = g; nx.fillRect(a - 6, b - 6, 13, 13); nx.fillStyle = '#ffd98a'; nx.fillRect(a, b, 1, 2); });   // 晚上山頂的廟點一顆暖燈
                 const x0 = ISLE_AT[0] - 33, y0 = ISLE_AT[1] - 52;
                 isleLay = { day: L, night: N, x: x0, y: y0, w: L.width, h: L.height, hit: { x: x0 + 6, y: y0 + 4, w: L.width - 12, h: L.height - 8 } };
-                // 第一次在小島看到小山：跳一張紙條（只跳一次）
-                try { if (!localStorage.getItem('dongbuli-isle-hint')) { localStorage.setItem('dongbuli-isle-hint', '1'); setTimeout(() => showToast('家後面的山上多了一座廟・點小山看看'), 1500); } } catch (e) { }
+                // 還沒點過小山：每次打開小島跳一張紙條（點過一次就不再跳；等島畫好、看得到了才跳，不然會被「同步中」蓋掉）
+                if (!isleHinted) { isleHinted = true; let seen = false; try { seen = !!localStorage.getItem('dongbuli-isle-hint'); } catch (e) { } if (!seen) setTimeout(function hint(n) { if (islandVisible() && isleLay) showToast('家後面的山上多了一座廟・點小山看看'); else if ((n | 0) < 10) setTimeout(() => hint((n | 0) + 1), 1500); }, 2500); }
             }
             // 鏡頭的範圍：島＋山（山在島的範圍裡，通常不會變）
             function vb() {
@@ -699,10 +704,11 @@
                 return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
             }
             function openIsle() {
+                try { localStorage.setItem('dongbuli-isle-hint', '1'); } catch (e) { }   // 點過小山就不再跳紙條
                 const b = isleInfo.built; sel = null;
                 card.innerHTML = `<h2>功德・山</h2>
                     <p class="line">${b ? `山上蓋到「${ISLE_TEMPLE[b]}」，${isleInfo.fairToday ? '今天的廟會正熱鬧' : '今天還沒辦廟會'}。` : '山上起霧，看不到廟。捐香油錢到善信，霧就散了，可以蓋第一座廟。'}</p>
-                    <p class="note">功德位階到了可以擴建廟（免費），每天可以辦一次廟會拿香油錢。</p>
+                    <p class="note">你的功德位階：${ISLE_NAMES[isleInfo.eligible]}${isleInfo.eligible > b ? `・可以擴建到「${ISLE_TEMPLE[b + 1]}」了（免費）` : ''}。每天可以辦一次廟會拿香油錢。</p>
                     <div class="btns"><button type="button" class="btn" data-a="no">關上</button><button type="button" class="btn main" data-a="go">上山去功德・山</button></div>`;
                 card.classList.add('on');
                 card.querySelector('[data-a=no]').onclick = closeCard;
@@ -746,10 +752,10 @@
                 ctx.drawImage(base, 0, 0);
                 if (isleLay) ctx.drawImage(night ? isleLay.night : isleLay.day, isleLay.x, isleLay.y);   // 功德・山（家後面山坡上的小圖示）
                 // 2026-12-02 使用者：「要怎麼知道有功德山」→ 今天還沒辦廟會，廟前冒香煙、屋頂上一顆朱色小點上下晃（辦完就不冒）
-                if (isleLay && isleInfo.built >= 1 && !isleInfo.fairToday && isleLay.day.lights && isleLay.day.lights[0]) {
-                    const [lx, ly] = isleLay.day.lights[0], bx = isleLay.x + lx, by = isleLay.y + ly, t = calm ? 0 : performance.now();
-                    for (let k = 0; k < 3; k++) { const ph = ((t / 1600) + k / 3) % 1, sx = Math.round(bx + 3 + Math.sin(ph * 6 + k) * 1.5), sy = Math.round(by - 2 - ph * 14); ctx.fillStyle = night ? `rgba(220,224,240,${(1 - ph) * .6})` : `rgba(250,250,246,${(1 - ph) * .75})`; ctx.fillRect(sx, sy, ph > .5 ? 2 : 1, ph > .5 ? 2 : 1); }
-                    const dy = Math.round(Math.sin(t / 320) * 1.5), mx = bx, my = by - 16 + dy;
+                if (isleLay && ((isleInfo.built >= 1 && !isleInfo.fairToday) || isleInfo.eligible > isleInfo.built)) {   // 位階到了可以擴建（含還在霧裡、可以蓋第一座）也冒
+                    const [lx, ly] = (isleLay.day.lights && isleLay.day.lights[0]) || [33, 32], noTemple = !(isleLay.day.lights && isleLay.day.lights[0]), bx = isleLay.x + lx, by = isleLay.y + ly, t = calm ? 0 : performance.now();
+                    if (!noTemple) for (let k = 0; k < 3; k++) { const ph = ((t / 1600) + k / 3) % 1, sx = Math.round(bx + 3 + Math.sin(ph * 6 + k) * 1.5), sy = Math.round(by - 2 - ph * 14); ctx.fillStyle = night ? `rgba(220,224,240,${(1 - ph) * .6})` : `rgba(250,250,246,${(1 - ph) * .75})`; ctx.fillRect(sx, sy, ph > .5 ? 2 : 1, ph > .5 ? 2 : 1); }
+                    const dy = Math.round(Math.sin(t / 320) * 1.5), mx = bx, my = by - 12 + dy;
                     ctx.fillStyle = 'rgba(30,40,30,.25)'; ctx.fillRect(mx - 1, by - 8, 3, 1);
                     ctx.fillStyle = '#b33a2f'; ctx.fillRect(mx - 1, my - 1, 3, 3); ctx.fillStyle = '#e0705f'; ctx.fillRect(mx - 1, my - 1, 1, 1);
                 }

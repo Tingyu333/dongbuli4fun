@@ -22,6 +22,10 @@
 
 **畫圖程式**：`assets/gongdeyu-draw.js`（約 190KB，包在一個函式裡，露出 `GongdeyuDraw.draw(畫布 id, 第幾階 0～4, { night, fair })`（這頁的大圖）和 `GongdeyuDraw.mapIcon(第幾階, { fair })`（小島上的小山圖示，66 × 58；`topIsle`、`bridgeTo`、`bridgeCurve` 是海上小島那版留下來的，現在沒用到）。山的版本在 `tools/gongdeyu/src/27-mountain.js`、`28-mountain-v2.js`、`29-mountain-v3.js`、`30-mountain-v4.js`（第四版：前牆分三段高低錯開、中段往後退、牆腳土坡和攀藤；上下層的駁坎加高到 16、中軸主階加寬兩旁石欄和花台；右後角兩段退台；坡上的樹一群一群、留幾塊露土；石階壓暗加石扶手、轉角平台有投影；晚上前埕石板壓暗；第三階鐘鼓樓各往外挪一格、山泉池放大）；第五輪：左前、右前兩個角往裡縮多折幾下、兩側大樹蓋牆角，後牆從後角往右分四段一段一段變矮往後退、牆頂樹冠蓋過來，上下層的駁坎加高到 22、改暗色、牆頂一條淺色壓頂石，中軸主階再加寬（後面的蓋前面的：背景、靠山和山脊、駁坎、山身、參道、平台上的樹；分兩層是 `20-iso.js` 的 `TERR`：世界座標 j 小於 `TERR.jt` 的東西整個抬高 `TERR.h`，第二～四階各自在 `29-mountain-v3.js` 最下面設）。**不要直接改這份**：原始碼在 `tools/gongdeyu/src/`，改完在專案根目錄跑 `sh tools/gongdeyu/build.sh`，會同時重新產生這份和兩張樣張頁（`docs/plans/jiayuan/gongde-isle.html`、`gongde-isle-iso.html`），再把 `gongdeyu.html` 裡的 `?v=` 換新。夜景用「記號色」：會亮的門窗燈籠在畫的當下用記號色（`EM()`），調暗以後再換成燈色加光暈，所以燈會被前面的東西擋住。
 
+**回小島**：標題上面一條「← 下山回小島」、卡片下面一顆「下山回小島」（`xiaodao.html`；使用者 2026-12-02 要的）。
+
+**手機存一份**：上次後端回的蓋到哪、位階、今天辦過沒存在 `localStorage` 的 `dongbuli-isle`（小島也用同一份）；打開這頁先用它畫和顯示位階（讀取中時位階取它跟錢包功德累計的大的那個），後端回來再換成最新的，不會先顯示路人。
+
 **試玩**：`gongdeyu.html?preview=0`～`4`：不連後端、不發錢，下面有「位階＋1」「重來」「換一天」。
 
 **後端**（`docs/api.md`）：`isleLoad`、`isleBuild`、`isleFair`；存在 `Saves`（game `gongdeyu`）。
