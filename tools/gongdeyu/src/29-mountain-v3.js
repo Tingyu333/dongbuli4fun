@@ -178,6 +178,6 @@ function springPond(x, i0, i1, j0, j1) {
   const [u, v] = at((i0 + i1) / 2, j0 - .2, 6); R(x, u - 2, v, 4, 3, '#8a8275'); R(x, u - 1, v + 3, 1, 5, '#9fdce4');   // 出水口
 }
 const _isoLv2 = isoLv2, _isoLv3c = isoLv3, _isoScene = isoScene;
-isoLv2 = function (id, night, extra) { TERR = { jt: 12.6, h: 16 }; try { _isoLv2(id, night, extra); } finally { TERR = null; } };
-isoLv3 = function (id, night, extra) { TERR = { jt: 20.0, h: 16 }; const E = function (x) { const sv = [IOFF, JB, JOFF]; IOFF = 0; JB = 0; JOFF = 0; springPond(x, 16.6, 19.4, 10.4, 13.4); stoneLamp(x, 16.0, 14.0, 0); stoneLamp(x, 19.8, 9.8, 0); clumpS(x, 19.6, 13.8, .9, 5); [IOFF, JB, JOFF] = sv; if (extra) return extra(x); }; E.plaza = extra && extra.plaza; E.avoid = [...((extra && extra.avoid) || []), [18.0, 11.9, 2.4], [16.0, 14.0, .8], [19.8, 9.8, .8], [19.6, 13.8, 1]]; try { _isoLv3c(id, night, E); } finally { TERR = null; } };
-isoScene = function (id, night, extra) { TERR = { jt: 24.6, h: 16 }; try { _isoScene(id, night, extra); } finally { TERR = null; } };
+isoLv2 = function (id, night, extra) { TERR = { jt: 12.6, h: 22 }; try { _isoLv2(id, night, extra); } finally { TERR = null; } };
+isoLv3 = function (id, night, extra) { TERR = { jt: 20.0, h: 22 }; const E = function (x) { const sv = [IOFF, JB, JOFF]; IOFF = 0; JB = 0; JOFF = 0; springPond(x, 16.6, 19.4, 10.4, 13.4); stoneLamp(x, 16.0, 14.0, 0); stoneLamp(x, 19.8, 9.8, 0); clumpS(x, 19.6, 13.8, .9, 5); [IOFF, JB, JOFF] = sv; if (extra) return extra(x); }; E.plaza = extra && extra.plaza; E.avoid = [...((extra && extra.avoid) || []), [18.0, 11.9, 2.4], [16.0, 14.0, .8], [19.8, 9.8, .8], [19.6, 13.8, 1]]; try { _isoLv3c(id, night, E); } finally { TERR = null; } };
+isoScene = function (id, night, extra) { TERR = { jt: 24.6, h: 22 }; try { _isoScene(id, night, extra); } finally { TERR = null; } };
