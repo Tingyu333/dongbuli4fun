@@ -50,7 +50,6 @@
 | `jiaobei.html` | 擲杯（純前端） | `docs/pages/jiaobei.md` |
 | `ticket.html` | 入住券票夾（分享連結進來） | `docs/pages/ticket.md` |
 | `about.html` | 關於頁 | `docs/pages/about.md` |
-| `quede.html` | 缺德榜（假資料，還沒入口） | `docs/pages/quede.md` |
 | `xitou.html` | 打工：坐洗・泡（洗頭），店面升級 | `docs/pages/xitou.md` |
 | `scratch.html` | 刮刮樂「27 樓彩券行」，十種票、加持、分享兌獎單 | `docs/pages/scratch.md` |
 | `member.html` | 會員中心，小遊戲入口都在這；最上面有公告跑馬燈（admin 後台設定） | `docs/pages/member.md` |
@@ -101,7 +100,7 @@
 - 字體：Noto Serif TC（`font-serif`，內文預設）與 Noto Sans TC（`font-sans`，標籤、按鈕、數字）。使用者不要手寫字體／手寫吐槽註解，不要再加回來。
 - **不用 emoji**，跟侘寂風衝突。改用漢字或朱色印章樣式；提示訊息用 `showToast()`（紙條樣式）。
 - 常用元素：寬字距（`tracking-widest`、`tracking-[0.2em]`）、細字重（`font-light`）、底線式 input、`.vertical-rl` 直書標題、「XX・X」格式的標題（如「首頁・歸」「留言・絆」）。
-- 導覽列四項：首頁・歸、留言・絆、關於・絆、會員・我（擲杯拿掉了，從會員中心進）。在 `index.html`、`reviews.html`、`jiaobei.html`、`about.html`、`ticket.html`、`member.html`、`quede.html`、`xitou.html`、`scratch.html`、`gongde.html`、`fangwu.html`、`rank.html`、`baoxian.html`、`caiyuan.html`、`cengwang.html`、`zaocan.html`、`huoyun.html`、`tiandian.html`、`diechao.html`、`gushi.html`、`yuncai.html`、`xuyuan.html`、`kuangkeng.html` 各自重複，改了要每頁一起改；目前頁面用 `<span>` 加底線標示、其他用 `<a>`（不在導覽列的頁，四個都用 `<a>`）。四個連結在 375px 寬已經很擠（手機上 `px-4`、`gap-3`、連結 `tracking-normal`、Logo `tracking-[0.1em]`，只剩約 12px；320px 寬最右邊那項會被切掉一點），要再加第五項得改版面（例如收進選單）。以前右下角的會員圓鈕（`.member-fab`）已經拿掉。
+- 導覽列四項：首頁・歸、留言・絆、關於・絆、會員・我（擲杯拿掉了，從會員中心進）。在 `index.html`、`reviews.html`、`jiaobei.html`、`about.html`、`ticket.html`、`member.html`、`xitou.html`、`scratch.html`、`gongde.html`、`fangwu.html`、`rank.html`、`baoxian.html`、`caiyuan.html`、`cengwang.html`、`zaocan.html`、`huoyun.html`、`tiandian.html`、`diechao.html`、`gushi.html`、`yuncai.html`、`xuyuan.html`、`kuangkeng.html` 各自重複，改了要每頁一起改；目前頁面用 `<span>` 加底線標示、其他用 `<a>`（不在導覽列的頁，四個都用 `<a>`）。四個連結在 375px 寬已經很擠（手機上 `px-4`、`gap-3`、連結 `tracking-normal`、Logo `tracking-[0.1em]`，只剩約 12px；320px 寬最右邊那項會被切掉一點），要再加第五項得改版面（例如收進選單）。以前右下角的會員圓鈕（`.member-fab`）已經拿掉。
 
 ## 開發注意事項
 
