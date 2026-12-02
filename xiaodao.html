@@ -527,8 +527,9 @@
                     showToast('連不到後端・先看上次的島，等一下自動再試'); setTimeout(bgSync, 6000); return;
                 }
                 const r = res.data;
-                clockOff = r.now - Date.now(); rent = r.rent || {}; mirrorLedger(r); Wallet.adopt(r.wallet);
+                clockOff = r.now - Date.now(); mirrorLedger(r); Wallet.adopt(r.wallet);
                 if (r.rev !== rev) { rev = r.rev; queue.length = 0; gachaAbort(''); adoptSave(r.save); }   // 另一支手機動過（排著的就丟掉）
+                adoptRent(r.rent);   // 還在同步就先收了租：排著的收租再套一次（換島的話上面已經丟掉了）
                 money = r.wallet.money - pendingCost(); cacheWrite(r);
                 synced = true; $('syncTag').hidden = true;
                 renderTop(); refreshUI(); refreshTags(); flush();
@@ -540,6 +541,13 @@
             // 在屋裡擺家具、換地板壁紙的時候先不送（按「取消」要整個還原），按「完成」才送。扭蛋要等後端擲完才知道抽到什麼。
             const queue = []; let sending = false, gachaWait = false, retryT = 0;
             const pendingCost = () => queue.reduce((n, b) => n + b.cost, 0);
+            // 換成後端的金庫：還排著沒送的收租要再套一次（2026-12-02 使用者：「收租要收兩三次才收完」——
+            //   上一批還在路上時收了租，那批回來把金庫換成後端那份（後端還沒收到這次收租），收過的金庫又冒出來）
+            function adoptRent(sr) {
+                rent = sr || {};
+                const now = nowMs();
+                queue.forEach(b => { if (b.a && b.a.t === 'rent') rent = X.rentCollect(rent, S, b.a.k, now).rent; });
+            }
             function push(a, cost, done) { queue.push({ a, cost, done }); flush(); }
             async function flush() {
                 if (!LIVE || sending || !queue.length || rsnap || !synced) return;
@@ -552,9 +560,10 @@
                     showToast(/不認得的請求/.test(r.error || '') ? '後端還是舊版，要重新部署' : (r.error || '後端沒回應'));
                     queue.length = 0; gachaAbort(''); return resync(true);
                 }
-                rev = r.rev; rent = r.rent || rent; clockOff = r.now - Date.now(); mirrorLedger(r); cacheWrite(r);
+                rev = r.rev; clockOff = r.now - Date.now(); mirrorLedger(r); cacheWrite(r);
                 const bad = r.result === 'conflict' || r.stop >= 0;
                 if (bad) queue.length = 0;
+                if (r.rent) adoptRent(r.rent);
                 if (r.wallet) Wallet.adopt(r.wallet);
                 if (bad || !queue.length) {
                     money = r.wallet.money - pendingCost();
