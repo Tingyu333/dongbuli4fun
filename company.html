@@ -25,7 +25,7 @@
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/company-office.js?v=20261125c"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/company-rules.js?v=20261202b"></script>
+    <script src="assets/company-rules.js?v=20261202c"></script>
     <style>
 :root { --ink: #26303a; --sub: #6a7884; --teal: #2f7d90; --sub2: #51606d; --paper: #f2f6f8; --bg2: #dfe3e6; }
 /* 毛玻璃介面（跟 docs/plans/company/ui.css 的樣張同一套） */
@@ -295,6 +295,7 @@ button { cursor: pointer; } button:disabled { opacity: .45; cursor: default; }
 .ava.job canvas { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; image-rendering: pixelated; }
 .rc h2 .ava.job canvas { width: 32px; height: 32px; }
 .k-card { background: linear-gradient(#e9f7f4, #cfeae4) !important; } .k-poster { background: linear-gradient(#fdf3e2, #f3e0bd) !important; } .k-web { background: linear-gradient(#e8f0fb, #cddcf2) !important; }
+.k-food { background: linear-gradient(#fdf0e4, #f4dcc2) !important; } .k-mic { background: linear-gradient(#f3ecfb, #ddd0f0) !important; }
 .k-doc { background: linear-gradient(#eef2f5, #dde4ea) !important; } .k-sign { background: linear-gradient(#fbf1d8, #efdcae) !important; } .k-event { background: linear-gradient(#fcecef, #f3d3da) !important; }
 .k-photo { background: linear-gradient(#efecf8, #dcd6ee) !important; } .k-book { background: linear-gradient(#ecf6ec, #d3e8d4) !important; } .k-map { background: linear-gradient(#e6f5f7, #c9e6ea) !important; }
 .ask { text-align: center; padding: 20px 18px 16px !important; } .ask h3 { margin: 0 0 8px; font-size: 15px; font-weight: 500; letter-spacing: .12em; } .ask p { margin: 0; font-size: 12px; line-height: 1.8; color: var(--sub2); letter-spacing: .05em; }
@@ -398,6 +399,13 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
 .bc-msg { font-size: 12px; line-height: 1.8; letter-spacing: .06em; text-align: center; min-height: 44px; padding: 0 6px; }
 .bc-msg b { font-weight: 500; }
 .bc-msg .yes { color: var(--teal); }
+
+/* 產業（2026-12-02） */
+.indl { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow-y: auto; margin: 0 -2px; padding: 2px; }
+.ind { padding: 10px 12px; border-radius: 14px; cursor: pointer; border: 1.5px solid transparent; }
+.ind.on { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(143,211,224,.35); }
+.ind .it { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .ind .it b { font-weight: 500; font-size: 14px; letter-spacing: .12em; margin-right: 2px; }
+.ind small { display: block; font-size: 11px; color: var(--sub); letter-spacing: .05em; line-height: 1.6; margin-top: 3px; } .ind small.ex { font-size: 10px; }
 </style>
 </head>
 
@@ -469,7 +477,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-02d';
+    const PAGE_VER = '2026-12-02e';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -501,6 +509,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         if (S && S.staff && !S.dexInfo) { S.dexInfo = {}; S.staff.forEach(s => { const d = S.dexInfo[s.key] = S.dexInfo[s.key] || { first: S.created, done: 0, lv: 1 }; d.done += s.done; d.lv = Math.max(d.lv, s.lv); }); }   // 舊存檔：從現在的員工補
         if (S && !S.inject) S.inject = { d: '', amt: 0 };
         if (S && S.staff) S.staff.forEach(R.fixMast);   // 熟練（2026-11-26）：舊存檔補上
+        if (S && S.name && !S.ind) { S.ind = 'design'; S.indFree = true; }   // 產業（2026-12-02）：舊公司算設計工作室，可以免費換一次
         if (S && !S.book) S.book = { since: Date.now(), by: {}, salary: 0, incident: 0, inj: 0, out: 0 };   // 公司的帳（2026-11-27）：用錢包付的分類、薪水、突發狀況，從這天開始記
     }
     let resetting = false;
@@ -730,6 +739,31 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             hide(); renderCompany(); toast(old + ' 改名為 ' + S.name);
         };
     }
+    // ---------- 產業（使用者 2026-12-02：增加產業別，能接到的案子也不同；開公司選一次、可以花錢轉型；舊公司算設計工作室、可以免費換一次）----------
+    const IND_PRICE = 50000;
+    const IND_FOCUS = w => w.map((v, i) => [v, R.STATS[i][1]]).filter(x => x[0] >= 2).map(x => x[1]);
+    function openIndustry({ found: name }) {
+        const cur = name ? 'design' : R.indOf(S.ind); let sel = cur;
+        const free = !name && S.indFree, price = name || free ? 0 : IND_PRICE;
+        const draw = () => {
+            show(`<div class="hd2"><h2>${name ? '公司做哪一行？' : '換產業'}</h2>${name ? '' : '<button class="x" id="indX">關</button>'}</div>
+              <div style="font-size:11px;color:var(--sub);letter-spacing:.06em;line-height:1.7;margin:-2px 2px 10px">委託人還是那幾位，但找你做的事不一樣；每一行常要的能力也不一樣。${name ? '之後可以花 ' + R.fmt(IND_PRICE) + ' 轉型。' : free ? '這次免費（以前的公司都算設計工作室）。' : '轉型用錢包付 ' + R.fmt(IND_PRICE) + '；委託板上已經貼著的不會變，新的案子才換。'}</div>
+              <div class="indl">${R.IND_KEYS.map(k => { const I = R.INDUSTRIES[k], f = IND_FOCUS(I.w), ex = R.jobsOf(k, 'nugget')[0].slice(1, 3).concat(R.jobsOf(k, 'raccoon')[0][0]);
+                return `<div class="ind glass${k === sel ? ' on' : ''}" data-i="${k}"><div class="it"><b>${I.name}</b>${!name && k === cur ? '<span class="chip mute">現在</span>' : ''}${f.length ? `<span class="chip">常要${f.join('、')}</span>` : '<span class="chip mute">什麼都要一點</span>'}</div><small>${I.say}</small><small class="ex">例如〈${ex.map(esc).join('〉〈')}〉</small></div>`; }).join('')}</div>
+              <div class="cta" style="margin-top:14px"><button class="main num" id="indOk" style="flex:1" ${!name && sel === cur ? 'disabled' : ''}>${name ? '就做' + R.INDUSTRIES[sel].name : sel === cur ? '選一個要換的' : '轉型成' + R.INDUSTRIES[sel].name + (price ? '・' + R.fmt(price) : '（免費）')}</button></div>`, { center: true, lock: !!name });
+            document.querySelectorAll('.ind').forEach(e => e.onclick = () => { sel = e.dataset.i; draw(); });
+            if ($('indX')) $('indX').onclick = hide;
+            $('indOk').onclick = async () => {
+                if (name) return found(name, sel);
+                if (sel === cur) return;
+                if (!free) { if (wal() < price) return toast('錢包不夠'); if (!await ask('轉型成' + R.INDUSTRIES[sel].name + '？', '用錢包付 ' + R.fmt(price) + '。委託板上已經貼著的案子不會變，之後來的才是新的這一行。', { ok: '轉型' })) return;
+                    if (!await pay(price, 'ind', () => { S.ind = sel; S.indFree = false; }, '轉型成' + R.INDUSTRIES[sel].name)) return; }
+                else { S.ind = sel; S.indFree = false; save(); push(true); toast('改成' + R.INDUSTRIES[sel].name + '了'); }
+                hide(); render();
+            };
+        };
+        draw();
+    }
     function openName() {
         const SUG = ['丼步喱設計社', '二十七樓萬事屋', '午睡設計所', '不要沾醬有限公司'];
         show(`<div class="hd2"><h2>先幫公司取個名字</h2></div>
@@ -743,13 +777,18 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         $('nmOk').onclick = () => {
             const name = [...$('nm').value.trim()].slice(0, 12).join('');
             if (!name) return toast('先取個名字');
-            S = fresh(); S.name = name; S.lastSeen = Date.now();
+            openIndustry({ found: name });
+        };
+    }
+    function found(name, ind) {   // 名字和產業都選好了才開公司
+        {
+            S = fresh(); S.name = name; S.ind = ind; S.lastSeen = Date.now();
             const trial = R.newStaff('hamster', false); trial.nick = '小麥'; trial.trial = true; trial.st = [3, 3, 2, 2]; trial.color = 0;
             S.staff.push(trial); addDex(trial); walk.set(trial.id, { box: false, delay: .6, at: null });
             S.board = [R.tutorialCase(now())]; S.nextBoardAt = now() + 60000; S.tut = 1; S.coach = 1;
             S.applicants = R.applicants(0, [], Math.random, true); S.applyAt = now() + R.FREE_REFRESH * 60000;
             save(); push(true); hide(); go('board'); toast('送你一位試用期的員工：倉鼠・小麥');
-        };
+        }
     }
 
     // ---------- 蓋上來的那一層 ----------
@@ -791,7 +830,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         const onBoard = S.board.filter(c => c.seriesNo).map(c => c.client).concat(S.jobs.filter(j => !j.collected && j.c.seriesNo).map(j => j.c.client));
         const superOn = S.board.some(c => c.tag === 'super');
         let c = null;
-        for (let k = 0; k < 6; k++) { c = R.newCase(S.stage, { now: at, series: S.series, onBoard, noSuper: superOn }); if (!S.board.some(b => b.title === c.title && b.client === c.client)) break; }   // 同一張不要貼兩次
+        for (let k = 0; k < 6; k++) { c = R.newCase(S.stage, { now: at, series: S.series, onBoard, noSuper: superOn, ind: S.ind }); if (!S.board.some(b => b.title === c.title && b.client === c.client)) break; }   // 同一張不要貼兩次
         if (!superOn && !c.seriesNo && S.adUntil > at && Math.random() < .1) { c.tag = 'super'; c.gross *= 2; c.expires = at + R.SUPER_LIFE * 60000; }
         S.board.push(c);
     }
@@ -984,6 +1023,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     // ---------- 發名片（使用者 2026-12-02：做個有趣的小功能 發名片）----------
     // 公司頁有一張自己的名片（公司名、執行長、辦公室地址、一句標語、王牌員工），可以換標語、存圖片分享。
     // 每天能發 3 張給路上的人：大部分人收下就沒了（墊桌腳、折紙飛機……），三成多會打來，委託板多一件「看了名片打來的」。不用錢。
+    const BIZ_OPEN = false;   // 使用者 2026-12-02：做好了但先藏起來（公司頁不放入口），要開改 true
     const BC_DAY = 3, BC_W = 900, BC_H = 540;
     const BC_ADDR = ['某條巷子・車庫鐵捲門後面', '老公寓二樓・樓梯有點陡', '商辦大樓・整層都是我們的', '二十七樓・電梯出來右轉', '自己的大樓・整棟都是'];
     const BC_SLOGAN = ['準時交稿，偶爾。', '我們不加班，只是還沒下班。', '客人說要大一點，我們就大一點。', '做砸了只收一成，良心事業。', '標誌可以再閃一點。', '有問題請先洗頭再想。', '開會很短，午睡很長。', '一切都在掌握之中（大概）。', '員工都很香，尤其是雞塊。', '提案像變魔術，報價也是。', '從車庫走到這裡，靠的是運氣。', '請不要沾醬。', '我們很專業，只是看起來不像。', '交稿前一晚最有靈感。'];
@@ -1369,7 +1409,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     function endTut() {
         if (!S.tut) return; S.tut = 0; const t0 = now();
         S.board = S.board.filter(c => !c.tutorial);   // 還沒派的教學案拿掉；已經在做的照做
-        for (let k = 0; k < 3; k++) S.board.push(R.newCase(S.stage, { now: t0, easy: true, client: ['dog', 'apple', 'cat'][k] }));   // 第一批：沒有條件、短、人少，新手一定接得起來
+        for (let k = 0; k < 3; k++) S.board.push(R.newCase(S.stage, { now: t0, easy: true, client: ['dog', 'apple', 'cat'][k], ind: S.ind }));   // 第一批：沒有條件、短、人少，新手一定接得起來
         S.nextBoardAt = t0 + R.BOARD_EVERY * 60000;
     }
     $('coachSkip').onclick = () => { if ($('coach').classList.contains('tour')) { S.ctour = S.ctour >= TOUR.length ? 0 : S.ctour + 1; if (!S.ctour) { setSeg('move'); window.scrollTo(0, 0); } } else { S.coach = S.coach === 5.5 ? 6 : 0; if (!S.coach) { endTut(); render(); } } save(); updateCoach(); };
@@ -1523,7 +1563,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         draw();
     }
     // 公司的帳（2026-11-27，使用者：我想看在公司花了多少錢）
-    const BOOK_KINDS = [['hire', '簽約金'], ['refresh', '換一批應徵'], ['train', '訓練'], ['equip', '設備'], ['ad', '廣告'], ['overtime', '加班費'], ['rename', '更換公司行號']];
+    const BOOK_KINDS = [['hire', '簽約金'], ['refresh', '換一批應徵'], ['train', '訓練'], ['equip', '設備'], ['ad', '廣告'], ['overtime', '加班費'], ['rename', '更換公司行號'], ['ind', '轉型']];
     function bookHtml() {
         const B = S.book, by = B.by, paid = S.paid || 0, sorted = BOOK_KINDS.reduce((a, [k]) => a + (by[k] || 0), 0), older = Math.max(0, paid - sorted);
         const inj = LIVE && ledgerNow ? ledgerNow.inj : B.inj, out = LIVE && ledgerNow ? ledgerNow.out : B.out;
@@ -1546,9 +1586,9 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             const next = R.STAGES[S.stage + 1], canMove = next && S.acct >= next.cost && S.jobsDone >= next.jobs;
             if (S.inject.d !== today()) S.inject = { d: today(), amt: 0 };
             const injLeft = Math.max(0, st().inject - S.inject.amt);
-            B.innerHTML = `<div class="co glass"><div><b>${esc(inName())}</b><small>${inName() !== S.name ? '對外：' + esc(S.name) + '<br>' : ''}${ceo()}・成立第 ${Math.floor((now() - S.created) / 864e5) + 1} 天</small></div><div style="text-align:right"><b class="num" style="font-weight:300">${S.jobsDone} 件</b><small>做完的案子</small></div></div>
-                <div style="text-align:right;margin:-4px 2px 6px">${hasPerk('kingcave') ? '<button class="linkbtn" id="inname" style="margin-right:14px">改對內的名字</button>' : ''}<button class="linkbtn num" id="rename">更換公司行號・${R.fmt(RENAME_PRICE)}</button></div>
-                ${bizRow()}
+            B.innerHTML = `<div class="co glass"><div><b>${esc(inName())}</b><small>${inName() !== S.name ? '對外：' + esc(S.name) + '<br>' : ''}${R.INDUSTRIES[R.indOf(S.ind)].name}・${ceo()}・成立第 ${Math.floor((now() - S.created) / 864e5) + 1} 天</small></div><div style="text-align:right"><b class="num" style="font-weight:300">${S.jobsDone} 件</b><small>做完的案子</small></div></div>
+                <div style="text-align:right;margin:-4px 2px 6px">${hasPerk('kingcave') ? '<button class="linkbtn" id="inname" style="margin-right:14px">改對內的名字</button>' : ''}<button class="linkbtn num" id="indBtn" style="margin-right:14px">${S.indFree ? '換產業・免費一次' : '轉型・' + R.fmt(IND_PRICE)}</button><button class="linkbtn num" id="rename">更換公司行號・${R.fmt(RENAME_PRICE)}</button></div>
+                ${BIZ_OPEN ? bizRow() : ''}
                 <div class="lvls glass">${lvlRow(S.stage)}<div class="lvl" id="allOffices" style="display:block;text-align:center;font-size:11px;color:var(--teal);letter-spacing:.15em;padding:11px;cursor:pointer">看所有辦公室 ›</div></div>
                 ${next ? `<div class="cta"><button class="main num" id="mv" style="flex:1" ${canMove ? '' : 'disabled'}>搬到${next.name}・${R.fmt(next.cost)}${S.jobsDone < next.jobs ? '（還差 ' + (next.jobs - S.jobsDone) + ' 件）' : S.acct < next.cost ? '（帳戶還差 ' + R.fmt(next.cost - S.acct) + '）' : ''}</button></div>` : ''}
                 <div class="goal glass"><div class="gt"><span>公司帳戶 <b class="num" style="font-weight:400;color:var(--ink)">${R.fmt(S.acct)}</b></span><span class="r num">錢包 ${R.fmt(wal())}</span></div>
@@ -1563,7 +1603,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             paintThumbs(); $('allOffices').onclick = openOffices; document.querySelectorAll('.help2').forEach(e => e.onclick = openHelp);
             if ($('mv')) $('mv').onclick = async () => { if (!await ask('搬到' + next.name + '？', '用公司帳戶付 ' + R.fmt(next.cost) + '。舊燈泡會一起帶走。', { ok: '搬家' })) return; const old = st(); S.acct -= next.cost; S.stage++; S.look = S.stage; S.applicants = R.applicants(S.stage, S.hiredSp); S.staff.forEach((x, k) => walk.set(x.id, { box: true, delay: k * .35, at: null })); save(); go('office'); movedCard(old); };   // 搬家：大家扛紙箱一個一個走進新辦公室
             $('inj').onclick = () => openInject(injLeft, next);
-            $('rename').onclick = openRename; $('bizcard').onclick = openBizCard; paintBizThumb(); if ($('inname')) $('inname').onclick = openInName;
+            $('rename').onclick = openRename; $('indBtn').onclick = () => openIndustry({}); if ($('bizcard')) { $('bizcard').onclick = openBizCard; paintBizThumb(); } if ($('inname')) $('inname').onclick = openInName;
             $('out').onclick = async () => { const n = Math.max(0, S.acct); if (!await ask('轉進錢包？', '把公司帳戶的 ' + R.fmt(n) + ' 全部轉進錢包。' + (next ? '搬家只能用公司帳戶付，' : '') + '轉出去不能直接轉回來，只能靠增資（每天最多 ' + R.fmt(st().inject) + '）。', { ok: '轉進錢包', warn: true })) return;
                 if (LIVE) { if (await serverAct('out', { type: 'companyCashOut', amount: n }, '轉進錢包 ' + R.fmt(n))) renderCompany(); return; }   // 正式：後端一次扣公司帳戶、加錢包
                 S.acct -= n; S.wallet += n; S.book.out += n; save(); renderCompany(); };
@@ -1631,7 +1671,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         fan: ['...GGGGGG...', '..G.c..c.G..', '.G.cc..cc.G.', '.Gc..kk..cG.', '.G..kGGk..G.', '.Gc..kk..cG.', '.G.cc..cc.G.', '..G.c..c.G..', '...GGGGGG...', '.....kk.....', '.....kk.....', '...kkkkkk...'],
         printer: ['............', '...wwwwww...', '...wgggww...', '.kkkkkkkkkk.', '.kGGGGGGGGk.', '.kGGGGGGcGk.', '.kkkkkkkkkk.', '..wwwwwwww..', '..wggggggw..', '..wwwwwwww..', '............', '............'],
     };
-    const JOB_ICONS = {"card": ["................", "................", "................", ".kkkkkkkkkkkkkk.", ".kwwwwwwwwwwwwk.", ".kCCCCCCCCCCCCk.", ".kwwwwwwwwwwwwk.", ".kwrrwrrwggwggk.", ".kwrrwrrwggwggk.", ".kwwwwwwwwwwwwk.", ".kwGGGGGGwwwwwk.", ".kwwwwwwwwwwwwk.", ".kkkkkkkkkkkkkk.", "................", "................", "................"], "poster": [".......rr.......", ".......rr.......", "...kkkkkkkkkk...", "...kwwwwwwwwk...", "...kwyyyyyywk...", "...kwyYYYYywk...", "...kwyyyyyywk...", "...kwwwwwwwwk...", "...kwGGGGGGwk...", "...kwwwwwwwwk...", "...kwGGGGwwwk...", "...kwwwwwwwwk...", "...kwGGGGGGwk...", "...kwwwwwwwwk...", "...kkkkkkkkkk...", "................"], "web": ["................", ".kkkkkkkkkkkkkk.", ".krgygegggggggk.", ".kkkkkkkkkkkkkk.", ".kwwwwwwwwwwwwk.", ".kwbbbbbbbbbbwk.", ".kwbbbbbbbbbbwk.", ".kwwwwwwwwwwwwk.", ".kwcccwwGGGGGwk.", ".kwcccwwwwwwwwk.", ".kwcccwwGGGGwwk.", ".kwwwwwwwwwwwwk.", ".kkkkkkkkkkkkkk.", "................", "................", "................"], "doc": ["................", "...kkkkkkkk.....", "...kwwwwwwkk....", "...kwwwwwwkgk...", "...kwwwwwwkkkk..", "...kwGGGGGGwwk..", "...kwwwwwwwwwk..", "...kwGGGGGGGwk..", "...kwwwwwwwwwk..", "...kwGGGGGwwwk..", "...kwwwwwwwwwk..", "...kwGGGGGGGwk..", "...kwwwwwwwwwk..", "...kkkkkkkkkkk..", "................", "................"], "sign": ["................", ".GGGGGGGGGGGGGG.", "..k..........k..", "..k..........k..", "..k..........k..", ".kkkkkkkkkkkkkk.", ".knnnnnnnnnnnnk.", ".knyyyyyyyyyynk.", ".knyNNyyNNyyynk.", ".knyNNyyNNyyynk.", ".knyyyyyyyyyynk.", ".knnnnnnnnnnnnk.", ".kkkkkkkkkkkkkk.", "................", "................", "................"], "event": ["................", ".k............k.", ".kk..........kk.", ".GGGGGGGGGGGGGG.", ".rrr.yyy.bbb.eee", "..r...y...b...e.", "................", "................", "......YY........", ".....YyyY.......", "....YyyyyY......", ".....YyyY.......", "......YY........", "................", "................", "................"], "photo": ["................", "................", "....kkkk........", ".kkkkkkkkkkkkkk.", ".kgggggggggggrk.", ".kggggkkkkggggk.", ".kgggkcCCckgggk.", ".kgggkCwCCkgggk.", ".kgggkcCCckgggk.", ".kggggkkkkggggk.", ".kggggggggggggk.", ".kkkkkkkkkkkkkk.", "................", "................", "................", "................"], "book": ["................", "................", "..kkkkk..kkkkk..", ".kwwwwwkkwwwwwk.", ".kwGGGwkkwGGGwk.", ".kwwwwwkkwwwwwk.", ".kwGGGwkkwGGGwk.", ".kwwwwwkkwwwwwk.", ".kwGGwwkkwGGGwk.", ".kwwwwwkkwwwwwk.", ".kkkkkkkkkkkkkk.", "..eeeeeeeeeeee..", "................", "................", "................", "................"], "map": ["................", "................", ".kkkkkkkkkkkkkk.", ".kcccGeeeeGcrck.", ".kcccGeeeeGrwrk.", ".kcccGeeeeGcrck.", ".kcccGeeerGrRck.", ".kcccGeereGccck.", ".kcccGereeGccck.", ".kccrGreeeGccck.", ".kcrcGeeeeGccck.", ".kcccGeeeeGccck.", ".kkkkkkkkkkkkkk.", "................", "................", "................"]};
+    const JOB_ICONS = {"card": ["................", "................", "................", ".kkkkkkkkkkkkkk.", ".kwwwwwwwwwwwwk.", ".kCCCCCCCCCCCCk.", ".kwwwwwwwwwwwwk.", ".kwrrwrrwggwggk.", ".kwrrwrrwggwggk.", ".kwwwwwwwwwwwwk.", ".kwGGGGGGwwwwwk.", ".kwwwwwwwwwwwwk.", ".kkkkkkkkkkkkkk.", "................", "................", "................"], "poster": [".......rr.......", ".......rr.......", "...kkkkkkkkkk...", "...kwwwwwwwwk...", "...kwyyyyyywk...", "...kwyYYYYywk...", "...kwyyyyyywk...", "...kwwwwwwwwk...", "...kwGGGGGGwk...", "...kwwwwwwwwk...", "...kwGGGGwwwk...", "...kwwwwwwwwk...", "...kwGGGGGGwk...", "...kwwwwwwwwk...", "...kkkkkkkkkk...", "................"], "web": ["................", ".kkkkkkkkkkkkkk.", ".krgygegggggggk.", ".kkkkkkkkkkkkkk.", ".kwwwwwwwwwwwwk.", ".kwbbbbbbbbbbwk.", ".kwbbbbbbbbbbwk.", ".kwwwwwwwwwwwwk.", ".kwcccwwGGGGGwk.", ".kwcccwwwwwwwwk.", ".kwcccwwGGGGwwk.", ".kwwwwwwwwwwwwk.", ".kkkkkkkkkkkkkk.", "................", "................", "................"], "doc": ["................", "...kkkkkkkk.....", "...kwwwwwwkk....", "...kwwwwwwkgk...", "...kwwwwwwkkkk..", "...kwGGGGGGwwk..", "...kwwwwwwwwwk..", "...kwGGGGGGGwk..", "...kwwwwwwwwwk..", "...kwGGGGGwwwk..", "...kwwwwwwwwwk..", "...kwGGGGGGGwk..", "...kwwwwwwwwwk..", "...kkkkkkkkkkk..", "................", "................"], "sign": ["................", ".GGGGGGGGGGGGGG.", "..k..........k..", "..k..........k..", "..k..........k..", ".kkkkkkkkkkkkkk.", ".knnnnnnnnnnnnk.", ".knyyyyyyyyyynk.", ".knyNNyyNNyyynk.", ".knyNNyyNNyyynk.", ".knyyyyyyyyyynk.", ".knnnnnnnnnnnnk.", ".kkkkkkkkkkkkkk.", "................", "................", "................"], "event": ["................", ".k............k.", ".kk..........kk.", ".GGGGGGGGGGGGGG.", ".rrr.yyy.bbb.eee", "..r...y...b...e.", "................", "................", "......YY........", ".....YyyY.......", "....YyyyyY......", ".....YyyY.......", "......YY........", "................", "................", "................"], "photo": ["................", "................", "....kkkk........", ".kkkkkkkkkkkkkk.", ".kgggggggggggrk.", ".kggggkkkkggggk.", ".kgggkcCCckgggk.", ".kgggkCwCCkgggk.", ".kgggkcCCckgggk.", ".kggggkkkkggggk.", ".kggggggggggggk.", ".kkkkkkkkkkkkkk.", "................", "................", "................", "................"], "book": ["................", "................", "..kkkkk..kkkkk..", ".kwwwwwkkwwwwwk.", ".kwGGGwkkwGGGwk.", ".kwwwwwkkwwwwwk.", ".kwGGGwkkwGGGwk.", ".kwwwwwkkwwwwwk.", ".kwGGwwkkwGGGwk.", ".kwwwwwkkwwwwwk.", ".kkkkkkkkkkkkkk.", "..eeeeeeeeeeee..", "................", "................", "................", "................"], "map": ["................", "................", ".kkkkkkkkkkkkkk.", ".kcccGeeeeGcrck.", ".kcccGeeeeGrwrk.", ".kcccGeeeeGcrck.", ".kcccGeeerGrRck.", ".kcccGeereGccck.", ".kcccGereeGccck.", ".kccrGreeeGccck.", ".kcrcGeeeeGccck.", ".kcccGeeeeGccck.", ".kkkkkkkkkkkkkk.", "................", "................", "................"], "food": ["................", "....g..g..g.....", ".....g..g..g....", "....g..g..g.....", "................", ".kkkkkkkkkkkkkk.", ".kYYYYYYYYYYYYk.", ".kwyyeyywyyreyk.", "..kwwwwwwwwwwk..", "..kwwwwwwwwwwk..", "...kwwwwwwwwk...", "....kkkkkkkk....", ".....kggggk.....", "....kkkkkkkk....", "................", "................"], "mic": ["................", "......kkkk......", ".....kGgggk.....", "....kGgwggGk....", "....kgggggGk....", "....kGgggGGk....", ".....kkkkkk.....", "......kRRk......", "......kRRk......", "......krRk......", "......kRRk..Y...", "..Y...kRRk.YyY..", ".YyY..kRRk..Y...", "..Y...kRRk......", "......kkkk......", "................"]};
     const JPAL = { k: '#3a4656', w: '#ffffff', g: '#c2d0da', G: '#9fb1c0', c: '#8fd3e0', C: '#4fa9bf', r: '#e05a4f', R: '#b33a2f', y: '#e2b44a', Y: '#ffe9a0', b: '#3d6fb6', e: '#6cb487', n: '#a77a4c', N: '#7a5634' };
     function drawJobIcons() {
         document.querySelectorAll('canvas[data-job]').forEach(cv => { if (cv.dataset.drawn) return; cv.dataset.drawn = 1; const x = cv.getContext('2d');
