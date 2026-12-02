@@ -670,9 +670,11 @@
             isleRead(boot && boot.isle);
             // 2026-12-02 使用者：改成「家後面的山上」（山中寺廟），小島上只放簡易圖示（一座小山＋山頂的廟，照階數變大），點進去才看大圖
             const ISLE_AT = [306, 370];   // 小山的山腳中間（家後面；蓋到最大的家、停機坪都不會撞到）。地形那邊用 ISLE_HILL 把山底下變成陸地，海岸會繞著山長沙灘
-            const ISLE_HILL = [ISLE_AT[0], ISLE_AT[1] - 20, 36, 28];
+            // 2026-12-02 使用者：「先把功德嶼下架，我還沒說要上」→ 還沒開放就不畫小山、不改地形；網址帶 ?isle=0～4 才看得到（試玩）
+            const ISLE_OPEN = false, ISLE_ON = ISLE_OPEN || new URLSearchParams(location.search).get('isle') != null;
+            const ISLE_HILL = ISLE_ON ? [ISLE_AT[0], ISLE_AT[1] - 20, 36, 28] : null;
             function isleBuild() {
-                isleLay = null; if (!window.GongdeyuDraw || !GongdeyuDraw.mapIcon) return;
+                isleLay = null; if (!ISLE_ON || !window.GongdeyuDraw || !GongdeyuDraw.mapIcon) return;
                 const key = isleInfo.built + ':' + isleInfo.fairToday, L = isleCache[key] || (isleCache[key] = GongdeyuDraw.mapIcon(isleInfo.built, { fair: isleInfo.fairToday }));
                 const N = document.createElement('canvas'); N.width = L.width; N.height = L.height; const nx = N.getContext('2d'); nx.drawImage(L, 0, 0); XiaodaoFX.nightify(nx, N.width, N.height, L);
                 const x0 = ISLE_AT[0] - 33, y0 = ISLE_AT[1] - 50;
@@ -698,7 +700,7 @@
             }
 
             function rebuild(refit) {
-                out = D.render(S, { canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL });
+                out = D.render(S, { canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined });
                 isleBuild();
                 fx = XiaodaoFX.make(S, out, { waves: !calm });
                 seaPat = { day: null, night: null }; marksN = null;

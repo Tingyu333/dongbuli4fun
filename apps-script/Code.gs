@@ -73,7 +73,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-02c';
+var BACKEND_VERSION = '2026-12-02d';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5229,8 +5229,11 @@ function isleLoad(input) {
   if (!p) return { result: 'unauthorized' };
   return isleOut(p, isleRec(lineId));
 }
+// 功德・山還沒開放（使用者 2026-12-02：「先下架，我還沒說要上」）：擴建、辦廟會都擋掉，讀可以。開放時改 true、重新部署
+var ISLE_OPEN = false;
 // 擴建：{ type: 'isleBuild', session, to }，to 只能是現在的下一階，而且位階要到
 function isleBuild(input) {
+  if (!ISLE_OPEN) return { result: 'error', error: '功德・山還沒開放' };
   var lineId = sessionUser(input.session);
   if (!lineId) return { result: 'unauthorized' };
   var to = Math.round(Number(input.to));
@@ -5249,6 +5252,7 @@ function isleBuild(input) {
 }
 // 辦廟會：{ type: 'isleFair', session }，一天一次，香油錢直接加進帳號
 function isleFair(input) {
+  if (!ISLE_OPEN) return { result: 'error', error: '功德・山還沒開放' };
   var lineId = sessionUser(input.session);
   if (!lineId) return { result: 'unauthorized' };
   return withLock(function () {
