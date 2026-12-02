@@ -689,6 +689,8 @@
                 (L.lights || []).forEach(([a, b]) => { const g = nx.createRadialGradient(a + .5, b + .5, 0, a + .5, b + .5, 6); g.addColorStop(0, 'rgba(255,214,140,.55)'); g.addColorStop(1, 'rgba(255,214,140,0)'); nx.fillStyle = g; nx.fillRect(a - 6, b - 6, 13, 13); nx.fillStyle = '#ffd98a'; nx.fillRect(a, b, 1, 2); });   // 晚上山頂的廟點一顆暖燈
                 const x0 = ISLE_AT[0] - 33, y0 = ISLE_AT[1] - 52;
                 isleLay = { day: L, night: N, x: x0, y: y0, w: L.width, h: L.height, hit: { x: x0 + 6, y: y0 + 4, w: L.width - 12, h: L.height - 8 } };
+                // 第一次在小島看到小山：跳一張紙條（只跳一次）
+                try { if (!localStorage.getItem('dongbuli-isle-hint')) { localStorage.setItem('dongbuli-isle-hint', '1'); setTimeout(() => showToast('家後面的山上多了一座廟・點小山看看'), 1500); } } catch (e) { }
             }
             // 鏡頭的範圍：島＋山（山在島的範圍裡，通常不會變）
             function vb() {
@@ -743,6 +745,14 @@
                 ctx.fillStyle = seaPattern(base, night); ctx.fillRect(cam.x - 2, cam.y - 2, cv.width / k + 4, cv.height / k + 4);
                 ctx.drawImage(base, 0, 0);
                 if (isleLay) ctx.drawImage(night ? isleLay.night : isleLay.day, isleLay.x, isleLay.y);   // 功德・山（家後面山坡上的小圖示）
+                // 2026-12-02 使用者：「要怎麼知道有功德山」→ 今天還沒辦廟會，廟前冒香煙、屋頂上一顆朱色小點上下晃（辦完就不冒）
+                if (isleLay && isleInfo.built >= 1 && !isleInfo.fairToday && isleLay.day.lights && isleLay.day.lights[0]) {
+                    const [lx, ly] = isleLay.day.lights[0], bx = isleLay.x + lx, by = isleLay.y + ly, t = calm ? 0 : performance.now();
+                    for (let k = 0; k < 3; k++) { const ph = ((t / 1600) + k / 3) % 1, sx = Math.round(bx + 3 + Math.sin(ph * 6 + k) * 1.5), sy = Math.round(by - 2 - ph * 14); ctx.fillStyle = night ? `rgba(220,224,240,${(1 - ph) * .6})` : `rgba(250,250,246,${(1 - ph) * .75})`; ctx.fillRect(sx, sy, ph > .5 ? 2 : 1, ph > .5 ? 2 : 1); }
+                    const dy = Math.round(Math.sin(t / 320) * 1.5), mx = bx, my = by - 16 + dy;
+                    ctx.fillStyle = 'rgba(30,40,30,.25)'; ctx.fillRect(mx - 1, by - 8, 3, 1);
+                    ctx.fillStyle = '#b33a2f'; ctx.fillRect(mx - 1, my - 1, 3, 3); ctx.fillStyle = '#e0705f'; ctx.fillRect(mx - 1, my - 1, 1, 1);
+                }
                 // 地塊記號（能買的地、虛線、鎖）另外一層，夜裡淡一點疊在夜景上
                 if (out.marks) ctx.drawImage(night ? nightMarks() : out.marks, 0, 0);
                 if (fx) fx.paint(ctx, performance.now(), night, calm);
