@@ -73,7 +73,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-02d';
+var BACKEND_VERSION = '2026-12-02e';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -1477,7 +1477,7 @@ function washLog(input) {
 // 排行榜：排程 cronBoard() 每 5 分鐘先算好存快取（2026-11-18，使用者定的），打開排行榜只讀現成的。
 // 快取一筆最多 100KB，榜大了就切成好幾段存（BOARD_CHUNK 個字一段，中文一字最多 3 bytes 也放得下）。
 // 存 10 分鐘：排程哪天停了，過期後有人打開就當場算（跟以前一樣），不會壞。
-var BOARD_CACHE_KEY = 'board:v16', BOARD_CACHE_SEC = 600, BOARD_CHUNK = 30000;
+var BOARD_CACHE_KEY = 'board:v17', BOARD_CACHE_SEC = 600, BOARD_CHUNK = 30000;
 function boardCachePut(board) {
   var s = JSON.stringify(board), n = Math.ceil(s.length / BOARD_CHUNK), m = {};
   for (var i = 0; i < n; i++) m[BOARD_CACHE_KEY + ':' + i] = s.slice(i * BOARD_CHUNK, (i + 1) * BOARD_CHUNK);
@@ -1740,7 +1740,7 @@ function buildBoard() {
     var nick = String(rows[i][12] || '').replace(/^'/, '').trim().slice(0, 12), avatar = String(rows[i][13] || '');
     if (AVATAR_KEYS.indexOf(avatar) < 0) avatar = '';
     out.push({ id: id, name: nick || String(rows[i][2] || '旅人').slice(0, 20), avatar: avatar,
-      picture: !avatar && /^https:\/\//.test(rows[i][3] || '') ? String(rows[i][3]) : '', xitou: x, clean: c, farm: fm, wifi: wf, zaocan: zc, ship: sh, dessert: ds, stack: sk, mine: mn, spend: sp, company: co ? { name: co.name, stage: co.stage, earned: co.earned, days: co.days, founder: co.founder } : null, island: il ? { worth: il.worth, tier: il.tier, plots: il.plots, house: il.house } : null });
+      picture: !avatar && /^https:\/\//.test(rows[i][3] || '') ? String(rows[i][3]) : '', xitou: x, clean: c, farm: fm, wifi: wf, zaocan: zc, ship: sh, dessert: ds, stack: sk, mine: mn, spend: sp, company: co ? { name: co.name, stage: co.stage, earned: co.earned, days: co.days, ind: co.ind, founder: co.founder } : null, island: il ? { worth: il.worth, tier: il.tier, plots: il.plots, house: il.house } : null });
   }
   return { at: new Date().toISOString(), players: out };
 }
@@ -5029,9 +5029,11 @@ function companyBoard() {
     var id = String(r[1] || '');
     if (!id || String(r[2]) !== 'company' || !String(r[7] || '').trim()) return;
     var meta = {}; try { meta = JSON.parse(r[6] || '{}') || {}; } catch (e) { }
+    var d = {}; try { d = JSON.parse(r[5] || '{}') || {}; } catch (e) { }
+    var ind = /^[a-z]{2,10}$/.test(String(d.ind || '')) ? String(d.ind) : 'design';   // 產業（2026-12-02 使用者：排行榜要顯示產業）；舊存檔沒有就是設計工作室
     var t = Number(meta.created) || (r[0] instanceof Date ? r[0].getTime() : Date.parse(r[0]));   // 成立時間看帳本（A 欄以前會被蓋掉）
     out[id] = { name: String(r[7]).replace(/^'/, '').slice(0, 24), stage: Math.max(0, Math.min(COMPANY_STAGES.length - 1, Number(r[8]) || 0)),
-      earned: Math.max(0, Math.round(Number(r[9]) || 0)), days: isFinite(t) ? Math.floor((now - t) / 864e5) + 1 : 1, founder: !!founder && id === founder, paid: companyPaid(r[5]) };
+      earned: Math.max(0, Math.round(Number(r[9]) || 0)), days: isFinite(t) ? Math.floor((now - t) / 864e5) + 1 : 1, founder: !!founder && id === founder, paid: isFinite(Number(d.paid)) && Number(d.paid) > 0 ? Math.round(Number(d.paid)) : 0, ind: ind };
   });
   return out;
 }
