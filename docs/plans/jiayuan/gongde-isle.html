@@ -419,7 +419,7 @@ function draw4(id, night = false) {   // 活菩薩：三進兩廊、回字形、
   // 庭園：後山林、老榕和石椅、姻緣樹、敬字亭、雞蛋花、放生池
   forest(x, [[104, 24, 8], [124, 21, 9], [142, 20, 9], [160, 21, 9], [180, 24, 8]]);
   banyan(x, 76, 130, 12, 10); R(x, 70, 144, 5, 2, C.stone[1]); R(x, 80, 144, 5, 2, C.stone[1]);
-  tree(x, 78, 104, 6); for (let i = -5; i <= 5; i++) P(x, 78 + i, 105 + Math.round(Math.sin(i / 2)), C.shu); [[-3, 106], [2, 104], [4, 107]].forEach(([u, v]) => R(x, 78 + u, v, 1, 2, C.shu));   // 姻緣樹：紅線、小紅牌
+  tree(x, 78, 104, 6); [-4, -1, 2, 5].forEach((u, k) => { R(x, 78 + u, 104 + (k % 2), 1, 3, C.shu); P(x, 78 + u, 107 + (k % 2), '#f6f0e0'); });   // 姻緣樹：垂下來的紅布條＋白木牌
   frangipani(x, 206, 92); frangipani(x, 210, 116);
   for (let j = 134; j < 150; j++) for (let i = 198; i < 218; i++) { const d = ((i - 208) / 10) ** 2 + ((j - 142) / 8) ** 2; if (d < 1) P(x, i, j, d > .75 ? C.stone[1] : (i + j) % 2 ? '#3f9ab0' : '#4aa8bd'); }
   P(x, 205, 140, '#f08a3c'); P(x, 206, 140, '#f08a3c'); P(x, 211, 144, '#f08a3c');
@@ -463,7 +463,7 @@ function glow(x, a, b, r, col, k = 1) {   // 第四輪：不再一圈一圈實�
   x.restore(); }
 function night4(id) {
   const x = draw4(id, true);
-  x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = '#56679e'; x.fillRect(0, 0, x.canvas.width, x.canvas.height); x.restore();
+  x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = '#6a70a0'; x.fillRect(0, 0, x.canvas.width, x.canvas.height); x.restore();
   { const fl = NCY + Math.round(STAGES[4].hh * .8); for (let k = 0; k < 3; k++) for (let i = 0; i < 8; i++) { x.save(); x.globalAlpha = .45; P(x, NCX - 7 + k * 7 + (i % 2), fl + 9 + i, '#ffcf7a'); x.restore(); } for (let v = FRONT[4] + TDY + 8; v < fl - 12; v += 10) { glow(x, NCX - 10, v - 7, 5, '#f6cd72'); glow(x, NCX + 11, v - 7, 5, '#f6cd72'); } }
   x.save(); x.translate(TDX, TDY);
   // 一直亮的：三川殿簷下五盞宮燈、宮燈柱、天公爐炭火、金爐口、屋脊 LED、海面倒影
@@ -473,10 +473,10 @@ function night4(id) {
   for (const [l, r, y] of [[109, 175, 113], [131, 153, 110], [127, 157, 72], [108, 176, 39]]) for (let i = l; i <= r; i += 3) { x.save(); x.globalAlpha = .6; P(x, i, y, '#ffe08a'); x.restore(); }
   R(x, 140, 161, 4, 1, '#ffe9a8');   // 牌樓匾額微微亮
   // 五種燈（點了才亮）
-  glow(x, 142, 76, 16, '#fff3c8', 1.3); for (let j = 66; j < 86; j += 2) { P(x, 118, j, '#fff8e0'); P(x, 165, j, '#fff8e0'); } R(x, 138, 87, 8, 2, '#fff3c8');   // 光明燈：正殿
-  glow(x, 114, 50, 9, '#ff8a4c'); [108, 112, 116, 120].forEach(u => P(x, u, 50, '#ff8a4c'));   // 太歲：後殿左
-  glow(x, 170, 50, 9, '#dff0ff'); [164, 168, 172, 176].forEach(u => P(x, u, 50, '#dff0ff')); glow(x, 203, 50, 4, '#dff0ff');   // 文昌：後殿右＋敬字亭
-  glow(x, 101, 82, 8, '#ff9aae'); glow(x, 78, 104, 9, '#ff9aae'); [[-3, 107], [2, 105], [4, 108]].forEach(([u, v]) => P(x, 78 + u, v, '#ffc2cf'));   // 月老：左護室＋姻緣樹
+  R(x, 126, 88, 5, 1, '#ffd98a'); R(x, 138, 88, 8, 2, '#ffd98a'); R(x, 153, 88, 5, 1, '#ffd98a'); glow(x, 142, 93, 8, '#fff3c8');   // 光明燈：正殿門裡透出來、照在門前石板（第五輪：屋頂上不畫光）
+  glow(x, 114, 50, 7, '#ff8a4c'); [108, 112, 116, 120].forEach(u => P(x, u, 50, '#ff8a4c'));   // 太歲：後殿左
+  glow(x, 170, 50, 7, '#ffd98a'); [164, 168, 172, 176].forEach(u => P(x, u, 50, '#ffe2a0')); glow(x, 203, 50, 4, '#ffd98a');   // 文昌：後殿右＋敬字亭
+  // 月老：姻緣樹的紅布條跟著夜色調暗，不發光（第五輪審稿）
   glow(x, 179, 160, 9, '#ffc94a'); R(x, 177, 159, 4, 2, '#ffd970');   // 財神：福德祠
   x.restore();
 }
