@@ -14,7 +14,13 @@
   .sub { text-align: center; font-size: 11px; letter-spacing: .12em; color: var(--accent); margin: 6px 0 10px; line-height: 1.7; }
   .card { border: 1px solid var(--sub); border-radius: 4px; padding: 0 0 10px; background: #fff; margin-top: 12px; overflow: hidden; }
   .card h2 { margin: 10px 12px 0; font-family: 'Noto Serif TC', serif; font-weight: 400; font-size: 14px; letter-spacing: .25em; color: var(--dark); }
-  canvas { display: block; width: 100%; margin-top: 8px; image-rendering: pixelated; image-rendering: crisp-edges; }
+  canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; transform-origin: 0 0; }
+  /* 放大縮小（2026-12-02 使用者：2.5D 要能放大縮小看細節）：兩指捏、雙擊、或按右下的鈕；放大後一指拖著看 */
+  .zv { position: relative; overflow: hidden; margin-top: 8px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .zv.zoomed { touch-action: none; }
+  .zb { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+  .zb button { min-width: 34px; height: 34px; padding: 0 8px; border: 1px solid rgba(44,44,44,.25); border-radius: 17px; background: rgba(252,250,248,.88); color: #2c2c2c; font: 500 14px 'Noto Sans TC', sans-serif; letter-spacing: .05em; }
+  .zb button[data-z=reset] { font-size: 11px; letter-spacing: .15em; }
   p.d { margin: 8px 12px 0; font-size: 12px; line-height: 1.75; letter-spacing: .04em; }
 </style>
 </head>
@@ -22,15 +28,15 @@
 <main>
   <h1>功德嶼・2.5D</h1>
   <p class="sub">在地圖上點功德嶼，進到島上的 2.5D 斜看（樣張）<br>四階同一個比例、同一個位置，看得出廟和島在長大</p>
-  <section class="card"><h2>壹・善信　土地公祠</h2><canvas id="l1" width="420" height="340"></canvas><canvas id="l1N" width="420" height="340"></canvas>
+  <section class="card"><h2>壹・善信　土地公祠</h2><div class="zv"><canvas id="l1" width="600" height="460"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div><div class="zv"><canvas id="l1N" width="600" height="460"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
     <p class="d">老榕樹下的土地公祠（燕尾脊、脊中寶珠、朱門、對聯），供桌三顆水果、香爐、小金爐；簷下五顆小燈，晚上各亮各的顏色（太歲、月老、光明、財神、文昌）。</p></section>
-  <section class="card"><h2>貳・功德主　單殿小廟</h2><canvas id="l2" width="420" height="340"></canvas><canvas id="l2N" width="420" height="340"></canvas>
+  <section class="card"><h2>貳・功德主　單殿小廟</h2><div class="zv"><canvas id="l2" width="600" height="460"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div><div class="zv"><canvas id="l2N" width="600" height="460"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
     <p class="d">歇山正殿（葫蘆、兩條小龍、龍柱、門神）、捲棚拜亭、白石廟埕、天公爐、石獅（公右母左）、宮燈柱；左前金爐、右前福德祠（土地公遷位）。晚上：正殿門裡光明燈、左窗太歲、右窗文昌、老榕紅線月老、福德祠財神。</p></section>
-  <section class="card"><h2>參・大護法　三川殿＋正殿</h2><canvas id="l3" width="420" height="340"></canvas><canvas id="l3N" width="420" height="340"></canvas>
+  <section class="card"><h2>參・大護法　三川殿＋正殿</h2><div class="zv"><canvas id="l3" width="600" height="460"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div><div class="zv"><canvas id="l3N" width="600" height="460"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
     <p class="d">三川殿（中段抬高、金邊、雙龍搶珠、五盞宮燈）、左鼓右鐘、兩側護廊、天井、正殿（雙龍拜塔、金邊）；南岸咕咾石。晚上光明燈從中門透出來、往上照亮正殿。</p></section>
-  <section class="card"><h2>肆・活菩薩　三進兩廊（白天）</h2><canvas id="iso" width="420" height="340"></canvas>
+  <section class="card"><h2>肆・活菩薩　三進兩廊（白天）</h2><div class="zv"><canvas id="iso" width="600" height="460"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
     <p class="d">由近到遠：石堤和石階 → 石牌樓（匾只點兩顆金，不寫字）→ 廟埕（天公爐、石獅公右母左、金爐、福德祠、姻緣樹、宮燈柱、香客、鴿子）→ 三川殿（五門、門神、四根龍柱、匾、簷下五盞宮燈、三川脊）＋左鼓右鐘 → 正殿重簷、金黃琉璃、雙龍拜塔（全畫面最高）→ 後殿兩端燕尾 → 後山。左前角老榕當前景。</p></section>
-  <section class="card"><h2>肆・活菩薩（晚上・五種燈都點著）</h2><canvas id="isoN" width="420" height="340"></canvas>
+  <section class="card"><h2>肆・活菩薩（晚上・五種燈都點著）</h2><div class="zv"><canvas id="isoN" width="600" height="460"></canvas><div class="zb"><button type="button" data-z="in">＋</button><button type="button" data-z="out">－</button><button type="button" data-z="reset">全圖</button></div></div>
     <p class="d">光明燈：中門裡一面燈牆＋天井往上的光，打亮正殿（最亮）；財神：福德祠；文昌：後殿右端＋敬字亭；月老：姻緣樹上的小紅牌變成粉紅亮珠；太歲：左後方一團橘光。一直亮的：簷下宮燈、宮燈柱、天公爐炭火、金爐口、龍柱門神的投光、屋脊的燈、石階前海面的倒影。</p></section>
 </main>
 <script>
@@ -444,8 +450,8 @@ function night4(id) {
 // ===== 功德嶼・活菩薩・2.5D 斜看（2026-12-02 樣張：照廟宇設計師第 7～9 題）=====
 // 一格菱形磚 24 × 12；iso(i, j, z) = (OX + (i − j)·12, OY + (i + j)·6 − z)；立面朝畫面左下（j 大＝近），側面朝右下（i 大＝龍邊）
 let OX = 214, OY = 96; const TW = 12, TH = 6;
-let JOFF = 0;   // 2026-12-02「中殿有點擠」：三川殿以前的東西整排往前挪 JOFF 格，正殿前面空出天井
-const iso = (i, j, z = 0) => [OX + (i - (j + JOFF)) * TW, OY + (i + j + JOFF) * TH - z];
+let JOFF = 0, IOFF = 0, JB = 0;   // IOFF／JB：整座廟放在大島上的哪裡（2026-12-02 使用者：島跟房子的比例照善信那樣，周圍要有空地）   // 2026-12-02「中殿有點擠」：三川殿以前的東西整排往前挪 JOFF 格，正殿前面空出天井
+const iso = (i, j, z = 0) => [OX + ((i + IOFF) - (j + JOFF + JB)) * TW, OY + (i + IOFF + j + JOFF + JB) * TH - z];
 const qI = (x, pts, col) => poly(x, pts.map(p => iso(...p)), col);
 const lineS = (x, x0, y0, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let k = 0; k <= n; k++) P(x, Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), c); };
 const lineI = (x, a, b, c) => { const p = iso(...a), q = iso(...b); lineS(x, p[0], p[1], q[0], q[1], c); };
@@ -561,24 +567,26 @@ function paifangS(x, i0, i1, j) {
 }
 
 function isoScene(id, night = false) {
-  OX = 214; OY = 96; JOFF = 0;
+  JOFF = 0; IOFF = 0; JB = 0; const BI = 23, BJ = 23; centerOn(BI, BJ);
   const { x, W, H } = make(id);
-  // 天空＋海
-  for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) { let c; if (b < 92) { const t = b / 92; c = t < .5 ? ((a + b) % 2 && t > .45 ? '#bfe3ec' : '#a9d8e8') : (t < .85 ? '#c9e9ef' : '#e2f3f2'); } else { const t = (b - 92) / (H - 92); c = t < .1 ? '#9ee6dc' : t < .35 ? ((a + b) % 2 && t < .14 ? '#9ee6dc' : '#5ec8d6') : t < .7 ? '#3fb0c9' : '#2b93b8'; if (hash(a, b) > .985) c = '#f4fcfa'; } P(x, a, b, c); }
-  // 島：石堤（前面 j = 13）、咕咾石（右側 i = 15）、草地頂面
+  skySea(x, W, H);
+  // 大島：前面石堤＋中軸石階下海、右側咕咾石；廟放在 (4, 3)，四周留空地
+  bigIsland(x, BI, BJ, 'stone', [11.5, BJ]);
+  woodBridgeIso(x, 17, 18.2, true);
+  const BLOCK = [4, 3, 19, 19.6];
+  pathIso(x, [[.2, 17.6], [11.5, 17.6]]); pathIso(x, [[11.5, 19.6], [11.5, BJ - .2]]);
+  const TREES = gardenTrees(BI, BJ, BLOCK, 31, [[11.5, 17.6, 2.2], [11.5, 21.3, 1.6], [3, 17.6, 1.4], [7, 17.6, 1.4]]);
+  TREES.filter(t => !(t[0] > BLOCK[2] || t[1] > BLOCK[3])).forEach(t => gardenTree(x, t));
+  for (let j = 3; j <= 19.6; j += .5) { const [u, v] = iso(19.4, j); R(x, u, v - 4, 1, 4, C.stone[1]); } lineI(x, [19.4, 3, 4], [19.4, 19.6, 4], C.stone[0]);   // 右邊一道矮石欄
+  IOFF = 4; JB = 3;
   JOFF = 0; const DJ = 3.6, JE = 13 + DJ;
-  faceF(x, 0, 15, JE, -16, 0, C.stone[1]); for (let z = -14; z < 0; z += 4) lineI(x, [0, JE, z], [15, JE, z], C.stone[3]); faceF(x, 0, 15, JE, -2, 0, C.stone[0]);
-  faceS(x, 15, 0, JE, -16, 0, C.coral[1]); for (let k = 0; k < 190; k++) { const j = hash(k, 1) * JE, z = -hash(1, k) * 15; const [u, v] = iso(15, j, z); P(x, u, v, C.coral[2]); }
-  topQ(x, 0, 15, 0, JE, 0, K.g1); for (let k = 0; k < 1050; k++) { const i = hash(k, 7) * 15, j = hash(7, k) * JE; const [u, v] = iso(i, j); P(x, u, v, k % 3 ? K.g2 : K.g3); }
+  topQ(x, 0, 15, 0, JE, .005, '#9bb070');
   // 天井：正殿和三川殿之間空出來的白石中庭
   topQ(x, 2, 13, 5.6, 6.4 + DJ, 0, '#e4ddd0'); for (let i = 2.5; i < 13; i += .5) lineI(x, [i, 5.6, 0], [i, 6.4 + DJ, 0], C.stone[3]); for (let j = 6; j < 6.4 + DJ; j += .5) lineI(x, [2, j, 0], [13, j, 0], C.stone[3]);
   JOFF = DJ;
-  for (let k = 0; k < 40; k++) { const [u, v] = iso(k * .375, 13, -16); P(x, u, v + 1, '#f4fcfa'); P(x, u + 3, v + 2, '#f4fcfa'); }   // 浪花
   // 石欄杆（前緣），中軸開口、石階下海
   for (let i = 0; i < 15; i += .25) { if (i > 6.4 && i < 8.6) continue; const [u, v] = iso(i, 12.95, 0); R(x, u, v - 4, 3, 1, C.stone[0]); if (Math.round(i * 4) % 2 === 0) R(x, u, v - 5, 2, 5, C.stone[1]); }
-  for (let k = 0; k < 4; k++) { faceF(x, 6.5, 8.5, 13 + k * .3 + .3, -4 - k * 4, -k * 4, k % 2 ? C.stone[2] : C.stone[1]); topQ(x, 6.5, 8.5, 13 + k * .3, 13 + k * .3 + .3, -k * 4, C.stone[0]); }
   // 橋頭（從左邊、虎邊接過來）
-  qI(x, [[-3, 11, 0], [0, 11, 0], [0, 12.2, 0], [-3, 12.2, 0]], C.stone[0]); faceF(x, -3, 0, 12.2, -6, 0, C.stone[2]);
   // 廟埕（白石方格）＋御路
   topQ(x, .6, 14.4, 8.6, 12.4, 0, '#ddd5c7'); for (let i = 1; i < 14.4; i += .5) lineI(x, [i, 8.6, 0], [i, 12.4, 0], C.stone[3]); for (let j = 9; j < 12.4; j += .5) lineI(x, [.6, j, 0], [14.4, j, 0], C.stone[3]);
   topQ(x, 6.8, 8.2, 8.6, 12.95, .01, '#efe9de'); for (let j = 9; j < 12.9; j += .5) lineI(x, [6.8, j, .01], [8.2, j, .01], C.stone[3]);
@@ -648,6 +656,8 @@ function isoScene(id, night = false) {
   personS(x, 5.6, 10.8, '#c9a24a', true); personS(x, 9.6, 10.9, '#5f7fa3', false); personS(x, 4.2, 12, '#a86a6a', false); personS(x, 12.4, 10.6, '#6b7a8f', true);
   paifangS(x, 4, 11, 12.6);
   treeS(x, .4, 12.4, 34, 22, 18, true); for (let k = 0; k < 2; k++) { const [u, v] = at(1.6 + k * .7, 12.6); R(x, u - 3, v - 3, 7, 2, C.stone[1]); }   // 老榕＋石椅（前景框）
+  IOFF = 0; JB = 0; JOFF = 0; TREES.filter(t => t[0] > BLOCK[2] || t[1] > BLOCK[3]).forEach(t => gardenTree(x, t)); frontPosts(x, 11.5, 19.8, BJ - .6);
+  IOFF = 4; JB = 3;
   if (!night) return x;
   // ---- 夜 ----
   x.save(); x.globalCompositeOperation = 'multiply'; JOFF = 3.6; x.fillStyle = '#56679e'; x.fillRect(0, 0, W, H); x.restore();
@@ -658,7 +668,8 @@ function isoScene(id, night = false) {
   for (let i = 1.6; i < 13.4; i += .6) { const [u, v] = at(i, 8.6, 4); x.save(); x.globalAlpha = .25; R(x, u, v - 26, 1, 26, '#ffcf8a'); x.restore(); }   // 龍柱、門神由下往上的暖光
   for (const [i0, i1, j, z, jo] of [[1.6, 5.6, 7.5, 58, 3.6], [9.4, 13.4, 7.5, 58, 3.6], [5.7, 9.3, 7.5, 74, 3.6], [4.9, 10.1, 4.2, 100, 0], [1.6, 13.8, 1.6, 80, 0]]) for (let i = i0; i <= i1; i += .35) { JOFF = jo; const [u, v] = at(i, j, z); x.save(); x.globalAlpha = .6; P(x, u, v - 4, '#ffe08a'); x.restore(); }   // 屋脊 LED
   { const [u, v] = at(7.5, 12.6, 23); R(x, u - 4, v, 8, 2, '#ffe9a8'); }
-  for (let k = 0; k < 3; k++) for (let q = 0; q < 10; q++) { const [u, v] = at(6.8 + k * .7, 13.6, -16); x.save(); x.globalAlpha = .45; P(x, u + (q % 2), v + 4 + q, '#ffcf7a'); x.restore(); }
+  IOFF = 0; JB = 0; JOFF = 0; for (let k = 0; k < 3; k++) for (let q = 0; q < 10; q++) { const [u, v] = at(10.8 + k * .7, 23.6, -16); x.save(); x.globalAlpha = .45; P(x, u + (q % 2), v + 4 + q, '#ffcf7a'); x.restore(); }
+  IOFF = 4; JB = 3; JOFF = 3.6;
   JOFF = 3.6;
   // 五種燈
   { faceF(x, 6.95, 8.05, 8.62, 5, 27, '#ffe7a0'); faceF(x, 6.95, 8.05, 8.62, 23, 27, '#a52e22'); for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) { const [u, v] = iso(7.02 + c * .14, 8.62, 8 + r * 4); P(x, u, v, '#fff8e0'); } G(7.5, 8.7, 16, 16, '#fff3c8', 1.3); JOFF = 0; faceF(x, 6.9, 8.1, 5.32, 9, 41, '#ffe7a0'); [[5.2, 1], [8.8, 1]].forEach(([a, w]) => faceF(x, a, a + w, 5.32, 9, 35, '#ffd98a')); for (let r = 0; r < 5; r++) for (let c = 0; c < 8; c++) { const [u, v] = iso(6.95 + c * .14, 5.32, 13 + r * 5); P(x, u, v, '#fff8e0'); } G(7.5, 5.4, 24, 20, '#fff3c8', 1.1); G(7.5, 6.2, 40, 26, '#fff3c8', .8); G(7.5, 5.4, 72, 30, '#fff3c8', .9); JOFF = 3.6; }   // 光明：中門裡的燈牆＋天井往上的光
@@ -667,12 +678,40 @@ function isoScene(id, night = false) {
   JOFF = 3.6; { const [u, v] = at(.8, 9.2, 30); [[-6, 0], [-1, 2], [5, -1], [8, 1]].forEach(([a, b]) => P(x, u + a, v - 3 + b, '#ff9aae')); glow(x, u, v - 6, 14, '#ff9aae'); }   // 月老：姻緣樹
   JOFF = 0; G(1.6, 1.6, 50, 18, '#ff8a4c'); [2, 2.6, 3.2].forEach(i => { const [u, v] = at(i, 2.2, 50); P(x, u, v, '#ff8a4c'); P(x, u, v + 1, '#ff8a4c'); });   // 太歲：後殿左
   JOFF = 0; G(7.5, 7.4, 8, 5, '#ff9a3c');   // 天井的小香爐
+  IOFF = 0; JB = 0; frontPostsGlow(x, 11.5, 19.8, BJ - .6);
   return x;
 }
 
 // ===== 功德嶼・前三階的 2.5D（2026-12-02 使用者：「這個可以，其他等級的我也想看」）=====
 // 跟活菩薩同一張畫布（420 × 340）、同一個比例，島放在同一個中心：一階一階看得出廟和島在長大
-function centerOn(Iw, Jd) { OX = Math.round(204 - (Iw - Jd) * 6); OY = Math.round(191 - (Iw + Jd) * 3); JOFF = 0; }
+function centerOn(Iw, Jd) { OX = Math.round(300 - (Iw - Jd) * 6); OY = Math.round(262 - (Iw + Jd) * 3); JOFF = 0; IOFF = 0; JB = 0; }
+// 大島（第二階以後）：周圍留空地，前面中軸 stairs 有石階下海；kind：'sand' 沙土、'coral' 前面咕咾石、'stone' 前面石堤
+function bigIsland(x, Iw, Jd, kind, stairs) {
+  const fr = kind === 'stone' ? C.stone : kind === 'coral' ? C.coral : ['#d8c18b', '#c4ab74', '#a68f5c'], sd = kind === 'sand' ? ['#c9b07a', '#b39a64', '#957e4e'] : C.coral;
+  faceF(x, 0, Iw, Jd, -16, 0, fr[1]); faceS(x, Iw, 0, Jd, -16, 0, sd[2]);
+  if (kind === 'stone') { for (let z = -14; z < 0; z += 4) lineI(x, [0, Jd, z], [Iw, Jd, z], C.stone[3]); faceF(x, 0, Iw, Jd, -2, 0, C.stone[0]); }
+  for (let k = 0; k < (Iw + Jd) * 14; k++) { const i = hash(k, 3) * Iw, z = -hash(3, k) * 15; const [u, v] = iso(i, Jd, z); P(x, u, v, kind === 'sand' ? fr[0] : fr[2]); const j = hash(k, 9) * Jd; const [u2, v2] = iso(Iw, j, z); P(x, u2, v2, sd[1]); }
+  topQ(x, 0, Iw, 0, Jd, 0, K.g1); for (let k = 0; k < Iw * Jd * 5; k++) { const i = hash(k, 7) * Iw, j = hash(7, k) * Jd; const [u, v] = iso(i, j); P(x, u, v, k % 3 ? K.g2 : K.g3); }
+  if (kind !== 'stone') { topQ(x, 0, Iw, Jd - .6, Jd, .01, K.sand); topQ(x, Iw - .6, Iw, 0, Jd, .01, K.sand); }
+  else { for (let i = 0; i < Iw; i += .25) { if (Math.abs(i - stairs[0]) < 1.1) continue; const [u, v] = iso(i, Jd - .05, 0); R(x, u, v - 4, 3, 1, C.stone[0]); if (Math.round(i * 4) % 2 === 0) R(x, u, v - 5, 2, 5, C.stone[1]); } }
+  const [si] = stairs; for (let k = 0; k < 4; k++) { faceF(x, si - 1, si + 1, Jd + k * .3 + .3, -4 - k * 4, -k * 4, k % 2 ? fr[2] : fr[1]); topQ(x, si - 1, si + 1, Jd + k * .3, Jd + k * .3 + .3, -k * 4, fr[0]); }
+  for (let k = 0; k < (Iw + Jd) * 3; k++) { const t = k / ((Iw + Jd) * 3); const [u, v] = t < Iw / (Iw + Jd) ? iso(t * (Iw + Jd), Jd, -16) : iso(Iw, (t * (Iw + Jd) - Iw), -16); P(x, u, v + 1, '#f4fcfa'); P(x, u + 2, v + 2, '#f4fcfa'); }
+}
+// 島上的庭園樹：在廟（BLOCK）以外的空地撒，避開路（avoid：[i, j, 半徑]）；種類輪流：榕、雞蛋花、龍柏、一般的樹
+function gardenTrees(Iw, Jd, B, seed, avoid) {
+  const out = [];
+  for (let k = 0; k < 400 && out.length < Math.round(Iw * Jd / 14); k++) {
+    const i = .8 + hash(k, seed) * (Iw - 1.6), j = .8 + hash(seed, k) * (Jd - 1.8);
+    if (i > B[0] - .8 && i < B[2] + .8 && j > B[1] - .8 && j < B[3] + .8) continue;
+    if (avoid.some(([a, b, r]) => Math.hypot(i - a, j - b) < r) || Math.abs(j - avoid[0][1]) < .9 || (Math.abs(i - avoid[1][0]) < 1.2 && j > B[3])) continue;
+    if (out.some(([a, b]) => Math.hypot(i - a, j - b) < 1.7)) continue;
+    out.push([i, j, ['tree', 'frangi', 'juniper', 'tree', 'banyan'][out.length % 5]]);
+  }
+  return out.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+}
+function gardenTree(x, [i, j, k]) { if (k === 'frangi') frangiS(x, i, j); else if (k === 'juniper') juniperS(x, i, j); else if (k === 'banyan') treeS(x, i, j, 32, 15, 12, true); else treeS(x, i, j, 24, 10, 8, false); }
+function frontPosts(x, i, j0, j1) { for (let j = j0 + .6; j < j1; j += 1.4) { postS(x, i - 1.3, j); postS(x, i + 1.3, j); } }
+function frontPostsGlow(x, i, j0, j1) { for (let j = j0 + .6; j < j1; j += 1.4) [i - 1.3, i + 1.3].forEach(a => { const [u, v] = at(a, j); R(x, u - 2, v - 20, 5, 5, '#ffe9a8'); glow(x, u, v - 18, 6, '#f6cd72'); }); }
 function skySea(x, W, H) { for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) { let c; if (b < 92) { const t = b / 92; c = t < .5 ? ((a + b) % 2 && t > .45 ? '#bfe3ec' : '#a9d8e8') : (t < .85 ? '#c9e9ef' : '#e2f3f2'); } else { const t = (b - 92) / (H - 92); c = t < .1 ? '#9ee6dc' : t < .35 ? ((a + b) % 2 && t < .14 ? '#9ee6dc' : '#5ec8d6') : t < .7 ? '#3fb0c9' : '#2b93b8'; if (hash(a, b) > .985) c = '#f4fcfa'; } P(x, a, b, c); } }
 // 島：草地頂面＋側面（前兩階是沙土、第三階前面是咕咾石）
 function slab(x, Iw, Jd, kind) {
@@ -684,7 +723,7 @@ function slab(x, Iw, Jd, kind) {
   topQ(x, 0, Iw, Jd - .5, Jd, .01, K.sand); topQ(x, Iw - .5, Iw, 0, Jd, .01, K.sand);
   for (let k = 0; k < (Iw + Jd) * 3; k++) { const t = k / ((Iw + Jd) * 3); const [u, v] = t < Iw / (Iw + Jd) ? iso(t * (Iw + Jd), Jd, -14) : iso(Iw, (t * (Iw + Jd) - Iw), -14); P(x, u, v + 1, '#f4fcfa'); P(x, u + 2, v + 2, '#f4fcfa'); }
 }
-function woodBridgeIso(x, j0, j1) { qI(x, [[-4, j0, 0], [.2, j0, 0], [.2, j1, 0], [-4, j1, 0]], K.wood); for (let i = -4; i < .2; i += .35) lineI(x, [i, j0, .01], [i, j1, .01], K.wood2); faceF(x, -4, .2, j1, -3, 0, K.wood2); [[-3.6, j1], [-1.8, j1], [-3.6, j0], [-1.8, j0]].forEach(([i, j]) => { const [u, v] = at(i, j); R(x, u, v - 6, 2, 10, K.post); }); lineI(x, [-4, j1, 5], [.2, j1, 5], '#d9cba5'); }
+function woodBridgeIso(x, j0, j1, wide) { qI(x, [[-4, j0, 0], [.2, j0, 0], [.2, j1, 0], [-4, j1, 0]], K.wood); for (let i = -4; i < .2; i += .35) lineI(x, [i, j0, .01], [i, j1, .01], K.wood2); faceF(x, -4, .2, j1, -3, 0, K.wood2); [[-3.6, j1], [-1.8, j1], [-3.6, j0], [-1.8, j0]].forEach(([i, j]) => { const [u, v] = at(i, j); R(x, u, v - 6, 2, 10, K.post); }); lineI(x, [-4, j1, 5], [.2, j1, 5], '#d9cba5'); }
 function pavingIso(x, i0, i1, j0, j1, col = '#ddd5c7') { topQ(x, i0, i1, j0, j1, .01, col); for (let i = i0 + .5; i < i1; i += .5) lineI(x, [i, j0, .01], [i, j1, .01], C.stone[3]); for (let j = j0 + .5; j < j1; j += .5) lineI(x, [i0, j, .01], [i1, j, .01], C.stone[3]); }
 function pathIso(x, pts) { for (let k = 0; k < pts.length - 1; k++) { const [a, b] = pts[k], [c, d] = pts[k + 1]; const n = Math.ceil(Math.hypot(c - a, d - b) / .35); for (let t = 0; t <= n; t++) { const i = a + (c - a) * t / n, j = b + (d - b) * t / n; topQ(x, i - .2, i + .2, j - .15, j + .15, .02, t % 2 ? '#d6cfc2' : C.stone[0]); } } }
 function juniperS(x, i, j) { const [u, v] = at(i, j); R(x, u - 1, v - 4, 2, 4, '#6e4f33'); for (let k = 0; k < 9; k++) { const w = Math.round(3 + Math.sin(k / 8 * Math.PI) * 3); R(x, u - w, v - 6 - k * 2, w * 2, 2, k % 2 ? '#3d5f3a' : '#4e7347'); P(x, u - w, v - 6 - k * 2, '#6f9564'); } }
@@ -715,10 +754,14 @@ function isoLv1(id, night) {
 }
 // ---- 功德主：單殿小廟（島 11 × 10）----
 function isoLv2(id, night) {
-  const { x, W, H } = make(id); const Iw = 11, Jd = 10; skySea(x, W, H); centerOn(Iw, Jd);
-  slab(x, Iw, Jd, 'sand'); woodBridgeIso(x, 8, 9);
+  const { x, W, H } = make(id); const BI = 17, BJ = 16; skySea(x, W, H); centerOn(BI, BJ);
+  bigIsland(x, BI, BJ, 'sand', [8.5, BJ]); woodBridgeIso(x, 12, 13);
+  const BLOCK = [3, 3, 14, 13]; pathIso(x, [[.2, 12.5], [8.5, 12.5]]); pathIso(x, [[8.5, 13], [8.5, BJ - .3]]);
+  const TREES = gardenTrees(BI, BJ, BLOCK, 17, [[8.5, 12.5, 1.6], [8.5, 14.5, 1.4]]);
+  TREES.filter(t => !(t[0] > BLOCK[2] || t[1] > BLOCK[3])).forEach(t => gardenTree(x, t));
+  IOFF = 3; JB = 3; topQ(x, 0, 11, 0, 10, .005, '#9bb070');
   treeS(x, 1.2, 1.4, 44, 26, 22, true); juniperS(x, 3, .6); juniperS(x, 8.6, .6); frangiS(x, 10, 3.4);
-  pavingIso(x, 1.2, 9.8, 6, 9.2); topQ(x, 4.8, 6.2, 6, 9.5, .02, '#efe9de'); pathIso(x, [[.2, 8.5], [1.2, 8.5]]);
+  pavingIso(x, 1.2, 9.8, 6, 9.2); topQ(x, 4.8, 6.2, 6, 9.5, .02, '#efe9de');
   plinth(x, 2.6, 8.4, 1.8, 4.8, 5); steps(x, 4.8, 6.2, 4.8, 3, 5);
   wallBox(x, 3, 8, 2, 4.5, 5, 34, { doors: [[4.9, 1.2, 22, true], [3.6, .8, 18], [6.6, .8, 18]], pillars: [4.6, 6.4], plaque: [5, 1], beam: true });
   roof(x, 3, 8, 2, 4.5, 34, 54, C.tile, { sheng: 3, yanUp: 8, rows: 4 });
@@ -730,6 +773,7 @@ function isoLv2(id, night) {
   wallBox(x, 8.6, 9.8, 6.8, 7.9, 0, 13, { doors: [[9, .5, 10]] }); roof(x, 8.6, 9.8, 6.8, 7.9, 13, 23, C.tile, { ov: .25, sheng: 1, yanUp: 5, xie: false }); [[8.8, 7.95], [9.6, 7.95]].forEach(([i, j]) => { const [u, v] = at(i, j, 11); R(x, u - 1, v, 3, 3, C.shu); });   // 福德祠（土地公遷位）
   [[1.6, 6.4], [9.4, 6.4], [1.6, 8.8], [9.4, 8.8]].forEach(([i, j]) => postS(x, i, j));
   personS(x, 5.0, 8.2, '#5f7fa3', true); personS(x, 7.2, 8.6, '#b07a52', false);
+  IOFF = 0; JB = 0; TREES.filter(t => t[0] > BLOCK[2] || t[1] > BLOCK[3]).forEach(t => gardenTree(x, t)); IOFF = 3; JB = 3;
   if (!night) return; nightOver(x, W, H);
   faceF(x, 4.9, 6.1, 4.52, 5, 27, '#ffe7a0'); G2(x, 5.5, 4.6, 14, 14, '#fff3c8', 1.2);   // 光明：正殿
   G2(x, 3.4, 4.5, 24, 8, '#ff8a4c'); G2(x, 7.6, 4.5, 24, 8, '#dff0ff');                      // 太歲（左窗）、文昌（右窗）
@@ -740,8 +784,12 @@ function isoLv2(id, night) {
 }
 // ---- 大護法：三川殿＋正殿、鐘鼓樓（島 13 × 13）----
 function isoLv3(id, night) {
-  const { x, W, H } = make(id); const Iw = 13, Jd = 13; skySea(x, W, H); centerOn(Iw, Jd);
-  slab(x, Iw, Jd, 'coral'); woodBridgeIso(x, 11, 12);
+  const { x, W, H } = make(id); const BI = 21, BJ = 20; skySea(x, W, H); centerOn(BI, BJ);
+  bigIsland(x, BI, BJ, 'coral', [10.5, BJ]); woodBridgeIso(x, 15.3, 16.3);
+  const BLOCK = [4, 3, 17, 16]; pathIso(x, [[.2, 15.8], [10.5, 15.8]]); pathIso(x, [[10.5, 16], [10.5, BJ - .3]]);
+  const TREES = gardenTrees(BI, BJ, BLOCK, 23, [[10.5, 15.8, 1.8], [10.5, 18, 1.4]]);
+  TREES.filter(t => !(t[0] > BLOCK[2] || t[1] > BLOCK[3])).forEach(t => gardenTree(x, t));
+  IOFF = 4; JB = 3; topQ(x, 0, 13, 0, 13, .005, '#9bb070');
   for (let k = 0; k < 5; k++) treeS(x, 1.4 + k * 2.6, .5, 44 + (k % 2) * 8, 14, 11, false);   // 後山一排樹（有樹幹，不會浮在空中）
   treeS(x, .8, 9, 30, 16, 13, true);
   pavingIso(x, 2, 11, 5.2, 7.6, '#e4ddd0');   // 天井
@@ -771,6 +819,7 @@ function isoLv3(id, night) {
   wallBox(x, 10.4, 11.8, 10.4, 11.6, 0, 15, { doors: [[10.85, .6, 11]] }); roof(x, 10.4, 11.8, 10.4, 11.6, 15, 26, C.tile, { ov: .25, sheng: 1, yanUp: 5, xie: false }); [[10.6, 11.65], [11.5, 11.65]].forEach(([i, j]) => { const [u, v] = at(i, j, 13); R(x, u - 1, v, 3, 3, C.shu); });
   [[1, 9.8], [12, 9.8], [1, 11.6], [12, 11.6]].forEach(([i, j]) => postS(x, i, j));
   personS(x, 5.9, 11.8, '#5f7fa3', true); personS(x, 7.6, 12, '#b07a52', true); personS(x, 9.6, 10.9, '#7d8f5c', false);
+  IOFF = 0; JB = 0; TREES.filter(t => t[0] > BLOCK[2] || t[1] > BLOCK[3]).forEach(t => gardenTree(x, t)); IOFF = 4; JB = 3;
   if (!night) return; nightOver(x, W, H);
   LANT3.forEach(i => { const [u, v] = at(i, 9.75, 30); R(x, u - 1, v + 1, 2, 4, '#ffd27a'); G2(x, i, 9.75, 27, 7, '#ffd27a'); });
   faceF(x, 5.9, 7.1, 9.42, 4, 27, '#ffe7a0'); G2(x, 6.5, 9.5, 14, 14, '#fff3c8', 1.2); G2(x, 6.5, 4, 40, 24, '#fff3c8', .9);   // 光明：從中門看進去＋天井往上照亮正殿
@@ -782,6 +831,24 @@ function isoLv3(id, night) {
 }
 isoLv1('l1'); isoLv1('l1N', true); isoLv2('l2'); isoLv2('l2N', true); isoLv3('l3'); isoLv3('l3N', true);
 isoScene('iso'); isoScene('isoN', true);
+// ---- 放大縮小：兩指捏、雙擊（1 倍 ↔ 3 倍）、按鈕；放大後一指拖 ----
+document.querySelectorAll('.zv').forEach(box => {
+  const cv = box.querySelector('canvas'); let s = 1, tx = 0, ty = 0; const pts = new Map(); let pinch = null, drag = null, lastTap = 0;
+  const clamp = () => { const W = box.clientWidth, H = box.clientHeight; s = Math.max(1, Math.min(5, s)); tx = Math.min(0, Math.max(W - W * s, tx)); ty = Math.min(0, Math.max(H - H * s, ty)); };
+  const apply = () => { clamp(); cv.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`; box.classList.toggle('zoomed', s > 1.01); };
+  const zoomAt = (ns, cx, cy) => { const k = Math.max(1, Math.min(5, ns)) / s; tx = cx - (cx - tx) * k; ty = cy - (cy - ty) * k; s *= k; apply(); };
+  const local = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  box.querySelector('.zb').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const W = box.clientWidth / 2, H = box.clientHeight / 2; if (b.dataset.z === 'in') zoomAt(s * 1.6, W, H); else if (b.dataset.z === 'out') zoomAt(s / 1.6, W, H); else { s = 1; tx = ty = 0; apply(); } });
+  cv.addEventListener('pointerdown', e => { pts.set(e.pointerId, local(e)); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 }; drag = null; } else if (s > 1.01) { drag = { x: e.clientX, y: e.clientY, tx, ty }; cv.setPointerCapture(e.pointerId); }
+    const now = Date.now(); if (pts.size === 1 && now - lastTap < 300) { const [cx, cy] = local(e); if (s > 1.01) { s = 1; tx = ty = 0; apply(); } else zoomAt(3, cx, cy); lastTap = 0; } else lastTap = now; });
+  cv.addEventListener('pointermove', e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, local(e));
+    if (pinch && pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt(pinch.s * d / pinch.d, pinch.cx, pinch.cy); e.preventDefault(); }
+    else if (drag) { tx = drag.tx + e.clientX - drag.x; ty = drag.ty + e.clientY - drag.y; apply(); e.preventDefault(); } });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('wheel', e => { e.preventDefault(); const [cx, cy] = local(e); zoomAt(s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), cx, cy); }, { passive: false });
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+});
 </script>
 </body>
 </html>
