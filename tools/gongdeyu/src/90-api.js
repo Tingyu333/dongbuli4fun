@@ -54,8 +54,9 @@ function mapIcon(tier, o = {}) {
   const GR = { hi: '#c1d390', lit: '#b3c784', l2: '#a5bb79', mid: '#97ad6f', m2: '#86a061', dk: '#7a9358', sh: '#6c8250' };
   const topAt = dx => { const a = Math.max(0, Math.abs(dx) - FLAT) / (RX - FLAT); return a >= 1 ? BY : Math.round(BY - H * Math.pow(1 - a * a, .55)); };
   const botAt = dx => Math.round(BY + 6 * Math.sqrt(Math.max(0, 1 - (dx / RX) ** 2)));
-  // 地上的影子（右下，草地暗色、抖散，不是一塊方的）
-  for (let dx = -RX; dx <= RX + 6; dx++) { const b = botAt(Math.min(RX, dx - 4)); for (let yy = b - 2; yy <= b + 2; yy++) { if (dx < -4) continue; const f = (dx + 4) / (RX + 10); if (hash(dx + 9, yy) < f * .75) P(x, cx + dx, yy, GR.m2); } }
+  // 地上的影子：山腳南邊和右邊往外 2～3 顆半透明的暗（畫在島的草地上）
+  for (let dx = -RX + 4; dx <= RX + 3; dx++) { const b = botAt(Math.min(RX, dx)), f = Math.max(0, (dx + RX * .4) / (RX * 1.4)); for (let k = 1; k <= 3; k++) { x.fillStyle = `rgba(40,60,30,${(.28 - k * .07) * (.4 + f * .6)})`; x.fillRect(cx + dx, b + k, 1, 1); } }
+  for (let y = BY - 12; y <= BY + 4; y++) for (let k = 1; k <= 3; k++) { x.fillStyle = `rgba(40,60,30,${.24 - k * .06})`; x.fillRect(cx + RX + k - 1, y, 1, 1); }
   for (let dx = -RX; dx <= RX; dx++) {
     const t = topAt(dx), b = botAt(dx);
     for (let y = t; y <= b; y++) {
@@ -68,6 +69,7 @@ function mapIcon(tier, o = {}) {
       if (y - t < 3 && dx < -2 && dx > -RX * .7 && n > .25) col = GR.hi;   // 山頂靠左上一小塊亮面（不是一條細弧）
       P(x, cx + dx, y, col);
     }
+    if (t < BY - 1) P(x, cx + dx, t - 1, dx < 0 ? '#86a061' : '#7a9358');   // 山的上緣一道比草地深一階的稜線
   }
   // 坡上幾顆露出來的石頭
   [[-17, 39], [19, 41], [-7, 30]].forEach(([a, b]) => { R(x, cx + a, b, 3, 2, '#958d80'); P(x, cx + a, b, '#bdb6aa'); P(x, cx + a + 2, b + 1, '#7d766b'); });
@@ -80,8 +82,8 @@ function mapIcon(tier, o = {}) {
   const TR = [[-22, 38, 3], [-14, 43, 3], [21, 37, 3], [15, 44, 3], [-25, 44, 2], [25, 44, 2], [-18, 31, 2], [19, 30, 2], [-10, 36, 2], [10, 38, 2]];
   TR.filter(([a, b]) => b > top + 4).forEach(([a, b, r]) => rtree(cx + a, b, r));
   if (tier <= 0) {   // 霧：一層一層軟軟的白雲蓋在山頂（不是碎方塊）
-    const blob = (u, v, rx, ry, al) => { for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++) { const e = (xx / rx) ** 2 + (yy / ry) ** 2; if (e > 1) continue; if (e > .7 && (xx + yy) % 2) continue; x.fillStyle = `rgba(248,250,250,${al})`; x.fillRect(u + xx, v + yy, 1, 1); } };
-    blob(cx - 9, top - 2, 9, 3, .45); blob(cx + 7, top + 2, 10, 3, .4); blob(cx - 1, top + 7, 8, 2, .35);   // 兩三團小小、薄薄的雲帶
+    const strip = (u, v, len, al) => { for (let xx = 0; xx < len; xx++) { const f = Math.min(xx, len - 1 - xx); if (f < 4 && (xx + v) % 2) continue; if (f < 2 && xx % 3) continue; x.fillStyle = `rgba(248,250,250,${al})`; x.fillRect(u + xx, v, 1, 1); if (f > 3 && xx % 4 !== 1) x.fillRect(u + xx, v + 1, 1, 1); } };
+    strip(cx - 20, top - 1, 24, .4); strip(cx - 4, top + 4, 22, .35); strip(cx - 14, top + 9, 16, .3);   // 細細的薄霧，兩端用棋盤格抖散、長短錯開
     c.lights = []; return c;
   }
   // 小廟（看得到屋頂的斜俯視）：台基 → 牆和紅門 → 屋頂（後坡一窄條、正脊和燕尾、前坡） → 右下影子
