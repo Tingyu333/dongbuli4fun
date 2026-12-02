@@ -73,7 +73,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-02b';
+var BACKEND_VERSION = '2026-12-02c';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -161,7 +161,7 @@ function route(type, input) {
     if (type === 'wishList') return wishList(input);
     if (type === 'wishAdd') return wishAdd(input);
     if (type === 'wishVote') return wishVote(input);
-    if (type === 'isleLoad') return isleLoad(input);         // 功德・嶼（2026-12-02）：擴建、辦廟會自己在裡面排隊
+    if (type === 'isleLoad') return isleLoad(input);         // 功德・山（2026-12-02，原本叫功德・嶼）：擴建、辦廟會自己在裡面排隊
     if (type === 'isleBuild') return isleBuild(input);
     if (type === 'isleFair') return isleFair(input);
     if (type === 'announce') return announceGet();
@@ -4758,7 +4758,7 @@ function gaEcon() {
   };
 }
 var ECON_NAMES = { xitou: '坐洗・泡', clean: '房務・淨', farm: '菜園・拔', wifi: '蹭・網', zaocan: '早餐・煎', ship: '貨運・航', dessert: '甜點・轉', stack: '疊・巢', mine: '礦坑・挖',
-  scratch: '刮刮樂', bonus: '紅包', caishen: '財神燈', insure: '保險', wish: '許願池', company: '公司・開', island: '小島收租', fair: '功德嶼廟會' };
+  scratch: '刮刮樂', bonus: '紅包', caishen: '財神燈', insure: '保險', wish: '許願池', company: '公司・開', island: '小島收租', fair: '功德山廟會' };
 
 // 真人工資：照紀錄分頁算（跟 econReport 一樣，但只回傳、不寫「對帳」分頁）。{ days?: 30 }
 function gaWage(input) {
@@ -5124,7 +5124,7 @@ function islandLoad(input) {
     rec = made;
   }
   rec.meta.rent = XiaodaoRules.rentSettle(rec.meta.rent, rec.data, Date.now());   // 只是給網頁看，不寫回去
-  var ir = isleRec(g.lineId);   // 功德嶼（2026-12-02）：小島的海上要畫它蓋到第幾階、今天辦過廟會沒
+  var ir = isleRec(g.lineId);   // 功德・山（2026-12-02）：小島家後面的山坡要畫它蓋到第幾階、今天辦過廟會沒
   return islandOut(rec, { wallet: walletView(p), isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay() } });
 }
 
@@ -5191,7 +5191,7 @@ function islandBoard() {
   return out;
 }
 
-// ===== 功德・嶼（2026-12-02）=====
+// ===== 功德・山（2026-12-02，原本是海上的功德・嶼，同一天改成家後面的山上；API 名字照舊 isle*）=====
 // 小島外海的聯外島，廟跟著功德位階長大：位階到了才「可以」擴建，要不要擴建玩家自己按（免費，一次升一階）。
 // 每天（台灣日期）可以辦一次廟會，香油錢照「蓋到哪一階」直接加進帳號（earned.fair），不算進功德累計（不然會循環升階）。
 // Saves 分頁同一張（game = 'gongdeyu'）：D rev、F data { built, stage }、G meta { created, fair（最後辦的日期）, fairs, E（廟會累計拿多少）}、I 蓋到第幾階、J 廟會累計。
@@ -5255,7 +5255,7 @@ function isleFair(input) {
     var p = findPlayer(lineId);
     if (!p) return { result: 'unauthorized' };
     var rec = isleRec(lineId), today = wishDay(), built = rec.data.built;
-    if (built < 1) return isleOut(p, rec, { result: 'error', error: '島上還沒有廟，先擴建' });
+    if (built < 1) return isleOut(p, rec, { result: 'error', error: '山上還沒有廟，先擴建' });
     if (rec.meta.fair === today) return isleOut(p, rec, { result: 'error', error: '今天的廟會辦過了，明天再來' });
     var reward = ISLE_FAIR[built];
     p.money = Math.min(WALLET_MAX, p.money + reward);

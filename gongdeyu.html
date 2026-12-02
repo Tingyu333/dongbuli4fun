@@ -4,13 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>功德・嶼 | 丼步喱</title>
+    <title>功德・山 | 丼步喱</title>
     <!-- 分享到 LINE、FB 時的預覽（標題、介紹、圖片）。圖片要用完整網址 -->
-    <meta name="description" content="小島外海的功德嶼：功德夠了就把廟蓋大一階，每天辦一場廟會。">
+    <meta name="description" content="家後面山上的功德・山：功德夠了就把廟蓋大一階，每天辦一場廟會。">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="丼步喱・絆">
-    <meta property="og:title" content="功德・嶼｜丼步喱">
-    <meta property="og:description" content="小島外海的功德嶼：功德夠了就把廟蓋大一階，每天辦一場廟會。">
+    <meta property="og:title" content="功德・山｜丼步喱">
+    <meta property="og:description" content="家後面山上的功德・山：功德夠了就把廟蓋大一階，每天辦一場廟會。">
     <meta property="og:image" content="https://tingyu333.github.io/dongbuli4fun/assets/og.png?v=2">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="1200">
@@ -27,7 +27,7 @@
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/gongde.js?v=20261202a"></script>
-    <script src="assets/gongdeyu-draw.js?v=20261202c" defer></script>
+    <script src="assets/gongdeyu-draw.js?v=20261202e" defer></script>
     <style>
         .btn { display: block; width: 100%; min-height: 48px; padding: 0 1rem; border-radius: 2px; font-family: 'Noto Sans TC', sans-serif; font-size: .88rem; letter-spacing: .2em; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: opacity .2s, transform .1s; }
         .btn:active { transform: scale(.98); }
@@ -36,7 +36,7 @@
         .btn-line { border: 1px solid rgb(var(--wabi-shu) / .5); color: rgb(var(--wabi-shu)); background: transparent; }
         .btn-green { background: #06c755; color: #fff; }
 
-        /* 島：畫布 700 × 540，寬度跟著螢幕；放大縮小停在「一顆像素 = 整數顆螢幕像素」 */
+        /* 山：畫布 700 × 540，寬度跟著螢幕；放大縮小停在「一顆像素 = 整數顆螢幕像素」 */
         .zv { position: relative; overflow: hidden; touch-action: pan-y; border-radius: 3px; background: #2b93b8; }
         .zv.zoomed { touch-action: none; }
         .zv canvas { display: block; width: 100%; image-rendering: pixelated; image-rendering: crisp-edges; transform-origin: 0 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -87,15 +87,15 @@
 
     <main class="flex-grow max-w-md mx-auto pt-24 md:pt-32 pb-16 px-4 w-full">
         <div class="text-center mb-5">
-            <span class="text-xs font-sans tracking-widest text-wabi-accent block mb-2">GONGDE ISLE</span>
-            <h1 class="text-3xl font-light text-wabi-dark tracking-widest">功德・嶼</h1>
-            <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">小島外海、過一座橋就到。<br>功德夠了就把廟蓋大一階，每天辦一場廟會。</p>
+            <span class="text-xs font-sans tracking-widest text-wabi-accent block mb-2">GONGDE HILL</span>
+            <h1 class="text-3xl font-light text-wabi-dark tracking-widest">功德・山</h1>
+            <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">家後面的山上，沿著石階走上去就到。<br>功德夠了就把廟蓋大一階，每天辦一場廟會。</p>
         </div>
 
         <div class="zv" id="zv">
-            <canvas id="isle" width="700" height="540" aria-label="功德嶼：兩指捏或點兩下放大"></canvas>
+            <canvas id="isle" width="700" height="540" aria-label="功德・山：兩指捏或點兩下放大"></canvas>
             <canvas id="fx" class="fx" width="700" height="540" aria-hidden="true"></canvas>
-            <div id="drawing" class="drawing">畫島中</div>
+            <div id="drawing" class="drawing">畫山中</div>
             <div class="zb"><button type="button" data-z="in" aria-label="放大">＋</button><button type="button" data-z="out" aria-label="縮小">－</button><button type="button" data-z="reset">全圖</button></div>
         </div>
         <p id="isleNote" class="mt-2 text-center text-[11px] font-sans tracking-widest text-stone-400">&nbsp;</p>
@@ -104,7 +104,7 @@
         <section class="card mt-5" aria-live="polite">
             <div class="flex items-center justify-between gap-3">
                 <div class="min-w-0">
-                    <p class="text-[11px] font-sans tracking-widest text-stone-400">島上的廟</p>
+                    <p class="text-[11px] font-sans tracking-widest text-stone-400">山上的廟</p>
                     <p class="mt-1"><span id="builtSeal" class="seal text-lg">還在霧裡</span></p>
                 </div>
                 <div class="text-right font-sans">
@@ -126,7 +126,7 @@
 
         <section class="mt-10 text-[11px] font-sans tracking-wider text-stone-400 leading-relaxed">
             <p>規則：在<a href="gongde.html" class="text-wabi-shu">功德・添</a>捐香油錢升位階。位階到了才可以把廟擴建到那一階，要不要擴建自己決定，擴建不用錢，一次蓋一階。</p>
-            <p class="mt-2">每天（台灣時間）可以在島上辦一次廟會，信眾添的香油錢照廟蓋到哪一階直接進錢包。廟會的錢不算進功德累計。要用 LINE 登入才能擴建、辦廟會。</p>
+            <p class="mt-2">每天（台灣時間）可以在山上辦一次廟會，信眾添的香油錢照廟蓋到哪一階直接進錢包。廟會的錢不算進功德累計。要用 LINE 登入才能擴建、辦廟會。</p>
             <p class="mt-2">香油錢和功德都是小遊戲的遊戲幣，不能儲值，也不能換成現金或獎品；跟真的捐款、宮廟都沒有關係。</p>
         </section>
     </main>
@@ -149,11 +149,11 @@
         const NAMES = ['路人', '善信', '功德主', '大護法', '活菩薩'];
         const TEMPLE = ['還在霧裡', '土地公祠', '單殿小廟', '三川殿＋正殿', '三進兩廊'];
         const TEMPLE_LINE = [
-            '霧還沒散，上不了島。捐香油錢到善信，霧就散了。',
+            '山上起霧，看不到廟。捐香油錢到善信，霧就散了。',
             '老榕樹下一間土地公祠，供桌上擺三顆水果。',
             '一座單殿小廟，前面有拜亭、石獅、天公爐，兩邊多了廂房。',
             '三川殿、天井、正殿，左鼓右鐘，廟埕前面一座石牌樓。',
-            '三進兩廊、正殿金黃琉璃重簷，全島最莊嚴的那一座。'
+            '三進兩廊、正殿金黃琉璃重簷，整座山最莊嚴的那一座。'
         ];
         let TIERS = [0, 10000, 50000, 200000, 1000000], FAIR = [0, 6666, 16888, 36888, 88888];
         const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -170,7 +170,7 @@
             return t;
         }
 
-        // ===== 畫島 =====
+        // ===== 畫山 =====
         function drawIsle(force) {
             if (!window.GongdeyuDraw) return;
             const tier = S.state === 'guest' ? Math.min(1, localTier()) : S.built;
@@ -178,7 +178,7 @@
             if (key === drawnKey && !force) return;
             drawnKey = key;
             $('drawing').hidden = false;
-            setTimeout(() => {   // 先讓「畫島中」出來再畫（畫一次大約零點幾秒）
+            setTimeout(() => {   // 先讓「畫山中」出來再畫（畫一次大約零點幾秒）
                 GongdeyuDraw.draw('isle', tier, { night: isNight(), fair: S.fairToday && tier > 0 });
                 $('drawing').hidden = true;
                 if (tier <= 1 && zoomCtl) zoomCtl.to(2); else if (zoomCtl) zoomCtl.to(1);
@@ -198,7 +198,7 @@
             else if (S.state === 'guest') {
                 A.push('<p class="text-xs text-stone-500 font-sans tracking-wider leading-relaxed">用 LINE 登入才能擴建廟、辦廟會。</p>');
                 A.push('<button type="button" class="btn btn-green" data-login>用 LINE 登入</button>');
-            } else if (S.state === 'old') A.push('<p class="text-xs text-wabi-shu font-sans tracking-wider leading-relaxed">後端還沒更新，主人要把新版的後端部署上去，島才開得了。</p>');
+            } else if (S.state === 'old') A.push('<p class="text-xs text-wabi-shu font-sans tracking-wider leading-relaxed">後端還沒更新，主人要把新版的後端部署上去，山才開得了。</p>');
             else if (S.state === 'error') A.push('<p class="text-xs text-wabi-shu font-sans tracking-wider">連不到後端，可能是網路不穩。</p><button type="button" class="btn btn-line" data-retry>再試一次</button>');
             else {
                 if (S.eligible > S.built) A.push(`<button type="button" class="btn btn-line" id="buildGo" ${busy ? 'disabled' : ''}>擴建到 ${['', '壹', '貳', '參', '肆'][S.built + 1]}・${TEMPLE[S.built + 1]}（免費）</button>`);
@@ -220,7 +220,7 @@
         function take(r) {
             if (r.tiers) TIERS = r.tiers; if (r.fair) FAIR = r.fair;
             S.built = r.built; S.eligible = r.eligible; S.fairToday = !!r.fairToday; S.donated = r.donated || 0;
-            try { if (!PREVIEW) localStorage.setItem('dongbuli-isle', JSON.stringify({ built: S.built, fair: S.fairToday ? new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) : '' })); } catch (e) { }   // 小島的海上畫功德嶼用（後端還舊的時候）
+            try { if (!PREVIEW) localStorage.setItem('dongbuli-isle', JSON.stringify({ built: S.built, fair: S.fairToday ? new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) : '' })); } catch (e) { }   // 小島家後面的山坡畫功德・山用（後端還舊的時候）
             if (r.wallet) Wallet.adopt(r.wallet);
         }
         async function load() {
@@ -312,7 +312,7 @@
             cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
             cv.addEventListener('wheel', e => { e.preventDefault(); const [cx, cy] = local(e); snap(cx, cy, e.deltaY < 0 ? 1 : -1); }, { passive: false });
             cv.addEventListener('contextmenu', e => e.preventDefault());
-            // 第一階的島很小，一打開先放大約 2 倍（對準島的中心）
+            // 第一階的山頂很小，一打開先放大約 2 倍（對準山頂）
             zoomCtl = { to(t) { s = 1; tx = ty = 0; if (t > 1) { const L = levels(), z = L.reduce((a, v) => Math.abs(v - t) < Math.abs(a - t) ? v : a, 1); zoomAt(z, box.clientWidth / 2, box.clientHeight * 300 / 540); } else apply(); } };
         })();
 
