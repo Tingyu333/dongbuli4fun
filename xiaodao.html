@@ -29,13 +29,13 @@
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/xiaodao-rules.js?v=20261201b"></script>
-    <script src="assets/xiaodao-draw.js?v=20261202a"></script>
+    <script src="assets/xiaodao-draw.js?v=20261202b"></script>
     <script src="assets/xiaodao-fx.js?v=20261126f"></script>
     <script src="assets/xiaodao-room.js?v=20261130a"></script>
     <script src="assets/xiaodao-iso.js?v=20261201a"></script>
     <script src="assets/xiaodao-door.js?v=20261130a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/gongdeyu-draw.js?v=20261202e"></script>
+    <script src="assets/gongdeyu-draw.js?v=20261202f"></script>
     <style>
         /* 整頁是一個 App：上面標題列、中間整座島、下面四顆鈕。島是另一個世界（精緻像素風），外框照網站的紙張色 */
         html, body { height: 100%; }
@@ -672,12 +672,22 @@
             const ISLE_AT = [306, 370];   // 小山的山腳中間（家後面；蓋到最大的家、停機坪都不會撞到）。地形那邊用 ISLE_HILL 把山底下變成陸地，海岸會繞著山長沙灘
             // 2026-12-02 使用者：「先把功德嶼下架，我還沒說要上」→ 還沒開放就不畫小山、不改地形；網址帶 ?isle=0～4 才看得到（試玩）
             const ISLE_OPEN = false, ISLE_ON = ISLE_OPEN || new URLSearchParams(location.search).get('isle') != null;
-            const ISLE_HILL = ISLE_ON ? [ISLE_AT[0], ISLE_AT[1] - 20, 36, 28] : null;
+            // 第一個橢圓是山底下（整平、不長樹，外圈梯田在山前收掉）；第二個把山和島西邊之間凹進去的海灣填平（審稿：像另外接上去的一塊）
+            const ISLE_HILL = ISLE_ON ? [[ISLE_AT[0], ISLE_AT[1] - 14, 34, 24], [ISLE_AT[0] - 34, ISLE_AT[1] - 2, 34, 18]] : null;
+            // 小山的石階下來接一條土徑到家（家還沒蓋就不畫）
+            function isleTrail() {
+                if (!ISLE_ON || !X.level(S, 'house')) return undefined;
+                const r = X.rect('house', X.level(S, 'house')), ty = r.y + 2, sx = ISLE_AT[0], sy = ISLE_AT[1] - 2;
+                if (ty <= sy + 6) return undefined;
+                const tx = Math.max(r.x + 8, Math.min(r.x + r.w - 8, sx));
+                return [[sx, sy], [sx - 4, (sy + ty) / 2], [tx, ty]];
+            }
             function isleBuild() {
                 isleLay = null; if (!ISLE_ON || !window.GongdeyuDraw || !GongdeyuDraw.mapIcon) return;
                 const key = isleInfo.built + ':' + isleInfo.fairToday, L = isleCache[key] || (isleCache[key] = GongdeyuDraw.mapIcon(isleInfo.built, { fair: isleInfo.fairToday }));
                 const N = document.createElement('canvas'); N.width = L.width; N.height = L.height; const nx = N.getContext('2d'); nx.drawImage(L, 0, 0); XiaodaoFX.nightify(nx, N.width, N.height, L);
-                const x0 = ISLE_AT[0] - 33, y0 = ISLE_AT[1] - 50;
+                (L.lights || []).forEach(([a, b]) => { const g = nx.createRadialGradient(a + .5, b + .5, 0, a + .5, b + .5, 6); g.addColorStop(0, 'rgba(255,214,140,.55)'); g.addColorStop(1, 'rgba(255,214,140,0)'); nx.fillStyle = g; nx.fillRect(a - 6, b - 6, 13, 13); nx.fillStyle = '#ffd98a'; nx.fillRect(a, b, 1, 2); });   // 晚上山頂的廟點一顆暖燈
+                const x0 = ISLE_AT[0] - 33, y0 = ISLE_AT[1] - 52;
                 isleLay = { day: L, night: N, x: x0, y: y0, w: L.width, h: L.height, hit: { x: x0 + 6, y: y0 + 4, w: L.width - 12, h: L.height - 8 } };
             }
             // 鏡頭的範圍：島＋山（山在島的範圍裡，通常不會變）
@@ -700,7 +710,7 @@
             }
 
             function rebuild(refit) {
-                out = D.render(S, { canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined });
+                out = D.render(S, { canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail() });
                 isleBuild();
                 fx = XiaodaoFX.make(S, out, { waves: !calm });
                 seaPat = { day: null, night: null }; marksN = null;

@@ -2,7 +2,8 @@
 // 一格菱形磚 24 × 12；iso(i, j, z) = (OX + (i − j)·12, OY + (i + j)·6 − z)；立面朝畫面左下（j 大＝近），側面朝右下（i 大＝龍邊）
 let OX = 214, OY = 96; const TW = 12, TH = 6;
 let JOFF = 0, IOFF = 0, JB = 0;   // IOFF／JB：整座廟放在大島上的哪裡（2026-12-02 使用者：島跟房子的比例照善信那樣，周圍要有空地）   // 2026-12-02「中殿有點擠」：三川殿以前的東西整排往前挪 JOFF 格，正殿前面空出天井
-const iso = (i, j, z = 0) => [OX + ((i + IOFF) - (j + JOFF + JB)) * TW, OY + (i + IOFF + j + JOFF + JB) * TH - z];
+let TERR = null;   // 2026-12-02 山的第三版：平台分兩層，世界座標 j < TERR.jt 的東西整個抬高 TERR.h（29-mountain-v3.js）
+const iso = (i, j, z = 0) => [OX + ((i + IOFF) - (j + JOFF + JB)) * TW, OY + (i + IOFF + j + JOFF + JB) * TH - z - (TERR && j + JOFF + JB < TERR.jt ? TERR.h : 0)];
 const qI = (x, pts, col) => poly(x, pts.map(p => iso(...p)), col);
 const lineS = (x, x0, y0, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let k = 0; k <= n; k++) P(x, Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), c); };
 const lineI = (x, a, b, c) => { const p = iso(...a), q = iso(...b); lineS(x, p[0], p[1], q[0], q[1], c); };

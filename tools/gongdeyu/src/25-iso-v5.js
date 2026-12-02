@@ -168,7 +168,7 @@ function isoScene(id, night = false, extra = null) { render(id, night, (x, W, H)
   return X => {   // 屋脊的燈（只在最上面，不會被擋）
     IOFF = BO[0]; JB = BO[1]; JOFF = 0; ridgeLED(X, 4.9, 10.1, 4.1, 90);
     JOFF = DJ; ridgeLED(X, 5.7, 9.3, 7.5, 72); ridgeLED(X, 1.6, 5.6, 7.5, 56); ridgeLED(X, 9.4, 13.4, 7.5, 56);
-    IOFF = 0; JB = 0; JOFF = 0; for (let k = 0; k < 3; k++) for (let q = 0; q < 10; q += 2) { const [u, v] = at(AX - .7 + k * .7, BJ + .6, -16); X.save(); X.globalAlpha = .4; P(X, u, v + 4 + q, '#ffcf7a'); X.restore(); }
+    IOFF = 0; JB = 0; JOFF = 0;   // 海面倒影拿掉了（2026-12-02 搬上山）
     if (exL) exL(X);
   };
 }); }

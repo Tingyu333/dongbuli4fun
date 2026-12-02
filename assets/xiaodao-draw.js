@@ -55,14 +55,14 @@
   // 整平的地邊角是圓的（occ 先模糊）；草的雜點少一點、小花一叢一叢；南岸加一層低頻起伏（設施附近不加）；
   // 沙灘寬一點、岩岸是一片石頭（不是一串）、遠海不撒白點，近岸零星 2×1 的小浪
   let ISL = null;   // 中間小島買了的話 [cx, cy, r]（render 設，terrain 用）
-  let HILL = null;  // 功德・山的山腳 [cx, cy, rx, ry]（小島頁傳 opt.hill；2026-12-02「地塊沒有融合得很好」→ 山底下一定是陸地，海岸線繞著山長出沙灘和浪）
+  let HILL = null;  // 功德・山的山腳 [[cx, cy, rx, ry], …]（第一個是山底下）（小島頁傳 opt.hill；2026-12-02「地塊沒有融合得很好」→ 山底下一定是陸地，海岸線繞著山長出沙灘和浪）
   function terrain(B, land, occ, seed) {
     const W = B.W, H = B.H, GW = X.GW, m = new Float32Array(W * H);
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) m[j * W + i] = land[Math.floor(j / C) * GW + Math.floor(i / C)];
     blur(m, W, H, 9); blur(m, W, H, 9);
     // 中間小島（群島）：格子拼的圓看起來方方的（第三輪審稿），買了的話這一圈改成真的圓：半徑內是陸地，往外 5 顆慢慢變成海
     if (ISL) { const [cx, cy, r] = ISL; for (let j = Math.max(0, cy - r - 16); j < Math.min(H, cy + r + 16); j++) for (let i = Math.max(0, cx - r - 16); i < Math.min(W, cx + r + 16); i++) { const d = Math.hypot(i - cx, j - cy) + (vnoise(i, j, 14, 61) - .5) * 6; if (d < r + 16) m[j * W + i] = Math.max(0, Math.min(1, (r - 2 - d) / 5 + .5)); } }
-    if (HILL) { const [cx, cy, rx, ry] = HILL; for (let j = Math.max(0, Math.floor(cy - ry * 1.4)); j < Math.min(H, cy + ry * 1.4); j++) for (let i = Math.max(0, Math.floor(cx - rx * 1.4)); i < Math.min(W, cx + rx * 1.4); i++) { const d = Math.hypot((i - cx) / rx, (j - cy) / ry) + (vnoise(i, j, 12, 67) - .5) * .18; m[j * W + i] = Math.max(m[j * W + i], Math.max(0, Math.min(1, (1.28 - d) * 3.2))); } }
+    if (HILL) HILL.forEach(([cx, cy, rx, ry]) => { for (let j = Math.max(0, Math.floor(cy - ry * 1.4)); j < Math.min(H, cy + ry * 1.4); j++) for (let i = Math.max(0, Math.floor(cx - rx * 1.4)); i < Math.min(W, cx + rx * 1.4); i++) { const d = Math.hypot((i - cx) / rx, (j - cy) / ry) + (vnoise(i, j, 12, 67) - .5) * .18; m[j * W + i] = Math.max(m[j * W + i], Math.max(0, Math.min(1, (1.28 - d) * 3.2))); } });
     const inner = Float32Array.from(m); blur(inner, W, H, 22);
     const occS = Float32Array.from(occ); blur(occS, W, H, 11);   // 整平的地往外慢慢降下來，梯田的邊才會繞著設施彎，不會沿著設施的邊變成一條直線
     const near = occS;                                          // 「靠近設施、小路」也用同一張（南岸起伏、樹林邊緣）
@@ -392,7 +392,8 @@
         if (tgt[hit] === 2) { const k = built.find(k => { const d = doorOf(k, X.level(s, k)); return cAt(d[0], d[1]) === hit; }); if (k) pts[pts.length - 1] = doorOf(k, X.level(s, k)); }
         links.push(pts); smooth(pts).forEach(([a, b]) => fill(a - rr - 3, b - rr - 3, a + rr + 4, b + rr + 4)); })); }
     HILL = opt.hill || null;
-    if (HILL) { const [cx, cy, rx, ry] = HILL; for (let v = Math.max(0, Math.floor(cy - ry)); v < Math.min(HH, cy + ry); v++) for (let u = Math.max(0, Math.floor(cx - rx)); u < Math.min(WW, cx + rx); u++) if (((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 < .8) occ[v * WW + u] = 1; }   // 山底下整平、不長樹
+    if (opt.trail) smooth(opt.trail).forEach(([a, c]) => fill(a - 4, c - 4, a + 5, c + 5));
+    if (HILL) { const [cx, cy, rx, ry] = HILL[0]; for (let v = Math.max(0, Math.floor(cy - ry * 1.3)); v < Math.min(HH, cy + ry * 1.3); v++) for (let u = Math.max(0, Math.floor(cx - rx * 1.3)); u < Math.min(WW, cx + rx * 1.3); u++) if (((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 < 1.5) occ[v * WW + u] = 1; }   // 山底下和外圈整平、不長樹（梯田的石邊在山前就收掉）
     ISL = X.ISLET && own.has(Wd.islet) ? [X.ISLET[0], X.ISLET[1], X.ISLET[2] - 3] : null;
     const T = terrain(B, land, occ, seed);
     // 地塊記號另外一層（out.marks，透明底；2026-11-26 島本身審稿）：夜裡疊在夜景上面、不會被夜色染成暗紅褐。
@@ -416,6 +417,7 @@
     const ic = X.ISLET ? [X.ISLET[0], X.ISLET[1] + 1] : null;
     if (ic) brs.forEach(b => { const e = b.a === Wd.islet ? [b.x1, b.y1] : b.b === Wd.islet ? [b.x2, b.y2] : null; if (e) trail(B, lineDots(e, ic).filter(([u, v]) => T.F[Math.round(v) * WW + Math.round(u)] >= .5), rr, tier >= 2 ? 'stone' : 'dirt'); });
     links.forEach(pts => trail(B, smooth(pts).filter(([u, v]) => T.F[Math.round(v) * WW + Math.round(u)] >= .5), rr, tier >= 2 ? 'stone' : 'dirt'));
+    if (opt.trail) trail(B, smooth(opt.trail).filter(([u, v]) => T.F[Math.round(v) * WW + Math.round(u)] >= .5), Math.min(rr, 2.4), 'dirt');   // 功德・山的石階接到家的土徑
     const bridgeLamps = []; brs.forEach(b => { const e = bridge(B, T.F, [b.x1, b.y1], [b.x2, b.y2], tier >= 2 ? 'stone' : 'wood'); if (e) e.forEach(q => bridgeLamps.push(q)); });
     if (tier >= 4 && own.has(Wd.islet) && ic) roundabout(B, ic[0], ic[1]);
     // 路燈：每個設施門口一盞、小路每隔一段一盞（白天就看得到燈柱）

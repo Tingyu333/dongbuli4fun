@@ -452,7 +452,8 @@ function night4(id) {
 // 一格菱形磚 24 × 12；iso(i, j, z) = (OX + (i − j)·12, OY + (i + j)·6 − z)；立面朝畫面左下（j 大＝近），側面朝右下（i 大＝龍邊）
 let OX = 214, OY = 96; const TW = 12, TH = 6;
 let JOFF = 0, IOFF = 0, JB = 0;   // IOFF／JB：整座廟放在大島上的哪裡（2026-12-02 使用者：島跟房子的比例照善信那樣，周圍要有空地）   // 2026-12-02「中殿有點擠」：三川殿以前的東西整排往前挪 JOFF 格，正殿前面空出天井
-const iso = (i, j, z = 0) => [OX + ((i + IOFF) - (j + JOFF + JB)) * TW, OY + (i + IOFF + j + JOFF + JB) * TH - z];
+let TERR = null;   // 2026-12-02 山的第三版：平台分兩層，世界座標 j < TERR.jt 的東西整個抬高 TERR.h（29-mountain-v3.js）
+const iso = (i, j, z = 0) => [OX + ((i + IOFF) - (j + JOFF + JB)) * TW, OY + (i + IOFF + j + JOFF + JB) * TH - z - (TERR && j + JOFF + JB < TERR.jt ? TERR.h : 0)];
 const qI = (x, pts, col) => poly(x, pts.map(p => iso(...p)), col);
 const lineS = (x, x0, y0, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let k = 0; k <= n; k++) P(x, Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), c); };
 const lineI = (x, a, b, c) => { const p = iso(...a), q = iso(...b); lineS(x, p[0], p[1], q[0], q[1], c); };
@@ -1456,7 +1457,7 @@ function isoScene(id, night = false, extra = null) { render(id, night, (x, W, H)
   return X => {   // 屋脊的燈（只在最上面，不會被擋）
     IOFF = BO[0]; JB = BO[1]; JOFF = 0; ridgeLED(X, 4.9, 10.1, 4.1, 90);
     JOFF = DJ; ridgeLED(X, 5.7, 9.3, 7.5, 72); ridgeLED(X, 1.6, 5.6, 7.5, 56); ridgeLED(X, 9.4, 13.4, 7.5, 56);
-    IOFF = 0; JB = 0; JOFF = 0; for (let k = 0; k < 3; k++) for (let q = 0; q < 10; q += 2) { const [u, v] = at(AX - .7 + k * .7, BJ + .6, -16); X.save(); X.globalAlpha = .4; P(X, u, v + 4 + q, '#ffcf7a'); X.restore(); }
+    IOFF = 0; JB = 0; JOFF = 0;   // 海面倒影拿掉了（2026-12-02 搬上山）
     if (exL) exL(X);
   };
 }); }
@@ -1915,6 +1916,451 @@ function bridgeFront(x, ic, Jd, w, stone) {
     j += dj; z -= dz;
   }
 }
+// ===== 山的第二版（2026-12-02 三位審稿，使用者「整批改」）=====
+// 像素美術總監、文組妹妹、廟宇設計師一致：平台像一塊板子放在圓錐山尖上。這版照台灣山廟「依山而建」重畫：
+// 廟後面有靠山（擋土牆＋往上的樹林，連到背景的山）、左右兩條低山脊往前環抱；平台邊是厚的亂石砌駁坎（青苔、排水孔），
+// 牆腳被灌木蓋住、樹冠探上來蓋過牆頂；山身輪廓不規則（凹谷、露岩）、右半邊暗；近的樹大、遠的樹小；
+// 參道石階分段，每段一個平台兩盞石燈（晚上亮），第三階半山一座涼亭、第四階一座青斗石小山門；第一階是土坡上的小石台和土石小徑
+let LV3 = false;
+function fillPath(x, pts, col) { x.fillStyle = col; x.beginPath(); pts.forEach(([u, v], k) => k ? x.lineTo(Math.round(u), Math.round(v)) : x.moveTo(Math.round(u), Math.round(v))); x.closePath(); x.fill(); }   // 大面積用路徑填（逐顆填太慢），邊緣會被樹冠蓋住   // 正在畫第三階（加自己的亮點：三川殿脊上的彩色剪黏、門口一對大燈籠；牌樓改單間）
+const MT = {
+  body: '#5c8a58', bodyR: '#537c4f',
+  lit: ['#8fb06a', '#76984f', '#5f8a4f', '#4f7a46'], mid: ['#7aa060', '#5f8a55', '#4f7a4a', '#436b40'], dk: ['#5d7c48', '#4a6a3c', '#3f5c34', '#344d2c'],
+  back: ['#6a9468', '#557f56', '#466e4a', '#3b5f40'], ridge: ['#86a888', '#729877', '#628a69', '#557c5e'],
+  rock: ['#b0a898', '#958d80', '#7d766b', '#5f594f'], moss: '#6f8a4a', moss2: '#86a061',
+  grass: '#8aa264', grassRim: '#80985c',
+};
+// 一維的平滑雜訊（山稜不要像正弦波）
+function vn1(a, seed, g) { const i = Math.floor(a / g), t = a / g - i, s = t * t * (3 - 2 * t); return hash(i, seed) * (1 - s) + hash(i + 1, seed) * s; }
+function ridge(a, seed, base, amp) { return base - Math.round(amp * (vn1(a, seed, 70) * .62 + vn1(a, seed + 5, 26) * .28 + vn1(a, seed + 9, 9) * .1 - .45) * 1.6); }
+// 霧：一團一團軟的（上下慢慢變疏），不是等寬的抖色帶
+function fogBank(x, y0, W, thick, al, seed, col, keep) {
+  x.save(); x.fillStyle = col;
+  for (let k = 0; k < Math.ceil(W / 30) + 2; k++) {
+    if (hash(k, seed + 1) > .78) continue;   // 霧中間留空，不要一條整齊的帶子
+    const u = k * 30 - 20 + Math.round(hash(k, seed) * 18), v = y0 + Math.round((hash(seed, k) - .5) * thick * 1.2), rx = 20 + Math.round(hash(k + 3, seed) * 22), ry = Math.max(3, Math.round(thick * (.3 + hash(seed, k + 3) * .35)));
+    if (keep && !keep(u)) continue;
+    for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++) { const e = (xx / rx) ** 2 + (yy / ry) ** 2; if (e > 1) continue; x.globalAlpha = Math.pow(1 - e, 1.6) * al * (yy < 0 ? .8 : 1); x.fillRect(u + xx, v + yy, 1, 1); }
+  }
+  x.restore();
+}
+function mountainBack(x, W, H, night) {
+  const sky = night ? [[0, '#191f3b'], [90, '#2a3660'], [150, '#34446e']] : [[0, '#a6d4e6'], [90, '#c8e6ee'], [150, '#e8f2ee']];
+  ditherBands(x, W, 150, sky, night ? (a, b) => hash(a, b) > .996 ? (hash(b, a) > .5 ? '#e8ecf8' : '#9fb0d8') : null : null);
+  const L = night ? [['#3c4a6a', '#45547a'], ['#33435e', '#3a4b68'], ['#2a3a4c', '#314456']] : [['#a9c6cc', '#b9d3d6'], ['#8fb3ae', '#a0c0b8'], ['#7aa28a', '#88ae96']];
+  const tops = [[9, 122, 30], [3, 156, 36], [6, 198, 40]];
+  for (let a = 0; a < W; a++) for (let l = 0; l < 3; l++) {
+    const [sd, base, amp] = tops[l], t = ridge(a, sd, base, amp), next = l < 2 ? ridge(a, tops[l + 1][0], tops[l + 1][1], tops[l + 1][2]) : H;
+    for (let b = Math.max(0, t); b < Math.min(H, next); b++) { let c = (b - t < 2) ? L[l][1] : L[l][0]; if (l === 2 && hash(a * 3, b) > .9) c = night ? '#2a3a4c' : '#7ea88e'; P(x, a, b, c); }
+  }
+  for (let k = 0; k < 260; k++) { const u = Math.round(hash(k, 31) * W), t = ridge(u, tops[2][0], tops[2][1], tops[2][2]), v = Math.round(t + 5 + hash(31, k) * (H - t)); canopy(x, u, v, 4 + Math.round(hash(k, 33) * 3), 3 + Math.round(hash(33, k) * 2), night ? ['#3a4e52', '#324548', '#2b3c40', '#253438'] : ['#8fb49a', '#7ea88e', '#6f9a80', '#638d74']); }
+  const fc = night ? '#9aa8c8' : '#f6f8f6';
+  fogBank(x, 170, W, 14, .5, 11, fc); fogBank(x, 222, W, 16, .4, 23, fc);
+}
+function skySea(x, W, H) { if (SKIP_BG) return; mountainBack(x, W, H, false); }
+function nightSky(x, W, H) { mountainBack(x, W, H, true); }
+
+// 亂石砌：一條邊（a → b，格子座標）從 z0 到 z1；石塊高 3～4 顆、長短錯開，縫是暗色，靠下面幾層長青苔，隔一段一個排水孔
+function rubble(x, a, b, z0, z1, side) {
+  const pal = side ? [MT.rock[1], MT.rock[2], '#8a8275', '#857d70'] : [MT.rock[0], '#a59d8f', MT.rock[1], '#a8a092'], mortar = side ? MT.rock[3] : MT.rock[2];
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < .05) return;
+  const pt = (t, z) => [a[0] + (b[0] - a[0]) * t / len, a[1] + (b[1] - a[1]) * t / len, z];
+  qI(x, [pt(0, z0), pt(len, z0), pt(len, z1), pt(0, z1)], mortar);
+  let row = 0;
+  for (let z = z0; z < z1 - .5; row++) {
+    const h = Math.min(z1 - z, 3 + (hash(row, 17) > .5 ? 1 : 0)); let t = (row % 2) * -.25 - hash(row, 5) * .2;
+    for (let k = 0; t < len; k++) {
+      const w = .32 + hash(k + row * 31, 9) * .4, t0 = Math.max(0, t + .04), t1 = Math.min(len, t + w - .04);
+      if (t1 > t0) { const col = pal[Math.floor(hash(k, row + 77) * 4)]; qI(x, [pt(t0, z + .6), pt(t1, z + .6), pt(t1, z + h), pt(t0, z + h)], col); const [u, v] = iso(...pt(t0 + .05, z + h - .2)); P(x, u, v, side ? '#a59d8f' : '#c4bcae'); }
+      if (row < 2 && hash(k, row + 5) > .45) { const [u, v] = iso(...pt((t0 + t1) / 2, z + 1)); P(x, u, v, MT.moss); P(x, u + 1, v, MT.moss2); if (hash(row, k) > .6) P(x, u - 1, v - 1, MT.moss); }
+      t += w;
+    }
+    z += h;
+  }
+  for (let t = .9; t < len - .4; t += 2.3) { const [u, v] = iso(...pt(t, z0 + 4)); R(x, u, v, 2, 1, '#3a352f'); P(x, u, v + 1, MT.moss); }   // 排水孔，下面一點青苔
+  lineI(x, pt(0, z1), pt(len, z1), side ? '#b9b2a4' : '#d6cfc2');   // 壓頂石
+}
+function stoneRail(x, a, b, z, skip) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(len / .25);
+  for (let k = 0; k <= n; k++) { const i = a[0] + (b[0] - a[0]) * k / n, j = a[1] + (b[1] - a[1]) * k / n; if (skip && skip(i, j)) continue; const [u, v] = iso(i, j, z); R(x, u, v - 4, 3, 1, C.stone[0]); if (k % 2 === 0) { R(x, u, v - 5, 2, 5, C.stone[1]); P(x, u + 1, v - 1, C.stone[2]); } }
+}
+// 靠山（廟後面）＋龍虎砂（左右兩條比較低的山脊往前環抱），畫在平台後面
+function backHills(x, pts, BW, H, small) {
+  const [Lc, Bk, Rc] = pts;   // 左角、後角、右角（平台頂面的螢幕座標）
+  const span = Rc[0] - Lc[0], hh = small ? 26 : 36 + span * .05;
+  // 龍虎砂
+  [[-1, Lc], [1, Rc]].forEach(([s, P0]) => {
+    const crest = []; for (let k = 0; k <= 24; k++) { const t = k / 24, u = P0[0] + s * (10 + t * 260), v = P0[1] - 26 * (1 - t) + t * 120 + Math.round((vn1(k * 9, s > 0 ? 3 : 7, 14) - .5) * 10); crest.push([u, v]); }
+    const ptsR = [...crest, [crest[24][0], H + 20], [P0[0] - s * 40, H + 20], [P0[0] - s * 40, P0[1] + 30]];   // 裡面那一邊藏在山身後面
+    fillPath(x, ptsR, MT.ridge[2]);
+    const rt = []; for (let k = 0; k < 700; k++) { const sd = s > 0 ? 61 : 67, t = hash(k, sd), q = crest[Math.min(24, Math.round(t * 24))], v = q[1] + 2 + Math.pow(hash(sd, k), 1.3) * (H - q[1]), u = q[0] + (hash(k, 3) - .5) * 24 - s * (v - q[1]) * .25 * hash(3, k); rt.push([Math.round(u), Math.round(v), k]); }
+    rt.sort((a, b) => a[1] - b[1]).forEach(([u, v, k]) => canopy(x, u, v, 5 + Math.round(hash(k, 71) * 4), 4 + Math.round(hash(71, k) * 3), MT.ridge));
+  });
+  // 山腳和背景之間一道霧
+  fogBank(x, Math.round(Lc[1] + 110), 700, 16, .55, 31, NIGHT ? '#9aa8c8' : '#f2f5f2', u => u < Lc[0] - 30 || u > Rc[0] + 30);
+  // 靠山：後面兩條邊往上長出一座有樹的山，左右兩端低、後角最高
+  const top = []; for (let k = 0; k <= 40; k++) { const t = k / 40, u = Lc[0] - 24 + t * (span + 48), baseV = u < Bk[0] ? Lc[1] + (Bk[1] - Lc[1]) * Math.max(0, Math.min(1, (u - Lc[0]) / (Bk[0] - Lc[0]))) : Bk[1] + (Rc[1] - Bk[1]) * Math.max(0, Math.min(1, (u - Bk[0]) / (Rc[0] - Bk[0]))); const g = Math.max(0, 1 - ((u - Bk[0]) / (span * .6 + 30)) ** 2); top.push([u, Math.round(baseV - BW - Math.max(8, hh * Math.sqrt(g)) - (vn1(k * 7, 43, 8) - .5) * 14)]); }
+  fillPath(x, [...top, [Rc[0] + 24, Rc[1] + 10], [Bk[0], Bk[1] + 10], [Lc[0] - 24, Lc[1] + 10]], MT.back[2]);
+  const ts = []; for (let k = 0; k < (small ? 140 : 460); k++) { const q = top[Math.floor(hash(k, 81) * 41)], u = Math.round(q[0] + (hash(k, 83) - .5) * 20), v = Math.round(q[1] + (k % 3 === 0 ? 2 : 3 + hash(83, k) * (hh + BW + 10))); ts.push([u, v, k]); }
+  ts.sort((a, b) => a[1] - b[1]).forEach(([u, v, k]) => canopy(x, u, v, 6 + Math.round(hash(k, 87) * 4), 5 + Math.round(hash(87, k) * 3), u < Bk[0] - 40 ? ['#7aa070', MT.back[1], MT.back[2], MT.back[3]] : MT.back));
+}
+// 平台（山頂）：駁坎、靠山、山身；第一階是土坡上的小石台
+function islandBase(x, Iw, Jd, kind, stairs, depth = 16) {
+  const small = Iw * Jd < 100, c = Math.min(3, Math.max(1.4, Math.min(Iw, Jd) * .14)); OCT = { Iw, Jd, c: small ? 2 : c };
+  const WZ = small ? -7 : -13, BW = small ? 0 : 14, H = 560, si = stairs ? stairs[0] : small ? 5 : -99;
+  const scr = p => iso(...p);
+  const Lc = scr([0, Jd - c, 0]), Bk = scr([0, 0, 0]), Rc = scr([Iw - c, 0, 0]);
+  backHills(x, [scr([0, Jd, 0]), Bk, scr([Iw, 0, 0])], BW, H, small);
+  // 山身：從牆腳往下，輪廓不規則（鋸齒的樹冠邊），左上亮、右半邊暗
+  const A = scr([0, Jd - c, WZ]), B = scr([c, Jd, WZ]), Cc = scr([Iw - c, Jd, WZ]), D = scr([Iw, Jd - c, WZ]), E = scr([Iw, c, WZ]), F0 = scr([0, c, WZ]);
+  const sideL = [], sideR = [];
+  for (let k = 0; k <= 20; k++) { const t = k / 20; sideL.push([Math.round(A[0] - t * 250 + (vn1(k * 11, 5, 9) - .5) * 26 * Math.min(1, t * 4)), Math.round(A[1] + t * (H - A[1] + 40))]); sideR.push([Math.round(E[0] + t * 250 + (vn1(k * 11, 9, 9) - .5) * 26 * Math.min(1, t * 4)), Math.round(E[1] + t * (H - E[1] + 40))]); }
+  const body = [A, B, Cc, D, E, ...sideR, ...sideL.reverse()];
+  fillPath(x, body, MT.body);
+  const mid = (B[0] + Cc[0]) / 2, vTop = Math.min(A[1], E[1]);
+  x.save(); x.beginPath(); body.forEach(([u, v], k) => k ? x.lineTo(u, v) : x.moveTo(u, v)); x.closePath(); x.clip();
+  // 凹谷：兩三條往下的暗溝（樹長得稀，看得到底色）
+  const gully = [[mid - 120, .55], [mid + 110, .5], [mid - 30, .8]];
+  const inGully = (u, v) => gully.some(([g0, s]) => { const gu = g0 + (v - vTop) * (g0 < mid ? -.35 : .35); return Math.abs(u - gu) < 6 + (v - vTop) * .04 && v > vTop + 60 * s; });
+  const T = []; for (let k = 0; k < 1500; k++) { const u = Math.round(A[0] - 260 + hash(k, 21) * (E[0] - A[0] + 520)), v = Math.round(vTop - 6 + Math.pow(hash(21, k), .85) * (H - vTop + 30)); if (inGully(u, v) && hash(k, 5) > .25) continue; T.push([u, v, k]); }
+  T.sort((a, b) => a[1] - b[1]).forEach(([u, v, k]) => { const s = 1 + Math.max(0, Math.min(1, (v - vTop) / 300)) * .8, lit = u < mid - 50 ? MT.lit : u > mid + 40 ? MT.dk : MT.mid; canopy(x, u, v, Math.round((5 + hash(k, 23) * 4) * s), Math.round((4 + hash(23, k) * 3) * s), lit); });
+  // 露出來的岩石
+  [[mid - 170, vTop + 150, 9], [mid + 150, vTop + 120, 7], [mid + 40, vTop + 230, 8], [mid - 60, vTop + 300, 6]].forEach(([u, v, r]) => { for (let yy = -r; yy <= 0; yy++) for (let xx = -r; xx <= r; xx++) { if ((xx / r) ** 2 + ((yy + r * .3) / (r * .8)) ** 2 > 1 + (hash(xx + u, yy) - .5) * .4) continue; P(x, u + xx, v + yy, xx + yy < -r * .6 ? MT.rock[0] : xx > r * .3 ? MT.rock[2] : MT.rock[1]); } R(x, u - r, v + 1, 2 * r, 1, MT.rock[3]); canopy(x, u + r, v + 2, 5, 3, MT.mid); });
+  x.restore();
+  // 平台頂面：外圈深一階的草，往中間抖進去（不要像高爾夫球場的亮綠）
+  if (small) {   // 第一階：土坡上一塊小台地，邊是不規則的土和大石頭
+    const cx0 = Iw / 2, cy0 = Jd / 2, n = 28, out = [];
+    for (let k = 0; k < n; k++) { const t = k / n * TAU, r = 1 + (vn1(k * 13, 19, 9) - .5) * .18; out.push([cx0 + Math.cos(t) * (Iw / 2 + .2) * r, cy0 + Math.sin(t) * (Jd / 2 + .2) * r]); }
+    for (let k = 0; k < n; k++) { const p = out[k], q = out[(k + 1) % n]; if (p[0] + p[1] < cx0 + cy0 - .5 && q[0] + q[1] < cx0 + cy0 - .5) continue; const right = (p[0] - cx0) > (p[1] - cy0); qI(x, [[p[0], p[1], 0], [q[0], q[1], 0], [q[0], q[1], WZ], [p[0], p[1], WZ]], right ? '#7d6a45' : '#9a8558'); }
+    poly(x, out.map(p => iso(p[0], p[1], 0)), MT.grassRim);
+    poly(x, out.map(p => iso(cx0 + (p[0] - cx0) * .82, cy0 + (p[1] - cy0) * .82, 0)), MT.grass);
+    for (let k = 0; k < n; k++) { const p = out[k]; if (p[0] + p[1] < cx0 + cy0) continue; if (hash(k, 7) > .55) { const [u, v] = iso(p[0], p[1], -2); circ(x, u, v, 2 + Math.round(hash(7, k) * 2), MT.rock[1]); P(x, u - 1, v - 2, MT.rock[0]); P(x, u + 1, v + 1, MT.rock[2]); } }
+    for (let k = 0; k < Iw * Jd * 3; k++) { const i = hash(k, 7) * Iw, j = hash(7, k) * Jd; if (((i - cx0) / (Iw / 2)) ** 2 + ((j - cy0) / (Jd / 2)) ** 2 > .9) continue; const [u, v] = iso(i, j); P(x, u, v, k % 3 ? '#7f985a' : '#96ae6e'); }
+  } else {
+    qI(x, octPts(Iw, Jd, c, 0), MT.grassRim);
+    qI(x, [[c + .3, .3, 0], [Iw - c - .3, .3, 0], [Iw - .3, c + .3, 0], [Iw - .3, Jd - c - .3, 0], [Iw - c - .3, Jd - .3, 0], [c + .3, Jd - .3, 0], [.3, Jd - c - .3, 0], [.3, c + .3, 0]], MT.grass);
+    for (let k = 0; k < (Iw + Jd) * 18; k++) { const t = hash(k, 13), d = .2 + hash(13, k) * .25; const p = t < .5 ? [c + t * 2 * (Iw - 2 * c), Jd - d] : [Iw - d, c + (t - .5) * 2 * (Jd - 2 * c)]; const [u, v] = iso(p[0], p[1]); P(x, u, v, k % 2 ? MT.grass : MT.grassRim); }
+    for (let k = 0; k < Iw * Jd * 2.5; k++) { const i = hash(k, 7) * Iw, j = hash(7, k) * Jd; if (!inOct(i, j, .7)) continue; const [u, v] = iso(i, j); P(x, u, v, k % 3 ? '#7f985a' : '#96ae6e'); }
+    // 後面的擋土牆（靠山的腳），前面三面的駁坎
+    if (BW) { rubble(x, [0, Jd - c], [0, c], 0, BW, true); rubble(x, [0, c], [c, 0], 0, BW, true); rubble(x, [c, 0], [Iw - c, 0], 0, BW, false); rubble(x, [Iw - c, 0], [Iw, c], 0, BW, false); }
+    rubble(x, [c, Jd], [Iw - c, Jd], WZ, 0, false); rubble(x, [Iw - c, Jd], [Iw, Jd - c], WZ, 0, true); rubble(x, [Iw, Jd - c], [Iw, c], WZ, 0, true);
+    // 臨崖的石欄杆：第三階前面、第四階前面＋右邊
+    const gap = (i, j) => stairs && Math.abs(i - si) < 1.3 && j > Jd - .3;
+    if (kind === 'stone' || kind === 'coral') { stoneRail(x, [c, Jd - .05], [Iw - c, Jd - .05], 0, gap); stoneRail(x, [Iw - c, Jd - .05], [Iw - .05, Jd - c], 0, gap); }
+    if (kind === 'stone') stoneRail(x, [Iw - .05, Jd - c], [Iw - .05, c], 0, gap);
+  }
+  // 牆腳：一圈灌木蓋住下面三、四顆；隔一段一棵樹，樹冠探上來蓋過牆頂兩三顆
+  const foot = []; const edge = small ? [[[c, Jd + .2], [Iw - c, Jd + .2]], [[Iw + .2, Jd - c], [Iw + .2, c]], [[0, Jd - c + .3], [c, Jd + .2]], [[Iw - c, Jd + .2], [Iw + .2, Jd - c]]] : [[[c, Jd], [Iw - c, Jd]], [[Iw - c, Jd], [Iw, Jd - c]], [[Iw, Jd - c], [Iw, c]], [[0, Jd - c], [c, Jd]]];
+  edge.forEach(([a, b], e) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let t = 0; t < len; t += .28) { const i = a[0] + (b[0] - a[0]) * t / len, j = a[1] + (b[1] - a[1]) * t / len; if (Math.abs(i - si) < 1.5 && j > Jd - 1) continue; foot.push([i, j, e * 1000 + Math.round(t * 10)]); } });
+  foot.sort((p, q) => (p[0] + p[1]) - (q[0] + q[1])).forEach(([i, j, k]) => {
+    const [u, v] = iso(i + .15, j + .15, WZ); const lit = u < mid - 40 ? MT.lit : u > mid + 40 ? MT.dk : MT.mid;
+    canopy(x, Math.round(u), Math.round(v + 1), 4 + Math.round(hash(k, 3) * 2), 3, lit);
+    if (hash(k, 91) > .9) { const tall = -WZ + 3 + Math.round(hash(91, k) * 2); canopy(x, Math.round(u), Math.round(v - tall + 6), 6 + Math.round(hash(k, 93) * 2), 6, lit); }
+  });
+}
+// 參道：一段一段的石階，每段一個平台、兩邊石燈；第三階半山一座涼亭，第四階一座青斗石小山門；第一階是土石小徑、第二階窄石階
+function stoneLamp(x, i, j, z) { const [u, v] = at(i, j, z); R(x, u - 2, v - 1, 5, 2, C.stone[2]); R(x, u - 1, v - 7, 3, 6, C.stone[1]); P(x, u - 1, v - 7, C.stone[0]); R(x, u - 2, v - 11, 5, 4, C.stone[0]); R(x, u - 1, v - 10, 3, 2, EM('lamp', '#8a8275')); R(x, u - 3, v - 12, 7, 1, C.stone[2]); P(x, u, v - 13, C.stone[1]); }
+function shrub(x, i, j, z, k) { const [u, v] = at(i, j, z); canopy(x, u, v - 2, 3 + Math.round(hash(k, 5) * 2), 3, u < 330 ? MT.lit : MT.mid); }
+function pavilionS(x, i0, i1, j0, j1, z) {
+  topQ(x, i0, i1, j0, j1, z + 2, C.stone[1]); faceF(x, i0, i1, j1, z, z + 2, C.stone[2]); faceS(x, i1, j0, j1, z, z + 2, '#8a8275');
+  [[i0 + .15, j0 + .15], [i1 - .15, j0 + .15], [i0 + .15, j1 - .15], [i1 - .15, j1 - .15]].forEach(([i, j]) => faceF(x, i - .07, i + .07, j, z + 2, z + 22, C.red[1]));
+  topQ(x, i0 + .4, i1 - .4, j0 + .4, j1 - .4, z + 8, '#9a6a40');   // 石桌
+  roof(x, i0 - .2, i1 + .2, j0 - .2, j1 + .2, z + 22, z + 34, C.tile, { sheng: 2, wallShadow: false });
+}
+function shanmenS(x, ic, w, j, z) {   // 山門：青斗石兩柱一楣、上面一小段瓦
+  const a = ic - w - .3, b = ic + w + .3;
+  [a, b].forEach(i => { faceF(x, i - .12, i + .12, j, z, z + 30, C.qing[1]); faceS(x, i + .12, j - .12, j, z, z + 30, C.qing[2]); const [u, v] = at(i, j, z); R(x, u - 3, v - 4, 6, 4, C.qing[2]); });
+  faceF(x, a - .3, b + .3, j, z + 24, z + 28, C.qing[1]); faceF(x, ic - .55, ic + .55, j + .01, z + 18, z + 24, C.nail[2]); faceF(x, ic - .45, ic + .45, j + .02, z + 19, z + 23, '#26324a');
+  roof(x, a - .45, b + .45, j - .3, j + .1, z + 28, z + 37, [C.qing[0], C.qing[1], C.qing[2], '#3f464b'], { ov: .3, sheng: 2, xie: false, wallShadow: false, gable: C.qing[2] });
+}
+function bridgeFront(x, ic, Jd, w, stone) {
+  const tier = w < .6 ? 1 : w < .7 ? 2 : w < .9 ? 3 : 4;
+  if (tier === 1) {   // 土石小徑：一顆一顆踏石，左右彎一點
+    let j = Jd - .05, z = -1;
+    for (let k = 0; k < 60; k++) {
+      const i = ic + Math.sin(k / 4.5) * .9, [u, v] = at(i, j, z); if (v > 560) break;
+      topQ(x, i - .55, i + .55, j, j + .32, z, '#a48d62'); faceF(x, i - .55, i + .55, j + .32, z - 4, z, '#7d6a45');
+      if (k % 2 === 0) { const [a, b] = at(i + (hash(k, 3) - .5) * .4, j + .16, z); R(x, a - 2, b - 1, 4, 2, '#c4bcae'); P(x, a - 2, b - 1, '#d6cfc2'); }
+      if (k % 3 === 1) { shrub(x, i - .9, j, z - 2, k); shrub(x, i + 1.0, j + .2, z - 3, k + 50); }
+      j += .32; z -= 4;
+    }
+    return;
+  }
+  w = Math.max(.6, w);
+  let j = Jd - .05, z = 0, landings = 0;
+  for (let k = 0; k < 90; k++) {
+    const flat = k % 7 === 6, dj = flat ? .7 : .32, dz = flat ? 0 : 7;
+    const [u, v] = at(ic, j + dj, z - dz); if (v > 570 || u < -40) break;
+    if (k % 2 === 0) shrub(x, ic - w - .5, j + .1, z - 4, k);
+    faceS(x, ic + w, j, j + dj, z - dz - 10, z, '#6f685e');
+    faceF(x, ic - w, ic + w, j + dj, z - dz, z, k % 2 ? C.stone[2] : '#9a9286');
+    topQ(x, ic - w, ic + w, j, j + dj, z, flat ? '#d6cfc2' : C.stone[0]);
+    [ic - w, ic + w].forEach(i => { const [a, b] = at(i, j, z); R(x, a, b - 3, 1, 3, C.stone[1]); P(x, a, b - 4, C.stone[0]); });
+    if (flat) {
+      landings++;
+      const jm = j + dj / 2;
+      if (tier === 4 && landings === 2) shanmenS(x, ic, w, jm, z);
+      if (tier === 3 && landings === 2) pavilionS(x, ic + w + .9, ic + w + 2.6, jm - .9, jm + .7, z - 2);
+      if (tier >= 3 || landings % 2) { stoneLamp(x, ic - w - .3, jm, z); stoneLamp(x, ic + w + .3, jm + .1, z); }
+    }
+    if (k % 2 === 1) shrub(x, ic + w + .6, j + .2, z - 8, k + 100);
+    j += dj; z -= dz;
+  }
+}
+// 平台上的樹：一叢一叢（不是一棵一棵的棒棒糖），雞蛋花換山櫻，偶爾一叢竹子
+function clumpS(x, i, j, s, k) { const [u, v] = at(i, j); R(x, u - 6 * s, v, 12 * s, 2, SH); [[-5, -9, 7, 6], [4, -8, 6, 5], [0, -15, 8, 7], [-2, -4, 5, 3]].forEach(([a, b, rx, ry], q) => canopy(x, Math.round(u + a * s), Math.round(v + b * s), Math.round(rx * s), Math.round(ry * s), q === 2 ? LEAF : ['#7a9a55', '#5d7c43', '#4f6f3a', '#3f5a2d'])); }
+function bambooS(x, i, j, k) { const [u, v] = at(i, j); R(x, u - 5, v, 10, 2, SH); for (let q = 0; q < 7; q++) { const a = u - 5 + q * 1.6 + (hash(q, k) - .5) * 2, h = 18 + Math.round(hash(k, q) * 10); R(x, a, v - h, 1, h, q % 2 ? '#7a9a55' : '#9cb96f'); for (let y = v - h; y < v - 6; y += 4) { P(x, a - 1, y, '#5d7c43'); P(x, a + 1, y + 1, '#7a9a55'); P(x, a - 2, y + 1, '#86a061'); } } }
+function frangiS(x, i, j) { treeS(x, i, j, 18, 9, 7, false); const [u, v] = at(i, j); [[-5, -16], [2, -19], [5, -14], [-1, -12], [-6, -11], [3, -22], [7, -17]].forEach(([a, b], q) => { P(x, u + a, v + b, q % 2 ? '#f2b8c6' : '#e88fa6'); P(x, u + a + 1, v + b, '#f8d6de'); }); }   // 山櫻（原本的雞蛋花是海邊的樹）
+function gardenTree(x, [i, j, k, r]) { const s = .8 + (r || .5) * .5; if (k === 'frangi') frangiS(x, i, j); else if (k === 'juniper') juniperS(x, i, j); else if (k === 'banyan') treeS(x, i, j, 32 * s, 15 * s, 12 * s, true); else if ((r || 0) > .78) bambooS(x, i, j, Math.round(i * 10 + j)); else clumpS(x, i, j, .75 + (r || .5) * .4, Math.round(i * 7 + j * 3)); }
+function topQ(x, i0, i1, j0, j1, z, col) { if (col === '#9bb070') col = MT.grass; qI(x, [[i0, j0, z], [i1, j0, z], [i1, j1, z], [i0, j1, z]], col); }   // 廟那一區的草跟平台同一個顏色
+// 第三階自己的亮點：三川殿脊上一排彩色剪黏、門口一對大燈籠；牌樓改成單間（不跟紅屋頂擠在一起）
+function pearlS(x, u, v) { R(x, u - 2, v - 4, 4, 4, C.brick[0]); P(x, u - 1, v - 3, C.yellow[0]); P(x, u - 1, v - 5, '#e8873a'); P(x, u, v - 6, '#f6cd72'); P(x, u - 2, v - 6, '#e8873a'); if (LV3) for (let a = -30; a <= 30; a += 2) { if (Math.abs(a) < 4) continue; const c = JIAN[((a + 40) / 2) % 4]; P(x, u + a, v + 4 + Math.round(Math.abs(a) * .06), c); P(x, u + a, v + 3 + Math.round(Math.abs(a) * .06), shade(c, .25)); } }
+function lantern(x, i, j, z) { const [u, v] = at(i, j, z); if (LV3 && (Math.abs(i - 5) < .1 || Math.abs(i - 8) < .1)) { R(x, u - 3, v - 1, 6, 10, EM('redlamp', C.red[1])); R(x, u - 3, v - 1, 6, 1, C.nail[1]); R(x, u - 3, v + 9, 6, 1, C.nail[1]); R(x, u - 1, v + 2, 1, 5, '#3a2a20'); R(x, u + 1, v + 3, 1, 3, '#3a2a20'); P(x, u - 3, v + 2, C.red[0]); P(x, u, v + 10, C.red[2]); P(x, u, v + 11, C.nail[1]); return; } R(x, u - 2, v, 4, 6, EM('redlamp', C.red[1])); R(x, u - 2, v, 4, 1, C.nail[1]); R(x, u - 2, v + 5, 4, 1, C.nail[1]); P(x, u, v + 6, C.red[2]); }
+const _paifang = paifangS;
+paifangS = function (x, i0, i1, j) {
+  if (i1 - i0 > 6.5) return _paifang(x, i0, i1, j);
+  const m = (i0 + i1) / 2, a = m - 1.2, b = m + 1.2, Q = [C.qing[0], C.qing[1], C.qing[2], '#3f464b'];
+  [a, b].forEach(i => { R(x, ...at(i + .3, j), 6, 1, SH); faceF(x, i - .1, i + .1, j, 0, 36, C.stone[1]); faceS(x, i + .1, j - .1, j, 0, 36, C.stone[2]); const [u, v] = at(i, j); R(x, u - 3, v - 5, 6, 5, C.stone[2]); R(x, u - 3, v - 5, 6, 1, C.stone[0]); });
+  faceF(x, a - .2, b + .2, j, 30, 33, C.stone[1]); faceF(x, m - .6, m + .6, j + .01, 22, 29, C.nail[2]); faceF(x, m - .5, m + .5, j + .02, 23, 28, '#26324a');
+  roof(x, a - .35, b + .35, j - .25, j + .05, 34, 42, Q, { ov: .3, sheng: 2, xie: false, wallShadow: false, gable: Q[2] });
+};
+const _isoLv3 = isoLv3;
+isoLv3 = function (id, night, extra) { LV3 = true; try { _isoLv3(id, night, extra); } finally { LV3 = false; } };
+// 廟會・壹、貳：攤子、燈籠再大再多一點，一看就知道今天有廟會
+function bigLanternString(x, i0, i1, j, z) {
+  const n = Math.max(5, Math.round((i1 - i0) / .6)); [i0, i1].forEach(i => { const [u, v] = at(i, j); R(x, u, v - z - 2, 1, z + 2, '#7c5230'); });
+  let prev = null; for (let k = 0; k <= 40; k++) { const t = k / 40, [u, v] = at(i0 + (i1 - i0) * t, j, z - Math.sin(t * Math.PI) * 4); if (prev) lineS(x, prev[0], prev[1], u, v, '#5e2a20'); prev = [u, v]; }
+  for (let k = 1; k < n; k++) { const t = k / n, [u, v] = at(i0 + (i1 - i0) * t, j, z - Math.sin(t * Math.PI) * 4); R(x, u - 2, v + 1, 4, 5, EM('redlamp', C.red[1])); R(x, u - 2, v + 1, 4, 1, C.nail[1]); P(x, u, v + 6, C.nail[1]); }
+}
+function fairLv1(x) {
+  const it = [], add = (i, j, f) => it.push([i + j, f]);
+  add(7.7, 6.1, () => stallS(x, 7.0, 5.6, FAIR_COL[0], ['#f2c14e', '#e46a5c', '#fbf6ea']));
+  add(1.9, 6.4, () => stallS(x, 1.2, 5.9, FAIR_COL[2], ['#9fc46a', '#f0d2b4', '#c9a24a']));
+  add(6.6, 6.9, () => flagS(x, 6.6, 6.9, [C.red[0], C.red[1]], 24)); add(3.3, 6.9, () => flagS(x, 3.3, 6.9, [C.yellow[0], C.yellow[1]], 24));
+  [[3.4, 5.5], [5.9, 5.9], [2.6, 6.6], [6.0, 7.3], [4.0, 7.1], [3.2, 7.3], [5.3, 6.6], [4.6, 7.5]].forEach(([i, j], k) => add(i, j, () => personS(x, i, j, FAIR_PEO[k % 6], k % 3 === 0)));
+  firePatch(x, 5, 6.6);
+  fairDraw(it);
+  bigLanternString(x, 1.4, 8.2, 5.0, 26);
+  if (NIGHT) [[7.7, 6.75], [1.9, 7.05]].forEach(([i, j]) => { const [u, v] = at(i, j, 10); R(x, u, v, 2, 2, EM('lamp')); });
+}
+fairLv1.avoid = [];
+function fairLv2(x) {
+  const AX = 8.5, it = [], add = (i, j, f) => it.push([i + j, f]);
+  [[AX + 2.0, 12.8, FAIR_COL[0]], [AX + 2.0, 14.2, FAIR_COL[2]], [AX + 3.5, 13.5, FAIR_COL[0]], [AX - 4.2, 13.2, FAIR_COL[1]], [AX - 4.2, 14.6, FAIR_COL[2]]].forEach(([i, j, c], k) => add(i + .7, j + .5, () => stallS(x, i, j, c, k % 2 ? ['#9fc46a', '#f0d2b4', '#c9a24a'] : ['#f2c14e', '#e46a5c', '#fbf6ea'])));
+  add(AX - .6, 13.0, () => flagS(x, AX - .6, 13.0, [C.yellow[0], C.yellow[1]])); add(AX + .6, 13.0, () => flagS(x, AX + .6, 13.0, [C.red[0], C.red[1]]));
+  add(AX, 13.7, () => drumCart(x, AX - .3, 13.7)); add(AX, 14.4, () => umbrellaS(x, AX, 14.4)); add(AX, 15.1, () => sedanS(x, AX, 15.1));
+  for (let k = 0; k < 22; k++) { const side = k % 2 ? 1 : -1, i = AX + side * (1.3 + hash(k, 21) * .6), j = 12.8 + hash(21, k) * 2.8; add(i, j, () => personS(x, i, j, FAIR_PEO[k % 6], k % 4 === 0)); }
+  firePatch(x, AX, 12.0);
+  fairDraw(it);
+  if (NIGHT) [[AX + 2.0, 12.8], [AX + 2.0, 14.2], [AX + 3.5, 13.5], [AX - 4.2, 13.2], [AX - 4.2, 14.6]].forEach(([i, j]) => { const [u, v] = at(i + .7, j + 1.15, 10); R(x, u, v, 2, 2, EM('lamp')); });
+  bigLanternString(x, AX - 3.4, AX + 3.4, 12.6, 30); bigLanternString(x, AX - 3.4, AX + 3.4, 14.6, 28);
+}
+fairLv2.avoid = [[11.2, 13.9, 2.4], [4.6, 14.2, 2]];
+// 夜：燈籠、石燈下面的地上多一小片暖光
+function render(id, night, draw) {
+  const { x: X0, W, H } = make(id);
+  NIGHT = !!night;
+  if (!night) { SKIP_BG = false; draw(X0, W, H); NIGHT = false; return; }
+  nightSky(X0, W, H);
+  const off = document.createElement('canvas'); off.width = W; off.height = H; const y = off.getContext('2d'); y.imageSmoothingEnabled = false;
+  SKIP_BG = true; const lights = draw(y, W, H); SKIP_BG = false;
+  const d = y.getImageData(0, 0, W, H).data, hits = [];
+  for (let p = 0; p < W * H; p++) { const q = p * 4; if (d[q] === 253 && d[q + 1] === 0 && d[q + 3] === 255 && d[q + 2] >= 1 && d[q + 2] <= EMK.length) hits.push(p, d[q + 2] - 1); }
+  const mask = document.createElement('canvas'); mask.width = W; mask.height = H; mask.getContext('2d').drawImage(off, 0, 0);
+  y.save(); y.globalCompositeOperation = 'multiply'; y.fillStyle = NIGHT_TINT; y.fillRect(0, 0, W, H); y.globalCompositeOperation = 'destination-in'; y.drawImage(mask, 0, 0); y.restore();
+  X0.drawImage(off, 0, 0);
+  const cells = new Map();
+  for (let n = 0; n < hits.length; n += 2) { const p = hits[n], k = EMK[hits[n + 1]], a = p % W, b = (p / W) | 0, L = EMLIT[k]; P(X0, a, b, L[0]); if (!L[1]) continue; const key = k + ':' + ((a / 8) | 0) + ':' + ((b / 8) | 0), c = cells.get(key) || [0, 0, 0, k]; c[0] += a; c[1] += b; c[2]++; cells.set(key, c); }
+  for (const [sa, sb, n, k] of cells.values()) if (n >= 3) {
+    glow(X0, sa / n, sb / n, EMLIT[k][2], EMLIT[k][1]);
+    if (k === 'lamp' || k === 'redlamp') { X0.save(); X0.globalAlpha = .4; X0.fillStyle = '#ffd68c'; X0.fillRect(Math.round(sa / n) - 2, Math.round(sb / n) + (k === 'lamp' ? 10 : 8), 5, 2); X0.fillRect(Math.round(sa / n) - 1, Math.round(sb / n) + (k === 'lamp' ? 9 : 7), 3, 1); X0.restore(); }
+  }
+  NIGHT = false;
+  if (lights) lights(X0);
+}
+// ===== 山的第三版（2026-12-02 三位複審，使用者「全部改」）=====
+// 平台分兩層（廟埕和廟在上層，牌樓前面一道駁坎＋中間石階下到前埕，前埕石板鋪到懸崖欄杆）；駁坎加高、越下面石頭越大、牆腳暗影和碎石，
+// 右邊往後越來越矮埋進山坡；廟後面的擋土牆加高、往後斜、牆頂長樹，左邊改矮石邊＋竹籬（不像城牆）；
+// 左右山脊改成比平台高一截的深綠樹帶；參道改之字形、灰褐帶青苔、兩側切土邊，轉角放石燈、涼亭、山門；
+// 第一階台地底下改土坡碎石，小徑改不規則的土路
+// TERR（20-iso.js 宣告）：{ jt, h } 世界座標 j 小於 jt 的東西整個抬高 h（上層台地）
+function clipJ(pts, jt, less) {   // 多邊形（[i, j]）用 j = jt 切一半
+  const out = [], inside = p => less ? p[1] <= jt : p[1] >= jt;
+  for (let k = 0; k < pts.length; k++) { const a = pts[k], b = pts[(k + 1) % pts.length], ia = inside(a), ib = inside(b); if (ia) out.push(a); if (ia !== ib) { const t = (jt - a[1]) / (b[1] - a[1]); out.push([a[0] + (b[0] - a[0]) * t, jt]); } }
+  return out;
+}
+// 亂石砌（第三版）：越下面石頭越大；lean：牆頂往後退多少（格）
+function rubble(x, a, b, z0, z1, side, lean) {
+  const pal = side ? [MT.rock[1], MT.rock[2], '#8a8275', '#857d70'] : [MT.rock[0], '#a59d8f', MT.rock[1], '#a8a092'], mortar = side ? MT.rock[3] : MT.rock[2];
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]); if (len < .05 || z1 - z0 < 1) return;
+  const L = lean || [0, 0], pt = (t, z) => { const f = (z - z0) / (z1 - z0); return [a[0] + (b[0] - a[0]) * t / len + L[0] * f, a[1] + (b[1] - a[1]) * t / len + L[1] * f, z]; };
+  qI(x, [pt(0, z0), pt(len, z0), pt(len, z1), pt(0, z1)], mortar);
+  let row = 0;
+  for (let z = z0; z < z1 - .5; row++) {
+    const big = row < 2 ? 2 : row < 4 ? 1 : 0, h = Math.min(z1 - z, 3 + big + (hash(row, 17) > .6 ? 1 : 0)); let t = (row % 2) * -.25 - hash(row, 5) * .2;
+    for (let k = 0; t < len; k++) {
+      const w = .3 + big * .12 + hash(k + row * 31, 9) * .4, t0 = Math.max(0, t + .04), t1 = Math.min(len, t + w - .04);
+      if (t1 > t0) { const col = pal[Math.floor(hash(k, row + 77) * 4)]; qI(x, [pt(t0, z + .7), pt(t1, z + .7), pt(t1, z + h), pt(t0, z + h)], col); const [u, v] = iso(...pt(t0 + .05, z + h - .2)); P(x, u, v, side ? '#a59d8f' : '#c4bcae'); }
+      if (row < 3 && hash(k, row + 5) > .5) { const [u, v] = iso(...pt((t0 + t1) / 2, z + 1)); P(x, u, v, MT.moss); P(x, u + 1, v, MT.moss2); if (hash(row, k) > .6) P(x, u - 1, v - 1, MT.moss); }
+      t += w;
+    }
+    z += h;
+  }
+  if (z1 - z0 > 12) for (let t = .9; t < len - .4; t += 2.3) { const [u, v] = iso(...pt(t, z0 + 5)); R(x, u, v, 2, 1, '#3a352f'); P(x, u, v + 1, MT.moss); P(x, u + 1, v + 2, MT.moss); }
+  lineI(x, pt(0, z1), pt(len, z1), side ? '#b9b2a4' : '#d6cfc2');
+}
+function lowRail(x, a, b, z, skip) {   // 矮石欄：灰色、三顆高（第二版的白欄杆太顯眼）
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(len / .3); let prev = null;
+  for (let k = 0; k <= n; k++) { const i = a[0] + (b[0] - a[0]) * k / n, j = a[1] + (b[1] - a[1]) * k / n; if (skip && skip(i, j)) { prev = null; continue; } const [u, v] = iso(i, j, z); if (k % 2 === 0) { R(x, u, v - 4, 2, 4, '#9a9286'); P(x, u, v - 4, '#bdb6aa'); } if (prev) lineS(x, prev[0], prev[1] - 3, u, v - 3, '#a39b8e'); prev = [u, v]; }
+}
+function bambooFence(x, a, b, z) {
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(len / .22);
+  for (let k = 0; k <= n; k++) { const i = a[0] + (b[0] - a[0]) * k / n, j = a[1] + (b[1] - a[1]) * k / n, [u, v] = iso(i, j, z); R(x, u, v - 9, 1, 9, k % 2 ? '#a7a05e' : '#c2b874'); P(x, u, v - 10, '#d6cc88'); }
+  [3, 7].forEach(h => lineI(x, [a[0], a[1], z + h], [b[0], b[1], z + h], '#8a7a44'));
+}
+// 靠山＋龍虎砂（第三版）：山脊是比平台高一截的深綠樹帶、不透明，邊用樹冠收；左邊的靠山腳比較低（只有矮石邊）
+function backHills(x, pts, BW, H, small) {
+  const [Lc, Bk, Rc] = pts, span = Rc[0] - Lc[0], hh = small ? 26 : 40 + span * .05;
+  fogBank(x, Math.round(Lc[1] + 120), 700, 16, .55, 31, NIGHT ? '#9aa8c8' : '#f2f5f2', u => u < Lc[0] - 40 || u > Rc[0] + 40);
+  const top = []; for (let k = 0; k <= 40; k++) { const t = k / 40, u = Lc[0] - 24 + t * (span + 48), baseV = u < Bk[0] ? Lc[1] + (Bk[1] - Lc[1]) * Math.max(0, Math.min(1, (u - Lc[0]) / (Bk[0] - Lc[0]))) - 4 : Bk[1] + (Rc[1] - Bk[1]) * Math.max(0, Math.min(1, (u - Bk[0]) / (Rc[0] - Bk[0]))) - BW; const g = Math.max(0, 1 - ((u - Bk[0]) / (span * .6 + 30)) ** 2); top.push([u, Math.round(baseV - Math.max(8, hh * Math.sqrt(g)) - (vn1(k * 7, 43, 8) - .5) * 14)]); }
+  fillPath(x, [...top, [Rc[0] + 24, Rc[1] + 10], [Bk[0], Bk[1] + 10], [Lc[0] - 24, Lc[1] + 10]], MT.back[2]);
+  const ts = []; for (let k = 0; k < (small ? 140 : 460); k++) { const q = top[Math.floor(hash(k, 81) * 41)], u = Math.round(q[0] + (hash(k, 83) - .5) * 20), v = Math.round(q[1] + (k % 3 === 0 ? 2 : 3 + hash(83, k) * (hh + BW + 10))); ts.push([u, v, k]); }
+  ts.sort((a, b) => a[1] - b[1]).forEach(([u, v, k]) => canopy(x, u, v, 6 + Math.round(hash(k, 87) * 4), 5 + Math.round(hash(87, k) * 3), u < Bk[0] - 40 ? ['#7aa070', MT.back[1], MT.back[2], MT.back[3]] : MT.back));
+  // 龍虎砂：從靠山兩側往前、往外伸出去，頂比平台高一截，深綠
+  [[-1, Lc], [1, Rc]].forEach(([s, P0]) => {
+    const crest = []; for (let k = 0; k <= 24; k++) { const t = k / 24, u = P0[0] + s * (4 + t * 250), v = P0[1] - (small ? 22 : 44) * (1 - t * t) + t * 150 + Math.round((vn1(k * 9, s > 0 ? 3 : 7, 14) - .5) * 26 + Math.sin(t * 7 + s) * 8); crest.push([u, v]); }
+    fillPath(x, [...crest, [crest[24][0], H + 20], [P0[0] - s * 40, H + 20], [P0[0] - s * 40, P0[1] + 30]], MT.back[2]);
+    const rt = []; for (let k = 0; k < 760; k++) { const sd = s > 0 ? 61 : 67, t = hash(k, sd), q = crest[Math.min(24, Math.round(t * 24))], onCrest = k % 3 === 0, v = q[1] + (onCrest ? 2 : 2 + Math.pow(hash(sd, k), 1.3) * (H - q[1])), u = q[0] + (hash(k, 3) - .5) * 22 - (onCrest ? 0 : s * (v - q[1]) * .25 * hash(3, k)); rt.push([Math.round(u), Math.round(v), k]); }
+    rt.sort((a, b) => a[1] - b[1]).forEach(([u, v, k]) => canopy(x, u, v, 6 + Math.round(hash(k, 71) * 4), 5 + Math.round(hash(71, k) * 3), s < 0 ? ['#7aa070', MT.back[1], MT.back[2], MT.back[3]] : MT.back));
+  });
+}
+function islandBase(x, Iw, Jd, kind, stairs, depth = 16) {
+  const small = Iw * Jd < 100, c = Math.min(3, Math.max(1.4, Math.min(Iw, Jd) * .14)); OCT = { Iw, Jd, c: small ? 2 : c };
+  const WZ = small ? -12 : -30, BW = small ? 0 : 24, H = 560, si = stairs ? stairs[0] : small ? 5 : -99;
+  const jt = TERR ? TERR.jt : 99, th = TERR ? TERR.h : 0, lift = j => j < jt ? th : 0;
+  const scr = p => iso(...p);
+  backHills(x, [scr([0, Jd, 0]), scr([0, 0, 0]), scr([Iw, 0, 0])], BW, H, small);
+  // 牆腳那一圈（左到右的螢幕點）：山身從這裡往下
+  let rim, earth = null;
+  if (small) {
+    const cx0 = Iw / 2, cy0 = Jd / 2, n = 32, out = []; for (let k = 0; k < n; k++) { const t = k / n * TAU, r = 1 + (vn1(k * 13, 19, 9) - .5) * .18; out.push([cx0 + Math.cos(t) * (Iw / 2 + .2) * r, cy0 + Math.sin(t) * (Jd / 2 + .2) * r]); }
+    earth = out; const front = out.map((p, k) => [p, k]).filter(([p]) => p[0] + p[1] > cx0 + cy0 - 2.2).sort((a, b) => (a[0][0] - a[0][1]) - (b[0][0] - b[0][1]));
+    rim = front.map(([p, k]) => iso(p[0], p[1], WZ + Math.round((hash(k, 3) - .5) * 4)));
+  } else {
+    const rz = j => WZ * (.3 + .7 * Math.max(0, Math.min(1, (j - c) / (Jd - 2 * c)))) - lift(j);   // 右邊的牆往後越來越矮
+    rim = [scr([0, Jd - c, WZ]), scr([c, Jd, WZ]), scr([Iw - c, Jd, WZ]), scr([Iw, Jd - c, rz(Jd - c)]), scr([Iw, c, rz(c)])];
+  }
+  const L0 = rim[0], R0 = rim[rim.length - 1], sideL = [], sideR = [];
+  for (let k = 0; k <= 20; k++) { const t = k / 20; sideL.push([Math.round(L0[0] - t * 250 + (vn1(k * 11, 5, 9) - .5) * 26 * Math.min(1, t * 4)), Math.round(L0[1] + t * (H - L0[1] + 40))]); sideR.push([Math.round(R0[0] + t * 250 + (vn1(k * 11, 9, 9) - .5) * 26 * Math.min(1, t * 4)), Math.round(R0[1] + t * (H - R0[1] + 40))]); }
+  const body = [...rim, ...sideR, ...sideL.reverse()];
+  fillPath(x, body, MT.body);
+  const mid = (rim[0][0] + R0[0]) / 2, vTop = Math.min(...rim.map(p => p[1]));
+  const bp = new Path2D(); body.forEach(([u, v], k) => k ? bp.lineTo(u, v) : bp.moveTo(u, v)); bp.closePath();   // 樹冠不切邊（邊緣是一顆一顆的樹冠，不是一條直線）
+  const gully = [[mid - 120, .55], [mid + 110, .5], [mid - 30, .8]];
+  const inGully = (u, v) => gully.some(([g0, s]) => { const gu = g0 + (v - vTop) * (g0 < mid ? -.35 : .35); return Math.abs(u - gu) < 6 + (v - vTop) * .04 && v > vTop + 60 * s; });
+  const T = []; for (let k = 0; k < 1300; k++) { const u = Math.round(L0[0] - 260 + hash(k, 21) * (R0[0] - L0[0] + 520)), v = Math.round(vTop - 6 + Math.pow(hash(21, k), .85) * (H - vTop + 30)); if (inGully(u, v) && hash(k, 5) > .25) continue; if (!x.isPointInPath(bp, u, v)) continue; T.push([u, v, k]); }
+  // 三種大小（小、中、大），越下面越大
+  T.sort((a, b) => a[1] - b[1]).forEach(([u, v, k]) => { const cls = hash(k, 29), s = (cls < .45 ? .75 : cls < .85 ? 1 : 1.35) * (1 + Math.max(0, Math.min(1, (v - vTop) / 280)) * .6), lit = u < mid - 50 ? MT.lit : u > mid + 40 ? MT.dk : MT.mid; canopy(x, u, v, Math.round((5 + hash(k, 23) * 3) * s), Math.round((4 + hash(23, k) * 2) * s), lit); });
+  [[mid - 170, vTop + 150, 9], [mid + 150, vTop + 120, 7], [mid + 40, vTop + 230, 8], [mid - 60, vTop + 300, 6]].forEach(([u, v, r]) => { for (let yy = -r; yy <= 0; yy++) for (let xx = -r; xx <= r; xx++) { if ((xx / r) ** 2 + ((yy + r * .3) / (r * .8)) ** 2 > 1 + (hash(xx + u, yy) - .5) * .4) continue; P(x, u + xx, v + yy, xx + yy < -r * .6 ? MT.rock[0] : xx > r * .3 ? MT.rock[2] : MT.rock[1]); } R(x, u - r, v + 1, 2 * r, 1, MT.rock[3]); canopy(x, u + r, v + 2, 5, 3, MT.mid); });
+  const foot = [];   // 牆腳的點：[i, j, z, k]
+  if (small) {
+    // 第一階：土坡往下散開（不規則的下緣、露幾顆大石頭），草地直接接到坡上，沒有一圈灰邊
+    const cx0 = Iw / 2, cy0 = Jd / 2, n = earth.length;
+    for (let k = 0; k < n; k++) { const p = earth[k], q = earth[(k + 1) % n]; if (p[0] + p[1] < cx0 + cy0 - 2.4 && q[0] + q[1] < cx0 + cy0 - 2.4) continue; const right = (p[0] - cx0) > (p[1] - cy0), zp = WZ + Math.round((hash(k, 3) - .5) * 4), zq = WZ + Math.round((hash((k + 1) % n, 3) - .5) * 4);
+      qI(x, [[p[0], p[1], 0], [q[0], q[1], 0], [q[0] + .3, q[1] + .3, zq], [p[0] + .3, p[1] + .3, zp]], right ? '#7d6a45' : '#9a8558');
+      for (let z = -2; z > zp; z -= 3) { const [u, v] = iso(p[0] + .1, p[1] + .1, z); if (hash(k, z) > .5) P(x, u, v, right ? '#6a5a3a' : '#b39f70'); if (hash(z, k) > .7) P(x, u + 1, v, '#7a9a55'); }
+      foot.push([p[0] + .4, p[1] + .4, zp, k]); }
+    poly(x, earth.map(p => iso(p[0], p[1], 0)), MT.grassRim);
+    poly(x, earth.map(p => iso(cx0 + (p[0] - cx0) * .82, cy0 + (p[1] - cy0) * .82, 0)), MT.grass);
+    for (let k = 0; k < n; k++) { const p = earth[k]; if (p[0] + p[1] < cx0 + cy0) continue; if (hash(k, 7) > .6) { const [u, v] = iso(p[0] + .15, p[1] + .15, -4); circ(x, u, v, 2 + Math.round(hash(7, k) * 2), MT.rock[1]); P(x, u - 1, v - 2, MT.rock[0]); P(x, u + 1, v + 1, MT.rock[2]); } }
+    for (let k = 0; k < Iw * Jd * 3; k++) { const i = hash(k, 7) * Iw, j = hash(7, k) * Jd; if (((i - cx0) / (Iw / 2)) ** 2 + ((j - cy0) / (Jd / 2)) ** 2 > .9) continue; const [u, v] = iso(i, j); P(x, u, v, k % 3 ? '#7f985a' : '#96ae6e'); }
+  } else {
+    const oct = [[c, 0], [Iw - c, 0], [Iw, c], [Iw, Jd - c], [Iw - c, Jd], [c, Jd], [0, Jd - c], [0, c]], z0 = p => [p[0], p[1], 0];
+    const inset = [[c + .3, .3], [Iw - c - .3, .3], [Iw - .3, c + .3], [Iw - .3, Jd - c - .3], [Iw - c - .3, Jd - .3], [c + .3, Jd - .3], [.3, Jd - c - .3], [.3, c + .3]];
+    const up = clipJ(oct, jt - .001, true), lo = TERR ? clipJ(oct, jt, false) : [], upI = clipJ(inset, jt - .001, true), loI = TERR ? clipJ(inset, jt, false) : [];
+    [[up, upI], [lo, loI]].forEach(([o, ii]) => { if (o.length > 2) qI(x, o.map(z0), MT.grassRim); if (ii.length > 2) qI(x, ii.map(z0), MT.grass); });
+    for (let k = 0; k < (Iw + Jd) * 18; k++) { const t = hash(k, 13), d = .2 + hash(13, k) * .25; const p = t < .5 ? [c + t * 2 * (Iw - 2 * c), Jd - d] : [Iw - d, c + (t - .5) * 2 * (Jd - 2 * c)]; if (Math.abs(p[1] - jt) < .3) continue; const [u, v] = iso(p[0], p[1]); P(x, u, v, k % 2 ? MT.grass : MT.grassRim); }
+    for (let k = 0; k < Iw * Jd * 2.5; k++) { const i = hash(k, 7) * Iw, j = hash(7, k) * Jd; if (!inOct(i, j, .7) || Math.abs(j - jt) < .2) continue; const [u, v] = iso(i, j); P(x, u, v, k % 3 ? '#7f985a' : '#96ae6e'); }
+    // 前埕：石板一路鋪到懸崖欄杆（看風景的拜庭），草地只留兩邊
+    if (TERR) { const i0 = 2.2, i1 = Iw - 2.2, j0 = jt + .02, j1 = Jd - .35; topQ(x, i0, i1, j0, j1, .004, '#d9d1c2'); for (let i = i0 + .5; i < i1; i += .5) lineI(x, [i, j0, .005], [i, j1, .005], '#c4bcae'); for (let j = j0 + .5; j < j1; j += .5) lineI(x, [i0, j, .005], [i1, j, .005], '#c4bcae'); lineI(x, [i0, j1, .006], [i1, j1, .006], '#bdb6aa'); }
+    // 廟後面：高的擋土牆（往後斜、牆頂長樹）；左邊只有矮石邊＋竹籬
+    rubble(x, [c, 0], [Iw - c, 0], 0, BW, false, [0, -.5]); rubble(x, [Iw - c, 0], [Iw, c], 0, BW * .6, false, [.25, -.25]); rubble(x, [0, c], [c, 0], 0, BW * .5, true, [-.25, -.25]);
+    for (let k = 0; k < Iw * 1.6; k++) { const i = c + (k + hash(k, 3)) / (Iw * 1.6) * (Iw - 2 * c), [u, v] = iso(i, -.5, BW); canopy(x, Math.round(u), Math.round(v - 3), 6 + Math.round(hash(k, 5) * 3), 5, MT.back); }
+    faceS(x, 0, jt - .001, c, 0, 3, '#8a8275'); if (TERR) faceS(x, 0, Jd - c, jt, 0, 3, '#8a8275'); if (TERR) { bambooFence(x, [.1, Jd - c - .2], [.1, jt + .05], 3); bambooFence(x, [.1, jt - .05], [.1, c + .2], 3); } else bambooFence(x, [.1, Jd - c - .2], [.1, c + .2], 3);
+    // 前面三面的駁坎（右邊往後越來越矮）、上下層之間的駁坎＋中間石階
+    const rz = j => WZ * (.3 + .7 * Math.max(0, Math.min(1, (j - c) / (Jd - 2 * c))));
+    rubble(x, [c, Jd], [Iw - c, Jd], WZ, 0, false); rubble(x, [Iw - c, Jd], [Iw, Jd - c], WZ, 0, true);
+    { const B = []; for (let j = Jd - c; j > c + .01; j -= .5) B.push(j); B.push(c); if (jt > c && jt < Jd - c) B.push(jt, jt - .001); B.sort((p, q) => q - p); for (let k = 0; k < B.length - 1; k++) { const j = B[k], j2 = B[k + 1]; if (j - j2 < .01) continue; const jm = (j + j2) / 2; rubble(x, [Iw, j], [Iw, j2], rz(jm) - lift(jm), 0, true); } }
+    if (TERR) {
+      const gw = 1.15;
+      rubble(x, [0, jt], [si - gw, jt], 0, th, false); rubble(x, [si + gw, jt], [Iw, jt], 0, th, false);
+      for (let k = 0; k < 5; k++) { const z = th - (k + 1) * th / 5, j = jt + k * .2; topQ(x, si - gw, si + gw, j, j + .2, z + th / 5, '#c9c0b1'); faceF(x, si - gw, si + gw, j + .2, z, z + th / 5, k % 2 ? '#a39a8b' : '#b2a998'); }
+      faceS(x, si + gw, jt, jt + 1, 0, th, '#8a8275');
+      [si - gw - .15, si + gw + .15].forEach(i => { const [u, v] = at(i, jt + .05, th); R(x, u - 1, v - 4, 3, 4, '#a39b8e'); P(x, u, v - 5, '#bdb6aa'); });
+    }
+    // 臨崖的矮石欄：第三階前面、第四階前面＋右邊
+    const gap = (i, j) => stairs && Math.abs(i - si) < 1.3 && j > Jd - .3;
+    if (kind === 'stone' || kind === 'coral') { lowRail(x, [c, Jd - .08], [Iw - c, Jd - .08], 0, gap); lowRail(x, [Iw - c, Jd - .08], [Iw - .08, Jd - c], 0, gap); }
+    if (kind === 'stone') { lowRail(x, [Iw - .08, Jd - c], [Iw - .08, jt + .05], 0); lowRail(x, [Iw - .08, jt - .05], [Iw - .08, c], 0); }
+    [[[c, Jd], [Iw - c, Jd], () => WZ], [[Iw - c, Jd], [Iw, Jd - c], () => WZ], [[Iw, Jd - c], [Iw, c], j => rz(j) - lift(j)]].forEach(([a, b, zf], e) => { const len = Math.hypot(b[0] - a[0], b[1] - a[1]); for (let t = 0; t < len; t += .28) { const i = a[0] + (b[0] - a[0]) * t / len, j = a[1] + (b[1] - a[1]) * t / len; if (Math.abs(i - si) < 1.5 && j > Jd - 1) continue; foot.push([i, j, zf(j), e * 1000 + Math.round(t * 10)]); } });
+    // 牆腳：一條暗影、撒碎石
+    foot.forEach(([i, j, z, k]) => { const [u, v] = iso(i, j, z); R(x, u - 2, v, 5, 2, 'rgba(30,40,25,.35)'); if (hash(k, 7) > .5) P(x, u + Math.round((hash(7, k) - .5) * 6), v + 2, MT.rock[hash(k, 9) > .5 ? 1 : 2]); });
+  }
+  // 牆腳的灌木蓋住下面幾顆，偶爾一棵樹冠探上來
+  foot.sort((p, q) => (p[0] + p[1]) - (q[0] + q[1])).forEach(([i, j, z, k]) => {
+    const [u, v] = iso(i + .15, j + .15, z); const lit = u < mid - 40 ? MT.lit : u > mid + 40 ? MT.dk : MT.mid;
+    canopy(x, Math.round(u), Math.round(v + 3), 4 + Math.round(hash(k, 3) * 2), 3, lit);
+    if (hash(k, 91) > .9) { const tall = Math.min(-z, 22) + 3; canopy(x, Math.round(u), Math.round(v - tall + 7), 6 + Math.round(hash(k, 93) * 2), 6, lit); }
+  });
+}
+// 上下層的中軸：參道從前埕的石階下面開始鋪
+const _wideAxis = wideAxis;
+wideAxis = function (x, i, j0, j1, w) { if (TERR && j0 < TERR.jt + 1.05) j0 = TERR.jt + 1.05; if (j1 > j0) _wideAxis(x, i, j0, j1, w); };
+// 參道（第三版）：之字形（往前一段、轉角平台、往右一段……），灰褐帶青苔、兩側切土邊和影子，轉角放石燈；第三階第一個轉角旁一座涼亭、第四階第二段口一座山門
+function bridgeFront(x, ic, Jd, w, stone) {
+  const tier = w < .6 ? 1 : w < .7 ? 2 : w < .9 ? 3 : 4;
+  if (tier === 1) {   // 不規則的土路：一條彎的土帶，踏石大小、位置都錯開
+    const pts = []; let j = Jd - .1, z = 0; for (let k = 0; k < 70; k++) { const i = ic + Math.sin(k / 6) * 1.1 + (vn1(k * 5, 11, 9) - .5) * .4; pts.push([i, j, z]); j += .3; z -= 3.6; if (at(i, j, z)[1] > 580) break; }
+    for (let k = 0; k < pts.length - 1; k++) { const [i0, j0, z0] = pts[k], [i1, j1, z1] = pts[k + 1], w0 = .5 + vn1(k * 7, 3, 6) * .25, w1 = .5 + vn1(k * 7 + 7, 3, 6) * .25; qI(x, [[i0 - w0, j0, z0], [i0 + w0, j0, z0], [i1 + w1, j1, z1], [i1 - w1, j1, z1]], hash(k, 1) > .5 ? '#a48d62' : '#9a8558'); qI(x, [[i0 + w0, j0, z0], [i1 + w1, j1, z1], [i1 + w1, j1, z1 - 3], [i0 + w0, j0, z0 - 3]], '#7d6a45'); }
+    pts.forEach(([i, j, z], k) => { if (hash(k, 13) > .55) { const [a, b] = at(i + (hash(k, 3) - .5) * .5, j, z); const sw = 2 + Math.round(hash(3, k) * 3); R(x, a - sw / 2, b - 1, sw, 2, '#c4bcae'); P(x, a - sw / 2, b - 1, '#d6cfc2'); P(x, a + sw / 2 - 1, b, '#a39b8e'); } if (k % 3 === 1) { shrub(x, i - 1.1, j, z - 2, k); shrub(x, i + 1.2, j + .2, z - 3, k + 50); } });
+    return;
+  }
+  w = Math.max(.6, w);
+  const TOP = '#b9b0a0', TOP2 = '#aea594', RIS = '#8f8676', SIDE = '#6f685e', DIRT = '#7d6a45';
+  const step = (dir, ci, cj, z) => {   // 一階（dir 0：往 +j，dir 1：往 +i）
+    if (dir === 0) { faceS(x, ci + w, cj, cj + .32, z - 7 - 8, z - 7, DIRT); faceS(x, ci + w, cj, cj + .32, z - 7, z, SIDE); faceF(x, ci - w, ci + w, cj + .32, z - 7, z, RIS); topQ(x, ci - w, ci + w, cj, cj + .32, z, hash(ci * 7 | 0, cj * 9 | 0) > .5 ? TOP : TOP2); const [u, v] = at(ci - w + hash(cj * 9 | 0, 1) * 2 * w, cj + .1, z); P(x, u, v, MT.moss); }
+    else { faceF(x, ci, ci + .32, cj + w, z - 7 - 8, z - 7, DIRT); faceF(x, ci, ci + .32, cj + w, z - 7, z, '#857d70'); faceS(x, ci + .32, cj - w, cj + w, z - 7, z, RIS); topQ(x, ci, ci + .32, cj - w, cj + w, z, hash(ci * 9 | 0, cj * 7 | 0) > .5 ? TOP : TOP2); const [u, v] = at(ci + .1, cj - w + hash(ci * 9 | 0, 2) * 2 * w, z); P(x, u, v, MT.moss); }
+  };
+  const landing = (i0, i1, j0, j1, z) => { faceF(x, i0, i1, j1, z - 8, z, SIDE); faceS(x, i1, j0, j1, z - 8, z, '#5f594f'); topQ(x, i0, i1, j0, j1, z, '#c9c0b1'); for (let i = i0 + .4; i < i1; i += .4) lineI(x, [i, j0, z + .01], [i, j1, z + .01], '#b2a998'); };
+  let ci = ic, cj = Jd - .05, z = 0, dir = 0, n = 0;
+  for (let leg = 0; leg < 8; leg++) {
+    const len = leg === 0 ? 5 : 6;
+    for (let k = 0; k < len; k++) {
+      if (dir === 0) { if (k % 2 === 0) shrub(x, ci - w - .5, cj + .1, z - 4, n); step(0, ci, cj, z); if (k % 2 === 1) shrub(x, ci + w + .55, cj + .2, z - 10, n + 100); cj += .32; }
+      else { if (k % 2 === 0) shrub(x, ci + .1, cj - w - .5, z - 4, n); step(1, ci, cj, z); if (k % 2 === 1) shrub(x, ci + .2, cj + w + .55, z - 10, n + 100); ci += .32; }
+      z -= 7; n++;
+    }
+    if (at(ci, cj, z)[1] > 590) break;
+    // 轉角的平台（2w × 2w），兩盞石燈；第三階第一個轉角旁的涼亭在平台外側
+    const li0 = dir === 0 ? ci - w : ci, li1 = dir === 0 ? ci + w : ci + 2 * w, lj0 = dir === 0 ? cj : cj - w, lj1 = dir === 0 ? cj + 2 * w : cj + w;
+    if (tier === 3 && leg === 0) pavilionS(x, li0 - 2.0, li0 - .25, lj0, lj0 + 1.6, z - 1);
+    landing(li0, li1, lj0, lj1, z);
+    stoneLamp(x, li0 + .05, lj0 + .05, z); stoneLamp(x, li1 - .05, lj1 - .05, z);
+    ci += w; cj += w; dir ^= 1;
+    if (tier === 4 && leg === 1) shanmenS(x, ci, w, cj + .05, z);
+  }
+}
+// 第三階右邊那片空草地：一座山泉小池（石砌池邊、一個出水口）和兩盞石燈
+function springPond(x, i0, i1, j0, j1) {
+  topQ(x, i0 - .2, i1 + .2, j0 - .2, j1 + .2, .5, '#bdb6aa'); faceF(x, i0 - .2, i1 + .2, j1 + .2, 0, .5, '#a39b8e'); faceS(x, i1 + .2, j0 - .2, j1 + .2, 0, .5, '#8a8275');
+  topQ(x, i0, i1, j0, j1, .3, '#5fa7b5'); topQ(x, i0 + .2, i1 - .4, j0 + .2, j0 + .6, .31, '#8fd0d8');
+  [[i0 + .5, j0 + .7], [i1 - .6, j1 - .4]].forEach(([i, j]) => { const [u, v] = at(i, j, .3); R(x, u - 2, v - 1, 4, 2, '#f0b8b0'); P(x, u, v - 1, '#e88fa6'); R(x, u + 2, v, 3, 1, '#6f9a45'); });   // 蓮花和葉
+  const [u, v] = at((i0 + i1) / 2, j0 - .2, 6); R(x, u - 2, v, 4, 3, '#8a8275'); R(x, u - 1, v + 3, 1, 5, '#9fdce4');   // 出水口
+}
+const _isoLv2 = isoLv2, _isoLv3c = isoLv3, _isoScene = isoScene;
+isoLv2 = function (id, night, extra) { TERR = { jt: 12.6, h: 12 }; try { _isoLv2(id, night, extra); } finally { TERR = null; } };
+isoLv3 = function (id, night, extra) { TERR = { jt: 20.0, h: 12 }; const E = function (x) { const sv = [IOFF, JB, JOFF]; IOFF = 0; JB = 0; JOFF = 0; springPond(x, 17.2, 19.0, 11.0, 12.8); stoneLamp(x, 16.6, 13.6, 0); stoneLamp(x, 19.4, 10.4, 0); [IOFF, JB, JOFF] = sv; if (extra) return extra(x); }; E.plaza = extra && extra.plaza; E.avoid = [...((extra && extra.avoid) || []), [18.1, 11.9, 1.9], [16.6, 13.6, .8], [19.4, 10.4, .8]]; try { _isoLv3c(id, night, E); } finally { TERR = null; } };
+isoScene = function (id, night, extra) { TERR = { jt: 24.6, h: 12 }; try { _isoScene(id, night, extra); } finally { TERR = null; } };
 // ===== 給遊戲頁用的入口（gongdeyu.html）=====
 // GongdeyuDraw.draw(畫布 id, 蓋到第幾階 0～4, { night, fair })：0 是還沒登島（霧裡的小沙洲）
 function isoFog(id, night) { render(id, night, (x, W, H) => {
@@ -1965,37 +2411,67 @@ function bridgeTo(ctx, x0, x1, y, stone) { if (x1 <= x0) return; if (stone) ston
 // 一座小山（三層綠、幾顆石頭、一條石階從山腳上去），山頂一座照階數變大的廟；0 是山頂一團霧。回一張 66 × 58 的畫布
 function mapIcon(tier, o = {}) {
   const c = document.createElement('canvas'); c.width = 66; c.height = 58; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-  // 2026-12-02 使用者：「地塊沒有融合得很好」→ 山的顏色用小島草地同一組（梯田那四層綠），山形圓一點、山腳往外抖散，跟草地接在一起
-  const cx = 33, by = 54, G = ['#738d51', '#86a061', '#97ad6f', '#a5bb79', '#b3c784'], DK = '#7f9455';
-  for (let yy = 0; yy < 10; yy++) for (let xx = -31; xx <= 31; xx++) if ((xx / 31) ** 2 + ((yy - 5) / 5) ** 2 <= 1 && hash(xx + 70, yy) > .35) P(x, cx + xx + 2, by - 5 + yy, 'rgba(30,40,30,.14)');
-  for (let yy = -32; yy <= 0; yy++) {
-    const f = 1 + yy / 32, half = Math.round(16 + 15 * Math.pow(Math.max(0, f), .8));   // 山頂平平的一塊（廟坐得下），往下慢慢變寬
-    for (let xx = -half; xx <= half; xx++) {
-      const edge = half - Math.abs(xx), n = hash(xx + 40, yy + 90);
-      if (yy > -5 && edge < 4 && n < .5 + yy * .08) continue;   // 山腳抖散
-      if (yy > -3 && n < .25) continue;
-      const lit = xx < -half * .25 ? 1 : xx > half * .4 ? -1 : 0, band = yy < -24 ? 3 : yy < -12 ? 2 : 1;
-      if (yy === -32 || (yy < -29 && edge < 2)) { P(x, cx + xx, by + yy - 4, '#c1d390'); continue; }   // 山頂的邊亮一點
-      P(x, cx + xx, by + yy - 4, G[Math.max(0, Math.min(4, band + lit + (n > .9 ? 1 : 0)))]);
+  // 2026-12-02 第二版（三位審稿，使用者「整批改」）：看得出隆起的小山丘——左上亮、右下暗，影子沿著山的輪廓走、山頂一圈亮邊，
+  // 山腳抖散進草地（不再有硬邊的方塊）；樹用島上那套圓樹；廟改成看得到屋頂的紅瓦燕尾小廟（金頂只給第四階），右下有影子
+  const cx = 33, BY = 46, RX = 30, H = 27, FLAT = 9;
+  const GR = { hi: '#c1d390', lit: '#b3c784', l2: '#a5bb79', mid: '#97ad6f', m2: '#86a061', dk: '#7a9358', sh: '#6c8250' };
+  const topAt = dx => { const a = Math.max(0, Math.abs(dx) - FLAT) / (RX - FLAT); return a >= 1 ? BY : Math.round(BY - H * Math.pow(1 - a * a, .55)); };
+  const botAt = dx => Math.round(BY + 6 * Math.sqrt(Math.max(0, 1 - (dx / RX) ** 2)));
+  // 地上的影子（右下，草地暗色、抖散，不是一塊方的）
+  for (let dx = -RX; dx <= RX + 6; dx++) { const b = botAt(Math.min(RX, dx - 4)); for (let yy = b - 2; yy <= b + 2; yy++) { if (dx < -4) continue; const f = (dx + 4) / (RX + 10); if (hash(dx + 9, yy) < f * .75) P(x, cx + dx, yy, GR.m2); } }
+  for (let dx = -RX; dx <= RX; dx++) {
+    const t = topAt(dx), b = botAt(dx);
+    for (let y = t; y <= b; y++) {
+      const nx = dx / RX, ny = (y - t) / Math.max(1, b - t), n = hash(dx + 40, y + 90);
+      const edge = Math.min(RX - Math.abs(dx), b - y);
+      if (edge < 3 && y > BY - 4 && n < .55 - edge * .15) continue;   // 山腳抖散進草地
+      const l = nx * 1.1 - (1 - ny) * .7 + ny * .6 + (n - .5) * .25;   // 光從左上來（l 越小越亮：左邊、上面亮）
+      let col = l < -.9 ? GR.lit : l < -.35 ? GR.l2 : l < .15 ? GR.mid : l < .55 ? GR.m2 : GR.dk;
+      if (dx > -RX * .2 && (RX - Math.abs(dx) < 3 || b - y < 3) && n > .2) col = GR.sh;   // 右邊、下緣沿著輪廓壓 2～3 顆暗邊
+      if (y - t < 3 && dx < -2 && dx > -RX * .7 && n > .25) col = GR.hi;   // 山頂靠左上一小塊亮面（不是一條細弧）
+      P(x, cx + dx, y, col);
     }
-    if (yy === -12 || yy === -22) for (let xx = -half + 2; xx < half - 1; xx++) if (hash(xx, yy) > .3) P(x, cx + xx, by + yy - 3, DK);   // 梯田的坎
   }
-  [[-20, -6], [17, -9], [-9, -18], [13, -20]].forEach(([a, b]) => { R(x, cx + a, by + b - 4, 3, 2, '#958d80'); P(x, cx + a, by + b - 4, '#bdb6aa'); });
-  [[-15, -12], [20, -3], [-24, -6], [9, -5]].forEach(([a, b]) => { R(x, cx + a - 2, by + b - 7, 5, 4, '#4f6f3a'); P(x, cx + a - 1, by + b - 7, '#7a9a55'); });   // 小樹
-  for (let yy = 0; yy < 24; yy++) { const a = cx - 1 + Math.round(Math.sin(yy / 5) * 2); R(x, a, by - 6 - yy, 3, 1, yy % 2 ? '#d6cfc2' : '#c4bcae'); }   // 石階
-  const top = by - 30, roof = tier >= 4 ? [C.gold[0], C.gold[1], C.gold[2]] : [C.tile[0], C.tile[1], C.tile[2]];
-  const hall = (w, h, ry, col) => {   // 正面牆＋紅門＋屋頂（前坡）＋正脊兩端翹
-    const l = cx - (w >> 1); R(x, l + 2, top + 2, w, h, 'rgba(30,40,30,.25)'); R(x, l, top - h + 4, w, h - 2, '#e8e0d2'); R(x, l, top + 2, w, 1, '#a39b8e');
-    R(x, cx - 2, top - 2, 4, 4, C.red[1]); if (w > 14) { R(x, l + 3, top - 1, 2, 3, C.red[2]); R(x, l + w - 5, top - 1, 2, 3, C.red[2]); }
-    for (let k = 0; k < ry; k++) R(x, l - 2 + Math.floor(k / 2), top - h + 4 - ry + k, w + 4 - Math.floor(k / 2) * 2, 1, k === ry - 1 ? col[2] : k % 2 ? col[1] : col[0]);
-    const rl = l - 2, rr = l + w + 1, yr = top - h + 4 - ry; R(x, rl + 2, yr - 1, rr - rl - 3, 1, '#d6d1c7'); P(x, rl + 1, yr - 2, '#d6d1c7'); P(x, rr - 1, yr - 2, '#d6d1c7'); P(x, rl, yr - 3, '#efe9de'); P(x, rr, yr - 3, '#efe9de');
+  // 坡上幾顆露出來的石頭
+  [[-17, 39], [19, 41], [-7, 30]].forEach(([a, b]) => { R(x, cx + a, b, 3, 2, '#958d80'); P(x, cx + a, b, '#bdb6aa'); P(x, cx + a + 2, b + 1, '#7d766b'); });
+  // 石階：從山腳中間彎上去到廟前
+  let top = BY - H + 3;
+  for (let y = BY + 4; y > top + 6; y--) { const a = cx - 1 + Math.round(Math.sin((y - top) / 4.5) * 2.2); R(x, a, y, 3, 1, y % 2 ? '#d6cfc2' : '#c4bcae'); P(x, a + 3, y, GR.sh); }
+  // 圓樹（島上那套：暗底、本色、亮面、左上一點高光）
+  const rtree = (a, b, r) => { const dot = (u, v, rr, col) => { for (let yy = -rr; yy <= rr; yy++) for (let xx = -rr; xx <= rr; xx++) if (xx * xx + yy * yy <= rr * rr + rr * .6) P(x, u + xx, v + yy, col); };
+    dot(a + 1, b + 1, r, 'rgba(60,80,50,.35)'); dot(a, b, r, '#4a6634'); dot(a - .4, b - .4, r - 1, '#5d7c43'); dot(a - 1, b - 1, Math.max(1, r - 2), '#7a9a55'); P(x, a - Math.ceil(r / 2), b - Math.ceil(r / 2), '#9cb96f'); };
+  const TR = [[-22, 38, 3], [-14, 43, 3], [21, 37, 3], [15, 44, 3], [-25, 44, 2], [25, 44, 2], [-18, 31, 2], [19, 30, 2], [-10, 36, 2], [10, 38, 2]];
+  TR.filter(([a, b]) => b > top + 4).forEach(([a, b, r]) => rtree(cx + a, b, r));
+  if (tier <= 0) {   // 霧：一層一層軟軟的白雲蓋在山頂（不是碎方塊）
+    const blob = (u, v, rx, ry, al) => { for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++) { const e = (xx / rx) ** 2 + (yy / ry) ** 2; if (e > 1) continue; if (e > .7 && (xx + yy) % 2) continue; x.fillStyle = `rgba(248,250,250,${al})`; x.fillRect(u + xx, v + yy, 1, 1); } };
+    blob(cx - 9, top - 2, 9, 3, .45); blob(cx + 7, top + 2, 10, 3, .4); blob(cx - 1, top + 7, 8, 2, .35);   // 兩三團小小、薄薄的雲帶
+    c.lights = []; return c;
+  }
+  // 小廟（看得到屋頂的斜俯視）：台基 → 牆和紅門 → 屋頂（後坡一窄條、正脊和燕尾、前坡） → 右下影子
+  const hall = (w, d, by, roof, door = true) => {
+    const l = cx - (w >> 1), r = l + w - 1, wallH = Math.max(2, Math.round(d * .45));
+    R(x, l + 2, by + 1, w, 2, GR.sh); R(x, r + 1, by - wallH - d + 2, 2, wallH + d, 'rgba(70,90,60,.45)');   // 右下影子
+    R(x, l - 1, by, w + 2, 1, '#c9c0b1');   // 台基
+    R(x, l, by - wallH, w, wallH, '#e8e0d2'); if (door) { R(x, cx - 1, by - wallH + 1, 3, wallH - 1, C.red[1]); P(x, cx, by - wallH + 1, C.nail[1]); }
+    const ry = by - wallH - d;   // 正脊那一列
+    R(x, l + 1, ry - 1, w - 2, 1, roof[2]);   // 後坡露出來一窄條
+    for (let k = 1; k <= d; k++) R(x, l - (k > d - 1 ? 1 : 0), ry + k, w + (k > d - 1 ? 2 : 0), 1, k === d ? roof[2] : k === 1 ? roof[0] : k % 2 ? roof[1] : shade(roof[1], .06));
+    R(x, l, ry, w, 1, '#d8cfc0');   // 正脊
+    P(x, l - 1, ry - 1, '#f1ece2'); P(x, l - 2, ry - 2, '#f1ece2'); P(x, r + 1, ry - 1, '#f1ece2'); P(x, r + 2, ry - 2, '#f1ece2');   // 燕尾
+    return ry;
   };
-  if (tier <= 0) { for (let k = 0; k < 60; k++) { const a = cx + Math.round((hash(k, 3) - .5) * 40), b = top - 6 + Math.round((hash(3, k) - .5) * 16); x.fillStyle = 'rgba(244,246,246,.75)'; x.fillRect(a, b, 3, 2); } return c; }
-  if (tier === 1) hall(10, 8, 4, roof);
-  else if (tier === 2) hall(16, 10, 5, roof);
-  else if (tier === 3) { hall(20, 11, 6, roof); R(x, cx - 7, top + 4, 14, 3, C.stone[1]); R(x, cx - 6, top + 2, 12, 2, roof[1]); }
-  else { hall(24, 13, 7, roof); R(x, cx - 9, top + 4, 18, 3, C.stone[1]); R(x, cx - 8, top + 1, 16, 3, C.tile[1]); R(x, cx - 8, top + 1, 16, 1, C.tile[0]); P(x, cx, top - 16, C.nail[0]); }
-  if (o.fair && tier >= 1) for (let k = -3; k <= 3; k++) { P(x, cx + k * 3, top + 8 + Math.round(Math.abs(k) * .4), (k + 3) % 2 ? C.red[1] : C.nail[1]); }
+  const tile = [C.tile[0], C.tile[1], C.tile[2]], gold = [C.gold[0], C.gold[1], C.gold[2]];
+  let lamp = null;
+  if (tier === 1) { const ry = hall(7, 3, top + 6, tile); P(x, cx, ry - 1, C.nail[1]); lamp = [cx, top + 5]; rtree(cx - 8, top + 1, 3); }
+  else if (tier === 2) { hall(11, 4, top + 6, tile); lamp = [cx, top + 5]; }
+  else if (tier === 3) { hall(13, 4, top + 2, tile, false); hall(9, 3, top + 8, tile); lamp = [cx, top + 7]; R(x, cx - 6, top + 9, 1, 1, C.red[1]); R(x, cx + 6, top + 9, 1, 1, C.red[1]); }
+  else {   // 活菩薩（往前挪三顆，屋頂不要碰到沙灘）：兩側護廊（紅瓦細長）、中間金頂正殿、前面紅瓦三川殿；整座縮到大約原本的七成
+    const top0 = top; top = top0 + 3;
+    [-8, 7].forEach(a => { R(x, cx + a, top - 1, 2, 9, '#e8e0d2'); R(x, cx + a, top - 2, 2, 7, C.tile[1]); P(x, cx + a, top - 2, C.tile[0]); R(x, cx + a + 2, top - 1, 1, 9, 'rgba(70,90,60,.45)'); });
+    hall(11, 5, top + 2, gold, false); hall(11, 3, top + 8, tile); lamp = [cx, top + 7];
+  }
+  if (o.fair && tier >= 1) { const y0 = top + 10 + (tier >= 3 ? 2 : 0); for (let k = -4; k <= 4; k++) { const yy = y0 + Math.round(Math.abs(k) * .35); P(x, cx + k * 2, yy, k % 2 ? C.nail[1] : C.red[1]); P(x, cx + k * 2, yy + 1, C.red[2]); } R(x, cx + 9, y0 + 2, 3, 2, C.red[1]); R(x, cx + 9, y0 + 1, 3, 1, '#f2c14e'); R(x, cx - 12, y0 + 2, 3, 2, '#3f8a63'); R(x, cx - 12, y0 + 1, 3, 1, '#fbf6ea'); }
+  c.lights = lamp ? [lamp] : [];   // 晚上山頂點一顆暖燈（小島那邊調暗以後再畫上去）
   return c;
 }
 window.GongdeyuDraw = {

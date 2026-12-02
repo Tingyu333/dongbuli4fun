@@ -48,37 +48,67 @@ function bridgeTo(ctx, x0, x1, y, stone) { if (x1 <= x0) return; if (stone) ston
 // 一座小山（三層綠、幾顆石頭、一條石階從山腳上去），山頂一座照階數變大的廟；0 是山頂一團霧。回一張 66 × 58 的畫布
 function mapIcon(tier, o = {}) {
   const c = document.createElement('canvas'); c.width = 66; c.height = 58; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-  // 2026-12-02 使用者：「地塊沒有融合得很好」→ 山的顏色用小島草地同一組（梯田那四層綠），山形圓一點、山腳往外抖散，跟草地接在一起
-  const cx = 33, by = 54, G = ['#738d51', '#86a061', '#97ad6f', '#a5bb79', '#b3c784'], DK = '#7f9455';
-  for (let yy = 0; yy < 10; yy++) for (let xx = -31; xx <= 31; xx++) if ((xx / 31) ** 2 + ((yy - 5) / 5) ** 2 <= 1 && hash(xx + 70, yy) > .35) P(x, cx + xx + 2, by - 5 + yy, 'rgba(30,40,30,.14)');
-  for (let yy = -32; yy <= 0; yy++) {
-    const f = 1 + yy / 32, half = Math.round(16 + 15 * Math.pow(Math.max(0, f), .8));   // 山頂平平的一塊（廟坐得下），往下慢慢變寬
-    for (let xx = -half; xx <= half; xx++) {
-      const edge = half - Math.abs(xx), n = hash(xx + 40, yy + 90);
-      if (yy > -5 && edge < 4 && n < .5 + yy * .08) continue;   // 山腳抖散
-      if (yy > -3 && n < .25) continue;
-      const lit = xx < -half * .25 ? 1 : xx > half * .4 ? -1 : 0, band = yy < -24 ? 3 : yy < -12 ? 2 : 1;
-      if (yy === -32 || (yy < -29 && edge < 2)) { P(x, cx + xx, by + yy - 4, '#c1d390'); continue; }   // 山頂的邊亮一點
-      P(x, cx + xx, by + yy - 4, G[Math.max(0, Math.min(4, band + lit + (n > .9 ? 1 : 0)))]);
+  // 2026-12-02 第二版（三位審稿，使用者「整批改」）：看得出隆起的小山丘——左上亮、右下暗，影子沿著山的輪廓走、山頂一圈亮邊，
+  // 山腳抖散進草地（不再有硬邊的方塊）；樹用島上那套圓樹；廟改成看得到屋頂的紅瓦燕尾小廟（金頂只給第四階），右下有影子
+  const cx = 33, BY = 46, RX = 30, H = 27, FLAT = 9;
+  const GR = { hi: '#c1d390', lit: '#b3c784', l2: '#a5bb79', mid: '#97ad6f', m2: '#86a061', dk: '#7a9358', sh: '#6c8250' };
+  const topAt = dx => { const a = Math.max(0, Math.abs(dx) - FLAT) / (RX - FLAT); return a >= 1 ? BY : Math.round(BY - H * Math.pow(1 - a * a, .55)); };
+  const botAt = dx => Math.round(BY + 6 * Math.sqrt(Math.max(0, 1 - (dx / RX) ** 2)));
+  // 地上的影子（右下，草地暗色、抖散，不是一塊方的）
+  for (let dx = -RX; dx <= RX + 6; dx++) { const b = botAt(Math.min(RX, dx - 4)); for (let yy = b - 2; yy <= b + 2; yy++) { if (dx < -4) continue; const f = (dx + 4) / (RX + 10); if (hash(dx + 9, yy) < f * .75) P(x, cx + dx, yy, GR.m2); } }
+  for (let dx = -RX; dx <= RX; dx++) {
+    const t = topAt(dx), b = botAt(dx);
+    for (let y = t; y <= b; y++) {
+      const nx = dx / RX, ny = (y - t) / Math.max(1, b - t), n = hash(dx + 40, y + 90);
+      const edge = Math.min(RX - Math.abs(dx), b - y);
+      if (edge < 3 && y > BY - 4 && n < .55 - edge * .15) continue;   // 山腳抖散進草地
+      const l = nx * 1.1 - (1 - ny) * .7 + ny * .6 + (n - .5) * .25;   // 光從左上來（l 越小越亮：左邊、上面亮）
+      let col = l < -.9 ? GR.lit : l < -.35 ? GR.l2 : l < .15 ? GR.mid : l < .55 ? GR.m2 : GR.dk;
+      if (dx > -RX * .2 && (RX - Math.abs(dx) < 3 || b - y < 3) && n > .2) col = GR.sh;   // 右邊、下緣沿著輪廓壓 2～3 顆暗邊
+      if (y - t < 3 && dx < -2 && dx > -RX * .7 && n > .25) col = GR.hi;   // 山頂靠左上一小塊亮面（不是一條細弧）
+      P(x, cx + dx, y, col);
     }
-    if (yy === -12 || yy === -22) for (let xx = -half + 2; xx < half - 1; xx++) if (hash(xx, yy) > .3) P(x, cx + xx, by + yy - 3, DK);   // 梯田的坎
   }
-  [[-20, -6], [17, -9], [-9, -18], [13, -20]].forEach(([a, b]) => { R(x, cx + a, by + b - 4, 3, 2, '#958d80'); P(x, cx + a, by + b - 4, '#bdb6aa'); });
-  [[-15, -12], [20, -3], [-24, -6], [9, -5]].forEach(([a, b]) => { R(x, cx + a - 2, by + b - 7, 5, 4, '#4f6f3a'); P(x, cx + a - 1, by + b - 7, '#7a9a55'); });   // 小樹
-  for (let yy = 0; yy < 24; yy++) { const a = cx - 1 + Math.round(Math.sin(yy / 5) * 2); R(x, a, by - 6 - yy, 3, 1, yy % 2 ? '#d6cfc2' : '#c4bcae'); }   // 石階
-  const top = by - 30, roof = tier >= 4 ? [C.gold[0], C.gold[1], C.gold[2]] : [C.tile[0], C.tile[1], C.tile[2]];
-  const hall = (w, h, ry, col) => {   // 正面牆＋紅門＋屋頂（前坡）＋正脊兩端翹
-    const l = cx - (w >> 1); R(x, l + 2, top + 2, w, h, 'rgba(30,40,30,.25)'); R(x, l, top - h + 4, w, h - 2, '#e8e0d2'); R(x, l, top + 2, w, 1, '#a39b8e');
-    R(x, cx - 2, top - 2, 4, 4, C.red[1]); if (w > 14) { R(x, l + 3, top - 1, 2, 3, C.red[2]); R(x, l + w - 5, top - 1, 2, 3, C.red[2]); }
-    for (let k = 0; k < ry; k++) R(x, l - 2 + Math.floor(k / 2), top - h + 4 - ry + k, w + 4 - Math.floor(k / 2) * 2, 1, k === ry - 1 ? col[2] : k % 2 ? col[1] : col[0]);
-    const rl = l - 2, rr = l + w + 1, yr = top - h + 4 - ry; R(x, rl + 2, yr - 1, rr - rl - 3, 1, '#d6d1c7'); P(x, rl + 1, yr - 2, '#d6d1c7'); P(x, rr - 1, yr - 2, '#d6d1c7'); P(x, rl, yr - 3, '#efe9de'); P(x, rr, yr - 3, '#efe9de');
+  // 坡上幾顆露出來的石頭
+  [[-17, 39], [19, 41], [-7, 30]].forEach(([a, b]) => { R(x, cx + a, b, 3, 2, '#958d80'); P(x, cx + a, b, '#bdb6aa'); P(x, cx + a + 2, b + 1, '#7d766b'); });
+  // 石階：從山腳中間彎上去到廟前
+  let top = BY - H + 3;
+  for (let y = BY + 4; y > top + 6; y--) { const a = cx - 1 + Math.round(Math.sin((y - top) / 4.5) * 2.2); R(x, a, y, 3, 1, y % 2 ? '#d6cfc2' : '#c4bcae'); P(x, a + 3, y, GR.sh); }
+  // 圓樹（島上那套：暗底、本色、亮面、左上一點高光）
+  const rtree = (a, b, r) => { const dot = (u, v, rr, col) => { for (let yy = -rr; yy <= rr; yy++) for (let xx = -rr; xx <= rr; xx++) if (xx * xx + yy * yy <= rr * rr + rr * .6) P(x, u + xx, v + yy, col); };
+    dot(a + 1, b + 1, r, 'rgba(60,80,50,.35)'); dot(a, b, r, '#4a6634'); dot(a - .4, b - .4, r - 1, '#5d7c43'); dot(a - 1, b - 1, Math.max(1, r - 2), '#7a9a55'); P(x, a - Math.ceil(r / 2), b - Math.ceil(r / 2), '#9cb96f'); };
+  const TR = [[-22, 38, 3], [-14, 43, 3], [21, 37, 3], [15, 44, 3], [-25, 44, 2], [25, 44, 2], [-18, 31, 2], [19, 30, 2], [-10, 36, 2], [10, 38, 2]];
+  TR.filter(([a, b]) => b > top + 4).forEach(([a, b, r]) => rtree(cx + a, b, r));
+  if (tier <= 0) {   // 霧：一層一層軟軟的白雲蓋在山頂（不是碎方塊）
+    const blob = (u, v, rx, ry, al) => { for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++) { const e = (xx / rx) ** 2 + (yy / ry) ** 2; if (e > 1) continue; if (e > .7 && (xx + yy) % 2) continue; x.fillStyle = `rgba(248,250,250,${al})`; x.fillRect(u + xx, v + yy, 1, 1); } };
+    blob(cx - 9, top - 2, 9, 3, .45); blob(cx + 7, top + 2, 10, 3, .4); blob(cx - 1, top + 7, 8, 2, .35);   // 兩三團小小、薄薄的雲帶
+    c.lights = []; return c;
+  }
+  // 小廟（看得到屋頂的斜俯視）：台基 → 牆和紅門 → 屋頂（後坡一窄條、正脊和燕尾、前坡） → 右下影子
+  const hall = (w, d, by, roof, door = true) => {
+    const l = cx - (w >> 1), r = l + w - 1, wallH = Math.max(2, Math.round(d * .45));
+    R(x, l + 2, by + 1, w, 2, GR.sh); R(x, r + 1, by - wallH - d + 2, 2, wallH + d, 'rgba(70,90,60,.45)');   // 右下影子
+    R(x, l - 1, by, w + 2, 1, '#c9c0b1');   // 台基
+    R(x, l, by - wallH, w, wallH, '#e8e0d2'); if (door) { R(x, cx - 1, by - wallH + 1, 3, wallH - 1, C.red[1]); P(x, cx, by - wallH + 1, C.nail[1]); }
+    const ry = by - wallH - d;   // 正脊那一列
+    R(x, l + 1, ry - 1, w - 2, 1, roof[2]);   // 後坡露出來一窄條
+    for (let k = 1; k <= d; k++) R(x, l - (k > d - 1 ? 1 : 0), ry + k, w + (k > d - 1 ? 2 : 0), 1, k === d ? roof[2] : k === 1 ? roof[0] : k % 2 ? roof[1] : shade(roof[1], .06));
+    R(x, l, ry, w, 1, '#d8cfc0');   // 正脊
+    P(x, l - 1, ry - 1, '#f1ece2'); P(x, l - 2, ry - 2, '#f1ece2'); P(x, r + 1, ry - 1, '#f1ece2'); P(x, r + 2, ry - 2, '#f1ece2');   // 燕尾
+    return ry;
   };
-  if (tier <= 0) { for (let k = 0; k < 60; k++) { const a = cx + Math.round((hash(k, 3) - .5) * 40), b = top - 6 + Math.round((hash(3, k) - .5) * 16); x.fillStyle = 'rgba(244,246,246,.75)'; x.fillRect(a, b, 3, 2); } return c; }
-  if (tier === 1) hall(10, 8, 4, roof);
-  else if (tier === 2) hall(16, 10, 5, roof);
-  else if (tier === 3) { hall(20, 11, 6, roof); R(x, cx - 7, top + 4, 14, 3, C.stone[1]); R(x, cx - 6, top + 2, 12, 2, roof[1]); }
-  else { hall(24, 13, 7, roof); R(x, cx - 9, top + 4, 18, 3, C.stone[1]); R(x, cx - 8, top + 1, 16, 3, C.tile[1]); R(x, cx - 8, top + 1, 16, 1, C.tile[0]); P(x, cx, top - 16, C.nail[0]); }
-  if (o.fair && tier >= 1) for (let k = -3; k <= 3; k++) { P(x, cx + k * 3, top + 8 + Math.round(Math.abs(k) * .4), (k + 3) % 2 ? C.red[1] : C.nail[1]); }
+  const tile = [C.tile[0], C.tile[1], C.tile[2]], gold = [C.gold[0], C.gold[1], C.gold[2]];
+  let lamp = null;
+  if (tier === 1) { const ry = hall(7, 3, top + 6, tile); P(x, cx, ry - 1, C.nail[1]); lamp = [cx, top + 5]; rtree(cx - 8, top + 1, 3); }
+  else if (tier === 2) { hall(11, 4, top + 6, tile); lamp = [cx, top + 5]; }
+  else if (tier === 3) { hall(13, 4, top + 2, tile, false); hall(9, 3, top + 8, tile); lamp = [cx, top + 7]; R(x, cx - 6, top + 9, 1, 1, C.red[1]); R(x, cx + 6, top + 9, 1, 1, C.red[1]); }
+  else {   // 活菩薩（往前挪三顆，屋頂不要碰到沙灘）：兩側護廊（紅瓦細長）、中間金頂正殿、前面紅瓦三川殿；整座縮到大約原本的七成
+    const top0 = top; top = top0 + 3;
+    [-8, 7].forEach(a => { R(x, cx + a, top - 1, 2, 9, '#e8e0d2'); R(x, cx + a, top - 2, 2, 7, C.tile[1]); P(x, cx + a, top - 2, C.tile[0]); R(x, cx + a + 2, top - 1, 1, 9, 'rgba(70,90,60,.45)'); });
+    hall(11, 5, top + 2, gold, false); hall(11, 3, top + 8, tile); lamp = [cx, top + 7];
+  }
+  if (o.fair && tier >= 1) { const y0 = top + 10 + (tier >= 3 ? 2 : 0); for (let k = -4; k <= 4; k++) { const yy = y0 + Math.round(Math.abs(k) * .35); P(x, cx + k * 2, yy, k % 2 ? C.nail[1] : C.red[1]); P(x, cx + k * 2, yy + 1, C.red[2]); } R(x, cx + 9, y0 + 2, 3, 2, C.red[1]); R(x, cx + 9, y0 + 1, 3, 1, '#f2c14e'); R(x, cx - 12, y0 + 2, 3, 2, '#3f8a63'); R(x, cx - 12, y0 + 1, 3, 1, '#fbf6ea'); }
+  c.lights = lamp ? [lamp] : [];   // 晚上山頂點一顆暖燈（小島那邊調暗以後再畫上去）
   return c;
 }
 window.GongdeyuDraw = {
