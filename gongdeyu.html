@@ -171,7 +171,7 @@
         // ?preview=0～4：主人試玩（不連後端、不發錢）
         const PV = new URLSearchParams(location.search).get('preview');
         const PREVIEW = PV !== null;
-        const OPEN = false;   // 還沒開放（使用者 2026-12-02：先下架，還沒說要上）；改 true 才正式開放
+        const OPEN = true;   // 2026-12-02 17:16 使用者說上線（改 false 會蓋「還在動土」，?preview 照舊能試玩）
         let S = { state: 'loading', built: 0, eligible: 0, fairToday: false, donated: 0 }, busy = false, drawnKey = '';
 
         function localTier() {

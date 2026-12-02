@@ -671,7 +671,7 @@
             // 2026-12-02 使用者：改成「家後面的山上」（山中寺廟），小島上只放簡易圖示（一座小山＋山頂的廟，照階數變大），點進去才看大圖
             const ISLE_AT = [306, 370];   // 小山的山腳中間（家後面；蓋到最大的家、停機坪都不會撞到）。地形那邊用 ISLE_HILL 把山底下變成陸地，海岸會繞著山長沙灘
             // 2026-12-02 使用者：「先把功德嶼下架，我還沒說要上」→ 還沒開放就不畫小山、不改地形；網址帶 ?isle=0～4 才看得到（試玩）
-            const ISLE_OPEN = false, ISLE_ON = ISLE_OPEN || new URLSearchParams(location.search).get('isle') != null;
+            const ISLE_OPEN = true, ISLE_ON = ISLE_OPEN || new URLSearchParams(location.search).get('isle') != null;
             // 第一個橢圓是山底下（整平、不長樹，外圈梯田在山前收掉）；第二個把山和島西邊之間凹進去的海灣填平（審稿：像另外接上去的一塊）
             const ISLE_HILL = ISLE_ON ? [[ISLE_AT[0], ISLE_AT[1] - 14, 34, 24], [ISLE_AT[0] - 34, ISLE_AT[1] - 2, 34, 18]] : null;
             // 小山的石階下來接一條土徑到家（家還沒蓋就不畫）

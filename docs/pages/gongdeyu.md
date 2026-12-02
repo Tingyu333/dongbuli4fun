@@ -4,11 +4,11 @@
 
 功德・山（2026-12-02 使用者要的「跟功德有關的聯外島嶼」，同一天改成「家後面山上的廟」、改名功德・山，檔名照舊 `gongdeyu`；樣張在 `docs/plans/jiayuan/`，三位審稿看了七輪定稿，紀錄在 `gongde-temple-review.md`）。不在導覽列，入口：**小島**（`xiaodao.html` 家後面畫一座小山、山頂一間廟的小圖示，點它跳卡片「上山去功德・山」，見 `docs/pages/xiaodao.md`）、**功德・添**（`gongde.html` 位階卡下面）。載 `theme.js`、`line.js`、`wallet.js`、`gongde.js`、`assets/gongdeyu-draw.js`；後端用 `Line.call()`。
 
-**還沒開放**（使用者 2026-12-02：「先把功德嶼下架，我還沒說要上」）。要開放時四個地方一起改：
-- `gongdeyu.html` 的 `OPEN = false` → `true`（沒開放時只看到「山上的廟還在動土」和「去功德・添」，`?preview=0～4` 照舊能試玩）。
-- `xiaodao.html` 的 `ISLE_OPEN = false` → `true`（沒開放時不畫小山、地形也不改；網址帶 `?isle=0～4` 才看得到）。
-- `gongde.html` 位階卡下面那條連結的註解拿掉。
-- `apps-script/Code.gs` 的 `ISLE_OPEN = false` → `true`（沒開放時 `isleBuild`、`isleFair` 回「功德・山還沒開放」，`isleLoad` 照常），換 `BACKEND_VERSION`、重新部署。
+**2026-12-02 17:16 正式開放**（使用者說「上線」；之前下架過一次：「先把功德嶼下架，我還沒說要上」）。要再下架時四個地方一起關：
+- `gongdeyu.html` 的 `OPEN` 改 `false`（只看到「山上的廟還在動土」和「去功德・添」，`?preview=0～4` 照舊能試玩）。
+- `xiaodao.html` 的 `ISLE_OPEN` 改 `false`（不畫小山、地形也不改；網址帶 `?isle=0～4` 才看得到）。
+- `gongde.html` 位階卡下面那條連結註解掉。
+- `apps-script/Code.gs` 的 `ISLE_OPEN` 改 `false`（`isleBuild`、`isleFair` 回「功德・山還沒開放」，`isleLoad` 照常），換 `BACKEND_VERSION`、重新部署。
 
 **規則**（使用者 2026-12-02 定的）：
 - 廟跟著功德位階長：路人（還在霧裡）→ 壹・土地公祠（善信 $1 萬）→ 貳・單殿小廟（功德主 $5 萬）→ 參・三川殿＋正殿（大護法 $20 萬）→ 肆・三進兩廊（活菩薩 $100 萬）。門檻跟 `Gongde.TIERS` 一樣（後端 `ISLE_TIERS`）。
