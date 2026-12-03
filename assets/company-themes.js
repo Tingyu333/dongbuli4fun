@@ -508,5 +508,7 @@
     x.fillStyle = '#e0b84a'; x.fillRect(cx, cy, 1, 1);
   }
 
-  window.CompanyThemes = { has: ind => ind === 'club' || ind === 'gang' || ind === 'loan', WORDS, reskin, overlay, outfit, NECK };
+  // 畫縮圖會蓋掉「現在這間」記下的燈、招牌位置：畫之前 snap() 存起來、畫完 restore() 放回去（2026-12-03 縮圖也換主題）
+  const snap = () => ({ CLUB, GANG, LOAN }), restore = s => { if (s) { CLUB = s.CLUB; GANG = s.GANG; LOAN = s.LOAN; } };
+  window.CompanyThemes = { has: ind => ind === 'club' || ind === 'gang' || ind === 'loan', WORDS, reskin, overlay, outfit, NECK, snap, restore };
 })();
