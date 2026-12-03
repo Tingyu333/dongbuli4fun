@@ -436,6 +436,7 @@
       if (opt.cny && k === 'house' && im) cnyHouse(x, r, doorOf('house', X.level(s, 'house')), xbulbs, X.level(s, 'house'));
       if (opt.duanwu && k === 'house' && im) duanwuHouse(x, r, X.level(s, 'house'), xbulbs);
       if (opt.qixi && k === 'house' && im) qixiHouse(x, r, xbulbs, X.level(s, 'house'));
+      if (opt.zhongqiu && k === 'house' && im) zhongqiuHouse(x, r, xbulbs, X.level(s, 'house'));
       // 平房的曬衣繩：晾你有的衣服（最多四件；設計圖原本那四塊的位置和大小）。
       // 2026-11-26：沒有衣服就連桿子和繩子都不畫（只剩一條線像斷掉的電線），有衣服才在這裡畫。
       // 座標是設計圖 house-stages.html 的，圖從設計圖的 (30, 18) 開始裁（tools/xiaodao/sprites.json 的 house3 ox／oy）
@@ -518,6 +519,23 @@
     for (let k = -n + 3; k <= n - 3; k += 4) { const y = yAt(k) + 2; x.fillStyle = '#c9982f'; x.fillRect(a + k, y - 1, 1, 1); x.fillRect(a + k - 1, y, 3, 1); x.fillRect(a + k - 1, y + 1, 1, 1); x.fillRect(a + k + 1, y + 1, 1, 1); x.fillStyle = '#fff1b0'; x.fillRect(a + k, y, 1, 1); out.push([a + k, y, '#fff1c0']); }
     const lf = !!QX_LEFT[lv], k = lf ? -n + 2 : n - 2, M = ['.kk......', 'kkkk.....', '.kWbkk...', '..wwkkkkk', '...k.k..k'], w = M[0].length, y0 = yAt(k) - M.length + 1;
     M.forEach((row, j) => [...row].forEach((ch, i) => { const c2 = row[lf ? w - 1 - i : i]; if (c2 === '.') return; x.fillStyle = c2 === 'w' || c2 === 'W' ? '#f6f3ec' : c2 === 'b' ? '#4a5c8a' : '#30353a'; x.fillRect(a + k - (lf ? w - 3 : 2) + i, y0 + j, 1, 1); }));
+  }
+  // 中秋（2026-12-03 中秋系列：中秋前後家自動擺）：門口右邊一台小烤肉爐（晚上炭火亮，丟進 out.xbulbs，飄一縷煙），左邊一籃柚子；左右不一樣、只有一個亮點（不要像一張臉）
+  // 第二版（審稿）：別墅擺到空的棧台上（烤肉爐在泳池右邊、柚子籃在躺椅左邊，離躺椅和泳池兩格以上）；帳篷的烤肉爐往右一格；紅瓦平房兩樣都往下一格（不壓花圃、不壓石板路）；柚子改成梨形、有蒂頭
+  const ZQ_AT = { 1: { g: [5, 7] }, 3: { g: [9, 11], p: [0, 9] }, 5: { G: [81, 90], P: [52, 90] } };   // 第三版（審稿）：帳篷的爐子往下到沙地；紅瓦平房的籃子再往下、爐子往右下躲開步道；別墅兩樣都靠樓梯口兩側
+  function zhongqiuHouse(x, r, out, lv) {
+    const D0 = DW_DOOR[lv] || DOOR[lv]; if (!D0) return; const [cx, ty, hh, hw] = D0, a = r.x + cx, b = r.y + ty, gy0 = lv === 5 ? b + 2 : b + hh + 2, at = ZQ_AT[lv] || {};
+    const gx = at.G ? r.x + at.G[0] : a + hw + 5 + (at.g ? at.g[0] : 0), gy = at.G ? r.y + at.G[1] : gy0 + (at.g ? at.g[1] : 0);   // 烤肉爐：黑色長方爐身、四隻細腳，網上兩條香腸
+    x.fillStyle = 'rgba(30,40,30,.25)'; x.fillRect(gx - 3, gy + 1, 9, 2);
+    x.fillStyle = '#5e5a55'; x.fillRect(gx - 3, gy - 1, 1, 3); x.fillRect(gx + 4, gy - 1, 1, 3);
+    x.fillStyle = '#3d4246'; x.fillRect(gx - 4, gy - 4, 10, 3); x.fillStyle = '#5a5f63'; x.fillRect(gx - 4, gy - 4, 10, 1);
+    x.fillStyle = '#f08a2c'; x.fillRect(gx - 2, gy - 2, 6, 1); x.fillStyle = '#a8432f'; x.fillRect(gx - 3, gy - 5, 3, 1); x.fillRect(gx + 1, gy - 5, 3, 1);
+    x.fillStyle = 'rgba(240,244,246,.8)'; x.fillRect(gx, gy - 8, 1, 2); x.fillRect(gx + 1, gy - 10, 1, 2);
+    out.push([gx, gy - 2, '#ffb070']);
+    const px0 = at.P ? r.x + at.P[0] : a - hw - 6 + (at.p ? at.p[0] : 0), py = at.P ? r.y + at.P[1] : gy0 + (at.p ? at.p[1] : 0);   // 柚子籃：竹籃、三顆梨形文旦（上尖下圓、頂上深綠蒂頭）
+    x.fillStyle = 'rgba(30,40,30,.25)'; x.fillRect(px0 - 3, py + 1, 8, 1);
+    x.fillStyle = '#a8863a'; x.fillRect(px0 - 3, py - 2, 8, 3); x.fillStyle = '#c9a54e'; x.fillRect(px0 - 3, py - 2, 8, 1); x.fillStyle = '#8a6a30'; x.fillRect(px0 - 1, py - 1, 1, 2); x.fillRect(px0 + 2, py - 1, 1, 2);
+    [[-1, -4], [-3, -2], [1, -2]].forEach(([u, v]) => { const X0 = px0 + u, Y0 = py + v; x.fillStyle = '#d6d258'; x.fillRect(X0, Y0 - 2, 3, 2); x.fillRect(X0 + 1, Y0 - 3, 1, 1); x.fillStyle = '#f4f0a8'; x.fillRect(X0, Y0 - 2, 1, 1); x.fillStyle = '#3f6a33'; x.fillRect(X0 + 1, Y0 - 4, 1, 1); });
   }
   // 島上看得到的範圍（自己的地＋能買的地，外面留一點海）
   function bounds(s, pad = 30) {

@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：a19894d0e0（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'a19894d0e0';
+// 版本：383575e0e3（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '383575e0e3';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -307,6 +307,28 @@ var XIAODAO_RULES_VER = 'a19894d0e0';
     qixi19: { name: '星空雙人沙發', cat: '七夕', season: 'qixi', tier: '高級', note: '星星抱枕', w: 3, h: 2, kind: 'four', price: 9500, colors: [{ n: '夜藍', sw: '#34476e' },{ n: '酒紅', sw: '#7a2a36' }] },
     qixi20: { name: '彩雲屏風', cat: '七夕', season: 'qixi', tier: '高級', note: '三扇', w: 2, h: 1, kind: 'two', price: 6800, colors: [{ n: '原木', sw: '#b07f50' },{ n: '黑漆', sw: '#3d4246' }] },
     qixi21: { name: '喜鵲剪紙', cat: '七夕', season: 'qixi', tier: '平價', note: '掛北牆・喜鵲站梅枝＝喜上眉梢', w: 2, h: 0, kind: 'pic', price: 500, colors: [{ n: '原色', sw: '#c8432f' }] },
+    // 2026-12-03 中秋系列 21 件（還沒上線，只在試玩；檔期：中秋前 14 天到節後 7 天，照農曆每年自動換）：season: 'zhongqiu'、cat: '中秋'
+    zhongqiu1: { name: '玉兔月亮燈', cat: '中秋', season: 'zhongqiu', tier: '豪華', note: '一顆大月亮，上面一隻搗藥的玉兔・晚上整顆亮', w: 2, h: 2, kind: 'one', price: 66000, colors: [{ n: '暖黃', sw: '#f2d07a' },{ n: '銀白', sw: '#e6e8ec' }] },
+    zhongqiu2: { name: '炭烤烤肉爐', cat: '中秋', season: 'zhongqiu', tier: '高級', note: '香腸、玉米、肉串・晚上炭火會亮', w: 2, h: 1, kind: 'two', price: 5800, colors: [{ n: '黑', sw: '#3d4246' },{ n: '紅', sw: '#b33a2f' }] },
+    zhongqiu3: { name: '烤肉折疊桌', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '兩公升汽水、一盤肉片、烤肉醬', w: 2, h: 1, kind: 'two', price: 1600, colors: [{ n: '原色', sw: '#c9a072' }] },
+    zhongqiu4: { name: '露營折疊椅', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '', w: 1, h: 1, kind: 'four', price: 900, colors: [{ n: '綠', sw: '#5e8a46' },{ n: '藍', sw: '#45557a' }] },
+    zhongqiu5: { name: '柚子籃', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '一籃文旦', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原色', sw: '#b8c860' }] },
+    zhongqiu6: { name: '柚子帽兔兔', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '玩偶・頭上戴柚子皮帽', w: 1, h: 1, kind: 'one', price: 800, colors: [{ n: '原色', sw: '#f6f3ec' }] },
+    zhongqiu7: { name: '月餅禮盒', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '小桌上・一盒四個月餅', w: 1, h: 1, kind: 'one', price: 1000, colors: [{ n: '朱', sw: '#b33a2f' }] },
+    zhongqiu8: { name: '兔子燈', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '有輪子可以拉・晚上會亮', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '原色', sw: '#f6f3ec' }] },
+    zhongqiu9: { name: '桂花盆栽', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '一簇簇小黃花', w: 1, h: 1, kind: 'one', price: 1100, colors: [{ n: '原色', sw: '#e8b84a' }] },
+    zhongqiu10: { name: '泡茶小桌', cat: '中秋', season: 'zhongqiu', tier: '高級', note: '賞月泡茶・阿公的老人茶', w: 2, h: 1, kind: 'two', price: 4800, colors: [{ n: '原木', sw: '#b07f50' },{ n: '胡桃木', sw: '#8a5a36' }] },
+    zhongqiu11: { name: '藤編躺椅', cat: '中秋', season: 'zhongqiu', tier: '高級', note: '躺著賞月', w: 1, h: 2, kind: 'four', price: 6500, colors: [{ n: '原色', sw: '#c9a96a' }] },
+    zhongqiu12: { name: '月兔大地毯', cat: '中秋', season: 'zhongqiu', tier: '高級', note: '地板層・大客廳用', w: 4, h: 3, kind: 'rug', price: 4500, colors: [{ n: '夜藍', sw: '#34476e' },{ n: '墨綠', sw: '#3f5a4a' }] },
+    zhongqiu13: { name: '格子野餐墊', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '地板層', w: 3, h: 2, kind: 'rug', price: 1500, colors: [{ n: '紅白', sw: '#c8432f' },{ n: '藍白', sw: '#5f80a8' }] },
+    zhongqiu14: { name: '燈籠串', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '掛北牆・晚上會亮', w: 3, h: 0, kind: 'pic', price: 1200, colors: [{ n: '原色', sw: '#f0a030' }] },
+    zhongqiu15: { name: '嫦娥奔月圖', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '掛北牆', w: 2, h: 0, kind: 'pic', price: 1500, colors: [{ n: '原色', sw: '#34476e' }] },
+    zhongqiu16: { name: '月兔掛飾', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '掛北牆', w: 2, h: 0, kind: 'pic', price: 500, colors: [{ n: '原色', sw: '#e8b84a' }] },
+    zhongqiu17: { name: '玉兔搗藥', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '擺飾・白兔和石臼', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '原色', sw: '#f6f3ec' }] },
+    zhongqiu18: { name: '冰桶飲料', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '彈珠汽水、沙士', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '藍', sw: '#5f80a8' },{ n: '紅', sw: '#c8432f' }] },
+    zhongqiu19: { name: '賞月望遠鏡', cat: '中秋', season: 'zhongqiu', tier: '高級', note: '三腳架', w: 1, h: 1, kind: 'four', price: 5500, colors: [{ n: '白', sw: '#ece7dc' },{ n: '黑', sw: '#3d4246' }] },
+    zhongqiu20: { name: '柚子小夜燈', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '柚子皮刻的小燈・晚上會亮', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '原色', sw: '#b8c860' }] },
+    zhongqiu21: { name: '月亮落地燈', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '彎月燈罩・晚上會亮', w: 1, h: 1, kind: 'one', price: 1800, colors: [{ n: '原色', sw: '#f2d07a' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 300;
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
@@ -318,7 +340,10 @@ var XIAODAO_RULES_VER = 'a19894d0e0';
   // 七夕（2026-12-03 使用者：跟端午一樣，節前 14 天到節後 7 天）：農曆七月初七的國曆日期（台灣日期）
   // 2027、2028 對過中央氣象署的日曆資料表；2029～2035、2037 對過香港天文台；2036（那年有閏六月）兩個來源一致（studycli 的 2036 節日表、越南陰陽曆）
   const QIXI = { 2027: '08-08', 2028: '08-26', 2029: '08-16', 2030: '08-05', 2031: '08-24', 2032: '08-12', 2033: '08-01', 2034: '08-20', 2035: '08-10', 2036: '08-28', 2037: '08-17' };
-  const SEASONS = { xmas: { name: '聖誕', month: 12, when: '12 月' }, cny: { name: '新春', when: '過年（除夕前兩週到元宵）' }, duanwu: { name: '端午', when: '端午節前兩週到節後一週', lunar: DUANWU, before: 14, after: 7 }, qixi: { name: '七夕', when: '七夕前兩週到節後一週', lunar: QIXI, before: 14, after: 7 } };
+  // 中秋（2026-12-03 使用者：跟端午一樣，節前 14 天到節後 7 天；有些年落在 10 月初，跟萬聖節同時賣沒關係）：農曆八月十五的國曆日期（台灣日期）
+  // 2027、2028 對過中央氣象署的日曆資料表；2029～2035、2037 對過香港天文台；2036 兩個來源一致（studycli 的 2036 節日表、travelchinaguide 的歷年中秋列表）
+  const ZHONGQIU = { 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12', 2031: '10-01', 2032: '09-19', 2033: '09-08', 2034: '09-27', 2035: '09-16', 2036: '10-04', 2037: '09-24' };
+  const SEASONS = { xmas: { name: '聖誕', month: 12, when: '12 月' }, cny: { name: '新春', when: '過年（除夕前兩週到元宵）' }, duanwu: { name: '端午', when: '端午節前兩週到節後一週', lunar: DUANWU, before: 14, after: 7 }, qixi: { name: '七夕', when: '七夕前兩週到節後一週', lunar: QIXI, before: 14, after: 7 }, zhongqiu: { name: '中秋', when: '中秋前兩週到節後一週', lunar: ZHONGQIU, before: 14, after: 7 } };
   let NOW = null;   // 試玩用：假裝今天是哪一天（setNow），後端不會設
   const now0 = now => now != null ? now : NOW != null ? NOW : Date.now();
   const twDate = now => new Date(now0(now) + 8 * 3600e3);
@@ -337,8 +362,8 @@ var XIAODAO_RULES_VER = 'a19894d0e0';
   const zodiacOf = y => (y - 2020 + 1200) % 12;   // 2020 鼠 → 0；2027 羊 → 7
   const seasonOpen = (k, now, f) => { if (!k || !SEASONS[k]) return true; if (k === 'cny') { const y = cnyYear(now); return !!y && (f == null || f.zodiac == null || zodiacOf(y) === f.zodiac); } if (SEASONS[k].lunar) return !!lunarYear(k, now); return twMonth(now) === SEASONS[k].month; };
   // 地板、壁紙：木地板、米色條紋送的，其他買一次就每一間都能用
-  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }];
-  const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }, { n: '青海波', p: 3000, season: 'duanwu' }, { n: '竹林', p: 3000, season: 'duanwu' }, { n: '銀河', p: 3500, season: 'qixi' }, { n: '藕粉雲紋', p: 3000, season: 'qixi' }];
+  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }];
+  const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }, { n: '青海波', p: 3000, season: 'duanwu' }, { n: '竹林', p: 3000, season: 'duanwu' }, { n: '銀河', p: 3500, season: 'qixi' }, { n: '藕粉雲紋', p: 3000, season: 'qixi' }, { n: '桂花', p: 3000, season: 'zhongqiu' }, { n: '秋夜', p: 3500, season: 'zhongqiu' }];
   const STYLE0 = { floor: 1, paper: 0 };
   // 每一階的家有哪幾層、哪幾間（格數；block 是樓梯，不能擺）。同一個 id 的房間升級後還在，裡面的家具擺得下就留著
   // 樓梯（2026-11-27）：一樓客廳和二樓臥室都在 [9, 6, 2, 4]，上下對齊；一樓往北走上去，最下面一階前面留兩格
