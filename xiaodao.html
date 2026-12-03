@@ -28,11 +28,11 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261203d"></script>
-    <script src="assets/xiaodao-draw.js?v=20261203a"></script>
+    <script src="assets/xiaodao-rules.js?v=20261203e"></script>
+    <script src="assets/xiaodao-draw.js?v=20261203b"></script>
     <script src="assets/xiaodao-fx.js?v=20261203a"></script>
     <script src="assets/xiaodao-room.js?v=20261203a"></script>
-    <script src="assets/xiaodao-iso.js?v=20261203b"></script>
+    <script src="assets/xiaodao-iso.js?v=20261203c"></script>
     <script src="assets/xiaodao-door.js?v=20261130a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -481,10 +481,12 @@
         const OPEN = true;   // 2026-12-01 23:40 使用者：「開放吧」
         const PREVIEW = /[?&]preview\b/.test(location.search);
         const XMAS_ON = true;   // 聖誕系列（2026-12-03 15:57 使用者說上線）；要下架改回 PREVIEW（只有試玩看得到）。12 月以外本來就不賣（seasonOpen）
-        const seasonShow = k => !k || (k === 'xmas' ? XMAS_ON : true) && X.seasonOpen(k);
+        const CNY_ON = PREVIEW;   // 新春系列（2026-12-03）：還沒上線，只有試玩看得到；上線改 true（後端要先貼新的 XiaodaoRules.gs）
+        const seasonShow = (k, f) => !k || (k === 'xmas' ? XMAS_ON : k === 'cny' ? CNY_ON : true) && X.seasonOpen(k, null, f);
         const LAY_ON = true;   // 佈置存檔（2026-12-03 15:00 使用者說上線）；要下架改回 PREVIEW（只有試玩看得到）
         const BETA = /[?&]beta\b/.test(location.search);   // 開放前用真的錢包、LINE 帳號試（接好後端，2026-12-01）；開放之後不用加
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
+        if (PREVIEW) { const m = /[?&]season=(xmas|cny)\b/.exec(location.search); if (m) X.setNow(Date.parse(m[1] === 'cny' ? '2027-02-01T12:00:00+08:00' : '2026-12-15T12:00:00+08:00')); }   // 試玩：網址加 &season=cny 假裝是過年（只影響這支手機的試玩）
         const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
         const NUM = ['', '壹', '貳', '參', '肆', '伍'];
         const short = n => n >= 1e8 ? (n / 1e8).toFixed(n >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + ' 億' : n >= 1e4 ? Math.floor(n / 1e4).toLocaleString('en-US') + ' 萬' : '$' + Math.round(n).toLocaleString('en-US');
@@ -750,7 +752,7 @@
             }
 
             function rebuild(refit) {
-                out = D.render(S, { canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail(), xmas: seasonShow('xmas') });
+                out = D.render(S, { canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail(), xmas: seasonShow('xmas'), cny: seasonShow('cny') });
                 isleBuild();
                 fx = XiaodaoFX.make(S, out, { waves: !calm });
                 seaPat = { day: null, night: null }; marksN = null;
@@ -1722,10 +1724,10 @@
 
             // ----- 商店、倉庫的家具分頁 -----
             function renderFurnTab(body) {
-                const cats = [...new Set(X.FURN_KEYS.filter(k => smode !== 'shop' || seasonShow(X.FURN[k].season)).map(k => X.FURN[k].cat))];   // 季節限定的分頁只有那個月出現（倉庫照樣看得到買過的）
+                const cats = [...new Set(X.FURN_KEYS.filter(k => smode !== 'shop' || seasonShow(X.FURN[k].season, X.FURN[k])).map(k => X.FURN[k].cat))];   // 季節限定的分頁只有那個月出現（倉庫照樣看得到買過的）
                 if (smode === 'shop' && !cats.includes(fcat)) fcat = cats[0];
                 if (smode === 'shop') {
-                    const keys = X.FURN_KEYS.filter(k => X.FURN[k].cat === fcat);
+                    const keys = X.FURN_KEYS.filter(k => X.FURN[k].cat === fcat && seasonShow(X.FURN[k].season, X.FURN[k]));   // 別年的生肖不出現
                     body.innerHTML = `<div class="subk" style="flex-wrap:wrap">${cats.map(c => `<button type="button" class="stab ${c === fcat ? 'on' : ''}" data-fcat="${c}">${c}</button>`).join('')}</div>
                         <p class="sm" style="margin-top:6px">買了先放倉庫，進屋按「擺放」拿出來。一樣的會疊起來記數量。${X.level(S, 'house') < X.FURN_LUX_HOUSE ? `豪華的家具要先有「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」。` : ''}</p>` + keys.map(k => {
                         const f = X.FURN[k], c = fcol[k] || 0, i = X.furnInfo(S, k), have = S.items.filter(t => t.key === k).reduce((n, t) => n + (t.in === 'depot' ? t.qty : 1), 0), can = i.ok && money >= f.price;

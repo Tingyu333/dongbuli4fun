@@ -477,3 +477,11 @@
 - 小島（`assets/xiaodao-draw.js` 的 `xmasHouse()`，`D.render(…, { xmas })`）：12 月家的屋頂照 `ROOF[家的等級]` 那一圈掛燈泡（每三顆一顆、中間是電線），門口一棵小聖誕樹（別墅放在路燈右邊，不然壓在椰子樹下）；晚上 `xiaodao-fx.js` 把 `out.xbulbs` 再亮一層。
 - 審稿兩輪＋使用者要雪人圓一點，紀錄 `docs/plans/jiayuan/xmas-review.md`。
 
+### 新春系列（還沒上線：`xiaodao.html` 的 `CNY_ON = PREVIEW`；使用者說上線才改 `true`）
+
+- 使用者：除夕前兩週到元宵賣（照農曆，每年自動），系列含壁紙地板、小島上的新春裝飾、每年換一隻的生肖玩偶，約 20 件；第一輪審稿後加金元寶，共 21 件（`cny1`～`cny21`，`season: 'cny'`、`cat: '新春'`）：圍爐圓桌、麻將桌、舞獅頭、太師椅、梅花屏風、大金桔、糖果攢盒、梅花盆景、蝴蝶蘭、搖錢樹、年糕發糕桌、寫春聯書桌、紅燈籠一對、走馬燈、祥雲紅地毯、春聯、倒福、鞭炮串、紅包吊飾、金元寶、生肖玩偶（`zodiac` 欄位，2027 是羊，`zodiacOf(年)` 算；不是今年那隻的不賣）。
+- 規則（`assets/xiaodao-rules.js`）：`CNY` 表是 2027～2037 的大年初一，`cnyYear(now)` 算檔期（初一前 15 天到初一後 14 天＝元宵）；`SEASONS.cny`、`seasonOpen()` 多看 `f.zodiac`。地板 `閩南紅磚`、`老花磚`，壁紙 `朱紅祥雲`、`米金回紋`（排在 `PAPER` 陣列最後，順序要跟 `PAPERS` 一樣）。
+- 試玩：`xiaodao.html?preview&season=cny` 把時間假裝成 2027-02-01（`X.setNow()`，只在試玩；要寫在 `const X = …` 後面）。
+- 掛在紅牆上的鞭炮串、紅包吊飾外面描一圈米白（`HALO`）；倒福的字是真的倒過來（`FU9` 本身是倒字）。
+- 小島（`xiaodao-draw.js` 的 `cnyHouse()`）：門口兩顆燈籠＋春聯＋橫批，門的位置照 `DOOR[家的等級]`（量 sprite 的），燈籠晚上會亮（`out.xbulbs`）。
+- 審稿三輪的樣張在 `/home/claude/work/cny-review*`（還沒放進 repo，上線時放 `docs/plans/jiayuan/cny-*.png`）。

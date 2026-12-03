@@ -433,6 +433,7 @@
     built.slice().sort((a, b) => (sites[a].y + sites[a].h) - (sites[b].y + sites[b].h)).forEach(k => {
       const im = IMG[k + X.level(s, k)], r = sites[k]; if (im) x.drawImage(im, r.x, r.y);
       if (opt.xmas && k === 'house' && im) xmasHouse(x, im, r, doorOf('house', X.level(s, 'house')), xbulbs, X.level(s, 'house'));
+      if (opt.cny && k === 'house' && im) cnyHouse(x, r, doorOf('house', X.level(s, 'house')), xbulbs, X.level(s, 'house'));
       // 平房的曬衣繩：晾你有的衣服（最多四件；設計圖原本那四塊的位置和大小）。
       // 2026-11-26：沒有衣服就連桿子和繩子都不畫（只剩一條線像斷掉的電線），有衣服才在這裡畫。
       // 座標是設計圖 house-stages.html 的，圖從設計圖的 (30, 18) 開始裁（tools/xiaodao/sprites.json 的 house3 ox／oy）
@@ -471,6 +472,19 @@
     x.fillStyle = '#f2c94c'; [[0, -21], [1, -21], [-1, -20], [0, -20], [1, -20], [2, -20], [0, -19], [1, -19], [0, -22], [1, -22]].forEach(([u, v]) => x.fillRect(a + u, b + v, 1, 1));
     [[-4, -5, 0], [4, -6, 2], [-2, -9, 1], [3, -11, 3], [-1, -14, 4], [2, -16, 0]].forEach(([u, v, i]) => { x.fillStyle = XCOL[i]; x.fillRect(a + u, b + v, 1, 1); out.push([a + u, b + v, XCOL[i]]); });
     out.push([a, b - 21, '#ffe9a0']);
+  }
+  // 新春（2026-12-03 新春系列：過年期間家自動掛）：屋簷前面兩個角各掛一顆紅燈籠（晚上亮），門兩邊貼春聯、門上一條橫批
+  // 每一階家的門（家的圖裡的座標：門中間 x、門上緣 y、門的高、半寬；2026-12-03 量的），春聯貼門兩邊、燈籠夾著門掛
+  const DOOR = { 1: [60, 45, 10, 6], 2: [75, 45, 9, 5], 3: [71, 50, 7, 8], 4: [80, 48, 8, 5], 5: [66, 84, 6, 8] };   // 別墅：橫批原本貼在遮陽傘下面，往下挪到階梯口
+  function cnyHouse(x, r, door, out, lv) {   // 第二版（審稿：燈籠太小、春聯包住整扇門、別墅的跑到泳池邊）
+    const D0 = DOOR[lv]; if (!D0) return; const [cx, ty, hh, hw] = D0, a = r.x + cx, b = r.y + ty;
+    [-1, 1].forEach(sd => { const lx = a + sd * (hw + 9), ly = b - 2;   // 第三版：燈籠往外挪，不擋春聯
+      x.fillStyle = '#4a3020'; x.fillRect(lx, ly - 2, 1, 2); x.fillStyle = '#c9982f'; x.fillRect(lx - 1, ly, 3, 1);
+      [[1, 1], [2, 2], [3, 3], [3, 4], [3, 5], [2, 6], [1, 7]].forEach(([w, yy]) => { for (let xx = -w; xx <= w; xx++) { x.fillStyle = xx <= -w + 1 ? '#e05a4c' : xx >= w - 1 ? '#a8322a' : '#c8432f'; x.fillRect(lx + xx, ly + yy, 1, 1); } });
+      x.fillStyle = '#c9982f'; x.fillRect(lx - 1, ly + 8, 3, 1); x.fillStyle = '#e8c35a'; x.fillRect(lx, ly + 9, 1, 3);
+      out.push([lx, ly + 4, '#ff9a5a'], [lx, ly + 3, '#ffb070']);
+      const sx = a + sd * (hw + 2) - (sd < 0 ? 1 : 0); x.fillStyle = '#c8432f'; x.fillRect(sx, b, 2, hh); x.fillStyle = '#d4a83c'; [1, 3, 5].forEach(k => { if (k < hh - 1) x.fillRect(sx + (k % 2), b + k, 1, 1); }); });
+    x.fillStyle = '#c8432f'; x.fillRect(a - hw + 1, b - 3, hw * 2 - 1, 2); x.fillStyle = '#d4a83c'; for (let k = -hw + 2; k < hw; k += 2) x.fillRect(a + k, b - 2, 1, 1);
   }
   // 島上看得到的範圍（自己的地＋能買的地，外面留一點海）
   function bounds(s, pad = 30) {
