@@ -480,7 +480,7 @@
         })();
         const OPEN = true;   // 2026-12-01 23:40 使用者：「開放吧」
         const PREVIEW = /[?&]preview\b/.test(location.search);
-        const LAY_ON = PREVIEW;   // 佈置存檔（2026-12-03）：還沒上線，只有試玩看得到；上線改 true（後端要先貼新的 XiaodaoRules.gs）
+        const LAY_ON = true;   // 佈置存檔（2026-12-03 15:00 使用者說上線）；要下架改回 PREVIEW（只有試玩看得到）
         const BETA = /[?&]beta\b/.test(location.search);   // 開放前用真的錢包、LINE 帳號試（接好後端，2026-12-01）；開放之後不用加
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
         const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
