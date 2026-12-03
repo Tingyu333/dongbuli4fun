@@ -25,8 +25,8 @@
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/company-office.js?v=20261125c"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/company-rules.js?v=20261203c"></script>
-    <script src="assets/company-themes.js?v=20261203f"></script>
+    <script src="assets/company-rules.js?v=20261203d"></script>
+    <script src="assets/company-themes.js?v=20261203g"></script>
     <style>
 :root { --ink: #26303a; --sub: #6a7884; --teal: #2f7d90; --sub2: #51606d; --paper: #f2f6f8; --bg2: #dfe3e6; }
 /* 毛玻璃介面（跟 docs/plans/company/ui.css 的樣張同一套） */
@@ -688,7 +688,7 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-03g';
+    const PAGE_VER = '2026-12-03h';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -1144,8 +1144,8 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
 
     // ---------- 灰色產業的主題風格（2026-12-03 樣張）：html 加 th-產業、強制夜間，分頁名字換成這一行的講法 ----------
     const TH_TABS = { gang: ['據點', '目標'], loan: ['帳房', '借據'], host: ['店內', '指名'], club: ['大廳', '包廂'] };
-    const thName = i => (S && PREVIEW && TH_TABS[S.ind] || ['辦公室', '委託'])[i];
-    const thInd = () => S && PREVIEW && window.CompanyThemes && CompanyThemes.has(S.ind) ? S.ind : '';   // 有整套主題（場景、換裝、用詞）的產業
+    const thName = i => (S && TH_TABS[S.ind] || ['辦公室', '委託'])[i];   // 2026-12-03 15:27 上線，不再只限試玩版
+    const thInd = () => S && window.CompanyThemes && CompanyThemes.has(S.ind) ? S.ind : '';   // 有整套主題（場景、換裝、用詞）的產業
     // 用詞：畫面上的字整頁換成這一行的講法。〈〉裡的案名和公司名字不動。換完的字不會再被換一次，所以盯著整頁改也不會一直跑
     const thDone = new Map();   // 換過的字：節點 → [原本的字, 換完的字]；換回一般產業時還原
     function thWords(root) {
@@ -1160,13 +1160,13 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     let thBusy = false;
     new MutationObserver(ms => { if (thBusy || !thInd()) return; thBusy = true; try { ms.forEach(m => m.type === 'characterData' ? thWords(m.target.parentNode || document.body) : m.addedNodes.forEach(n => n.nodeType === 3 ? thWords(n.parentNode) : n.nodeType === 1 && thWords(n))); } finally { thBusy = false; } }).observe(document.body, { childList: true, subtree: true, characterData: true });
     function applyIndTheme() {
-        const h = document.documentElement, k = S && TH_TABS[S.ind] && PREVIEW ? S.ind : '';
+        const h = document.documentElement, k = S && TH_TABS[S.ind] ? S.ind : '';
         Object.keys(TH_TABS).forEach(x => h.classList.toggle('th-' + x, x === k));
         if (k && !h.classList.contains('night')) { h.classList.add('night'); h.dataset.thNight = '1'; }   // 本來是白天的話，換回一般產業時要拿掉
         if (!k && h.dataset.thNight) { h.classList.remove('night'); delete h.dataset.thNight; }
         if (window.CompanyThemes) thWords(document.body);
     }
-    new MutationObserver(() => { const h = document.documentElement; if (S && TH_TABS[S.ind] && PREVIEW && !h.classList.contains('night')) { h.classList.add('night'); h.dataset.thNight = '1'; } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { const h = document.documentElement; if (S && TH_TABS[S.ind] && !h.classList.contains('night')) { h.classList.add('night'); h.dataset.thNight = '1'; } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     // ---------- 臨檢（灰色產業，2026-12-03）----------
     const HIDE = { mole: '鑽回地底', julie: '當場裝睡', cat: '本來就沒在動', raccoon: '把金幣藏進披風', dog: '躲進泡泡裡', nugget: '假裝自己是早餐', apple: '把蘋果拿下來裝路人', captain: '開船跑了', xiaowu: '躲到書塔後面' };
     function raidHtml(j, team) {
@@ -1744,7 +1744,7 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     function renderBoard() {
         $('title').textContent = thName(1); $('moneyLab').textContent = '公司帳戶';
         $('boardNext').textContent = S.tut ? '先做完雞塊的這件' : '新案子 ' + R.clock((S.nextBoardAt - now()) / 1000) + ' 後';
-        $('boardConc').textContent = '做著 ' + running().length + ' / ' + st().conc + '・閒著 ' + idle().length + ' 人' + (S.ind === 'club' && PREVIEW && R.clubPrime(now()) ? '・營業中' : '');
+        $('boardConc').textContent = '做著 ' + running().length + ' / ' + st().conc + '・閒著 ' + idle().length + ' 人' + (S.ind === 'club' && R.clubPrime(now()) ? '・營業中' : '');
         const adOn = S.adUntil > now();
         $('adBtn').textContent = adOn ? '廣告中・' + R.clock((S.adUntil - now()) / 1000) : '打廣告 ' + R.fmt(st().ad);
         $('adBtn').onclick = async () => { if (S.adUntil > now()) return toast('廣告還在播'); if (!await ask('打廣告一小時？', '用錢包付 ' + R.fmt(st().ad) + '。這一小時委託板多一張，特好賺的案子比較常出現。', { ok: '打廣告' })) return; if (!await pay(st().ad, 'ad', () => { S.adUntil = now() + 3600000; S.nextBoardAt = Math.min(S.nextBoardAt, now()); }, '廣告上架了')) return; tick(); render(); };

@@ -73,7 +73,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-03b';
+var BACKEND_VERSION = '2026-12-03c';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -4790,6 +4790,8 @@ var COMPANY_RATE_K = 3;           // 速度上限＝每人每分鐘基本價 × 
 var COMPANY_BANK_HOURS = 24;      // 沒用到的額度最多留幾小時（最長的案子 12 小時，回來一次收也放得下）
 var COMPANY_OT_K = 2;             // 加班費每 $1 給幾塊額度（加班做完的案子，淨賺最多大約是加班費的 1.7 倍）
 var COMPANY_START_BANK = 5000;    // 新公司一開始的額度（教學案 $70）
+// 灰色產業（2026-12-03 上線）：案子多三成，酒店再加營業時段三成、指名小費兩成五，速度上限放寬一點，正常玩不會被擋
+var COMPANY_GRAY = { gang: 1, loan: 1, club: 1, host: 1 }, COMPANY_GRAY_K = 1.6;
 
 function savesSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -4881,7 +4883,7 @@ function companyAccept(lineId, input) {
   } else if (rev !== rec.rev) {
     return { fail: companyOut(rec, { result: 'conflict' }) };
   }
-  var m = rec.meta, r = companyRate(m.stage || 0);
+  var m = rec.meta, r = companyRate(m.stage || 0) * (COMPANY_GRAY[save.ind] ? COMPANY_GRAY_K : 1);
   var hours = Math.max(0, Math.min(COMPANY_BANK_HOURS, (now - (m.at || now)) / 3600000));
   m.bank = Math.min((m.bank || 0) + r * hours, (m.Et || 0) + r * COMPANY_BANK_HOURS);
   m.at = now;

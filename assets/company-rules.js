@@ -76,11 +76,11 @@ window.CompanyRules = (() => {
     logi: { name: '物流倉儲', say: '配送、倉儲、搬家，東西不能壞、也不能晚', w: [3, 2, 1, 0], tags: ['rush', 'rush', 'big', 'talk'] },   // 使用者 2026-12-02：再多加物流、旅宿
     hotel: { name: '旅宿經營', say: '民宿、旅館、度假村，房客說什麼都要接住', w: [0, 2, 1, 2], tags: ['rush', 'big', 'talk', 'talk'] },
     // 灰色產業（使用者 2026-12-03：許願收到強盜集團、地下錢莊、牛郎店、酒店；名字照許願、內容走卡通搞笑，不碰暴力威脅和色情）：
-    // gray 案子多賺三成（GRAY_PAY），做完有一成被管理員伯伯臨檢（RAID）；preview 只有試玩版選得到（使用者說上線才拿掉）
-    gang: { name: '強盜集團', say: '寄預告信、勘查、偷東西，通常偷錯', w: [3, 2, 0, 0], tags: ['rush', 'rush', 'big', 'talk'], gray: true, preview: true },
-    loan: { name: '地下錢莊', say: '只借蘿蔔和金幣，催收靠唱歌', w: [0, 1, 1, 3], tags: ['rush', 'big', 'talk', 'talk'], gray: true, preview: true },
+    // gray 案子多賺三成（GRAY_PAY），做完有一成被管理員伯伯臨檢（RAID）；preview 只有試玩版選得到（使用者說上線才拿掉）。2026-12-03 15:27 使用者說上線：酒店、強盜、錢莊拿掉 preview，牛郎還是暫停
+    gang: { name: '強盜集團', say: '寄預告信、勘查、偷東西，通常偷錯', w: [3, 2, 0, 0], tags: ['rush', 'rush', 'big', 'talk'], gray: true },
+    loan: { name: '地下錢莊', say: '只借蘿蔔和金幣，催收靠唱歌', w: [0, 1, 1, 3], tags: ['rush', 'big', 'talk', 'talk'], gray: true },
     host: { name: '牛郎俱樂部', say: '指名、香檳塔、生日祭，嘴要甜', w: [2, 0, 0, 3], tags: ['rush', 'big', 'talk', 'talk'], gray: true, preview: true, paused: true },   // 2026-12-03 使用者：牛郎先暫停，先專注酒店、強盜、錢莊；試玩版的產業選單也先不出現
-    club: { name: '酒店經營', say: '金招財大酒店：水晶燈、包廂、開瓶秀', w: [0, 2, 0, 3], tags: ['big', 'big', 'talk', 'talk'], gray: true, preview: true },
+    club: { name: '酒店經營', say: '金招財大酒店：水晶燈、包廂、開瓶秀', w: [0, 2, 0, 3], tags: ['big', 'big', 'talk', 'talk'], gray: true },
   };
   const IND_KEYS = Object.keys(INDUSTRIES), GRAY_PAY = 1.3, RAID = .1;
   const isGray = c => !!(c && INDUSTRIES[indOf(c.ind)] && INDUSTRIES[indOf(c.ind)].gray);
