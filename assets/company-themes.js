@@ -26,14 +26,25 @@
     const x = cv.getContext('2d');
     const px = (a, b, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), w, h); };
     // 像素字：用畫布寫一次再把邊邊去掉，變成一格一格的
-    const text = (str, cx, top, size, col, glow) => {
-      const t = document.createElement('canvas'), tw = size * str.length + 4, th = size + 4; t.width = tw; t.height = th; const tx = t.getContext('2d');
-      tx.font = '700 ' + size + "px 'Noto Serif TC', serif"; tx.textBaseline = 'top'; tx.fillStyle = '#000'; tx.fillText(str, 2, 2);
-      const d = tx.getImageData(0, 0, tw, th).data; let minX = tw, maxX = 0; for (let i = 0; i < tw * th; i++) if (d[i * 4 + 3] > 110) { const xx = i % tw; minX = Math.min(minX, xx); maxX = Math.max(maxX, xx); }
-      const ox = Math.round(cx - (maxX - minX + 1) / 2) - minX;
-      for (let i = 0; i < tw * th; i++) if (d[i * 4 + 3] > 110) { const xx = i % tw, yy = (i / tw) | 0; if (glow) { x.fillStyle = glow; x.fillRect(ox + xx + 1, top + yy + 1, 1, 1); } x.fillStyle = col; x.fillRect(ox + xx, top + yy, 1, 1); }
+    // 2026-12-03 使用者：實際看字沒有置中——以前只照「左右」的實際筆畫置中，上下是照字型的 top 基準線（手機字型不同就偏）、暫存畫布也可能太窄切到字。
+    // 現在用寬的暫存畫布寫一次，量出筆畫實際的上下左右，再把筆畫的正中間對準 (cx, top + size / 2)；給 maxW 的話太寬會自動縮小字
+    const raster = (str, size) => {
+      const tw = Math.ceil(size * (Array.from(str).length * 1.6 + 2)), th = Math.ceil(size * 2.4), t = document.createElement('canvas'); t.width = tw; t.height = th; const tx = t.getContext('2d');
+      tx.font = '700 ' + size + "px 'Noto Serif TC', serif"; tx.textBaseline = 'middle'; tx.fillStyle = '#000'; tx.fillText(str, size, th / 2);
+      const d = tx.getImageData(0, 0, tw, th).data; let x0 = tw, x1 = -1, y0 = th, y1 = -1; const on = [];
+      for (let i = 0; i < tw * th; i++) if (d[i * 4 + 3] > 110) { const xx = i % tw, yy = (i / tw) | 0; on.push(xx, yy); if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
+      return { on, x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
     };
-    return { x, px, text };
+    const measure = (str, size) => { const r = raster(str, size); return r.w > 0 ? r.w : 0; };
+    const text = (str, cx, top, size, col, glow, maxW) => {
+      let r = raster(str, size); while (maxW && r.w > maxW && size > 7) { size--; r = raster(str, size); }
+      if (r.w <= 0) return 0;
+      const ox = Math.round(cx - r.w / 2) - r.x0, oy = Math.round(top + size / 2 - r.h / 2) - r.y0;
+      if (glow) { x.fillStyle = glow; for (let i = 0; i < r.on.length; i += 2) x.fillRect(ox + r.on[i] + 1, oy + r.on[i + 1] + 1, 1, 1); }
+      x.fillStyle = col; for (let i = 0; i < r.on.length; i += 2) x.fillRect(ox + r.on[i], oy + r.on[i + 1], 1, 1);
+      return r.w;
+    };
+    return { x, px, text, measure };
   }
   function chandelier(px, cx, top, big) {
     const s = big ? 1.5 : 1, R = v => Math.round(v * s);
@@ -50,11 +61,13 @@
     for (let r = 0; r < rows; r++) { const by = y0 + (r + 1) * rh; px(x0, by - 1, w, 1, CL.au1);
       for (let bx = x0 + 2, k = r * 3; bx < x0 + w - 3; bx += 4 + (k % 2), k++) { const c = CL.bt[k % CL.bt.length], bh = rh - 4 - (k % 3); px(bx, by - 1 - bh, 3, bh, c); px(bx + 1, by - 2 - bh - 2, 1, 3, c); px(bx + 1, by - 3 - bh, 1, 1, CL.au2); px(bx, by - bh, 1, bh - 2, 'rgba(255,255,255,.25)'); } }
   }
-  function sign(K, cx, y0, txt = '金招財', w = 62) {   // 招牌：金框燈箱「金招財」，四周一圈燈泡（燈泡會閃，在 overlay 畫）；自己的大樓大廳是「金招財大酒店」
-    const { px, text } = K, h = 20, x0 = Math.round(cx - w / 2);
+  function sign(K, cx, y0, txt = '金招財', w = 62, maxW) {   // 招牌：金框燈箱「金招財」，四周一圈燈泡（燈泡會閃，在 overlay 畫）；自己的大樓大廳是公司名字（w 給 0：照字的寬度，最多 maxW）
+    const { px, text, measure } = K, h = 20;
+    if (!w) w = Math.min(maxW || 220, Math.max(62, measure(txt, 13) + 22));
+    const x0 = Math.round(cx - w / 2);
     px(x0 - 3, y0 - 3, w + 6, h + 6, CL.au0); px(x0 - 2, y0 - 2, w + 4, h + 4, CL.au2); px(x0 - 1, y0 - 1, w + 2, h + 2, CL.au0); px(x0, y0, w, h, '#1a0806');
     for (let yy = 0; yy < h; yy++) px(x0, y0 + yy, w, 1, `rgba(179,30,30,${(.35 + .25 * Math.sin(yy / h * Math.PI)).toFixed(2)})`);
-    text(txt, cx, y0 + 3, 13, CL.au3, '#7a1a10');
+    text(txt, cx, y0 + 3, 13, CL.au3, '#7a1a10', w - 12);
     return [x0 - 3, y0 - 3, w + 6, h + 6];
   }
   function stage(K, x0, w, floorY, H) {   // 小舞台：紅布幕、金框、麥克風
@@ -129,7 +142,7 @@
     px(x0 + 2, fy - 9, 14, 2, '#f3ecd8'); for (let i = 3; i < 16; i += 2) px(x0 + i, fy - 9, 1, 1, '#0e0a08');
     px(x0 + 3, fy - 8, 2, 10, '#0e0a08'); px(x0 + 28, fy - 8, 2, 10, '#0e0a08'); px(x0 + 6, fy - 2, 8, 2, '#3a2420');
   }
-  function paintClub(cv, seats, door, L) {
+  function paintClub(cv, seats, door, L, name) {
     const K = kit(cv), { x, px } = K, W = cv.width, H = cv.height;
     const sMin = seats.length ? Math.min(...seats.map(s => s[1])) : 150, floorY = sMin - 28;
     // 天花板
@@ -165,7 +178,7 @@
       CLUB.champ = [cx, ty - 30];
       const ry = floorY + 40; px(0, ry, 238, 14, '#9e1f1a'); px(0, ry, 238, 1, CL.au1); px(0, ry + 13, 238, 1, CL.au1); for (let i = 4; i < 236; i += 10) { px(i, ry + 6, 3, 1, CL.au0); px(i + 1, ry + 5, 1, 3, CL.au0); }   // 從門口鋪進來的紅地毯
       [[20, 0], [226, 1]].forEach(([gx]) => { px(gx - 1, floorY + 4, 3, 30, CL.au1); px(gx - 3, floorY + 33, 7, 2, CL.au0); px(gx - 4, floorY + 2, 9, 3, CL.au2); });   // 紅龍柱（金色欄杆柱）
-      CLUB.sign2 = sign(K, 132, 24, '金招財大酒店', 100);
+      CLUB.sign2 = sign(K, 132, 24, (name || '').trim() || '金招財大酒店', 0, 200);   // 2026-12-03 使用者：大廳招牌改放公司名
     }
     if (high) {
       const wx0 = (door ?? 0) + 24, wx1 = W - 8; CLUB.sky = skyline(px, wx0, 22, wx1 - wx0, floorY - 38, [CL.au0, CL.au1], 7);
@@ -185,7 +198,7 @@
     // 大門（金色雙開門）
     if (door != null) { const dx = door - 9, dy = floorY - 40; px(dx - 2, dy - 2, 22, 42, CL.au1); px(dx, dy, 18, 40, CL.wd1); px(dx + 1, dy + 1, 7, 38, CL.wd2); px(dx + 10, dy + 1, 7, 38, CL.wd2); px(dx + 7, dy + 18, 1, 4, CL.au2); px(dx + 10, dy + 18, 1, 4, CL.au2); px(dx - 2, dy - 5, 22, 3, CL.au2); }
     // 水晶燈
-    CLUB.chand = []; const sgx = CLUB.sign[0] + CLUB.sign[2] / 2; for (let k = 0, n = Math.max(2, Math.round(W / 125)); k < n; k++) { let cx = Math.round((k + .5) * W / n); if (Math.abs(cx - sgx) < 48) cx = Math.round(sgx + (cx < sgx ? -48 : 48));  /* 別擋到招牌 */ chandelier(px, cx, 14, true); CLUB.chand.push(cx); }
+    CLUB.chand = []; const sgx = CLUB.sign[0] + CLUB.sign[2] / 2; for (let k = 0, n = Math.max(2, Math.round(W / 125)); k < n; k++) { let cx = Math.round((k + .5) * W / n); if (Math.abs(cx - sgx) < 48) cx = Math.round(sgx + (cx < sgx ? -48 : 48));  /* 別擋到招牌 */ if (CLUB.sign2 && cx > CLUB.sign2[0] - 14 && cx < CLUB.sign2[0] + CLUB.sign2[2] + 14) continue;   /* 大廳招牌那段不掛水晶燈 */ chandelier(px, cx, 14, true); CLUB.chand.push(cx); }
     // 每個位子：卡座；同一排兩個位子中間：小桌
     const rows = {}; seats.forEach(s => (rows[s[1]] = rows[s[1]] || []).push(s[0]));
     Object.keys(rows).sort((a, b) => a - b).forEach(y => { const xs = rows[y].sort((a, b) => a - b); xs.forEach(sx => sofa(px, sx, +y)); xs.forEach((sx, i) => { const nx = xs[i + 1]; if (nx && nx - sx <= 84) table(px, Math.round((sx + nx) / 2), +y, i); }); });
@@ -307,7 +320,7 @@
     px(0, H - 3, W, 3, '#07080c');
     x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgb(150,160,196)'; x.fillRect(0, 0, W, H); x.restore();   // 整間壓暗偏藍（角色畫在上面，不會跟著變暗）
   }
-  function reskin(cv, ind, L, seats, door) { if (ind === 'club') paintClub(cv, seats || [], door, L); else if (ind === 'gang') paintGang(cv, seats || [], door, L); else if (ind === 'loan') paintLoan(cv, seats || [], door, L); }
+  function reskin(cv, ind, L, seats, door, name) { if (ind === 'club') paintClub(cv, seats || [], door, L, name); else if (ind === 'gang') paintGang(cv, seats || [], door, L); else if (ind === 'loan') paintLoan(cv, seats || [], door, L); }
 
   // ===== 地下錢莊：整個場景重畫成老派「帳房」（只借蘿蔔和金幣，催收靠唱歌）=====
   // 上半米黃灰泥牆、下半綠磁磚、磨石子地；櫃台窗口（鐵欄杆＋後面的帳簿架）、「有借有還」紅匾、大算盤、日曆、招財貓（手會招，在 overlay 畫）、

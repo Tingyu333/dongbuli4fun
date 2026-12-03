@@ -26,7 +26,7 @@
     <script src="assets/company-office.js?v=20261125c"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/company-rules.js?v=20261203c"></script>
-    <script src="assets/company-themes.js?v=20261203e"></script>
+    <script src="assets/company-themes.js?v=20261203f"></script>
     <style>
 :root { --ink: #26303a; --sub: #6a7884; --teal: #2f7d90; --sub2: #51606d; --paper: #f2f6f8; --bg2: #dfe3e6; }
 /* 毛玻璃介面（跟 docs/plans/company/ui.css 的樣張同一套） */
@@ -688,7 +688,7 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-03f';
+    const PAGE_VER = '2026-12-03g';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -1432,14 +1432,15 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     // 做事的員工跟著打字點頭、閒著的偶爾伸個懶腰、茱莉鴨睡著冒 Z、案子做完在頭上飄「+$」
     const firstCh = () => S && S.name ? Array.from(inName().trim())[0] : '';   // 門牌上的字：公司名字的第一個字（有大王的山洞就用對內的）
     if (document.fonts) document.fonts.ready.then(() => { if (window.CompanyOffice && CompanyOffice.clearGlyphs) CompanyOffice.clearGlyphs(); baseStage = -1; });   // 字型載好再重畫一次門牌
-    let baseName = '', baseCv = null, baseStage = -1, seats = [], ofx = { mon: [], bulb: [] }, dust = [], monBg = [], evs = [], leavers = [];
+    let thFontKey = '', baseName = '', baseCv = null, baseStage = -1, seats = [], ofx = { mon: [], bulb: [] }, dust = [], monBg = [], evs = [], leavers = [];
     const walk = new Map(), RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     function drawScene() {
         if (!S || !S.name) return;
         const cv = $('cv'), x = cv.getContext('2d');
         const L = look();
         const TH = thInd();
-        if (baseStage !== L || baseName !== inName() + TH) { baseName = inName() + TH; baseCv = document.createElement('canvas'); seats = CompanyOffice.paint(baseCv, L + 1, firstCh()).slice(); if (TH) { CompanyThemes.reskin(baseCv, TH, L, seats, DOOR[L][0]); ofx = { mon: [], bulb: [] }; } else ofx = CompanyOffice.fx(L + 1); baseStage = L;
+        if (TH && document.fonts && thFontKey !== TH + inName()) { thFontKey = TH + inName(); document.fonts.load("700 13px 'Noto Serif TC'", '金招財錢莊總號有借有還懸賞還' + inName()).then(() => { baseName = ''; }, () => {}); }   // 招牌的字要等字型載好再畫一次（不然手機上先用別的字型，大小位置都會跑掉）
+        if (baseStage !== L || baseName !== inName() + TH) { baseName = inName() + TH; baseCv = document.createElement('canvas'); seats = CompanyOffice.paint(baseCv, L + 1, firstCh()).slice(); if (TH) { CompanyThemes.reskin(baseCv, TH, L, seats, DOOR[L][0], inName()); ofx = { mon: [], bulb: [] }; } else ofx = CompanyOffice.fx(L + 1); baseStage = L;
             const bx = baseCv.getContext('2d'); monBg = ofx.mon.map(([mx, my]) => { const d = bx.getImageData(mx + 6, my + 3, 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; });
             dust = []; ofx.bulb.forEach(([lx, ly]) => { for (let k = 0; k < 7; k++) dust.push({ cx: lx, cy: ly, a: Math.random() * 6.28, r: 4 + Math.random() * 16, h: Math.random(), sp: .5 + Math.random() }); }); cv.width = baseCv.width; cv.height = baseCv.height; cv.style.width = baseCv.width + 'px'; cv.style.height = baseCv.height + 'px'; $('sceneHint').hidden = baseCv.width <= 380; requestAnimationFrame(() => { $('scene').scrollLeft = L === 4 ? 250 : 0; }); }   // 大樓一打開先看辦公區，大廳往左滑
         x.imageSmoothingEnabled = false; x.drawImage(baseCv, 0, 0);
