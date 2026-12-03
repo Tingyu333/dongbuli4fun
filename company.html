@@ -688,7 +688,7 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-03h';
+    const PAGE_VER = '2026-12-03i';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -1152,9 +1152,12 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
         const k = thInd(), W = k && CompanyThemes.WORDS[k];
         if (!W) { thDone.forEach(([o, t], n) => { if (n.nodeValue === t) n.nodeValue = o; }); thDone.clear(); return; }
         if (!root || !root.nodeType) return;
-        const keep = S.name ? [S.name] : [], tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) ? 2 : 1 });
+        // 不換的字：公司名字、對內名字、各產業的名字、各階段的名字（「小辦公室」不要變「小大廳」；2026-12-03 使用者：「軟體酒店」是啥鬼——酒店的「公司→酒店」把產業選單的「軟體公司」也換掉了）
+        const keep = [S.name, inName()].concat(R.IND_KEYS.map(k => R.INDUSTRIES[k].name), R.STAGES.map(x => x.name)).filter(Boolean).sort((a, b) => b.length - a.length),
+            keepRe = new RegExp('(' + keep.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')'), tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) ? 2 : 1 });
         for (let n; (n = tw.nextNode());) { const v = n.nodeValue; if (!/[一-鿿]/.test(v)) continue; const rec = thDone.get(n); if (rec && rec[1] === v) continue;
-            const out = v.split(/(〈[^〉]*〉|「[^」]*」)/).map((seg, i) => i % 2 ? seg : keep.reduce((a, nm) => a.split(nm).map(t => W.reduce((b, [f, r]) => f[0] === '=' ? (b.trim() === f.slice(1) ? b.replace(f.slice(1), r) : b) : b.split(f).join(r), t)).join(nm), seg)).join('');
+            const sub = t => W.reduce((b, [f, r]) => f[0] === '=' ? (b.trim() === f.slice(1) ? b.replace(f.slice(1), r) : b) : b.split(f).join(r), t);
+            const out = v.split(/(〈[^〉]*〉|「[^」]*」)/).map((seg, i) => i % 2 ? seg : seg.split(keepRe).map((t, j) => j % 2 ? t : sub(t)).join('')).join('');   // 〈〉「」裡、保留字都不換，其他每段只換一次
             if (out !== v) { thDone.set(n, [v, out]); n.nodeValue = out; } }
     }
     let thBusy = false;
