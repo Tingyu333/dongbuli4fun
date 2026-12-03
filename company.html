@@ -688,7 +688,7 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-03c';
+    const PAGE_VER = '2026-12-03d';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -1876,7 +1876,7 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
                   <div style="text-align:right"><button class="linkbtn num" id="out" ${S.acct > 0 ? '' : 'disabled'}>把公司帳戶的錢轉進錢包</button></div></div>
                 ${bookHtml()}
                 ${PREVIEW ? `<div class="trial glass">試玩錢包 <b class="num">${R.fmt(S.wallet)}</b>（只在這支手機、不動真的錢包）
-                  <div class="tool"><button id="tAdd">錢包 +100 萬</button><button id="tSkip">快轉 10 分鐘</button><button id="tSkip2">快轉 1 小時</button><button id="tReset">整個重來</button></div></div>` : ''}
+                  <div class="tool"><button id="tUp" ${next ? '' : 'disabled'}>${next ? '直接升到' + next.name : '已經是最後一階'}</button><button id="tAdd">錢包 +100 萬</button><button id="tSkip">快轉 10 分鐘</button><button id="tSkip2">快轉 1 小時</button><button id="tReset">整個重來</button></div></div>` : ''}
                 <div class="kv" style="justify-content:center;margin:14px 0 0"><span class="help2" style="color:var(--teal);letter-spacing:.15em;cursor:pointer;padding:6px">看不懂的字 ›</span></div>
                 <p class="foot">這裡的錢都是遊戲幣，不能儲值，也不能換現金或獎品。</p>`;
             paintThumbs(); $('allOffices').onclick = openOffices; document.querySelectorAll('.help2').forEach(e => e.onclick = openHelp);
@@ -1886,6 +1886,8 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
             $('out').onclick = async () => { const n = Math.max(0, S.acct); if (!await ask('轉進錢包？', '把公司帳戶的 ' + R.fmt(n) + ' 全部轉進錢包。' + (next ? '搬家只能用公司帳戶付，' : '') + '轉出去不能直接轉回來，只能靠增資（每天最多 ' + R.fmt(st().inject) + '）。', { ok: '轉進錢包', warn: true })) return;
                 if (LIVE) { if (await serverAct('out', { type: 'companyCashOut', amount: n }, '轉進錢包 ' + R.fmt(n))) renderCompany(); return; }   // 正式：後端一次扣公司帳戶、加錢包
                 S.acct -= n; S.wallet += n; S.book.out += n; save(); renderCompany(); };
+            // 試玩：公司直接升到下一階（2026-12-03 使用者：試玩要能直接升階段）。不用錢、不用件數；做完件數補到那一階的門檻，之後的門檻才接得上
+            if (PREVIEW) $('tUp').onclick = async () => { if (!next) return; if (!await ask('直接升到' + next.name + '？', '試玩用：不扣公司帳戶、不用做滿件數。', { ok: '升級' })) return; const old = st(); S.stage++; S.look = S.stage; S.jobsDone = Math.max(S.jobsDone, next.jobs); S.applicants = R.applicants(S.stage, S.hiredSp); S.staff.forEach((x, k) => walk.set(x.id, { box: true, delay: k * .35, at: null })); save(); go('office'); movedCard(old); };
             if (PREVIEW) $('tAdd').onclick = () => { S.wallet += 1000000; save(); renderCompany(); };
             if (PREVIEW) $('tSkip').onclick = () => { S.shift = (S.shift || 0) + 600000; tick(); toast('快轉了 10 分鐘'); render(); };
             if (PREVIEW) $('tSkip2').onclick = () => { S.shift = (S.shift || 0) + 3600000; tick(); toast('快轉了 1 小時'); render(); };
