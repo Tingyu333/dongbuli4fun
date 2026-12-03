@@ -437,6 +437,7 @@
       if (opt.duanwu && k === 'house' && im) duanwuHouse(x, r, X.level(s, 'house'), xbulbs);
       if (opt.qixi && k === 'house' && im) qixiHouse(x, r, xbulbs, X.level(s, 'house'));
       if (opt.zhongqiu && k === 'house' && im) zhongqiuHouse(x, r, xbulbs, X.level(s, 'house'));
+      if (opt.halloween && k === 'house' && im) halloweenHouse(x, r, xbulbs, X.level(s, 'house'));
       // 平房的曬衣繩：晾你有的衣服（最多四件；設計圖原本那四塊的位置和大小）。
       // 2026-11-26：沒有衣服就連桿子和繩子都不畫（只剩一條線像斷掉的電線），有衣服才在這裡畫。
       // 座標是設計圖 house-stages.html 的，圖從設計圖的 (30, 18) 開始裁（tools/xiaodao/sprites.json 的 house3 ox／oy）
@@ -536,6 +537,31 @@
     x.fillStyle = 'rgba(30,40,30,.25)'; x.fillRect(px0 - 3, py + 1, 8, 1);
     x.fillStyle = '#a8863a'; x.fillRect(px0 - 3, py - 2, 8, 3); x.fillStyle = '#c9a54e'; x.fillRect(px0 - 3, py - 2, 8, 1); x.fillStyle = '#8a6a30'; x.fillRect(px0 - 1, py - 1, 1, 2); x.fillRect(px0 + 2, py - 1, 1, 2);
     [[-1, -4], [-3, -2], [1, -2]].forEach(([u, v]) => { const X0 = px0 + u, Y0 = py + v; x.fillStyle = '#d6d258'; x.fillRect(X0, Y0 - 2, 3, 2); x.fillRect(X0 + 1, Y0 - 3, 1, 1); x.fillStyle = '#f4f0a8'; x.fillRect(X0, Y0 - 2, 1, 1); x.fillStyle = '#3f6a33'; x.fillRect(X0 + 1, Y0 - 4, 1, 1); });
+  }
+  // 萬聖節（2026-12-03 萬聖節系列：10 月家自動擺）：門口右邊一顆刻臉的南瓜燈（晚上眼睛嘴巴發黃橘光，丟進 out.xbulbs）；左邊一小捆稻草上放兩顆沒刻臉的南瓜（一大一小並排）
+  // 左右不一樣、只有一張臉一組亮點（南瓜燈本來就有臉，兩邊都放會讓整個門口像一張大臉）
+  // 第二版（審稿：南瓜是方塊、豬鼻子）：扁圓南瓜 9 × 7（四角削兩顆）、兩條深橘瓣紋、左上亮右下暗、頂上綠蒂往右彎；刻臉的是兩個三角眼加上下交錯的鋸齒嘴。顏色調飽和一點，晚上才保留一點橘
+  // 位置：帳篷往左上靠（不碰帳篷布）、紅瓦平房跟中秋一樣、別墅改放在棧台上（樓梯頂左邊放南瓜燈、躺椅左邊的空棧台放稻草堆；樓梯右邊太靠泳池放不下）
+  const HW_AT = { 1: { g: [1, 4] }, 3: { g: [-4, 9], p: [-2, 8] }, 5: { G: [53, 83], P: [24, 84] } };   // 第三版：別墅南瓜燈往上一格（整顆在棧台上）、稻草堆也往上一點；紅瓦平房兩件往門口靠、南瓜燈到步道旁
+  // 刻臉的那顆，臉那幾列不畫瓣紋（第二版瓣紋跟眼睛黏在一起，像腫起來）
+  function hwPump(x, cx, by, w, h, face, out, rim) {
+    const x0 = cx - (w >> 1), y0 = by - h + 1, cut = (j, k) => (j === 0 || j === h - 1) ? (k ? 1 : 2) : (j === 1 || j === h - 2) ? 1 : 0;
+    for (let j = -1; j <= h; j++) { const c = cut(Math.max(0, Math.min(h - 1, j)), 1) + (j < 0 || j >= h ? 1 : 0); x.fillStyle = '#7a3410'; x.fillRect(x0 - 1 + c, y0 + j, w + 2 - c * 2, 1); }
+    for (let j = 0; j < h; j++) { const c = cut(j); for (let i = c; i < w - c; i++) { const X0 = x0 + i, rib = (i === (w >> 1) - 2 || i === (w >> 1) + 2) && j > 0 && j < h - 1 && !(face && j >= 2 && j <= 5); x.fillStyle = rib ? '#c8601c' : (i >= w - c - 1 || j === h - 1) ? '#c8601c' : (j <= 2 && i <= c + 1) ? '#ffb45a' : '#f2862a'; x.fillRect(X0, y0 + j, 1, 1); } }
+    x.fillStyle = '#4e6a22'; x.fillRect(cx, y0 - 1, 1, 1); x.fillRect(cx + 1, y0 - 2, 1, 1);
+    if (rim) { x.fillStyle = '#ffb868'; for (let j = 1; j < h - 1; j++) x.fillRect(x0 + w - 1 - cut(j), y0 + j, 1, 1); }   // 沒刻臉的：朝南瓜燈那一邊一條暖橘反光（不發光）
+    if (face) { const pts = [[-2, 2], [-3, 3], [-2, 3], [2, 2], [2, 3], [3, 3], [-2, 4], [-1, 5], [0, 4], [1, 5], [2, 4]]; x.fillStyle = '#4a2410'; pts.forEach(([u, v]) => x.fillRect(cx + u, y0 + v, 1, 1)); pts.forEach(([u, v]) => out.push([cx + u, y0 + v, '#ffb848'])); }
+  }
+  function halloweenHouse(x, r, out, lv) {
+    const D0 = DW_DOOR[lv] || DOOR[lv]; if (!D0) return; const [cx, ty, hh, hw] = D0, a = r.x + cx, b = r.y + ty, gy0 = lv === 5 ? b + 2 : b + hh + 2, at = HW_AT[lv] || ZQ_AT[lv] || {};
+    const gx = at.G ? r.x + at.G[0] : a + hw + 5 + (at.g ? at.g[0] : 0), gy = at.G ? r.y + at.G[1] : gy0 + (at.g ? at.g[1] : 0);
+    x.fillStyle = 'rgba(30,40,30,.25)'; x.fillRect(gx - 4, gy + 1, 10, 1);
+    hwPump(x, gx, gy + 1, 9, 7, true, out);   // 刻臉的南瓜燈
+    const px0 = at.P ? r.x + at.P[0] : a - hw - 6 + (at.p ? at.p[0] : 0), py = at.P ? r.y + at.P[1] : gy0 + (at.p ? at.p[1] : 0);   // 稻草＋兩顆南瓜（一大一小疊著）
+    x.fillStyle = 'rgba(30,40,30,.25)'; x.fillRect(px0 - 6, py + 2, 16, 1);   // 第三版：稻草堆加厚到三顆、邊上幾根往外翹的稻草
+    x.fillStyle = '#b8964a'; x.fillRect(px0 - 6, py - 2, 16, 4); x.fillStyle = '#e0c470'; x.fillRect(px0 - 6, py - 2, 16, 1); x.fillStyle = '#8a6a30'; x.fillRect(px0 - 2, py - 1, 1, 3); x.fillRect(px0 + 5, py - 1, 1, 3);
+    x.fillStyle = '#e0c470'; [[-7, -1], [-7, 1], [10, 0], [10, -2], [-4, 2], [6, 2]].forEach(([u, v]) => x.fillRect(px0 + u, py + v, 1, 1));
+    hwPump(x, px0 + 5, py - 2, 7, 5, false, null, true); hwPump(x, px0 - 1, py - 1, 9, 7, false, null, true);   // 一大一小並排在稻草上（疊起來像葫蘆）
   }
   // 島上看得到的範圍（自己的地＋能買的地，外面留一點海）
   function bounds(s, pad = 30) {

@@ -325,6 +325,28 @@
     zhongqiu19: { name: '賞月望遠鏡', cat: '中秋', season: 'zhongqiu', tier: '高級', note: '三腳架', w: 1, h: 1, kind: 'four', price: 5500, colors: [{ n: '白', sw: '#ece7dc' },{ n: '黑', sw: '#3d4246' }] },
     zhongqiu20: { name: '柚子小夜燈', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '柚子皮刻的小燈・晚上會亮', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '原色', sw: '#b8c860' }] },
     zhongqiu21: { name: '月亮落地燈', cat: '中秋', season: 'zhongqiu', tier: '平價', note: '彎月燈罩・晚上會亮', w: 1, h: 1, kind: 'one', price: 1800, colors: [{ n: '原色', sw: '#f2d07a' }] },
+    // 2026-12-03 萬聖節系列 21 件（還沒上線，只在試玩；檔期：每年 10 月整個月，照台灣日期）：西式南瓜＋可愛的日本妖怪；season: 'halloween'、cat: '萬聖'
+    halloween1: { name: '南瓜燈堆', cat: '萬聖', season: 'halloween', tier: '豪華', note: '稻草堆上疊三顆南瓜燈・晚上會亮', w: 2, h: 2, kind: 'one', price: 58000, colors: [{ n: '橘', sw: '#e07a2a' },{ n: '白', sw: '#efe6d2' }] },
+    halloween2: { name: '提燈妖怪', cat: '萬聖', season: 'halloween', tier: '平價', note: '一隻大眼睛的紙燈籠・晚上會亮', w: 1, h: 1, kind: 'one', price: 1500, colors: [{ n: '原色', sw: '#f3e6c4' }] },
+    halloween3: { name: '唐傘妖怪', cat: '萬聖', season: 'halloween', tier: '平價', note: '一隻腳跳來跳去的紙傘妖怪', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '藍', sw: '#45557a' }] },
+    halloween4: { name: '狐狸面具', cat: '萬聖', season: 'halloween', tier: '平價', note: '掛北牆・稻荷祭的白狐面', w: 1, h: 0, kind: 'pic', price: 600, colors: [{ n: '原色', sw: '#f6f3ec' }] },
+    halloween5: { name: '南瓜糖果桶', cat: '萬聖', season: 'halloween', tier: '平價', note: '滿滿一桶糖果', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原色', sw: '#e07a2a' }] },
+    halloween6: { name: '南瓜懶骨頭', cat: '萬聖', season: 'halloween', tier: '高級', note: '坐下去軟軟的', w: 1, h: 1, kind: 'one', price: 2200, colors: [{ n: '橘', sw: '#e07a2a' },{ n: '白', sw: '#efe6d2' }] },
+    halloween7: { name: '鬼火小夜燈', cat: '萬聖', season: 'halloween', tier: '平價', note: '玻璃罐裡一小團鬼火・晚上會亮', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '青', sw: '#7ab8c8' },{ n: '橘', sw: '#f0a040' }] },
+    halloween8: { name: '貓又玩偶', cat: '萬聖', season: 'halloween', tier: '平價', note: '兩條尾巴的貓妖', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '黑', sw: '#3d4246' },{ n: '三花', sw: '#f0e6d4' }] },
+    halloween9: { name: '河童玩偶', cat: '萬聖', season: 'halloween', tier: '平價', note: '頭上頂一個盤子・抱著小黃瓜', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '原色', sw: '#7aa85a' }] },
+    halloween10: { name: '魔女帽衣架', cat: '萬聖', season: 'halloween', tier: '平價', note: '掛一頂魔女帽、靠一支掃帚', w: 1, h: 1, kind: 'one', price: 1400, colors: [{ n: '原色', sw: '#4a3f5e' }] },
+    halloween11: { name: '南瓜串燈', cat: '萬聖', season: 'halloween', tier: '平價', note: '掛北牆・晚上會亮', w: 3, h: 0, kind: 'pic', price: 1200, colors: [{ n: '原色', sw: '#f08a2c' }] },
+    halloween12: { name: '百鬼夜行圖', cat: '萬聖', season: 'halloween', tier: '平價', note: '掛北牆・一排可愛的妖怪在遊行', w: 2, h: 0, kind: 'pic', price: 1500, colors: [{ n: '原色', sw: '#efe6d2' }] },
+    halloween13: { name: '南瓜田大地毯', cat: '萬聖', season: 'halloween', tier: '高級', note: '地板層・大客廳用', w: 4, h: 3, kind: 'rug', price: 4500, colors: [{ n: '紫', sw: '#4a3f5e' },{ n: '墨綠', sw: '#3f5a4a' }] },
+    halloween14: { name: '蛛網地墊', cat: '萬聖', season: 'halloween', tier: '平價', note: '地板層・圓圓的蜘蛛網花樣', w: 3, h: 2, kind: 'rug', price: 1500, colors: [{ n: '灰', sw: '#8a8478' },{ n: '紫', sw: '#6a5a7e' }] },
+    halloween15: { name: '魔女大鍋', cat: '萬聖', season: 'halloween', tier: '高級', note: '咕嘟咕嘟冒綠泡泡・晚上會亮', w: 1, h: 1, kind: 'one', price: 3800, colors: [{ n: '原色', sw: '#30353a' }] },
+    halloween16: { name: '石燈籠', cat: '萬聖', season: 'halloween', tier: '高級', note: '庭院的石燈籠・晚上點一盞狐火', w: 1, h: 1, kind: 'one', price: 4200, colors: [{ n: '原色', sw: '#a8a096' }] },
+    halloween17: { name: '稻荷狐狸石像', cat: '萬聖', season: 'halloween', tier: '平價', note: '神社的狐狸・紅圍兜', w: 1, h: 1, kind: 'one', price: 1300, colors: [{ n: '原色', sw: '#f6f3ec' }] },
+    halloween18: { name: '小幽靈抱枕', cat: '萬聖', season: 'halloween', tier: '平價', note: '披著白床單的小幽靈', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原色', sw: '#f6f3ec' }] },
+    halloween19: { name: '萬聖點心桌', cat: '萬聖', season: 'halloween', tier: '高級', note: '南瓜派、糖果、小蠟燭', w: 2, h: 1, kind: 'two', price: 2800, colors: [{ n: '黑', sw: '#3d4246' },{ n: '原木', sw: '#b07f50' }] },
+    halloween20: { name: '座敷童子人偶', cat: '萬聖', season: 'halloween', tier: '平價', note: '住在家裡、會帶來好運的小孩妖怪', w: 1, h: 1, kind: 'one', price: 1500, colors: [{ n: '紅', sw: '#b33a2f' }] },
+    halloween21: { name: '百物語燭台', cat: '萬聖', season: 'halloween', tier: '平價', note: '講一百個鬼故事、每講一個吹熄一根・晚上會亮', w: 1, h: 1, kind: 'one', price: 1800, colors: [{ n: '原色', sw: '#5e3c22' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 300;
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
@@ -339,7 +361,7 @@
   // 中秋（2026-12-03 使用者：跟端午一樣，節前 14 天到節後 7 天；有些年落在 10 月初，跟萬聖節同時賣沒關係）：農曆八月十五的國曆日期（台灣日期）
   // 2027、2028 對過中央氣象署的日曆資料表；2029～2035、2037 對過香港天文台；2036 兩個來源一致（studycli 的 2036 節日表、travelchinaguide 的歷年中秋列表）
   const ZHONGQIU = { 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12', 2031: '10-01', 2032: '09-19', 2033: '09-08', 2034: '09-27', 2035: '09-16', 2036: '10-04', 2037: '09-24' };
-  const SEASONS = { xmas: { name: '聖誕', month: 12, when: '12 月' }, cny: { name: '新春', when: '過年（除夕前兩週到元宵）' }, duanwu: { name: '端午', when: '端午節前兩週到節後一週', lunar: DUANWU, before: 14, after: 7 }, qixi: { name: '七夕', when: '七夕前兩週到節後一週', lunar: QIXI, before: 14, after: 7 }, zhongqiu: { name: '中秋', when: '中秋前兩週到節後一週', lunar: ZHONGQIU, before: 14, after: 7 } };
+  const SEASONS = { xmas: { name: '聖誕', month: 12, when: '12 月' }, cny: { name: '新春', when: '過年（除夕前兩週到元宵）' }, duanwu: { name: '端午', when: '端午節前兩週到節後一週', lunar: DUANWU, before: 14, after: 7 }, qixi: { name: '七夕', when: '七夕前兩週到節後一週', lunar: QIXI, before: 14, after: 7 }, zhongqiu: { name: '中秋', when: '中秋前兩週到節後一週', lunar: ZHONGQIU, before: 14, after: 7 }, halloween: { name: '萬聖節', month: 10, when: '10 月' } };   // 萬聖節（2026-12-03）：每年 10 月整個月（台灣日期，跟聖誕一樣照月份）；有幾年中秋在 10 月初，會一起賣
   let NOW = null;   // 試玩用：假裝今天是哪一天（setNow），後端不會設
   const now0 = now => now != null ? now : NOW != null ? NOW : Date.now();
   const twDate = now => new Date(now0(now) + 8 * 3600e3);
@@ -358,8 +380,8 @@
   const zodiacOf = y => (y - 2020 + 1200) % 12;   // 2020 鼠 → 0；2027 羊 → 7
   const seasonOpen = (k, now, f) => { if (!k || !SEASONS[k]) return true; if (k === 'cny') { const y = cnyYear(now); return !!y && (f == null || f.zodiac == null || zodiacOf(y) === f.zodiac); } if (SEASONS[k].lunar) return !!lunarYear(k, now); return twMonth(now) === SEASONS[k].month; };
   // 地板、壁紙：木地板、米色條紋送的，其他買一次就每一間都能用
-  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }];
-  const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }, { n: '青海波', p: 3000, season: 'duanwu' }, { n: '竹林', p: 3000, season: 'duanwu' }, { n: '銀河', p: 3500, season: 'qixi' }, { n: '藕粉雲紋', p: 3000, season: 'qixi' }, { n: '桂花', p: 3000, season: 'zhongqiu' }, { n: '秋夜', p: 3500, season: 'zhongqiu' }];
+  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }, { n: '燒杉木地板', p: 4000, season: 'halloween' }, { n: '南瓜格子磚', p: 3000, season: 'halloween' }];
+  const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }, { n: '青海波', p: 3000, season: 'duanwu' }, { n: '竹林', p: 3000, season: 'duanwu' }, { n: '銀河', p: 3500, season: 'qixi' }, { n: '藕粉雲紋', p: 3000, season: 'qixi' }, { n: '桂花', p: 3000, season: 'zhongqiu' }, { n: '秋夜', p: 3500, season: 'zhongqiu' }, { n: '紫夜蝙蝠', p: 3500, season: 'halloween' }, { n: '障子紅葉', p: 4000, season: 'halloween' }];
   const STYLE0 = { floor: 1, paper: 0 };
   // 每一階的家有哪幾層、哪幾間（格數；block 是樓梯，不能擺）。同一個 id 的房間升級後還在，裡面的家具擺得下就留著
   // 樓梯（2026-11-27）：一樓客廳和二樓臥室都在 [9, 6, 2, 4]，上下對齊；一樓往北走上去，最下面一階前面留兩格
