@@ -434,7 +434,7 @@
       const im = IMG[k + X.level(s, k)], r = sites[k]; if (im) x.drawImage(im, r.x, r.y);
       if (opt.xmas && k === 'house' && im) xmasHouse(x, im, r, doorOf('house', X.level(s, 'house')), xbulbs, X.level(s, 'house'));
       if (opt.cny && k === 'house' && im) cnyHouse(x, r, doorOf('house', X.level(s, 'house')), xbulbs, X.level(s, 'house'));
-      if (opt.duanwu && k === 'house' && im) duanwuHouse(x, r, X.level(s, 'house'));
+      if (opt.duanwu && k === 'house' && im) duanwuHouse(x, r, X.level(s, 'house'), xbulbs);
       // 平房的曬衣繩：晾你有的衣服（最多四件；設計圖原本那四塊的位置和大小）。
       // 2026-11-26：沒有衣服就連桿子和繩子都不畫（只剩一條線像斷掉的電線），有衣服才在這裡畫。
       // 座標是設計圖 house-stages.html 的，圖從設計圖的 (30, 18) 開始裁（tools/xiaodao/sprites.json 的 house3 ox／oy）
@@ -487,19 +487,25 @@
       const sx = a + sd * (hw + 2) - (sd < 0 ? 1 : 0); x.fillStyle = '#c8432f'; x.fillRect(sx, b, 2, hh); x.fillStyle = '#d4a83c'; [1, 3, 5].forEach(k => { if (k < hh - 1) x.fillRect(sx + (k % 2), b + k, 1, 1); }); });
     x.fillStyle = '#c8432f'; x.fillRect(a - hw + 1, b - 3, hw * 2 - 1, 2); x.fillStyle = '#d4a83c'; for (let k = -hw + 2; k < hw; k += 2) x.fillRect(a + k, b - 2, 1, 1);
   }
-  // 端午（2026-12-03 端午系列：端午前後家自動掛）：門兩邊插一大束艾草菖蒲（劍形長葉往外散、灰綠艾草、紅紙綁著），門上掛一串五彩小香包；沒有會亮的東西
-  // 第二版（美術指導：太小、像仙人掌）：一束放大到 7 × 14，葉子往外散開、紅紙兩顆高
-  function duanwuHouse(x, r, lv) {
-    const D0 = DOOR[lv]; if (!D0) return; const [cx, ty, hh, hw] = D0, a = r.x + cx, b = r.y + ty;
-    [-1, 1].forEach(sd => { const sx = a + sd * (hw + 4), tie = b + 3;
-      x.fillStyle = 'rgba(30,40,30,.22)'; x.fillRect(sx - 1 + 2, b - 7, 4, 15);
-      [[-4, -9, '#4f7a3e'], [-2, -11, '#5e8a46'], [1, -12, '#4f7a3e'], [3, -9, '#5e8a46'], [0, -8, '#6e9a53']].forEach(([u, v, cc]) => { const n = Math.abs(v); for (let t = 0; t <= n; t++) { const px = Math.round(sx + u * t / n), py = Math.round(tie + v * t / n); x.fillStyle = cc; x.fillRect(px, py, 1, 1); if (t > n - 3) { x.fillStyle = '#7da35e'; x.fillRect(px, py, 1, 1); } } });
-      [[-2, -5], [2, -6], [-1, -8], [1, -3], [-3, -3]].forEach(([u, v], i) => { x.fillStyle = i % 2 ? '#a9b896' : '#8fa27a'; x.fillRect(sx + u, tie + v, 2, 1); x.fillStyle = '#c3cbb6'; x.fillRect(sx + u, tie + v + 1, 1, 1); });
-      x.fillStyle = '#c8432f'; x.fillRect(sx - 1, tie, 3, 2); x.fillStyle = '#e05a4c'; x.fillRect(sx - 1, tie, 1, 1); x.fillStyle = '#7a7a48'; x.fillRect(sx - 1, tie + 2, 1, 3); x.fillRect(sx + 1, tie + 2, 1, 3); x.fillRect(sx, tie + 2, 1, 4); });
-    x.fillStyle = '#c9982f'; for (let k = -hw - 1; k <= hw + 1; k++) x.fillRect(a + k, b - 3 + Math.round(Math.sin((k + hw + 1) / (2 * hw + 2) * Math.PI) * 1.5), 1, 1);
-    ['#c8432f', '#e8b84a', '#5e8a46', '#5f80a8', '#a8649a'].forEach((cc, i) => { const k = Math.round(-hw + i * (2 * hw - 1) / 4), y = b - 2 + Math.round(Math.sin((k + hw + 1) / (2 * hw + 2) * Math.PI) * 1.5); x.fillStyle = cc; x.fillRect(a + k, y, 2, 3); x.fillStyle = sh2(cc); x.fillRect(a + k, y, 1, 1); x.fillStyle = '#e8c35a'; x.fillRect(a + k, y + 3, 1, 1); });
+  // 端午（2026-12-03 端午系列：端午前後家自動掛）：門框兩側各掛一束艾草菖蒲（紅紙綁著、離開地面），束下面吊香包：左邊紅心香包＋一顆小粽子、右邊黃葫蘆香包＋一盞小紅燈籠（晚上亮）
+  // 第二版（三位審稿）：艾草菖蒲像盆栽、太高 → 掛在門框上、縮小；別墅掛在棧台樓梯那一段
+  // 第三版（三位審稿：門上那串香包疊在深色的門洞上，看起來像墨鏡、面具，晚上兩顆亮點像眼睛）：門上不掛了，香包改吊在兩束艾草菖蒲下面，每顆描自己的深色外形；晚上只有右邊的小燈籠亮
+  const DW_DOOR = { 5: [66, 81, 6, 8] }, DW_SIDE = { 3: [2, 0] };   // 別墅：原本的門（樓梯底下）在沙灘上、往上又壓到陽傘，改掛在樓梯那一段；紅瓦平房：左邊那束往右挪，不碰花圃
+  function duanwuHouse(x, r, lv, out) {
+    const D0 = DW_DOOR[lv] || DOOR[lv]; if (!D0) return; const [cx, ty, hh, hw] = D0, a = r.x + cx, b = r.y + ty, sd0 = DW_SIDE[lv] || [0, 0], DK = '#3d2a1a';
+    const pouch = (x0, y0, sp, P) => { const on = (c2, r2) => r2 >= 0 && r2 < sp.length && c2 >= 0 && c2 < sp[0].length && sp[r2][c2] !== '.';
+      x.fillStyle = DK; for (let r2 = -1; r2 <= sp.length; r2++) for (let c2 = -1; c2 <= sp[0].length; c2++) if (!on(c2, r2) && (on(c2 - 1, r2) || on(c2 + 1, r2) || on(c2, r2 - 1) || on(c2, r2 + 1))) x.fillRect(x0 + c2, y0 + r2, 1, 1);
+      sp.forEach((row, j) => [...row].forEach((ch, i2) => { if (P[ch]) { x.fillStyle = P[ch]; x.fillRect(x0 + i2, y0 + j, 1, 1); } })); };
+    const P = { R: '#d8433a', r: '#f07a6a', Y: '#f2c94c', y: '#fbe39a', G: '#6e9a53', g: '#9cc47a', t: '#efe3c4', L: '#c8432f', l: '#e05a4c', o: '#e8c35a' };
+    [-1, 1].forEach((sd, si) => { const sx = a + sd * (hw + 2) + sd0[si], tie = b + 2;
+      x.fillStyle = '#4a3020'; x.fillRect(sx, b - 1, 1, 2);
+      [[-2, -5, '#4f7a3e'], [-1, -7, '#5e8a46'], [1, -7, '#4f7a3e'], [2, -5, '#5e8a46']].forEach(([u, v, cc]) => { const n = Math.abs(v); for (let t = 0; t <= n; t++) { x.fillStyle = t > n - 2 ? '#7da35e' : cc; x.fillRect(Math.round(sx + u * t / n), Math.round(tie + v * t / n), 1, 1); } });
+      x.fillStyle = '#a9b896'; x.fillRect(sx - 1, tie - 3, 1, 1); x.fillRect(sx + 1, tie - 2, 1, 1);
+      x.fillStyle = '#c8432f'; x.fillRect(sx - 1, tie, 3, 1); x.fillStyle = '#6e7a4a'; x.fillRect(sx, tie + 1, 1, 2);
+      x.fillStyle = '#e8c35a'; x.fillRect(sx, tie + 3, 1, 1);
+      if (sd < 0) { pouch(sx - 1, tie + 4, ['rRR', 'RRR', '.R.'], P); x.fillStyle = '#e8c35a'; x.fillRect(sx - 2, tie + 1, 1, 2); pouch(sx - 4, tie + 3, ['.g.', 'gGG', 'ttt'], P); }
+      else { pouch(sx - 1, tie + 4, ['.y.', 'yYY', 'YYY'], P); x.fillStyle = '#e8c35a'; x.fillRect(sx + 3, tie + 1, 1, 2); pouch(sx + 2, tie + 3, ['oo', 'lL', 'LL', 'oo'], P); if (out) out.push([sx + 3, tie + 5, '#ffb070'], [sx + 2, tie + 4, '#ff9a5a']); } });
   }
-  const sh2 = c => '#' + [1, 3, 5].map(i => Math.min(255, parseInt(c.slice(i, i + 2), 16) + 50).toString(16).padStart(2, '0')).join('');
   // 島上看得到的範圍（自己的地＋能買的地，外面留一點海）
   function bounds(s, pad = 30) {
     const Wd = X.world(), own = new Set(X.island(s).plots); let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;

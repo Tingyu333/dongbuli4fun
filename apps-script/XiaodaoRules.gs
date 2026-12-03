@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：2f4c4bcf22（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '2f4c4bcf22';
+// 版本：cf66094173（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'cf66094173';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -271,20 +271,20 @@ var XIAODAO_RULES_VER = '2f4c4bcf22';
     duanwu5: { name: '粽子串', cat: '端午', season: 'duanwu', tier: '平價', note: '掛北牆・竹竿吊五顆', w: 2, h: 0, kind: 'pic', price: 600, colors: [{ n: '原色', sw: '#5e8a46' }] },
     duanwu6: { name: '五彩香包', cat: '端午', season: 'duanwu', tier: '平價', note: '掛北牆・五個一串', w: 2, h: 0, kind: 'pic', price: 800, colors: [{ n: '原色', sw: '#c8432f' }] },
     duanwu7: { name: '艾草菖蒲', cat: '端午', season: 'duanwu', tier: '平價', note: '掛北牆・避邪', w: 1, h: 0, kind: 'pic', price: 500, colors: [{ n: '原色', sw: '#6e8a4a' }] },
-    duanwu8: { name: '菖蒲水盆', cat: '端午', season: 'duanwu', tier: '平價', note: '青瓷淺盆', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '原色', sw: '#7fa89a' }] },
-    duanwu9: { name: '立蛋小几', cat: '端午', season: 'duanwu', tier: '平價', note: '正午立起來的蛋', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '原色', sw: '#f3ead8' }] },
-    duanwu10: { name: '雄黃酒小几', cat: '端午', season: 'duanwu', tier: '平價', note: '一甕兩杯', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '原色', sw: '#d9a83c' }] },
+    duanwu8: { name: '菖蒲水盆', cat: '端午', season: 'duanwu', tier: '平價', note: '菖蒲是劍形葉的水草，端午拿來避邪・青瓷淺盆', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '原色', sw: '#7fa89a' }] },
+    duanwu9: { name: '立蛋小桌', cat: '端午', season: 'duanwu', tier: '平價', note: '正午立起來的蛋', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '原色', sw: '#f3ead8' }] },
+    duanwu10: { name: '雄黃酒小桌', cat: '端午', season: 'duanwu', tier: '平價', note: '一甕兩杯', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '原色', sw: '#d9a83c' }] },
     duanwu11: { name: '鍾馗掛軸', cat: '端午', season: 'duanwu', tier: '高級', note: '掛北牆', w: 1, h: 0, kind: 'pic', price: 4500, colors: [{ n: '原色', sw: '#b33a2f' }] },
     duanwu12: { name: '龍舟槳一對', cat: '端午', season: 'duanwu', tier: '平價', note: '掛北牆・交叉', w: 2, h: 0, kind: 'pic', price: 1000, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '原木', sw: '#b07f50' }] },
-    duanwu13: { name: '粽子懶骨頭', cat: '端午', season: 'duanwu', tier: '平價', note: '可以坐的大粽子', w: 1, h: 1, kind: 'one', price: 1500, colors: [{ n: '竹葉綠', sw: '#6e9a53' },{ n: '鹼粽黃', sw: '#e2c46a' }] },
+    duanwu13: { name: '粽子懶骨頭', cat: '端午', season: 'duanwu', tier: '平價', note: '可以坐的大粽子・鹼粽是黃色的涼粽', w: 1, h: 1, kind: 'one', price: 1500, colors: [{ n: '竹葉綠', sw: '#6e9a53' },{ n: '鹼粽黃', sw: '#e2c46a' }] },
     duanwu14: { name: '粽子三兄弟', cat: '端午', season: 'duanwu', tier: '平價', note: '玩偶・坐墊上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '原色', sw: '#6e9a53' }] },
     duanwu15: { name: '竹蓆', cat: '端午', season: 'duanwu', tier: '平價', note: '地板層・涼', w: 3, h: 2, kind: 'rug', price: 1600, colors: [{ n: '原色', sw: '#d8c48a' }] },
     duanwu16: { name: '龍舟水紋大地毯', cat: '端午', season: 'duanwu', tier: '高級', note: '地板層・大客廳用', w: 4, h: 3, kind: 'rug', price: 4500, colors: [{ n: '藍', sw: '#4f7d9a' },{ n: '青', sw: '#4f8a7a' }] },
     duanwu17: { name: '竹長凳', cat: '端午', season: 'duanwu', tier: '平價', note: '', w: 2, h: 1, kind: 'two', price: 1300, colors: [{ n: '原色', sw: '#c9b46a' }] },
     duanwu18: { name: '龍舟競渡圖', cat: '端午', season: 'duanwu', tier: '平價', note: '掛北牆', w: 2, h: 0, kind: 'pic', price: 1500, colors: [{ n: '原色', sw: '#4f7d9a' }] },
     duanwu19: { name: '香包小攤車', cat: '端午', season: 'duanwu', tier: '高級', note: '竹竿上掛滿香包', w: 1, h: 2, kind: 'two', price: 7500, colors: [{ n: '原色', sw: '#b07f50' }] },
-    duanwu20: { name: '龍頭擺飾', cat: '端午', season: 'duanwu', tier: '高級', note: '龍舟的龍頭・木座上', w: 1, h: 1, kind: 'one', price: 8800, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '金', sw: '#d4a83c' }] },
-    duanwu21: { name: '午時水木桶', cat: '端午', season: 'duanwu', tier: '平價', note: '端午正午打的水', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原色', sw: '#9a6a40' }] },
+    duanwu20: { name: '龍頭擺飾', cat: '端午', season: 'duanwu', tier: '高級', note: '龍舟的龍頭・木座上・可以轉左右', w: 1, h: 1, kind: 'two', price: 8800, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '金', sw: '#d4a83c' }] },
+    duanwu21: { name: '午時水木桶', cat: '端午', season: 'duanwu', tier: '平價', note: '端午正午打的水，說會保平安', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原色', sw: '#9a6a40' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 300;
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
