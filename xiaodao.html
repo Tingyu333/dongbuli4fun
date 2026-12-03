@@ -28,7 +28,7 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261203b"></script>
+    <script src="assets/xiaodao-rules.js?v=20261203c"></script>
     <script src="assets/xiaodao-draw.js?v=20261202b"></script>
     <script src="assets/xiaodao-fx.js?v=20261126f"></script>
     <script src="assets/xiaodao-room.js?v=20261203a"></script>
@@ -140,6 +140,19 @@
         .lay .lbt button { min-height: 36px; padding: 0 9px; border: 1px solid #c9bda9; background: #fff; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .05em; color: #4a4a4a; touch-action: manipulation; }
         .lay .lbt button.main { background: #4a4a4a; border-color: #4a4a4a; color: #fcfaf8; }
         .lay .lbt button.arm { border-color: #b33a2f; color: #b33a2f; }
+        /* 換佈置的蓋板（2026-12-03）：兩扇紙拉門從左右關上、中間一顆朱印「換」，換好再拉開 */
+        .shoji { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+        .shoji.on { pointer-events: auto; }
+        .shoji i { position: absolute; top: 0; bottom: 0; width: 50.5%; background-color: #f4ede0;
+            background-image: linear-gradient(90deg, rgba(142, 128, 112, .55) 2px, transparent 2px), linear-gradient(rgba(142, 128, 112, .55) 2px, transparent 2px);
+            background-size: 34px 46px; border: 5px solid #8a6a48; transition: transform .3s cubic-bezier(.5, 0, .3, 1); }
+        .shoji i:first-child { left: 0; transform: translateX(-101%); border-right-width: 3px; }
+        .shoji i:nth-child(2) { right: 0; transform: translateX(101%); border-left-width: 3px; }
+        .shoji.on i { transform: none; }
+        .shoji b { position: absolute; left: 50%; top: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; display: flex; align-items: center; justify-content: center; border: 2px solid #b33a2f; color: #b33a2f; background: #fbf8f2;
+            font-family: 'Noto Serif TC', serif; font-size: 18px; opacity: 0; transform: scale(1.4); transition: opacity .15s, transform .15s; }
+        .shoji.on.inked b { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) { .shoji i, .shoji b { transition: none; } }
         .tray .vchip { width: 72px; }
         .tray .vchip.on { border-color: rgb(var(--wabi-shu)); box-shadow: 0 0 0 1px rgb(var(--wabi-shu)); }
         .tray .vimg { background: #efe9de; }
@@ -1559,15 +1572,26 @@
                     rHint(`${r ? r.name : ''}的佈置・沒用到的家具會收回倉庫`);
                     let h = '<div class="lays">';
                     for (let i = 0; i < X.LAYOUT_N; i++) { const L = Ls.find(q => q.slot === i);
-                        h += L ? `<div class="lay"><span class="limg">${layPreview(rdeco, L)}</span><div class="lmid"><input type="text" maxlength="${X.LAYOUT_NAME}" value="${esc(L.name)}" data-ln="${i}" aria-label="佈置的名字"><i>${L.list.length} 件</i></div><div class="lbt"><button type="button" data-lsave="${i}">蓋掉</button><button type="button" data-ldel="${i}">刪</button><button type="button" class="main" data-lload="${i}">換這套</button></div></div>`
+                        h += L ? `<div class="lay"><span class="limg">${layPreview(rdeco, L)}</span><div class="lmid"><input type="text" maxlength="${X.LAYOUT_NAME}" value="${esc(L.name)}" data-ln="${i}" aria-label="佈置的名字"><i>${L.list.length} 件${L.t ? '・' + layWhen(L.t) : ''}</i></div><div class="lbt"><button type="button" data-lsave="${i}">蓋掉</button><button type="button" data-ldel="${i}">刪</button><button type="button" class="main" data-lload="${i}">換這套</button></div></div>`
                             : `<div class="lay"><span class="limg empty">空的</span><div class="lmid"><b>第 ${i + 1} 格</b><i>${now ? `存現在的 ${now} 件` : '現在空空的'}</i></div><div class="lbt"><button type="button" class="main" data-lsave="${i}" ${now ? '' : 'disabled'}>存現在的</button></div></div>`; }
                     P.innerHTML = h + '</div>';
                     const arm = (b, txt, go) => { if (b.classList.contains('arm')) { go(); return; } const t0 = b.textContent; b.classList.add('arm'); b.textContent = txt; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = t0; } }, 4000); };   // 蓋掉、刪：按兩下（跟賣東西一樣）
                     P.querySelectorAll('[data-lsave]').forEach(b => b.onclick = () => { const i = +b.dataset.lsave, has = Ls.some(q => q.slot === i), go = () => act({ t: 'laysave', room: rdeco, slot: i }); if (has) arm(b, '確定蓋掉', go); else go(); });
                     P.querySelectorAll('[data-ldel]').forEach(b => b.onclick = () => arm(b, '確定刪', () => act({ t: 'laydel', room: rdeco, slot: +b.dataset.ldel })));
-                    P.querySelectorAll('[data-lload]').forEach(b => b.onclick = () => act({ t: 'layload', room: rdeco, slot: +b.dataset.lload }));
+                    P.querySelectorAll('[data-lload]').forEach(b => b.onclick = () => shoji(() => act({ t: 'layload', room: rdeco, slot: +b.dataset.lload })));
                     P.querySelectorAll('[data-ln]').forEach(inp => { inp.onchange = () => { const v = inp.value.trim(); if (v) act({ t: 'layname', room: rdeco, slot: +inp.dataset.ln, name: v }); else renderRoomPanel(); }; inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); }; });
                 }
+            }
+            // 佈置存的時間：今天寫幾點幾分、今年寫月日、更早寫年月日
+            function layWhen(t) { const d = new Date(t), n = new Date(), p2 = v => String(v).padStart(2, '0'), hm = p2(d.getHours()) + ':' + p2(d.getMinutes());
+                return d.toDateString() === n.toDateString() ? '今天 ' + hm : d.getFullYear() === n.getFullYear() ? `${d.getMonth() + 1}/${d.getDate()} ${hm}` : `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; }
+            // 換佈置的蓋板（2026-12-03 使用者問要不要蓋板動畫）：紙拉門關上（0.3 秒）→ 朱印「換」→ 這時候換 → 拉開；不想看動畫的手機直接換
+            let shojiBusy = false;
+            function shoji(go) {
+                if (shojiBusy) return; if (matchMedia('(prefers-reduced-motion: reduce)').matches) { go(); return; }
+                let el = $('rStage').querySelector('.shoji'); if (!el) { el = document.createElement('div'); el.className = 'shoji'; el.innerHTML = '<i></i><i></i><b>換</b>'; $('rStage').appendChild(el); }
+                shojiBusy = true; el.classList.add('on');
+                setTimeout(() => { el.classList.add('inked'); go(); setTimeout(() => { el.classList.remove('inked'); el.classList.remove('on'); setTimeout(() => { shojiBusy = false; }, 320); }, 380); }, 320);
             }
             // 佈置的小圖：照那一套換過去的樣子畫一張（白天、斜看），記住同一套的圖
             const layImgs = new Map();

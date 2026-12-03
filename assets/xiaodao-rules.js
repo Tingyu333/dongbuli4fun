@@ -487,7 +487,7 @@
       if (i.key === 'layout' && typeof i.room === 'string' && /^[a-z]{1,12}$/.test(i.room) && Number.isInteger(i.slot) && i.slot >= 0 && i.slot < LAYOUT_N) {   // 佈置存檔（2026-12-03）
         if (items.some(t => t.key === 'layout' && t.room === i.room && t.slot === i.slot)) return;
         const list = (Array.isArray(i.list) ? i.list : []).filter(e => e && FURN[e.k] && Array.isArray(e.at)).slice(0, LAYOUT_MAX).map(e => { const o = { k: e.k, c: Math.max(0, Math.min(FURN[e.k].colors.length - 1, Math.floor(Number(e.c) || 0))), at: [Math.floor(Number(e.at[0]) || 0), Math.floor(Number(e.at[1]) || 0)], rot: Math.floor(Number(e.rot) || 0) & 3 }; if (/^u\d{1,6}$/.test(String(e.id))) o.id = String(e.id); return o; });
-        items.push({ id: 'lay-' + i.room + '-' + i.slot, key: 'layout', room: i.room, slot: i.slot, name: layName(i.name) || '佈置 ' + (i.slot + 1), floor: Math.max(0, Math.min(FLOORS.length - 1, Math.floor(Number(i.floor) || 0))), paper: Math.max(0, Math.min(PAPERS.length - 1, Math.floor(Number(i.paper) || 0))), list }); return;
+        items.push({ id: 'lay-' + i.room + '-' + i.slot, key: 'layout', room: i.room, slot: i.slot, name: layName(i.name) || '佈置 ' + (i.slot + 1), floor: Math.max(0, Math.min(FLOORS.length - 1, Math.floor(Number(i.floor) || 0))), paper: Math.max(0, Math.min(PAPERS.length - 1, Math.floor(Number(i.paper) || 0))), list }); const T = Math.floor(Number(i.t)); if (T > 0 && T < 1e14) items[items.length - 1].t = T; return;
       }
       if (i.key === 'diary') {   // 小日記（2026-12-01）：只留看得懂的那幾種、最新的 DIARY_MAX 條
         if (items.some(t => t.key === 'diary')) return;
@@ -591,7 +591,7 @@
   }
   // 放不放得下：回 { ok, rot（貼牆的會改成貼的那面）, why }
   // 佈置存檔（2026-12-03，使用者：一間房間存一套、每間 5 格免費、換的時候缺的跳過）：
-  // items 裡一筆 { id: 'lay-房間-格', key: 'layout', room, slot, name, floor, paper, list: [{ k, c, at, rot, id }] }；家具照款式和顏色記（id 只是盡量拿回同一件，衣櫃、展示櫃裡的東西才留得住）
+  // items 裡一筆 { id: 'lay-房間-格', key: 'layout', room, slot, name, floor, paper, list: [{ k, c, at, rot, id }], t: 存的時間（毫秒） }；家具照款式和顏色記（id 只是盡量拿回同一件，衣櫃、展示櫃裡的東西才留得住）
   const LAYOUT_N = 5, LAYOUT_NAME = 8, LAYOUT_MAX = 120;
   const layName = v => String(v == null ? '' : v).replace(/[\u0000-\u001f<>&"'`\\]/g, '').trim().slice(0, LAYOUT_NAME);
   const layoutsOf = (s, rid) => s.items.filter(t => t.key === 'layout' && t.room === rid).sort((a, b) => a.slot - b.slot);
@@ -860,7 +860,7 @@
       if (act.t === 'laysave') {
         const list = s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid).slice(0, LAYOUT_MAX).map(t => ({ k: t.key, c: t.c, at: [t.at[0], t.at[1]], rot: t.rot, id: t.id })), st = styleOf(s, rid);
         const name = layName(act.name) || (L && L.name) || '佈置 ' + (slot + 1);
-        s.items = s.items.filter(t => t !== L); s.items.push({ id: 'lay-' + rid + '-' + slot, key: 'layout', room: rid, slot, name, floor: st.floor, paper: st.paper, list });
+        s.items = s.items.filter(t => t !== L); s.items.push({ id: 'lay-' + rid + '-' + slot, key: 'layout', room: rid, slot, name, floor: st.floor, paper: st.paper, list, t: Date.now() });   // t：存的時間（2026-12-03 使用者：存檔要有時間）
         return { ok: true, cost: 0, state: s, n: list.length };
       }
       if (!L) return { ok: false, err: '這一格是空的' };
