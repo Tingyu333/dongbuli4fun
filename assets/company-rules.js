@@ -75,8 +75,26 @@ window.CompanyRules = (() => {
     idol: { name: '娛樂經紀', say: '選秀、出道、回歸打歌、世界巡迴', w: [2, 1, 0, 2], tags: ['rush', 'big', 'big', 'talk'] },
     logi: { name: '物流倉儲', say: '配送、倉儲、搬家，東西不能壞、也不能晚', w: [3, 2, 1, 0], tags: ['rush', 'rush', 'big', 'talk'] },   // 使用者 2026-12-02：再多加物流、旅宿
     hotel: { name: '旅宿經營', say: '民宿、旅館、度假村，房客說什麼都要接住', w: [0, 2, 1, 2], tags: ['rush', 'big', 'talk', 'talk'] },
+    // 灰色產業（使用者 2026-12-03：許願收到強盜集團、地下錢莊、牛郎店、酒店；名字照許願、內容走卡通搞笑，不碰暴力威脅和色情）：
+    // gray 案子多賺三成（GRAY_PAY），做完有一成被管理員伯伯臨檢（RAID）；preview 只有試玩版選得到（使用者說上線才拿掉）
+    gang: { name: '強盜集團', say: '寄預告信、勘查、偷東西，通常偷錯', w: [3, 2, 0, 0], tags: ['rush', 'rush', 'big', 'talk'], gray: true, preview: true },
+    loan: { name: '地下錢莊', say: '只借蘿蔔和金幣，催收靠唱歌', w: [0, 1, 1, 3], tags: ['rush', 'big', 'talk', 'talk'], gray: true, preview: true },
+    host: { name: '牛郎俱樂部', say: '指名、香檳塔、生日祭，嘴要甜', w: [2, 0, 0, 3], tags: ['rush', 'big', 'talk', 'talk'], gray: true, preview: true, paused: true },   // 2026-12-03 使用者：牛郎先暫停，先專注酒店、強盜、錢莊；試玩版的產業選單也先不出現
+    club: { name: '酒店經營', say: '金招財大酒店：水晶燈、包廂、開瓶秀', w: [0, 2, 0, 3], tags: ['big', 'big', 'talk', 'talk'], gray: true, preview: true },
   };
-  const IND_KEYS = Object.keys(INDUSTRIES);
+  const IND_KEYS = Object.keys(INDUSTRIES), GRAY_PAY = 1.3, RAID = .1;
+  const isGray = c => !!(c && INDUSTRIES[indOf(c.ind)] && INDUSTRIES[indOf(c.ind)].gray);
+  // 灰色產業各自的招牌玩法（2026-12-03 使用者同意提案；還在試玩版）
+  //   酒店經營：有些包廂指名某位公關，派到他多拿小費；晚上 8 點到凌晨 2 點（營業時段）開檯的多三成
+  //   強盜集團：每件先派一個人踩點（很短、不賺錢），踩點的人細心越高、行動成功率越高，研究越高越不會偷錯；行動成功偶爾偷錯，錢變一筐蘿蔔（賤價三成、分紅扣一半）
+  //   地下錢莊：開工先從錢櫃放款（本金＝案子的錢），做完連本帶利收回；有機會變呆帳（夥計談判越強越不會），本金收不回來，借據簿多一張催收（要談判 4 以上）
+  const CLUB_NOM = .35, CLUB_TIP = .25, CLUB_PRIME = .3, clubPrime = t => { const h = new Date(t).getHours(); return h >= 20 || h < 2; };
+  const GANG_SCOUT = .12, GANG_WRONG_PAY = .3, LOAN_BAD = .15;
+  const needsScout = c => !!c && indOf(c.ind) === 'gang' && !c.tutorial && !c.scouted && !c.scoutOf;
+  const scoutCase = c => ({ ...c, scoutOf: c.id, m: Math.max(.5, Math.round(c.m * GANG_SCOUT * 10) / 10), ppl: 1, req: [], tag: '' });   // 踩點：一個人、時間是一成多、沒條件
+  const scoutResult = s => ({ who: s.id, bonus: Math.round(s.st[1] * 4) / 100, wrong: Math.max(.05, Math.round((.2 - s.st[2] * .03) * 100) / 100) });   // 細心 1～5 → 成功率 +4～20%；研究 1～5 → 偷錯 17～5%
+  const loanBad = team => Math.max(.03, LOAN_BAD - .025 * Math.max(0, ...team.map(s => s.st[3])));
+  const dunCase = (c, now) => ({ id: 'c' + now.toString(36) + (seq++), client: c.client, title: '催收・' + c.title, seriesNo: 0, m: Math.max(3, Math.min(60, Math.round(c.m / 4))), ppl: 1, req: [[3, 4]], tag: '', gross: c.principal, posted: now, ind: c.ind, dun: true, expires: now + 240 * 60000 });
   // 每位委託人在各產業的案子（2026-12-02 使用者：案子命名請各領域專家一同發想，越豐富越好）：
   // 九位專家（設計總監、軟體專案經理、廣告公關總監、建築師、製片導演、餐飲顧問、待過韓國的經紀總監、物流主管、旅宿老闆）各寫一行，
   // 每位委託人「系列五件（照順序、第五件是大案）＋零星 8～14 件」。字串是「案子名|小圖」，小圖見 KINDS／JOB_ICONS。
@@ -180,8 +198,60 @@ window.CompanyRules = (() => {
       julie: ["「請勿打擾」牌加句點|sign", "枕頭選單擴充十二種|bed", "午睡鐘點房兩小時方案|bed", "兩點到四點靜音樓層|map", "午睡度假村正式開幕|event", "入住時間改下午四點|poster", "兩點到四點不打掃房|doc", "鼻涕泡泡沾枕頭套送洗|bed", "晨喚服務叫不醒自己|mic", "閉眼巡房報告|doc", "入住須知少一個句點|doc", "房客問枕頭能不能帶走|bed", "客房牆壁隔音檢測|map", "遮光窗簾漏光一公分|bed", "櫃台趴睡被拍上評論|phone", "下午茶時段改成午睡|food"],
       xiaowu: ["客房小書櫃選書|book", "大廳書塔防倒固定|map", "214 號房主題布置|bed", "住宿附贈借書證方案|card", "百層書塔旅館落成|event", "房客把書塔當床頭櫃|bed", "入住須知「見第 214 頁」|book", "退房發現少一本精裝書|book", "書庫除濕機排班表|box", "精裝書砸到房客腳理賠|doc", "安靜樓層翻書聲客訴|doc", "書塔不准拿來墊高|poster", "民宿日誌裝訂成精裝|book", "房客問哪本可以碰|doc", "寄放行李被疊進書塔|box", "房號照圖書分類重編|card", "枕邊故事書換成精裝|bed"],
     },
+    gang: {
+      dog: ["「今晚來洗你的頭」預告信|card", "踩點：全城誰還沒洗頭|map", "偽裝成洗頭客混進澡堂|cloth", "半夜潛入幫保全洗頭|event", "世紀大洗劫：全城洗乾淨|event", "逃跑路線被泡泡弄滑重畫|map", "預告信泡到水字糊掉|card", "偷走洗頭椅結果是送修|box", "金庫打開只有洗髮精|box", "贓物清單只列了泡泡|doc", "作案現場太香被認出|doc", "把風時一直被路人摸頭|event", "逃跑用泡泡煙幕試吹|event", "夜行衣洗太多次縮水|cloth", "偽裝洗頭客結果睡著了|cloth", "失主說頭洗得很乾淨道謝|doc"],
+      nugget: ["勘查報告：研究只有兩格|doc", "踩點：全城沾醬分布圖|map", "偽裝成薯條混進醬料廠|cloth", "預告信：今晚取走所有醬|card", "世紀醬缸大劫案|event", "作案到一半被點成早餐|food", "不在場證明：我在炸鍋裡|doc", "逃跑路線避開醬料區|map", "作案現場太香被循線|doc", "贓物清單誤列兩份蛋餅|doc", "偽裝成設計師（本來就是）|cloth", "把風時差點被沾到醬|event", "早餐店後門當接應點|map", "夜行衣一直掉麵衣屑|cloth", "醬料包全調包成貼紙|card", "醬缸偷到：裡面是空的|box"],
+      apple: ["勘查轉盤頭獎在哪一格|map", "轉盤轉速測量與破解|doc", "偽裝成奶油混進冰櫃|cloth", "預告信用糖霜寫在蛋糕上|food", "轉盤頭獎世紀大劫案|event", "誤把頭上的蘋果偷走|food", "贓物在逃跑途中吃光|food", "蛋糕盒改裝成接應箱|box", "把風時被請吃試吃品|food", "冰櫃潛入前的保暖準備|box", "逃跑路線不要經過甜點店|map", "鮮奶油上的腳印處理|doc", "追兵吃了蛋糕就放行|food", "偽裝成學徒被叫去打蛋|cloth", "頭獎偷到：本來就要送|card", "偷來的蘋果放多久不會壞|food"],
+      raccoon: ["金幣奪回計畫・第一版|doc", "計畫第二版：逃跑再閃一點|map", "計畫第三版：披風加亮片|cloth", "計畫第四版：預告信燙金|card", "「還是第一版好」照原案|doc", "報案人跟委託人同一隻|doc", "偷回借出去的金幣|box", "夜行衣閃到被發現|cloth", "作案時王冠反光要遮|cloth", "贓物清單改了十一次|doc", "逃跑路線一定要鋪紅毯|map", "金庫密碼忘了（大王生日）|doc", "偷到的金幣是巧克力|food", "收工要開記者會|event", "面具改成王冠造型|cloth", "預告信寄出前再改一次|card"],
+      captain: ["藏寶圖影印放大|map", "偽裝成蘿蔔混上貨船|cloth", "夜間偷偷出港路線|map", "預告信裝進漂流瓶寄出|card", "無人島奪寶首航|event", "寶箱打開全是蘿蔔|box", "接應船開錯港口|map", "把風的是一顆蘿蔔|event", "風向不對逃跑延期|doc", "贓物清單：蘿蔔四十顆|doc", "海盜旗改畫青江菜|sign", "暈船團員留守甲板|bed", "劫錯船：是委託人的|doc", "登船繩梯長度計算|doc", "偽裝成海鷗被船長認出|cloth", "寶藏是船長小時候埋的|box"],
+      mole: ["地道入口勘查|map", "地道挖錯通到早餐店|map", "地道避開水管改路線|map", "從地底遞出預告信|card", "金庫地道打通典禮|event", "挖到了！是預告信的錯字|card", "作案頭燈要調暗|doc", "贓物清單：石頭三顆|doc", "金庫裡只有一頂工地帽|box", "偽裝成地瓜躲過巡邏|cloth", "地道撞到別隊的地道|map", "挖出來的土偷偷運走|box", "把風的一直在找帽子|event", "逃跑地道太窄卡住|map", "鑽頭太吵改用手挖|doc", "地道出口冒在警衛室|map"],
+      cat: ["踩點：全店最暖的台階|map", "推筆下桌聲東擊西|event", "躲進紙箱潛入倉庫|box", "預告信只寫一個「喵」|card", "世紀罐頭大劫案|event", "偷到的罐頭本來就是牠的|food", "作案要在下班前收工|doc", "潛入半路在台階睡著|bed", "夜行衣被當成貓窩|cloth", "逃跑路線經過紙箱就停|map", "贓物清單：筆十二支|doc", "現場爪印跟印章一樣|card", "偽裝成招財貓站櫃台|cloth", "把風的跑去曬太陽|event", "預告信被推下桌|card", "金庫的位子被牠佔了|box"],
+      julie: ["枕頭博物館踩點|map", "偽裝成抱枕混進展場|cloth", "預告信少一個句點重寫|card", "用鼻涕泡泡探測雷射|doc", "世紀枕頭大劫案|event", "作案時間避開兩點到四點|doc", "把風在閉眼檢查（睡著）|event", "鼻涕泡泡破掉觸發警報|doc", "贓物清單校對錯字|doc", "逃跑路線經過太多沙發|map", "館長說枕頭本來要送|bed", "集合鬧鐘被按掉三次|doc", "夜行衣改成睡衣款|cloth", "打呼聲暴露躲藏位置|doc", "接應車要放午睡枕|bed", "劫案計畫書少一個句點|doc"],
+      xiaowu: ["圖書館平面圖抄寫|map", "踩點資料疊成一座書塔|book", "偽裝成書架混進館內|cloth", "預告信夾在第 214 頁|card", "傳說精裝書大劫案|event", "偷到的書是自己忘了還|book", "逃跑時書塔倒了|book", "劫案計畫書寫到第 214 頁|doc", "調包用的假書太厚|book", "團員碰了參考資料被罵|book", "館長說那本本來要送|doc", "館員噓一聲全員撤退|event", "贓物太重改用推車|box", "作案後順便辦還書|card", "監視器死角在書塔後面|map", "偷到的書第 214 頁有寫|book"],
+    },
+    loan: {
+      dog: ["泡泡洗髮精借用登記簿|book", "洗頭椅分期付款試算表|doc", "「泡泡加量」週轉金海報|poster", "三家分店聯合對保會|event", "坐洗部旗艦店聯貸簽約|event", "利息改收一瓶泡泡加量|doc", "借據被泡泡泡爛，重簽|doc", "對保前請先洗頭告示|poster", "還款的洗髮精瓶要洗乾淨|box", "催收員到店門口唱泡泡歌|mic", "寬限期改成「洗完頭再說」|doc", "客人借吹風機逾期未還|box", "信用評分加計洗頭次數|web", "泡泡加量的利息怎麼算|doc", "保證人名單：全店洗頭椅|doc"],
+      nugget: ["炸鍋零利率分期申請書|doc", "借據加註「不附沾醬」|doc", "請蛋餅來當保證人對保|doc", "第二家早餐店增貸審核|doc", "早餐店連鎖化聯貸記者會|event", "還款被當成早餐收走|food", "「我不是抵押品」聲明稿|doc", "利息附醬料包，被退件|doc", "對保時被問要不要加蛋|food", "信用評分被扣「太香」|web", "授信報告只寫了兩格|doc", "薯餅能不能拿來鑑價|food", "還款日改到早餐尖峰後|card", "催收員來了，先點蛋餅|food", "晨會點心誤訂成本人|food"],
+      apple: ["麵粉三袋週轉借據|doc", "利息條款：多帶一顆蘋果|doc", "轉盤設備分期付款|doc", "冬季新品週轉金對保|doc", "甜點店展店貸款簽約茶會|event", "頭上蘋果不收當擔保品|poster", "轉盤只能轉口味，不轉利率|poster", "債務協商附贈蛋糕試吃|food", "用蛋糕繳利息的收據|card", "抵押的鮮奶油快過期了|food", "不會壞的蘋果鑑價報告|doc", "催收情書附蛋糕兌換券|card", "鮮奶油利息記帳本|book", "對保章蓋到蛋糕盒上|card", "客人吃完蛋糕就說好展延|food"],
+      raccoon: ["金幣借據・燙金版|doc", "金幣借據・第二版（再閃）|doc", "金幣借據・第五版（亮片）|doc", "金幣借據・第九版（會發光）|doc", "「還是第一版借據好」|doc", "「金幣是借你看的」條款|doc", "借據註銷：大王又說送你|doc", "披風當擔保品的乾洗費|box", "王冠鑑價：亮度九成|doc", "利息要求「再閃一點」|card", "金庫少一枚，在大王口袋|box", "還款收據全面燙金|card", "王座分期付款第 48 期|doc", "大王放款公告，再閃一點|poster", "還款計畫表加金框重印|doc"],
+      captain: ["借給船員的蘿蔔點收|box", "船帆分期付款試算|doc", "甲板上辦對保，章被吹走|doc", "新船貸款海上撥款|box", "遠洋船隊聯貸首航典禮|event", "利息條款：多還一根蘿蔔|doc", "蘿蔔不能當保證人|poster", "借據掉進海裡，重簽|doc", "今天逆風，申請展延|doc", "催收船靠港唱船歌|mic", "還款蘿蔔要挑新鮮的|box", "航海日誌當財力證明|book", "船錨抵押，太重搬不動|box", "漂流瓶寄出催繳通知|doc", "還款航線圖重畫|map"],
+      mole: ["工地帽借據補簽|doc", "工地帽逾期展延申請|doc", "鑽頭分期付款試算|doc", "地底礦坑擴建貸款對保|map", "地底城市開發案撥款典禮|event", "抵押品在哪？還在挖|map", "礦石鑑價：是一個錯字|doc", "催收信寄到地底收不到|doc", "還款用地瓜可以嗎|food", "頭燈電費要不要算利息|doc", "帽子還在找，申請寬限期|doc", "地底臨櫃窗口設置|map", "信用評分：地底查無此人|web", "催收員下坑唱歌，迷路了|map", "礦坑股東還款說明會|event"],
+      cat: ["紙箱租約押金收據|card", "台階分期，用罐頭繳|doc", "午後日照時段抵押借款|doc", "整條街台階收購貸款|map", "貓咪地盤聯貸蓋章大會|event", "對保用的筆又被推下桌|doc", "借據蓋爪印算不算簽名|card", "「喵」：五點後不收款|poster", "催收信回覆：「……」|doc", "擔保紙箱被坐扁了|box", "罐頭利息兌換表|card", "協商桌被佔去曬太陽|map", "信用評分被踩鍵盤改掉|web", "借據被拿去墊紙箱|doc", "收款櫃台被貓佔領|sign"],
+      julie: ["向同事借午睡十分鐘|doc", "午睡時間分期還款表|doc", "「欠覺」債務協商會|event", "午睡時數存款帳戶上線|web", "全國午睡時數銀行開幕|event", "借據少一個句點，退件|doc", "兩點到四點不對保告示|poster", "「我沒睡，在閉眼對保」|doc", "鼻涕泡泡鑑價：破了|doc", "利息算法：多還五分鐘|doc", "催收員唱搖籃曲，自己睡著|mic", "枕頭套抵押品送洗|box", "午睡時數信用評分|web", "逾期午睡的利息爭議|doc", "鬧鐘當保證人，被按掉|doc"],
+      xiaowu: ["精裝書借閱借據|book", "利息：參考資料多還一本|book", "書塔抵押鑑價，請勿碰|doc", "圖書館擴建貸款對保|map", "世界最高書塔還清慶功宴|event", "還款條件見第 214 頁|book", "借據太厚，改成精裝|book", "催繳信寫成讀書心得|doc", "保證人是一本字典|book", "精裝書抵押，壓得很穩|book", "疊書協商會，桌子不夠|map", "契約附錄三百頁打字|doc", "信用評分：借書從不逾期|web", "抵押書被抽走，書塔倒了|book", "還款計畫做成書籤|card"],
+    },
+    host: {
+      dog: ["牛郎出勤前洗頭排班表|doc", "出勤吹整月票（泡泡加量）|card", "看板照前一晚泡泡護髮|photo", "店內加設洗頭指名席|map", "坐洗部聯名泡泡生日祭|event", "香檳塔被倒成洗髮精塔|food", "熱毛巾不夠，向隔壁借|box", "冰桶被拿去裝洗頭水|box", "陪客人聊洗髮精三小時|mic", "送客時頭髮還在冒泡|event", "看板照背景泡泡太多重拍|photo", "店內排行獎品改護髮券|card", "名片背面印「泡泡加量」|card", "No.1 指定洗頭師預約|card", "休息室申請放洗頭椅|doc", "「洗完頭再營業」標語|poster", "定型液被拿去吹泡泡|box", "泡泡頭被客人誇成新造型|photo"],
+      nugget: ["收店後早餐外送十二份|food", "名片背面加印早餐券|card", "店內點心加雞塊拼盤|food", "開香檳口號改「不要沾醬」|mic", "早餐店包場開早晨生日祭|event", "客人指名雞塊拼盤點到我|card", "被誤認是店裡的新人|sign", "初回自我介紹：我不是早餐|mic", "番茄醬瓶誤放上香檳塔|food", "幫桌時太香被客人點菜|food", "香檳塔旁禁放沾醬告示|poster", "看板照被修成炸物色|photo", "送客時被塞一包沾醬|box", "員工餐請別附醬料包|food", "稱讚稿只寫兩格求救|doc", "收店牛郎排隊買蛋餅|food", "「我是設計師」名牌加大|sign", "早餐店門口被當集合點|map"],
+      apple: ["生日祭蛋糕試做三款|food", "香檳塔改蘋果汽水塔|food", "轉盤決定今晚幫桌順序|wheel", "馬卡龍塔挑戰香檳塔|food", "七層蛋糕生日祭大典|event", "勸客人別吃我頭上的蘋果|doc", "蛋糕上的花名寫錯字|food", "轉盤抽本月看板位置|wheel", "用蛋糕安撫等太久的客人|food", "生日祭蠟燭吹不熄應變|event", "切蛋糕儀式走位彩排|event", "看板照要拿蛋糕還是蘋果|photo", "收店後甜點打包服務|box", "轉盤指針老是停在新人|wheel", "甜點吧要擺香檳塔旁邊|map", "店內排行獎品：蛋糕一年份|card", "蘋果被誤當成生日祭裝飾|event"],
+      raccoon: ["大王看板照・第一版|photo", "看板照・第二版「再閃一點」|photo", "看板照・第三版加金框|photo", "看板照・第四版燈泡全開|sign", "「還是第一版好」看板換回|sign", "金幣疊成香檳塔（借的）|coin", "名片燙金再加燙金|card", "披風卡在旋轉門送客中|event", "No.1 爭奪戰自己頒自己|event", "開香檳口號改了十一次|mic", "鏡球不夠閃退貨|box", "被誇太閃，要求再閃一點|doc", "「小費是借你的」說明書|doc", "王座搬進店內貴賓席|map", "看板燈泡電費報告|doc", "生日祭花籃全要金色|event", "店內排行榜要掛王冠|poster", "花名從大王改成大大王|sign"],
+      captain: ["迎賓口號改「全員就位」|mic", "船員兼差陪聊訓練|book", "甲板卡拉OK裝設|mic", "防晃香檳塔工程|map", "海上俱樂部首航生日祭|event", "客人本指名一根蘿蔔|card", "蘿蔔誤登店內排行榜|poster", "送客送到碼頭揮手|event", "看風向決定香檳開瓶方向|doc", "暈船客人陪聊改陪看海|food", "船長帽借新人拍看板照|photo", "航海日誌改營業日報|book", "救生圈造型名片|card", "舵輪改裝香檳塔轉台|map", "下船前花名點名表|doc", "海上卡拉OK被海鷗評分|mic", "港口看板太亮被當燈塔|map"],
+      mole: ["地下一樓店面勘查|map", "樓梯間頭燈照明|sign", "包廂再往下挖一層|map", "礦石水晶吊燈安裝|map", "地下三樓俱樂部開幕|event", "工地帽當生日祭皇冠|tool", "看板照拍到一半找帽子|photo", "挖到了！客人的名片夾|card", "地下三樓收訊加強|web", "迷路客人引導看板|sign", "送客上樓爬三百階|event", "香檳塔倒在坑道裡|food", "店內排行榜挖出一個錯字|poster", "頭燈當舞台追光|mic", "牛郎名片改成礦工證|card", "鏡球裝在坑道口|map", "失物招領：一頂工地帽|poster"],
+      cat: ["店門口台階迎賓位|sign", "香檳空箱改貓咪包廂|box", "店貓開放場內指名|card", "店貓登上本月排行|poster", "店貓生日祭（準時下班）|event", "香檳塔第一杯被推下桌|food", "名片夾整盒被推下桌|card", "「喵＝今天不加班」翻譯牌|sign", "冰桶被當成午睡處|box", "客人只想摸貓不指名|card", "看板照只拍到貓屁股|photo", "十二點整貓叫全員收工|doc", "招財貓爪印章蓋指名表|card", "迎賓地毯被抓花|map", "生日祭花籃被鑽進去|event", "送客台階被佔走|map", "點歌本被坐住不能翻|book"],
+      julie: ["午場「兩點到四點勿擾」|poster", "開香檳口號改氣音版|mic", "包廂沙發換成午睡沙發|map", "陪聊改講睡前故事|book", "全國首家午睡俱樂部|event", "鼻涕泡泡被當成香檳泡|food", "我沒睡，我在閉眼檢查菜單|doc", "生日祭蠟燭等她醒再點|event", "稱讚台詞少一個句點|doc", "叫醒只能輕拍沙發|doc", "打呼被當成點歌|mic", "看板照閉眼也算數|photo", "店內排行：最不吵人獎|poster", "枕頭套繡上指名花名|card", "鬧鐘禁止帶進包廂|poster", "睡夢中舉手被當加點|doc", "卡拉OK兩點後關靜音|mic"],
+      xiaowu: ["新人稱讚話術手冊|book", "開香檳口號全集|book", "精裝書塔取代香檳塔|book", "店內圖書角（請勿碰）|map", "書塔香檳塔雙塔生日祭|event", "陪聊冷場：第 214 頁有寫|book", "花名取名參考書目|book", "No.1 爭奪戰歷年紀錄冊|book", "送客伴手禮改精裝書|box", "冰桶旁書塔防潮|box", "誰動了我的參考資料|doc", "牛郎讀書會（真的在讀）|event", "看板照背景疊書牆|photo", "營業日報裝訂成精裝本|book", "名片改做成書籤|card", "點歌本歌詞錯字校對|book", "客人生日祭禮物：書塔|event"],
+    },
+    club: {
+      dog: ["坐洗部員工唱歌包廂|bed", "包廂熱毛巾換泡泡毛巾|box", "小舞台乾冰換泡泡機|mic", "坐洗部尾牙包場・泡泡加量|event", "坐洗部十週年・泡泡淹大廳|event", "少爺領位前先洗手（洗頭）|doc", "客人唱完要求順便沖頭|tool", "點歌本泡到泡泡起皺|book", "麥克風套泡泡防滑處理|mic", "跑馬燈：歡迎坐洗部蒞臨|sign", "划拳輸的人幫贏的按頭|doc", "公關髮型被泡泡吹亂賠償|doc", "包廂沙發泡泡清不掉|map", "洗髮精被當成開瓶秀|food", "台語金曲合唱・副歌加泡泡|mic", "大廳水晶燈泡泡擦亮|event"],
+      nugget: ["小菜盤全部撤掉沾醬|food", "點單加一格「不要沾醬」|doc", "早餐店員工慶功包廂|bed", "早餐同業聯誼・划拳大賽|event", "早餐公會春酒・包下全館|event", "少爺把我當下酒菜端走|food", "名片加印：我是設計師|card", "客人問有沒有附大冰奶|food", "炸物拼盤撞臉協調會|food", "果盤醬料碟離我三公尺|doc", "打烊後廚房借炸早餐|food", "早上七點來開門（不行）|sign", "熱毛巾有炸物香客訴|doc", "公關稱讚「好酥」要改詞|doc", "划拳口令「蘿蔔糕一份」|mic", "寄酒櫃名牌寫成雞排|sign"],
+      apple: ["媽媽桑生日蛋糕外送|food", "包廂甜點拼盤改版|food", "大廳裝甜點轉盤|wheel", "媽媽桑生日・七層蛋糕塔|event", "周年慶・甜點車繞全館|event", "果盤師傅別切我頭上蘋果|doc", "果盤雕成金元寶造型|food", "蛋糕上寫「生意興隆」|food", "點心車在包廂間迷路|map", "轉盤轉到「再唱一首」|wheel", "客人吃了蛋糕就不划拳了|doc", "生日歌合唱排練・三聲部|mic", "蛋糕蠟燭觸動灑水頭|event", "蘋果造型冰桶訂製|box", "公關稱讚詞：比蛋糕甜|book", "甜點會員卡跟寄酒卡合併|card"],
+      raccoon: ["大王包廂裝潢・第七版|map", "大王包廂裝潢・第八版|map", "水晶燈加到第九盞|event", "金箔牆貼到第十層|map", "還是第一版包廂好|map", "大王進場紅地毯再閃一點|event", "小費金幣說是借的處理|card", "王冠卡在水晶燈上|event", "點歌本封面全部燙金|book", "麥克風鑲水鑽・第三版|mic", "跑馬燈字要再閃一點|sign", "披風被旋轉門夾住|doc", "開瓶秀要配金色煙火|event", "公關排排站・站位改十次|map", "金色紅包袋要再金一點|card", "包廂鏡面天花板照不夠閃|map"],
+      captain: ["船員下船洗塵包廂|bed", "包廂改成船艙主題|map", "出航壯行會・全員就位|event", "船公司尾牙包場|event", "金招財號・海上酒會首航|event", "蘿蔔要不要算人頭|doc", "包廂點名多一根蘿蔔|doc", "迪斯可球轉到客人暈船|event", "船長外套寄放衣帽間|box", "划拳口令改成「起錨」|mic", "那卡西改唱討海歌|mic", "寄酒卡改成船票樣式|card", "少爺領位要喊左滿舵|doc", "果盤擺成一艘船|food", "散場叫車改叫接駁船|map", "蘿蔔誤收進冰桶處理|box"],
+      mole: ["礦工下工洗塵包廂|bed", "水晶燈太亮・包廂調暗|event", "頭燈主題包廂|map", "礦業公司尾牙包場|event", "挖到大礦脈慶功宴|event", "失物招領：工地帽十二頂|box", "包廂地毯被挖一個洞|map", "划拳出拳都變成挖|doc", "寄酒櫃挖出前年的酒|box", "點歌本被當礦石登記|book", "電梯直達地下三樓包廂|map", "公關稱讚「挖到寶了」|mic", "跑馬燈錯字挖出來改|sign", "紅地毯底下有坑道|map", "果盤裡挖到一顆地瓜|food", "工地帽改裝成冰桶|box"],
+      cat: ["門口招財貓就位|sign", "招財手擺動角度調整|sign", "大廳台階貓專屬席|map", "招財貓排班表・六點下班|doc", "招財貓金身揭幕典禮|event", "把點歌本推下桌|book", "紅包袋被佔來睡覺|card", "旋轉門前台階被佔|map", "名片盒變成貓窩|box", "招財手招到隔壁客人|sign", "跑馬燈加一句：喵|sign", "公關排排站多一隻貓|photo", "麥克風被推下小舞台|mic", "開瓶秀軟木塞被追走|food", "貓爪印章蓋在收據上|card", "冰桶被當紙箱坐進去|box"],
+      julie: ["跑馬燈錯字校對|sign", "酒單少一個句點|poster", "包廂門把掛勿擾牌|sign", "兩點到四點試麥克風禁令|doc", "全國午睡日・包廂開放睡|event", "鼻涕泡泡被當泡泡機|mic", "我沒睡，我在閉眼點歌|mic", "熱毛巾被拿去蓋眼睛|box", "沙發太軟客人睡著處理|bed", "公關名片校稿・少個句點|card", "那卡西改彈搖籃曲|mic", "開店前精神喊話太大聲|event", "划拳改成小聲版|doc", "水晶燈加裝調光開關|event", "尾牙致詞稿標點全面檢查|doc", "包廂打呼聲被評九十九分|mic"],
+      xiaowu: ["酒單改成精裝本|book", "點歌本重新裝訂|book", "幹部手冊・第 214 頁|book", "包廂改成讀書會專用|bed", "金招財藏書閣開幕|event", "點歌本照書號排序|book", "划拳口令出處查證|doc", "書塔擋住包廂電視|map", "寄酒卡改成借書證|card", "客人問第 214 頁唱哪首|mic", "參考資料疊在吧台別碰|book", "果盤底下墊精裝書|food", "開瓶秀歷史考據報告|doc", "媽媽桑傳記・精裝限量版|book", "公關稱讚詞出處加註腳|doc", "小費紅包夾在書裡找不到|card"],
+    },
   };
   const KIND_OF = {}; Object.values(IND_JOBS).forEach(cs => Object.values(cs).forEach(a => a.forEach(e => { const [t, k] = e.split('|'); KIND_OF[t] = k; })));
+  // 臨檢理由（管理員伯伯開的罰單）：每一行專家寫的
+  const RAID_WHY = {
+    gang: ["逃跑路線佔用消防通道", "繩梯垂下來擋到曬衣服", "地道沒申請路面挖掘", "接應車停在紅線上", "夜行衣沒有反光條", "面具沒寫名字", "把風的在走廊睡著", "搬贓物沒走貨梯", "超過晚上十點作案擾鄰", "偷錯：是伯伯的拖鞋"],
+    loan: ["借據用蠟筆寫看不清楚", "利息蘋果放到發芽", "催收情書寫錯門牌", "半夜唱歌催收走音", "金庫是鞋盒沒上鎖", "招牌寫地下其實在三樓", "抵押蘿蔔擋住逃生門", "對保章蓋成貓爪印", "收據寫在餐巾紙上", "營業時間寫看心情"],
+    host: ["香檳塔太高擋到灑水頭", "看板照比本人帥太多", "開香檳口號吵醒管理員", "鏡球太閃，伯伯睡不著", "生日祭花籃堵住樓梯", "送客送到管理員室門口", "店內排行貼上大樓公告欄", "名片塞進每戶信箱", "安可唱到第三遍", "管理員伯伯沒被指名"],
+    club: ["水晶燈太閃，伯伯睡不著", "跑馬燈把伯伯名字打錯", "划拳聲吵醒伯伯養的鳥", "軟木塞飛進管理室", "果盤太大卡在電梯門", "紅地毯鋪到隔壁大樓", "招財貓揮手打到郵差", "金蔥彩帶堵住排水孔", "那卡西佔用伯伯的板凳", "公關排排站擋住信箱"],
+    any: ['走廊太吵', '招牌太閃', '沒有登記訪客'],
+  };
   const indOf = k => INDUSTRIES[k] ? k : 'design';
   const jobsOf = (ind, client) => { const a = (IND_JOBS[indOf(ind)] || {})[client]; if (!a) return [CLIENTS[client].jobs, CLIENTS[client].other]; const t = a.map(e => e.split('|')[0]); return [t.slice(0, 5), t.slice(5)]; };
   const wpick = (w, r = Math.random) => { let x = r() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) { x -= w[i]; if (x < 0) return i; } return w.length - 1; };
@@ -300,9 +370,12 @@ window.CompanyRules = (() => {
     const req = [];   // 條件：某項能力 ≥ n
     if (tag === 'talk') req.push([3, 5]);
     if (d.m > 3 && !opt.easy && r() < .65) { const i = wpick(IND.w, r); /* 產業常考的能力 */ if (!req.some(q => q[0] === i)) req.push([i, 3 + Math.floor(r() * Math.min(3, 1 + stage + (tag ? 1 : 0)))]); }
-    const net = S.base * d.k * d.m * ppl * mult, gross = Math.round(net / (1 - SALARY));
-    return { id: 'c' + now.toString(36) + (seq++), client, title, seriesNo, m: d.m, ppl, req, tag, gross, posted: now, easy: !!opt.easy,
+    const net = S.base * d.k * d.m * ppl * mult * (IND.gray ? GRAY_PAY : 1), gross = Math.round(net / (1 - SALARY));   // 灰色產業多賺三成
+    const c = { id: 'c' + now.toString(36) + (seq++), client, title, seriesNo, m: d.m, ppl, req, tag, gross, posted: now, easy: !!opt.easy, ind,
       expires: tag === 'super' ? now + SUPER_LIFE * 60000 : tag === 'rush' ? now + 120 * 60000 : now + 240 * 60000 };
+    if (ind === 'club' && !opt.easy && (opt.staff || []).length && r() < CLUB_NOM) c.nom = pick(opt.staff, r);   // 指名（員工 id）
+    if (ind === 'loan' && !opt.easy) c.principal = Math.max(100, Math.round(gross / 10) * 10);   // 放款的本金
+    return c;
   }
   // 教學案：雞塊、3 秒、一定成功
   const tutorialCase = now => ({ id: 'tut', client: 'nugget', title: '「不要沾醬」識別標誌', seriesNo: 0, m: .05, ppl: 1, req: [], tag: '', gross: 70, posted: now, expires: now + 864e5, tutorial: true });
@@ -315,7 +388,8 @@ window.CompanyRules = (() => {
     p += team.reduce((a, s) => a + (s.lv - 1) * .01, 0) / Math.max(1, team.length);
     if (team.some(s => s.special && s.key === 'julie')) p += .15;
     if (team.some(s => s.special && s.key === 'dog')) p = 1 - (1 - p) * (top(team, 'dog') ? .8 : .9);
-    p = c.tutorial || c.easy ? 1 : Math.max(.1, Math.min(.98, p));
+    if (c.scouted) p += c.scouted.bonus;   // 強盜：踩點過
+    p = c.tutorial || c.easy || c.scoutOf ? 1 : Math.max(.1, Math.min(.98, p));   // 踩點一定成功
     let m = c.m;
     const spd = team.reduce((a, s) => a + s.st[0], 0) / Math.max(1, team.length);
     m *= 1.1 - .04 * spd;
@@ -344,6 +418,8 @@ window.CompanyRules = (() => {
     if (has('cat')) mods += top(team, 'cat') ? .2 : .1;
     if (has('apple')) mods += (top(team, 'apple') ? .5 : .3) * .1;
     const mt = mastOf(team); if (mt) mods += mt * MAST_PAY;
+    if (c.nom && team.some(s => s.id === c.nom)) mods += CLUB_TIP;   // 酒店：指名的人去，幫我派會優先派他
+    if (c.principal && !c.dun) mods -= loanBad(team);   // 錢莊：呆帳的機會（談判強的人比較好）
     return { pl, ev: pl.p * (g * (1 + mods) - sal) + (1 - pl.p) * (g * FAIL_PAY - sal / 2) };
   }
   function autoPick(c, idle) {
@@ -368,7 +444,13 @@ window.CompanyRules = (() => {
     const pl = plan(c, team, ctx);
     let m = pl.m; const napped = pl.napper && r() < .3; if (napped) m *= 1.1;
     const ok = r() < pl.p;
-    return { id: 'j' + now.toString(36) + (seq++), c, team: team.map(s => s.id), start: now, end: now + m * 60000, ok, great: ok && r() < (team.some(s => s.special && s.key === 'julie') ? .6 : .3), napped, p: pl.p, tip: team.some(s => s.special && s.key === 'apple') && r() < (top(team, 'apple') ? .5 : .3), bonus: 0 };
+    const raid = isGray(c) && !c.tutorial && !c.scoutOf && r() < RAID;   // 灰色產業：一成被臨檢（開工時就決定；踩點不會）
+    const ind = indOf(c.ind), extra = {};
+    if (c.scoutOf) extra.scout = true;
+    if (ind === 'club') extra.prime = clubPrime(now);
+    if (c.scouted && ok) extra.wrong = r() < c.scouted.wrong;
+    if (c.principal && !c.dun) { extra.lent = c.principal; extra.bad = ok && !raid && r() < loanBad(team); }
+    return { ...extra, raid, raidWhy: raid ? pick(RAID_WHY[indOf(c.ind)] || RAID_WHY.any, r) : '', id: 'j' + now.toString(36) + (seq++), c, team: team.map(s => s.id), start: now, end: now + m * 60000, ok, great: ok && !c.scoutOf && r() < (team.some(s => s.special && s.key === 'julie') ? .6 : .3), napped, p: pl.p, tip: team.some(s => s.special && s.key === 'apple') && r() < (top(team, 'apple') ? .5 : .3), bonus: 0 };
   }
   // 結案單
   function settle(job, team, ctx = {}) {
@@ -386,14 +468,18 @@ window.CompanyRules = (() => {
       if (job.bonus) mods.push([job.betWon ? '突發狀況・賭贏了' : '突發狀況', job.bonus]);
       if (ctx.souvenir) mods.push(['紀念品（老客戶）', .05]);
       if (ctx.equip) mods.push(['設備', ctx.equip * EQUIP_BOOST]);
+      if (job.prime) mods.push(['營業時段（晚上 8 點到凌晨 2 點）', CLUB_PRIME]);
+      const nom = c.nom && team.find(s => s.id === c.nom); if (nom) mods.push(['指名小費（' + staffName(nom) + '）', CLUB_TIP]);
     }
-    const base = job.ok ? gross : Math.round(gross * FAIL_PAY);
+    if (job.raid || job.wrong || job.bad) mods.length = 0;   // 被臨檢：做白工；偷錯、呆帳：沒有加成
+    const base = job.raid || job.bad ? 0 : job.wrong ? Math.round(gross * GANG_WRONG_PAY) : job.ok ? gross : Math.round(gross * FAIL_PAY);
     const extra = mods.map(([t, k]) => [t, Math.round(gross * k)]);
-    const salaryFull = Math.round(gross * SALARY), salary = job.ok ? salaryFull : Math.round(salaryFull / 2);
+    const salaryFull = Math.round(gross * SALARY), salary = job.ok && !job.raid && !job.wrong && !job.bad ? salaryFull : Math.round(salaryFull / 2);
     const tot = team.reduce((a, s) => a + shares(s), 0) || 1;
     const per = team.map(s => [s, Math.round(salaryFull * shares(s) / tot), Math.round(salary * shares(s) / tot)]);
-    const net = base + extra.reduce((a, x) => a + x[1], 0) - per.reduce((a, x) => a + x[2], 0);
-    return { ok: job.ok, base, extra, salary: per.reduce((a, x) => a + x[2], 0), per, net };
+    const back = job.lent && !job.bad ? job.lent : 0;   // 錢莊：本金收回（呆帳就沒了）
+    const net = base + back + extra.reduce((a, x) => a + x[1], 0) - per.reduce((a, x) => a + x[2], 0);
+    return { ok: job.ok && !job.raid && !job.bad, raid: !!job.raid, wrong: !!job.wrong, bad: !!job.bad, back, lent: job.lent || 0, base, extra, salary: per.reduce((a, x) => a + x[2], 0), per, net };
   }
   // 結案後員工拿經驗、升級（能力隨機一項 +1，最多 5）
   function gainExp(s, n, r = Math.random) {
@@ -408,5 +494,5 @@ window.CompanyRules = (() => {
   const incidentCost = (stage, k) => Math.round(STAGES[stage].base * 60 * 3 * k * 10) / 10 > 0 ? Math.max(100, Math.round(STAGES[stage].base * 60 * 3 * k / 10) * 10) : 100;
 
   return { api, STAGES, DURS, STATS, SPECIALS, SPECIES, COLORS, CLIENTS, INCIDENTS, EQUIP, EQUIP_BOOST, SALARY, BOARD_EVERY, BOARD_MAX, SUPER_LIFE, FREE_REFRESH, MAX_LV,
-    KINDS, kindOf, INDUSTRIES, IND_KEYS, indOf, jobsOf, pick, fmt, dur, clock, odds, staffName, shares, expNeed, skillFits, expect, MAST_PAY, MAST_SPEED, mastOf, top, fixMast, newStaff, applicants, vipApplicants, hireFee, listFee, newCase, tutorialCase, plan, autoPick, start, settle, gainExp, trainPrice, overtimePrice, incidentCost };
+    KINDS, kindOf, INDUSTRIES, IND_KEYS, indOf, jobsOf, isGray, GRAY_PAY, RAID, RAID_WHY, CLUB_TIP, CLUB_PRIME, clubPrime, needsScout, scoutCase, scoutResult, loanBad, dunCase, GANG_WRONG_PAY, pick, fmt, dur, clock, odds, staffName, shares, expNeed, skillFits, expect, MAST_PAY, MAST_SPEED, mastOf, top, fixMast, newStaff, applicants, vipApplicants, hireFee, listFee, newCase, tutorialCase, plan, autoPick, start, settle, gainExp, trainPrice, overtimePrice, incidentCost };
 })();

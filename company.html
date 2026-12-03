@@ -25,7 +25,8 @@
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/company-office.js?v=20261125c"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/company-rules.js?v=20261203b"></script>
+    <script src="assets/company-rules.js?v=20261203c"></script>
+    <script src="assets/company-themes.js?v=20261203c"></script>
     <style>
 :root { --ink: #26303a; --sub: #6a7884; --teal: #2f7d90; --sub2: #51606d; --paper: #f2f6f8; --bg2: #dfe3e6; }
 /* 毛玻璃介面（跟 docs/plans/company/ui.css 的樣張同一套） */
@@ -404,6 +405,218 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
 .ind.on { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(143,211,224,.35); }
 .ind .it { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .ind .it b { font-weight: 500; font-size: 14px; letter-spacing: .12em; margin-right: 2px; }
 .ind small { display: block; font-size: 11px; color: var(--sub); letter-spacing: .05em; line-height: 1.6; margin-top: 3px; } .ind small.ex { font-size: 10px; }
+
+/* 灰色產業、臨檢（2026-12-03） */
+.ind.gray { background-image: repeating-linear-gradient(135deg, rgba(60,60,70,.05) 0 6px, transparent 6px 12px); }
+.kv.raid .rstamp { display: inline-block; margin-right: 6px; padding: 0 5px; border: 1.5px solid #b33a2f; color: #b33a2f; border-radius: 3px; font-weight: 600; letter-spacing: .1em; transform: rotate(-4deg); }
+
+/* ===== 灰色產業的主題風格（2026-12-03 使用者：切換到這四個產業時順便改變系統風格；樣張階段，只在試玩版）=====
+   套在夜間模式上（html 強制加 night），再換自己的顏色；辦公室畫面上面疊一層燈光（.hero 的 ::after 被換掉、#scene::after） */
+html.th-gang { --ink: #e4e8f0; --sub: #8a93a8; --teal: #e8c25a; --sub2: #a9b2c4; --paper: #141824; --bg2: #0e1119; }
+/* 強盜集團・秘密據點（2026-12-03 樣張）：作戰板配色（深藍黑＋黃銅）、目標卡是牛皮紙檔案夾（迴紋針＋「機密」紅章）、員工頭像是量身高的嫌犯照、分贓單是藍圖紙、按鈕是黃銅鉚釘牌 */
+html.th-gang body { background: radial-gradient(ellipse at 50% -10%, #1c2440, #0b0e16 65%) fixed; }
+html.th-gang .glass { background: rgba(20,24,36,.82); border: 1px solid rgba(232,194,90,.22); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+html.th-gang .hd { position: relative; background: #0d1018 !important; border: 1px dashed rgba(228,232,240,.45); box-shadow: inset 0 0 0 4px #0d1018, inset 0 0 0 5px rgba(232,194,90,.35), 0 8px 24px rgba(0,0,0,.5); }
+html.th-gang .hd::before, html.th-gang .hd::after { content: ''; position: absolute; top: -6px; width: 34px; height: 13px; background: linear-gradient(rgba(233,223,194,.85), rgba(214,200,160,.85)); box-shadow: 0 1px 2px rgba(0,0,0,.4); pointer-events: none; }
+html.th-gang .hd::before { left: 14px; transform: rotate(-8deg); } html.th-gang .hd::after { right: 14px; transform: rotate(7deg); }
+html.th-gang .hd h1 { color: #f2efe6; font-weight: 700; letter-spacing: .35em; text-shadow: 1px 1px 0 rgba(201,71,58,.7); }
+html.th-gang .np { background: linear-gradient(#2a2f3c, #181b24) !important; color: #f2efe6 !important; border: 1px solid #4a5266 !important; border-radius: 3px !important; font-family: 'Noto Sans TC', sans-serif !important; font-weight: 700 !important; letter-spacing: .3em !important; filter: none !important; text-shadow: none !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 0 #07080c !important; background-image: radial-gradient(circle at 35% 35%, #fff3c4 0 1px, #8a6a20 1.5px 2.5px, transparent 3px), radial-gradient(circle at 35% 35%, #fff3c4 0 1px, #8a6a20 1.5px 2.5px, transparent 3px), linear-gradient(#2a2f3c, #181b24) !important; background-size: 8px 8px, 8px 8px, auto !important; background-position: 3px 50%, calc(100% - 3px) 50%, 0 0 !important; background-repeat: no-repeat !important; }
+html.th-gang .np::before, html.th-gang .np::after { display: none !important; }
+html.th-gang .kp .glass { position: relative; background: linear-gradient(#e8c25a, #e8c25a) left 10px top 0 / 28px 3px no-repeat, rgba(20,24,36,.85); }
+html.th-gang .kp b { color: #f2efe6; }
+html.th-gang .card { position: relative; background: linear-gradient(170deg, #dcc48e, #c9ad74) !important; color: #2a2014 !important; border: 1px solid #8a6f40 !important; border-radius: 4px 12px 4px 4px !important; box-shadow: 0 2px 0 #6e5630, 0 8px 18px rgba(0,0,0,.45) !important; }
+html.th-gang .card h3 { color: #2a2014; } html.th-gang .card .who, html.th-gang .card .pay small { color: #5e4a2a !important; } html.th-gang .card .pay { color: #2a2014; font-weight: 500; }
+html.th-gang .card .chip { background: rgba(42,32,20,.08) !important; color: #3a2c18 !important; border-color: rgba(42,32,20,.45) !important; }
+html.th-gang .card::before { content: ''; position: absolute; top: -6px; left: 30px; width: 8px; height: 22px; border: 2px solid #9aa3b8; border-radius: 5px; border-bottom-color: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); pointer-events: none; }
+html.th-gang .card::after { content: '機密'; position: absolute; right: 14px; bottom: 12px; font-family: 'Noto Sans TC', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .3em; color: #b33a2f; border: 2px solid #b33a2f; border-radius: 2px; padding: 1px 3px 1px 6px; transform: rotate(-10deg); opacity: .75; pointer-events: none; }
+html.th-gang .card.big { box-shadow: 0 2px 0 #6e5630, 0 0 0 2px #e8c25a, 0 8px 18px rgba(0,0,0,.45) !important; }
+html.th-gang .ava.job { background: linear-gradient(rgba(169,200,238,.25) 1px, transparent 1px) 0 0 / 6px 6px, linear-gradient(90deg, rgba(169,200,238,.25) 1px, transparent 1px) 0 0 / 6px 6px, #1d3f78 !important; box-shadow: inset 0 0 0 1.5px #a9c8ee !important; }
+html.th-gang .ava:not(.job), html.th-gang .dex .c { background: repeating-linear-gradient(#aeb3bf 0 7px, #858b99 7px 8px), #aeb3bf !important; box-shadow: inset 0 0 0 1.5px #4a5266 !important; }
+html.th-gang .bar { background: rgba(232,194,90,.14); } html.th-gang .bar i { background: linear-gradient(90deg, #b8913f, #e8c25a); box-shadow: 0 0 6px rgba(232,194,90,.6); }
+html.th-gang .pips i { background: rgba(232,194,90,.15); } html.th-gang .pips i.f { background: #e8c25a !important; box-shadow: 0 0 4px rgba(232,194,90,.7) !important; }
+html.th-gang .dot { background: #c9473a; box-shadow: 0 0 0 3px rgba(201,71,58,.25), 0 0 8px rgba(255,90,70,.9); animation: thRec 1.2s steps(1) infinite; }
+@keyframes thRec { 50% { opacity: .25; } }
+html.th-gang .chip { background: rgba(232,194,90,.1); color: #e8c25a; border-color: rgba(232,194,90,.45); }
+html.th-gang .chip.gold { background: #0d1018 !important; color: #f2efe6 !important; border: 1px dashed #f2efe6 !important; }
+html.th-gang .tabs { background: rgba(13,16,24,.94); border: 1px dashed rgba(228,232,240,.35); } html.th-gang .tabs span.on { color: #e8c25a; text-shadow: none; }
+html.th-gang .tabs span.on::after { background: #c9473a !important; box-shadow: 0 0 6px #ff6a5a !important; width: 6px !important; height: 6px !important; margin-left: -3px !important; border-radius: 50% !important; }
+html.th-gang .seg3 span.on { background: #e8c25a; color: #141824; }
+html.th-gang .ph { color: #e8c25a; }
+html.th-gang .toast { background: linear-gradient(#f2e6c4, #e2d2a6) !important; color: #2a2014 !important; border: none !important; border-radius: 2px !important; box-shadow: 0 6px 16px rgba(0,0,0,.5) !important; }
+html.th-gang .toast::before { background: #c9473a; box-shadow: none; border-radius: 1px; width: 7px; height: 7px; }
+html.th-gang .lvup { background: rgba(232,194,90,.1); border-color: rgba(232,194,90,.45); color: #e8c25a; }
+/* 分贓單：藍圖紙，上面印「分贓單　閱後即焚」 */
+html.th-gang #sheet { background: linear-gradient(#161a26, #0d1018) !important; border: 1px dashed rgba(228,232,240,.4); }
+html.th-gang #sheet .rc { background: linear-gradient(rgba(169,200,238,.18) 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(90deg, rgba(169,200,238,.18) 1px, transparent 1px) 0 0 / 10px 10px, #1d3f78 !important; color: #eef4fb; border: 2px solid #a9c8ee !important; border-radius: 2px !important; box-shadow: inset 0 0 0 4px #1d3f78, inset 0 0 0 5px rgba(169,200,238,.45), 0 6px 16px rgba(0,0,0,.5) !important; padding-top: 40px; }
+html.th-gang #sheet .rc::before { content: '分贓單　閱後即焚'; position: absolute; left: 0; right: 0; top: 0; padding: 9px 0 7px; text-align: center; font-weight: 700; font-size: 12px; letter-spacing: .4em; color: #1d3f78; background: #eef4fb; border-bottom: 2px solid #a9c8ee; }
+html.th-gang #sheet .rc, html.th-gang #sheet .rc h2, html.th-gang #sheet .rc .ln, html.th-gang #sheet .rc .who, html.th-gang #sheet .rc span { color: #eef4fb !important; }
+html.th-gang #sheet .rc .lb { color: #ffd27a !important; } html.th-gang #sheet .rc .ln.sub span { color: #a9c8ee !important; }
+html.th-gang #sheet .rc .ln { border-color: rgba(169,200,238,.35) !important; } html.th-gang #sheet .rc .ln.tot { border-top: 1px dashed #eef4fb !important; } html.th-gang #sheet .rc .ln.tot .v { color: #ffd27a !important; font-weight: 500; }
+html.th-gang #sheet .rc .up { color: #9fe0a8 !important; } html.th-gang #sheet .rc .dn { color: #ff9a8a !important; }
+html.th-gang #sheet .rc .lvup { background: rgba(255,210,122,.12); border-color: rgba(255,210,122,.45); color: #ffd27a; }
+html.th-gang #sheet .rc .ava.job { box-shadow: inset 0 0 0 1.5px #eef4fb !important; }
+/* 按鈕：主要＝黃銅鉚釘牌（四角鉚釘、壓印字）、次要＝黑布縫白線、強攻＝紅色警示牌、關＝金庫轉盤 */
+html.th-gang .cta button.main, html.th-gang .btns button.main, html.th-gang .app .ft button, html.th-gang .eq button:not(.got), html.th-gang .note button {
+  background-color: #c9a046 !important; background-image: radial-gradient(circle at 35% 35%, #fff3c4 0 1px, #8a6a20 1.5px 2.5px, transparent 3px), radial-gradient(circle at 35% 35%, #fff3c4 0 1px, #8a6a20 1.5px 2.5px, transparent 3px), radial-gradient(circle at 35% 35%, #fff3c4 0 1px, #8a6a20 1.5px 2.5px, transparent 3px), radial-gradient(circle at 35% 35%, #fff3c4 0 1px, #8a6a20 1.5px 2.5px, transparent 3px), linear-gradient(#f2d27a, #c9a046 55%, #a8802e) !important; background-size: 8px 8px, 8px 8px, 8px 8px, 8px 8px, auto !important; background-position: 5px 5px, calc(100% - 5px) 5px, 5px calc(100% - 5px), calc(100% - 5px) calc(100% - 5px), 0 0 !important; background-repeat: no-repeat !important;
+  color: #2a1e08 !important; font-weight: 700; text-shadow: 0 1px 0 rgba(255,240,190,.7), 0 -1px 0 rgba(90,60,10,.5); border: 1px solid #5a4210 !important; border-radius: 4px !important; box-shadow: inset 0 1px 0 #fff0b8, inset 0 -2px 0 #7a5a18, 0 4px 0 #3a2a08, 0 8px 16px rgba(0,0,0,.5) !important; transition: transform .08s; }
+html.th-gang .cta button.main:active, html.th-gang .btns button.main:active, html.th-gang .app .ft button:active, html.th-gang .eq button:not(.got):active, html.th-gang .note button:active { transform: translateY(3px); box-shadow: inset 0 1px 0 #fff0b8, inset 0 -2px 0 #7a5a18, 0 1px 0 #3a2a08 !important; }
+html.th-gang .cta button.main:disabled, html.th-gang .btns button.main:disabled { opacity: 1; filter: saturate(.4) brightness(.55); }
+html.th-gang .cta button:not(.main), html.th-gang .btns button:not(.main) { background: #12151e !important; color: #f2efe6 !important; border: 1px solid #2a2f3c !important; border-radius: 6px !important; outline: 1px dashed rgba(242,239,230,.55); outline-offset: -5px; box-shadow: 0 4px 0 #05060a, 0 8px 16px rgba(0,0,0,.45) !important; }
+html.th-gang .cta button:not(.main):active, html.th-gang .btns button:not(.main):active { transform: translateY(3px); box-shadow: 0 1px 0 #05060a !important; }
+html.th-gang .row .mini { background: repeating-linear-gradient(-45deg, #b33a2f 0 6px, #8a2a22 6px 12px) !important; color: #fff !important; border: 1px solid #ff8a7a !important; border-radius: 4px !important; padding: 5px 10px !important; font-weight: 700; text-shadow: 0 1px 0 rgba(0,0,0,.4); box-shadow: 0 2px 0 #4a120e !important; }
+html.th-gang .row .mini:active { transform: translateY(2px); box-shadow: none !important; }
+html.th-gang .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-radius: 50% !important; letter-spacing: 0 !important; color: #f2efe6 !important; font-weight: 700; background: radial-gradient(circle, #2a2f3c 0 9px, transparent 9.5px), repeating-conic-gradient(#9aa3b8 0 4deg, #4a5266 4deg 15deg) !important; box-shadow: 0 0 0 2px #4a5266, 0 2px 0 #05060a !important; }
+
+html.th-loan { --ink: #efe8d2; --sub: #9fb5a3; --teal: #e0b84a; --sub2: #b9c7b4; --paper: #1d2b24; --bg2: #16221c; }
+/* 地下錢莊・帳房（2026-12-03 樣張）：深綠配朱紅和黃銅；借據卡是米色帳簿紙（紅直格、左邊票根撕線、右下紅色圓章「借」）、收據是老帳簿、提示是紅單 */
+html.th-loan body { background: radial-gradient(ellipse at 50% -10%, #24382e, #0e1712 65%) fixed; }
+html.th-loan .glass { background: rgba(26,40,33,.85); border: 1px solid rgba(224,184,74,.22); box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+html.th-loan .hd { position: relative; background: linear-gradient(#a8321f, #7e2214) !important; border: 3px solid #4a2a14; box-shadow: inset 0 0 0 2px #e0b84a, inset 0 0 0 4px #7e2214, 0 8px 22px rgba(0,0,0,.5); }
+html.th-loan .hd::before, html.th-loan .hd::after { content: ''; position: absolute; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff3c4, #c99a3e 55%, #6a4a14); pointer-events: none; }
+html.th-loan .hd::before { left: 6px; } html.th-loan .hd::after { right: 6px; }
+html.th-loan .hd h1 { color: #f5d98a; text-shadow: 0 1px 0 #4a1008; } html.th-loan .hd a, html.th-loan .hd .bk { color: #f3dcc0 !important; }
+html.th-loan .np { background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 9px, rgba(0,0,0,.12) 9px 10px), linear-gradient(#7a4a22, #5a3416) !important; color: #f3e2c0 !important; border: 1px solid #2a160a !important; border-radius: 3px !important; filter: none !important; text-shadow: 0 -1px 0 rgba(0,0,0,.6), 0 1px 0 rgba(255,220,170,.25) !important; box-shadow: inset 0 1px 0 rgba(255,220,170,.3), 0 2px 0 #1a0e06 !important; }
+html.th-loan .np::before, html.th-loan .np::after { background: radial-gradient(circle at 35% 35%, #fff3c4, #c99a3e 55%, #6a4a14) !important; box-shadow: none !important; }
+html.th-loan .kp .glass { background: linear-gradient(90deg, transparent 6px, rgba(168,40,30,.55) 6px 7px, transparent 7px) , rgba(26,40,33,.88); border-bottom: 3px double rgba(224,184,74,.5); }
+html.th-loan .kp b { color: #f3e2c0; }
+html.th-loan .card { position: relative; background: linear-gradient(90deg, rgba(168,40,30,.13) 1px, transparent 1px) 62px 0 / 22px 100%, linear-gradient(#f3ecd6, #e6dabb) !important; color: #3b3220 !important; border: 1px solid #b9a67a !important; border-top: 3px double #a8281e !important; border-radius: 3px !important; box-shadow: 0 2px 0 #8a7a54, 0 8px 18px rgba(0,0,0,.4) !important; }
+html.th-loan .card h3 { color: #2a2014; } html.th-loan .card .who, html.th-loan .card .pay small { color: #6b5a3a !important; } html.th-loan .card .pay { color: #8c2f24; font-weight: 500; }
+html.th-loan .card .chip { background: rgba(168,40,30,.07) !important; color: #7a2a1e !important; border-color: rgba(168,40,30,.45) !important; }
+html.th-loan .card::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 64px; border-left: 2px dotted rgba(59,50,32,.35); pointer-events: none; }
+html.th-loan .card::after { content: '借'; position: absolute; right: 14px; bottom: 10px; width: 26px; height: 26px; border: 2px solid #b33a2f; border-radius: 50%; color: #b33a2f; font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 14px; line-height: 24px; text-align: center; transform: rotate(-12deg); opacity: .72; box-shadow: inset 0 0 0 2px rgba(179,58,47,.25); pointer-events: none; }
+html.th-loan .card.big { box-shadow: 0 2px 0 #8a7a54, 0 0 0 2px #e0b84a, 0 8px 18px rgba(0,0,0,.4) !important; }
+html.th-loan .ava.job { background: linear-gradient(rgba(168,40,30,.28) 1px, transparent 1px) 0 0 / 8px 8px, linear-gradient(90deg, rgba(168,40,30,.28) 1px, transparent 1px) 0 0 / 8px 8px, #f6efd9 !important; box-shadow: inset 0 0 0 1.5px #a8281e !important; }
+html.th-loan .ava:not(.job), html.th-loan .dex .c { background: radial-gradient(circle at 50% 30%, #3f7a5a, #1a3a2a 75%) !important; box-shadow: inset 0 0 0 1.5px #c99a3e, inset 0 0 0 3px rgba(26,40,33,.8) !important; }
+html.th-loan .bar { background: rgba(224,184,74,.14); } html.th-loan .bar i { background: linear-gradient(90deg, #8a2a1e, #c8402e); box-shadow: 0 0 6px rgba(200,64,46,.6); }
+html.th-loan .seg i { background: rgba(224,184,74,.16) !important; } html.th-loan .seg i.f { background: #c99a3e !important; box-shadow: 0 0 3px rgba(224,184,74,.5) !important; } html.th-loan .seg.hi i.f { background: #f5d98a !important; }
+html.th-loan .pips i { background: rgba(224,184,74,.15); } html.th-loan .pips i.f { background: #c99a3e !important; box-shadow: none !important; }
+html.th-loan .dot { background: #c8402e; box-shadow: 0 0 0 3px rgba(200,64,46,.25), 0 0 8px rgba(255,110,80,.8); }
+html.th-loan .chip { background: rgba(224,184,74,.1); color: #e0b84a; border-color: rgba(224,184,74,.45); }
+html.th-loan .chip.gold { background: linear-gradient(#b8321f, #8a2414) !important; color: #f5d98a !important; border: 1px solid #e0b84a !important; }
+html.th-loan .tabs { background: rgba(18,30,24,.95); border: 1px solid rgba(224,184,74,.3); } html.th-loan .tabs span.on { color: #f5d98a; text-shadow: none; }
+html.th-loan .tabs span.on::after { background: #b8321f !important; box-shadow: inset 0 0 0 1px #f3dcc0 !important; width: 8px !important; height: 8px !important; margin-left: -4px !important; border-radius: 1px !important; bottom: -9px !important; }
+html.th-loan .seg3 span.on { background: #b8321f; color: #f5d98a; }
+html.th-loan .ph { color: #e0b84a; }
+html.th-loan .toast { background: linear-gradient(#b8321f, #8e2416) !important; color: #f5d98a !important; border: none !important; border-radius: 2px !important; box-shadow: inset 0 0 0 2px #8e2416, inset 0 0 0 3px rgba(245,217,138,.5), 0 6px 16px rgba(0,0,0,.5) !important; }
+html.th-loan .toast::before { background: #f5d98a; box-shadow: none; }
+html.th-loan .lvup { background: rgba(224,184,74,.1); border-color: rgba(224,184,74,.45); color: #f5d98a; }
+/* 收據：老帳簿（米色紙、紅直格），上面紅條印「收據　有借有還」 */
+html.th-loan #sheet { background: linear-gradient(#1f3029, #121c17) !important; }
+html.th-loan #sheet .rc { background: linear-gradient(90deg, rgba(168,40,30,.16) 1px, transparent 1px) 0 0 / 24px 100%, linear-gradient(#f6efd9, #ebdfbf) !important; color: #3b3220; border: 1px solid #b9a67a !important; border-radius: 2px !important; box-shadow: 0 6px 16px rgba(0,0,0,.45) !important; padding-top: 40px; }
+html.th-loan #sheet .rc::before { content: '收據　有借有還'; position: absolute; left: 0; right: 0; top: 0; padding: 9px 0 7px; text-align: center; font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 12px; letter-spacing: .4em; color: #f5d98a; background: #a8281e; border-bottom: 3px double #f3e2c0; }
+html.th-loan #sheet .rc, html.th-loan #sheet .rc h2, html.th-loan #sheet .rc .ln, html.th-loan #sheet .rc .who, html.th-loan #sheet .rc span { color: #3b3220 !important; }
+html.th-loan #sheet .rc .lb { color: #a8281e !important; } html.th-loan #sheet .rc .ln.sub span { color: #7a6544 !important; }
+html.th-loan #sheet .rc .ln { border-color: rgba(59,50,32,.25) !important; } html.th-loan #sheet .rc .ln.tot { border-top: 3px double #a8281e !important; } html.th-loan #sheet .rc .ln.tot .v { color: #a8281e !important; font-weight: 700; }
+html.th-loan #sheet .rc .up { color: #2f6e47 !important; } html.th-loan #sheet .rc .dn { color: #b33a2f !important; }
+html.th-loan #sheet .rc .lvup { background: rgba(168,40,30,.07); border-color: rgba(168,40,30,.35); color: #7a2a1e; }
+/* 按鈕：主要＝朱紅印章（米色雙框、印泥顆粒）、次要＝木牌（木紋、刻字）、催收＝算盤珠、關＝銅錢（中間方孔） */
+html.th-loan .cta button.main, html.th-loan .btns button.main, html.th-loan .app .ft button, html.th-loan .eq button:not(.got), html.th-loan .note button {
+  background: radial-gradient(rgba(255,210,180,.16) 1px, transparent 1.5px) 0 0 / 5px 5px, radial-gradient(rgba(90,10,0,.22) 1px, transparent 1.5px) 2px 3px / 7px 7px, linear-gradient(#c43a26, #a02818) !important; color: #fbecd2 !important; font-weight: 700; text-shadow: 0 1px 0 rgba(80,10,0,.6);
+  border: none !important; border-radius: 5px !important; box-shadow: inset 0 0 0 3px #b0301e, inset 0 0 0 5px #f3dcc0, inset 0 0 0 6px rgba(160,40,24,.6), 0 4px 0 #5a140a, 0 8px 16px rgba(0,0,0,.5) !important; transition: transform .08s; }
+html.th-loan .cta button.main:active, html.th-loan .btns button.main:active, html.th-loan .app .ft button:active, html.th-loan .eq button:not(.got):active, html.th-loan .note button:active { transform: translateY(3px); box-shadow: inset 0 0 0 3px #b0301e, inset 0 0 0 5px #f3dcc0, 0 1px 0 #5a140a !important; }
+html.th-loan .cta button.main:disabled, html.th-loan .btns button.main:disabled { opacity: 1; filter: saturate(.45) brightness(.6); }
+html.th-loan .cta button:not(.main), html.th-loan .btns button:not(.main) { background: repeating-linear-gradient(90deg, rgba(0,0,0,0) 0 11px, rgba(0,0,0,.13) 11px 12px), linear-gradient(#7a4a22, #5a3416) !important; color: #f3e2c0 !important; border: 1px solid #2a160a !important; border-radius: 5px !important; text-shadow: 0 -1px 0 rgba(0,0,0,.6), 0 1px 0 rgba(255,220,170,.25); box-shadow: inset 0 1px 0 rgba(255,220,170,.3), 0 4px 0 #1a0e06, 0 8px 16px rgba(0,0,0,.45) !important; }
+html.th-loan .cta button:not(.main):active, html.th-loan .btns button:not(.main):active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,220,170,.3), 0 1px 0 #1a0e06 !important; }
+html.th-loan .row .mini { background: radial-gradient(ellipse 5px 7px at 9px 50%, #e8b46a, #8a5a2e 70%, transparent 75%), radial-gradient(ellipse 5px 7px at calc(100% - 9px) 50%, #e8b46a, #8a5a2e 70%, transparent 75%), linear-gradient(#3a2a1a, #241a10) !important; color: #f5d98a !important; border: 1px solid #8a5a2e !important; border-radius: 999px !important; padding: 5px 20px !important; box-shadow: 0 2px 0 #120a04 !important; }
+html.th-loan .row .mini:active { transform: translateY(2px); box-shadow: none !important; }
+html.th-loan .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-radius: 50% !important; letter-spacing: 0 !important; color: #f5d98a !important; font-size: 11px !important; font-weight: 700;
+  background: linear-gradient(#1a2a22, #1a2a22) center / 15px 15px no-repeat, radial-gradient(circle, #e0b84a 0 55%, #f5d98a 58%, #8a6a20 63% 70%, transparent 72%) !important; box-shadow: inset 0 0 0 9px transparent, 0 2px 0 #0a120e !important; outline: 1px solid rgba(138,106,32,.0); }
+
+html.th-host { --ink: #f4e8fa; --sub: #c39bd8; --teal: #e86fb3; --sub2: #d2b4e2; --paper: #241433; --bg2: #1a0f26; }
+html.th-host .glass { background: rgba(48,26,70,.7); border-color: rgba(232,111,179,.28); box-shadow: 0 8px 24px rgba(0,0,0,.35), 0 0 0 1px rgba(232,111,179,.08); }
+html.th-host .card { border: 1px solid rgba(232,111,179,.45); }
+html.th-host .cta button.main { background: #e86fb3; color: #2a1036; border-color: #e86fb3; border-radius: 999px; box-shadow: 0 0 16px rgba(232,111,179,.5); }
+html.th-host .chip { background: rgba(242,210,122,.12); color: #f2d27a; border-color: rgba(242,210,122,.5); }
+html.th-host .tabs span.on { text-shadow: 0 0 10px rgba(232,111,179,.9); }
+html.th-host #scene::after { content: ''; position: absolute; inset: -40px; pointer-events: none; background-image: radial-gradient(circle, rgba(255,255,255,.55) 0 1.2px, transparent 2px), radial-gradient(circle, rgba(232,111,179,.55) 0 1.2px, transparent 2px); background-size: 34px 26px, 47px 31px; background-position: 0 0, 13px 9px; animation: thBall 9s linear infinite; mix-blend-mode: screen; }
+@keyframes thBall { to { background-position: 340px 0, 483px 9px; } }
+html.th-host .hero::before { background: linear-gradient(#2a1240, #1a0f26); }
+
+html.th-club { --ink: #f6e9c6; --sub: #c9a35a; --teal: #e0b84a; --sub2: #d8c08a; --paper: #1a1408; --bg2: #120d05; }
+html.th-club .glass { background: rgba(34,26,12,.78); border: 1px solid rgba(201,163,90,.55); box-shadow: 0 8px 24px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,220,140,.06); }
+html.th-club .card { border-left: 3px solid #b33a2f; }
+html.th-club .cta button.main { background: linear-gradient(#e7c66e, #b8913f); color: #1a1408; border-color: #e0b84a; border-radius: 6px; box-shadow: 0 6px 18px rgba(201,163,90,.35); }
+html.th-club .chip { background: rgba(179,58,47,.16); color: #f0a08f; border-color: rgba(179,58,47,.55); }
+html.th-club .tabs span.on { text-shadow: 0 0 10px rgba(224,184,74,.9); }
+html.th-club #scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 120px 50px at 50% 0%, rgba(255,226,150,.32), transparent 75%), radial-gradient(circle at 20% 30%, rgba(255,240,190,1) 0 1.5px, transparent 3px), radial-gradient(circle at 72% 22%, rgba(255,240,190,.9) 0 1px, transparent 2px), radial-gradient(circle at 44% 60%, rgba(255,240,190,.8) 0 1px, transparent 2px), radial-gradient(circle at 88% 70%, rgba(255,240,190,.8) 0 1px, transparent 2px); animation: thSparkle 1.6s steps(2) infinite; mix-blend-mode: screen; }
+@keyframes thSparkle { 50% { opacity: .55; } }
+html.th-club .hero::before { background: linear-gradient(#2a1f0c, #120d05); }
+/* 酒店經營的整套樣張（2026-12-03 使用者：場景、介面造型、員工換裝、用詞全換）：招牌跑馬燈、包廂預約單、帳單 */
+html.th-club body { background: radial-gradient(ellipse at 50% -10%, #3a1610, #120d05 60%) fixed; }
+html.th-club .hd { position: relative; border: 1.5px solid #c9a35a; box-shadow: 0 0 0 3px #120d05, 0 0 0 4px rgba(201,163,90,.45), 0 8px 24px rgba(0,0,0,.5); }
+html.th-club .hd::after { content: ''; position: absolute; inset: 4px; border-radius: inherit; pointer-events: none; border: 2px dotted #f5d98a; animation: thBulb .9s steps(1) infinite; }
+@keyframes thBulb { 50% { border-color: #7a5a20; } }
+html.th-club .hd h1 { color: #f5d98a; text-shadow: 0 0 8px rgba(245,217,138,.7), 0 0 18px rgba(224,184,74,.45); font-family: 'Noto Serif TC', serif; }
+html.th-club .card { position: relative; background: linear-gradient(170deg, #2e1f0c, #1a1207 70%); border: 1px solid rgba(201,163,90,.7); box-shadow: inset 0 0 0 3px #1a1207, inset 0 0 0 4px rgba(201,163,90,.35), 0 6px 18px rgba(0,0,0,.45); border-left: 1px solid rgba(201,163,90,.7); }
+html.th-club .card::after { content: '金招財'; position: absolute; right: 16px; bottom: 14px; font-family: 'Noto Serif TC', serif; font-size: 10px; letter-spacing: .15em; color: #c9473a; border: 1.5px solid #c9473a; border-radius: 3px; padding: 2px 4px 2px 6px; transform: rotate(-8deg); opacity: .8; pointer-events: none; }
+html.th-club .card.big { box-shadow: inset 0 0 0 3px #1a1207, inset 0 0 0 4px rgba(245,217,138,.8), 0 0 16px rgba(224,184,74,.35); }
+html.th-club .ava.job { background: radial-gradient(circle at 35% 30%, #6e1c17, #2a0c0a) !important; box-shadow: inset 0 0 0 1.5px #c9a35a, 0 0 8px rgba(224,184,74,.3) !important; }
+html.th-club .ava.job canvas { filter: sepia(.35) saturate(1.2) brightness(1.08); }
+html.th-club #sheet { background: linear-gradient(#24190a, #160f06) !important; border: 1.5px solid #c9a35a; box-shadow: inset 0 0 0 4px #160f06, inset 0 0 0 5px rgba(201,163,90,.4), 0 -10px 30px rgba(0,0,0,.6); }
+html.th-club #sheet h3, html.th-club #sheet h2 { color: #f5d98a; }
+html.th-club #sheet .kv { border-top: 1px dashed rgba(201,163,90,.45); }
+html.th-club .tabs { border: 1.5px solid #c9a35a; background: rgba(26,18,8,.92); }
+html.th-club .tabs span.on { color: #f5d98a; }
+html.th-club .hdname, html.th-club .plate { filter: sepia(.6) saturate(1.6) hue-rotate(-10deg) brightness(.95); }
+/* 酒店經營・介面造型第二版（2026-12-03 使用者：樣張要連 UI 風格一起換）：銘牌變燙金招牌、金額卡四角包金、員工頭像改絨布、能力條香檳金、結帳單變紙本帳單、提示紙條變金邊名片 */
+html.th-club .np { background: linear-gradient(#2a0d0a, #120604) !important; color: #f5d98a !important; border: 1.5px solid #c9a35a !important; box-shadow: inset 0 0 0 2px #120604, inset 0 0 0 3px rgba(201,163,90,.55), 0 0 10px rgba(224,184,74,.25) !important; text-shadow: 0 0 6px rgba(245,217,138,.6) !important; filter: none !important; }
+html.th-club .np::before, html.th-club .np::after { background: #e0b84a !important; box-shadow: none !important; }
+html.th-club .kp .glass { background: linear-gradient(#c9a35a,#c9a35a) left 5px top 5px/8px 1px no-repeat, linear-gradient(#c9a35a,#c9a35a) left 5px top 5px/1px 8px no-repeat, linear-gradient(#c9a35a,#c9a35a) right 5px top 5px/8px 1px no-repeat, linear-gradient(#c9a35a,#c9a35a) right 5px top 5px/1px 8px no-repeat, linear-gradient(#c9a35a,#c9a35a) left 5px bottom 5px/8px 1px no-repeat, linear-gradient(#c9a35a,#c9a35a) left 5px bottom 5px/1px 8px no-repeat, linear-gradient(#c9a35a,#c9a35a) right 5px bottom 5px/8px 1px no-repeat, linear-gradient(#c9a35a,#c9a35a) right 5px bottom 5px/1px 8px no-repeat, linear-gradient(170deg, #2e1f0c, #1a1207); }
+html.th-club .kp b { color: #f5d98a; text-shadow: 0 0 8px rgba(245,217,138,.35); }
+html.th-club .ava, html.th-club .dex .c { background: radial-gradient(circle at 50% 30%, #7a1a20, #3a0a0e 75%) !important; box-shadow: inset 0 0 0 1.5px #c9a35a, inset 0 0 0 3px rgba(26,18,7,.8) !important; }
+html.th-club .bar { background: rgba(201,163,90,.15); } html.th-club .bar i { background: linear-gradient(90deg, #b8913f, #f5d98a); box-shadow: 0 0 6px rgba(245,217,138,.7); }
+html.th-club .pips i { background: rgba(201,163,90,.18); } html.th-club .pips i.f { background: #e0b84a !important; box-shadow: 0 0 4px rgba(245,217,138,.8) !important; }
+html.th-club .dot { background: #e0b84a; box-shadow: 0 0 0 3px rgba(224,184,74,.2), 0 0 8px rgba(245,217,138,.9); }
+html.th-club .cta button:not(.main) { background: rgba(26,18,8,.85); color: #f5d98a; border: 1px solid rgba(201,163,90,.6); }
+html.th-club .tabs span.on::after { background: #e0b84a !important; box-shadow: 0 0 6px #f5d98a !important; }
+html.th-club .tabs em.c { background: #e0b84a; color: #1a1408; }
+html.th-club .seg3 span.on { background: linear-gradient(#e7c66e, #b8913f); color: #1a1408; }
+html.th-club .ph { color: #c9a35a; }
+html.th-club .toast { background: linear-gradient(170deg, #2e1f0c, #1a1207) !important; color: #f5d98a !important; border: 1px solid #c9a35a !important; box-shadow: inset 0 0 0 2px #1a1207, inset 0 0 0 3px rgba(201,163,90,.4), 0 8px 20px rgba(0,0,0,.5) !important; }
+html.th-club .toast::before { background: #f5d98a; box-shadow: 0 0 0 3px rgba(224,184,74,.25), 0 0 8px #f5d98a; }
+html.th-club .lvup { background: rgba(224,184,74,.12); border-color: rgba(224,184,74,.45); color: #f5d98a; }
+html.th-club .chip.gold { background: rgba(179,58,47,.25); color: #f5d98a; border-color: #c9a35a; }
+html.th-club #roster > div + div, html.th-club .panel > div + div { border-color: rgba(201,163,90,.25) !important; }
+/* 結帳單 → 紙本帳單：米色紙、上面印店名、下面撕線 */
+html.th-club #sheet .rc { background: linear-gradient(#f8efd8, #efe2c2) !important; color: #3b2a14; border: none !important; border-radius: 2px !important; box-shadow: 0 6px 16px rgba(0,0,0,.45) !important; padding-top: 40px; padding-bottom: 22px;
+  -webkit-mask: linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/12px 6px repeat-x; mask: linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/12px 6px repeat-x; }
+html.th-club #sheet .rc::before { content: '金招財大酒店　帳單'; position: absolute; left: 0; right: 0; top: 0; padding: 9px 0 7px; text-align: center; font-family: 'Noto Serif TC', serif; font-size: 12px; letter-spacing: .4em; color: #f5d98a; background: #7a1a14; border-bottom: 2px solid #c9a35a; }
+html.th-club #sheet .rc, html.th-club #sheet .rc h2, html.th-club #sheet .rc .ln, html.th-club #sheet .rc .who, html.th-club #sheet .rc span { color: #3b2a14 !important; }
+html.th-club #sheet .rc .lb { color: #8c2f24 !important; } html.th-club #sheet .rc .ln.sub span { color: #7a6544 !important; }
+html.th-club #sheet .rc .ln { border-color: rgba(59,42,20,.25) !important; } html.th-club #sheet .rc .ln.tot { border-top: 1px dashed #3b2a14 !important; } html.th-club #sheet .rc .ln.tot .v { color: #8c2f24 !important; font-weight: 500; }
+html.th-club #sheet .rc .up { color: #2f6e47 !important; } html.th-club #sheet .rc .dn { color: #b33a2f !important; }
+html.th-club #sheet .rc .lvup { background: rgba(140,47,36,.08); border-color: rgba(140,47,36,.35); color: #6b2a1c; }
+html.th-club #sheet .rc .kv span { color: #5a4528 !important; }
+html.th-club #sheet .rc .ava { background: radial-gradient(circle at 50% 30%, #7a1a20, #3a0a0e 75%) !important; }
+/* 酒店經營・按鈕（2026-12-03 使用者：按鈕有辦法加樣式嗎）
+   主要按鈕＝金牌：金色漸層、上亮下暗的浮雕邊、內圈一條細黑線、兩邊各一顆菱形金釘，每 4 秒一道反光斜斜掃過
+   次要按鈕＝黑絨布：黑底、金色雙線框、金字，兩邊小菱形
+   小按鈕（續攤）＝紅絨布小牌：紅底金虛線框；關閉＝金圈圓鈕 */
+html.th-club .cta button.main, html.th-club .btns button.main, html.th-club .app .ft button, html.th-club .eq button:not(.got), html.th-club .note button {
+  position: relative; overflow: hidden; background: linear-gradient(#fff0b8 0, #f0cf72 18%, #d4a646 52%, #b8862e 53%, #d9ad52 100%) !important; color: #3a2408 !important; font-weight: 600; text-shadow: 0 1px 0 rgba(255,244,200,.8);
+  border: 1px solid #6b4a12 !important; border-radius: 8px !important; box-shadow: inset 0 1px 0 #fff6d0, inset 0 -2px 0 #8a6216, inset 0 0 0 3px rgba(107,74,18,0), 0 0 0 1px rgba(20,12,4,.9), 0 4px 0 #4a3008, 0 8px 16px rgba(0,0,0,.45) !important; transition: transform .08s, box-shadow .08s; }
+html.th-club .cta button.main::before, html.th-club .btns button.main::before { content: ''; position: absolute; inset: 4px; border: 1px solid rgba(90,60,14,.55); border-radius: 5px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M4 0L8 4 4 8 0 4z' fill='%236b4a12'/%3E%3Cpath d='M4 1L5.5 2.5 4 4 2.5 2.5z' fill='%23fff3c4'/%3E%3C/svg%3E") left 8px center / 8px 8px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M4 0L8 4 4 8 0 4z' fill='%236b4a12'/%3E%3Cpath d='M4 1L5.5 2.5 4 4 2.5 2.5z' fill='%23fff3c4'/%3E%3C/svg%3E") right 8px center / 8px 8px no-repeat; }
+html.th-club .cta button.main::after, html.th-club .btns button.main::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: -40%; width: 26%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255,255,240,.75), transparent); transform: skewX(-20deg); animation: thShine 4s ease-in-out infinite; }
+@keyframes thShine { 0%, 70% { left: -40%; } 100% { left: 130%; } }
+html.th-club .cta button.main:active, html.th-club .btns button.main:active, html.th-club .app .ft button:active, html.th-club .eq button:not(.got):active, html.th-club .note button:active { transform: translateY(3px); box-shadow: inset 0 1px 0 #fff6d0, inset 0 -2px 0 #8a6216, 0 0 0 1px rgba(20,12,4,.9), 0 1px 0 #4a3008, 0 3px 8px rgba(0,0,0,.45) !important; }
+html.th-club .cta button.main:disabled, html.th-club .btns button.main:disabled { opacity: 1; filter: saturate(.55) brightness(.62); text-shadow: none; }
+html.th-club .cta button.main:disabled::after, html.th-club .btns button.main:disabled::after { display: none; }
+html.th-club .cta button:not(.main), html.th-club .btns button:not(.main) { position: relative; background: radial-gradient(ellipse at 50% 0%, #2e2012, #120c05 75%) !important; color: #f5d98a !important; border: 1px solid #c9a35a !important; border-radius: 8px !important;
+  box-shadow: inset 0 0 0 2px #120c05, inset 0 0 0 3px rgba(201,163,90,.55), 0 4px 0 #050302, 0 8px 16px rgba(0,0,0,.45) !important; text-shadow: 0 0 6px rgba(245,217,138,.45); }
+html.th-club .cta button:not(.main)::before, html.th-club .btns button:not(.main)::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M3.5 0L7 3.5 3.5 7 0 3.5z' fill='%23e0b84a'/%3E%3C/svg%3E") left 12px center / 7px 7px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cpath d='M3.5 0L7 3.5 3.5 7 0 3.5z' fill='%23e0b84a'/%3E%3C/svg%3E") right 12px center / 7px 7px no-repeat; }
+html.th-club .cta button:not(.main):active, html.th-club .btns button:not(.main):active { transform: translateY(3px); box-shadow: inset 0 0 0 2px #120c05, inset 0 0 0 3px rgba(201,163,90,.55), 0 1px 0 #050302 !important; }
+html.th-club .row .mini { background: linear-gradient(#8a1c22, #5a0e14) !important; color: #f5d98a !important; border: 1px solid #c9a35a !important; border-radius: 999px !important; padding: 5px 11px !important; box-shadow: inset 0 0 0 2px #5a0e14, inset 0 0 0 3px rgba(245,217,138,.45), 0 2px 0 #2a0608, 0 0 8px rgba(179,58,47,.35) !important; text-shadow: 0 0 4px rgba(245,217,138,.5); }
+html.th-club .row .mini:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px #5a0e14, inset 0 0 0 3px rgba(245,217,138,.45) !important; }
+html.th-club .hd2 .x { width: 30px; height: 30px; padding: 0 !important; border-radius: 50% !important; letter-spacing: 0 !important; color: #f5d98a !important; background: radial-gradient(circle at 40% 35%, #3a2410, #140c05) !important; box-shadow: inset 0 0 0 1.5px #c9a35a, inset 0 0 0 3px #140c05, inset 0 0 0 4px rgba(201,163,90,.45) !important; }
+html.th-club .chip.gold { cursor: pointer; background: linear-gradient(#7a1a14, #4a0c0a) !important; box-shadow: inset 0 0 0 1px #4a0c0a, inset 0 0 0 2px rgba(245,217,138,.35), 0 2px 0 #1a0604 !important; }
+html.th-club .tabs span.on::after { width: 7px !important; height: 7px !important; margin-left: -3.5px !important; bottom: -8px !important; transform: rotate(45deg); border-radius: 0 !important; }
+/* 能力格子（派人、員工頁）也跟著換色：酒店香檳金、強盜黃銅，滿格的亮一點 */
+html.th-club .seg i, html.th-gang .seg i { background: rgba(201,163,90,.18) !important; } html.th-club .seg i.f, html.th-gang .seg i.f { background: #c9a35a !important; box-shadow: 0 0 3px rgba(245,217,138,.6) !important; } html.th-club .seg.hi i.f, html.th-gang .seg.hi i.f { background: #f5d98a !important; box-shadow: 0 0 5px rgba(255,230,150,.9) !important; }
+/* 卡片右下角的章（金招財、機密、借）不要壓到標籤 */
+html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.th-loan .card .req { padding-right: 34px; }
+#scene { position: relative; }
 </style>
 </head>
 
@@ -475,7 +688,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-03b';
+    const PAGE_VER = '2026-12-03c';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -665,6 +878,15 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     const reqText = ([i, n]) => R.STATS[i][1] + ' ' + n + ' 以上';
     // 標籤的意思（使用者回報：新人看不懂要先談、大案、系列…）
     const TAG_TEXT = { super: '特好賺：錢是平常的三倍，很快就撤', rush: '急件：錢多五成，兩小時內沒人接就撤', big: '大案：多要一個人，錢多五成', talk: '要先談：要有談判 5 以上的人，錢多五成' };
+    // 灰色產業的招牌玩法說明（派人畫面）
+    const grayLines = (c, team) => { const L = [], ind = c.ind;
+        if (c.nom) { const s = staffById(c.nom); L.push('指名：客人指定' + (s ? R.staffName(s) : '一位已經離職的公關') + '，派他去多拿兩成五小費'); }
+        if (ind === 'club' && !c.tutorial) L.push(R.clubPrime(now()) ? '現在是營業時段（晚上 8 點到凌晨 2 點），開檯多三成' : '晚上 8 點到凌晨 2 點是營業時段，那時候開檯多三成（現在不是）');
+        if (c.scoutOf) L.push('先踩點：派一個人去看看，很快、不賺錢。踩點的人細心越高，等一下行動越容易成功；研究越高，越不會偷錯');
+        if (c.scouted) { const s = staffById(c.scouted.who); L.push('踩點過' + (s ? '（' + R.staffName(s) + '）' : '') + '：成功率 +' + Math.round(c.scouted.bonus * 100) + '%，偷錯的機會 ' + Math.round(c.scouted.wrong * 100) + '%（偷錯的話錢變一筐蘿蔔）'); }
+        if (c.principal && !c.dun) L.push('放款：開工先從錢櫃借出去 ' + R.fmt(c.principal) + '，做完連本帶利收回（利息就是案子的錢）。有機會變呆帳' + (team.length ? '（這組 ' + Math.round(R.loanBad(team) * 100) + '%）' : '') + '，談判越強越不會');
+        if (c.dun) L.push('催收：把呆帳的本金要回來（靠唱歌），要有談判 4 以上的夥計');
+        return L; };
     const tagLines = c => [c.tag && TAG_TEXT[c.tag], c.seriesNo ? '系列 ' + c.seriesNo + ' / 5：' + R.CLIENTS[c.client].who + '的連續委託，做完這件下一件才會來；五件都做完送紀念品' : ''].filter(Boolean);
     function openHelp() {
         const L = [['幾人', '這件要派幾個人去'], ['速度 3 以上', '條件：派去的人裡要有一位這項能力夠；不夠也能做，成功機率會掉'], ['成功機率', '開工前就寫好。沒成功叫「做砸了」：客人只付一成，薪水照扣一半'], ['做得好', '成功之後再加的運氣，多拿一成'],
@@ -674,6 +896,9 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         show(`<div class="hd2"><h2>看不懂的字</h2><button class="x" id="hClose">關</button></div><div class="panel glass" style="margin:0;padding:4px 14px">${L.map(([a, b]) => `<div class="kv" style="display:block;line-height:1.7;margin:0;padding:9px 0;border-bottom:1px solid rgba(120,140,155,.15)"><b style="display:block;font-size:12px">${a}</b><span>${b}</span></div>`).join('')}</div>`);
         $('hClose').onclick = hide;
     }
+    const grayChips = c => { let h = ''; if (c.nom) { const s = staffById(c.nom); h += `<span class="chip gold">指名・${esc(s ? R.staffName(s) : '已離職')}</span>`; }
+        if (R.needsScout(c)) h += '<span class="chip">還沒踩點</span>'; else if (c.scouted) h += `<span class="chip gold">踩點過・+${Math.round(c.scouted.bonus * 100)}%</span>`;
+        if (c.principal && !c.dun) h += `<span class="chip num">放款 ${R.fmt(c.principal)}</span>`; if (c.dun) h += '<span class="chip shu">催收</span>'; return h; };
     const tagChip = c => c.tag === 'super' ? '<span class="chip gold">特好賺</span>' : c.tag === 'rush' ? '<span class="chip shu">急件</span>' : c.tag === 'big' ? '<span class="chip gold">大案</span>' : c.tag === 'talk' ? '<span class="chip">要先談</span>' : '';
     const segHtml = (n, hi) => '<i class="seg' + (hi ? ' hi' : '') + '">' + [0, 1, 2, 3, 4].map(k => k < n ? '<i class="f"></i>' : '<i></i>').join('') + '</i>';
     const statsHtml = s => '<div class="st">' + R.STATS.map(([, lab], i) => `<span>${lab}${segHtml(s.st[i], s.st[i] >= 5)}</span>`).join('') + '</div>';
@@ -749,8 +974,8 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         const draw = () => {
             show(`<div class="hd2"><h2>${name ? '公司做哪一行？' : '換產業'}</h2>${name ? '' : '<button class="x" id="indX">關</button>'}</div>
               <div style="font-size:11px;color:var(--sub);letter-spacing:.06em;line-height:1.7;margin:-2px 2px 10px">委託人還是那幾位，但找你做的事不一樣；每一行常要的能力也不一樣。${name ? '之後可以花 ' + R.fmt(IND_PRICE) + ' 轉型。' : free ? '這次免費（以前的公司都算設計工作室）。' : '轉型用錢包付 ' + R.fmt(IND_PRICE) + '；委託板上的案子會一起換成新的這一行（特好賺的留著）。'}</div>
-              <div class="indl">${R.IND_KEYS.map(k => { const I = R.INDUSTRIES[k], f = IND_FOCUS(I.w), ex = R.jobsOf(k, 'nugget')[0].slice(1, 3).concat(R.jobsOf(k, 'raccoon')[0][0]);
-                return `<div class="ind glass${k === sel ? ' on' : ''}" data-i="${k}"><div class="it"><b>${I.name}</b>${!name && k === cur ? '<span class="chip mute">現在</span>' : ''}${f.length ? `<span class="chip">常要${f.join('、')}</span>` : '<span class="chip mute">什麼都要一點</span>'}</div><small>${I.say}</small><small class="ex">例如〈${ex.map(esc).join('〉〈')}〉</small></div>`; }).join('')}</div>
+              <div class="indl">${R.IND_KEYS.filter(k => k === cur || !R.INDUSTRIES[k].paused && (PREVIEW || !R.INDUSTRIES[k].preview)).map(k => { const I = R.INDUSTRIES[k], f = IND_FOCUS(I.w), ex = R.jobsOf(k, 'nugget')[0].slice(1, 3).concat(R.jobsOf(k, 'raccoon')[0][0]);
+                return `<div class="ind glass${k === sel ? ' on' : ''}${I.gray ? ' gray' : ''}" data-i="${k}"><div class="it"><b>${I.name}</b>${I.gray ? '<span class="chip">多賺三成・偶爾被臨檢</span>' : ''}${I.preview ? '<span class="chip mute">試玩</span>' : ''}${!name && k === cur ? '<span class="chip mute">現在</span>' : ''}${f.length ? `<span class="chip">常要${f.join('、')}</span>` : '<span class="chip mute">什麼都要一點</span>'}</div><small>${I.say}</small><small class="ex">例如〈${ex.map(esc).join('〉〈')}〉</small></div>`; }).join('')}</div>
               <div class="cta" style="margin-top:14px"><button class="main num" id="indOk" style="flex:1" ${!name && sel === cur ? 'disabled' : ''}>${name ? '就做' + R.INDUSTRIES[sel].name : sel === cur ? '選一個要換的' : '轉型成' + R.INDUSTRIES[sel].name + (price ? '・' + R.fmt(price) : '（免費）')}</button></div>`, { center: true, lock: !!name });
             document.querySelectorAll('.ind').forEach(e => e.onclick = () => { sel = e.dataset.i; draw(); });
             if ($('indX')) $('indX').onclick = hide;
@@ -831,7 +1056,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         const onBoard = S.board.filter(c => c.seriesNo).map(c => c.client).concat(S.jobs.filter(j => !j.collected && j.c.seriesNo).map(j => j.c.client));
         const superOn = S.board.some(c => c.tag === 'super');
         let c = null;
-        for (let k = 0; k < 6; k++) { c = R.newCase(S.stage, { now: at, series: S.series, onBoard, noSuper: superOn, ind: S.ind }); if (!S.board.some(b => b.title === c.title && b.client === c.client)) break; }   // 同一張不要貼兩次
+        for (let k = 0; k < 6; k++) { c = R.newCase(S.stage, { now: at, series: S.series, onBoard, noSuper: superOn, ind: S.ind, staff: S.staff.filter(s => !s.trial).map(s => s.id) }); if (!S.board.some(b => b.title === c.title && b.client === c.client)) break; }   // 同一張不要貼兩次
         if (!superOn && !c.seriesNo && S.adUntil > at && Math.random() < .1) { c.tag = 'super'; c.gross *= 2; c.expires = at + R.SUPER_LIFE * 60000; }
         S.board.push(c);
     }
@@ -839,21 +1064,25 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         j.fin = true;
         const team = j.team.map(staffById).filter(Boolean);
         const ctx = { souvenir: S.gifts.includes(j.c.client), equip: (S.equip[S.stage] || []).length };
-        j.res = R.settle(j, team, ctx);
+        if (j.scout) { const sc = team[0]; j.res = { ok: true, scout: true, base: 0, extra: [], salary: 0, per: [], net: 0 }; if (sc && j.orig) j.orig.scouted = R.scoutResult(sc); }   // 強盜：踩點回來，看踩點的人細心、研究
+        else j.res = R.settle(j, team, ctx);
         j.ups = [];
         team.forEach(s => { if (s.trial) { s.trial = false; j.trialOver = R.staffName(s); } s.job = null; s.done++; if (!j.ok) s.failed++; const ups = R.gainExp(s, j.ok ? (j.great ? 2 : 1) : 1); ups.forEach(([lv, i]) => j.ups.push([s.id, lv, i])); const dn = dexNote(s); dn.done++; dn.lv = Math.max(dn.lv, s.lv); });
         j.finAt = j.end;
-        j.team.forEach((id, k) => { evs.push({ k: 'bang', id, life: 1.3, made: Date.now() }); if (k === 0) evs.push({ k: 'float', id, life: 1.8, delay: .45, made: Date.now(), txt: (j.res.net < 0 ? '−' : '+') + R.fmt(Math.abs(j.res.net)).replace('−', ''), bad: !j.ok }); });   // 做完：每個人頭上冒「！」，接著第一位頭上飄「+$」
+        if (j.raid) { const same = S.board.filter(b => !b.tutorial && b.ind === j.c.ind), cut = Math.ceil(same.length / 2); same.sort(() => Math.random() - .5).slice(0, cut).forEach(b => { S.board = S.board.filter(x => x !== b); }); j.raidCut = cut; }   // 被臨檢：委託板上這一行的也被撤掉一半
+        j.team.forEach((id, k) => { evs.push({ k: 'bang', id, life: 1.3, made: Date.now() }); if (k === 0) evs.push({ k: 'float', id, life: 1.8, delay: .45, made: Date.now(), txt: j.scout ? '踩好了' : (j.res.net < 0 ? '−' : '+') + R.fmt(Math.abs(j.res.net)).replace('−', ''), bad: !j.res.ok || !!j.raid || !!j.wrong }); });   // 做完：每個人頭上冒「！」，接著第一位頭上飄「+$」
     }
 
     // ---------- 收款 ----------
     function collect(j) {
         if (j.collected) return null;
         j.collected = true;
+        if (j.scout) { if (j.orig) { j.orig.expires = Math.max(j.orig.expires, now() + 3600000); S.board.push(j.orig); } j.team.forEach((id, k) => evs.push({ k: 'hop', id, life: .55, delay: k * .08, made: Date.now() })); return null; }   // 強盜：踩點回來，案子貼回目標板（多留一小時）
+        if (j.res.bad) S.board.push(R.dunCase(j.c, now()));   // 錢莊：呆帳 → 借據簿多一張催收
         S.acct += j.res.net; S.jobsDone++; S.book.salary += j.res.salary || 0;
         if (j.res.net > 0) evs.push({ k: 'coins', id: j.team[0], life: 1.1, made: Date.now() }); j.team.forEach((id, k) => evs.push({ k: 'hop', id, life: .55, delay: k * .08, made: Date.now() }));   // 收款：跳錢幣、做的人彈一下（雞塊是麻糬跳）
         if (S.today.d !== today()) S.today = { d: today(), net: 0 };
-        S.today.net += j.res.net;
+        S.today.net += j.res.net - (j.res.lent || 0);   // 錢莊的本金開工時就從帳戶出去了，今天賺的只算利息
         let gift = null;
         const c = j.c;
         if (j.ok && c.seriesNo) {
@@ -875,7 +1104,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         S.jobs = S.jobs.filter(j => !j.collected); save(); render();
         show(`<div class="hd2"><h2>全部收款</h2><button class="x" id="xClose">關</button></div>
               <div class="rc glass" style="margin:0"><div class="lb"><span class="dot"></span>${ready.length} 件結案</div>
-              ${ready.map(j => `<div class="ln num"><span>〈${esc(j.c.title)}〉${j.ok ? '' : '<span class="dn">做砸了</span>'}</span><span class="${j.res.net < 0 ? 'dn' : ''}">${R.fmt(j.res.net)}</span></div>`).join('')}
+              ${ready.map(j => `<div class="ln num"><span>〈${esc(j.c.title)}〉${j.res && j.res.scout ? '<span>踩點回來了</span>' : j.res && j.res.raid ? '<span class="dn">被臨檢</span>' : j.res && j.res.bad ? '<span class="dn">變呆帳</span>' : j.res && j.res.wrong ? '<span class="dn">偷錯了</span>' : j.ok ? '' : '<span class="dn">做砸了</span>'}</span><span class="${j.res.net < 0 ? 'dn' : ''}">${R.fmt(j.res.net)}</span></div>`).join('')}
               <div class="ln tot num"><span>入帳公司帳戶</span><span class="v">${R.fmt(sum)}</span></div>
               ${upsHtml(ready.flatMap(j => j.ups))}${gifts.map(giftHtml).join('')}</div>
               <div class="cta"><button class="main" id="xOk" style="flex:1">收下</button></div>`, { center: true });
@@ -888,24 +1117,67 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         const gift = collect(j);
         S.jobs = S.jobs.filter(x => x !== j); save(); render();
         const cl = R.CLIENTS[c.client];
-        show(`<div class="rc glass" style="margin:0"><div class="lb${r.ok ? '' : ' bad'}"><span class="dot"${r.ok ? '' : ' style="background:#b33a2f;box-shadow:0 0 0 3px rgba(179,58,47,.2),0 0 8px rgba(179,58,47,.8)"'}></span>${c.tutorial ? '第一張結案單' : r.ok ? '結案單' : '做砸了'}</div>
+        if (j.scout) { const sc = j.orig && j.orig.scouted || { bonus: 0, wrong: .2 };   // 強盜：踩點回報（沒有錢）
+            show(`<div class="rc glass" style="margin:0"><div class="lb"><span class="dot"></span>踩點回報</div>
+              <h2>${jobHtml(c)}<span>〈${esc(c.title)}〉<div class="who">雇主・${esc(cl.who)}</div><div class="who">去踩點・${team.map(s => esc(R.staffName(s))).join('、') || '—'}</div></span></h2>
+              <div class="ln num" style="margin-top:10px"><span>行動成功率（細心 ${team[0] ? team[0].st[1] : '—'}）</span><span class="up">+${Math.round(sc.bonus * 100)}%</span></div>
+              <div class="ln num"><span>偷錯的機會（研究 ${team[0] ? team[0].st[2] : '—'}）</span><span>${Math.round(sc.wrong * 100)}%</span></div>
+              ${upsHtml(j.ups)}<div class="kv" style="display:block;line-height:1.7"><span>這件貼回目標板了，再派人去行動。踩點不賺錢、不付分紅。</span></div></div>
+              <div class="cta"><button class="main" id="xOk" style="flex:1">收下</button></div>`, { center: true });
+            $('xOk').onclick = hide; return; }
+        const baseLab = r.raid ? '（被臨檢，做白工）' : r.bad ? '（變呆帳，沒收到）' : r.wrong ? '（偷錯了，是一筐蘿蔔，賤價三成）' : r.ok ? '' : '（只付一成）';
+        show(`<div class="rc glass" style="margin:0"><div class="lb${r.ok ? '' : ' bad'}"><span class="dot"${r.ok ? '' : ' style="background:#b33a2f;box-shadow:0 0 0 3px rgba(179,58,47,.2),0 0 8px rgba(179,58,47,.8)"'}></span>${c.tutorial ? '第一張結案單' : r.raid ? '被臨檢了' : r.bad ? '變呆帳了' : r.wrong ? '偷錯了' : r.ok ? '結案單' : '做砸了'}</div>
               <h2>${jobHtml(c)}<span>〈${esc(c.title)}〉<div class="who">委託人・${esc(cl.who)}</div><div class="who">做的人・${team.map(s => esc(R.staffName(s))).join('、') || '—'}</div></span></h2>
-              <div class="ln num" style="margin-top:10px"><span>案子${r.ok ? '' : '（只付一成）'}</span><span>${R.fmt(r.base)}</span></div>
+              <div class="ln num" style="margin-top:10px"><span>${r.lent ? '利息' : '案子'}${baseLab}</span><span>${R.fmt(r.base)}</span></div>
+              ${r.back ? `<div class="ln num"><span>本金收回</span><span class="up">+${R.fmt(r.back)}</span></div>` : ''}
               ${r.extra.map(([t, v]) => `<div class="ln num"><span>${esc(t)}</span><span class="up">+${R.fmt(v)}</span></div>`).join('')}
-              <div class="ln num"><span>薪水（${r.ok ? '案子的三成' : '做砸了扣一半'}）</span><span class="dn">−${R.fmt(r.salary)}</span></div>
-              ${r.per.map(([s, full, paid]) => `<div class="ln sub num"><span>${esc(R.staffName(s))} Lv.${s.lv}・${R.shares(s).toFixed(1).replace('.0', '')} 份</span><span>${r.ok ? R.fmt(paid) : R.fmt(full) + ' → ' + R.fmt(paid)}</span></div>`).join('')}
+              <div class="ln num"><span>薪水（${r.ok && !r.wrong ? '案子的三成' : r.raid ? '被臨檢扣一半' : r.bad ? '呆帳扣一半' : r.wrong ? '偷錯了扣一半' : '做砸了扣一半'}）</span><span class="dn">−${R.fmt(r.salary)}</span></div>
+              ${r.per.map(([s, full, paid]) => `<div class="ln sub num"><span>${esc(R.staffName(s))} Lv.${s.lv}・${R.shares(s).toFixed(1).replace('.0', '')} 份</span><span>${full === paid ? R.fmt(paid) : R.fmt(full) + ' → ' + R.fmt(paid)}</span></div>`).join('')}
               <div class="ln tot num"><span>入帳公司帳戶</span><span class="v ${r.net < 0 ? 'dn' : ''}">${R.fmt(r.net)}</span></div>
               ${upsHtml(j.ups)}${gift ? giftHtml(gift) : ''}
-              ${!r.ok ? `<div class="kv" style="display:block;line-height:1.7"><span>${j.why ? '做砸的原因：' + esc(j.why) + '。' : '開工前寫的成功機率是' + R.odds(j.p) + '，這次運氣不好。'}做砸了客人只付一成、薪水扣一半。</span></div>` : ''}${j.spent ? `<div class="kv"><span>另外：突發狀況當時已經從公司帳戶付了 ${R.fmt(j.spent)}，不在上面這筆裡</span></div>` : ''}${j.trialOver ? `<div class="lvup"><b>${esc(j.trialOver)}試用期過了，轉正！</b></div>` : ''}
+              ${r.lent ? `<div class="kv" style="display:block;line-height:1.7"><span>${r.bad ? `借出去的本金 ${R.fmt(r.lent)} 收不回來了。借據簿多了一張「催收」：派談判 4 以上的夥計去唱歌，要得回本金。` : `本金 ${R.fmt(r.lent)} 開工時從錢櫃放出去，現在連本帶利收回來了。`}</span></div>` : ''}${r.wrong ? `<div class="kv" style="display:block;line-height:1.7"><span>目標拿錯了，搬回來一筐蘿蔔，只能賤價賣三成，分紅扣一半。踩點的人研究越高，越不會偷錯。</span></div>` : ''}
+              ${r.raid ? raidHtml(j, team) : ''}${!j.ok && !r.raid ? `<div class="kv" style="display:block;line-height:1.7"><span>${j.why ? '做砸的原因：' + esc(j.why) + '。' : '開工前寫的成功機率是' + R.odds(j.p) + '，這次運氣不好。'}做砸了客人只付一成、薪水扣一半。</span></div>` : ''}${j.spent ? `<div class="kv"><span>另外：突發狀況當時已經從公司帳戶付了 ${R.fmt(j.spent)}，不在上面這筆裡</span></div>` : ''}${j.trialOver ? `<div class="lvup"><b>${esc(j.trialOver)}試用期過了，轉正！</b></div>` : ''}
               ${c.tutorial ? `<div class="kv" style="display:block;line-height:1.8"><span>名片印好了：${esc(S.name)}・${ceo()}。<br>錢先扣員工薪水（三成），剩下進<b>公司帳戶</b>，存著搬家用。</span></div>` : ''}</div>
               <div class="cta"><button class="main" id="xOk" style="flex:1">收下</button></div>`, { center: true });
         $('xOk').onclick = () => { hide(); if (c.tutorial) { if (S.coach) S.coach = 5.5; save(); go(S.coach ? 'office' : 'staff'); } };   // 5.5：先講賺到的錢進哪裡（使用者：加到新手說明）
     }
 
+    // ---------- 灰色產業的主題風格（2026-12-03 樣張）：html 加 th-產業、強制夜間，分頁名字換成這一行的講法 ----------
+    const TH_TABS = { gang: ['據點', '目標'], loan: ['帳房', '借據'], host: ['店內', '指名'], club: ['大廳', '包廂'] };
+    const thName = i => (S && PREVIEW && TH_TABS[S.ind] || ['辦公室', '委託'])[i];
+    const thInd = () => S && PREVIEW && window.CompanyThemes && CompanyThemes.has(S.ind) ? S.ind : '';   // 有整套主題（場景、換裝、用詞）的產業
+    // 用詞：畫面上的字整頁換成這一行的講法。〈〉裡的案名和公司名字不動。換完的字不會再被換一次，所以盯著整頁改也不會一直跑
+    const thDone = new Map();   // 換過的字：節點 → [原本的字, 換完的字]；換回一般產業時還原
+    function thWords(root) {
+        const k = thInd(), W = k && CompanyThemes.WORDS[k];
+        if (!W) { thDone.forEach(([o, t], n) => { if (n.nodeValue === t) n.nodeValue = o; }); thDone.clear(); return; }
+        if (!root || !root.nodeType) return;
+        const keep = S.name ? [S.name] : [], tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) ? 2 : 1 });
+        for (let n; (n = tw.nextNode());) { const v = n.nodeValue; if (!/[一-鿿]/.test(v)) continue; const rec = thDone.get(n); if (rec && rec[1] === v) continue;
+            const out = v.split(/(〈[^〉]*〉|「[^」]*」)/).map((seg, i) => i % 2 ? seg : keep.reduce((a, nm) => a.split(nm).map(t => W.reduce((b, [f, r]) => f[0] === '=' ? (b.trim() === f.slice(1) ? b.replace(f.slice(1), r) : b) : b.split(f).join(r), t)).join(nm), seg)).join('');
+            if (out !== v) { thDone.set(n, [v, out]); n.nodeValue = out; } }
+    }
+    let thBusy = false;
+    new MutationObserver(ms => { if (thBusy || !thInd()) return; thBusy = true; try { ms.forEach(m => m.type === 'characterData' ? thWords(m.target.parentNode || document.body) : m.addedNodes.forEach(n => n.nodeType === 3 ? thWords(n.parentNode) : n.nodeType === 1 && thWords(n))); } finally { thBusy = false; } }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    function applyIndTheme() {
+        const h = document.documentElement, k = S && TH_TABS[S.ind] && PREVIEW ? S.ind : '';
+        Object.keys(TH_TABS).forEach(x => h.classList.toggle('th-' + x, x === k));
+        if (k && !h.classList.contains('night')) { h.classList.add('night'); h.dataset.thNight = '1'; }   // 本來是白天的話，換回一般產業時要拿掉
+        if (!k && h.dataset.thNight) { h.classList.remove('night'); delete h.dataset.thNight; }
+        if (window.CompanyThemes) thWords(document.body);
+    }
+    new MutationObserver(() => { const h = document.documentElement; if (S && TH_TABS[S.ind] && PREVIEW && !h.classList.contains('night')) { h.classList.add('night'); h.dataset.thNight = '1'; } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    // ---------- 臨檢（灰色產業，2026-12-03）----------
+    const HIDE = { mole: '鑽回地底', julie: '當場裝睡', cat: '本來就沒在動', raccoon: '把金幣藏進披風', dog: '躲進泡泡裡', nugget: '假裝自己是早餐', apple: '把蘋果拿下來裝路人', captain: '開船跑了', xiaowu: '躲到書塔後面' };
+    function raidHtml(j, team) {
+        const hide = team.map(s => `${esc(R.staffName(s))}${s.special && HIDE[s.key] ? HIDE[s.key] : '站著發抖'}`).join('，');
+        return `<div class="kv raid" style="display:block;line-height:1.7"><span><b class="rstamp">臨檢</b>管理員伯伯來了。罰單上的理由：「${esc(j.raidWhy || '走廊太吵')}」。<br>${hide}。${j.raidCut ? `委託板上這一行的案子也被撤掉 ${j.raidCut} 件。` : ''}</span></div>`;
+    }
     // ---------- 派人 ----------
     let pickSel = [];
     function openDispatch(c) {
         if (running().length >= st().conc && !c.tutorial) return toast('同時只能做 ' + st().conc + ' 件，等一件做完');
+        if (R.needsScout(c)) c = R.scoutCase(c);   // 強盜：還沒踩點的先派一個人去踩點
         const free = idle();
         pickSel = (S.last && S.last.ppl === c.ppl ? S.last.ids.filter(id => free.some(s => s.id === id)) : []).slice(0, c.ppl);
         if (c.tutorial || S.coach === 8) pickSel = [];   // 教學教「幫我派」，先不要幫他勾上次的人
@@ -917,7 +1189,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         const cl = R.CLIENTS[c.client];
         show(`<div class="hd2"><h2>派誰去</h2><button class="x" id="dClose">關</button></div>
             <div class="case glass" style="margin:0"><h3>〈${esc(c.title)}〉</h3><div class="who num">${esc(cl.who)}・${c.tutorial ? '3 秒' : R.dur(c.m)}・${R.fmt(c.gross)}・${c.ppl} 人${c.seriesNo ? '・系列 ' + c.seriesNo + ' / 5' : ''}</div>
-              ${tagLines(c).map(t => `<div class="kv" style="margin-top:6px;line-height:1.6"><span>${esc(t)}</span></div>`).join('')}
+              ${tagLines(c).concat(grayLines(c, team)).map(t => `<div class="kv" style="margin-top:6px;line-height:1.6"><span>${esc(t)}</span></div>`).join('')}
               ${c.req.length ? '<div class="need" style="display:block">' + c.req.map((q, k) => { const w = pl.who[k]; return `<div class="req2"><span>${reqText(q)}</span><span class="r2" style="color:${w ? '#2f7d90' : '#b33a2f'}">${w ? '合（' + esc(R.staffName(w)) + ' ' + w.st[q[0]] + '）' : team.length ? '缺 ' + pl.short[k] : '還沒選人'}</span>${w ? '<span class="ok">✓</span>' : '<span class="bad2">!</span>'}</div>`; }).join('') + '</div>' : ''}</div>
             <div class="cta"><button class="main" id="dAuto" style="flex:1">幫我派</button><button id="dLast" ${S.last && S.last.ppl === c.ppl ? '' : 'disabled'}>照上次的組合</button></div>
             <div class="panel glass" style="margin-top:10px">${S.staff.map(s => { const on = pickSel.includes(s.id), busy = !!s.job; const j = busy ? S.jobs.find(x => x.id === s.job) : null;
@@ -932,12 +1204,14 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         document.querySelectorAll('#sheet .staff').forEach(e => e.onclick = () => { const id = e.dataset.id, s = staffById(id); if (s.job) return; if (pickSel.includes(id)) pickSel = pickSel.filter(x => x !== id); else if (pickSel.length < c.ppl) pickSel.push(id); else { pickSel.shift(); pickSel.push(id); } drawDispatch(c); });
         $('dGo').onclick = async () => {
             if (pl.p < .5 && !await ask('還是要開工嗎？', '成功機率只有' + R.odds(pl.p) + '。做砸了客人只付一成、薪水扣一半。', { ok: '開工' })) return;
+            if (c.principal && !c.dun) { if (S.acct < c.principal) return toast('錢櫃不夠放款（要 ' + R.fmt(c.principal) + '）'); S.acct -= c.principal; }   // 錢莊：開工先放款
             const j = R.start(c, team, now());
+            if (c.scoutOf) j.orig = S.board.find(x => x.id === c.id);
             if (c.tutorial) { j.ok = true; j.great = false; j.napped = false; j.tip = false; j.end = now() + 3000; }
             team.forEach(s => s.job = j.id);
-            S.jobs.push(j); S.board = S.board.filter(x => x !== c); S.last = { ppl: c.ppl, ids: team.map(s => s.id) };
+            S.jobs.push(j); S.board = S.board.filter(x => x !== c && x.id !== c.id); S.last = { ppl: c.ppl, ids: team.map(s => s.id) };
             if (S.coach && S.coach <= 3) S.coach = 4; else if (S.coach === 8) S.coach = 9;
-            save(); hide(); go('office'); toast('開工了');
+            save(); hide(); go('office'); toast(c.scoutOf ? '去踩點了' : c.principal && !c.dun ? '放款 ' + R.fmt(c.principal) + '，開工了' : '開工了');
         };
     }
 
@@ -1164,13 +1438,14 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         if (!S || !S.name) return;
         const cv = $('cv'), x = cv.getContext('2d');
         const L = look();
-        if (baseStage !== L || baseName !== inName()) { baseName = inName(); baseCv = document.createElement('canvas'); seats = CompanyOffice.paint(baseCv, L + 1, firstCh()).slice(); ofx = CompanyOffice.fx(L + 1); baseStage = L;
+        const TH = thInd();
+        if (baseStage !== L || baseName !== inName() + TH) { baseName = inName() + TH; baseCv = document.createElement('canvas'); seats = CompanyOffice.paint(baseCv, L + 1, firstCh()).slice(); if (TH) { CompanyThemes.reskin(baseCv, TH, L, seats, DOOR[L][0]); ofx = { mon: [], bulb: [] }; } else ofx = CompanyOffice.fx(L + 1); baseStage = L;
             const bx = baseCv.getContext('2d'); monBg = ofx.mon.map(([mx, my]) => { const d = bx.getImageData(mx + 6, my + 3, 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; });
             dust = []; ofx.bulb.forEach(([lx, ly]) => { for (let k = 0; k < 7; k++) dust.push({ cx: lx, cy: ly, a: Math.random() * 6.28, r: 4 + Math.random() * 16, h: Math.random(), sp: .5 + Math.random() }); }); cv.width = baseCv.width; cv.height = baseCv.height; cv.style.width = baseCv.width + 'px'; cv.style.height = baseCv.height + 'px'; $('sceneHint').hidden = baseCv.width <= 380; requestAnimationFrame(() => { $('scene').scrollLeft = L === 4 ? 250 : 0; }); }   // 大樓一打開先看辦公區，大廳往左滑
         x.imageSmoothingEnabled = false; x.drawImage(baseCv, 0, 0);
         const T = performance.now() / 1000;
         // 燈泡：光暈慢慢呼吸；舊燈泡每 9 秒左右閃一下
-        ofx.bulb.forEach(([lx, ly, old], k) => { let a = .16 + .06 * Math.sin(T * 1.7 + k * 2); if (old && (T + k * 3.1) % 9 < .18) a = .02;
+        if (!TH) ofx.bulb.forEach(([lx, ly, old], k) => { let a = .16 + .06 * Math.sin(T * 1.7 + k * 2); if (old && (T + k * 3.1) % 9 < .18) a = .02;
             const g = x.createRadialGradient(lx, ly, 1, lx, ly, 22); g.addColorStop(0, 'rgba(255,226,150,' + a + ')'); g.addColorStop(1, 'rgba(255,226,150,0)'); x.fillStyle = g; x.fillRect(lx - 22, ly - 22, 44, 44); });
         // 光裡的灰塵：慢慢往上飄
         dust.forEach(d => { const h = (d.h + T * .02 * d.sp) % 1, px = Math.round(d.cx + Math.cos(d.a + T * .3 * d.sp) * d.r * .6), py = Math.round(d.cy + 26 - h * 40); x.fillStyle = 'rgba(255,244,214,' + (.55 * Math.sin(h * Math.PI)).toFixed(2) + ')'; x.fillRect(px, py, 1, 1); });
@@ -1182,7 +1457,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         (S.equip[L] || []).forEach(k => { const pos = (EQ_POS[L] || {})[k]; if (!pos) return; const key = k === 'fan' && Math.floor(T * 8) % 2 ? 'fan2' : k; const ex = Math.round(pos[0]) - 8, ey = Math.round(pos[1]) - 1 - eqBottom(key); paintEq(x, key, ex, ey);
             if (k === 'holo' && !RM) { const r = Math.floor(T * 7) % 11; x.fillStyle = 'rgba(200,250,255,.85)'; [...EQ_ART.holo[r]].forEach((ch, c) => { if (ch !== '.') x.fillRect(ex + c, ey + r, 1, 1); }); } });   // 買了的設備（電風扇會轉、全息投影有一條掃描線往下掃）
         drawShelf(x, L);
-        clockAt(x, L, T); steamAt(x, L, T);
+        if (!TH) clockAt(x, L, T); steamAt(x, L, T, TH);   // 酒店的大廳沒有時鐘和咖啡機
         const t = now(), live = $('layer').hidden && !RM;   // 事件等畫面上沒有視窗蓋住才開始（收款、搬家都會先跳一張單子）
         evs = evs.filter(e => e.at != null ? T - e.at < e.life + (e.delay || 0) : Date.now() - e.made < 60000);
         if (live) evs.forEach(e => { if (e.at == null) e.at = T; });
@@ -1205,7 +1480,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             if (hu >= 0 && key !== 'nugget') bob += Math.round(Math.sin(hu * Math.PI) * 4);
             const ox = sx - ANCHOR[key], oy = sy + 1 - im.naturalHeight - bob;
             if (it.a != null) x.globalAlpha = it.a;
-            drawChar(x, key, im, ox, oy, T, i, hu, !RM && !it.walking);
+            drawChar(x, key, im, ox, oy, T, i, hu, !RM && !it.walking); if (TH) CompanyThemes.outfit(x, key, ox, oy, TH);
             if (it.box) drawBox(x, sx, sy - Math.round(im.naturalHeight * .42) - bob);
             x.globalAlpha = 1;
             if (it.walking) return;
@@ -1218,7 +1493,8 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
                 else if (e.k === 'float') { const v = u / e.life; x.globalAlpha = Math.min(1, (1 - v) * 2.2); x.font = '600 9px sans-serif'; x.textAlign = 'center'; x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.9)'; x.strokeText(e.txt, sx, oy - 4 - v * 18); x.fillStyle = e.bad ? '#b33a2f' : '#2f7d90'; x.fillText(e.txt, sx, oy - 4 - v * 18); x.textAlign = 'start'; x.globalAlpha = 1; } });
         });
         // 夜間模式：整間調暗偏藍，燈泡和螢幕還亮著（使用者 2026-11-25）
-        if (document.documentElement.classList.contains('night')) {
+        if (TH) CompanyThemes.overlay(x, cv, TH, RM ? 0 : T);   // 灰色產業：自己的燈光，不套夜間的藍
+        else if (document.documentElement.classList.contains('night')) {
             x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgb(84,98,142)'; x.fillRect(0, 0, cv.width, cv.height);
             x.globalCompositeOperation = 'lighter';
             ofx.bulb.forEach(([lx, ly, old], k) => { let a = .34 + .08 * Math.sin(T * 1.7 + k * 2); if (old && (T + k * 3.1) % 9 < .18) a = .06;
@@ -1245,9 +1521,9 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         hand((d.getHours() % 12 + d.getMinutes() / 60) / 12 * 6.283, r - 3, '#26303a'); hand((d.getMinutes() + d.getSeconds() / 60) / 60 * 6.283, r - 1.5, '#26303a');
         if (!RM) hand(d.getSeconds() / 60 * 6.283, r - 1.5, '#b33a2f'); x.fillStyle = '#26303a'; x.fillRect(cx, cy, 1, 1);
     }
-    function steamAt(x, L, T) {   // 杯子冒煙：整層樓的咖啡機、買了的咖啡機和員工餐廳
+    function steamAt(x, L, T, TH) {   // 杯子冒煙：整層樓的咖啡機、買了的咖啡機和員工餐廳
         if (RM) return;
-        const src = L === 2 ? [[51, 64, 10, '150,160,170']] : [];
+        const src = L === 2 && !TH ? [[51, 64, 10, '150,160,170']] : [];
         [['coffee', 0, 8, 4, '255,255,255'], ['canteen', 0, 4, 10, '150,160,170']].forEach(([k, dx, row, h, col]) => { const pos = (EQ_POS[L] || {})[k]; if (pos && (S.equip[L] || []).includes(k)) src.push([Math.round(pos[0]) + dx, Math.round(pos[1]) - 1 - eqBottom(k) + row, h, col]); });
         src.forEach(([sx, sy, h, col]) => { for (let k = 0; k < 3; k++) { const u = (T * .45 + k / 3) % 1; x.fillStyle = 'rgba(' + col + ',' + (.6 * Math.sin(u * Math.PI)).toFixed(2) + ')'; x.fillRect(sx + Math.round(Math.sin(u * 6 + k * 2) * 1.2) + (k - 1), sy - Math.round(u * h), 1, 2); } });
     }
@@ -1419,10 +1695,11 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     setInterval(() => { if (S && S.name) updateCoach(); }, 300);
     window.addEventListener('scroll', () => { if (S && (S.coach || S.ctour)) updateCoach(); }, { passive: true });
     function render() {
+        applyIndTheme();
         if (!S || !S.name) return;
         $('money').textContent = R.fmt(S.acct);
         const readyN = S.jobs.filter(j => j.fin && !j.collected).length, newN = S.board.length;
-        document.querySelectorAll('#tabs span').forEach(e => { const v = e.dataset.v; e.innerHTML = { office: '辦公室', board: '委託', staff: '員工', company: '公司' }[v] + (v === 'office' && readyN ? '<em class="c">可收</em>' : v === 'board' && newN ? '<em>' + newN + '</em>' : ''); });
+        document.querySelectorAll('#tabs span').forEach(e => { const v = e.dataset.v; e.innerHTML = { office: thName(0), board: thName(1), staff: '員工', company: '公司' }[v] + (v === 'office' && readyN ? '<em class="c">可收</em>' : v === 'board' && newN ? '<em>' + newN + '</em>' : ''); });
         if (view === 'office') renderOffice(); else if (view === 'board') renderBoard(); else if (view === 'staff') renderStaff(); else renderCompany();
     }
     function renderLive() {   // 每秒只更新倒數和進度
@@ -1454,9 +1731,9 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         $('collectAll').textContent = ready.length ? '全部收款 ' + R.fmt(ready.reduce((a, j) => a + j.res.net, 0)) : '全部收款';
         $('runList').innerHTML = list.map(j => {
             const names = j.team.map(staffById).filter(Boolean).map(s => R.staffName(s)).join('、');
-            if (j.fin) return `<div class="row done" data-j="${j.id}"><span class="tt">〈${esc(j.c.title)}〉<small>${esc(names)}</small></span><span class="chip${j.ok ? '' : ' shu'} num">${j.ok ? '完成' : '做砸了'}・${R.fmt(j.res.net)}</span></div>`;
+            if (j.fin) return `<div class="row done" data-j="${j.id}"><span class="tt">〈${esc(j.c.title)}〉<small>${esc(names)}</small></span><span class="chip${j.res.ok && !j.res.wrong ? '' : ' shu'} num">${j.scout ? '踩好了' : (j.res.raid ? '被臨檢' : j.res.bad ? '呆帳' : j.res.wrong ? '偷錯了' : j.ok ? '完成' : '做砸了') + '・' + R.fmt(j.res.net)}</span></div>`;
             const u = Math.min(1, (t - j.start) / (j.end - j.start)), sleeping = j.napped && u > .35 && u < .7 && j.team.some(id => { const s = staffById(id); return s && s.key === 'julie'; });
-            return `<div class="row"><span class="tt">〈${esc(j.c.title)}〉<small>${esc(names)}${sleeping ? '・茱莉鴨睡著了，慢一點' : ''}</small><div class="bar"><i style="width:${u * 100}%"></i></div></span><span class="acts"><span class="num" style="font-size:12px;color:var(--sub)">${R.clock((j.end - t) / 1000)}</span>${j.c.tutorial ? '' : `<button class="mini num" data-ot="${j.id}">加班 ${R.fmt(R.overtimePrice(j, now()))}</button>`}</span></div>`;
+            return `<div class="row"><span class="tt">〈${esc(j.c.title)}〉<small>${j.scout ? '踩點・' : ''}${esc(names)}${sleeping ? '・茱莉鴨睡著了，慢一點' : ''}</small><div class="bar"><i style="width:${u * 100}%"></i></div></span><span class="acts"><span class="num" style="font-size:12px;color:var(--sub)">${R.clock((j.end - t) / 1000)}</span>${j.c.tutorial ? '' : `<button class="mini num" data-ot="${j.id}">加班 ${R.fmt(R.overtimePrice(j, now()))}</button>`}</span></div>`;
         }).join('') || '<div class="empty">沒有在做的案子・去委託接一件</div>';
         document.querySelectorAll('#runList .row.done').forEach(e => e.onclick = () => openReceipt(S.jobs.find(j => j.id === e.dataset.j)));
         document.querySelectorAll('#runList [data-ot]').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const j = S.jobs.find(x => x.id === b.dataset.ot); if (!j || j.fin) return; if (!await ask('付加班費？', '用錢包付 ' + R.fmt(R.overtimePrice(j, now())) + '，〈' + esc(j.c.title) + '〉馬上做完。', { ok: '付加班費' })) return;
@@ -1464,9 +1741,9 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             const otp = R.overtimePrice(j, now()); if (!payWallet(otp)) return; S.paid = (S.paid || 0) + otp; bookPaid('overtime', otp); j.end = now(); tick(); });
     }
     function renderBoard() {
-        $('title').textContent = '委託'; $('moneyLab').textContent = '公司帳戶';
+        $('title').textContent = thName(1); $('moneyLab').textContent = '公司帳戶';
         $('boardNext').textContent = S.tut ? '先做完雞塊的這件' : '新案子 ' + R.clock((S.nextBoardAt - now()) / 1000) + ' 後';
-        $('boardConc').textContent = '做著 ' + running().length + ' / ' + st().conc + '・閒著 ' + idle().length + ' 人';
+        $('boardConc').textContent = '做著 ' + running().length + ' / ' + st().conc + '・閒著 ' + idle().length + ' 人' + (S.ind === 'club' && PREVIEW && R.clubPrime(now()) ? '・營業中' : '');
         const adOn = S.adUntil > now();
         $('adBtn').textContent = adOn ? '廣告中・' + R.clock((S.adUntil - now()) / 1000) : '打廣告 ' + R.fmt(st().ad);
         $('adBtn').onclick = async () => { if (S.adUntil > now()) return toast('廣告還在播'); if (!await ask('打廣告一小時？', '用錢包付 ' + R.fmt(st().ad) + '。這一小時委託板多一張，特好賺的案子比較常出現。', { ok: '打廣告' })) return; if (!await pay(st().ad, 'ad', () => { S.adUntil = now() + 3600000; S.nextBoardAt = Math.min(S.nextBoardAt, now()); }, '廣告上架了')) return; tick(); render(); };
@@ -1474,13 +1751,13 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         const t = now();
         // 使用者回報：接不了的大案一直佔在最上面、看不出誰有空——接不了的變淡、排後面，寫出為什麼
         const free = idle(), full = running().length >= st().conc;
-        const why = c => { if (c.tutorial) return ''; if (full) return '同時 ' + st().conc + ' 件做滿了'; if (free.length < c.ppl) return S.staff.length < c.ppl ? '要 ' + c.ppl + ' 人，公司只有 ' + S.staff.length + ' 人' : '閒著的人不夠（要 ' + c.ppl + '，閒著 ' + free.length + '）'; const t = R.autoPick(c, free), pl = t && R.plan(c, t); return pl && !pl.ok ? '沒人合條件・成功機率' + R.odds(pl.p) : ''; };
+        const why = c0 => { const c = R.needsScout(c0) ? R.scoutCase(c0) : c0; if (c.tutorial) return ''; if (c.principal && !c.dun && S.acct < c.principal) return '錢櫃不夠放款（要 ' + R.fmt(c.principal) + '）'; if (full) return '同時 ' + st().conc + ' 件做滿了'; if (free.length < c.ppl) return S.staff.length < c.ppl ? '要 ' + c.ppl + ' 人，公司只有 ' + S.staff.length + ' 人' : '閒著的人不夠（要 ' + c.ppl + '，閒著 ' + free.length + '）'; const t = R.autoPick(c, free), pl = t && R.plan(c, t); return pl && !pl.ok ? '沒人合條件・成功機率' + R.odds(pl.p) : ''; };
         const list = S.board.map((c, k) => [c, k, why(c)]).sort((a, b) => (a[2] ? 1 : 0) - (b[2] ? 1 : 0));
         $('cards').innerHTML = list.map(([c, k, no]) => {
             const cl = R.CLIENTS[c.client];
             return `<div class="card glass${c.tag === 'big' ? ' big' : ''}${c.tutorial ? ' tutc' : ''}${c.easy ? ' easyc' : ''}${no ? ' cant' : ''}" data-k="${k}">${jobHtml(c)}<div><h3>〈${esc(c.title)}〉</h3><div class="who">${esc(cl.who)}・${c.tutorial ? '3 秒' : R.dur(c.m)}</div></div>
                 <div class="pay num">${R.fmt(c.gross)}<small>${c.seriesNo ? '系列 ' + c.seriesNo + ' / 5' : c.tag === 'super' || c.tag === 'rush' || c.expires - t < 3600000 ? R.clock((c.expires - t) / 1000) + ' 後撤' : ''}</small></div>
-                <div class="req"><span class="chip mute">${c.ppl} 人</span>${c.req.map(q => `<span class="chip">${reqText(q)}</span>`).join('')}${c.easy ? '<span class="chip">新手</span>' : ''}${c.byCard ? '<span class="chip">看了名片打來的</span>' : ''}${tagChip(c)}${c.seriesNo === 5 ? '<span class="chip gold">做完送紀念品</span>' : ''}</div>${no ? `<div class="cantw">${esc(no)}</div>` : ''}</div>`;
+                <div class="req"><span class="chip mute">${c.ppl} 人</span>${c.req.map(q => `<span class="chip">${reqText(q)}</span>`).join('')}${c.easy ? '<span class="chip">新手</span>' : ''}${c.byCard ? '<span class="chip">看了名片打來的</span>' : ''}${grayChips(c)}${tagChip(c)}${c.seriesNo === 5 ? '<span class="chip gold">做完送紀念品</span>' : ''}</div>${no ? `<div class="cantw">${esc(no)}</div>` : ''}</div>`;
         }).join('') || '<div class="empty glass">委託板空了・新案子等一下就來</div>';
         document.querySelectorAll('#cards .card').forEach(e => e.onclick = () => openDispatch(S.board[+e.dataset.k]));
     }
@@ -1770,7 +2047,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         if (LIVE && hiddenAt && Date.now() - hiddenAt > 30000 && !blocking) await resync();   // 離開 30 秒以上回來先跟後端對一下（換手機玩）
         if (S && S.name) { away(); tick(); startAnim(); }
     });
-    window.__company = { get S() { return S; }, get rev() { return rev; }, Busy, push, save, tick, render, R, inc() { incAt = 1; }, away, anim: { get evs() { return evs; }, walk, leaveOf, finish, collect } };   // 試玩時給測試用
+    window.__company = { get S() { return S; }, get rev() { return rev; }, Busy, push, save, tick, render, R, inc() { incAt = 1; }, away, anim: { get evs() { return evs; }, walk, leaveOf, finish, collect }, openReceipt };   // 試玩時給測試用
 })();
 </script>
 </body>
