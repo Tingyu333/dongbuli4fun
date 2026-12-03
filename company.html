@@ -25,7 +25,7 @@
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/company-office.js?v=20261125c"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/company-rules.js?v=20261202e"></script>
+    <script src="assets/company-rules.js?v=20261203a"></script>
     <style>
 :root { --ink: #26303a; --sub: #6a7884; --teal: #2f7d90; --sub2: #51606d; --paper: #f2f6f8; --bg2: #dfe3e6; }
 /* 毛玻璃介面（跟 docs/plans/company/ui.css 的樣張同一套） */
@@ -475,7 +475,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-02h';
+    const PAGE_VER = '2026-12-03a';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -645,10 +645,11 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
 
     // ---------- 角色圖 ----------
     const SP = {};
-    const ANCHOR = { apple: 27, raccoon: 24, captain: 22, cat: 40, dog: 24, mole: 21, pigeon: 20, sparrow: 17, squirrel: 18, hamster: 17, rabbit: 16, hedgehog: 20, frog: 17, turtle: 25, xiaowu: 20, nugget: 24, julie: 29, 'julie-sleep': 36 };
+    const ANCHOR = { yaya: 24, apple: 27, raccoon: 24, captain: 22, cat: 40, dog: 24, mole: 21, pigeon: 20, sparrow: 17, squirrel: 18, hamster: 17, rabbit: 16, hedgehog: 20, frog: 17, turtle: 25, xiaowu: 20, nugget: 24, julie: 29, 'julie-sleep': 36 };
     ['pigeon', 'sparrow', 'squirrel', 'hamster', 'rabbit', 'hedgehog', 'frog', 'turtle'].forEach(k => [1, 2, 3].forEach(c => ANCHOR[k + '-c' + c] = ANCHOR[k]));   // 一般員工的淺色、花色、深色（docs/plans/company/colors.py 算的）
     let spritesLeft = Object.keys(ANCHOR).length;
     Object.keys(ANCHOR).forEach(k => { const im = new Image(); im.onload = () => { makeParts(k); if (--spritesLeft === 0) drawScene(); }; im.src = 'assets/company/' + k + '.png?v=20261125b'; SP[k] = im; });
+    R.api.previewOn = PREVIEW;   // 雅鴨（還沒上線的特別人選）只有試玩版應徵得到
     const spriteKey = s => s.special || !s.color ? s.key : s.key + '-c' + s.color;
     const jobHtml = c => `<div class="ava job k-${R.kindOf(c.title)}"><canvas width="16" height="16" data-job="${R.kindOf(c.title)}"></canvas></div>`;   // 委託的小圖：案子是哪一類（卡片、海報、網站…），不放角色
     const avaHtml = (key, cls = 'ava') => `<div class="${cls}"><img class="px" src="assets/company/${key}.png?v=20261125b" alt=""></div>`;
@@ -926,7 +927,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         if (c.tutorial) { $('sheet').scrollTop = 0; }
         $('dClose').onclick = hide;
         $('dAuto').onclick = () => { const t = R.autoPick(c, idle()); if (!t) return toast('閒著的人不夠 ' + c.ppl + ' 位'); pickSel = t.map(s => s.id); drawDispatch(c);
-            const fit = t.filter(s => s.special && ['raccoon', 'nugget', 'xiaowu', 'captain', 'mole'].includes(s.key) && R.skillFits(s, c)); if (fit.length) toast(fit.map(s => R.SPECIALS[s.key].name + '的「' + R.SPECIALS[s.key].skill + '」這件用得上').join('，')); };   // 特別角色的本事用得上就說一聲
+            const fit = t.filter(s => s.special && ['raccoon', 'nugget', 'xiaowu', 'captain', 'mole', 'yaya'].includes(s.key) && R.skillFits(s, c)); if (fit.length) toast(fit.map(s => R.SPECIALS[s.key].name + '的「' + R.SPECIALS[s.key].skill + '」這件用得上').join('，')); };   // 特別角色的本事用得上就說一聲
         $('dLast').onclick = () => { const ids = S.last.ids.filter(id => idle().some(s => s.id === id)); if (ids.length < c.ppl) return toast('上次的人有的在忙'); pickSel = ids.slice(0, c.ppl); drawDispatch(c); };
         document.querySelectorAll('#sheet .staff').forEach(e => e.onclick = () => { const id = e.dataset.id, s = staffById(id); if (s.job) return; if (pickSel.includes(id)) pickSel = pickSel.filter(x => x !== id); else if (pickSel.length < c.ppl) pickSel.push(id); else { pickSel.shift(); pickSel.push(id); } drawDispatch(c); });
         $('dGo').onclick = async () => {
@@ -1328,6 +1329,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
         else if (key === 'captain') for (let k = 0; k < 5; k++) { const u = (T * .6 + k * .23 + i * .1) % 1; x.globalAlpha = a0 * Math.sin(u * Math.PI); x.fillStyle = '#ffffff'; x.fillRect(ox + 14 + (k * 4 + Math.floor(u * 3)) % 16, oy + 57 - Math.round(u * 12), 1, 1); x.globalAlpha = a0; }   // 杯子裡的泡泡一直往上冒
         else if (key === 'dog' && p >= 5.8 && p < 6.8) { const v = p - 5.8; x.globalAlpha = a0 * (1 - v); [-1, -1, 1, 1].forEach((sd, k) => { const bx = Math.round(ox + 14 + k * 6 + sd * (8 + k * 3) * v), by = Math.round(oy + 3 - 10 * v + 14 * v * v + (k % 2) * 3); x.fillStyle = '#ffffff'; x.fillRect(bx, by, 2, 2); x.fillStyle = '#9cc4e0'; x.fillRect(bx + 1, by + 2, 1, 1); }); x.globalAlpha = a0; }   // 甩頭時泡泡飛出去
         else if (key === 'mole' && p >= 3 && p < 3.2) pxC(x, ox + 13, oy + 9, 2, 'rgba(255,238,150,.85)');   // 頭燈閃一下
+        else if (key === 'yaya') { const g = .5 + .5 * Math.sin(T * 3 + i); x.globalAlpha = a0 * (.25 + .35 * g); pxC(x, ox + 36, oy + 7, 5, 'rgba(190,150,255,.55)'); x.globalAlpha = a0; if (p >= 3 && p < 3.5) star(x, ox + 40, oy + 3, Math.round(Math.sin((p - 3) / .5 * Math.PI) * 2), '#fff6c8'); }   // 雅鴨的應援燈一閃一閃
     }
     // 紀念品櫃：牆上一條小木架，拿到的紀念品擺上去（沒有就空架子），點了委託人說一句話（使用者 2026-11-25）
     const SHELF = [[150, 80], [110, 112], [110, 104], [150, 108], [520, 104]];   // 每間：木架左邊 x、木板的 y
@@ -1627,11 +1629,11 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
             drawIcons();
             document.querySelectorAll('[data-e]').forEach(b => b.onclick = async () => { const k = b.dataset.e; if (!await ask('買這樣設備？', '用錢包付 ' + R.fmt(st().equip) + '，之後的案子多賺 8%。', { ok: '買' })) return; if (!await pay(st().equip, 'equip', () => { (S.equip[S.stage] = S.equip[S.stage] || []).push(k); }, '設備送到了')) return; renderCompany(); toast('買好了，之後的案子多賺 8%'); });
         } else {
-            const spKeys = Object.keys(R.SPECIALS), genKeys = Object.keys(R.SPECIES);
+            const spKeys = Object.keys(R.SPECIALS).filter(k => !R.SPECIALS[k].preview || PREVIEW || S.dex.sp[k]), genKeys = Object.keys(R.SPECIES);
             const n = Object.keys(S.dex.sp).length + genKeys.reduce((a, k) => a + (S.dex.gen[k] || []).length, 0);
             const COL = {"pigeon": ["#adb6c4", "#dadee5", "linear-gradient(135deg,#adb6c4 50%,#f4f6f8 50%)", "#666c77"], "sparrow": ["#9c6b44", "#ccb193", "linear-gradient(135deg,#9c6b44 50%,#f0e4cc 50%)", "#68472e"], "squirrel": ["#b48a66", "#d1b79c", "linear-gradient(135deg,#b48a66 50%,#efe2cf 50%)", "#715540"], "hamster": ["#f2c98c", "#fae4c0", "linear-gradient(135deg,#f2c98c 50%,#ffffff 50%)", "#a98c68"], "rabbit": ["#f4f1ec", "#efe2cf", "linear-gradient(135deg,#f4f1ec 50%,#a77a52 50%)", "#b1a79d"], "hedgehog": ["#6c5040", "#af9a88", "linear-gradient(135deg,#6c5040 50%,#e8d8c0 50%)", "#48382e"], "frog": ["#93b886", "#bdd8af", "linear-gradient(135deg,#93b886 50%,#5d8a4c 50%)", "#648559"], "turtle": ["#647f42", "#a7bb8b", "linear-gradient(135deg,#647f42 50%,#3f5527 50%)", "#45592e"]};   // 每種的四個毛色（colors.py 算的），花色是兩色對半
-            B.innerHTML = `<div class="dex glass"><div class="ttl">員工圖鑑<b class="num">${n} / 41</b></div>
-                <div class="sub2">特別人選・9</div><div class="g" style="grid-template-columns:repeat(5,1fr)">${spKeys.map(k => `<div class="c sp${S.dex.sp[k] ? '' : ' off'}" data-dk="${k}"><img src="assets/company/${k}.png?v=20261125b" alt=""></div>`).join('')}</div>
+            B.innerHTML = `<div class="dex glass"><div class="ttl">員工圖鑑<b class="num">${n} / ${spKeys.length + 32}</b></div>
+                <div class="sub2">特別人選・${spKeys.length}</div><div class="g" style="grid-template-columns:repeat(5,1fr)">${spKeys.map(k => `<div class="c sp${S.dex.sp[k] ? '' : ' off'}" data-dk="${k}"><img src="assets/company/${k}.png?v=20261125b" alt=""></div>`).join('')}</div>
                 <div class="sub2">一般員工・8 種 × 4 色（右上角有顏色的是收集到的，灰點是還沒有）</div><div class="g" style="grid-template-columns:repeat(4,1fr)">${genKeys.map(k => { const got = S.dex.gen[k] || []; const show1 = got.length ? (got.includes(0) ? 0 : got[got.length - 1]) : 0; return `<div class="c${got.length ? '' : ' off'}" style="height:58px" data-dg="${k}"><img src="assets/company/${k}${show1 ? '-c' + show1 : ''}.png?v=20261125b" alt=""><b class="dots4">${[0, 1, 2, 3].map(c => got.includes(c) ? `<i style="background:${COL[k][c]};box-shadow:0 0 0 1px rgba(40,50,60,.65)"></i>` : '<i style="background:rgba(120,140,155,.16);transform:scale(.6)"></i>').join('')}</b></div>`; }).join('')}</div>
                 <div class="miles">${DEX_MILES.map(([m, t]) => `<span class="${n >= m ? 'done' : ''}">${m === 41 ? '全部' : m + ' 格'}<br>${t}</span>`).join('')}</div>
                 <div class="kv" style="display:block;line-height:1.7"><span>每到一格送一次免費換應徵＋稱號。員工是聘過就算收集到；特別人選偶爾出現在應徵名單裡（金框）。</span></div></div>`;

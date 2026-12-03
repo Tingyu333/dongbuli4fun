@@ -2,6 +2,7 @@
 // 只放「算」的東西，不碰畫面和存檔；之後接後端時照搬到 apps-script/Code.gs。
 // 網站不放 emoji。
 window.CompanyRules = (() => {
+  const api = { previewOn: false };   // 試玩版（company.html 的 ?preview）才有的東西：還沒上線的特別人選
   // ---------- 公司階段 ----------
   const STAGES = [
     { key: 'garage', name: '車庫創業', seats: 3, conc: 3, base: 14.3, cost: 0, jobs: 0, inject: 33000, fee: 9000, sfee: 90000, refresh: 1500, train: 6000, equip: 10000, ad: 300, maxDur: 240 },
@@ -32,6 +33,8 @@ window.CompanyRules = (() => {
     cat: { name: '店貓', st: [3, 4, 3, 5], skill: '招財', skillText: '結案多拿一成，但常常不在位子上', lv10: 'Lv10：招財變兩成', say: ['「……」（把筆推下桌）', '「喵。」（意思是：今天不加班）'] },
     dog: { name: '坐洗部的狗', st: [4, 5, 2, 3], skill: '泡泡加量', skillText: '同一組的人做砸的機率少一成', lv10: 'Lv10：同組做砸的機率少兩成', say: ['「大家做得很好，泡泡加量！」', '「洗完頭再想，想法會比較乾淨。」'] },
     mole: { name: '鼴鼠', st: [2, 4, 5, 3], skill: '挖到寶', skillText: '委託人系列做得比較快（一件算兩件）', lv10: 'Lv10：系列一件算三件', say: ['「挖到了！是一個錯字。」', '「帽子我還在找。」'] },
+    // 雅鴨（2026-12-03 使用者新角色）：坐洗部的老闆娘，舉著紫色愛心應援燈；本事是幫隊友應援。preview：只有試玩版應徵得到（使用者說上線才拿掉）
+    yaya: { name: '雅鴨', st: [4, 4, 2, 5], skill: '應援燈', skillText: '同一組每多一位隊友，整組快 5%（最多 15%）', lv10: 'Lv10：每位隊友快 8%（最多 24%）', say: ['「我很冷靜。」', '「應援燈幫你們亮著，加油。」', '「洗完頭再上台，會比較有自信。」'], preview: true },
   };
   // 八種一般員工：名字、個性一句話
   const SPECIES = {
@@ -257,7 +260,7 @@ window.CompanyRules = (() => {
   }
   // 應徵三位：每格 5% 是還沒請過的特殊角色
   function applicants(stage, hiredSpecials, r = Math.random, noSpecial = false) {   // noSpecial：教學那一批只有一般員工，簽約金一定付得起
-    const out = [], left = noSpecial ? [] : Object.keys(SPECIALS).filter(k => !hiredSpecials.includes(k));
+    const out = [], left = noSpecial ? [] : Object.keys(SPECIALS).filter(k => !hiredSpecials.includes(k) && (!SPECIALS[k].preview || api.previewOn));   // 還沒上線的特別人選只有試玩版應徵得到
     for (let i = 0; i < 3; i++) {
       if (left.length && r() < .05) { const k = left.splice(Math.floor(r() * left.length), 1)[0]; out.push(newStaff(k, true, r)); }
       else out.push(newStaff(pick(Object.keys(SPECIES), r), false, r));
@@ -318,6 +321,7 @@ window.CompanyRules = (() => {
     m *= 1.1 - .04 * spd;
     if (team.some(s => s.special && s.key === 'xiaowu') && c.req.some(q => q[0] === 2)) m *= top(team, 'xiaowu') ? .65 : .8;
     if (team.some(s => s.special && s.key === 'captain') && c.m >= 480) m *= top(team, 'captain') ? .75 : .85;
+    if (team.some(s => s.special && s.key === 'yaya') && team.length > 1) m *= 1 - Math.min(3, team.length - 1) * (top(team, 'yaya') ? .08 : .05);   // 雅鴨的應援燈
     const mt = mastOf(team); if (mt) m *= Math.max(.7, 1 - MAST_SPEED * mt);
     const napper = team.some(s => s.special && s.key === 'julie') && !top(team, 'julie');
     return { ok: short.every(x => x === 0), short, p, m: c.tutorial ? .05 : m, napper, who: c.req.map(([i, n]) => team.find(s => s.st[i] >= n)) };
@@ -329,7 +333,7 @@ window.CompanyRules = (() => {
   // 錢一樣的話，留能力高的人給難的案子。
   const SKILL_FITS = {
     raccoon: c => c.tag === 'big', nugget: c => !!(CLIENTS[c.client] || {}).breakfast, xiaowu: c => c.req.some(q => q[0] === 2),
-    captain: c => c.m >= 480, mole: c => c.seriesNo > 0,
+    captain: c => c.m >= 480, mole: c => c.seriesNo > 0, yaya: c => c.ppl > 1,
   };
   const skillFits = (s, c) => !s.special || !SKILL_FITS[s.key] || SKILL_FITS[s.key](c);
   function expect(c, team) {   // 預估淨賺（不算設備、紀念品：誰做都一樣）
@@ -403,6 +407,6 @@ window.CompanyRules = (() => {
   const overtimePrice = (job, t) => { const g = job.c.gross, span = Math.max(1, job.end - job.start), left = Math.min(1, Math.max(0, (job.end - (t == null ? Date.now() : t)) / span)); return Math.min(g, Math.max(10, Math.ceil(g * Math.max(.1, left) / 10) * 10)); };
   const incidentCost = (stage, k) => Math.round(STAGES[stage].base * 60 * 3 * k * 10) / 10 > 0 ? Math.max(100, Math.round(STAGES[stage].base * 60 * 3 * k / 10) * 10) : 100;
 
-  return { STAGES, DURS, STATS, SPECIALS, SPECIES, COLORS, CLIENTS, INCIDENTS, EQUIP, EQUIP_BOOST, SALARY, BOARD_EVERY, BOARD_MAX, SUPER_LIFE, FREE_REFRESH, MAX_LV,
+  return { api, STAGES, DURS, STATS, SPECIALS, SPECIES, COLORS, CLIENTS, INCIDENTS, EQUIP, EQUIP_BOOST, SALARY, BOARD_EVERY, BOARD_MAX, SUPER_LIFE, FREE_REFRESH, MAX_LV,
     KINDS, kindOf, INDUSTRIES, IND_KEYS, indOf, jobsOf, pick, fmt, dur, clock, odds, staffName, shares, expNeed, skillFits, expect, MAST_PAY, MAST_SPEED, mastOf, top, fixMast, newStaff, applicants, vipApplicants, hireFee, listFee, newCase, tutorialCase, plan, autoPick, start, settle, gainExp, trainPrice, overtimePrice, incidentCost };
 })();
