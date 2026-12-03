@@ -64,6 +64,11 @@
   function tile(k, c, rot, night) {
     const f = X.FURN[k], col = f.colors[c] || f.colors[0], src = night && col.nt ? col.nt : col.d, id = k + c + rot + (night && col.nt ? 'n' : '');
     if (tileCache.has(id)) return tileCache.get(id);
+    if (!src) {   // 2026-12-03 新家具沒有拼圖：平面圖用一塊色塊（深一點的邊）代替
+      const w0 = f.w * 10, h0 = f.kind === 'pic' ? 16 : Math.max(1, f.h) * 10, rw0 = rot & 1 ? h0 : w0, rh0 = rot & 1 ? w0 : h0, r0 = document.createElement('canvas'); r0.width = rw0; r0.height = rh0; const x0 = r0.getContext('2d');
+      x0.fillStyle = '#5a4a3a'; x0.fillRect(0, 0, rw0, rh0); x0.fillStyle = col.sw || '#b07f50'; x0.fillRect(1, 1, rw0 - 2, rh0 - 2); x0.fillStyle = 'rgba(255,255,255,.25)'; x0.fillRect(1, 1, rw0 - 2, 1);
+      tileCache.set(id, r0); return r0;
+    }
     const [sx, sy, sw, sh] = src, rw = rot & 1 ? sh : sw, rh = rot & 1 ? sw : sh, r = document.createElement('canvas'); r.width = rw; r.height = rh; const x = r.getContext('2d'); x.imageSmoothingEnabled = false;
     if (rot === 1) { x.translate(rw, 0); x.rotate(Math.PI / 2); } else if (rot === 2) { x.translate(rw, rh); x.rotate(Math.PI); } else if (rot === 3) { x.translate(0, rh); x.rotate(-Math.PI / 2); }
     if (ATLAS) x.drawImage(ATLAS, sx, sy, sw, sh, 0, 0, sw, sh);

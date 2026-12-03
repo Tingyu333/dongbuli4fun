@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：84c164f3c6（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '84c164f3c6';
+// 版本：57c5c01b9d（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '57c5c01b9d';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -203,6 +203,22 @@ var XIAODAO_RULES_VER = '84c164f3c6';
     kitchen5: { name: '雙門大冰箱', cat: '廚房', tier: '高級', note: '', w: 2, h: 1, kind: 'wall', price: 9000, colors: [{ n: '白', sw: '#efe9df', d: [107,226,20,10] },{ n: '黑', sw: '#3d4246', d: [128,226,20,10] }] },
     pic1: { name: '風景畫', cat: '掛畫', tier: '平價', note: '掛北牆', w: 2, h: 0, kind: 'pic', price: 1500, colors: [{ n: '原色', sw: '#9a6a40', d: [149,226,20,16] }] },
     pic2: { name: '浣熊大王肖像', cat: '掛畫', tier: '高級', note: '掛北牆', w: 1, h: 0, kind: 'pic', price: 8000, colors: [{ n: '原色', sw: '#9a6a40', d: [170,226,10,16] }] },
+    // 2026-12-03 家具擴增・一般款 15 件（使用者：「先擴增一般款」，節慶限定之後再設計）：沒有 furn.png 的拼圖（d），審稿後加粉紅、奶茶、薰衣草（妹妹要的），斜看照 xiaodao-iso.js 的 build() 畫，平面圖用色塊代替
+    bed4: { name: '上下舖', cat: '床', tier: '高級', note: '上下兩層', w: 2, h: 4, kind: 'four', price: 8500, colors: [{ n: '淺木・藍', sw: '#6f8fa8' },{ n: '白・綠', sw: '#7a9a55' },{ n: '胡桃木・朱', sw: '#b33a2f' },{ n: '白・粉紅', sw: '#e3a3b1' },{ n: '淺木・奶茶', sw: '#c9a98a' },{ n: '白・薰衣草', sw: '#a99cc9' }] },
+    lamp4: { name: '和紙立燈', cat: '燈', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '淺木・米', sw: '#d8c7a8' },{ n: '胡桃木・米', sw: '#d8c7a8' },{ n: '黑・米', sw: '#d8c7a8' }] },
+    store7: { name: '五斗櫃', cat: '收納', tier: '平價', note: '', w: 2, h: 1, kind: 'wall', price: 1600, colors: [{ n: '淺木', sw: '#c48d5c' },{ n: '胡桃木', sw: '#8a5a34' },{ n: '白', sw: '#efe9df' }] },
+    store8: { name: '衣帽架', cat: '收納', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '淺木・米', sw: '#d8c7a8' },{ n: '胡桃木・綠', sw: '#7a9a55' },{ n: '黑・灰', sw: '#8e9396' }] },
+    table9: { name: '搖椅', cat: '桌椅', tier: '高級', note: '', w: 1, h: 2, kind: 'four', price: 5000, colors: [{ n: '淺木・米', sw: '#d8c7a8' },{ n: '胡桃木・綠', sw: '#7a9a55' },{ n: '白・藍', sw: '#6f8fa8' },{ n: '淺木・粉紅', sw: '#e3a3b1' },{ n: '胡桃木・奶茶', sw: '#c9a98a' },{ n: '白・薰衣草', sw: '#a99cc9' }] },
+    table10: { name: '梳妝台', cat: '桌椅', tier: '高級', note: '附鏡子', w: 2, h: 1, kind: 'wall', price: 7500, colors: [{ n: '白', sw: '#efe9df' },{ n: '淺木', sw: '#c48d5c' },{ n: '胡桃木', sw: '#8a5a34' }] },
+    sofa6: { name: '懶骨頭', cat: '沙發', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '藍', sw: '#6f8fa8' },{ n: '綠', sw: '#7a9a55' },{ n: '米', sw: '#d8c7a8' },{ n: '灰', sw: '#8e9396' },{ n: '粉紅', sw: '#e3a3b1' },{ n: '奶茶', sw: '#c9a98a' },{ n: '薰衣草', sw: '#a99cc9' }] },
+    tv3: { name: '映像管電視', cat: '電視', tier: '高級', note: '附遊戲機', w: 2, h: 1, kind: 'wall', price: 6500, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '淺木', sw: '#c48d5c' }] },
+    rug4: { name: '榻榻米墊', cat: '地毯', tier: '平價', note: '地板層', w: 3, h: 2, kind: 'rug', price: 1800, colors: [{ n: '原色・黑', sw: '#3d4246' },{ n: '原色・綠', sw: '#7a9a55' },{ n: '原色・朱', sw: '#b33a2f' }] },
+    plant4: { name: '仙人掌三兄弟', cat: '盆栽', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '原色', sw: '#9a6a40' }] },
+    plant5: { name: '天堂鳥', cat: '盆栽', tier: '高級', note: '', w: 2, h: 2, kind: 'one', price: 5500, colors: [{ n: '原色', sw: '#9a6a40' }] },
+    kitchen6: { name: '咖啡吧檯', cat: '廚房', tier: '高級', note: '靠牆', w: 2, h: 1, kind: 'wall', price: 9500, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '白', sw: '#efe9df' },{ n: '黑', sw: '#3d4246' }] },
+    pic3: { name: '掛鐘', cat: '掛畫', tier: '平價', note: '掛北牆', w: 1, h: 0, kind: 'pic', price: 1000, colors: [{ n: '原色', sw: '#8a5a36' },{ n: '白', sw: '#ece7dc' },{ n: '粉紅', sw: '#e3a3b1' }] },
+    pic4: { name: '圓鏡', cat: '掛畫', tier: '平價', note: '掛北牆', w: 2, h: 0, kind: 'pic', price: 1200, colors: [{ n: '金', sw: '#d4a83c' },{ n: '白', sw: '#ece7dc' },{ n: '粉紅', sw: '#e3a3b1' }] },
+    music1: { name: '平台鋼琴', cat: '樂器', tier: '豪華', note: '', w: 3, h: 3, kind: 'four', price: 150000, colors: [{ n: '黑', sw: '#3d4246' },{ n: '白', sw: '#efe9df' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 300;
   // 地板、壁紙：木地板、米色條紋送的，其他買一次就每一間都能用
