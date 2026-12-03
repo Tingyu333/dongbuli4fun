@@ -50,11 +50,11 @@
     for (let r = 0; r < rows; r++) { const by = y0 + (r + 1) * rh; px(x0, by - 1, w, 1, CL.au1);
       for (let bx = x0 + 2, k = r * 3; bx < x0 + w - 3; bx += 4 + (k % 2), k++) { const c = CL.bt[k % CL.bt.length], bh = rh - 4 - (k % 3); px(bx, by - 1 - bh, 3, bh, c); px(bx + 1, by - 2 - bh - 2, 1, 3, c); px(bx + 1, by - 3 - bh, 1, 1, CL.au2); px(bx, by - bh, 1, bh - 2, 'rgba(255,255,255,.25)'); } }
   }
-  function sign(K, cx, y0) {   // 招牌：金框燈箱「金招財」，四周一圈燈泡（燈泡會閃，在 overlay 畫）
-    const { px, text } = K, w = 62, h = 20, x0 = Math.round(cx - w / 2);
+  function sign(K, cx, y0, txt = '金招財', w = 62) {   // 招牌：金框燈箱「金招財」，四周一圈燈泡（燈泡會閃，在 overlay 畫）；自己的大樓大廳是「金招財大酒店」
+    const { px, text } = K, h = 20, x0 = Math.round(cx - w / 2);
     px(x0 - 3, y0 - 3, w + 6, h + 6, CL.au0); px(x0 - 2, y0 - 2, w + 4, h + 4, CL.au2); px(x0 - 1, y0 - 1, w + 2, h + 2, CL.au0); px(x0, y0, w, h, '#1a0806');
     for (let yy = 0; yy < h; yy++) px(x0, y0 + yy, w, 1, `rgba(179,30,30,${(.35 + .25 * Math.sin(yy / h * Math.PI)).toFixed(2)})`);
-    text('金招財', cx, y0 + 3, 13, CL.au3, '#7a1a10');
+    text(txt, cx, y0 + 3, 13, CL.au3, '#7a1a10');
     return [x0 - 3, y0 - 3, w + 6, h + 6];
   }
   function stage(K, x0, w, floorY, H) {   // 小舞台：紅布幕、金框、麥克風
@@ -105,8 +105,10 @@
     for (let i = 6; i < w; i += 44) { px(x0 + i, y0 + 2, 1, 8, 'rgba(255,255,255,.12)'); px(x0 + i + 2, y0 + 2, 1, 4, 'rgba(255,255,255,.08)'); }   // 玻璃反光
     return { r: [x0, y0, w, h], lit, tower: [tx + 4, y0 + h - th - 14] };
   }
+  // 自己的大樓（L === 4，寬 1160）：左邊 0～240 是一樓大廳（門在 25），兩塊辦公區 248～556、718～1020 上面是落地窗夜景，中間 562～712、右邊 1026～ 各放一樣招牌擺設
+  const TOWER = { lobby: [0, 240], mid: [562, 712], right: [1026, 1160], wins: [[252, 552], [722, 1016]] };
   function skyFx(x, sky, T) {   // 夜景：窗戶的燈偶爾一亮一暗、塔頂紅燈閃
-    if (!sky) return; const [, , , ] = sky.r;
+    if (!sky) return; if (Array.isArray(sky)) return sky.forEach(k => skyFx(x, k, T));
     sky.lit.forEach(([a, b], i) => { if (Math.floor(T * .7 + i * 1.37) % 11 === 0) { x.fillStyle = 'rgba(16,20,42,.85)'; x.fillRect(a, b, 1, 1); } else if (i % 9 === 0 && Math.floor(T * 1.3 + i) % 4 === 0) { x.fillStyle = '#fff3c4'; x.fillRect(a, b, 1, 1); } });
     if (Math.floor(T * 1.2) % 2 === 0) { const [a, b] = sky.tower; x.fillStyle = '#ff4a3a'; x.fillRect(a - 1, b - 1, 2, 2); x.save(); x.globalCompositeOperation = 'lighter'; const g = x.createRadialGradient(a, b, 0, a, b, 6); g.addColorStop(0, 'rgba(255,80,60,.6)'); g.addColorStop(1, 'rgba(255,80,60,0)'); x.fillStyle = g; x.fillRect(a - 6, b - 6, 12, 12); x.restore(); }
   }
@@ -146,22 +148,40 @@
     const free = []; let run = null; for (let xx = 0; xx < W; xx++) { const ok = !seats.some(([sx]) => Math.abs(sx - xx) < 30) && Math.abs(xx - (door || -99)) > 18; if (ok && !run) run = [xx, xx]; if (ok) run[1] = xx; if (!ok && run) { free.push(run); run = null; } } if (run) free.push(run);
     const big = free.filter(r => r[1] - r[0] >= 60).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
     CLUB = { stage: null, sign: null, lights: [], floorY, W, sky: null };
-    const high = L === 3;   // 二十七樓：空中酒廊
+    const high = L === 3, tower = L === 4;   // 二十七樓：空中酒廊；自己的大樓：金招財大酒店本館
+    if (tower) {   // 大樓：兩塊落地窗夜景＋窗簾；大廳有「金招財大酒店」大招牌、櫃台、香檳塔；中間大舞台；右邊吧台
+      CLUB.sky = TOWER.wins.map(([a, b], k) => { const sk = skyline(px, a, 22, b - a, floorY - 38, [CL.au0, CL.au1], 5 + k * 6); curtain(px, a - 4, 18, floorY - 30, 14, false); curtain(px, b - 10, 18, floorY - 30, 14, true); return sk; });
+      px(0, 15, W, 4, CL.sofa1); for (let i = 0; i < W; i += 12) px(i, 19, 8, 2, CL.sofa2);
+      const [m0, m1] = TOWER.mid; CLUB.stage = stage(K, m0 + 4, m1 - m0 - 8, floorY + 8, H);
+      bar(K, TOWER.right[0] + 8, 110, floorY + 10);
+      // 大廳的分隔柱（粗、金邊）
+      px(240, 15, 10, floorY - 15, CL.wall0); px(240, 15, 1, floorY - 15, CL.au2); px(249, 15, 1, floorY - 15, CL.au0); px(238, 15, 14, 4, CL.au1); px(238, floorY - 18, 14, 4, CL.au1);
+      // 櫃台（大理石＋金邊、服務鈴、小檯燈）
+      const dx0 = 70; px(dx0, floorY - 4, 70, 18, CL.mb1); px(dx0, floorY - 4, 70, 2, CL.mb2); px(dx0, floorY - 2, 70, 1, CL.au1); for (let i = 6; i < 70; i += 14) px(dx0 + i, floorY + 1, 8, 10, CL.mb0); px(dx0, floorY + 13, 70, 2, CL.au0);
+      px(dx0 + 12, floorY - 8, 5, 3, CL.au2); px(dx0 + 14, floorY - 9, 1, 1, CL.au3); px(dx0 + 52, floorY - 16, 2, 12, CL.au0); px(dx0 + 48, floorY - 20, 10, 5, '#f3e2b0'); CLUB.lights.push([dx0 + 53, floorY - 17]);
+      // 香檳塔（圓桌上四層酒杯）
+      const cx = 196, ty = floorY + 22; px(cx - 16, ty, 32, 3, CL.mb1); px(cx - 16, ty, 32, 1, CL.mb2); px(cx - 1, ty + 3, 3, 12, CL.au1); px(cx - 8, ty + 15, 17, 2, CL.au0);
+      for (let r = 0; r < 4; r++) for (let k = 0; k <= 3 - r; k++) { const gx = cx - (3 - r) * 4 + k * 8 - 2, gy = ty - 6 - r * 7; px(gx, gy, 5, 3, CL.glass); px(gx + 1, gy + 1, 3, 1, '#f0d27a'); px(gx + 2, gy + 3, 1, 3, CL.glass); px(gx, gy + 6, 5, 1, CL.glass); }
+      CLUB.champ = [cx, ty - 30];
+      const ry = floorY + 40; px(0, ry, 238, 14, '#9e1f1a'); px(0, ry, 238, 1, CL.au1); px(0, ry + 13, 238, 1, CL.au1); for (let i = 4; i < 236; i += 10) { px(i, ry + 6, 3, 1, CL.au0); px(i + 1, ry + 5, 1, 3, CL.au0); }   // 從門口鋪進來的紅地毯
+      [[20, 0], [226, 1]].forEach(([gx]) => { px(gx - 1, floorY + 4, 3, 30, CL.au1); px(gx - 3, floorY + 33, 7, 2, CL.au0); px(gx - 4, floorY + 2, 9, 3, CL.au2); });   // 紅龍柱（金色欄杆柱）
+      CLUB.sign2 = sign(K, 132, 24, '金招財大酒店', 100);
+    }
     if (high) {
       const wx0 = (door ?? 0) + 24, wx1 = W - 8; CLUB.sky = skyline(px, wx0, 22, wx1 - wx0, floorY - 38, [CL.au0, CL.au1], 7);
       for (let i = 0; i < wx1 - wx0; i += 132) { curtain(px, wx0 + i - 2, 18, floorY - 30, 14, false); if (i + 132 < wx1 - wx0 + 10) curtain(px, wx0 + Math.min(i + 118, wx1 - wx0 - 12), 18, floorY - 30, 14, true); }
       px(0, 15, W, 4, CL.sofa1); for (let i = 0; i < W; i += 12) px(i, 19, 8, 2, CL.sofa2);   // 上面的垂幔
       const st = big[0]; if (st) { const bw = Math.min(100, st[1] - st[0] - 46); bar(K, st[0] + 6, bw, floorY + 10); if (st[1] - st[0] - bw >= 44) piano(px, st[0] + bw + 14, floorY + 14); }
     }
-    const st = !high && big[0]; if (st) { const w = Math.min(96, st[1] - st[0] - 8); CLUB.stage = stage(K, Math.round((st[0] + st[1]) / 2 - w / 2), w, floorY + 8, H); }
+    const st = !high && !tower && big[0]; if (st) { const w = Math.min(96, st[1] - st[0] - 8); CLUB.stage = stage(K, Math.round((st[0] + st[1]) / 2 - w / 2), w, floorY + 8, H); }
     // 柱子（金邊）
     const pil = []; for (let xx = 0; xx < W; xx += 92) pil.push(xx + 46);
-    if (!high) pil.forEach(cx => { if (CLUB.stage && cx > CLUB.stage[0] - 8 && cx < CLUB.stage[0] + CLUB.stage[1] + 8) return; px(cx - 4, 15, 8, floorY - 15, CL.wall0); px(cx - 4, 15, 1, floorY - 15, CL.au1); px(cx + 3, 15, 1, floorY - 15, CL.au0); px(cx - 5, 15, 10, 3, CL.au1); px(cx - 5, floorY - 16, 10, 2, CL.au1);
+    if (!high) pil.forEach(cx => { if (tower && !(cx > TOWER.mid[0] && cx < TOWER.mid[1] || cx > TOWER.right[0])) return; if (CLUB.stage && cx > CLUB.stage[0] - 8 && cx < CLUB.stage[0] + CLUB.stage[1] + 8) return; px(cx - 4, 15, 8, floorY - 15, CL.wall0); px(cx - 4, 15, 1, floorY - 15, CL.au1); px(cx + 3, 15, 1, floorY - 15, CL.au0); px(cx - 5, 15, 10, 3, CL.au1); px(cx - 5, floorY - 16, 10, 2, CL.au1);
       px(cx - 2, 30, 4, 6, CL.au0); px(cx - 1, 27, 2, 3, '#ffe9b0'); CLUB.lights.push([cx, 28]); });   // 壁燈
     // 酒櫃（左邊的牆）、招牌（中間）
     const seatMid = seats.length ? (Math.min(...seats.map(s => s[0])) + Math.max(...seats.map(s => s[0]))) / 2 : W / 2;
-    const shelfX = (door || 0) + 22; if (!high && (!CLUB.stage || shelfX + 60 < CLUB.stage[0])) bottleShelf(px, shelfX, 26, 54, Math.max(26, floorY - 46));
-    CLUB.sign = sign(K, Math.round(seatMid + 20), high ? 28 : 22);   // 二十七樓：招牌掛在落地窗前
+    const shelfX = (door || 0) + 22; if (!high && !tower && (!CLUB.stage || shelfX + 60 < CLUB.stage[0])) bottleShelf(px, shelfX, 26, 54, Math.max(26, floorY - 46));
+    CLUB.sign = tower ? sign(K, Math.round((TOWER.right[0] + W) / 2), 28) : sign(K, Math.round(seatMid + 20), high ? 28 : 22);   // 二十七樓：招牌掛在落地窗前；大樓：吧台上面
     // 大門（金色雙開門）
     if (door != null) { const dx = door - 9, dy = floorY - 40; px(dx - 2, dy - 2, 22, 42, CL.au1); px(dx, dy, 18, 40, CL.wd1); px(dx + 1, dy + 1, 7, 38, CL.wd2); px(dx + 10, dy + 1, 7, 38, CL.wd2); px(dx + 7, dy + 18, 1, 4, CL.au2); px(dx + 10, dy + 18, 1, 4, CL.au2); px(dx - 2, dy - 5, 22, 3, CL.au2); }
     // 水晶燈
@@ -237,17 +257,32 @@
     const free = []; let run = null; for (let xx = 0; xx < W; xx++) { const ok = !seats.some(([sx]) => Math.abs(sx - xx) < 30) && Math.abs(xx - (door ?? -99)) > 18; if (ok && !run) run = [xx, xx]; if (ok) run[1] = xx; if (!ok && run) { free.push(run); run = null; } } if (run) free.push(run);
     const big = free.filter(r => r[1] - r[0] >= 56).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
     GANG = { lamps: [], win: null, safe: null, floorY, W, sky: null, lasers: null, gem: null, beams: [] };
-    const high = L === 3;   // 二十七樓：頂樓據點（落地窗、夜景、探照燈在城市上空掃、雷射展示台）
+    const high = L === 3, tower = L === 4;   // 二十七樓：頂樓據點（落地窗、夜景、探照燈在城市上空掃、雷射展示台）；自己的大樓：集團總部
     // 窗戶（月亮、窗外的探照燈在 overlay 掃）
     const seatMid = seats.length ? (Math.min(...seats.map(s => s[0])) + Math.max(...seats.map(s => s[0]))) / 2 : W / 2;
     const cbx = (door ?? 0) + 24, cbw = Math.min(70, Math.max(50, Math.round(W * .16)));
+    if (tower) {   // 大樓：一樓是車庫（逃跑用的小貨車、監視器牆、作戰板）；兩塊落地窗夜景＋探照燈；中間雷射展示台；右邊大金庫＋贓物山
+      GANG.sky = TOWER.wins.map(([a, b], k) => skyline(px, a, 10, b - a, floorY - 26, [GG.st0, GG.st1], 3 + k * 8)); GANG.beams = TOWER.wins.flatMap(([a, b]) => [[a + 60, a, b], [a + Math.round((b - a) * .65), a, b]]);
+      px(240, 0, 8, floorY, GG.st0); px(240, 0, 1, floorY, GG.st2);   // 車庫和辦公區中間的鐵柱
+      GANG.mons = []; for (let r = 0; r < 2; r++) for (let k = 0; k < 3; k++) { const mx = 60 + k * 30, my = 12 + r * 24; px(mx - 2, my - 2, 28, 22, '#2a2e38'); px(mx, my, 24, 18, '#0a1a12'); px(mx, my, 24, 1, '#1c3a28'); GANG.mons.push([mx, my, 24, 18, r * 3 + k]); }
+      px(58, 60, 92, 3, GG.st0);
+      corkboard(K, 160, 12, 70, Math.max(32, floorY - 40));
+      // 逃跑用的小貨車
+      const vx = 56, vy = floorY + 30; px(vx, vy - 26, 64, 22, '#e8e2d0'); px(vx + 44, vy - 34, 26, 30, '#e8e2d0'); px(vx + 48, vy - 31, 18, 11, '#4a6a8a'); px(vx + 49, vy - 30, 5, 3, 'rgba(255,255,255,.4)');
+      px(vx, vy - 26, 64, 2, '#fff'); px(vx + 4, vy - 18, 36, 5, '#c9473a'); px(vx + 66, vy - 12, 4, 3, '#ffe08a'); px(vx, vy - 6, 70, 2, '#3a3a40');
+      [vx + 12, vx + 54].forEach(wx => { px(wx - 6, vy - 6, 12, 10, '#121418'); px(wx - 3, vy - 3, 6, 4, '#9aa3b8'); });
+      GANG.headl = [vx + 68, vy - 11];
+      const [m0, m1] = TOWER.mid, mm = Math.round((m0 + m1) / 2); GANG.gem = laserVault(K, mm, floorY + 12); GANG.lasers = [mm - 30, mm + 30, floorY - 32, floorY + 12];
+      poster(K, m0 + 6, 14, 0); poster(K, m1 - 28, 18, 1);
+      const [r0] = TOWER.right; GANG.safe = safe(K, r0 + 4, floorY + 10); loot(px, r0 + 52, floorY + 10); loot(px, r0 + 70, floorY + 26);
+    }
     if (high) {
       corkboard(K, cbx, 12, cbw, Math.max(32, floorY - 34));
-      const wx0 = cbx + cbw + 12, wx1 = W - 8; GANG.sky = skyline(px, wx0, 10, wx1 - wx0, floorY - 26, [GG.st0, GG.st1], 3); GANG.win = GANG.sky.r; GANG.beams = [wx0 + 40, wx0 + Math.round((wx1 - wx0) * .6)];
+      const wx0 = cbx + cbw + 12, wx1 = W - 8; GANG.sky = [skyline(px, wx0, 10, wx1 - wx0, floorY - 26, [GG.st0, GG.st1], 3)]; GANG.beams = [[wx0 + 40, wx0, wx1], [wx0 + Math.round((wx1 - wx0) * .6), wx0, wx1]];
       const st = big[0]; if (st) { const m = Math.round((st[0] + st[1]) / 2); GANG.gem = laserVault(K, m, floorY + 12); GANG.lasers = [m - 26, m + 26, floorY - 30, floorY + 12]; if (st[1] - st[0] > 120) { GANG.safe = safe(K, st[0] + 6, floorY + 10); loot(px, st[1] - 50, floorY + 10); } }
     }
     const wx = Math.round(seatMid + 34), wy = 12, ww = 46, wh = Math.max(30, floorY - 40);
-    if (!high) { px(wx - 3, wy - 3, ww + 6, wh + 6, GG.st0); px(wx, wy, ww, wh, GG.sky); for (let yy = 0; yy < wh; yy++) px(wx, wy + yy, ww, 1, `rgba(40,60,110,${(yy / wh * .5).toFixed(2)})`);
+    if (!high && !tower) { px(wx - 3, wy - 3, ww + 6, wh + 6, GG.st0); px(wx, wy, ww, wh, GG.sky); for (let yy = 0; yy < wh; yy++) px(wx, wy + yy, ww, 1, `rgba(40,60,110,${(yy / wh * .5).toFixed(2)})`);
     px(wx + ww - 14, wy + 5, 8, 8, GG.moon); px(wx + ww - 12, wy + 4, 4, 1, GG.moon); px(wx + ww - 12, wy + 13, 4, 1, GG.moon); px(wx + ww - 15, wy + 7, 1, 4, GG.moon); px(wx + ww - 6, wy + 7, 1, 4, GG.moon); px(wx + ww - 11, wy + 7, 2, 2, '#d8d0b0');
     for (let i = 0; i < 6; i++) px(wx + (i * 13) % ww, wy + 3 + (i * 7) % 14, 1, 1, '#cfd6e8');
     px(wx, wy + wh - 10, ww, 10, '#121a2c'); for (let i = 0; i < ww; i += 7) px(wx + i, wy + wh - 10 - (i % 3) * 3, 6, 10 + (i % 3) * 3, '#0e1424');   // 遠方的大樓
@@ -258,8 +293,8 @@
     if (cbx + cbw < wx - 6) corkboard(K, cbx, 12, cbw, Math.max(32, floorY - 34));
     const px0 = wx + ww + 10; for (let k = 0; k < 3 && px0 + k * 27 + 22 < W - 4; k++) poster(K, px0 + k * 27, 14 + (k % 2) * 5, k); }
     // 金庫、贓物堆（擺在沒位子的地方）
-    if (!high && big[0]) { const r = big[0], mid = Math.round((r[0] + r[1]) / 2); GANG.safe = safe(K, mid - 30, floorY + 10); loot(px, mid + 10, floorY + 10); }
-    if (!high && big[1] && big[1][1] - big[1][0] >= 60) loot(px, Math.round((big[1][0] + big[1][1]) / 2) - 20, floorY + 10);
+    if (!high && !tower && big[0]) { const r = big[0], mid = Math.round((r[0] + r[1]) / 2); GANG.safe = safe(K, mid - 30, floorY + 10); loot(px, mid + 10, floorY + 10); }
+    if (!high && !tower && big[1] && big[1][1] - big[1][0] >= 60) loot(px, Math.round((big[1][0] + big[1][1]) / 2) - 20, floorY + 10);
     // 大門：鐵捲門
     if (door != null) { const dx = door - 11, dy = floorY - 42; px(dx - 2, dy - 2, 26, 44, GG.st0); for (let i = 0; i < 40; i += 2) px(dx, dy + i, 22, 1, i % 4 ? GG.st1 : GG.st2); px(dx + 9, dy + 34, 4, 2, GG.br0); }
     // 每個位子：木箱凳；同一排兩個位子中間：木桶
@@ -325,33 +360,38 @@
     const big = free.filter(r => r[1] - r[0] >= 56).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
     const seatMid = seats.length ? (Math.min(...seats.map(s => s[0])) + Math.max(...seats.map(s => s[0]))) / 2 : W / 2;
     LOAN = { fans: [], lamps: [], cat: null, floorY, W, tube: [], sky: null };
-    const high = L === 3;   // 二十七樓：錢莊總行（上半牆換成一排木框窗、看得到夜景；空地是大金庫門和金蟾）
-    // 櫃台窗口：木框、鐵欄杆，後面是一格一格的帳簿架
-    const cx0 = (door ?? 0) + 24, cw = 70, ctop = 12, cbot = floorY - 8;
+    const high = L === 3, tower = L === 4;   // 二十七樓：錢莊總行（上半牆換成一排木框窗、看得到夜景；空地是大金庫門和金蟾）；自己的大樓：錢莊總號
+    // 櫃台窗口：木框、鐵欄杆，後面是一格一格的帳簿架（大樓：大廳一整排三個窗口，上面掛「錢莊總號」）
+    const cx0 = (door ?? 0) + 24, cw = tower ? 180 : 70, ctop = tower ? 34 : 12, cbot = floorY - 8;
+    if (tower) { const pw2 = 88, px2 = cx0 + cw / 2 - pw2 / 2; px(px2 - 3, 6, pw2 + 6, 24, LN.wd0); px(px2 - 2, 7, pw2 + 4, 22, LN.au0); px(px2, 9, pw2, 18, '#1a1410'); text('錢莊總號', px2 + pw2 / 2, 11, 13, '#f5d98a', '#6a4a14'); px(px2 + 4, 6, 2, 2, LN.au); px(px2 + pw2 - 6, 6, 2, 2, LN.au);
+      px(240, 0, 8, floorY, LN.wd1); px(240, 0, 1, floorY, LN.wd3);   // 大廳和辦公區中間的木柱
+      LOAN.sky = TOWER.wins.map(([a, b], k) => skyline(px, a, 9, b - a, tileY - 16, [LN.wd1, LN.wd3], 11 + k * 5)); }
     if (cx0 + cw < W - 20) {
       px(cx0 - 3, ctop - 3, cw + 6, cbot - ctop + 6, LN.wd1); px(cx0, ctop, cw, cbot - ctop, '#141a14');
       for (let r = 0; r < 3; r++) { const sy0 = ctop + 3 + r * Math.floor((cbot - ctop - 14) / 3), sh = Math.floor((cbot - ctop - 14) / 3) - 2; px(cx0 + 2, sy0 + sh, cw - 4, 1, LN.wd2);
         for (let bx = cx0 + 3, k = r; bx < cx0 + cw - 5; bx += 5, k++) { const c = ['#7a2a1e', '#2a4a6a', '#6a5a2a', '#3a5a3a', '#efe6c8'][k % 5], bh = sh - 2 - (k % 3); px(bx, sy0 + sh - bh, 4, bh, c); px(bx + 1, sy0 + sh - bh + 2, 2, 1, 'rgba(255,255,255,.3)'); } }
       for (let i = 4; i < cw; i += 6) { px(cx0 + i, ctop, 1, cbot - ctop - 10, LN.iron2); px(cx0 + i + 1, ctop, 1, cbot - ctop - 10, LN.iron); }
-      px(cx0 + cw / 2 - 12, cbot - 12, 24, 4, '#141a14');   // 收錢的小洞
+      for (const hx of tower ? [cw / 6, cw / 2, cw * 5 / 6] : [cw / 2]) px(cx0 + hx - 12, cbot - 12, 24, 4, '#141a14');   // 收錢的小洞
+      if (tower) [cw / 3, cw * 2 / 3].forEach(hx => px(cx0 + hx - 2, ctop, 4, cbot - ctop, LN.wd1));   // 三個窗口中間的木框
       px(cx0 - 6, cbot - 8, cw + 12, 5, LN.wd2); px(cx0 - 6, cbot - 8, cw + 12, 1, LN.wd3); px(cx0 - 6, cbot - 3, cw + 12, 11, LN.wd1); for (let i = 0; i < cw + 12; i += 10) px(cx0 - 6 + i, cbot - 1, 8, 6, LN.wd0);
       px(cx0 + cw - 16, cbot - 15, 6, 7, LN.lamp); px(cx0 + cw - 18, cbot - 15, 10, 2, '#3f9a64'); px(cx0 + cw - 14, cbot - 9, 2, 1, LN.au); LOAN.lamps.push([cx0 + cw - 13, cbot - 13]);   // 綠色檯燈
       px(cx0 + 6, cbot - 11, 12, 3, LN.wd1); for (let i = 0; i < 6; i++) px(cx0 + 7 + i * 2, cbot - 11, 1, 1, LN.au);   // 櫃台上的算盤
     }
     if (high) { const wx0 = cx0 + cw + 14, wx1 = W - 8; LOAN.sky = skyline(px, wx0, 9, wx1 - wx0, tileY - 16, [LN.wd1, LN.wd3], 11); }
-    // 「有借有還」紅匾（二十七樓：掛在窗前）
-    const pw = 64, phx = Math.round(seatMid + 10 - pw / 2); px(phx - 3, 8, pw + 6, 22, LN.wd0); px(phx - 2, 9, pw + 4, 20, LN.au0); px(phx, 11, pw, 16, LN.red); for (let yy = 0; yy < 16; yy++) px(phx, 11 + yy, pw, 1, `rgba(255,120,80,${(.12 * Math.sin(yy / 16 * Math.PI)).toFixed(2)})`);
+    // 「有借有還」紅匾（二十七樓：掛在窗前；大樓：中間那面牆）
+    const pw = 64, phx = tower ? Math.round((TOWER.mid[0] + TOWER.mid[1]) / 2 - pw / 2) : Math.round(seatMid + 10 - pw / 2); px(phx - 3, 8, pw + 6, 22, LN.wd0); px(phx - 2, 9, pw + 4, 20, LN.au0); px(phx, 11, pw, 16, LN.red); for (let yy = 0; yy < 16; yy++) px(phx, 11 + yy, pw, 1, `rgba(255,120,80,${(.12 * Math.sin(yy / 16 * Math.PI)).toFixed(2)})`);
     text('有借有還', phx + pw / 2, 12, 12, '#f5d98a', '#5a1410'); px(phx + 4, 8, 2, 2, LN.au); px(phx + pw - 6, 8, 2, 2, LN.au);
     // 大算盤
-    const ax = phx + pw + 16; if (!high && ax + 52 < W - 10) { px(ax, 12, 52, 24, LN.wd1); px(ax + 2, 14, 48, 20, '#1e2a20'); px(ax + 2, 20, 48, 1, LN.wd2);
+    const ax = tower ? TOWER.right[0] + 10 : phx + pw + 16; if (!high && ax + 52 < W - 10) { px(ax, 12, 52, 24, LN.wd1); px(ax + 2, 14, 48, 20, '#1e2a20'); px(ax + 2, 20, 48, 1, LN.wd2);
       for (let i = 0; i < 9; i++) { const rx = ax + 5 + i * 5; px(rx, 14, 1, 20, '#8a7a5a'); px(rx - 1, (i % 3) ? 15 : 18, 3, 2, LN.wd3); for (let b = 0; b < 4; b++) px(rx - 1, (b < (i * 7) % 5 ? 22 : 25) + b * 2, 3, 2, LN.wd3); } }
     // 日曆：撕到一半，紅色的「還」
-    const dx = ax + 62; if (!high && dx + 18 < W - 4) { px(dx, 12, 18, 22, LN.pap); px(dx, 12, 18, 5, LN.red); px(dx + 4, 11, 1, 2, LN.iron2); px(dx + 13, 11, 1, 2, LN.iron2); text('還', dx + 9, 18, 11, LN.red); px(dx + 2, 31, 14, 1, LN.pap0); }
+    const dx = ax + 62; if (!high && dx + 18 < W - 4) { /* 大樓：在右邊那面牆，算盤旁邊 */ px(dx, 12, 18, 22, LN.pap); px(dx, 12, 18, 5, LN.red); px(dx + 4, 11, 1, 2, LN.iron2); px(dx + 13, 11, 1, 2, LN.iron2); text('還', dx + 9, 18, 11, LN.red); px(dx + 2, 31, 14, 1, LN.pap0); }
     // 空地：招財貓（坐在矮櫃上）、蘿蔔筐、金幣罐、催收用的麥克風和喇叭
-    if (high && big[0]) { const r = big[0], m = Math.round((r[0] + r[1]) / 2), fy = floorY + 8; vaultDoor(px, m - 30, floorY - 22, 22); goldToad(px, m + 26, fy);
+    const zA = tower ? TOWER.mid : high && big[0], zB = tower ? [TOWER.right[0] + 4, W - 6] : !high && big[0];   // 金庫門那一組、招財貓那一組各擺哪
+    if (zA) { const r = zA, m = Math.round((r[0] + r[1]) / 2), fy = floorY + 8; vaultDoor(px, m - 30, floorY - 22, 22); goldToad(px, m + 26, fy);
       for (let i = 0; i < 5; i++) { const cx = m + 2 + i * 6, hh = 3 + (i * 5) % 7; for (let j = 0; j < hh; j++) px(cx, fy - 2 - j * 2, 5, 2, j % 2 ? '#c99a3e' : '#e0b84a'); }   // 疊起來的金幣
       if (r[1] - r[0] > 150) { const bx = r[1] - 28; px(bx, fy - 9, 20, 9, '#a07a40'); for (let i = 0; i < 20; i += 3) px(bx + i, fy - 9, 1, 9, '#7a5a2a'); for (let i = 0; i < 4; i++) { const a = bx + 2 + i * 4; px(a, fy - 13, 4, 5, LN.rad); px(a + 1, fy - 17, 1, 4, LN.leaf); } } }
-    if (!high && big[0]) { const r = big[0], m = Math.round((r[0] + r[1]) / 2), fy = floorY + 8;
+    if (zB) { const r = zB, m = Math.round((r[0] + r[1]) / 2), fy = floorY + 8;
       px(m - 34, fy - 18, 26, 18, LN.wd1); px(m - 34, fy - 18, 26, 1, LN.wd3); px(m - 32, fy - 14, 10, 12, LN.wd2); px(m - 20, fy - 14, 10, 12, LN.wd2); px(m - 24, fy - 9, 1, 2, LN.au); px(m - 18, fy - 9, 1, 2, LN.au);
       const cx = m - 21, cy = fy - 18; px(cx - 6, cy - 12, 12, 12, '#f3ecd8'); px(cx - 5, cy - 19, 10, 8, '#f3ecd8'); px(cx - 5, cy - 21, 3, 3, '#f3ecd8'); px(cx + 2, cy - 21, 3, 3, '#f3ecd8'); px(cx - 4, cy - 20, 1, 1, '#e88a8a'); px(cx + 3, cy - 20, 1, 1, '#e88a8a');
       px(cx - 3, cy - 16, 1, 1, LN.ink); px(cx + 2, cy - 16, 1, 1, LN.ink); px(cx - 1, cy - 14, 2, 1, '#e88a8a'); px(cx - 6, cy - 11, 12, 1, LN.red); px(cx - 1, cy - 10, 2, 2, LN.au); px(cx - 3, cy - 6, 6, 5, LN.au); px(cx - 2, cy - 5, 4, 1, '#fff1b0');   // 手上抱的金幣
@@ -379,11 +419,15 @@
   function overlayGang(x, cv, T) {
     const W = cv.width, H = cv.height, glow = (cx, cy, r, a, c) => { const g = x.createRadialGradient(cx, cy, 1, cx, cy, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
     skyFx(x, GANG.sky, T);
-    if (GANG.sky) { const [wx, wy, ww, wh] = GANG.sky.r; x.save(); x.beginPath(); x.rect(wx, wy, ww, wh); x.clip(); x.globalCompositeOperation = 'lighter';   // 城市上空兩支探照燈交叉掃
-      GANG.beams.forEach((bx, k) => { const a = Math.sin(T * (.45 + k * .17) + k * 2) * .7, L = wh * 1.6, ex = bx + Math.sin(a) * L, ey = wy + wh - Math.cos(a) * L;
+    (GANG.sky || []).forEach((sk, si) => { const [wx, wy, ww, wh] = sk.r; x.save(); x.beginPath(); x.rect(wx, wy, ww, wh); x.clip(); x.globalCompositeOperation = 'lighter';   // 城市上空兩支探照燈交叉掃
+      GANG.beams.filter(([bx]) => bx >= wx && bx <= wx + ww).forEach(([bx], k0) => { const k = k0 + si * 2; const a = Math.sin(T * (.45 + k * .17) + k * 2) * .7, L = wh * 1.6, ex = bx + Math.sin(a) * L, ey = wy + wh - Math.cos(a) * L;
         x.fillStyle = 'rgba(255,248,210,.16)'; x.beginPath(); x.moveTo(bx - 2, wy + wh); x.lineTo(bx + 2, wy + wh); x.lineTo(ex + 14, ey); x.lineTo(ex - 14, ey); x.fill(); });
       if ((T % 14) < 1.6) { const on = Math.floor(T * 6) % 2; x.fillStyle = on ? 'rgba(255,60,60,.12)' : 'rgba(70,110,255,.12)'; x.fillRect(wx, wy + wh * .6, ww, wh * .4); }
-      x.restore(); }
+      x.restore(); });
+    (GANG.mons || []).forEach(([mx, my, mw, mh, k]) => {   // 監視器牆：綠色畫面，有一條掃描線往下跑、一個紅點在閃
+      x.fillStyle = 'rgba(80,255,140,.16)'; x.fillRect(mx, my, mw, mh); const sy = my + Math.floor((T * 9 + k * 5) % mh); x.fillStyle = 'rgba(140,255,180,.5)'; x.fillRect(mx, sy, mw, 1);
+      x.fillStyle = 'rgba(120,255,160,.6)'; x.fillRect(mx + 3, my + 4 + (k % 3) * 3, 8 + k, 1); x.fillRect(mx + 3, my + 11, 12 - k, 1); if (Math.floor(T * 2 + k) % 2) { x.fillStyle = '#ff4a3a'; x.fillRect(mx + 16 + (k % 2) * 3, my + 6 + (k % 3) * 2, 2, 2); } });
+    if (GANG.headl && (T % 9) < .5) { const [hx, hy] = GANG.headl; x.save(); x.globalCompositeOperation = 'lighter'; glow(hx, hy, 22, .5, '255,230,150'); x.restore(); }   // 小貨車偶爾閃一下大燈
     if (GANG.lasers) { const [x0, x1, y0, y1] = GANG.lasers; x.save(); x.globalCompositeOperation = 'lighter';   // 展示台前的紅外線，會一條一條換位置
       for (let k = 0; k < 4; k++) { const ph = (T * .6 + k * .25) % 1, ya = y0 + (y1 - y0) * ((k * .27 + ph * .5) % 1), yb = y0 + (y1 - y0) * ((k * .41 + .5 - ph * .4 + 1) % 1);
         x.strokeStyle = `rgba(255,50,40,${(.55 + .3 * Math.sin(T * 9 + k)).toFixed(2)})`; x.lineWidth = 1; x.beginPath(); x.moveTo(x0, ya + .5); x.lineTo(x1, yb + .5); x.stroke(); }
@@ -422,14 +466,15 @@
     CLUB.chand.forEach((cx, k) => { glow(cx, 26, 60, .26 + .05 * Math.sin(T * 2 + k), '255,214,140');
       for (let j = 0; j < 6; j++) if (Math.floor(T * 5 + j * 1.7 + k * 3) % 7 === 0) { const sx = cx - 12 + j * 5, sy = 27 + (j % 3) * 2; x.fillStyle = 'rgba(255,255,240,.95)'; x.fillRect(sx, sy - 1, 1, 3); x.fillRect(sx - 1, sy, 3, 1); } });
     CLUB.lights.forEach(([cx, cy], k) => glow(cx, cy, 16, .3 + .05 * Math.sin(T * 3 + k * 2), '255,200,120'));
-    if (CLUB.sign) { const [sx, sy, sw, sh] = CLUB.sign; glow(sx + sw / 2, sy + sh / 2, 46, .22, '255,90,60'); }
+    [CLUB.sign, CLUB.sign2].filter(Boolean).forEach(([sx, sy, sw, sh]) => glow(sx + sw / 2, sy + sh / 2, 46, .22, '255,90,60'));
+    if (CLUB.champ) { const [cx, cy] = CLUB.champ; glow(cx, cy + 14, 30, .22, '255,236,170'); for (let j = 0; j < 4; j++) if (Math.floor(T * 4 + j * 2.3) % 5 === 0) { x.fillStyle = '#fffbe8'; const sx = cx - 10 + j * 7, sy = cy + 4 + (j % 2) * 8; x.fillRect(sx, sy - 1, 1, 3); x.fillRect(sx - 1, sy, 3, 1); } }   // 香檳塔一閃一閃
     if (CLUB.stage) { const [x0, w, fy] = CLUB.stage, sx = x0 + w / 2 + Math.sin(T * .9) * w * .28;   // 聚光燈：從天花板斜斜打下來、左右慢慢掃
       x.fillStyle = 'rgba(255,240,200,.13)'; x.beginPath(); x.moveTo(x0 + w / 2 - 3, 15); x.lineTo(x0 + w / 2 + 3, 15); x.lineTo(sx + 14, fy); x.lineTo(sx - 14, fy); x.closePath(); x.fill();
       glow(sx, fy - 3, 18, .3, '255,236,190'); }
     x.restore();
-    if (CLUB.sign) { const [sx, sy, sw, sh] = CLUB.sign, ph = Math.floor(T * 6); let k = 0;   // 招牌燈泡一圈追著跑
+    [CLUB.sign, CLUB.sign2].filter(Boolean).forEach(([sx, sy, sw, sh]) => { const ph = Math.floor(T * 6); let k = 0;   // 招牌燈泡一圈追著跑
       const b = (bx, by) => { x.fillStyle = (k++ + ph) % 3 === 0 ? '#fff6c8' : '#8a6420'; x.fillRect(bx, by, 1, 1); };
-      for (let i = 2; i < sw - 1; i += 3) { b(sx + i, sy + 1); } for (let i = 2; i < sh - 1; i += 3) b(sx + sw - 2, sy + i); for (let i = sw - 3; i > 1; i -= 3) b(sx + i, sy + sh - 2); for (let i = sh - 3; i > 1; i -= 3) b(sx + 1, sy + i); }
+      for (let i = 2; i < sw - 1; i += 3) { b(sx + i, sy + 1); } for (let i = 2; i < sh - 1; i += 3) b(sx + sw - 2, sy + i); for (let i = sw - 3; i > 1; i -= 3) b(sx + i, sy + sh - 2); for (let i = sh - 3; i > 1; i -= 3) b(sx + 1, sy + i); });
     for (let i = 3, k = 0; i < W; i += 7, k++) { x.fillStyle = (k + Math.floor(T * 6)) % 3 === 0 ? '#fff1b0' : '#6a4a18'; x.fillRect(i, 0, 2, 1); }   // 天花板邊的跑馬燈
   }
 
