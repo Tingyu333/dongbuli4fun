@@ -28,11 +28,11 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261203g"></script>
-    <script src="assets/xiaodao-draw.js?v=20261203g"></script>
+    <script src="assets/xiaodao-rules.js?v=20261203h"></script>
+    <script src="assets/xiaodao-draw.js?v=20261203h"></script>
     <script src="assets/xiaodao-fx.js?v=20261203a"></script>
     <script src="assets/xiaodao-room.js?v=20261203a"></script>
-    <script src="assets/xiaodao-iso.js?v=20261203g"></script>
+    <script src="assets/xiaodao-iso.js?v=20261203h"></script>
     <script src="assets/xiaodao-door.js?v=20261130a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -482,12 +482,13 @@
         const PREVIEW = /[?&]preview\b/.test(location.search);
         const XMAS_ON = true;   // 聖誕系列（2026-12-03 15:57 使用者說上線）；要下架改回 PREVIEW（只有試玩看得到）。12 月以外本來就不賣（seasonOpen）
         const CNY_ON = PREVIEW;   // 新春系列（2026-12-03）：還沒上線，只有試玩看得到；上線改 true（後端要先貼新的 XiaodaoRules.gs）
+        const QIXI_ON = PREVIEW;   // 七夕系列（2026-12-03）：還沒上線，只有試玩看得到；上線改 true（後端要先貼新的 XiaodaoRules.gs）
         const DUANWU_ON = PREVIEW;   // 端午系列（2026-12-03）：還沒上線，只有試玩看得到；上線改 true（後端要先貼新的 XiaodaoRules.gs）
-        const seasonShow = (k, f) => !k || (k === 'xmas' ? XMAS_ON : k === 'cny' ? CNY_ON : k === 'duanwu' ? DUANWU_ON : true) && X.seasonOpen(k, null, f);
+        const seasonShow = (k, f) => !k || (k === 'xmas' ? XMAS_ON : k === 'cny' ? CNY_ON : k === 'duanwu' ? DUANWU_ON : k === 'qixi' ? QIXI_ON : true) && X.seasonOpen(k, null, f);
         const LAY_ON = true;   // 佈置存檔（2026-12-03 15:00 使用者說上線）；要下架改回 PREVIEW（只有試玩看得到）
         const BETA = /[?&]beta\b/.test(location.search);   // 開放前用真的錢包、LINE 帳號試（接好後端，2026-12-01）；開放之後不用加
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
-        if (PREVIEW) { const m = /[?&]season=(xmas|cny|duanwu)\b/.exec(location.search); if (m) X.setNow(Date.parse({ cny: '2027-02-01T12:00:00+08:00', duanwu: '2027-06-01T12:00:00+08:00' }[m[1]] || '2026-12-15T12:00:00+08:00')); }   // 試玩：網址加 &season=cny 假裝是過年、&season=duanwu 假裝是端午前（2027-06-01）（只影響這支手機的試玩）
+        if (PREVIEW) { const m = /[?&]season=(xmas|cny|duanwu|qixi)\b/.exec(location.search); if (m) X.setNow(Date.parse({ cny: '2027-02-01T12:00:00+08:00', duanwu: '2027-06-01T12:00:00+08:00', qixi: '2027-08-01T20:00:00+08:00' }[m[1]] || '2026-12-15T12:00:00+08:00')); }   // 試玩：網址加 &season=cny 假裝是過年、&season=duanwu 假裝是端午前（2027-06-01）、&season=qixi 假裝是七夕前（2027-08-01）（只影響這支手機的試玩）
         const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
         const NUM = ['', '壹', '貳', '參', '肆', '伍'];
         const short = n => n >= 1e8 ? (n / 1e8).toFixed(n >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + ' 億' : n >= 1e4 ? Math.floor(n / 1e4).toLocaleString('en-US') + ' 萬' : '$' + Math.round(n).toLocaleString('en-US');
@@ -753,7 +754,7 @@
             }
 
             function rebuild(refit) {
-                out = D.render(S, { canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail(), xmas: seasonShow('xmas'), cny: seasonShow('cny'), duanwu: seasonShow('duanwu') });
+                out = D.render(S, { canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail(), xmas: seasonShow('xmas'), cny: seasonShow('cny'), duanwu: seasonShow('duanwu'), qixi: seasonShow('qixi') });
                 isleBuild();
                 fx = XiaodaoFX.make(S, out, { waves: !calm });
                 seaPat = { day: null, night: null }; marksN = null;

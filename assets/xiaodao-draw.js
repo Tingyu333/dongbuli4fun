@@ -435,6 +435,7 @@
       if (opt.xmas && k === 'house' && im) xmasHouse(x, im, r, doorOf('house', X.level(s, 'house')), xbulbs, X.level(s, 'house'));
       if (opt.cny && k === 'house' && im) cnyHouse(x, r, doorOf('house', X.level(s, 'house')), xbulbs, X.level(s, 'house'));
       if (opt.duanwu && k === 'house' && im) duanwuHouse(x, r, X.level(s, 'house'), xbulbs);
+      if (opt.qixi && k === 'house' && im) qixiHouse(x, r, xbulbs, X.level(s, 'house'));
       // 平房的曬衣繩：晾你有的衣服（最多四件；設計圖原本那四塊的位置和大小）。
       // 2026-11-26：沒有衣服就連桿子和繩子都不畫（只剩一條線像斷掉的電線），有衣服才在這裡畫。
       // 座標是設計圖 house-stages.html 的，圖從設計圖的 (30, 18) 開始裁（tools/xiaodao/sprites.json 的 house3 ox／oy）
@@ -505,6 +506,18 @@
       x.fillStyle = '#e8c35a'; x.fillRect(sx, tie + 3, 1, 1);
       if (sd < 0) { pouch(sx - 1, tie + 4, ['rRR', 'RRR', '.R.'], P); x.fillStyle = '#e8c35a'; x.fillRect(sx - 2, tie + 1, 1, 2); pouch(sx - 4, tie + 3, ['.g.', 'gGG', 'ttt'], P); }
       else { pouch(sx - 1, tie + 4, ['.y.', 'yYY', 'YYY'], P); x.fillStyle = '#e8c35a'; x.fillRect(sx + 3, tie + 1, 1, 2); pouch(sx + 2, tie + 3, ['oo', 'lL', 'LL', 'oo'], P); if (out) out.push([sx + 3, tie + 5, '#ffb070'], [sx + 2, tie + 4, '#ff9a5a']); } });
+  }
+  // 七夕（2026-12-03 七夕系列：七夕前後家自動掛）：門上一條自然下垂的電線掛小星星燈（晚上亮，丟進 out.xbulbs），一隻喜鵲站在電線上（只放一隻、不對稱，不然兩隻鳥加一排燈像一張臉）
+  // 第二版（三位審稿：喜鵲太小像蒼蠅、浮在牆上；電線像兩段直條）：電線一條連續的弧，喜鵲放大（白肚子、長尾巴）、腳踩在電線上，洋房、別墅改站左邊（不壓窗戶、不坐在泳池上）
+  const QX_LEFT = { 4: 1, 5: 1 };
+  function qixiHouse(x, r, out, lv) {
+    const D0 = DW_DOOR[lv] || DOOR[lv]; if (!D0) return; const [cx, ty, hh, hw] = D0, a = r.x + cx, b = r.y + ty, n = hw + 3;
+    const yAt = k => Math.round(b - 4 + Math.sin((k + n) / (2 * n) * Math.PI) * 2.5);
+    let py = null; for (let k = -n; k <= n; k++) { const y = yAt(k); x.fillStyle = '#6e6a64'; x.fillRect(a + k, y, 1, 1); if (py != null && Math.abs(y - py) > 1) x.fillRect(a + k, Math.min(y, py) + 1, 1, Math.abs(y - py) - 1); py = y; }
+    x.fillStyle = '#4a4642'; x.fillRect(a - n, yAt(-n) - 1, 1, 2); x.fillRect(a + n, yAt(n) - 1, 1, 2);
+    for (let k = -n + 3; k <= n - 3; k += 4) { const y = yAt(k) + 2; x.fillStyle = '#c9982f'; x.fillRect(a + k, y - 1, 1, 1); x.fillRect(a + k - 1, y, 3, 1); x.fillRect(a + k - 1, y + 1, 1, 1); x.fillRect(a + k + 1, y + 1, 1, 1); x.fillStyle = '#fff1b0'; x.fillRect(a + k, y, 1, 1); out.push([a + k, y, '#fff1c0']); }
+    const lf = !!QX_LEFT[lv], k = lf ? -n + 2 : n - 2, M = ['.kk......', 'kkkk.....', '.kWbkk...', '..wwkkkkk', '...k.k..k'], w = M[0].length, y0 = yAt(k) - M.length + 1;
+    M.forEach((row, j) => [...row].forEach((ch, i) => { const c2 = row[lf ? w - 1 - i : i]; if (c2 === '.') return; x.fillStyle = c2 === 'w' || c2 === 'W' ? '#f6f3ec' : c2 === 'b' ? '#4a5c8a' : '#30353a'; x.fillRect(a + k - (lf ? w - 3 : 2) + i, y0 + j, 1, 1); }));
   }
   // 島上看得到的範圍（自己的地＋能買的地，外面留一點海）
   function bounds(s, pad = 30) {
