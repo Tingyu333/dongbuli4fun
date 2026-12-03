@@ -121,6 +121,9 @@
     const lamps = out.lamps || [], home = out.sites.house ? D.doorOf('house', X.level(s, 'house')) : null;
     x.globalCompositeOperation = 'lighter'; lamps.forEach(([a, b2]) => glow2(x, a + 1, b2 - 4, 12, WARM, .34)); if (home) glow(x, home[0] - 4, home[1] + 2, 16, WARM, .22);
     x.globalCompositeOperation = 'source-over'; lamps.forEach(([a, b2]) => { x.fillStyle = '#fff3cf'; x.fillRect(Math.round(a), Math.round(b2) - 5, 2, 2); });
+    // 聖誕燈（2026-12-03）：屋簷那串和門口小樹的燈泡，本色一顆＋淡淡一圈
+    const xb = out.xbulbs || []; x.globalCompositeOperation = 'lighter'; xb.forEach(([a, b2]) => glow2(x, a + .5, b2 + .5, 4, WARM, .28));
+    x.globalCompositeOperation = 'source-over'; xb.forEach(([a, b2, cc]) => { x.fillStyle = cc; x.fillRect(a, b2, 1, 1); });
     return c;
   }
 

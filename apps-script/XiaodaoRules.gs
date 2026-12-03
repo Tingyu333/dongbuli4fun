@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：98d228c316（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '98d228c316';
+// 版本：2536cd08de（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '2536cd08de';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -219,11 +219,37 @@ var XIAODAO_RULES_VER = '98d228c316';
     pic3: { name: '掛鐘', cat: '掛畫', tier: '平價', note: '掛北牆', w: 1, h: 0, kind: 'pic', price: 1000, colors: [{ n: '原色', sw: '#8a5a36' },{ n: '白', sw: '#ece7dc' },{ n: '粉紅', sw: '#e3a3b1' }] },
     pic4: { name: '圓鏡', cat: '掛畫', tier: '平價', note: '掛北牆', w: 2, h: 0, kind: 'pic', price: 1200, colors: [{ n: '金', sw: '#d4a83c' },{ n: '白', sw: '#ece7dc' },{ n: '粉紅', sw: '#e3a3b1' }] },
     music1: { name: '平台鋼琴', cat: '樂器', tier: '豪華', note: '', w: 3, h: 3, kind: 'four', price: 150000, colors: [{ n: '黑', sw: '#3d4246' },{ n: '白', sw: '#efe9df' }] },
+    // 2026-12-03 聖誕系列 21 件（使用者：完整系列、湊 20 件，審稿後加一款 4×3 大地毯；12 月整個月賣、明年 12 月再回來；買到的永遠留著）：season: 'xmas'，商店「聖誕」分頁只有 12 月看得到，買的時候照台灣日期檢查（seasonOpen）
+    xmas1: { name: '大聖誕樹', cat: '聖誕', season: 'xmas', tier: '高級', note: '晚上彩燈會亮', w: 2, h: 2, kind: 'one', price: 12000, colors: [{ n: '綠・彩燈', sw: '#4f7a3e' },{ n: '綠・暖白燈', sw: '#5e8a46' },{ n: '白・金', sw: '#efe9df' }] },
+    xmas2: { name: '桌上小聖誕樹', cat: '聖誕', season: 'xmas', tier: '平價', note: '小圓桌上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '綠', sw: '#5e8a46' },{ n: '白', sw: '#efe9df' }] },
+    xmas3: { name: '壁爐', cat: '聖誕', season: 'xmas', tier: '高級', note: '掛三隻聖誕襪・晚上爐火會亮', w: 2, h: 1, kind: 'wall', price: 14000, colors: [{ n: '紅磚', sw: '#a65a40' },{ n: '白石', sw: '#e6e0d4' }] },
+    xmas4: { name: '雪橇與麋鹿', cat: '聖誕', season: 'xmas', tier: '豪華', note: '', w: 3, h: 2, kind: 'four', price: 88000, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '金', sw: '#d4a83c' }] },
+    xmas5: { name: '禮物堆', cat: '聖誕', season: 'xmas', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 800, colors: [{ n: '紅綠', sw: '#b33a2f' },{ n: '金銀', sw: '#d4a83c' },{ n: '粉藍', sw: '#e3a3b1' }] },
+    xmas6: { name: '雪人玩偶', cat: '聖誕', season: 'xmas', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '朱圍巾', sw: '#b33a2f' },{ n: '綠圍巾', sw: '#5e8a46' }] },
+    xmas7: { name: '薑餅屋', cat: '聖誕', season: 'xmas', tier: '平價', note: '小圓桌上', w: 1, h: 1, kind: 'one', price: 1500, colors: [{ n: '原色', sw: '#b5784a' }] },
+    xmas8: { name: '聖誕紅', cat: '聖誕', season: 'xmas', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '紅', sw: '#b33a2f' },{ n: '白', sw: '#f3efe6' }] },
+    xmas9: { name: '聖誕地毯', cat: '聖誕', season: 'xmas', tier: '平價', note: '地板層', w: 3, h: 2, kind: 'rug', price: 1800, colors: [{ n: '紅綠格', sw: '#b33a2f' },{ n: '雪花藍', sw: '#45557a' }] },
+    xmas10: { name: '聖誕花圈', cat: '聖誕', season: 'xmas', tier: '平價', note: '掛北牆', w: 1, h: 0, kind: 'pic', price: 900, colors: [{ n: '朱緞帶', sw: '#b33a2f' },{ n: '金緞帶', sw: '#d4a83c' }] },
+    xmas11: { name: '彩燈串', cat: '聖誕', season: 'xmas', tier: '平價', note: '掛北牆・晚上會亮', w: 3, h: 0, kind: 'pic', price: 1200, colors: [{ n: '彩色', sw: '#e8c35a' },{ n: '暖白', sw: '#fbe3a6' }] },
+    xmas12: { name: '胡桃鉗士兵', cat: '聖誕', season: 'xmas', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 1600, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '藍', sw: '#45557a' }] },
+    xmas13: { name: '降臨燭台', cat: '聖誕', season: 'xmas', tier: '平價', note: '四根蠟燭・晚上會亮', w: 1, h: 1, kind: 'one', price: 1000, colors: [{ n: '金', sw: '#d4a83c' },{ n: '銀', sw: '#c3c8c9' }] },
+    xmas14: { name: '雪景水晶球', cat: '聖誕', season: 'xmas', tier: '平價', note: '木座上', w: 1, h: 1, kind: 'one', price: 1300, colors: [{ n: '原色', sw: '#cfe3ea' }] },
+    xmas15: { name: '聖誕大餐桌', cat: '聖誕', season: 'xmas', tier: '高級', note: '烤雞、蛋糕、燭台', w: 3, h: 2, kind: 'two', price: 15000, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '白', sw: '#efe9df' }] },
+    xmas16: { name: '拐杖糖', cat: '聖誕', season: 'xmas', tier: '平價', note: '一對', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '朱白', sw: '#b33a2f' },{ n: '綠白', sw: '#5e8a46' }] },
+    xmas17: { name: '槲寄生', cat: '聖誕', season: 'xmas', tier: '平價', note: '掛北牆', w: 1, h: 0, kind: 'pic', price: 600, colors: [{ n: '原色', sw: '#5e8a46' }] },
+    xmas18: { name: '聖誕扶手椅', cat: '聖誕', season: 'xmas', tier: '高級', note: '絨布白毛邊', w: 1, h: 1, kind: 'four', price: 6500, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '綠', sw: '#4f7a3e' }] },
+    xmas19: { name: '熱可可點心車', cat: '聖誕', season: 'xmas', tier: '高級', note: '', w: 1, h: 2, kind: 'two', price: 7500, colors: [{ n: '原色', sw: '#b07f50' },{ n: '白', sw: '#efe9df' }] },
+    xmas21: { name: '聖誕大地毯', cat: '聖誕', season: 'xmas', tier: '高級', note: '地板層・大客廳用', w: 4, h: 3, kind: 'rug', price: 4500, colors: [{ n: '紅綠格', sw: '#b33a2f' },{ n: '雪花藍', sw: '#45557a' }] },
+    xmas20: { name: '降臨月曆', cat: '聖誕', season: 'xmas', tier: '平價', note: '掛北牆・24 個小門', w: 2, h: 0, kind: 'pic', price: 1100, colors: [{ n: '原色', sw: '#b5784a' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 300;
+  // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
+  const SEASONS = { xmas: { name: '聖誕', month: 12 } };
+  const twMonth = now => new Date((now == null ? Date.now() : now) + 8 * 3600e3).getUTCMonth() + 1;
+  const seasonOpen = (k, now) => !k || !SEASONS[k] || twMonth(now) === SEASONS[k].month;
   // 地板、壁紙：木地板、米色條紋送的，其他買一次就每一間都能用
-  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }];
-  const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }];
+  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }];
+  const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }];
   const STYLE0 = { floor: 1, paper: 0 };
   // 每一階的家有哪幾層、哪幾間（格數；block 是樓梯，不能擺）。同一個 id 的房間升級後還在，裡面的家具擺得下就留著
   // 樓梯（2026-11-27）：一樓客廳和二樓臥室都在 [9, 6, 2, 4]，上下對齊；一樓往北走上去，最下面一階前面留兩格
@@ -640,6 +666,7 @@ var XIAODAO_RULES_VER = '98d228c316';
   const hasPaper = (s, i) => PAPERS[i] && (!PAPERS[i].p || deco(s).papers.includes(i));
   function furnInfo(s, k) {
     const f = FURN[k]; if (!f) return { ok: false, why: '沒有這件' };
+    if (f.season && !seasonOpen(f.season)) return { ok: false, price: f.price, why: `${SEASONS[f.season].name}家具只在 ${SEASONS[f.season].month} 月賣` };
     if (f.tier === '豪華' && level(s, 'house') < FURN_LUX_HOUSE) return { ok: false, price: f.price, why: `豪華家具要先有「${FAC.house.levels[FURN_LUX_HOUSE - 1]}」` };
     if (furnCount(s) >= FURN_MAX) return { ok: false, price: f.price, why: `家具最多 ${FURN_MAX} 件` };
     return { ok: true, price: f.price };
@@ -895,6 +922,7 @@ var XIAODAO_RULES_VER = '98d228c316';
       const isF = act.floor != null, i = Math.floor(Number(isF ? act.floor : act.paper)), list = isF ? FLOORS : PAPERS;
       if (!list[i]) return { ok: false, err: '沒有這種' };
       const owned = isF ? hasFloor(s, i, rid) : hasPaper(s, i), cost = owned ? 0 : list[i].p;
+      if (!owned && list[i].season && !seasonOpen(list[i].season)) return { ok: false, err: `${SEASONS[list[i].season].name}限定，${SEASONS[list[i].season].month} 月才買得到` };
       if (!(money >= cost)) return { ok: false, err: '錢包不夠' };
       if (!owned) { let d = s.items.find(t => t.key === 'deco'); if (!d) { d = { id: 'deco', key: 'deco', floors: [], papers: [] }; s.items.push(d); } (isF ? d.floors : d.papers).push(i); }
       let st = s.items.find(t => t.key === 'style' && t.room === rid); if (!st) { st = Object.assign({ id: 'style-' + rid, key: 'style', room: rid }, styleDefault(s, rid)); s.items.push(st); }
@@ -956,7 +984,7 @@ var XIAODAO_RULES_VER = '98d228c316';
   }
   const worth = s => worthParts(s).total;
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, wallRots, canPlace, furnCount, deco, styleOf, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, wallRots, canPlace, furnCount, deco, styleOf, SEASONS, seasonOpen, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis

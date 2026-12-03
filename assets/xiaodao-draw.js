@@ -429,8 +429,10 @@
     const x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
     x.putImageData(new ImageData(B.d, WW, HH), 0, 0);
     const mk = opt.marks || document.createElement('canvas'); mk.width = WW; mk.height = HH; mk.getContext('2d').putImageData(new ImageData(M.d, WW, HH), 0, 0);
+    const xbulbs = [];   // 聖誕（opt.xmas）：屋簷的燈泡、門口小樹的燈，晚上 xiaodao-fx.js 再亮一層
     built.slice().sort((a, b) => (sites[a].y + sites[a].h) - (sites[b].y + sites[b].h)).forEach(k => {
       const im = IMG[k + X.level(s, k)], r = sites[k]; if (im) x.drawImage(im, r.x, r.y);
+      if (opt.xmas && k === 'house' && im) xmasHouse(x, im, r, doorOf('house', X.level(s, 'house')), xbulbs, X.level(s, 'house'));
       // 平房的曬衣繩：晾你有的衣服（最多四件；設計圖原本那四塊的位置和大小）。
       // 2026-11-26：沒有衣服就連桿子和繩子都不畫（只剩一條線像斷掉的電線），有衣服才在這裡畫。
       // 座標是設計圖 house-stages.html 的，圖從設計圖的 (30, 18) 開始裁（tools/xiaodao/sprites.json 的 house3 ox／oy）
@@ -449,7 +451,26 @@
         if (V.ax != null) x.drawImage(v, Math.round(sl.x + sl.w / 2 - V.ax), Math.round(sl.y + sl.h - V.ay));   // 火箭：地面點對齊位子的底部中間
         else x.drawImage(v, Math.round(sl.x + (sl.w - v.width) / 2 + 1), Math.round(sl.y + (sl.h - v.height) / 2 + 1)); });
     });
-    return { canvas: cv, marks: mk, lamps, trees, buyable, sites, paths: road, bridges: brs, W: WW, H: HH, F: T.F };
+    return { canvas: cv, marks: mk, lamps, trees, buyable, sites, paths: road, bridges: brs, W: WW, H: HH, F: T.F, xbulbs };
+  }
+  // 聖誕節（2026-12-03 聖誕系列：12 月家自動掛燈）：沿著房子圖最上面那一圈（屋頂的輪廓）掛一串彩色小燈泡，門口左邊一棵小聖誕樹
+  // 每一階家的屋頂輪廓（家的圖裡的座標，2026-12-03 量的；原本照圖的外框抓，前簷、別墅中段會斷掉）：燈沿著這一圈掛
+  const ROOF = { 1: [[44, 16], [76, 16], [76, 50], [44, 50]], 2: [[40, 2], [110, 2], [110, 46], [40, 46]], 3: [[31, 1], [110, 1], [110, 49], [31, 49]],
+    4: [[45, 1], [114, 1], [114, 20], [142, 20], [142, 71], [104, 71], [104, 48], [45, 48]], 5: [[24, 7], [90, 7], [90, 1], [152, 1], [152, 53], [24, 53]] };   // 別墅右半邊高一截（第三版審稿）
+  const XCOL = ['#e8473c', '#f2c94c', '#5fa0e6', '#76c27a', '#f08ad0'];
+  function xmasHouse(x, im, r, door, out, lv) {
+    const poly = ROOF[lv]; if (!poly) return; let n = 0, k = 0;
+    for (let i = 0; i < poly.length; i++) { const [a0, b0] = poly[i], [a1, b1] = poly[(i + 1) % poly.length], L = Math.max(Math.abs(a1 - a0), Math.abs(b1 - b0));
+      for (let t = 0; t < L; t++) { const px = r.x + Math.round(a0 + (a1 - a0) * t / L), py = r.y + Math.round(b0 + (b1 - b0) * t / L);
+        if (k++ % 3 === 0) { const cc = XCOL[n++ % XCOL.length]; x.fillStyle = cc; x.fillRect(px, py, 1, 1); out.push([px, py, cc]); } else { x.fillStyle = '#2f4a33'; x.fillRect(px, py, 1, 1); } } }
+    if (!door) return;
+    const off = { 5: [18, 2] }[lv] || [-20, 2], a = Math.round(door[0]) + off[0], b = Math.round(door[1]) + off[1];   // 別墅：門口左邊是椰子樹，改放路燈右邊   // 門口左邊一棵小聖誕樹（第二版：大一點、頂上一顆星、離路燈遠一點）
+    x.fillStyle = 'rgba(30,40,30,.25)'; x.fillRect(a - 4, b, 10, 2);
+    x.fillStyle = '#6e4528'; x.fillRect(a, b - 2, 2, 2);
+    [[0, 6], [4, 5], [7, 4], [10, 3], [13, 1.5]].forEach(([yy, w]) => { for (let r2 = 0; r2 < 4 && yy + r2 < 16; r2++) { const ww = Math.round(w - r2 * .5); for (let xx = -ww; xx <= ww + 1; xx++) { x.fillStyle = r2 === 0 ? (xx <= 0 ? '#4f7a3e' : '#3f6a33') : xx <= 0 ? '#6e9a53' : '#5e8a46'; x.fillRect(a + xx, b - 3 - yy - r2, 1, 1); } } });
+    x.fillStyle = '#f2c94c'; [[0, -21], [1, -21], [-1, -20], [0, -20], [1, -20], [2, -20], [0, -19], [1, -19], [0, -22], [1, -22]].forEach(([u, v]) => x.fillRect(a + u, b + v, 1, 1));
+    [[-4, -5, 0], [4, -6, 2], [-2, -9, 1], [3, -11, 3], [-1, -14, 4], [2, -16, 0]].forEach(([u, v, i]) => { x.fillStyle = XCOL[i]; x.fillRect(a + u, b + v, 1, 1); out.push([a + u, b + v, XCOL[i]]); });
+    out.push([a, b - 21, '#ffe9a0']);
   }
   // 島上看得到的範圍（自己的地＋能買的地，外面留一點海）
   function bounds(s, pad = 30) {

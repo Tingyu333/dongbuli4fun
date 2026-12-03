@@ -28,11 +28,11 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261203c"></script>
-    <script src="assets/xiaodao-draw.js?v=20261202b"></script>
-    <script src="assets/xiaodao-fx.js?v=20261126f"></script>
+    <script src="assets/xiaodao-rules.js?v=20261203d"></script>
+    <script src="assets/xiaodao-draw.js?v=20261203a"></script>
+    <script src="assets/xiaodao-fx.js?v=20261203a"></script>
     <script src="assets/xiaodao-room.js?v=20261203a"></script>
-    <script src="assets/xiaodao-iso.js?v=20261203a"></script>
+    <script src="assets/xiaodao-iso.js?v=20261203b"></script>
     <script src="assets/xiaodao-door.js?v=20261130a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -480,6 +480,8 @@
         })();
         const OPEN = true;   // 2026-12-01 23:40 使用者：「開放吧」
         const PREVIEW = /[?&]preview\b/.test(location.search);
+        const XMAS_ON = true;   // 聖誕系列（2026-12-03 15:57 使用者說上線）；要下架改回 PREVIEW（只有試玩看得到）。12 月以外本來就不賣（seasonOpen）
+        const seasonShow = k => !k || (k === 'xmas' ? XMAS_ON : true) && X.seasonOpen(k);
         const LAY_ON = true;   // 佈置存檔（2026-12-03 15:00 使用者說上線）；要下架改回 PREVIEW（只有試玩看得到）
         const BETA = /[?&]beta\b/.test(location.search);   // 開放前用真的錢包、LINE 帳號試（接好後端，2026-12-01）；開放之後不用加
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
@@ -748,7 +750,7 @@
             }
 
             function rebuild(refit) {
-                out = D.render(S, { canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail() });
+                out = D.render(S, { canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail(), xmas: seasonShow('xmas') });
                 isleBuild();
                 fx = XiaodaoFX.make(S, out, { waves: !calm });
                 seaPat = { day: null, night: null }; marksN = null;
@@ -1562,7 +1564,7 @@
                 } else if (rmode === 'deco') {
                     const st = X.styleOf(S, rdeco), r = rlay.rooms.find(q => q.id === rdeco);
                     rHint(rview === 'iso' ? `改「${r ? r.name : ''}」：上面點別間可以換` : `改「${r ? r.name : ''}」：點別間房間可以換`);
-                    const sw = (kind, list) => list.map((x, i) => { const own = kind === 'floor' ? X.hasFloor(S, i, rdeco) : X.hasPaper(S, i), on = (kind === 'floor' ? st.floor : st.paper) === i;   // 這間的預設地板不用買；第 0 種壁紙在帳篷、小木屋叫帆布、圓木牆
+                    const sw = (kind, list) => list.map((x, i) => { const own = kind === 'floor' ? X.hasFloor(S, i, rdeco) : X.hasPaper(S, i), on = (kind === 'floor' ? st.floor : st.paper) === i; if (x.season && !own && !on && !seasonShow(x.season)) return '';   // 季節限定：沒買過的只有那個月出現   // 這間的預設地板不用買；第 0 種壁紙在帳篷、小木屋叫帆布、圓木牆
                         return `<button type="button" class="${on ? 'on' : ''}" data-${kind}="${i}"><img src="${RM.swatch(kind, i, 40, 30, X.level(S, 'house'))}" alt="">${kind === 'paper' ? X.paperName(S, i) : X.floorName(S, i)}<i>${on ? '用著' : own ? '有了' : fmt(x.p)}</i></button>`; }).join('');
                     P.innerHTML = `<p class="swl">地板</p><div class="sw">${sw('floor', X.FLOORS)}</div><p class="swl">壁紙</p><div class="sw">${sw('paper', X.PAPERS)}</div>`;
                     P.querySelectorAll('[data-floor]').forEach(b => b.onclick = () => act({ t: 'deco', room: rdeco, floor: +b.dataset.floor }));
@@ -1720,7 +1722,8 @@
 
             // ----- 商店、倉庫的家具分頁 -----
             function renderFurnTab(body) {
-                const cats = [...new Set(X.FURN_KEYS.map(k => X.FURN[k].cat))];
+                const cats = [...new Set(X.FURN_KEYS.filter(k => smode !== 'shop' || seasonShow(X.FURN[k].season)).map(k => X.FURN[k].cat))];   // 季節限定的分頁只有那個月出現（倉庫照樣看得到買過的）
+                if (smode === 'shop' && !cats.includes(fcat)) fcat = cats[0];
                 if (smode === 'shop') {
                     const keys = X.FURN_KEYS.filter(k => X.FURN[k].cat === fcat);
                     body.innerHTML = `<div class="subk" style="flex-wrap:wrap">${cats.map(c => `<button type="button" class="stab ${c === fcat ? 'on' : ''}" data-fcat="${c}">${c}</button>`).join('')}</div>
