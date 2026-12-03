@@ -65,10 +65,11 @@ function islandBase(x, Iw, Jd, kind, stairs, depth = 16) {
   // 廟後面：高的擋土牆（往後斜），右後角兩段退台，左後角半高；左邊只有矮石邊＋竹籬
   // 後牆（第五輪）：從後角往右一段一段變矮、每段往後退一點，牆頂後面的樹冠蓋過來
   const NB = 4, LB4 = (Iw - 2 * c) / NB, BH = k => Math.round(BW - k * (BW - 8) / (NB - 1));
-  for (let k = 0; k < NB; k++) { const i0b = c + k * LB4, i1b = i0b + LB4, jb = -k * .25; rubble(x, [i0b, jb], [i1b, jb], 0, BH(k), false, [0, -.45]); if (k < NB - 1) faceS(x, i1b, jb - .45, jb, BH(k + 1), BH(k), MT.rock[2]); if (k) { qI(x, [[i0b, jb + .25, 0], [i0b, jb, 0], [i0b, jb, .01], [i0b, jb + .25, .01]], MT.grassRim); topQ(x, i0b, i1b, jb, jb + .25, .01, MT.grassRim); } }
+  // 2026-12-03 使用者說畫壞了：每段往後退會在段跟段之間露出縫、像幾片浮在山上的石板 → 牆連成一道，只有高度一段一段變矮，段跟段之間補上矮下來那一截的側面
+  for (let k = 0; k < NB; k++) { const i0b = c + k * LB4, i1b = i0b + LB4, hk = BH(k); rubble(x, [i0b, 0], [i1b, 0], 0, hk, false, [0, -.45]); if (k < NB - 1) { const h2 = BH(k + 1); qI(x, [[i1b, -.45 * h2 / hk, h2], [i1b, -.45, hk], [i1b, -.85, hk], [i1b, -.85, h2]], MT.rock[2]); lineI(x, [i1b, -.45, hk], [i1b, -.85, hk], '#b9b2a4'); } }
   rubble(x, [Iw - c, 0], [Iw, c], 0, 11, false, [.12, -.12]); qI(x, [[Iw - c + .12, -.12, 11], [Iw + .12, c - .12, 11], [Iw + .62, c - .62, 11], [Iw - c + .62, -.62, 11]], MT.grassRim); rubble(x, [Iw - c + .62, -.62], [Iw + .62, c - .62], 11, 22, false, [.12, -.12]);
   rubble(x, [0, c], [c, 0], 0, BW * .5, true, [-.25, -.25]);
-  for (let k = 0; k < Iw * 2; k++) { const i = c + (k + hash(k, 3)) / (Iw * 2) * (Iw - 2 * c), seg = Math.min(NB - 1, Math.floor((i - c) / LB4)), [u, v] = iso(i, -seg * .25 - .55, BH(seg)); canopy(x, Math.round(u), Math.round(v + 1), 6 + Math.round(hash(k, 5) * 3), 6, MT.back); }
+  for (let k = 0; k < Iw * 2; k++) { const i = c + (k + hash(k, 3)) / (Iw * 2) * (Iw - 2 * c), seg = Math.min(NB - 1, Math.floor((i - c) / LB4)), [u, v] = iso(i, -.6, BH(seg)); canopy(x, Math.round(u), Math.round(v + 1), 6 + Math.round(hash(k, 5) * 3), 6, MT.back); }
   for (let k = 0; k < 5; k++) { const [u, v] = iso(Iw - c + .8 + k * c * .2, -.8 + k * c * .2, 22); canopy(x, Math.round(u), Math.round(v - 3), 7, 5, MT.back); }
   faceS(x, 0, jt - .001, c, 0, 3, '#8a8275'); if (TERR) faceS(x, 0, Jd - c, jt, 0, 3, '#8a8275');
   if (TERR) { bambooFence(x, [.1, Jd - c - .2], [.1, jt + .05], 3); bambooFence(x, [.1, jt - .05], [.1, c + .2], 3); } else bambooFence(x, [.1, Jd - c - .2], [.1, c + .2], 3);
@@ -88,6 +89,7 @@ function islandBase(x, Iw, Jd, kind, stairs, depth = 16) {
     [si - gw - .1, si + gw + .1].forEach(i => { let prev = null; for (let k = 0; k <= n; k++) { const j = jt + k * .2, z = th - k * th / n + (k === 0 ? 0 : 0), [u, v] = at(i, j, z); R(x, u, v - 4, 2, 4, '#9a9286'); P(x, u, v - 4, '#bdb6aa'); if (prev) lineS(x, prev[0], prev[1] - 4, u, v - 4, '#a39b8e'); prev = [u, v]; } });
     [si - gw - 1.1, si + gw + .3].forEach(i => { faceF(x, i, i + .8, jt - .05, 0, 4, '#a85538'); faceS(x, i + .8, jt - .55, jt - .05, 0, 4, '#7a3a26'); topQ(x, i, i + .8, jt - .55, jt - .05, 4, '#6f8a4a'); [[.15, -.2], [.35, -.3], [.25, -.12]].forEach(([di, dj], q) => { const [u, v] = at(i + di, jt + dj, 3); P(x, u, v - 1, q % 2 ? '#f0b8b0' : '#f1d36b'); }); });
   }
+  if (LV3) { springPond(x, 17.4, 20.0, 7.2, 9.8); stoneLamp(x, 17.0, 10.4, 0); stoneLamp(x, 20.4, 6.6, 0); }   // 第三階右邊的山泉小池（先畫，房子、樹照遠近蓋在上面）
   // 臨崖的矮石欄
   const gap = (i, j) => stairs && Math.abs(i - si) < 1.3 && j > Jd - r - .3;
   if (kind === 'stone' || kind === 'coral') { lowRail(x, [LA[0], Jd - .08], [a, Jd + .07], 0); lowRail(x, [a, Jd - r - .08], [b, Jd - r - .08], 0, gap); lowRail(x, [b, Jd + .02], [RA[0], Jd - .08], 0); lowRail(x, [RA[0], RA[1] - .08], [RB[0] - .05, RB[1] - .08], 0); lowRail(x, [RB[0] - .05, RB[1] - .08], [RC[0] - .08, RC[1]], 0); }
@@ -167,3 +169,12 @@ bridgeFront = bridgeFrontV4;
 // 第三階：鐘鼓樓各往外挪一格（紅屋頂不擠成一團）
 const _towerS = towerS;
 towerS = function (x, i0, i1, j0, j1, bell) { if (LV3) { const d = bell ? 1 : -1; i0 += d; i1 += d; } return _towerS(x, i0, i1, j0, j1, bell); };
+
+// 2026-12-03 使用者：「功德主的也畫壞了」→ 一塊平面跨過上下兩層的交界，會被拉成一片斜坡（第二階廟那一大片草地就這樣蓋掉了中間的駁坎）。
+// topQ 跨過交界就切成兩塊各畫各的；廟那一區的草地只畫上層那一半（下層是前埕的石板）
+function topQ(x, i0, i1, j0, j1, z, col) {
+  const grassArea = col === '#9bb070'; if (grassArea) col = MT.grass;
+  if (TERR) { const jt = TERR.jt - JOFF - JB, lo = Math.min(j0, j1), hi = Math.max(j0, j1);
+    if (lo < jt && hi > jt) { qI(x, [[i0, lo, z], [i1, lo, z], [i1, jt - .001, z], [i0, jt - .001, z]], col); if (!grassArea) qI(x, [[i0, jt, z], [i1, jt, z], [i1, hi, z], [i0, hi, z]], col); return; } }
+  qI(x, [[i0, j0, z], [i1, j0, z], [i1, j1, z], [i0, j1, z]], col);
+}

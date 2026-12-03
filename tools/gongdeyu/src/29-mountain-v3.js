@@ -171,13 +171,13 @@ function bridgeFront(x, ic, Jd, w, stone) {
   }
 }
 // 第三階右邊那片空草地：一座山泉小池（石砌池邊、一個出水口）和兩盞石燈
-function springPond(x, i0, i1, j0, j1) {
-  topQ(x, i0 - .2, i1 + .2, j0 - .2, j1 + .2, .5, '#bdb6aa'); faceF(x, i0 - .2, i1 + .2, j1 + .2, 0, .5, '#a39b8e'); faceS(x, i1 + .2, j0 - .2, j1 + .2, 0, .5, '#8a8275');
-  topQ(x, i0, i1, j0, j1, .3, '#5fa7b5'); topQ(x, i0 + .2, i1 - .4, j0 + .2, j0 + .6, .31, '#8fd0d8');
+function springPond(x, i0, i1, j0, j1) {   // 2026-12-03 使用者：「水池浮出來了」→ 池邊貼地、不畫側面；改在平台一畫好就畫（之後的房子、樹照遠近蓋在上面），位置挪開不碰護室
+  topQ(x, i0 - .2, i1 + .2, j0 - .2, j1 + .2, .02, '#bdb6aa'); lineI(x, [i0 - .2, j1 + .2, .03], [i1 + .2, j1 + .2, .03], '#a39b8e'); lineI(x, [i1 + .2, j0 - .2, .03], [i1 + .2, j1 + .2, .03], '#8a8275');
+  topQ(x, i0, i1, j0, j1, .03, '#4f97a5'); topQ(x, i0, i1, j0, j0 + .12, .031, '#3f8290'); topQ(x, i0, i0 + .12, j0, j1, .031, '#3f8290'); topQ(x, i0 + .3, i1 - .5, j0 + .3, j0 + .6, .032, '#8fd0d8');
   [[i0 + .5, j0 + .7], [i1 - .6, j1 - .4]].forEach(([i, j]) => { const [u, v] = at(i, j, .3); R(x, u - 2, v - 1, 4, 2, '#f0b8b0'); P(x, u, v - 1, '#e88fa6'); R(x, u + 2, v, 3, 1, '#6f9a45'); });   // 蓮花和葉
-  const [u, v] = at((i0 + i1) / 2, j0 - .2, 6); R(x, u - 2, v, 4, 3, '#8a8275'); R(x, u - 1, v + 3, 1, 5, '#9fdce4');   // 出水口
+  const [u, v] = at((i0 + i1) / 2, j0 - .25, 5); R(x, u - 2, v, 4, 3, '#8a8275'); R(x, u - 1, v + 3, 1, 3, '#9fdce4');   // 出水口
 }
 const _isoLv2 = isoLv2, _isoLv3c = isoLv3, _isoScene = isoScene;
 isoLv2 = function (id, night, extra) { TERR = { jt: 12.6, h: 22 }; try { _isoLv2(id, night, extra); } finally { TERR = null; } };
-isoLv3 = function (id, night, extra) { TERR = { jt: 20.25, h: 22 }; const E = function (x) { const sv = [IOFF, JB, JOFF]; IOFF = 0; JB = 0; JOFF = 0; springPond(x, 16.6, 19.4, 10.4, 13.4); stoneLamp(x, 16.0, 14.0, 0); stoneLamp(x, 19.8, 9.8, 0); clumpS(x, 19.6, 13.8, .9, 5); [IOFF, JB, JOFF] = sv; if (extra) return extra(x); }; E.plaza = extra && extra.plaza; E.avoid = [...((extra && extra.avoid) || []), [18.0, 11.9, 2.4], [16.0, 14.0, .8], [19.8, 9.8, .8], [19.6, 13.8, 1]]; try { _isoLv3c(id, night, E); } finally { TERR = null; } };
+isoLv3 = function (id, night, extra) { TERR = { jt: 20.25, h: 22 }; const E = function (x) { const sv = [IOFF, JB, JOFF]; IOFF = 0; JB = 0; JOFF = 0;  [IOFF, JB, JOFF] = sv; if (extra) return extra(x); }; E.plaza = extra && extra.plaza; E.avoid = [...((extra && extra.avoid) || []), [18.7, 8.5, 2.4], [17.0, 10.4, .8], [20.4, 6.6, .8]]; try { _isoLv3c(id, night, E); } finally { TERR = null; } };
 isoScene = function (id, night, extra) { TERR = { jt: 24.85, h: 22 }; try { _isoScene(id, night, extra); } finally { TERR = null; } };
