@@ -259,12 +259,37 @@
     cny19: { name: '紅包吊飾', cat: '新春', season: 'cny', tier: '平價', note: '掛北牆', w: 2, h: 0, kind: 'pic', price: 700, colors: [{ n: '原色', sw: '#c8432f' }] },
     cny21: { name: '金元寶', cat: '新春', season: 'cny', tier: '平價', note: '一座小山', w: 1, h: 1, kind: 'one', price: 1600, colors: [{ n: '原色', sw: '#d4a83c' }] },
     cny20: { name: '生肖玩偶・羊', cat: '新春', season: 'cny', zodiac: 7, tier: '平價', note: '2027 羊年・只有這一年賣', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '原色', sw: '#f3efe6' }] },
+    // 2026-12-03 端午系列 21 件（還沒上線，只在試玩；檔期：端午節前 14 天到節後 7 天，照農曆每年自動換）：season: 'duanwu'、cat: '端午'
+    duanwu1: { name: '龍舟模型', cat: '端午', season: 'duanwu', tier: '豪華', note: '木架上・六個划手、十二支槳', w: 4, h: 2, kind: 'two', price: 68000, colors: [{ n: '朱龍', sw: '#b33a2f' },{ n: '青龍', sw: '#3f7a6a' }] },
+    duanwu2: { name: '龍舟大鼓', cat: '端午', season: 'duanwu', tier: '高級', note: '附鼓棒', w: 1, h: 1, kind: 'one', price: 6800, colors: [{ n: '朱', sw: '#b33a2f' }] },
+    duanwu3: { name: '包粽子桌', cat: '端午', season: 'duanwu', tier: '高級', note: '糯米、竹葉、一串剛包好的', w: 2, h: 1, kind: 'two', price: 5800, colors: [{ n: '原木', sw: '#b07f50' },{ n: '竹', sw: '#c9b46a' }] },
+    duanwu4: { name: '煮粽子大鍋', cat: '端午', season: 'duanwu', tier: '高級', note: '冒煙・晚上爐火會亮', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '原色', sw: '#8e9396' }] },
+    duanwu5: { name: '粽子串', cat: '端午', season: 'duanwu', tier: '平價', note: '掛北牆・竹竿吊五顆', w: 2, h: 0, kind: 'pic', price: 600, colors: [{ n: '原色', sw: '#5e8a46' }] },
+    duanwu6: { name: '五彩香包', cat: '端午', season: 'duanwu', tier: '平價', note: '掛北牆・五個一串', w: 2, h: 0, kind: 'pic', price: 800, colors: [{ n: '原色', sw: '#c8432f' }] },
+    duanwu7: { name: '艾草菖蒲', cat: '端午', season: 'duanwu', tier: '平價', note: '掛北牆・避邪', w: 1, h: 0, kind: 'pic', price: 500, colors: [{ n: '原色', sw: '#6e8a4a' }] },
+    duanwu8: { name: '菖蒲水盆', cat: '端午', season: 'duanwu', tier: '平價', note: '青瓷淺盆', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '原色', sw: '#7fa89a' }] },
+    duanwu9: { name: '立蛋小几', cat: '端午', season: 'duanwu', tier: '平價', note: '正午立起來的蛋', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '原色', sw: '#f3ead8' }] },
+    duanwu10: { name: '雄黃酒小几', cat: '端午', season: 'duanwu', tier: '平價', note: '一甕兩杯', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '原色', sw: '#d9a83c' }] },
+    duanwu11: { name: '鍾馗掛軸', cat: '端午', season: 'duanwu', tier: '高級', note: '掛北牆', w: 1, h: 0, kind: 'pic', price: 4500, colors: [{ n: '原色', sw: '#b33a2f' }] },
+    duanwu12: { name: '龍舟槳一對', cat: '端午', season: 'duanwu', tier: '平價', note: '掛北牆・交叉', w: 2, h: 0, kind: 'pic', price: 1000, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '原木', sw: '#b07f50' }] },
+    duanwu13: { name: '粽子懶骨頭', cat: '端午', season: 'duanwu', tier: '平價', note: '可以坐的大粽子', w: 1, h: 1, kind: 'one', price: 1500, colors: [{ n: '竹葉綠', sw: '#6e9a53' },{ n: '鹼粽黃', sw: '#e2c46a' }] },
+    duanwu14: { name: '粽子三兄弟', cat: '端午', season: 'duanwu', tier: '平價', note: '玩偶・坐墊上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '原色', sw: '#6e9a53' }] },
+    duanwu15: { name: '竹蓆', cat: '端午', season: 'duanwu', tier: '平價', note: '地板層・涼', w: 3, h: 2, kind: 'rug', price: 1600, colors: [{ n: '原色', sw: '#d8c48a' }] },
+    duanwu16: { name: '龍舟水紋大地毯', cat: '端午', season: 'duanwu', tier: '高級', note: '地板層・大客廳用', w: 4, h: 3, kind: 'rug', price: 4500, colors: [{ n: '藍', sw: '#4f7d9a' },{ n: '青', sw: '#4f8a7a' }] },
+    duanwu17: { name: '竹長凳', cat: '端午', season: 'duanwu', tier: '平價', note: '', w: 2, h: 1, kind: 'two', price: 1300, colors: [{ n: '原色', sw: '#c9b46a' }] },
+    duanwu18: { name: '龍舟競渡圖', cat: '端午', season: 'duanwu', tier: '平價', note: '掛北牆', w: 2, h: 0, kind: 'pic', price: 1500, colors: [{ n: '原色', sw: '#4f7d9a' }] },
+    duanwu19: { name: '香包小攤車', cat: '端午', season: 'duanwu', tier: '高級', note: '竹竿上掛滿香包', w: 1, h: 2, kind: 'two', price: 7500, colors: [{ n: '原色', sw: '#b07f50' }] },
+    duanwu20: { name: '龍頭擺飾', cat: '端午', season: 'duanwu', tier: '高級', note: '龍舟的龍頭・木座上', w: 1, h: 1, kind: 'one', price: 8800, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '金', sw: '#d4a83c' }] },
+    duanwu21: { name: '午時水木桶', cat: '端午', season: 'duanwu', tier: '平價', note: '端午正午打的水', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原色', sw: '#9a6a40' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 300;
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
   // 新春（2026-12-03 使用者：除夕前兩週到元宵，每年照農曆自動開賣）：大年初一的日期一年一年寫（台灣日期），賣「初一前 15 天」到「初一後 14 天（元宵）」；表用完要往後補
   const CNY = { 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2031: '01-23', 2032: '02-11', 2033: '01-31', 2034: '02-19', 2035: '02-08', 2036: '01-28', 2037: '02-15' };
-  const SEASONS = { xmas: { name: '聖誕', month: 12, when: '12 月' }, cny: { name: '新春', when: '過年（除夕前兩週到元宵）' } };
+  // 端午（2026-12-03 使用者：節前 14 天到節後 7 天，照農曆每年自動換）：農曆五月初五的國曆日期（台灣日期）
+  // 2027、2028 對過中央氣象署的日曆資料表（2027cal.pdf、2028cal.pdf）；2029～2035、2037 對過香港天文台的公曆農曆對照表（也是 UTC+8）；2036 兩個來源一致（天文台那年的表查不到）。表用完要往後補
+  const DUANWU = { 2027: '06-09', 2028: '05-28', 2029: '06-16', 2030: '06-05', 2031: '06-24', 2032: '06-12', 2033: '06-01', 2034: '06-20', 2035: '06-10', 2036: '05-30', 2037: '06-18' };
+  const SEASONS = { xmas: { name: '聖誕', month: 12, when: '12 月' }, cny: { name: '新春', when: '過年（除夕前兩週到元宵）' }, duanwu: { name: '端午', when: '端午節前兩週到節後一週', lunar: DUANWU, before: 14, after: 7 } };
   let NOW = null;   // 試玩用：假裝今天是哪一天（setNow），後端不會設
   const now0 = now => now != null ? now : NOW != null ? NOW : Date.now();
   const twDate = now => new Date(now0(now) + 8 * 3600e3);
@@ -274,12 +299,17 @@
     for (const yy of [y, y + 1]) { const md = CNY[yy]; if (!md) continue; const [m, dd] = md.split('-').map(Number), c = Date.UTC(yy, m - 1, dd); if (day >= c - 15 * 864e5 && day <= c + 14 * 864e5) return yy; }
     return 0;
   }
+  function lunarYear(k, now) {   // 農曆節日的季節（端午、七夕、中秋）：現在落在哪一年的檔期（節前 before 天到節後 after 天），不在就 0
+    const S = SEASONS[k], d = twDate(now), y = d.getUTCFullYear(), day = Date.UTC(y, d.getUTCMonth(), d.getUTCDate()), md = S.lunar[y];
+    if (!md) return 0; const [m, dd] = md.split('-').map(Number), c = Date.UTC(y, m - 1, dd);
+    return day >= c - S.before * 864e5 && day <= c + S.after * 864e5 ? y : 0;
+  }
   const ZODIAC = ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'];
   const zodiacOf = y => (y - 2020 + 1200) % 12;   // 2020 鼠 → 0；2027 羊 → 7
-  const seasonOpen = (k, now, f) => { if (!k || !SEASONS[k]) return true; if (k === 'cny') { const y = cnyYear(now); return !!y && (f == null || f.zodiac == null || zodiacOf(y) === f.zodiac); } return twMonth(now) === SEASONS[k].month; };
+  const seasonOpen = (k, now, f) => { if (!k || !SEASONS[k]) return true; if (k === 'cny') { const y = cnyYear(now); return !!y && (f == null || f.zodiac == null || zodiacOf(y) === f.zodiac); } if (SEASONS[k].lunar) return !!lunarYear(k, now); return twMonth(now) === SEASONS[k].month; };
   // 地板、壁紙：木地板、米色條紋送的，其他買一次就每一間都能用
-  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }];
-  const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }];
+  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }];
+  const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }, { n: '青海波', p: 3000, season: 'duanwu' }, { n: '竹林', p: 3000, season: 'duanwu' }];
   const STYLE0 = { floor: 1, paper: 0 };
   // 每一階的家有哪幾層、哪幾間（格數；block 是樓梯，不能擺）。同一個 id 的房間升級後還在，裡面的家具擺得下就留著
   // 樓梯（2026-11-27）：一樓客廳和二樓臥室都在 [9, 6, 2, 4]，上下對齊；一樓往北走上去，最下面一階前面留兩格
@@ -1014,7 +1044,7 @@
   }
   const worth = s => worthParts(s).total;
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, wallRots, canPlace, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, wallRots, canPlace, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis
