@@ -484,6 +484,11 @@
       }
       if (i.key === 'gstat') { if (!items.some(t => t.key === 'gstat')) items.push({ id: 'gstat', key: 'gstat', n: Math.max(0, Math.floor(Number(i.n) || 0)) }); return; }
       if (i.key === 'style' && typeof i.room === 'string' && /^[a-z]{1,12}$/.test(i.room)) { if (!items.some(t => t.key === 'style' && t.room === i.room)) items.push({ id: 'style-' + i.room, key: 'style', room: i.room, floor: Math.max(0, Math.min(FLOORS.length - 1, Math.floor(Number(i.floor) || 0))), paper: Math.max(0, Math.min(PAPERS.length - 1, Math.floor(Number(i.paper) || 0))) }); return; }
+      if (i.key === 'layout' && typeof i.room === 'string' && /^[a-z]{1,12}$/.test(i.room) && Number.isInteger(i.slot) && i.slot >= 0 && i.slot < LAYOUT_N) {   // 佈置存檔（2026-12-03）
+        if (items.some(t => t.key === 'layout' && t.room === i.room && t.slot === i.slot)) return;
+        const list = (Array.isArray(i.list) ? i.list : []).filter(e => e && FURN[e.k] && Array.isArray(e.at)).slice(0, LAYOUT_MAX).map(e => { const o = { k: e.k, c: Math.max(0, Math.min(FURN[e.k].colors.length - 1, Math.floor(Number(e.c) || 0))), at: [Math.floor(Number(e.at[0]) || 0), Math.floor(Number(e.at[1]) || 0)], rot: Math.floor(Number(e.rot) || 0) & 3 }; if (/^u\d{1,6}$/.test(String(e.id))) o.id = String(e.id); return o; });
+        items.push({ id: 'lay-' + i.room + '-' + i.slot, key: 'layout', room: i.room, slot: i.slot, name: layName(i.name) || '佈置 ' + (i.slot + 1), floor: Math.max(0, Math.min(FLOORS.length - 1, Math.floor(Number(i.floor) || 0))), paper: Math.max(0, Math.min(PAPERS.length - 1, Math.floor(Number(i.paper) || 0))), list }); return;
+      }
       if (i.key === 'diary') {   // 小日記（2026-12-01）：只留看得懂的那幾種、最新的 DIARY_MAX 條
         if (items.some(t => t.key === 'diary')) return;
         const arg = v => typeof v === 'number' ? (isFinite(v) ? Math.round(v) : 0) : String(v).slice(0, 24);
@@ -585,6 +590,11 @@
     return out;
   }
   // 放不放得下：回 { ok, rot（貼牆的會改成貼的那面）, why }
+  // 佈置存檔（2026-12-03，使用者：一間房間存一套、每間 5 格免費、換的時候缺的跳過）：
+  // items 裡一筆 { id: 'lay-房間-格', key: 'layout', room, slot, name, floor, paper, list: [{ k, c, at, rot, id }] }；家具照款式和顏色記（id 只是盡量拿回同一件，衣櫃、展示櫃裡的東西才留得住）
+  const LAYOUT_N = 5, LAYOUT_NAME = 8, LAYOUT_MAX = 120;
+  const layName = v => String(v == null ? '' : v).replace(/[\u0000-\u001f<>&"'`\\]/g, '').trim().slice(0, LAYOUT_NAME);
+  const layoutsOf = (s, rid) => s.items.filter(t => t.key === 'layout' && t.room === rid).sort((a, b) => a.slot - b.slot);
   function canPlace(s, rid, k, x, y, rot, ignoreId) {
     const f = FURN[k], room = roomOf(s, rid); if (!f) return { ok: false, why: '沒有這件' }; if (!room) return { ok: false, why: '沒有這間房間' };
     x = Math.floor(Number(x)); y = Math.floor(Number(y)); rot = Math.floor(Number(rot) || 0) & 3;
@@ -842,6 +852,40 @@
       const it = s.items.find(t => t.id === act.id && FURN[t.key] && t.in !== 'depot'); if (!it) return { ok: false, err: '找不到這件' };
       s.items = s.items.filter(t => t !== it); addStack(s.items, it.key, it.c, 1); return { ok: true, cost: 0, state: s };
     }
+    // 佈置存檔：laysave 存這間現在的擺法（蓋掉那一格）、layname 改名、laydel 刪、layload 換成那一套
+    if (act.t === 'laysave' || act.t === 'layname' || act.t === 'laydel' || act.t === 'layload') {
+      const rid = String(act.room || ''), slot = Math.floor(Number(act.slot)); if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' };
+      if (!(slot >= 0 && slot < LAYOUT_N)) return { ok: false, err: '沒有這一格' };
+      const L = s.items.find(t => t.key === 'layout' && t.room === rid && t.slot === slot);
+      if (act.t === 'laysave') {
+        const list = s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid).slice(0, LAYOUT_MAX).map(t => ({ k: t.key, c: t.c, at: [t.at[0], t.at[1]], rot: t.rot, id: t.id })), st = styleOf(s, rid);
+        const name = layName(act.name) || (L && L.name) || '佈置 ' + (slot + 1);
+        s.items = s.items.filter(t => t !== L); s.items.push({ id: 'lay-' + rid + '-' + slot, key: 'layout', room: rid, slot, name, floor: st.floor, paper: st.paper, list });
+        return { ok: true, cost: 0, state: s, n: list.length };
+      }
+      if (!L) return { ok: false, err: '這一格是空的' };
+      if (act.t === 'layname') { const name = layName(act.name); if (!name) return { ok: false, err: '名字不能空白' }; L.name = name; return { ok: true, cost: 0, state: s }; }
+      if (act.t === 'laydel') { s.items = s.items.filter(t => t !== L); return { ok: true, cost: 0, state: s }; }
+      // layload：這間的家具先拿起來；照存的一件一件擺回去（先用原本那件、再用這間拿起來的同款同色、再從倉庫拿）；沒有的、擺不下的跳過；剩下拿起來沒用到的收回倉庫
+      const pool = s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid); s.items = s.items.filter(t => !pool.includes(t));
+      let n = s.items.concat(pool).reduce((m, t) => { const q = /^u(\d+)$/.exec(String(t.id)); return q ? Math.max(m, +q[1]) : m; }, 0);
+      const miss = []; let put = 0;
+      L.list.forEach(e => {
+        const it = pool.find(t => t.id === e.id && t.key === e.k && t.c === e.c) || pool.find(t => t.key === e.k && t.c === e.c);
+        const st = it ? null : s.items.find(t => t.key === e.k && t.in === 'depot' && t.c === e.c && t.qty > 0);
+        if (!it && !st) { miss.push(e.k); return; }
+        const chk = canPlace(s, rid, e.k, e.at[0], e.at[1], e.rot); if (!chk.ok) { miss.push(e.k); return; }
+        if (it) { pool.splice(pool.indexOf(it), 1); it.at = [e.at[0], e.at[1]]; it.rot = chk.rot; s.items.push(it); }
+        else { st.qty--; if (!st.qty) s.items = s.items.filter(t => t !== st); s.items.push({ id: 'u' + (++n), key: e.k, c: e.c, in: 'room:' + rid, at: [e.at[0], e.at[1]], rot: chk.rot }); }
+        put++;
+      });
+      pool.forEach(t => addStack(s.items, t.key, t.c, 1));
+      let sty = s.items.find(t => t.key === 'style' && t.room === rid); if (!sty) { sty = Object.assign({ id: 'style-' + rid, key: 'style', room: rid }, styleDefault(s, rid)); s.items.push(sty); }
+      const noDeco = [];
+      if (hasFloor(s, L.floor, rid)) sty.floor = L.floor; else noDeco.push(FLOORS[L.floor].n);
+      if (hasPaper(s, L.paper)) sty.paper = L.paper; else noDeco.push(PAPERS[L.paper].n);
+      return { ok: true, cost: 0, state: s, put, miss, stowed: pool.length, noDeco };
+    }
     if (act.t === 'deco') {   // 換地板或壁紙（還沒有的順便買，之後每一間都能用）
       const rid = String(act.room || ''); if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' };
       const isF = act.floor != null, i = Math.floor(Number(isF ? act.floor : act.paper)), list = isF ? FLOORS : PAPERS;
@@ -908,7 +952,7 @@
   }
   const worth = s => worthParts(s).total;
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, wallRots, canPlace, furnCount, deco, styleOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, wallRots, canPlace, furnCount, deco, styleOf, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis
