@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>魚缸・養（樣張）</title>
+<!-- 2026-12-04 企劃樣張：照「怪怪水族館」原作玩法，先給使用者看畫面。不是正式頁面、沒有入口。
+     網址 ?s=a 平常、?s=b 店貓來撈魚、?s=c 浣熊大王來釣魚 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/theme.css?v=20261116d">
+<script src="../../../assets/theme.js"></script>
+<link rel="stylesheet" href="../../../assets/tailwind.css?v=20261202a">
+<style>
+  body { margin: 0; }
+  .wrap { max-width: 420px; margin: 0 auto; padding: 14px 12px 24px; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+  .head h1 { font-family: 'Noto Serif TC', serif; font-weight: 300; font-size: 22px; letter-spacing: .3em; color: #2c2c2c; margin: 0; }
+  .head .money { font-family: 'Noto Sans TC', sans-serif; font-size: 15px; color: #2c2c2c; letter-spacing: .05em; }
+  .head .money small { font-size: 10px; color: #8e8070; letter-spacing: .2em; margin-right: 4px; }
+  /* 上面一排商店（原作的工具列）：六格，375 寬一格約 56px */
+  .bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-bottom: 6px; }
+  .slot { position: relative; background: #fcfaf8; border: 1px solid #dcd5c9; border-radius: 8px; padding: 4px 0 5px;
+          display: flex; flex-direction: column; align-items: center; font-family: 'Noto Sans TC', sans-serif; }
+  .slot canvas { width: 34px; height: 26px; }
+  .slot b { font-weight: 400; font-size: 10px; color: #4a4a4a; letter-spacing: .05em; margin-top: 1px; }
+  .slot span { font-size: 10px; color: #b33a2f; letter-spacing: .02em; }
+  .slot.off { opacity: .45; }
+  .slot.egg { border-color: #b33a2f; }
+  .slot .pips { display: flex; gap: 2px; margin-top: 2px; }
+  .slot .pips i { width: 7px; height: 4px; border-radius: 2px; background: #e3dbcf; }
+  .slot .pips i.on { background: #b33a2f; }
+  .tank { position: relative; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 18px rgba(30, 60, 80, .18); }
+  #cv { display: block; width: 100%; height: auto; touch-action: manipulation; }
+  .hint { font-family: 'Noto Sans TC', sans-serif; font-size: 11px; color: #8e8070; letter-spacing: .1em; text-align: center; margin-top: 8px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head"><h1>魚缸・養</h1><div class="money"><small>第 1 缸</small>$ 3,860</div></div>
+  <div class="bar" id="bar"></div>
+  <div class="tank"><canvas id="cv" width="360" height="520"></canvas></div>
+  <p class="hint" id="hint"></p>
+</div>
+<script>
+(async () => {
+  // 借 avatar.js 的角色畫法（樣張用：把 DRAW 拿出來，畫不帶圓框的角色）
+  const src = await (await fetch('../../../assets/avatar.js')).text();
+  (0, eval)(src.replace('window.Avatar = {', 'window.Avatar = { DRAW, '));
+  const D = Avatar.DRAW;
+  const S = new URLSearchParams(location.search).get('s') || 'a';
+  const TAU = Math.PI * 2;
+  const W = 360, H = 520, SAND = 452, SURF = 34;
+
+  // ---------- 上面一排商店 ----------
+  const SLOTS = [
+    { key: 'guppy', name: '孔雀魚', price: '$100' },
+    { key: 'food', name: '飼料', price: '$200' },
+    { key: 'more', name: '多一顆', price: '$300' },
+    { key: 'piranha', name: '食人魚', price: '$1,000' },
+    { key: 'net', name: '撈網', price: '$800' },
+    { key: 'egg', name: '升級券', price: '$750', egg: true },
+  ];
+  const bar = document.getElementById('bar');
+  bar.innerHTML = SLOTS.map((s, i) => `<div class="slot${s.egg ? ' egg' : ''}${s.key === 'piranha' && S === 'a' ? '' : ''}">
+      <canvas width="68" height="52" data-i="${i}"></canvas><b>${s.name}</b><span>${s.price}</span>
+      ${s.egg ? '<div class="pips"><i class="on"></i><i></i><i></i></div>' : ''}</div>`).join('');
+
+  // ---------- 畫圖小工具 ----------
+  const ell = (c, x, y, rx, ry, r = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, r, 0, TAU); };
+  const lin = (c, x0, y0, x1, y1, stops) => { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+  const radg = (c, x0, y0, r0, x1, y1, r1, a, b) => { const g = c.createRadialGradient(x0, y0, r0, x1, y1, r1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+
+  // 魚：kind guppy／koi／piranha；s 大小；dir 1 往右、-1 往左；hungry 餓了變綠
+  function fish(c, x, y, kind, s, dir, o = {}) {
+    c.save(); c.translate(x, y); c.scale(dir * s, s);
+    const hungry = o.hungry;
+    if (kind === 'guppy') {
+      const body = hungry ? ['#d9e3a3', '#9fb46a', '#7e9450'] : ['#ffe2a8', '#f6a644', '#e07b2c'];
+      const tail = hungry ? ['#b8c98a', '#7f9a55'] : ['#ffb36b', '#e8603c'];
+      // 尾巴（扇形，有紋）
+      c.fillStyle = lin(c, -14, 0, -32, 0, [[0, tail[0]], [1, tail[1]]]);
+      c.beginPath(); c.moveTo(-12, 0); c.quadraticCurveTo(-26, -16, -34, -13); c.quadraticCurveTo(-29, 0, -34, 13); c.quadraticCurveTo(-26, 16, -12, 0); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1;
+      for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(-14, 0); c.lineTo(-31, k * 5); c.stroke(); }
+      // 身體
+      c.fillStyle = radg(c, 2, -5, 1, 0, 0, 15, body[0], body[1]); ell(c, 0, 0, 15, 10); c.fill();
+      c.fillStyle = 'rgba(0,0,0,.08)'; ell(c, 1, 4, 12, 5); c.fill();
+      // 背鰭、腹鰭
+      c.fillStyle = body[2]; c.beginPath(); c.moveTo(-4, -8); c.quadraticCurveTo(0, -16, 6, -9); c.fill();
+      c.beginPath(); c.moveTo(-2, 7); c.quadraticCurveTo(1, 12, 5, 8); c.fill();
+      // 眼睛
+      c.fillStyle = '#fff'; ell(c, 8, -2, 4, 4); c.fill();
+      c.fillStyle = '#2c2c2c'; ell(c, 9, -2, 2.2, 2.4); c.fill();
+      c.fillStyle = '#fff'; ell(c, 9.8, -3, .8, .8); c.fill();
+      if (hungry) { c.strokeStyle = '#4a4a4a'; c.lineWidth = 1; c.beginPath(); c.moveTo(11, 4); c.quadraticCurveTo(13, 2, 14, 4); c.stroke(); }
+      else { c.strokeStyle = '#a3521f'; c.lineWidth = 1; c.beginPath(); c.arc(12, 3, 1.6, 0.2, 2.4); c.stroke(); }
+      c.fillStyle = 'rgba(255,255,255,.55)'; ell(c, -1, -5, 6, 2, -0.15); c.fill();
+    } else if (kind === 'koi') {
+      // 錦鯉：白底紅斑，長一點，鬍鬚
+      c.fillStyle = lin(c, -18, 0, -38, 0, [[0, '#fff4ec'], [1, '#f0b8a0']]);
+      c.beginPath(); c.moveTo(-17, 0); c.quadraticCurveTo(-30, -14, -40, -12); c.quadraticCurveTo(-34, 0, -40, 12); c.quadraticCurveTo(-30, 14, -17, 0); c.fill();
+      c.fillStyle = radg(c, 2, -5, 1, 0, 0, 21, '#ffffff', '#efe9e2'); ell(c, 0, 0, 21, 10); c.fill();
+      c.save(); ell(c, 0, 0, 21, 10); c.clip();
+      c.fillStyle = '#e2492f'; ell(c, -6, -5, 8, 6, .3); c.fill(); ell(c, 10, -6, 6, 4); c.fill(); ell(c, -14, 3, 5, 4); c.fill();
+      c.fillStyle = '#2c2c2c'; ell(c, 3, -7, 3, 2); c.fill();
+      c.restore();
+      c.fillStyle = '#f7d2c4'; c.beginPath(); c.moveTo(-6, 8); c.quadraticCurveTo(-2, 15, 4, 9); c.fill();
+      c.fillStyle = '#2c2c2c'; ell(c, 13, -2, 2, 2.1); c.fill(); c.fillStyle = '#fff'; ell(c, 13.6, -2.7, .7, .7); c.fill();
+      c.strokeStyle = '#d9a48c'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(19, 3); c.quadraticCurveTo(24, 6, 22, 10); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.7)'; ell(c, 0, -6, 9, 2, -0.1); c.fill();
+    } else if (kind === 'piranha') {
+      // 食人魚：深綠灰、紅肚子、牙齒、生氣的眉毛
+      c.fillStyle = '#3f5a4c';
+      c.beginPath(); c.moveTo(-16, 0); c.lineTo(-30, -12); c.lineTo(-27, 0); c.lineTo(-30, 12); c.closePath(); c.fill();
+      c.fillStyle = radg(c, 0, -6, 2, 0, 0, 20, '#7d9a86', '#3f5a4c'); ell(c, 0, 0, 19, 15); c.fill();
+      c.fillStyle = '#d4553d'; c.save(); ell(c, 0, 0, 19, 15); c.clip(); ell(c, 2, 11, 16, 8); c.fill(); c.restore();
+      c.fillStyle = '#2f463a'; c.beginPath(); c.moveTo(-8, -13); c.lineTo(-2, -22); c.lineTo(6, -13); c.fill();
+      // 嘴和牙
+      c.fillStyle = '#2a1a18'; c.beginPath(); c.moveTo(19, -1); c.lineTo(9, 3); c.lineTo(19, 7); c.fill();
+      c.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(11 + k * 3, 2.6); c.lineTo(12.5 + k * 3, 5); c.lineTo(14 + k * 3, 3.2); c.fill(); }
+      c.fillStyle = '#ffe14a'; ell(c, 9, -5, 4, 4); c.fill(); c.fillStyle = '#2c2c2c'; ell(c, 10, -5, 2, 2.2); c.fill();
+      c.strokeStyle = '#1e2c25'; c.lineWidth = 2; c.beginPath(); c.moveTo(4, -10); c.lineTo(13, -8); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.25)'; ell(c, -3, -8, 8, 2.5, -0.2); c.fill();
+    }
+    c.restore();
+  }
+  // 硬幣：silver 銀幣、gold 金幣、gem 寶石
+  function coin(c, x, y, kind, s = 1) {
+    c.save(); c.translate(x, y); c.scale(s, s);
+    if (kind === 'gem') {
+      c.fillStyle = lin(c, -8, -10, 8, 10, [[0, '#d6fbff'], [0.5, '#5fd0e6'], [1, '#2a8fb5']]);
+      c.beginPath(); c.moveTo(0, -10); c.lineTo(9, -3); c.lineTo(0, 11); c.lineTo(-9, -3); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(-9, -3); c.lineTo(9, -3); c.moveTo(-4, -3); c.lineTo(0, 11); c.lineTo(4, -3); c.stroke();
+    } else {
+      const g = kind === 'gold' ? ['#fff3b0', '#f2c33a', '#b8851c'] : ['#ffffff', '#cfd5dc', '#8a96a3'];
+      const r = kind === 'gold' ? 9 : 7;
+      c.fillStyle = g[2]; ell(c, 0, 1, r, r); c.fill();
+      c.fillStyle = radg(c, -3, -3, 1, 0, 0, r, g[0], g[1]); ell(c, 0, 0, r, r); c.fill();
+      c.strokeStyle = g[2]; c.lineWidth = 1; ell(c, 0, 0, r - 2.5, r - 2.5); c.stroke();
+      c.fillStyle = g[2]; c.font = `600 ${kind === 'gold' ? 9 : 7}px 'Noto Sans TC', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(kind === 'gold' ? '金' : '銀', 0, 0.5);
+    }
+    // 閃一下
+    c.fillStyle = 'rgba(255,255,255,.9)'; c.beginPath(); c.moveTo(-4, -6); c.lineTo(-3, -4); c.lineTo(-1, -3); c.lineTo(-3, -2); c.lineTo(-4, 0); c.lineTo(-5, -2); c.lineTo(-7, -3); c.lineTo(-5, -4); c.closePath(); c.fill();
+    c.restore();
+  }
+  const pellet = (c, x, y) => { c.fillStyle = '#a0682f'; ell(c, x, y, 3, 2.6); c.fill(); c.fillStyle = '#d8a060'; ell(c, x - 1, y - 1, 1.1, 1); c.fill(); };
+  const bubble = (c, x, y, r) => { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 1; ell(c, x, y, r, r); c.stroke(); c.fillStyle = 'rgba(255,255,255,.7)'; ell(c, x - r * .35, y - r * .35, r * .25, r * .25); c.fill(); };
+
+  // ---------- 魚缸 ----------
+  function tank(c) {
+    // 水
+    c.fillStyle = lin(c, 0, 0, 0, H, [[0, '#cfeef0'], [0.08, '#a9dde3'], [0.55, '#5fa9bd'], [1, '#2f6f8a']]); c.fillRect(0, 0, W, H);
+    // 水面上（缸口、牆）
+    c.fillStyle = '#efe9df'; c.fillRect(0, 0, W, SURF - 8);
+    c.fillStyle = lin(c, 0, SURF - 10, 0, SURF, [[0, '#cfc6b8'], [1, '#b7ad9e']]); c.fillRect(0, SURF - 10, W, 4);
+    // 水面波浪
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.moveTo(0, SURF - 4);
+    for (let x = 0; x <= W; x += 6) c.lineTo(x, SURF - 4 + Math.sin(x / 18) * 2.2);
+    c.lineTo(W, SURF + 4); c.lineTo(0, SURF + 4); c.fill();
+    // 光柱
+    c.save(); c.globalCompositeOperation = 'lighter';
+    [[40, 30], [140, 22], [250, 34], [320, 18]].forEach(([x, w]) => {
+      c.fillStyle = lin(c, 0, SURF, 0, SAND, [[0, 'rgba(255,255,240,.20)'], [1, 'rgba(255,255,240,0)']]);
+      c.beginPath(); c.moveTo(x, SURF); c.lineTo(x + w, SURF); c.lineTo(x + w * 2.4 + 30, SAND); c.lineTo(x + 30, SAND); c.fill();
+    });
+    c.restore();
+    // 遠處的水草（淡）
+    c.globalAlpha = .35; weed(c, 300, SAND + 4, 120, '#2f7a5c', 3); weed(c, 60, SAND + 4, 90, '#2f7a5c', 2); c.globalAlpha = 1;
+    // 沙
+    c.fillStyle = lin(c, 0, SAND - 6, 0, H, [[0, '#ecd9ae'], [1, '#c9ad78']]);
+    c.beginPath(); c.moveTo(0, SAND); for (let x = 0; x <= W; x += 10) c.lineTo(x, SAND + Math.sin(x / 40) * 4); c.lineTo(W, H); c.lineTo(0, H); c.fill();
+    c.fillStyle = 'rgba(140,110,70,.35)'; for (let i = 0; i < 70; i++) { const x = (i * 97) % W, y = SAND + 10 + (i * 53) % (H - SAND - 14); ell(c, x, y, 1.3, 1); c.fill(); }
+    // 石頭
+    c.fillStyle = radg(c, 262, SAND - 6, 2, 270, SAND + 4, 26, '#b9b4aa', '#7f7a72'); ell(c, 272, SAND + 4, 26, 14); c.fill();
+    c.fillStyle = radg(c, 292, SAND, 1, 296, SAND + 6, 14, '#c9c3b8', '#8d877e'); ell(c, 298, SAND + 8, 14, 8); c.fill();
+    // 小鳥居（缸底的裝飾，侘寂）
+    torii(c, 205, SAND + 2);
+    // 水草
+    weed(c, 24, SAND + 6, 110, '#3d9a6c', 4); weed(c, 338, SAND + 6, 95, '#3d9a6c', 3); weed(c, 160, SAND + 8, 60, '#4fae7a', 2);
+    // 氣泡石和一串泡泡
+    c.fillStyle = '#8a8178'; ell(c, 92, SAND + 4, 9, 5); c.fill();
+    [[92, 430, 3], [95, 405, 2.5], [90, 378, 3.5], [94, 340, 2.2], [91, 300, 3], [96, 250, 2.6], [92, 190, 2], [95, 130, 2.8], [92, 80, 2.2]].forEach(b => bubble(c, ...b));
+  }
+  function weed(c, x, y, h, col, n) {
+    for (let k = 0; k < n; k++) {
+      const dx = (k - n / 2) * 6, hh = h * (0.75 + 0.25 * ((k * 37) % 10) / 10);
+      c.strokeStyle = col; c.lineWidth = 6 - k * 0.6; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(x + dx, y);
+      c.bezierCurveTo(x + dx + 14, y - hh * .35, x + dx - 14, y - hh * .7, x + dx + 6, y - hh); c.stroke();
+    }
+  }
+  function torii(c, x, y) {
+    c.save(); c.translate(x, y);
+    c.fillStyle = '#b33a2f';
+    c.fillRect(-18, -34, 4, 34); c.fillRect(14, -34, 4, 34);
+    c.fillRect(-22, -30, 44, 3.5);
+    c.fillStyle = '#2c2c2c'; c.beginPath(); c.moveTo(-26, -38); c.quadraticCurveTo(0, -34, 26, -38); c.lineTo(25, -34); c.quadraticCurveTo(0, -31, -25, -34); c.fill();
+    c.fillStyle = '#b33a2f'; c.fillRect(-2, -30, 4, 6);
+    c.fillStyle = 'rgba(255,255,255,.2)'; c.fillRect(-17, -32, 1.5, 30);
+    c.restore();
+  }
+
+  // 寵物：鼴鼠在缸底撿錢、茱莉鴨浮在水面
+  function mole(c, x, y, s) {
+    c.save(); c.translate(x, y); c.scale(s, s);
+    c.fillStyle = 'rgba(60,40,20,.25)'; ell(c, 0, 46, 34, 7); c.fill();
+    D.mole(c);
+    c.restore();
+  }
+  function julie(c, x, y, s) {
+    c.save(); c.translate(x, y); c.scale(s, s);
+    c.save(); c.beginPath(); c.rect(-70, -60, 140, 106); c.clip(); D.julie(c); c.restore();   // 身體一半在水裡：水面以下切掉
+    c.fillStyle = 'rgba(255,255,255,.4)'; ell(c, 0, 46, 46, 5); c.fill();
+    c.restore();
+  }
+  // 店貓的爪子：從右上伸進水裡
+  function paw(c, x, y, hit) {
+    c.save();
+    c.translate(x, y); c.rotate(0.3);   // 手臂往右上接到缸口的店貓
+    const fur = lin(c, -16, 0, 16, 0, [[0, '#f3c27c'], [0.5, '#e9a24f'], [1, '#d78a3c']]);
+    c.fillStyle = fur; c.beginPath(); c.roundRect(-15, -260, 30, 262, 14); c.fill();
+    c.strokeStyle = 'rgba(160,90,30,.55)'; c.lineWidth = 4; c.lineCap = 'round';
+    for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(-14, -230 + k * 36); c.quadraticCurveTo(0, -224 + k * 36, 14, -232 + k * 36); c.stroke(); }
+    // 手掌
+    c.fillStyle = '#f7d9a6'; ell(c, 0, 6, 24, 20); c.fill();
+    c.fillStyle = '#f4a6a6'; ell(c, 0, 12, 10, 8); c.fill();
+    [[-14, -6], [-5, -12], [5, -12], [14, -6]].forEach(([px, py]) => { c.fillStyle = '#f7d9a6'; ell(c, px, py, 7, 7); c.fill(); c.fillStyle = '#f4a6a6'; ell(c, px, py + 1, 3.6, 3.4); c.fill(); });
+    // 爪子
+    c.fillStyle = '#fffdf7'; [[-14, -14], [-5, -20], [5, -20], [14, -14]].forEach(([px, py]) => { c.beginPath(); c.moveTo(px - 2, py + 2); c.lineTo(px, py - 6); c.lineTo(px + 2, py + 2); c.fill(); });
+    c.restore();
+    if (hit) {
+      // 點中的打擊（漢字＋放射線）
+      c.save(); c.translate(hit[0], hit[1]);
+      c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.lineCap = 'round';
+      for (let k = 0; k < 8; k++) { const a = k * TAU / 8; c.beginPath(); c.moveTo(Math.cos(a) * 12, Math.sin(a) * 12); c.lineTo(Math.cos(a) * 22, Math.sin(a) * 22); c.stroke(); }
+      c.fillStyle = '#b33a2f'; c.font = "700 22px 'Noto Serif TC', serif"; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.strokeStyle = '#fff'; c.lineWidth = 4; c.strokeText('嘶', 0, 1); c.fillText('嘶', 0, 1);
+      c.restore();
+    }
+  }
+  // 浣熊大王：從缸口探頭，拿釣竿
+  function raccoonRod(c, hx, hy) {
+    // 釣竿和線
+    c.strokeStyle = '#6b4a2b'; c.lineWidth = 4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(70, 40); c.quadraticCurveTo(126, 0, 196, 6); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.95)'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(196, 6); c.lineTo(hx, hy - 14); c.stroke();
+    // 線上的剪刀提示（點線剪斷）
+    const mx = (196 + hx) / 2, my = (6 + hy) / 2;
+    c.setLineDash([3, 3]); c.strokeStyle = 'rgba(179,58,47,.9)'; c.lineWidth = 1.5; ell(c, mx, my, 14, 14); c.stroke(); c.setLineDash([]);
+    c.fillStyle = '#b33a2f'; c.font = "600 12px 'Noto Sans TC', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('剪', mx, my);
+    // 鉤子
+    c.strokeStyle = '#9aa3ab'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(hx, hy - 14); c.lineTo(hx, hy); c.arc(hx - 5, hy, 5, 0, Math.PI * 0.9); c.stroke();
+    // 浣熊大王的頭（借頭像畫法，切掉缸口以下）
+    c.save(); c.beginPath(); c.rect(0, -10, 140, SURF + 30); c.clip();   // 探頭趴在缸口
+    c.translate(42, 34); c.scale(0.52, 0.52); D.raccoon(c); c.restore();
+    // 手（握竿）
+    c.fillStyle = '#7d7b80'; ell(c, 72, 42, 7, 6); c.fill(); c.fillStyle = '#3c3b40'; ell(c, 74, 43, 3, 2.5); c.fill();
+  }
+
+  // ---------- 字 ----------
+  function banner(c, text, sub) {
+    c.save();
+    c.fillStyle = 'rgba(179,58,47,.92)'; c.fillRect(0, SURF + 52, W, 30);
+    c.fillStyle = '#fcfaf8'; c.font = "500 14px 'Noto Sans TC', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(text, W / 2, SURF + 67);
+    c.restore();
+    if (sub) { c.fillStyle = 'rgba(255,255,255,.9)'; c.font = "400 11px 'Noto Sans TC', sans-serif"; c.textAlign = 'center'; c.fillText(sub, W / 2, SURF + 50); }
+  }
+  function plus(c, x, y, t) {
+    c.font = "600 13px 'Noto Sans TC', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.strokeStyle = 'rgba(40,60,70,.55)'; c.lineWidth = 3; c.strokeText(t, x, y); c.fillStyle = '#fff6c8'; c.fillText(t, x, y);
+  }
+  // 點水面撒飼料的波紋
+  function ripple(c, x, y) {
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.5;
+    ell(c, x, y, 16, 5); c.stroke(); c.globalAlpha = .5; ell(c, x, y, 26, 8); c.stroke(); c.globalAlpha = 1;
+  }
+
+  // ---------- 三種畫面 ----------
+  const cv = document.getElementById('cv');
+  const dpr = 2; cv.width = W * dpr; cv.height = H * dpr;
+  const c = cv.getContext('2d'); c.scale(dpr, dpr);
+  tank(c);
+  const hint = document.getElementById('hint');
+
+  if (S === 'a') {
+    julie(c, 306, SURF - 22, 0.5);
+    // 飼料：點了水面，飼料往下飄
+    ripple(c, 150, SURF + 2); pellet(c, 148, 70); pellet(c, 156, 92); pellet(c, 144, 118);
+    // 魚
+    fish(c, 150, 150, 'guppy', 0.9, -1);
+    fish(c, 82, 210, 'guppy', 1.15, 1);
+    fish(c, 250, 120, 'guppy', 0.65, -1);
+    fish(c, 268, 236, 'koi', 1.15, -1);
+    fish(c, 120, 300, 'guppy', 1.0, 1, { hungry: true });
+    fish(c, 222, 352, 'guppy', 0.75, 1);
+    fish(c, 300, 330, 'piranha', 1.0, -1);
+    // 硬幣（往下沉）
+    coin(c, 96, 238, 'silver'); coin(c, 258, 270, 'gold'); coin(c, 182, 330, 'silver'); coin(c, 318, 372, 'gem'); coin(c, 60, 420, 'gold');
+    plus(c, 96, 220, '+15'); plus(c, 258, 250, '+35');
+    // 鼴鼠在缸底撿錢
+    mole(c, 130, SAND - 18, 0.42); coin(c, 152, SAND + 2, 'silver', .9);
+    hint.innerHTML = '點水面撒飼料（每顆 $5），點硬幣撿錢<br>餓了的魚會變綠，太久沒吃會翻肚';
+  } else if (S === 'b') {
+    fish(c, 90, 180, 'guppy', 0.9, 1);
+    fish(c, 60, 290, 'guppy', 1.15, 1);
+    fish(c, 150, 380, 'koi', 1.0, 1);
+    fish(c, 236, 270, 'guppy', 0.8, -1, { hungry: true });
+    coin(c, 120, 330, 'silver'); coin(c, 200, 420, 'gold');
+    paw(c, 266, 236, [262, 228]);
+    c.save(); c.beginPath(); c.rect(250, -10, 120, SURF + 18); c.clip(); c.translate(340, 24); c.scale(0.5, 0.5); D.cat(c); c.restore();   // 店貓趴在缸口（畫在手臂上面）
+    banner(c, '店貓來了！連點爪子把牠趕走', '');
+    // 爪子的血條（趕走的進度）
+    c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.roundRect(214, 290, 100, 8, 4); c.fill();
+    c.fillStyle = '#b33a2f'; c.beginPath(); c.roundRect(214, 290, 38, 8, 4); c.fill();
+    c.fillStyle = '#fff'; c.font = "400 10px 'Noto Sans TC', sans-serif"; c.textAlign = 'left'; c.fillText('還要 5 下', 216, 310);
+    mole(c, 300, SAND - 18, 0.42);
+    hint.innerHTML = '原作的外星人換成店貓：爪子伸進來撈魚<br>連點爪子，點滿就縮回去；點太慢被撈走一條';
+  } else {
+    fish(c, 70, 200, 'guppy', 1.0, 1);
+    fish(c, 280, 300, 'piranha', 1.0, -1);
+    fish(c, 120, 360, 'guppy', 0.8, 1);
+    coin(c, 300, 180, 'gold'); coin(c, 90, 400, 'silver');
+    raccoonRod(c, 214, 262);
+    fish(c, 214, 276, 'koi', 1.05, 1);   // 被鉤住的錦鯉
+    c.fillStyle = '#fff'; c.font = "600 18px 'Noto Sans TC', sans-serif"; c.textAlign = 'center'; c.fillText('！', 236, 250);
+    banner(c, '浣熊大王來釣魚！點釣線剪斷', '');
+    mole(c, 200, SAND - 18, 0.42);
+    hint.innerHTML = '浣熊大王從礦坑下班來釣魚：鉤子垂下來，鉤到就往上拉<br>點那條線剪斷，魚就掉回水裡';
+  }
+
+  // ---------- 商店小圖 ----------
+  document.querySelectorAll('.slot canvas').forEach(el => {
+    const x = el.getContext('2d'); x.scale(2, 2); const i = +el.dataset.i, k = SLOTS[i].key;
+    if (k === 'guppy') fish(x, 19, 13, 'guppy', 0.6, 1);
+    if (k === 'food') { [[12, 15], [18, 11], [22, 17], [16, 19]].forEach(([a, b]) => pellet(x, a, b)); }
+    if (k === 'more') { pellet(x, 12, 14); x.fillStyle = '#b33a2f'; x.font = "700 12px sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('+1', 24, 13); }
+    if (k === 'piranha') fish(x, 17, 13, 'piranha', 0.5, 1);
+    if (k === 'net') { x.strokeStyle = '#6b4a2b'; x.lineWidth = 2; x.beginPath(); x.moveTo(4, 22); x.lineTo(16, 10); x.stroke(); x.strokeStyle = '#8e8070'; x.lineWidth = 1.2; ell(x, 22, 9, 8, 6, -0.6); x.stroke(); x.lineWidth = .6; for (let j = -2; j <= 2; j++) { x.beginPath(); x.moveTo(17 + j * 2, 4); x.lineTo(27 + j * 2, 14); x.stroke(); } }
+    if (k === 'egg') { x.fillStyle = '#fcfaf8'; x.strokeStyle = '#b33a2f'; x.lineWidth = 1; x.beginPath(); x.roundRect(6, 5, 22, 16, 2); x.fill(); x.stroke(); x.fillStyle = '#b33a2f'; x.font = "600 8px 'Noto Sans TC', sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('升級', 17, 13); }
+  });
+  document.body.dataset.ready = '1';
+})();
+</script>
+</body>
+</html>
