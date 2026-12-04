@@ -48,13 +48,13 @@
         .purse b { font-family: 'Noto Sans TC', sans-serif; font-weight: 500; font-size: 15px; color: #3a2a20; letter-spacing: .04em; min-width: 3.2em; text-align: right; }
         /* 商店：六格貼紙卡（375 寬一格約 55px）*/
         .shop { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 10px; }
-        .slot { position: relative; background: #fffdf8; border: 1.5px solid #5b4336; border-radius: 11px; padding: 3px 0 4px;
+        .slot { position: relative; background: #fffdf8; border: 1.5px solid #5b4336; border-radius: 10px; padding: 1px 0 3px;   /* 2026-12-05 使用者：上面的按鈕細一點 → 圖小一點、行距收緊 */
                 display: flex; flex-direction: column; align-items: center; font-family: 'Noto Sans TC', sans-serif; box-shadow: 0 2px 0 #5b4336;
                 touch-action: manipulation; transition: transform .06s, opacity .15s; }
         .slot:active { transform: translateY(2px); box-shadow: 0 0 0 #5b4336; }
-        .slot canvas { width: 40px; height: 32px; pointer-events: none; }
-        .slot b { font-weight: 500; font-size: 10px; color: #3a2a20; letter-spacing: .02em; line-height: 1.2; white-space: nowrap; }
-        .slot span { font-size: 10px; color: #b33a2f; font-weight: 500; letter-spacing: .02em; line-height: 1.3; white-space: nowrap; }
+        .slot canvas { width: 32px; height: 25.6px; pointer-events: none; }
+        .slot b { font-weight: 500; font-size: 10px; color: #3a2a20; letter-spacing: .02em; line-height: 1.1; white-space: nowrap; }
+        .slot span { font-size: 10px; color: #b33a2f; font-weight: 500; letter-spacing: .02em; line-height: 1.15; white-space: nowrap; }
         .slot.poor { opacity: .5; box-shadow: 0 1px 0 #5b4336; }
         .slot.poor span { color: #8e8070; }
         .slot.max span { color: #8e8070; }
@@ -263,7 +263,7 @@
     function buildShop() {
         shopKeys = G.T.shop;
         shopEl.style.gridTemplateColumns = `repeat(${shopKeys.length > 6 ? 4 : shopKeys.length}, 1fr)`;
-        shopEl.style.rowGap = shopKeys.length > 6 ? '9px' : '';
+        shopEl.style.rowGap = shopKeys.length > 6 ? '8px' : '';
         shopEl.innerHTML = shopKeys.map(k => { const s = ITEMS[k]; return `<button type="button" class="slot${s.egg ? ' egg' : ''}" data-k="${k}"><i class="lvdot"></i><canvas width="${40 * DPR}" height="${32 * DPR}"></canvas><b>${s.name}</b><span></span>${s.egg ? '<div class="pips">0/3</div>' : ''}</button>`; }).join('');
         shopEl.querySelectorAll('.slot').forEach(el => { const x = el.querySelector('canvas').getContext('2d'); x.scale(DPR, DPR); YD.icon(x, el.dataset.k); });
         renderShop();
