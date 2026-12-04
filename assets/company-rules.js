@@ -5,11 +5,11 @@ window.CompanyRules = (() => {
   const api = { previewOn: false };   // 試玩版（company.html 的 ?preview）才有的東西：還沒上線的特別人選
   // ---------- 公司階段 ----------
   const STAGES = [
-    { key: 'garage', name: '車庫創業', seats: 3, conc: 3, base: 14.3, cost: 0, jobs: 0, inject: 33000, fee: 9000, sfee: 90000, refresh: 1500, train: 6000, equip: 10000, ad: 300, maxDur: 240 },
-    { key: 'small', name: '小辦公室', seats: 5, conc: 4, base: 21.8, cost: 20000,   /* 使用者 2026-11-25：新人試玩不增資要好幾天，調低（原本 45000） */ jobs: 10, inject: 110000, fee: 27500, sfee: 270000, refresh: 4500, train: 20000, equip: 30000, ad: 800, maxDur: 480 },
-    { key: 'floor', name: '整層樓', seats: 8, conc: 6, base: 33.8, cost: 350000, jobs: 40, inject: 280000, fee: 27500, sfee: 270000, refresh: 4500, train: 50000, equip: 80000, ad: 2000, maxDur: 480 },
-    { key: '27f', name: '二十七樓整層', seats: 12, conc: 8, base: 43.5, cost: 1300000, jobs: 125, inject: 560000, fee: 27500, sfee: 270000, refresh: 4500, train: 100000, equip: 160000, ad: 3600, maxDur: 720 },
-    { key: 'hq', name: '自己的大樓', seats: 20, conc: 12, base: 42.7, cost: 3300000, jobs: 300, inject: 900000, fee: 27500, sfee: 270000, refresh: 4500, train: 160000, equip: 260000, ad: 6000, maxDur: 720 },
+    { key: 'garage', name: '車庫創業', seats: 3, conc: 3, base: 14.3, cost: 0, jobs: 0, inject: 33000, fee: 9000, sfee: 90000, refresh: 1500, train: 3000, equip: 10000, ad: 300, maxDur: 240 },
+    { key: 'small', name: '小辦公室', seats: 5, conc: 4, base: 21.8, cost: 20000,   /* 使用者 2026-11-25：新人試玩不增資要好幾天，調低（原本 45000） */ jobs: 10, inject: 110000, fee: 27500, sfee: 270000, refresh: 4500, train: 8000, equip: 30000, ad: 800, maxDur: 480 },
+    { key: 'floor', name: '整層樓', seats: 8, conc: 6, base: 33.8, cost: 350000, jobs: 40, inject: 280000, fee: 27500, sfee: 270000, refresh: 4500, train: 20000, equip: 80000, ad: 2000, maxDur: 480 },
+    { key: '27f', name: '二十七樓整層', seats: 12, conc: 8, base: 43.5, cost: 1300000, jobs: 125, inject: 560000, fee: 27500, sfee: 270000, refresh: 4500, train: 35000, equip: 160000, ad: 3600, maxDur: 720 },
+    { key: 'hq', name: '自己的大樓', seats: 20, conc: 12, base: 42.7, cost: 3300000, jobs: 300, inject: 900000, fee: 27500, sfee: 270000, refresh: 4500, train: 60000, equip: 260000, ad: 6000, maxDur: 720 },
   ];
   // 長短：分鐘、倍數（短的每分鐘比較好賺，獎勵在線上）
   const DURS = [{ m: 3, k: 3.5 }, { m: 12, k: 2 }, { m: 60, k: 1.3 }, { m: 240, k: 1 }, { m: 480, k: .9 }, { m: 720, k: .85 }];
@@ -488,7 +488,9 @@ window.CompanyRules = (() => {
     while (s.lv < MAX_LV && s.exp >= expNeed(s.lv)) { s.exp -= expNeed(s.lv); s.lv++; const can = [0, 1, 2, 3].filter(i => s.st[i] < 5); const i = can.length ? pick(can, r) : -1; if (i >= 0) s.st[i]++; else s.mast = (s.mast || 0) + 1; ups.push([s.lv, i]); }
     return ups;
   }
-  const trainPrice = (stage, s) => STAGES[stage].train * s.lv;
+  // 訓練費（2026-12-04 使用者：員工的升級費太貴了）：以前是 train × 等級（大樓 Lv9 要 $1,440,000），改成單價調低、等級加成變緩：train × (1 + (等級−1) ÷ 2)，取到百位
+  //   車庫 3,000 起、小辦公室 8,000、整層樓 20,000、二十七樓 35,000、大樓 60,000；Lv9 是 Lv1 的 5 倍（以前 9 倍）
+  const trainPrice = (stage, s) => Math.round(STAGES[stage].train * (1 + (s.lv - 1) / 2) / 100) * 100;
   // 加班費：剩下多少就付多少（使用者 2026-11-27：加班的金額應該要跟著進度不同而改變）。案子的錢 × 還沒做完的比例，最少一成、進位到十塊，不超過案子的錢（2026-11-25 定的上限）。
   // 後端 companyOvertime 用同一條算（用後端的時間）
   const overtimePrice = (job, t) => { const g = job.c.gross, span = Math.max(1, job.end - job.start), left = Math.min(1, Math.max(0, (job.end - (t == null ? Date.now() : t)) / span)); return Math.min(g, Math.max(10, Math.ceil(g * Math.max(.1, left) / 10) * 10)); };
