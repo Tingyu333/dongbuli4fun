@@ -116,6 +116,7 @@
 
   // ---------- 硬幣、寶石、飼料、泡泡 ----------
   function coin(c, kind) {
+    if (kind === 'chest') { chest(c); return; }
     if (kind === 'gem') {
       c.beginPath(); c.moveTo(0, -13); c.lineTo(11, -4); c.lineTo(0, 14); c.lineTo(-11, -4); c.closePath();
       c.fillStyle = lin(c, -10, -12, 10, 12, [[0, '#e8fdff'], [.45, '#6fdcf0'], [1, '#2b93c9']]); c.fill(); ink(c);
@@ -342,6 +343,8 @@
     }
     if (k === 'more') { pellet(x, 12, 18); pellet(x, 19, 13); x.fillStyle = '#b33a2f'; x.font = "700 11px 'Noto Sans TC', sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('+1', 30, 17); }
     if (k === 'piranha') { x.save(); x.translate(21, 16); piranha(x, .5); x.restore(); }
+    if (k === 'breeder') { x.save(); x.translate(23, 17); breeder(x, .52); x.restore(); }
+    if (k === 'grouper') { x.save(); x.translate(22, 17); grouper(x, .38); x.restore(); }
     if (k === 'swat') {   // 藍白拖（2026-12-04 使用者選的，取代「趕壞人」）
       x.save(); x.translate(19, 17); x.rotate(-0.5);
       const sole = () => { x.beginPath(); x.ellipse(0, 0, 15, 6.5, 0, 0, TAU); };
@@ -361,6 +364,114 @@
     }
   }
 
+
+  // ---------- 2026-12-04 加的原作內容 ----------
+  // 魚媽媽（原作的 Breeder）：圓滾滾的大肚子、粉紅頭巾、長睫毛，吃飽了會生小孔雀魚
+  function breeder(c, s, hungry) {
+    c.save(); c.scale(s, s);
+    const T = hungry ? ['#e3ebc4', '#c9d7a0'] : ['#ffc6d8', '#f29cbc'];
+    const tail = () => { c.beginPath(); c.moveTo(-13, -2); c.bezierCurveTo(-22, -14, -34, -16, -38, -8); c.quadraticCurveTo(-34, 0, -38, 8); c.bezierCurveTo(-34, 16, -22, 14, -13, 2); c.closePath(); };
+    tail(); c.fillStyle = lin(c, -13, 0, -38, 0, [[0, T[0]], [1, T[1]]]); c.fill(); tail(); ink(c, s);
+    ell(c, 0, 1, 17, 14.5);
+    c.fillStyle = hungry ? rg(c, 3, -5, 1, 0, 0, 19, [[0, '#f4f7e2'], [1, '#c9d7a0']]) : rg(c, 3, -5, 1, 0, 0, 19, [[0, '#fff4f7'], [.6, '#ffd6e3'], [1, '#f7aec8']]); c.fill();
+    c.save(); ell(c, 0, 1, 17, 14.5); c.clip(); c.fillStyle = 'rgba(255,255,255,.6)'; ell(c, 1, 10, 13, 6); c.fill(); c.restore();
+    ell(c, 0, 1, 17, 14.5); ink(c, s);
+    // 頭巾（粉紅底白點，蝴蝶結在後腦）
+    c.beginPath(); c.moveTo(-3, -12); c.quadraticCurveTo(6, -19, 14, -8); c.quadraticCurveTo(6, -10, -3, -12); c.closePath(); c.fillStyle = '#ff8fb1'; c.fill(); ink(c, s, 1.6);
+    c.fillStyle = '#fff'; [[3, -13], [8, -12]].forEach(([a, b]) => { ell(c, a, b, .9, .9); c.fill(); });
+    // 蝴蝶結（妹妹：太小看不出是媽媽 → 放大、立在頭上）
+    c.beginPath(); c.ellipse(-4, -20, 7, 4.2, -0.7, 0, TAU); c.fillStyle = '#ff8fb1'; c.fill(); ink(c, s, 1.5);
+    c.beginPath(); c.ellipse(-12, -12, 7, 4.2, 0.4, 0, TAU); c.fillStyle = '#ff8fb1'; c.fill(); ink(c, s, 1.5);
+    ell(c, -7, -15, 2.8, 2.8); c.fillStyle = '#ff6f9c'; c.fill(); ink(c, s, 1.3);
+    c.fillStyle = '#fff'; ell(c, -4, -21, 1.4, .9); c.fill();
+    eye(c, 8, -1, 4.4, hungry); blush(c, 7, 6, 4);
+    if (!hungry) { c.strokeStyle = OUT; c.lineWidth = 1.2 / s; [[-1, -6], [1, -6.5], [3, -6]].forEach(([a, b]) => { c.beginPath(); c.moveTo(8 + a * 1.4, -1 - 4); c.lineTo(8 + a * 2.2, b - 1); c.stroke(); }); }
+    c.strokeStyle = OUT; c.lineWidth = 1.3 / s; c.beginPath(); c.arc(14, 4, 1.6, 0.3, 2.6); c.stroke();
+    c.beginPath(); c.moveTo(-2, 13); c.quadraticCurveTo(1, 19, 6, 16); c.quadraticCurveTo(4, 13, 3, 12); c.fillStyle = T[1]; c.fill(); ink(c, s, 1.4);
+    shine(c, -4, -6, 6, 2.2);
+    c.restore();
+  }
+  // 大石斑（原作的 Ultravore）：又大又胖的石斑，咖啡斑點、厚嘴唇、半睜的大眼，吃食人魚吐寶箱
+  function grouper(c, s, hungry) {
+    c.save(); c.scale(s, s);
+    const body = () => { c.beginPath(); c.moveTo(30, 2); c.bezierCurveTo(28, -16, 4, -22, -14, -17); c.bezierCurveTo(-26, -13, -30, -6, -30, 0); c.bezierCurveTo(-30, 8, -24, 16, -10, 18); c.bezierCurveTo(8, 21, 28, 16, 30, 2); c.closePath(); };
+    const tail = () => { c.beginPath(); c.moveTo(-27, -4); c.quadraticCurveTo(-42, -18, -48, -14); c.quadraticCurveTo(-42, 0, -48, 14); c.quadraticCurveTo(-42, 18, -27, 4); c.closePath(); };
+    tail(); c.fillStyle = hungry ? '#b9c493' : '#c08a5c'; c.fill(); tail(); ink(c, s);
+    c.beginPath(); c.moveTo(-16, -16); c.quadraticCurveTo(-6, -30, 12, -18); c.closePath(); c.fillStyle = hungry ? '#a6b47e' : '#b47c50'; c.fill(); ink(c, s);
+    body(); c.fillStyle = hungry ? rg(c, 2, -8, 2, 0, 0, 32, [[0, '#eef2d8'], [1, '#aebd84']]) : rg(c, 2, -8, 2, 0, 0, 32, [[0, '#f6dcbc'], [.6, '#dfae80'], [1, '#c48c5c']]); c.fill();
+    c.save(); body(); c.clip();
+    c.fillStyle = hungry ? 'rgba(120,130,80,.45)' : 'rgba(120,70,40,.45)'; [[-18, -6, 3.4], [-8, -11, 3], [4, -12, 3.2], [-12, 5, 3.6], [0, 0, 3], [12, -4, 2.8], [8, 9, 3.2], [-2, 12, 2.6], [-22, 6, 2.4], [18, 6, 2.4]].forEach(([a, b, r]) => { ell(c, a, b, r, r * .85); c.fill(); });
+    c.fillStyle = 'rgba(255,244,225,.6)'; ell(c, 2, 14, 22, 6); c.fill();
+    c.restore(); body(); ink(c, s);
+    // 厚嘴唇
+    c.beginPath(); c.ellipse(29, 4, 4, 5.5, 0, 0, TAU); c.fillStyle = '#e8a08a'; c.fill(); ink(c, s, 1.6);
+    c.strokeStyle = OUT; c.lineWidth = 1.4 / s; c.beginPath(); c.moveTo(26, 4); c.lineTo(32.5, 4); c.stroke();
+    eye(c, 18, -5, 5, true);   // 半睜的眼睛：一臉沒睡飽的大哥
+    blush(c, 18, 6, 4.5);
+    c.beginPath(); c.moveTo(4, 10); c.quadraticCurveTo(0, 22, -8, 20); c.quadraticCurveTo(-4, 13, -1, 10); c.fillStyle = hungry ? '#a6b47e' : '#b47c50'; c.fill(); ink(c, s, 1.6);
+    shine(c, 0, -12, 12, 2.6, -0.1, .55);
+    c.restore();
+  }
+  // 寶箱（大石斑吐的）
+  function chest(c) {
+    c.save();
+    c.beginPath(); c.roundRect(-13, -4, 26, 14, 2.5); c.fillStyle = lin(c, 0, -4, 0, 10, [[0, '#c48a4e'], [1, '#93602f']]); c.fill(); ink(c);
+    c.beginPath(); c.moveTo(-13, -4); c.quadraticCurveTo(-13, -14, 0, -14); c.quadraticCurveTo(13, -14, 13, -4); c.closePath(); c.fillStyle = lin(c, 0, -14, 0, -4, [[0, '#d9a066'], [1, '#b0773e']]); c.fill(); ink(c);
+    c.fillStyle = '#ffd24a'; c.fillRect(-2.5, -14, 5, 24); c.fillRect(-13, -5, 26, 2.6);
+    c.beginPath(); c.roundRect(-3.5, -3, 7, 6, 1.5); c.fillStyle = '#ffe48a'; c.fill(); ink(c, 1, 1.2);
+    c.fillStyle = '#6fdcf0'; ell(c, 0, -9, 2, 2); c.fill();
+    c.fillStyle = '#fff'; c.translate(10, -12);
+    c.beginPath(); c.moveTo(0, -5); c.quadraticCurveTo(.6, -.6, 5, 0); c.quadraticCurveTo(.6, .6, 0, 5); c.quadraticCurveTo(-.6, .6, -5, 0); c.quadraticCurveTo(-.6, -.6, 0, -5); c.fill();
+    c.restore();
+  }
+  // 坐洗部的狗（原作的 Gus）：頭上頂著洗頭泡泡、圍著圍兜、嘴巴張開，只吃東西、不怕打（臉朝左）
+  function dogDiver() {
+    return stickerCanvas(180, 130, o => {
+      o.beginPath(); o.moveTo(40, 0); o.bezierCurveTo(56, -2, 62, -16, 56, -24); o.bezierCurveTo(52, -26, 48, -22, 50, -18); o.bezierCurveTo(54, -12, 48, -6, 38, -6); o.closePath(); o.fillStyle = '#e2c08a'; o.fill();
+      [[30, 16, .6], [40, 12, .9]].forEach(([a, b, r]) => { o.beginPath(); o.ellipse(a + 8, b + 6, 11, 6, r, 0, TAU); o.fillStyle = '#e8c992'; o.fill(); });
+      o.beginPath(); o.ellipse(14, 4, 34, 21, -0.06, 0, TAU); o.fillStyle = rg(o, 6, -8, 4, 14, 4, 40, [[0, '#fff2d6'], [.7, '#ecd2a0'], [1, '#d9b47a']]); o.fill();
+      o.save(); o.beginPath(); o.ellipse(14, 4, 34, 21, -0.06, 0, TAU); o.clip(); o.fillStyle = 'rgba(255,255,255,.4)'; o.beginPath(); o.ellipse(6, -10, 18, 4, -0.1, 0, TAU); o.fill(); o.restore();
+      [[-14, 18, -.5], [-4, 20, -.2]].forEach(([a, b, r]) => { o.beginPath(); o.ellipse(a - 8, b + 2, 10, 6, r, 0, TAU); o.fillStyle = '#ecd2a0'; o.fill(); });
+      o.save(); o.translate(-34, -8); o.scale(.66, .66);
+      o.save(); o.beginPath(); o.arc(0, 0, 44, 0, TAU); o.clip(); art(o, 'dog'); o.restore();
+      // 圍兜（白底朱色滾邊，寫「食」）
+      o.beginPath(); o.moveTo(-22, 30); o.quadraticCurveTo(0, 46, 22, 30); o.lineTo(18, 54); o.quadraticCurveTo(0, 62, -18, 54); o.closePath();
+      o.fillStyle = '#fffdf8'; o.fill(); o.strokeStyle = '#b33a2f'; o.lineWidth = 3; o.stroke();
+      o.fillStyle = '#b33a2f'; o.font = "700 15px 'Noto Serif TC', serif"; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText('食', 0, 46);
+      o.restore();
+    });
+  }
+  // 大隻店貓：同一隻店貓放大，加生氣的青筋（用 blit 放大，這裡只畫青筋）
+  function angryMark(c, x, y) {
+    c.save(); c.translate(x, y); c.strokeStyle = '#e0573f'; c.lineWidth = 2.4; c.lineCap = 'round';
+    [[0, 1], [1, 0], [0, -1], [-1, 0]].forEach(([a, b]) => { c.beginPath(); c.moveTo(a * 2 + b * 2, b * 2 - a * 2); c.quadraticCurveTo(a * 6, b * 6, a * 7 - b * 3, b * 7 + a * 3); c.stroke(); });
+    c.restore();
+  }
+  // 青江菜船長的小船（在水面），臉朝左；錨
+  function boat() {
+    return stickerCanvas(120, 90, o => {
+      o.save(); o.translate(0, 8);
+      o.save(); o.beginPath(); o.arc(4, -20, 26, 0, TAU); o.clip(); o.scale(.56, .56); o.translate(0, -36); art(o, 'captain'); o.restore();
+      o.restore();
+      o.beginPath(); o.moveTo(-46, 6); o.quadraticCurveTo(-40, 30, 0, 30); o.quadraticCurveTo(40, 30, 48, 4); o.closePath();
+      o.fillStyle = lin(o, 0, 6, 0, 30, [[0, '#d9a066'], [1, '#a8713a']]); o.fill();
+      o.fillStyle = '#f6efe3'; o.fillRect(-44, 4, 92, 5);
+      o.strokeStyle = 'rgba(120,70,30,.5)'; o.lineWidth = 1.4; [16, 22].forEach(yy => { o.beginPath(); o.moveTo(-40, yy); o.quadraticCurveTo(0, yy + 6, 42, yy - 2); o.stroke(); });
+      o.fillStyle = '#b33a2f'; o.beginPath(); o.arc(-30, 16, 4, 0, TAU); o.fill(); o.fillStyle = '#fff'; o.beginPath(); o.arc(-30, 16, 1.6, 0, TAU); o.fill();
+    });
+  }
+  function anchor(c) {
+    c.save();
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    const path = () => { c.beginPath(); c.moveTo(0, -12); c.lineTo(0, 10); c.moveTo(-6, -6); c.lineTo(6, -6); c.moveTo(-11, 2); c.quadraticCurveTo(-10, 12, 0, 12); c.quadraticCurveTo(10, 12, 11, 2); };
+    path(); c.strokeStyle = OUT; c.lineWidth = 6; c.stroke(); path(); c.strokeStyle = '#8a97a6'; c.lineWidth = 3.4; c.stroke();
+    ell(c, 0, -15, 4, 4); c.strokeStyle = OUT; c.lineWidth = 4; c.stroke(); ell(c, 0, -15, 4, 4); c.strokeStyle = '#8a97a6'; c.lineWidth = 2; c.stroke();
+    c.beginPath(); c.moveTo(-14, 0); c.lineTo(-10, 4); c.lineTo(-8, -1); c.closePath(); c.fillStyle = '#8a97a6'; c.fill(); ink(c, 1, 1.2);
+    c.beginPath(); c.moveTo(14, 0); c.lineTo(10, 4); c.lineTo(8, -1); c.closePath(); c.fill(); ink(c, 1, 1.2);
+    c.restore();
+  }
+  // 寵物頭像（圓形貼紙）：小吳鴨、蘋果鴨、雅鴨
+  const petHead = key => stickerCanvas(66, 66, o => { o.save(); o.beginPath(); o.arc(0, 0, 28, 0, TAU); o.clip(); o.scale(.6, .6); art(o, key); o.restore(); blush(o, -12, 10, 4); blush(o, 12, 10, 4); });
   // 魚缸空了：鼴鼠哭哭（兩條淚、一滴往下掉）
   function tears(c, x, y, t) {
     c.save(); c.translate(x, y);
@@ -375,5 +486,6 @@
     OUT, TAU, setDPR: d => { DPR = d; CACHE.clear(); }, ell, ink, lin, rg, sprite, blit, stickerCanvas,
     guppy, koi, piranha, hungryMark, coin, pellet, bubble, background, shimmer,
     catDiver, raccoonHead, raccoonRig, mole, nugget, julie, icon, tears,
+    breeder, grouper, chest, dogDiver, angryMark, boat, anchor, petHead,
   };
 })();
