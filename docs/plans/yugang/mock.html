@@ -356,55 +356,48 @@
     });
     c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.6; ell(c, x + 4, y + 12, 38, 5); c.stroke(); c.globalAlpha = .5; ell(c, x + 4, y + 13, 50, 7); c.stroke(); c.globalAlpha = 1;
   }
-  // 店貓（2026-12-04 第五版：使用者說貓手太怪 → 不再是一根長棍伸到缸中間）
-  // 貓整隻趴在缸口探頭，前腳彎彎地伸進水面下一點點去撈：胖胖、從肩膀往手腕變細、毛邊有一點蓬，
-  // 虎斑只在手臂外側，肉球和張開的小爪子朝著魚；泡在水裡的那段蓋一層水色，水面有一圈波紋
-  function catAttack(c) {
-    const P0 = [306, 66], P1 = [304, 108], P2 = [258, 118];        // 肩膀 → 手肘 → 手腕（二次曲線）
-    const at = t => [(1 - t) * (1 - t) * P0[0] + 2 * (1 - t) * t * P1[0] + t * t * P2[0], (1 - t) * (1 - t) * P0[1] + 2 * (1 - t) * t * P1[1] + t * t * P2[1]];
-    const tan = t => { const dx = 2 * (1 - t) * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]), dy = 2 * (1 - t) * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1]), l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
-    const N = 40, L = [], R = [];
-    for (let i = 0; i <= N; i++) {
-      const t = i / N, [x, y] = at(t), [tx, ty] = tan(t), nx = -ty, ny = tx;
-      const w = 23 - 6 * t, fur = .6 + Math.sin(t * 40) * .6 * (t < .85 ? 1 : 0);     // 外側（右邊）毛邊蓬一點
-      L.push([x + nx * w, y + ny * w]); R.push([x - nx * (w + fur), y - ny * (w + fur)]);
-    }
-    const arm = () => { c.beginPath(); c.moveTo(...L[0]); L.forEach(p => c.lineTo(...p)); for (let i = R.length - 1; i >= 0; i--) c.lineTo(...R[i]); c.closePath(); };
-    arm(); c.fillStyle = lin(c, 320, 60, 240, 120, [[0, '#f0a858'], [.6, '#eda45a'], [1, '#f6c283']]); c.fill();
-    c.save(); arm(); c.clip();
-    // 虎斑：只在手臂外側一小段一小段，順著手臂彎
-    c.fillStyle = 'rgba(184,104,40,.55)';
-    [.2, .42, .64].forEach(t => {
-      const [x, y] = at(t), [tx, ty] = tan(t), nx = -ty, ny = tx, w = 23 - 6 * t;
-      c.beginPath(); c.moveTo(x - nx * (w + 2), y - ny * (w + 2));
-      c.quadraticCurveTo(x - nx * w * .2 + tx * 5, y - ny * w * .2 + ty * 5, x + nx * w * .15 + tx * 2, y + ny * w * .15 + ty * 2);
-      c.quadraticCurveTo(x - nx * w * .3 + tx * 9, y - ny * w * .3 + ty * 9, x - nx * (w + 2) + tx * 8, y - ny * (w + 2) + ty * 8); c.closePath(); c.fill();
+  // 店貓（2026-12-04 第六版：使用者不要貓爪 → 選「戴潛水鏡下水追魚」，最像原作的外星人）
+  // 店貓整隻跳進缸裡游來游去：戴水藍色潛水鏡、咬著黃色呼吸管（在水裡根本沒用，冒泡泡）、臉頰鼓鼓的憋氣，
+  // 虎斑身體、白肚子、四隻短腳划水、尾巴翹著；整隻包貼紙描邊。點牠本人把牠趕回岸上
+  function catDiver(c, x, y, dir = -1) {
+    sticker(c, x, y, 190, 130, o => {
+      o.scale(-dir, 1);                       // 預設臉朝左
+      // 尾巴
+      o.beginPath(); o.moveTo(44, -2); o.bezierCurveTo(62, -6, 70, -26, 62, -40); o.bezierCurveTo(58, -44, 52, -42, 54, -36); o.bezierCurveTo(60, -24, 52, -10, 40, -8); o.closePath();
+      o.fillStyle = lin(o, 40, 0, 66, -40, [[0, '#efa95c'], [1, '#f6c27f']]); o.fill();
+      o.fillStyle = 'rgba(184,104,40,.55)'; [[56, -18], [60, -30]].forEach(([a, b]) => { o.beginPath(); o.ellipse(a, b, 5, 2.2, .9, 0, TAU); o.fill(); });
+      // 後腳（往後踢）
+      [[30, 16, .6], [40, 12, .9]].forEach(([a, b, r]) => { o.beginPath(); o.ellipse(a + 8, b + 6, 11, 6, r, 0, TAU); o.fillStyle = '#eda45a'; o.fill(); o.fillStyle = '#fbefe0'; o.beginPath(); o.ellipse(a + 15, b + 11, 4.5, 3.5, r, 0, TAU); o.fill(); });
+      // 身體
+      o.beginPath(); o.ellipse(14, 4, 36, 20, -0.06, 0, TAU); o.fillStyle = rg(o, 6, -8, 4, 14, 4, 40, [[0, '#f8c887'], [.7, '#eea65a'], [1, '#df964b']]); o.fill();
+      o.save(); o.beginPath(); o.ellipse(14, 4, 36, 20, -0.06, 0, TAU); o.clip();
+      o.fillStyle = '#fbefe0'; o.beginPath(); o.ellipse(10, 20, 30, 10, 0, 0, TAU); o.fill();                 // 白肚子
+      o.fillStyle = 'rgba(184,104,40,.55)'; [[4, -18], [16, -19], [28, -16], [38, -10]].forEach(([a, b]) => { o.beginPath(); o.ellipse(a, b, 3, 8, .15, 0, TAU); o.fill(); });   // 背上的虎斑
+      o.fillStyle = 'rgba(255,255,255,.35)'; o.beginPath(); o.ellipse(6, -10, 18, 4, -0.1, 0, TAU); o.fill();
+      o.restore();
+      // 前腳（往前划）
+      [[-14, 18, -.5], [-4, 20, -.2]].forEach(([a, b, r]) => { o.beginPath(); o.ellipse(a - 8, b + 2, 10, 6, r, 0, TAU); o.fillStyle = '#efa95c'; o.fill(); o.fillStyle = '#fbefe0'; o.beginPath(); o.ellipse(a - 15, b + 4, 4.5, 3.6, r, 0, TAU); o.fill(); });
+      // 頭（借頭像），憋氣臉頰鼓鼓
+      o.save(); o.translate(-36, -6); o.scale(.62, .62);
+      o.save(); o.beginPath(); o.arc(0, 0, 41, 0, TAU); o.clip(); D.cat(o); o.restore();
+      blush(o, -20, 15, 7); blush(o, 20, 15, 7);
+      // 潛水鏡：一片寬寬的水藍色鏡片、黃色鏡框、黑色綁帶繞到後腦
+      o.strokeStyle = '#2d3a46'; o.lineWidth = 5; o.beginPath(); o.moveTo(20, -4); o.quadraticCurveTo(38, -8, 40, 4); o.stroke();
+      o.beginPath(); o.roundRect(-24, -12, 48, 24, 11); o.fillStyle = '#ffcf4a'; o.fill(); o.strokeStyle = OUT; o.lineWidth = 3; o.stroke();
+      o.beginPath(); o.roundRect(-20, -8.5, 40, 17, 8); o.fillStyle = lin(o, 0, -8, 0, 9, [[0, 'rgba(210,245,255,.95)'], [1, 'rgba(120,205,235,.9)']]); o.fill(); o.lineWidth = 2; o.stroke();
+      o.fillStyle = '#2a1c16'; [[-9, 0], [9, 0]].forEach(([a, b]) => { o.beginPath(); o.ellipse(a, b, 3.4, 4, 0, 0, TAU); o.fill(); });   // 鏡片裡睜大的眼睛
+      o.fillStyle = '#fff'; [[-8, -1.6], [10, -1.6]].forEach(([a, b]) => { o.beginPath(); o.ellipse(a, b, 1.3, 1.3, 0, 0, TAU); o.fill(); });
+      o.fillStyle = 'rgba(255,255,255,.85)'; o.beginPath(); o.moveTo(-16, -6); o.lineTo(-10, -6); o.lineTo(-15, 4); o.lineTo(-18, 4); o.closePath(); o.fill();
+      // 呼吸管：從嘴巴旁邊沿著臉往上，頂端彎一下
+      o.beginPath(); o.moveTo(14, 22); o.quadraticCurveTo(30, 18, 30, 0); o.lineTo(30, -44); o.quadraticCurveTo(30, -52, 22, -52);
+      o.strokeStyle = OUT; o.lineWidth = 10; o.lineCap = 'round'; o.stroke(); o.strokeStyle = '#ffcf4a'; o.lineWidth = 6.4; o.stroke();
+      o.strokeStyle = 'rgba(255,255,255,.6)'; o.lineWidth = 1.6; o.beginPath(); o.moveTo(28, -6); o.lineTo(28, -40); o.stroke();
+      o.beginPath(); o.ellipse(10, 21, 6, 4.4, 0, 0, TAU); o.fillStyle = '#3c3a44'; o.fill(); o.strokeStyle = OUT; o.lineWidth = 2; o.stroke();   // 咬嘴
+      o.restore();
     });
-    // 內側（肚子那邊）淡淡的奶油色、外側一條亮光
-    c.strokeStyle = 'rgba(255,240,215,.5)'; c.lineWidth = 5; c.beginPath(); L.slice(4, 34).forEach((p, i) => { const q = [p[0] * .82 + R[i + 4][0] * .18, p[1] * .82 + R[i + 4][1] * .18]; i ? c.lineTo(...q) : c.moveTo(...q); }); c.stroke();
-    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2.5; c.beginPath(); R.slice(2, 30).forEach((p, i) => { const q = [p[0] * .8 + L[i + 2][0] * .2, p[1] * .8 + L[i + 2][1] * .2]; i ? c.lineTo(...q) : c.moveTo(...q); }); c.stroke();
-    // 泡在水裡的那段蓋一層水色
-    c.fillStyle = 'rgba(150,220,230,.08)'; c.fillRect(0, SURF + 14, W, H);
-    c.restore();
-    arm(); ink(c);
-    // 腳掌：圓圓的、肉球朝著魚、張開四根小爪子
-    const [hx, hy] = P2, [tx, ty] = tan(1), ang = Math.atan2(ty, tx);
-    c.save(); c.translate(hx + tx * 8, hy + ty * 8); c.rotate(ang - Math.PI / 2);
-    c.fillStyle = '#fffdf6'; [[-13, 15], [-5, 19], [5, 19], [13, 15]].forEach(([a, b]) => { c.beginPath(); c.moveTo(a - 2.2, b - 3); c.quadraticCurveTo(a, b + 5, a + 2.2, b - 3); c.closePath(); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.2; c.stroke(); });
-    ell(c, 0, 2, 22, 18); c.fillStyle = rg(c, -6, -4, 2, 0, 2, 24, [[0, '#fff6ea'], [1, '#f3d5b4']]); c.fill(); ell(c, 0, 2, 22, 18); ink(c);
-    ell(c, 0, -1, 8.5, 6.5); c.fillStyle = '#ff9fb2'; c.fill(); ell(c, 0, -1, 8.5, 6.5); ink(c, 1, 1.5); shine(c, -2.5, -3, 2.6, 1.3, -0.3, .85);
-    [[-12, 8], [-4.5, 12.5], [4.5, 12.5], [12, 8]].forEach(([a, b]) => { ell(c, a, b, 4.2, 4.4); c.fillStyle = '#ff9fb2'; c.fill(); ell(c, a, b, 4.2, 4.4); ink(c, 1, 1.3); shine(c, a - 1.2, b - 1.4, 1.3, .8, -0.3, .85); });
-    c.restore();
-    // 身體趴在缸口（蓋住手臂的根部，手是從身體伸出來的）＋頭探進來往下看
-    c.save(); c.beginPath(); c.rect(220, -20, 160, SURF + 80); c.clip();
-    sticker(c, 312, 30, 96, 96, o => { o.save(); o.beginPath(); o.arc(0, 0, 42, 0, TAU); o.clip(); o.scale(.88, .88); D.cat(o); o.restore(); blush(o, -17, 13, 4.5); blush(o, 17, 13, 4.5); });
-    c.restore();
-    sticker(c, 322, 76, 110, 70, o => {   // 身體畫在頭後面一點的下方：蓋住頭像的切邊和手臂根部
-      o.beginPath(); o.ellipse(0, 0, 44, 26, -0.12, 0, TAU); o.fillStyle = rg(o, -12, -10, 4, 0, 0, 46, [[0, '#f8c887'], [1, '#e19a4e']]); o.fill();
-      o.fillStyle = 'rgba(184,104,40,.5)'; [[-6, -20, 10], [10, -18, 8], [24, -12, 7]].forEach(([a, b, w]) => { o.beginPath(); o.ellipse(a, b, w * .45, w, .5, 0, TAU); o.fill(); });
-      o.fillStyle = '#fbefe0'; o.beginPath(); o.ellipse(-16, 10, 22, 12, -0.2, 0, TAU); o.fill();
-    });
-    return P2;
+    // 呼吸管冒出來的泡泡（在水裡根本沒用）
+    const bx = x + (dir < 0 ? -14 : 14), by = y - 40;
+    [[bx, by, 3.4], [bx + 4, by - 12, 2.6], [bx - 2, by - 24, 3], [bx + 3, by - 36, 2]].forEach(b => bubble(c, ...b));
   }
   // 浣熊大王：大大的趴在缸口，條紋尾巴翹起來，手握釣竿和捲線器
   function raccoonFishing(c, hx, hy) {
@@ -463,24 +456,24 @@
     mole(c, 150, SAND - 14); coin(c, 176, SAND + 6, 'silver', .85);
     hint.innerHTML = '點水面撒飼料，點硬幣撿錢<br>餓了的魚會變綠、頭上冒「餓」，太久沒吃會翻肚';
   } else if (S === 'b') {
-    guppy(c, 70, 196, 0.95, 1);
     guppy(c, 62, 300, 1.2, 1);
-    koi(c, 150, 384, 1.05, 1);
-    guppy(c, 130, 262, 0.85, -1, true);
-    coin(c, 124, 334, 'silver'); coin(c, 206, 424, 'gold');
-    guppy(c, 214, 150, 0.9, 1);          // 被盯上的那條（在腳掌正下方）
-    catAttack(c);
-    c.save(); c.translate(246, 152); c.fillStyle = '#fff'; ell(c, 0, 0, 8, 8); c.fill(); ink(c, 1, 1.6); c.fillStyle = '#b33a2f'; c.font = "700 11px 'Noto Sans TC', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('！', 0, .5); c.restore();
-    // 打中的「嘶」：小小的放在腳掌旁邊，不蓋到肉球
-    c.save(); c.translate(200, 108); c.fillStyle = '#fff'; ell(c, 0, 0, 13, 11); c.fill(); ink(c, 1, 1.8);
+    koi(c, 240, 384, 1.05, -1);
+    guppy(c, 280, 290, 0.85, -1, true);
+    coin(c, 124, 340, 'silver'); coin(c, 206, 424, 'gold');
+    guppy(c, 92, 176, 0.95, -1);          // 被追的那條（拚命往左逃）
+    c.save(); c.translate(70, 150); c.fillStyle = '#fff'; ell(c, 0, 0, 8, 8); c.fill(); ink(c, 1, 1.6); c.fillStyle = '#b33a2f'; c.font = "700 11px 'Noto Sans TC', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('！', 0, .5); c.restore();
+    [[118, 170], [124, 182], [116, 190]].forEach(([a, b]) => { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(a, b); c.lineTo(a + 10, b); c.stroke(); });   // 逃跑的速度線
+    catDiver(c, 214, 178, -1);
+    // 打中的「嘶」：小小的放在旁邊
+    c.save(); c.translate(276, 132); c.fillStyle = '#fff'; ell(c, 0, 0, 13, 11); c.fill(); ink(c, 1, 1.8);
     c.fillStyle = '#b33a2f'; c.font = "700 13px 'Noto Serif TC', serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('嘶', 0, 1); c.restore();
-    // 趕走的進度（腳掌下面）
-    c.beginPath(); c.roundRect(206, 178, 80, 10, 5); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.roundRect(206, 178, 80, 10, 5); ink(c, 1, 1.8);
-    c.beginPath(); c.roundRect(207, 179, 32, 8, 4); c.fillStyle = '#e0573f'; c.fill();
-    c.fillStyle = OUT; c.font = "500 10px 'Noto Sans TC', sans-serif"; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('再 5 下', 292, 183.5);
-    pill(c, '店貓來了！連點肉球趕走', SURF + 196);
+    // 趕走的進度（貓的下面）
+    c.beginPath(); c.roundRect(176, 236, 80, 10, 5); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.roundRect(176, 236, 80, 10, 5); ink(c, 1, 1.8);
+    c.beginPath(); c.roundRect(177, 237, 32, 8, 4); c.fillStyle = '#e0573f'; c.fill();
+    c.fillStyle = OUT; c.font = "500 10px 'Noto Sans TC', sans-serif"; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillText('再 5 下', 262, 241.5);
+    pill(c, '店貓跳下來了！點牠趕回岸上', SURF + 12);
     mole(c, 300, SAND - 14);
-    hint.innerHTML = '原作的外星人換成店貓：趴在缸口伸手撈魚<br>連點肉球，點滿就縮回去；點太慢被撈走一條';
+    hint.innerHTML = '原作的外星人換成店貓：戴潛水鏡跳進缸裡追魚、一口吞掉<br>連點店貓，點滿就被趕回岸上；點太慢被吃掉一條';
   } else {
     guppy(c, 70, 212, 1.05, 1);
     piranha(c, 284, 312, 1.1, -1);
