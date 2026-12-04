@@ -136,6 +136,11 @@
     };
     const PET_ORDER = ['mole', 'julie', 'nugget'];
     const COIN = { silver: 15, gold: 35, gem: 200 };
+    // 工資（使用者 2026-12-04 定的：「跟礦坑差不多」，一缸真人 5～10 分鐘，一分鐘大約 $10,000；沒過缸給一點出勤費）
+    // 試玩版只算給玩家看，不進錢包；上線時接 Wallet.earn
+    const WAGE = [60000, 90000, 120000, 160000], ALL_CLEAR = 100000;   // 過一到四缸；四缸都過再加
+    const FAIL_PER_MIN = 2000, FAIL_CAP = 20000;                        // 沒過缸：照玩了幾分鐘給，最多 $20,000
+    const wageText = n => '$' + n.toLocaleString('en-US');
     const FEED_COST = 5, FISH_MAX = 22;
     const NUTRI = [0, 1, 1.6, 2.4];                    // 飼料等級 → 長大的速度
     const GROW = [3, 8, 25];                           // 小 → 中 → 大 → 錦鯉（錦鯉要吃很久，模擬過 15 太快、兩分鐘就全缸錦鯉）
@@ -230,6 +235,7 @@
     // ---------- 過關、結束 ----------
     function clearTank() {
         G.phase = 'clear'; G.endAt = G.t;
+        G.pay = WAGE[G.i] + (G.i === TANKS.length - 1 ? ALL_CLEAR : 0);
         const pet = PET_ORDER[G.i];
         G.newPet = pet && !SAVE.pets.includes(pet) ? pet : null;
         if (G.newPet) SAVE.pets.push(G.newPet);
@@ -240,7 +246,11 @@
     }
     function checkOver() {
         const alive = G.fish.filter(f => !f.dead).length;
-        if (!alive && G.money < 100 && !G.coins.length) { G.phase = 'over'; G.endAt = G.t; renderShop(); }
+        if (!alive && G.money < 100 && !G.coins.length) {
+            G.phase = 'over'; G.endAt = G.t;
+            G.pay = Math.min(FAIL_CAP, Math.floor(G.t / 60 * FAIL_PER_MIN / 100) * 100);   // 出勤費：一分鐘 $2,000，算到百位
+            renderShop();
+        }
     }
 
     // ---------- 點畫面 ----------
@@ -524,7 +534,8 @@
             c.fillStyle = f.sad ? '#ffd6d0' : '#ffe48a'; c.fillText(f.text, f.x, f.y - f.t * 26); c.restore();
         }
         // 提示條
-        if (G.warn) pill(G.warnKind === 'cat' ? '店貓要跳下來了！' : '浣熊大王拿釣竿來了！', SURF + 12, Math.floor(G.t * 4) % 2 ? .85 : 1);
+        if (G.phase !== 'play') { /* 卡片蓋著的時候不顯示提示條 */ }
+        else if (G.warn) pill(G.warnKind === 'cat' ? '店貓要跳下來了！' : '浣熊大王拿釣竿來了！', SURF + 12, Math.floor(G.t * 4) % 2 ? .85 : 1);
         else if (G.bannerT) pill(G.banner, SURF + 12, Math.min(1, G.bannerT * 2));
         // 蓋卡片
         if (G.phase !== 'play') card();
@@ -546,17 +557,22 @@
             txt('點水面撒飼料（一顆 $5），點硬幣撿錢', y + 96, 12);
             txt(`買齊三張升級券（一張 $${T.egg.toLocaleString('en-US')}）就過關`, y + 118, 12);
             txt(T.enemies.includes('raccoon') ? '店貓會下水、浣熊大王會來釣魚' : '小心戴潛水鏡跳下來的店貓', y + 140, 12, '#b33a2f');
-            txt('點一下開始', y + 180, 13, '#2c2c2c', 500);
+            txt(`過這缸工資 ${wageText(WAGE[G.i])}${G.i === TANKS.length - 1 ? `，四缸都過再加 ${wageText(ALL_CLEAR)}` : ''}`, y + 160, 11, '#8e8070');
+            txt('點一下開始', y + 190, 13, '#2c2c2c', 500);
         } else if (G.phase === 'clear' || G.phase === 'end') {
             txt(`第 ${T.no} 缸`, y + 30, 11, '#8e8070', 500); txt(G.phase === 'end' ? '四缸都養完了' : '養成了！', y + 60, 22, '#2c2c2c', 300, 'Noto Serif TC');
             txt(`花了 ${Math.floor(G.t / 60)} 分 ${Math.floor(G.t % 60)} 秒，走了 ${G.lost} 條魚`, y + 96, 12);
-            if (G.newPet) { txt(`新寵物：${PETS[G.newPet].name}`, y + 124, 13, '#b33a2f', 500); txt(PETS[G.newPet].desc, y + 146, 11, '#8e8070'); }
-            else txt('試玩版不發工資', y + 128, 11, '#8e8070');
-            txt(G.phase === 'end' ? '點一下從第一缸再玩' : '點一下，下一缸', y + 182, 13, '#2c2c2c', 500);
+            txt(`工資 ${wageText(G.pay)}${G.phase === 'end' ? '（含四缸全過）' : ''}`, y + 120, 15, '#2c2c2c', 500);
+            txt('試玩版不進錢包', y + 138, 10, '#8e8070');
+            if (G.newPet) { txt(`新寵物：${PETS[G.newPet].name}`, y + 160, 12, '#b33a2f', 500); txt(PETS[G.newPet].desc, y + 177, 10, '#8e8070'); }
+            txt(G.phase === 'end' ? '點一下從第一缸再玩' : '點一下，下一缸', y + 198, 13, '#2c2c2c', 500);
         } else if (G.phase === 'over') {
             txt('魚缸空了', y + 52, 22, '#2c2c2c', 300, 'Noto Serif TC');
-            txt('魚都沒了，錢也不夠買新的', y + 96, 12);
-            txt('點一下重來這一缸', y + 160, 13, '#2c2c2c', 500);
+            txt('魚都沒了，錢也不夠買新的', y + 92, 12);
+            txt(`出勤費 ${wageText(G.pay)}`, y + 124, 15, '#2c2c2c', 500);
+            txt(`照玩了幾分鐘算，一分鐘 ${wageText(FAIL_PER_MIN)}，最多 ${wageText(FAIL_CAP)}`, y + 144, 10, '#8e8070');
+            txt('試玩版不進錢包', y + 160, 10, '#8e8070');
+            txt('點一下重來這一缸', y + 190, 13, '#2c2c2c', 500);
         } else if (G.phase === 'pause') {
             txt('暫停', y + 70, 22, '#2c2c2c', 300, 'Noto Serif TC'); txt('點一下繼續', y + 130, 13, '#2c2c2c', 500);
         }
