@@ -114,7 +114,7 @@
             <!-- 玩家 -->
             <div id="tab-players" class="mt-5">
                 <div class="grid grid-cols-[1fr_auto] gap-3 items-end">
-                    <input id="q" class="field" placeholder="找暱稱或 LINE 名字" aria-label="找玩家">
+                    <input id="q" class="field" placeholder="找暱稱、LINE 名字或玩家代號" aria-label="找玩家">
                     <select id="sort" class="field" aria-label="排序" style="width:auto">
                         <option value="money">錢最多</option>
                         <option value="earned">賺最多</option>
@@ -398,7 +398,7 @@
         function renderPlayers() {
             if (!data) return;
             const q = $('q').value.trim().toLowerCase(), key = $('sort').value;
-            let list = data.players.filter(p => !q || (p.name + ' ' + p.lineName).toLowerCase().includes(q));
+            let list = data.players.filter(p => !q || (p.name + ' ' + p.lineName + ' ' + p.key).toLowerCase().includes(q));   // 也可以用玩家代號找（拜訪小島的試玩名單 VISIT_TESTERS 填的就是它）
             list.sort((a, b) => (b[key] || 0) - (a[key] || 0));
             $('playerCount').textContent = `${data.players.length} 個玩家` + (q ? `・找到 ${list.length} 個` : '');
             $('playerList').innerHTML = list.map(p => `
@@ -408,6 +408,7 @@
                         <div class="min-w-0 flex-1">
                             <p class="text-sm text-wabi-dark truncate">${esc(p.name)}${p.nick && p.lineName && p.nick !== p.lineName ? `<span class="ml-2 text-[11px] font-sans text-stone-400">LINE：${esc(p.lineName)}</span>` : ''}</p>
                             <p class="text-[11px] font-sans tracking-wider text-stone-400">上線 ${ago(p.updated)}・加入 ${day(p.created)}</p>
+                            <p class="text-[11px] font-sans tracking-wider text-stone-400">玩家代號 <span style="-webkit-user-select:all;user-select:all;color:rgb(var(--wabi-dark))">${esc(p.key)}</span></p>
                         </div>
                         <button type="button" class="btn btn-line" style="min-height:36px;padding:0 .7rem;font-size:12px;letter-spacing:.1em" data-give="${esc(p.key)}">發道具</button>
                     </div>
@@ -736,7 +737,7 @@
             $('bonusList').innerHTML = bonuses.map(bonusCard).join('');
         }
         // ===== 後端・況（2026-12-01 從預約後台搬來） =====
-        const BACKEND_EXPECT = '2026-12-04c';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
+        const BACKEND_EXPECT = '2026-12-05a';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
         const CRON_NAME = { cronNews: '20:58 晚報', cronSport: '00:00 運動派彩', cronBackup: '03:00 備份', cronMonthly: '每月 1 號 04:00 清舊注單、舊登入' };
         async function loadHealth() {
             const box = $('health');

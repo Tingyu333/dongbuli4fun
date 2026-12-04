@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-04c';
+var BACKEND_VERSION = '2026-12-05a';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -176,6 +176,7 @@ function route(type, input) {
     if (type === 'companyPay') return companyPay(input);
     if (type === 'islandLoad') return islandLoad(input);       // 我的小島（2026-12-01）：做事、收租自己在裡面排隊
     if (type === 'islandAct') return islandAct(input);
+    if (type === 'islandVisit') return islandVisit(input);   // 拜訪小島（2026-12-05 第一階段，只能看；VISIT_OPEN 關著時只有 VISIT_TESTERS 的人叫得到）
 
     if (type === 'ping') return { result: 'success', version: BACKEND_VERSION };   // 公開：只回版本
 
@@ -1480,7 +1481,7 @@ function washLog(input) {
 // 排行榜：排程 cronBoard() 每 5 分鐘先算好存快取（2026-11-18，使用者定的），打開排行榜只讀現成的。
 // 快取一筆最多 100KB，榜大了就切成好幾段存（BOARD_CHUNK 個字一段，中文一字最多 3 bytes 也放得下）。
 // 存 10 分鐘：排程哪天停了，過期後有人打開就當場算（跟以前一樣），不會壞。
-var BOARD_CACHE_KEY = 'board:v17', BOARD_CACHE_SEC = 600, BOARD_CHUNK = 30000;
+var BOARD_CACHE_KEY = 'board:v18', BOARD_CACHE_SEC = 600, BOARD_CHUNK = 30000;
 function boardCachePut(board) {
   var s = JSON.stringify(board), n = Math.ceil(s.length / BOARD_CHUNK), m = {};
   for (var i = 0; i < n; i++) m[BOARD_CACHE_KEY + ':' + i] = s.slice(i * BOARD_CHUNK, (i + 1) * BOARD_CHUNK);
@@ -1757,7 +1758,7 @@ function buildBoard() {
     var nick = String(rows[i][12] || '').replace(/^'/, '').trim().slice(0, 12), avatar = String(rows[i][13] || '');
     if (AVATAR_KEYS.indexOf(avatar) < 0) avatar = '';
     out.push({ id: id, name: nick || String(rows[i][2] || '旅人').slice(0, 20), avatar: avatar,
-      picture: !avatar && /^https:\/\//.test(rows[i][3] || '') ? String(rows[i][3]) : '', xitou: x, clean: c, farm: fm, wifi: wf, zaocan: zc, ship: sh, dessert: ds, stack: sk, mine: mn, fish: fi, spend: sp, company: co ? { name: co.name, stage: co.stage, earned: co.earned, days: co.days, ind: co.ind, founder: co.founder } : null, island: il ? { worth: il.worth, tier: il.tier, plots: il.plots, house: il.house } : null });
+      picture: !avatar && /^https:\/\//.test(rows[i][3] || '') ? String(rows[i][3]) : '', xitou: x, clean: c, farm: fm, wifi: wf, zaocan: zc, ship: sh, dessert: ds, stack: sk, mine: mn, fish: fi, spend: sp, company: co ? { name: co.name, stage: co.stage, earned: co.earned, days: co.days, ind: co.ind, founder: co.founder } : null, island: il ? { worth: il.worth, tier: il.tier, plots: il.plots, house: il.house, key: playerKey(id) } : null });   // key：玩家代號，身價・榜的「去逛逛」用（拜訪小島，2026-12-05）；不回 line_id
   }
   return { at: new Date().toISOString(), players: out };
 }
@@ -5219,7 +5220,8 @@ function islandLoad(input) {
   }
   rec.meta.rent = XiaodaoRules.rentSettle(rec.meta.rent, rec.data, Date.now());   // 只是給網頁看，不寫回去
   var ir = isleRec(g.lineId);   // 功德・山（2026-12-02）：小島家後面的山坡要畫它蓋到第幾階、今天辦過廟會沒
-  return islandOut(rec, { wallet: walletView(p), isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay(), eligible: isleEligible(p) } });   // eligible：功德位階（2026-12-02g，小島知道能不能擴建）
+  // key：自己的玩家代號（拜訪小島「寄船票給朋友」的連結用，2026-12-05）；不是 LINE 代號
+  return islandOut(rec, { key: playerKey(g.lineId), wallet: walletView(p), isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay(), eligible: isleEligible(p) } });   // eligible：功德位階（2026-12-02g，小島知道能不能擴建）
 }
 
 // 做事：{ acts: [動作…], rev }。動作照 XiaodaoRules.apply 的格式；另外 { t: 'rent', k } 收某個設施的租。
@@ -5282,6 +5284,108 @@ function islandBoard() {
     var meta = {}; try { meta = JSON.parse(r[6] || '{}') || {}; } catch (e) { }
     out[id] = { worth: Math.max(0, Math.round(Number(r[9]) || 0)), tier: Math.max(0, Math.min(4, Number(r[8]) || 0)), plots: Number(meta.plots) || 0, house: String(meta.house || '').slice(0, 12), paid: Math.max(0, Math.round(Number(meta.paid) || 0)) };
   });
+  return out;
+}
+
+// ===== 拜訪小島（2026-12-05 第一階段：去別人的島逛逛，只能看）=====
+// { type: 'islandVisit', session, key, not? }：key 是玩家代號（playerKey，12 碼），空的或 'random' 就是「搭船隨便逛」（隨機挑一座有島、不是自己的；not 是現在看的那座，換一座時不要又抽到它）。
+// 回 { result, key, name, avatar, picture, save（只有畫畫需要的）, worth, isle: { built, fairToday }, now, rulesVer, mine（是不是自己的島） }。
+// 不回：LINE 代號、錢包、帳本、金庫、收租數字、佈置存檔（layout）、小日記（第二階段再決定）、倉庫裡的東西。名字照排行榜（暱稱優先）。
+// 逛別人的島沒有任何獎勵、不碰錢包。每座島快取 60 秒（VISIT_CACHE_SEC）；每人每小時最多 VISIT_PER_HOUR 次。
+// 第二階段（訪客簿、好想住）、第三階段（明信片）之後接在這裡：回傳的 key 就是那座島的代號，訪客簿用它記。
+var VISIT_OPEN = false;      // 還沒開放（使用者 2026-12-05：做完不開放）。關著的時候只有指令碼屬性 VISIT_TESTERS（逗號分隔的玩家代號）裡的人叫得到；開放時改 true、重新部署
+var VISIT_PER_HOUR = 120;    // 一個人每小時最多逛幾次（換一座也算一次）
+var VISIT_CACHE_SEC = 60;    // 每座島的快取（剛改過的島最多 60 秒後才看得到）
+var VISIT_INDEX_SEC = 600;   // 「玩家代號 → 誰」的對照表快取（只在後端，不回給網頁）
+
+function visitTesters() {
+  var v = PropertiesService.getScriptProperties().getProperty('VISIT_TESTERS') || '';
+  return v.split(/[\s,，、]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(function (x) { return /^[0-9a-f]{12}$/.test(x); });
+}
+
+// 有島的人：{ 玩家代號: line_id }（Saves 裡 game = xiaodao 的）
+function visitIndex(force) {
+  var cache = CacheService.getScriptCache(), ck = 'visit:idx:v1';
+  if (!force) { var c = cache.get(ck); if (c) { try { return JSON.parse(c); } catch (e) { } } }
+  var sheet = savesSheet(), n = sheet.getLastRow() - 1, map = {};
+  if (n >= 1) sheet.getRange(2, 2, n, 2).getValues().forEach(function (r) { var id = String(r[0] || ''); if (id && String(r[1]) === 'xiaodao') map[playerKey(id)] = id; });
+  var text = JSON.stringify(map);
+  if (text.length < 90000) { try { cache.put(ck, text, VISIT_INDEX_SEC); } catch (e) { } }
+  return map;
+}
+
+// 快取一筆最多 100KB：大的切段存（跟排行榜一樣），少一段就當沒快取
+function visitCachePut(key, obj) {
+  var s = JSON.stringify(obj), parts = Math.ceil(s.length / 30000), m = {}, ck = 'visit:isl:' + key;
+  if (parts > 4) return;   // 太大就不快取（存檔最多 45,000 字，正常到不了）
+  for (var i = 0; i < parts; i++) m[ck + ':' + i] = s.slice(i * 30000, (i + 1) * 30000);
+  m[ck] = String(parts);
+  try { CacheService.getScriptCache().putAll(m, VISIT_CACHE_SEC); } catch (e) { console.warn('小島存不進快取：' + e); }
+}
+function visitCacheGet(key) {
+  var cache = CacheService.getScriptCache(), ck = 'visit:isl:' + key, n = Number(cache.get(ck));
+  if (!n) return null;
+  var keys = []; for (var i = 0; i < n; i++) keys.push(ck + ':' + i);
+  var got = cache.getAll(keys), s = '';
+  for (var j = 0; j < n; j++) { if (got[keys[j]] == null) return null; s += got[keys[j]]; }
+  try { return JSON.parse(s); } catch (e) { return null; }
+}
+
+// 只留畫畫需要的：地、設施、停著的車船、擺著的家具、衣服（衣櫃和曬衣繩）、展示櫃裡的藏品、地板壁紙、樓梯樣式
+function visitSave(save) {
+  var s = XiaodaoRules.clean(save), R = XiaodaoRules, out = [];
+  s.items.forEach(function (t) {
+    if (t.key === 'island' || R.FAC[t.key] || t.key === 'style') { out.push(t); return; }
+    if (R.VEH[t.key]) { if (t.in !== 'depot') out.push(t); return; }
+    if (R.FURN[t.key]) { if (String(t.in || '').indexOf('room:') === 0) out.push(t); return; }
+    if (R.CLOTH[t.key]) { out.push(t); return; }
+    if (R.COLL[t.key]) { if (String(t.in || '').indexOf('case:') === 0) out.push(t); return; }
+    if (t.key === 'deco') { var d = { id: 'deco', key: 'deco', floors: [], papers: [] }; if (t.stair) { d.stairs = [t.stair]; d.stair = t.stair; } out.push(d); return; }   // 只留現在用的樓梯（買過哪些不用給）
+    // layout（佈置存檔）、diary（小日記）、gstat（扭過幾次）、倉庫裡的東西：不給
+  });
+  return { v: 1, items: out };
+}
+
+function visitBuild(key, lineId) {
+  var rec = findSave(lineId, 'xiaodao'), p = findPlayer(lineId);
+  if (!rec || !p) return { result: 'error', error: '找不到這座島', missing: true };
+  var pf = playerProfile(p.row), ir = isleRec(lineId), avatar = pf.avatar;
+  return { key: key, name: pf.nick || String(p.name || '旅人').slice(0, 20) || '旅人', avatar: avatar,
+    picture: !avatar && /^https:\/\//.test(p.picture || '') ? String(p.picture) : '',
+    save: visitSave(rec.data), worth: Math.max(0, Math.round(Number((rec.meta || {}).worth) || 0)),
+    isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay() },
+    rulesVer: typeof XIAODAO_RULES_VER === 'undefined' ? '' : XIAODAO_RULES_VER };
+}
+
+function islandVisit(input) {
+  if (typeof XiaodaoRules === 'undefined') return { result: 'error', error: '後端還沒有小島的規則（XiaodaoRules.gs）' };
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { result: 'unauthorized' };
+  var me = playerKey(lineId);
+  if (!VISIT_OPEN && visitTesters().indexOf(me) < 0) return { result: 'error', error: '拜訪小島還沒開放', closed: true };
+  if (overHourLimit('visit:' + lineId, VISIT_PER_HOUR)) return { result: 'error', error: '這小時逛太多座島了，休息一下再搭船' };
+  var want = String(input.key == null ? '' : input.key).trim().toLowerCase(), not = String(input.not || '').trim().toLowerCase();
+  var idx = visitIndex(false), key = '';
+  if (!want || want === 'random') {
+    var pick = function () { var all = Object.keys(idx).filter(function (k) { return k !== me; }), pool = all.filter(function (k) { return k !== not; }); return pool.length ? pool : all; };
+    var pool = pick();
+    if (!pool.length) { idx = visitIndex(true); pool = pick(); }
+    if (!pool.length) return { result: 'error', error: '附近海上還沒有別人的島', empty: true };
+    key = pool[Math.floor(Math.random() * pool.length)];
+  } else {
+    if (!/^[0-9a-f]{12}$/.test(want)) return { result: 'error', error: '這座島的代號不對', missing: true };
+    key = want;
+    if (!idx[key]) idx = visitIndex(true);   // 剛開的島還不在快取的對照表裡
+    if (!idx[key]) return { result: 'error', error: '找不到這座島（主人可能還沒上過島）', missing: true };
+  }
+  var data = visitCacheGet(key);
+  if (!data) {
+    data = visitBuild(key, idx[key]);
+    if (data.result) return data;
+    visitCachePut(key, data);
+  }
+  var out = { result: 'success', now: Date.now(), mine: key === me };
+  Object.keys(data).forEach(function (k) { out[k] = data[k]; });
   return out;
 }
 

@@ -287,6 +287,12 @@
         @keyframes bbInk { 0% { width: 0; opacity: .85; } 30% { width: var(--w); } 82% { width: var(--w); opacity: .85; } 100% { width: var(--w); opacity: 0; } }
         @keyframes bbStamp { from { opacity: 0; transform: scale(1.9) rotate(-14deg); } to { opacity: .92; transform: scale(1) rotate(-10deg); } }
         @media (prefers-reduced-motion: reduce) { #boardBusy.on .scroll, #boardBusy.on li i { animation: none; } #boardBusy li i { width: var(--w); } #boardBusy.done .stamp { animation: none; opacity: .92; transform: rotate(-10deg); } }
+        /* 身價・榜「去逛逛」（拜訪小島，2026-12-05）：身價下面一顆小鈕 */
+        .vcol { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; }
+        .nw { white-space: nowrap; }   /* 身價・榜的小字：島肆、20 塊地、房型每段不拆開，放不下整段換行 */
+        #goBox { margin-bottom: 80px; }   /* 375 寬：左下的「夜」圓鈕不要壓到最下面那顆（頁底多留約 80px） */
+        .visit-go { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; min-width: 4.5rem; padding: 0 .7rem; border: 1px solid rgb(var(--wabi-accent) / .55); border-radius: 999px; font-family: 'Noto Sans TC', var(--fb), sans-serif; font-size: 11px; letter-spacing: .1em; line-height: 1.4; color: rgb(var(--wabi-dark)); text-decoration: none; white-space: nowrap; }
+        .visit-go:active { background: rgb(var(--wabi-sub) / .6); }
     </style>
     <!-- 先打包好的 Tailwind（CDN 被擋或太慢時排版也不會跑掉；放在 head 最後，跟 CDN 插入的位置一樣） -->
     <link rel="stylesheet" href="assets/tailwind.css?v=20261204a">
@@ -438,9 +444,9 @@
         // 第一名頭上的王冠（金色，畫在大頭貼上面）
         const CROWN = '<svg class="crown" viewBox="0 0 26 18" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e8c252"/><stop offset="1" stop-color="#a77b0c"/></linearGradient></defs><path d="M2 16 L1 5 L7.5 10 L13 1.5 L18.5 10 L25 5 L24 16 Z" fill="url(#cg)" stroke="#8a6408" stroke-width="1" stroke-linejoin="round"/><circle cx="13" cy="11" r="1.8" fill="#b33a2f"/><circle cx="1" cy="5" r="1.3" fill="#e8c252"/><circle cx="25" cy="5" r="1.3" fill="#e8c252"/><circle cx="13" cy="1.5" r="1.3" fill="#e8c252"/></svg>';
         // 金粉：第一名七顆、第二名四顆、第三名三顆，位置隨機，避開最左邊的名次章
-        function sparks(place) {
+        function sparks(place, halo) {   // halo：身價・榜（2026-12-05 審稿）金粉只撒在頭像、皇冠周圍（放進 .halo 裡，照頭像的大小算），名字、小字、金額、「去逛逛」完全淨空
             return Array.from({ length: [0, 7, 4, 3][place] }, () => {
-                const x = 22 + Math.random() * 74, y = 8 + Math.random() * 80, size = 8 + Math.random() * (place === 1 ? 9 : 6);
+                const x = halo ? -45 + Math.random() * 125 : 22 + Math.random() * 74, y = halo ? -40 + Math.random() * 150 : 8 + Math.random() * 80, size = 8 + Math.random() * (place === 1 ? 9 : 6);
                 return `<i class="spark" aria-hidden="true" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--ss:${size.toFixed(1)}px;--sd:${(1.8 + Math.random() * 1.8).toFixed(2)}s;--sdl:${(Math.random() * 2.5).toFixed(2)}s"></i>`;
             }).join('');
         }
@@ -467,6 +473,9 @@
         else if (location.hash === '#endless-wifi') { book = 'endless'; edept = 'wifi'; }
         // 魚缸部（2026-12-04 使用者：打工・榜多一個魚缸部，最高分比「養最快」）
         const FISH_OPEN = true;   // 2026-12-05 魚缸・養上線，魚缸部打開（要藏起來改回 false || /[?&]fish\b/.test(location.search)）
+        // 拜訪小島（2026-12-05 第一階段）：身價・榜每個人旁邊「去逛逛」。還沒開放，只有 rank.html?preview 才出現（連到 xiaodao.html?visit=玩家代號&beta，後端只讓試玩名單 VISIT_TESTERS 的人進去）；開放時 VISIT_OPEN 改 true
+        const VISIT_OPEN = false, VISIT_ON = VISIT_OPEN || /[?&]preview\b/.test(location.search);
+        const visitHref = k => `xiaodao.html?visit=${encodeURIComponent(k)}${VISIT_OPEN ? '' : '&beta'}`;
         if (!FISH_OPEN && dept === 'fish') dept = 'all';
         const BOOKS = {
             work: { title: '打工・榜', tag: '誰在二十七樓最勤勞，<br>牆上寫得清清楚楚。', go: [['xitou.html', '去坐洗部'], ['fangwu.html', '去房務部'], ['caiyuan.html', '去菜園部'], ['cengwang.html', '去蹭網部'], ['zaocan.html', '去早餐部'], ['huoyun.html', '去貨運部'], ['tiandian.html', '去甜點部'], ['diechao.html', '去疊巢部'], ['kuangkeng.html', '去礦坑部']].concat(FISH_OPEN ? [['yugang.html', '去魚缸部']] : []), join: '打工' },
@@ -529,7 +538,7 @@
         // 每個人在這個榜的成績：{ v 排名用的數字, tie 同分再比（越小越前面）, main 大字, sub 小字 }，沒成績回 null
         // 身價・榜：我的小島上每一樣照買價加起來（後端算好給 island: { worth, tier, plots, house }）
         const TIER_N = ['壹', '貳', '參', '肆', '伍'];
-        function worthEntry(p) { const d = p.island; return d && d.worth ? { v: d.worth, main: fmt(d.worth), sub: [`島 ${TIER_N[d.tier] || ''}`, d.plots ? `${d.plots} 塊地` : '', d.house || ''].filter(Boolean).join('・') } : null; }
+        function worthEntry(p) { const d = p.island; if (!d || !d.worth) return null; const parts = [`島 ${TIER_N[d.tier] || ''}`, d.plots ? `${d.plots} 塊地` : '', d.house || ''].filter(Boolean); return { v: d.worth, main: fmt(d.worth), sub: parts.join('・'), parts }; }
         const hasWorth = () => !!(players && players.some(p => 'island' in p));
         // 公司・榜（2026-11-26）：後端給 company: { name, stage, earned 累計淨賺, days 開幾天, founder }，比累計淨賺（不是帳戶現在有多少，搬家花掉不會掉名次）
         // 公司・開還沒開放前（COMPANY_OPEN = false）只有網址帶 ?company 才看得到這本（主人自己試）
@@ -715,18 +724,19 @@
                     : r.p.picture && !badPic.has(r.p.picture)
                     ? `<img class="avatar" src="${esc(r.p.picture)}" alt="" referrerpolicy="no-referrer" loading="lazy" data-initial="${esc((r.p.name || '旅')[0])}">`
                     : `<span class="avatar" aria-hidden="true">${esc((r.p.name || '旅')[0])}</span>`;
-                const pic = place ? `<span class="halo">${pic0}${place === 1 ? CROWN : ''}</span>` : pic0;
+                const pic = place ? `<span class="halo">${pic0}${place === 1 ? CROWN : ''}${book === 'worth' ? sparks(place, true) : ''}</span>` : pic0;
                 return `<div class="row${place ? ` top p${place}` : ''}${r.p.me ? ' is-me' : ''}" style="--i:${Math.min(i, 12) * 0.04}s">
-                    ${place ? sparks(place) : ''}
+                    ${place && book !== 'worth' ? sparks(place) : ''}
                     <span class="rank${place ? ' is-top' : ''}">${place ? TOP[place - 1] : r.rank}</span>
                     ${pic}
                     <span class="flex-1 min-w-0">
                         ${r.e.co ? `<span class="flex items-center min-w-0"><span class="cplate cp${r.e.co.stage + 1}">${fbHtml(r.e.co.name)}</span></span>${COMPANY_IND[r.e.co.ind] ? `<span class="block mt-1 text-[11px] font-sans tracking-[0.15em] leading-snug text-wabi-accent">${COMPANY_IND[r.e.co.ind]}</span>` : ''}`
                         : `<span class="flex items-baseline text-sm text-wabi-dark tracking-wider"><span class="truncate min-w-0 ${place ? 'gname' : ''}">${fbHtml(r.p.name)}</span>${r.p.me ? '<span class="me-tag shrink-0">我</span>' : ''}</span>`}
                         ${r.e.co ? `<span class="flex items-end gap-2 mt-1"><span class="flex-1 min-w-0 text-[11px] font-sans tracking-wide leading-snug text-stone-400">${r.e.co.founder ? '<span class="founder">創始執行長</span>' : ''}${esc(r.e.sub)}${r.p.me ? '<span class="me-tag">我</span>' : ''}</span><span class="shrink-0 font-sans text-sm ${place ? 'gval' : 'text-wabi-dark'}">${esc(r.e.main)}</span></span>`
-                            : `<span class="block text-[11px] font-sans tracking-wide leading-snug text-stone-400">${esc(r.e.sub)}</span>`}
+                            : `<span class="block text-[11px] font-sans tracking-wide leading-snug text-stone-400">${r.e.parts ? r.e.parts.map(x => `<span class="nw">${esc(x)}</span>`).join('・') : esc(r.e.sub)}</span>`}
                     </span>
-                    ${r.e.co ? '' : `<span class="shrink-0 font-sans ${place ? 'gval' : 'text-wabi-dark'} ${book === 'work' && metric === 'best' ? 'text-xl font-light' : book === 'endless' ? 'text-base' : 'text-sm'}">${esc(r.e.main)}</span>`}
+                    ${r.e.co ? '' : book === 'worth' && VISIT_ON && r.p.island && r.p.island.key && !r.p.me ? `<span class="shrink-0 vcol"><span class="font-sans ${place ? 'gval' : 'text-wabi-dark'} text-sm">${esc(r.e.main)}</span><a class="visit-go" href="${esc(visitHref(r.p.island.key))}">去逛逛</a></span>`
+                        : `<span class="shrink-0 font-sans ${place ? 'gval' : 'text-wabi-dark'} ${book === 'work' && metric === 'best' ? 'text-xl font-light' : book === 'endless' ? 'text-base' : 'text-sm'}">${esc(r.e.main)}</span>`}
                 </div>`;
             }).join('') : `<p class="py-10 text-center text-xs font-sans tracking-wider text-stone-400 leading-relaxed">${
                 book === 'company' ? '還沒有公司賺到錢。<br>車庫的鐵捲門開著。'
