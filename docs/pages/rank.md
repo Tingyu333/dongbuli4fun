@@ -28,3 +28,5 @@
 **身價・榜一直沒出現（2026-12-03 修）**：後端 `buildBoard()` 有算 `island`，但 `leaderboard()` 回給網頁時挑欄位漏了 `island`，網頁的 `hasWorth()` 永遠是 false。補上 `island: p.island || null`（後端 `2026-12-03b`），部署後第四本「身價・榜」就會出現。
 - 備用字型（2026-12-04 使用者：公司名「雅璃彡大惡勢ꔷ̑ɞꔷ̑」有字顯示不出來）：頁面多載一組 Google Fonts（Noto Sans、Symbols 2、Math、Vai、Canadian Aboriginal、Kannada、Thai，`unicode-range` 有用到才下載），`--fb` 接在思源宋體／黑體後面，`body`、`.font-serif`、`.font-sans`、`.cplate` 都有。
 - 2026-12-04 第二版：思源宋體的 Google 分割檔會認領沒有字形的字（ꔷ 變方框），所以名字用 `fbHtml()`：`FB_RE` 抓到的少見字包成 `<span class="fb">`，`.fb` 直接用 `--fb` 備用字型。
+
+**魚缸部（2026-12-04，使用者：打工・榜多一個魚缸部，最高分比「養最快」）**：`data-dept="fish"`，`#fish` 直接開魚缸部養最快。**魚缸・養還沒上線，藏著**：`FISH_OPEN = false`，只有網址帶 `?fish`（`rank.html?fish#fish`）才看得到這格、「去魚缸部」（`go10`）、全部那頁才算魚缸的錢和缸數；上線時改 `true`。出現時部門那格加 `.six`（六個一排、兩排，375 寬量過放得下）。賺最多、做最多讀 `earned.fish`（做最多單位是「缸」）；**最高分是養最快**（讀 `fish.fast`：`{ len, lost }` 四缸全過最快的一輪幾秒、那輪送走幾條，大字寫「25 分 00 秒」，一樣快比送走少；小字「送走 N 條魚」或「一條魚也沒送走」、全過兩次以上加「全過 N 次」）；還沒全過的排在全過的後面，大字「過到第 N 缸」、小字「還沒四缸全過」（`fish.deep`）。後端是舊版（回來的人沒有 `fish`）就寫要重新部署。假資料測過：排序、做最多、沒帶 `?fish` 看不到。

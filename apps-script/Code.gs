@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-04b';
+var BACKEND_VERSION = '2026-12-04c';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -1576,6 +1576,18 @@ var BOARD_SOURCES = {
     if (lv > b.lv || (lv === b.lv && liang > b.liang)) { b.lv = lv; b.liang = liang; }
     if (r[19] === true) b.clears++;
   } },
+  // 魚缸（2026-12-04 使用者：打工・榜多一個魚缸部，最高分比「養最快」）：四缸全過（H all）那一輪最短的 R run_len，
+  // 一樣快比 S run_lost 送走少；deep 是過到第幾缸（G clear 的 F tank 最大），clears 是全過幾次。網頁還沒上線，現在不會有紀錄
+  Fishes: { cols: 19, merge: function (best, r) {
+    var id = String(r[2] || ''), tank = Number(r[5]) || 0;
+    if (!id || r[6] !== true) return;
+    var b = best[id] = best[id] || { fast: null, deep: 0, clears: 0 };
+    if (tank > b.deep) b.deep = tank;
+    if (r[7] !== true) return;
+    b.clears++;
+    var len = Number(r[17]) || 0, lost = Number(r[18]) || 0;
+    if (len > 0 && (!b.fast || len < b.fast.len || (len === b.fast.len && lost < b.fast.lost))) b.fast = { len: len, lost: lost };
+  } },
   // 甜點店：每個 line_id 出餐最多的一輪（I served），同樣多比氣走少（J angry）、再比報廢少（K scrapped）、再比賺多（E total）
   Desserts: { cols: 11, merge: function (best, r) {
     var id = String(r[2] || ''), served = Number(r[8]) || 0, angry = Number(r[9]) || 0, scrapped = Number(r[10]) || 0, total = Number(r[4]) || 0;
@@ -1590,7 +1602,7 @@ var BOARD_SOURCES = {
 // 下次只讀 row 後面新增的列、跟記下的比。紀錄被 archiveLogs() 搬走也沒關係：成績已經記在 Board，搬走幾列 row 就減幾。
 // 改了 merge 的規則要重算：把 BOARD_STATE_VERSION 加一（會從頭讀一次；已經封存走的紀錄就不算了，要小心）。
 var BOARD_STATE_VERSION = 3;  // 2：多了 Ships（欄位位置變了，從頭讀一次）；3：一般模式、無盡模式分開記（無盡・榜）
-var BOARD_STATE_COLS = ['Washes', 'Cleans', 'Wifis', 'Zaocans', 'Ships', 'Desserts', 'Stacks', 'Mines'];
+var BOARD_STATE_COLS = ['Washes', 'Cleans', 'Wifis', 'Zaocans', 'Ships', 'Desserts', 'Stacks', 'Mines', 'Fishes'];
 // Board 分頁照第一列的標題找欄（加新的表只多一欄，舊的照樣接著讀，不用從頭讀）
 function boardStateSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -1698,7 +1710,7 @@ function archiveLogs(days) {
 
 function buildBoard() {
   var st = loadBoardState();
-  var washBest = boardScan(st, 'Washes'), cleanBest = boardScan(st, 'Cleans'), wifis = boardScan(st, 'Wifis'), served = boardScan(st, 'Zaocans'), ships = boardScan(st, 'Ships'), desserts = boardScan(st, 'Desserts'), stacks = boardScan(st, 'Stacks'), mines = boardScan(st, 'Mines');
+  var washBest = boardScan(st, 'Washes'), cleanBest = boardScan(st, 'Cleans'), wifis = boardScan(st, 'Wifis'), served = boardScan(st, 'Zaocans'), ships = boardScan(st, 'Ships'), desserts = boardScan(st, 'Desserts'), stacks = boardScan(st, 'Stacks'), mines = boardScan(st, 'Mines'), fishes = boardScan(st, 'Fishes');
   try { saveBoardState(st); } catch (e) { console.warn('Board 分頁存不進去：' + e); }
   var rows = playersSheet().getDataRange().getValues(), out = [], cos = companyBoard(), isl = islandBoard();
   for (var i = 1; i < rows.length; i++) {
@@ -1728,6 +1740,8 @@ function buildBoard() {
       endless: { far: kb.far || null, money: kb.money || null } };
     var me = earned.mine || {}, mb = mines[id] || {};  // 礦坑：挖最深（從 Mines 算），破關幾次
     var mn = { n: Number(me.times) || 0, money: Number(me.total) || 0, best: mb.lv || null, ms: 0, deep: mb.lv ? { lv: mb.lv, liang: mb.liang } : null, clears: mb.clears || 0 };
+    var fe2 = earned.fish || {}, fb = fishes[id] || {};  // 魚缸：養最快（四缸全過最快的一輪，秒），過到第幾缸、全過幾次
+    var fi = { n: Number(fe2.times) || 0, money: Number(fe2.total) || 0, best: fb.fast ? fb.fast.len : null, ms: 0, fast: fb.fast || null, deep: fb.deep || 0, clears: fb.clears || 0 };
     var se = earned.ship || {}, sb = ships[id] || {};  // 貨運：最高分、最長連撈只算一般模式；無盡模式航最遠、一趟最多放 endless
     var sh = { n: Number(se.times) || 0, money: Number(se.total) || 0, best: sb.normal || null, ms: 0, combo: sb.combo || null,
       endless: { money: sb.money || null, far: sb.far || null } };
@@ -1738,12 +1752,12 @@ function buildBoard() {
     var sp = { total: num(rows[i][5]), shop: num(shop.spent), donate: num(gd.donated), lamp: num(gd.lit), company: co ? co.paid : 0, island: il ? il.paid : 0 };
     sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island);   // 小島用錢包買的也不算刮刮樂（2026-12-01）   // 公司用錢包付的（簽約金、設備、加班費…，存檔的 paid）不算刮刮樂（2026-11-26）
     sp.won = num((earned.scratch || {}).total) + num((earned.caishen || {}).total);  // 刮中的（含財神加碼）
-    if (!x.n && !c.n && !fm.n && !wf.n && !zc.n && !sh.n && !ds.n && !sk.n && !mn.n && x.best == null && c.best == null && !sp.total && !co && !il) continue;
+    if (!x.n && !c.n && !fm.n && !wf.n && !zc.n && !sh.n && !ds.n && !sk.n && !mn.n && !fi.n && x.best == null && c.best == null && !sp.total && !co && !il) continue;
     // 有暱稱、指定頭像就用它，沒有才用 LINE 的
     var nick = String(rows[i][12] || '').replace(/^'/, '').trim().slice(0, 12), avatar = String(rows[i][13] || '');
     if (AVATAR_KEYS.indexOf(avatar) < 0) avatar = '';
     out.push({ id: id, name: nick || String(rows[i][2] || '旅人').slice(0, 20), avatar: avatar,
-      picture: !avatar && /^https:\/\//.test(rows[i][3] || '') ? String(rows[i][3]) : '', xitou: x, clean: c, farm: fm, wifi: wf, zaocan: zc, ship: sh, dessert: ds, stack: sk, mine: mn, spend: sp, company: co ? { name: co.name, stage: co.stage, earned: co.earned, days: co.days, ind: co.ind, founder: co.founder } : null, island: il ? { worth: il.worth, tier: il.tier, plots: il.plots, house: il.house } : null });
+      picture: !avatar && /^https:\/\//.test(rows[i][3] || '') ? String(rows[i][3]) : '', xitou: x, clean: c, farm: fm, wifi: wf, zaocan: zc, ship: sh, dessert: ds, stack: sk, mine: mn, fish: fi, spend: sp, company: co ? { name: co.name, stage: co.stage, earned: co.earned, days: co.days, ind: co.ind, founder: co.founder } : null, island: il ? { worth: il.worth, tier: il.tier, plots: il.plots, house: il.house } : null });
   }
   return { at: new Date().toISOString(), players: out };
 }
@@ -1758,7 +1772,7 @@ function leaderboard(input) {
   return {
     result: 'success', at: board.at, refreshed: refreshed,
     players: board.players.map(function (p) {
-      return { name: p.name, picture: p.picture, avatar: p.avatar || '', xitou: p.xitou, clean: p.clean, farm: p.farm, wifi: p.wifi, zaocan: p.zaocan, ship: p.ship, dessert: p.dessert, stack: p.stack, mine: p.mine, spend: p.spend, company: p.company || null, island: p.island || null, me: !!me && p.id === me };   // island：身價・榜（2026-12-03 補：之前榜單有算、回給網頁時漏了這欄，身價・榜一直沒出現）
+      return { name: p.name, picture: p.picture, avatar: p.avatar || '', xitou: p.xitou, clean: p.clean, farm: p.farm, wifi: p.wifi, zaocan: p.zaocan, ship: p.ship, dessert: p.dessert, stack: p.stack, mine: p.mine, fish: p.fish || null, spend: p.spend, company: p.company || null, island: p.island || null, me: !!me && p.id === me };   // island：身價・榜（2026-12-03 補：之前榜單有算、回給網頁時漏了這欄，身價・榜一直沒出現）
     })
   };
 }

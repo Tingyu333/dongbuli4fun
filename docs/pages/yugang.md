@@ -86,9 +86,10 @@
 - 過缸、魚缸空了：`Wallet.earn(G.pay, 'fish')`（四缸全過的 $100,000 算在第四缸那筆裡）。頁面要載 `assets/wallet.js`、`assets/line.js`。
 - 每一缸送一筆 `fishLog`（`{ at, total, tank, clear, all, len, lost, boss, eggs, fish, koi, money, pets, owned, run_len, run_lost, login }`），照礦坑的 `sendLogs()` 寫：先存手機、送成功才清。
 - 結業證書的「旅人」換成 LINE 暱稱。
+- 排行榜（2026-12-04 使用者定的：打工・榜多一個魚缸部，最高分比「養最快」＝四缸全過最快的一輪，一樣快比送走少）：後端 `2026-12-04c` 算好了，`rank.html` 的魚缸部藏在 `FISH_OPEN = false` 後面（`rank.html?fish#fish` 看得到），上線時改 `true`；四缸全過的卡片或證書下面可以加「看魚缸部排行榜」（`rank.html#fish`）。
 
 ## 還沒做（上線前要定）
-- 工資接進錢包（金額已經定了，見上面）、排行榜、會員中心入口。
+- 工資接進錢包（金額已經定了，見上面）、會員中心入口；排行榜後端好了，網頁開關見上面。
 - 背景音樂、音效。
 - 原作還有、沒做的：更多寵物（原作 24 隻）。
 

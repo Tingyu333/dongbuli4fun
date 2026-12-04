@@ -178,3 +178,9 @@
 - `ECON_SOURCES` 加「魚缸・養」（`len` 算時間，真人工資表、admin 經濟體檢都會有）；`ECON_NAMES.fish`；`ARCHIVE_SHEETS` 加 `Fishes`。
 - 錢包 `earned` 的種類上限從 20 放寬到 40（`cleanEarned`）：賺錢的來源加上魚缸已經 18 種，超過 20 整包錢包同步會被擋。
 - 排行榜還沒做（使用者還沒決定要不要上、比什麼），`BOARD_SOURCES`、`BOARD_STATE_COLS` 沒動。
+
+## 2026-12-04 魚缸部排行榜（版本 `2026-12-04c`）
+
+- 使用者定的：打工・榜多一個魚缸部，最高分比「養最快」。`BOARD_SOURCES.Fishes`：每個 line_id 四缸全過（H `all`）那一輪最短的 R `run_len`（一樣快比 S `run_lost` 少），`deep` 是過到第幾缸（G `clear` 的 F `tank` 最大），`clears` 是全過幾次。`BOARD_STATE_COLS` 加 `Fishes`（Board 分頁多一欄，`BOARD_STATE_VERSION` 不用加）。
+- `leaderboard` 每個人多 `fish`：`{ n, money（讀 earned.fish）, best（最快的秒數）, ms: 0, fast: { len, lost } | null, deep, clears }`。只有 `fish` 有紀錄的人也會上榜。
+- 魚缸・養還沒上線，現在不會有紀錄；網頁 `rank.html` 的魚缸部也還藏著（`FISH_OPEN = false`，網址帶 `?fish` 才看得到）。
