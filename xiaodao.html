@@ -1728,16 +1728,17 @@
 
             // ----- 商店、倉庫的家具分頁 -----
             function renderFurnTab(body) {
-                const cats = [...new Set(X.FURN_KEYS.filter(k => smode !== 'shop' || seasonShow(X.FURN[k].season, X.FURN[k])).map(k => X.FURN[k].cat))];   // 季節限定的分頁只有那個月出現（倉庫照樣看得到買過的）
+                const fcatOf = k => X.FURN[k].season ? '季節限定' : X.FURN[k].cat;   // 使用者 2026-12-04：聖誕、新春、端午、七夕、中秋、萬聖節統稱一個分頁「季節限定」
+                const cats = [...new Set(X.FURN_KEYS.filter(k => smode !== 'shop' || seasonShow(X.FURN[k].season, X.FURN[k])).map(fcatOf))];   // 季節限定的分頁只有那個月出現（倉庫照樣看得到買過的）
                 if (smode === 'shop' && !cats.includes(fcat)) fcat = cats[0];
                 if (smode === 'shop') {
-                    const keys = X.FURN_KEYS.filter(k => X.FURN[k].cat === fcat && seasonShow(X.FURN[k].season, X.FURN[k]));   // 別年的生肖不出現
+                    const keys = X.FURN_KEYS.filter(k => fcatOf(k) === fcat && seasonShow(X.FURN[k].season, X.FURN[k]));   // 別年的生肖不出現
                     body.innerHTML = `<div class="subk" style="flex-wrap:wrap">${cats.map(c => `<button type="button" class="stab ${c === fcat ? 'on' : ''}" data-fcat="${c}">${c}</button>`).join('')}</div>
-                        <p class="sm" style="margin-top:6px">買了先放倉庫，進屋按「擺放」拿出來。一樣的會疊起來記數量。${X.level(S, 'house') < X.FURN_LUX_HOUSE ? `豪華的家具要先有「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」。` : ''}</p>` + keys.map(k => {
+                        <p class="sm" style="margin-top:6px">買了先放倉庫，進屋按「擺放」拿出來。一樣的會疊起來記數量。${fcat === '季節限定' ? '季節限定的家具只有當季買得到，買到的永遠留著，明年同一季再回來。' : ''}${X.level(S, 'house') < X.FURN_LUX_HOUSE ? `豪華的家具要先有「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」。` : ''}</p>` + keys.map(k => {
                         const f = X.FURN[k], c = fcol[k] || 0, i = X.furnInfo(S, k), have = S.items.filter(t => t.key === k).reduce((n, t) => n + (t.in === 'depot' ? t.qty : 1), 0), can = i.ok && money >= f.price;
                         const label = !i.ok ? (f.tier === '豪華' && X.level(S, 'house') < X.FURN_LUX_HOUSE ? `要先有<br>「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」` : '買不了') : money < f.price ? '錢包不夠' : `${have ? '再買' : '買'}<br>${fmt(f.price)}`;
                         return `<div class="row"><div class="thumb f">${furnImg(k, c)}</div>
-                            <div class="info"><p class="nm">${f.name}${have ? `<span class="sm" style="margin-left:6px">有 ${have}</span>` : ''}</p><p class="sm">${f.tier}${f.note ? '・' + f.note : ''}・${f.kind === 'pic' ? `寬 ${f.w} 格` : `${f.w}×${f.h} 格`}・${fmt(f.price)}</p>
+                            <div class="info"><p class="nm">${f.name}${have ? `<span class="sm" style="margin-left:6px">有 ${have}</span>` : ''}</p><p class="sm">${f.season ? X.SEASONS[f.season].name + '限定・' : ''}${f.tier}${f.note ? '・' + f.note : ''}・${f.kind === 'pic' ? `寬 ${f.w} 格` : `${f.w}×${f.h} 格`}・${fmt(f.price)}</p>
                             <p class="sm">${f.colors.length > 1 ? `<span class="cdots">${f.colors.map((cc, j) => `<button type="button" class="${j === c ? 'on' : ''}" style="background:${cc.sw}" data-fk="${k}" data-fc="${j}" aria-label="${cc.n}"></button>`).join('')}</span> ` : ''}${f.colors[c].n}</p></div>
                             <button type="button" class="buy" data-buyf="${k}" ${can ? '' : 'disabled'}>${label}</button></div>`;
                     }).join('') + LEGAL;
