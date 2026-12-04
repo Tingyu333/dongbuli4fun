@@ -336,7 +336,7 @@
 
   // ---------- 商店小圖 ----------
   function icon(x, k) {
-    if (k === 'guppy') { x.save(); x.translate(24, 16); guppy(x, .58); x.restore(); }
+    if (k === 'guppy') { x.save(); x.translate(28, 16); guppy(x, .54); x.restore(); }   // 2026-12-05 使用者：尾巴被格子左邊切掉 → 往右移、小一點
     if (k === 'food') {
       x.save(); x.translate(18, 17);
       const b = () => { x.beginPath(); x.moveTo(-8, -7); x.lineTo(8, -7); x.lineTo(10, 10); x.quadraticCurveTo(0, 12, -10, 10); x.closePath(); };
@@ -349,7 +349,7 @@
     if (k === 'more') { pellet(x, 12, 18); pellet(x, 19, 13); x.fillStyle = '#b33a2f'; x.font = "700 11px 'Noto Sans TC', sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('+1', 30, 17); }
     if (k === 'piranha') { x.save(); x.translate(21, 16); piranha(x, .5); x.restore(); }
     if (k === 'breeder') { x.save(); x.translate(23, 17); breeder(x, .52); x.restore(); }
-    if (k === 'arowana') { x.save(); x.translate(23, 17); arowana(x, .36); x.restore(); }
+    if (k === 'arowana') { x.save(); x.translate(22, 17); arowana(x, .33); x.restore(); }   // 原本碰到格子右邊
     if (k === 'swat') {   // 藍白拖（2026-12-04 使用者選的，取代「趕壞人」）
       x.save(); x.translate(19, 17); x.rotate(-0.5);
       const sole = () => { x.beginPath(); x.ellipse(0, 0, 15, 6.5, 0, 0, TAU); };
