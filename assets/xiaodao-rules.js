@@ -156,20 +156,20 @@
 
   // ---------- 屋內（第四批） ----------
   // 家具：furniture.html 的 40 款（tools/xiaodao/dump_furniture.js 畫成 assets/xiaodao/furn.png；colors[].d 是白天那張在圖裡的 [x, y, 寬, 高]，nt 是晚上亮燈那張）
-  // w、h 是占幾格（一格 10 顆）；kind：four 四個方向、two 直放橫放、one 不用轉、wall 貼牆（自動面向房間）、pic 掛牆（北牆，2026-12-04 起西牆也可以）、rug 地板層（可以轉）、rugone 地板層
+  // w、h 是占幾格（一格 10 顆）；kind：four 四個方向、two 直放橫放、one 不用轉、wall 貼牆（自動面向房間；有 free 的可以不貼牆、不貼時四個方向自己轉，2026-12-04）、pic 掛牆（北牆，2026-12-04 起西牆也可以）、rug 地板層（可以轉）、rugone 地板層
   // 豪華的要先有洋房（企劃書：四柱床要先有洋房）
   const FURN = {
     bed1: { name: '單人木床', cat: '床', tier: '平價', note: '', w: 2, h: 4, kind: 'four', price: 1500, colors: [{ n: '淺木・藍', sw: '#6f8fa8', d: [0,0,20,40] },{ n: '胡桃木・綠', sw: '#7a9a55', d: [21,0,20,40] },{ n: '白・米', sw: '#d8c7a8', d: [42,0,20,40] }] },
     bed2: { name: '雙人床', cat: '床', tier: '高級', note: '', w: 3, h: 4, kind: 'four', price: 9000, colors: [{ n: '胡桃木・朱', sw: '#b33a2f', d: [63,0,30,40] },{ n: '淺木・深藍', sw: '#2f4166', d: [94,0,30,40] },{ n: '白・灰', sw: '#8e9396', d: [125,0,30,40] }] },
     bed3: { name: '四柱床', cat: '床', tier: '豪華', note: '', w: 4, h: 4, kind: 'four', price: 120000, colors: [{ n: '胡桃木・金', sw: '#c9a24a', d: [156,0,40,40] },{ n: '黑・朱', sw: '#b33a2f', d: [197,0,40,40] },{ n: '白・米', sw: '#d8c7a8', d: [238,0,40,40] }] },
-    lamp1: { name: '床頭櫃', cat: '燈', tier: '平價', note: '附小燈', w: 1, h: 1, kind: 'wall', price: 600, colors: [{ n: '淺木', sw: '#c48d5c', d: [279,0,10,10], nt: [290,0,10,10] },{ n: '胡桃木', sw: '#8a5a34', d: [301,0,10,10], nt: [312,0,10,10] },{ n: '白', sw: '#efe9df', d: [323,0,10,10], nt: [334,0,10,10] }] },
+    lamp1: { name: '床頭櫃', cat: '燈', tier: '平價', note: '附小燈', w: 1, h: 1, kind: 'wall', free: 1, price: 600, colors: [{ n: '淺木', sw: '#c48d5c', d: [279,0,10,10], nt: [290,0,10,10] },{ n: '胡桃木', sw: '#8a5a34', d: [301,0,10,10], nt: [312,0,10,10] },{ n: '白', sw: '#efe9df', d: [323,0,10,10], nt: [334,0,10,10] }] },
     lamp2: { name: '立燈', cat: '燈', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 800, colors: [{ n: '米', sw: '#d8c7a8', d: [345,0,10,10], nt: [356,0,10,10] },{ n: '灰', sw: '#8e9396', d: [367,0,10,10], nt: [378,0,10,10] },{ n: '朱', sw: '#b33a2f', d: [389,0,10,10], nt: [400,0,10,10] }] },
     lamp3: { name: '弧形落地燈', cat: '燈', tier: '高級', note: '', w: 2, h: 2, kind: 'one', price: 6000, colors: [{ n: '米', sw: '#d8c7a8', d: [411,0,20,20], nt: [432,0,20,20] },{ n: '金', sw: '#c9a24a', d: [453,0,20,20], nt: [474,0,20,20] },{ n: '灰', sw: '#8e9396', d: [0,41,20,20], nt: [21,41,20,20] }] },
     store1: { name: '雙門衣櫃', cat: '收納', tier: '平價', note: '', w: 2, h: 1, kind: 'wall', price: 1500, colors: [{ n: '淺木', sw: '#c48d5c', d: [42,41,20,10] },{ n: '胡桃木', sw: '#8a5a34', d: [63,41,20,10] },{ n: '白', sw: '#efe9df', d: [84,41,20,10] }] },
     store2: { name: '三門大衣櫃', cat: '收納', tier: '高級', note: '中間是鏡子', w: 3, h: 1, kind: 'wall', price: 12000, colors: [{ n: '胡桃木', sw: '#8a5a34', d: [105,41,30,10] },{ n: '白', sw: '#efe9df', d: [136,41,30,10] },{ n: '黑', sw: '#3d4246', d: [167,41,30,10] }] },
-    store3: { name: '矮書櫃', cat: '收納', tier: '平價', note: '', w: 2, h: 1, kind: 'wall', price: 1200, colors: [{ n: '淺木', sw: '#c48d5c', d: [198,41,20,10] },{ n: '胡桃木', sw: '#8a5a34', d: [219,41,20,10] },{ n: '黑', sw: '#3d4246', d: [240,41,20,10] }] },
+    store3: { name: '矮書櫃', cat: '收納', tier: '平價', note: '', w: 2, h: 1, kind: 'wall', free: 1, price: 1200, colors: [{ n: '淺木', sw: '#c48d5c', d: [198,41,20,10] },{ n: '胡桃木', sw: '#8a5a34', d: [219,41,20,10] },{ n: '黑', sw: '#3d4246', d: [240,41,20,10] }] },
     store4: { name: '整面書牆', cat: '收納', tier: '高級', note: '', w: 3, h: 1, kind: 'wall', price: 13000, colors: [{ n: '胡桃木', sw: '#8a5a34', d: [261,41,30,10] },{ n: '黑', sw: '#3d4246', d: [292,41,30,10] },{ n: '白', sw: '#efe9df', d: [323,41,30,10] }] },
-    store5: { name: '玻璃小櫃', cat: '收納', tier: '平價', note: '展示櫃', w: 2, h: 1, kind: 'wall', price: 2000, colors: [{ n: '淺木', sw: '#c48d5c', d: [354,41,20,10] },{ n: '胡桃木', sw: '#8a5a34', d: [375,41,20,10] },{ n: '黑', sw: '#3d4246', d: [396,41,20,10] }] },
+    store5: { name: '玻璃小櫃', cat: '收納', tier: '平價', note: '展示櫃', w: 2, h: 1, kind: 'wall', free: 1, price: 2000, colors: [{ n: '淺木', sw: '#c48d5c', d: [354,41,20,10] },{ n: '胡桃木', sw: '#8a5a34', d: [375,41,20,10] },{ n: '黑', sw: '#3d4246', d: [396,41,20,10] }] },
     store6: { name: '金框大展示櫃', cat: '收納', tier: '豪華', note: '展示櫃', w: 3, h: 1, kind: 'wall', price: 80000, colors: [{ n: '原色', sw: '#9a6a40', d: [417,41,30,10] }] },
     table1: { name: '木書桌', cat: '桌椅', tier: '平價', note: '附檯燈', w: 3, h: 1, kind: 'four', price: 1500, colors: [{ n: '淺木', sw: '#c48d5c', d: [448,41,30,10], nt: [479,41,30,10] },{ n: '胡桃木', sw: '#8a5a34', d: [0,62,30,10], nt: [31,62,30,10] },{ n: '白', sw: '#efe9df', d: [62,62,30,10], nt: [93,62,30,10] }] },
     table2: { name: '電腦桌', cat: '桌椅', tier: '高級', note: '螢幕鍵盤', w: 3, h: 1, kind: 'four', price: 8000, colors: [{ n: '黑', sw: '#3d4246', d: [124,62,30,10], nt: [155,62,30,10] },{ n: '白', sw: '#efe9df', d: [186,62,30,10], nt: [217,62,30,10] },{ n: '胡桃木', sw: '#8a5a34', d: [248,62,30,10], nt: [279,62,30,10] }] },
@@ -184,8 +184,8 @@
     sofa3: { name: '雙人布沙發', cat: '沙發', tier: '平價', note: '', w: 3, h: 2, kind: 'four', price: 2000, colors: [{ n: '米', sw: '#d8c7a8', d: [433,83,30,20] },{ n: '藍', sw: '#6f8fa8', d: [464,83,30,20] },{ n: '綠', sw: '#7a9a55', d: [0,124,30,20] }] },
     sofa4: { name: '三人皮沙發', cat: '沙發', tier: '高級', note: '', w: 5, h: 2, kind: 'four', price: 12000, colors: [{ n: '皮革咖啡', sw: '#7c4a2a', d: [31,124,50,20] },{ n: '灰', sw: '#8e9396', d: [82,124,50,20] },{ n: '深藍', sw: '#2f4166', d: [133,124,50,20] }] },
     sofa5: { name: 'L 型沙發', cat: '沙發', tier: '豪華', note: '', w: 5, h: 4, kind: 'four', price: 160000, colors: [{ n: '灰', sw: '#8e9396', d: [184,124,50,40] },{ n: '米', sw: '#d8c7a8', d: [235,124,50,40] },{ n: '深藍', sw: '#2f4166', d: [286,124,50,40] }] },
-    tv1: { name: '小電視櫃', cat: '電視', tier: '平價', note: '', w: 3, h: 1, kind: 'wall', price: 1800, colors: [{ n: '淺木', sw: '#c48d5c', d: [337,124,30,10] },{ n: '胡桃木', sw: '#8a5a34', d: [368,124,30,10] },{ n: '白', sw: '#efe9df', d: [399,124,30,10] }] },
-    tv2: { name: '大電視＋音響', cat: '電視', tier: '豪華', note: '', w: 5, h: 1, kind: 'wall', price: 90000, colors: [{ n: '黑', sw: '#3d4246', d: [430,124,50,10] },{ n: '胡桃木', sw: '#8a5a34', d: [0,165,50,10] },{ n: '白', sw: '#efe9df', d: [51,165,50,10] }] },
+    tv1: { name: '小電視櫃', cat: '電視', tier: '平價', note: '', w: 3, h: 1, kind: 'wall', free: 1, price: 1800, colors: [{ n: '淺木', sw: '#c48d5c', d: [337,124,30,10] },{ n: '胡桃木', sw: '#8a5a34', d: [368,124,30,10] },{ n: '白', sw: '#efe9df', d: [399,124,30,10] }] },
+    tv2: { name: '大電視＋音響', cat: '電視', tier: '豪華', note: '', w: 5, h: 1, kind: 'wall', free: 1, price: 90000, colors: [{ n: '黑', sw: '#3d4246', d: [430,124,50,10] },{ n: '胡桃木', sw: '#8a5a34', d: [0,165,50,10] },{ n: '白', sw: '#efe9df', d: [51,165,50,10] }] },
     rug1: { name: '長方地毯', cat: '地毯', tier: '高級', note: '地板層', w: 6, h: 4, kind: 'rug', price: 6000, colors: [{ n: '朱', sw: '#b33a2f', d: [102,165,60,40] },{ n: '深藍', sw: '#2f4166', d: [163,165,60,40] },{ n: '綠', sw: '#7a9a55', d: [224,165,60,40] }] },
     rug2: { name: '圓地毯', cat: '地毯', tier: '平價', note: '地板層', w: 4, h: 4, kind: 'rugone', price: 1500, colors: [{ n: '深藍', sw: '#2f4166', d: [285,165,40,40] },{ n: '米', sw: '#d8c7a8', d: [326,165,40,40] },{ n: '朱', sw: '#b33a2f', d: [367,165,40,40] }] },
     rug3: { name: '走道長毯', cat: '地毯', tier: '平價', note: '地板層', w: 2, h: 6, kind: 'rug', price: 1200, colors: [{ n: '朱', sw: '#b33a2f', d: [408,165,20,60] },{ n: '藍', sw: '#6f8fa8', d: [429,165,20,60] },{ n: '米', sw: '#d8c7a8', d: [450,165,20,60] }] },
@@ -202,16 +202,16 @@
     // 2026-12-03 家具擴增・一般款 15 件（使用者：「先擴增一般款」，節慶限定之後再設計）：沒有 furn.png 的拼圖（d），審稿後加粉紅、奶茶、薰衣草（妹妹要的），斜看照 xiaodao-iso.js 的 build() 畫，平面圖用色塊代替
     bed4: { name: '上下舖', cat: '床', tier: '高級', note: '上下兩層', w: 2, h: 4, kind: 'four', price: 8500, colors: [{ n: '淺木・藍', sw: '#6f8fa8' },{ n: '白・綠', sw: '#7a9a55' },{ n: '胡桃木・朱', sw: '#b33a2f' },{ n: '白・粉紅', sw: '#e3a3b1' },{ n: '淺木・奶茶', sw: '#c9a98a' },{ n: '白・薰衣草', sw: '#a99cc9' }] },
     lamp4: { name: '和紙立燈', cat: '燈', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '淺木・米', sw: '#d8c7a8' },{ n: '胡桃木・米', sw: '#d8c7a8' },{ n: '黑・米', sw: '#d8c7a8' }] },
-    store7: { name: '五斗櫃', cat: '收納', tier: '平價', note: '', w: 2, h: 1, kind: 'wall', price: 1600, colors: [{ n: '淺木', sw: '#c48d5c' },{ n: '胡桃木', sw: '#8a5a34' },{ n: '白', sw: '#efe9df' }] },
+    store7: { name: '五斗櫃', cat: '收納', tier: '平價', note: '', w: 2, h: 1, kind: 'wall', free: 1, price: 1600, colors: [{ n: '淺木', sw: '#c48d5c' },{ n: '胡桃木', sw: '#8a5a34' },{ n: '白', sw: '#efe9df' }] },
     store8: { name: '衣帽架', cat: '收納', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '淺木・米', sw: '#d8c7a8' },{ n: '胡桃木・綠', sw: '#7a9a55' },{ n: '黑・灰', sw: '#8e9396' }] },
     table9: { name: '搖椅', cat: '桌椅', tier: '高級', note: '', w: 1, h: 2, kind: 'four', price: 5000, colors: [{ n: '淺木・米', sw: '#d8c7a8' },{ n: '胡桃木・綠', sw: '#7a9a55' },{ n: '白・藍', sw: '#6f8fa8' },{ n: '淺木・粉紅', sw: '#e3a3b1' },{ n: '胡桃木・奶茶', sw: '#c9a98a' },{ n: '白・薰衣草', sw: '#a99cc9' }] },
     table10: { name: '梳妝台', cat: '桌椅', tier: '高級', note: '附鏡子', w: 2, h: 1, kind: 'wall', price: 7500, colors: [{ n: '白', sw: '#efe9df' },{ n: '淺木', sw: '#c48d5c' },{ n: '胡桃木', sw: '#8a5a34' }] },
     sofa6: { name: '懶骨頭', cat: '沙發', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '藍', sw: '#6f8fa8' },{ n: '綠', sw: '#7a9a55' },{ n: '米', sw: '#d8c7a8' },{ n: '灰', sw: '#8e9396' },{ n: '粉紅', sw: '#e3a3b1' },{ n: '奶茶', sw: '#c9a98a' },{ n: '薰衣草', sw: '#a99cc9' }] },
-    tv3: { name: '映像管電視', cat: '電視', tier: '高級', note: '附遊戲機', w: 2, h: 1, kind: 'wall', price: 6500, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '淺木', sw: '#c48d5c' }] },
+    tv3: { name: '映像管電視', cat: '電視', tier: '高級', note: '附遊戲機', w: 2, h: 1, kind: 'wall', free: 1, price: 6500, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '淺木', sw: '#c48d5c' }] },
     rug4: { name: '榻榻米墊', cat: '地毯', tier: '平價', note: '地板層', w: 3, h: 2, kind: 'rug', price: 1800, colors: [{ n: '原色・黑', sw: '#3d4246' },{ n: '原色・綠', sw: '#7a9a55' },{ n: '原色・朱', sw: '#b33a2f' }] },
     plant4: { name: '仙人掌三兄弟', cat: '盆栽', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '原色', sw: '#9a6a40' }] },
     plant5: { name: '天堂鳥', cat: '盆栽', tier: '高級', note: '', w: 2, h: 2, kind: 'one', price: 5500, colors: [{ n: '原色', sw: '#9a6a40' }] },
-    kitchen6: { name: '咖啡吧檯', cat: '廚房', tier: '高級', note: '靠牆', w: 2, h: 1, kind: 'wall', price: 9500, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '白', sw: '#efe9df' },{ n: '黑', sw: '#3d4246' }] },
+    kitchen6: { name: '咖啡吧檯', cat: '廚房', tier: '高級', note: '', w: 2, h: 1, kind: 'wall', free: 1, price: 9500, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '白', sw: '#efe9df' },{ n: '黑', sw: '#3d4246' }] },
     pic3: { name: '掛鐘', cat: '掛畫', tier: '平價', note: '掛北牆', w: 1, h: 0, kind: 'pic', price: 1000, colors: [{ n: '原色', sw: '#8a5a36' },{ n: '白', sw: '#ece7dc' },{ n: '粉紅', sw: '#e3a3b1' }] },
     pic4: { name: '圓鏡', cat: '掛畫', tier: '平價', note: '掛北牆', w: 2, h: 0, kind: 'pic', price: 1200, colors: [{ n: '金', sw: '#d4a83c' },{ n: '白', sw: '#ece7dc' },{ n: '粉紅', sw: '#e3a3b1' }] },
     music1: { name: '平台鋼琴', cat: '樂器', tier: '豪華', note: '', w: 3, h: 3, kind: 'four', price: 150000, colors: [{ n: '黑', sw: '#3d4246' },{ n: '白', sw: '#efe9df' }] },
@@ -236,10 +236,10 @@
     ent3: { name: '大型電玩機台', cat: '娛樂', furn2: 2, tier: '高級', note: '螢幕晚上會亮', w: 1, h: 1, kind: 'four', price: 12000, colors: [{ n: '黑', sw: '#3d4246' },{ n: '紅', sw: '#b33a2f' }] },
     ent4: { name: '桌上足球', cat: '娛樂', furn2: 2, tier: '高級', note: '', w: 2, h: 1, kind: 'two', price: 8500, colors: [{ n: '原木', sw: '#b07f50' },{ n: '黑', sw: '#3d4246' }] },
     ent5: { name: '撞球台', cat: '娛樂', furn2: 2, tier: '豪華', note: '綠色檯面', w: 4, h: 3, kind: 'two', price: 88000, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '黑', sw: '#3d4246' }] },
-    ent6: { name: '卡拉OK點唱機', cat: '娛樂', furn2: 2, tier: '高級', note: '靠牆・附麥克風・晚上彩燈', w: 2, h: 1, kind: 'wall', price: 11000, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '白', sw: '#efe9df' }] },
-    tv4: { name: '投影機加布幕', cat: '電視', furn2: 2, tier: '豪華', note: '靠牆・晚上布幕會亮', w: 4, h: 1, kind: 'wall', price: 68000, colors: [{ n: '原色', sw: '#f3efe6' }] },
-    tv5: { name: '升降捲軸電視', cat: '電視', furn2: 2, tier: '豪華', note: '靠牆・螢幕從低櫃裡捲上來・晚上會亮', w: 5, h: 1, kind: 'wall', price: 150000, colors: [{ n: '白', sw: '#efe9df' },{ n: '黑', sw: '#3d4246' }] },
-    tv6: { name: '古董落地電視', cat: '電視', furn2: 2, tier: '豪華', note: '靠牆・木箱四隻腳、兩扇拉門・映像管晚上會亮', w: 3, h: 1, kind: 'wall', price: 98000, colors: [{ n: '柚木', sw: '#a8683a' },{ n: '胡桃木', sw: '#6e4228' }] },
+    ent6: { name: '卡拉OK點唱機', cat: '娛樂', furn2: 2, tier: '高級', note: '附麥克風・晚上彩燈', w: 2, h: 1, kind: 'wall', free: 1, price: 11000, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '白', sw: '#efe9df' }] },
+    tv4: { name: '投影機加布幕', cat: '電視', furn2: 2, tier: '豪華', note: '晚上布幕會亮', w: 4, h: 1, kind: 'wall', free: 1, price: 68000, colors: [{ n: '原色', sw: '#f3efe6' }] },
+    tv5: { name: '升降捲軸電視', cat: '電視', furn2: 2, tier: '豪華', note: '螢幕從低櫃裡捲上來・晚上會亮', w: 5, h: 1, kind: 'wall', free: 1, price: 150000, colors: [{ n: '白', sw: '#efe9df' },{ n: '黑', sw: '#3d4246' }] },
+    tv6: { name: '古董落地電視', cat: '電視', furn2: 2, tier: '豪華', note: '木箱四隻腳、兩扇拉門・映像管晚上會亮', w: 3, h: 1, kind: 'wall', free: 1, price: 98000, colors: [{ n: '柚木', sw: '#a8683a' },{ n: '胡桃木', sw: '#6e4228' }] },
     tv7: { name: '全息投影台', cat: '電視', furn2: 2, tier: '豪華', note: '圓底座上浮著一隻立體茱莉鴨・晚上會亮', w: 2, h: 2, kind: 'one', price: 188000, colors: [{ n: '銀白', sw: '#d6dadb' },{ n: '霧黑', sw: '#3d4246' }] },
     // 第 3 批：床 7 款＋燈 3 款
     bed5: { name: '和室被褥', cat: '床', furn2: 3, tier: '平價', note: '直接鋪在地上', w: 2, h: 4, kind: 'four', price: 1200, colors: [{ n: '藍', sw: '#5f80a8' },{ n: '綠', sw: '#7d9a8c' },{ n: '粉紅', sw: '#e3a3b1' }] },
@@ -252,9 +252,9 @@
     lamp5: { name: '鹽燈', cat: '燈', furn2: 3, tier: '平價', note: '晚上透橘粉色暖光', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原色', sw: '#f0a07a' }] },
     lamp6: { name: '熔岩燈', cat: '燈', furn2: 3, tier: '平價', note: '晚上泡泡會亮', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '橘紅', sw: '#e86a3a' },{ n: '紫', sw: '#a068c8' },{ n: '綠', sw: '#6ac87a' }] },
     lamp7: { name: '攝影三腳燈', cat: '燈', furn2: 3, tier: '高級', note: '晚上會亮', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '黑', sw: '#5a5650' },{ n: '白', sw: '#efe9df' }] },
-    store9: { name: '鞋櫃', cat: '收納', furn2: 4, tier: '平價', note: '兩扇門・上面一雙球鞋', w: 2, h: 1, kind: 'wall', price: 900, colors: [{ n: '白', sw: '#ece7dc' },{ n: '淺木', sw: '#c9a072' }] },
+    store9: { name: '鞋櫃', cat: '收納', furn2: 4, tier: '平價', note: '兩扇門・上面一雙球鞋', w: 2, h: 1, kind: 'wall', free: 1, price: 900, colors: [{ n: '白', sw: '#ece7dc' },{ n: '淺木', sw: '#c9a072' }] },
     store10: { name: '中藥百子櫃', cat: '收納', furn2: 4, tier: '高級', note: '一整面小抽屜・每格貼藥名小牌', w: 2, h: 1, kind: 'wall', price: 11000, colors: [{ n: '胡桃木', sw: '#8a5a36' },{ n: '原木', sw: '#b07f50' }] },
-    store11: { name: '黑膠唱片櫃', cat: '收納', furn2: 4, tier: '高級', note: '格子裡塞滿唱片・上面一台唱盤', w: 2, h: 1, kind: 'wall', price: 8800, colors: [{ n: '胡桃木', sw: '#8a5a36' },{ n: '白', sw: '#ece7dc' }] },
+    store11: { name: '黑膠唱片櫃', cat: '收納', furn2: 4, tier: '高級', note: '格子裡塞滿唱片・上面一台唱盤', w: 2, h: 1, kind: 'wall', free: 1, price: 8800, colors: [{ n: '胡桃木', sw: '#8a5a36' },{ n: '白', sw: '#ece7dc' }] },
     table11: { name: '和室矮桌＋坐墊', cat: '桌椅', furn2: 4, tier: '平價', note: '四個坐墊・桌上一壺茶', w: 2, h: 2, kind: 'one', price: 1600, colors: [{ n: '原木配朱墊', sw: '#b33a2f' },{ n: '胡桃木配藍墊', sw: '#5f80a8' }] },
     table12: { name: '吧台高腳椅', cat: '桌椅', furn2: 4, tier: '平價', note: '可以轉的圓凳・腳踏圈', w: 1, h: 1, kind: 'one', price: 800, colors: [{ n: '淺木', sw: '#c9a072' },{ n: '黑', sw: '#5a5650' }] },
     table13: { name: '電競椅', cat: '桌椅', furn2: 4, tier: '高級', note: '賽車高背・頭枕腰枕', w: 1, h: 1, kind: 'four', price: 7800, colors: [{ n: '黑紅', sw: '#c8432f' },{ n: '黑藍', sw: '#3f7fd0' },{ n: '粉白', sw: '#f0a8c0' }] },
@@ -839,7 +839,7 @@
     }
     if (f.kind === 'one' || f.kind === 'rugone') rot = 0;
     if (f.kind === 'two' || f.kind === 'rug') rot &= 1;
-    if (f.kind === 'wall') { const rs = wallRots(room, k, x, y); if (!rs.length) { const [w, h] = fpOf(k, rot); if (x < 0 || y < 0 || x + w > room.w || y + h > room.h) return { ok: false, why: '超出房間了' }; return { ok: false, why: `${f.name}要貼著牆` }; } if (!rs.includes(rot)) rot = rs[0]; }
+    if (f.kind === 'wall' && !f.free) { const rs = wallRots(room, k, x, y); if (!rs.length) { const [w, h] = fpOf(k, rot); if (x < 0 || y < 0 || x + w > room.w || y + h > room.h) return { ok: false, why: '超出房間了' }; return { ok: false, why: `${f.name}要貼著牆` }; } if (!rs.includes(rot)) rot = rs[0]; }
     const [w, h] = fpOf(k, rot);
     if (x < 0 || y < 0 || x + w > room.w || y + h > room.h) return { ok: false, why: '超出房間了' };
     if ((room.block || []).some(([bx, by, bw, bh]) => x < bx + bw && bx < x + w && y < by + bh && by < y + h)) return { ok: false, why: '這裡是樓梯' };

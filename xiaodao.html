@@ -28,11 +28,11 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261204x"></script>
+    <script src="assets/xiaodao-rules.js?v=20261204y"></script>
     <script src="assets/xiaodao-draw.js?v=20261203j"></script>
     <script src="assets/xiaodao-fx.js?v=20261203a"></script>
     <script src="assets/xiaodao-room.js?v=20261204x"></script>
-    <script src="assets/xiaodao-iso.js?v=20261204x"></script>
+    <script src="assets/xiaodao-iso.js?v=20261204y"></script>
     <script src="assets/xiaodao-door.js?v=20261130a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -1736,8 +1736,9 @@
                     if (WALL2_ON && rio && (cx === -1 || (cy >= 0 && cx < cy))) { const y = Math.max(0, Math.min(r.h - f.w, cy - Math.floor((f.w - 1) / 2))); return { room: r.id, x: -1, y, rot: 3 }; }   // 西牆（2026-12-04）：點西牆、或點地上比較靠西牆的那格
                     const x = Math.max(0, Math.min(r.w - f.w, cx - Math.floor((f.w - 1) / 2))); return { room: r.id, x, y: -1, rot: 0 }; }
                 let rot = pm.rot;
-                if (f.kind === 'wall') {   // 靠最近的那面牆
-                    const d = [[cy, 0], [r.w - 1 - cx, 1], [r.h - 1 - cy, 2], [cx, 3]].sort((a, b) => a[0] - b[0]); rot = d[0][1];
+                const dw = [[cy, 0], [r.w - 1 - cx, 1], [r.h - 1 - cy, 2], [cx, 3]].sort((a, b) => a[0] - b[0]);
+                if (f.kind === 'wall' && (!f.free || dw[0][0] === 0)) {   // 靠最近的那面牆；可以不貼牆的（電視、矮櫃、吧檯，2026-12-04）點到最外圈那格才自動貼牆，點裡面就照自己轉的方向放
+                    rot = dw[0][1]; if (f.free) pm.rot = rot;   // 貼過牆再往裡拖，還是面向同一邊
                     const [w, h] = X.fpOf(pm.k, rot); let x = cx - Math.floor((w - 1) / 2), y = cy - Math.floor((h - 1) / 2);
                     if (rot === 0) y = 0; if (rot === 2) y = r.h - h; if (rot === 1) x = r.w - w; if (rot === 3) x = 0;
                     return { room: r.id, x: Math.max(0, Math.min(r.w - w, x)), y: Math.max(0, Math.min(r.h - h, y)), rot };
@@ -1816,8 +1817,8 @@
                 clearTimeout(groupT);
                 const chk = groupPreview(moves);
                 if (chk.ok) { groupCommit(moves, '整組轉好了'); return; }
-                const walls = its.filter(t => X.FURN[t.key].kind === 'wall'), bad = its.find(t => t.id === chk.id);
-                renderRoom(); rHint(bad && X.FURN[bad.key].kind === 'wall' ? `這組有貼牆的家具（${[...new Set(walls.map(t => X.FURN[t.key].name))].join('、')}），轉完會離開牆・先拿出來再轉` : chk.why + '・轉不過去', true);
+                const walls = its.filter(t => X.FURN[t.key].kind === 'wall' && !X.FURN[t.key].free), bad = its.find(t => t.id === chk.id);
+                renderRoom(); rHint(bad && X.FURN[bad.key].kind === 'wall' && !X.FURN[bad.key].free ? `這組有貼牆的家具（${[...new Set(walls.map(t => X.FURN[t.key].name))].join('、')}），轉完會離開牆・先拿出來再轉` : chk.why + '・轉不過去', true);
                 groupT = setTimeout(() => { if (gm) { gm.prev = null; renderRoom(); } }, 1200);
             }
             // 拖（在 rStage 的手指事件裡叫）：按住選到的那幾件其中一件 → 整組跟著手指走（照格子跳），放開才檢查、搬
@@ -1858,7 +1859,7 @@
                     pm.ghost = west ? { room: g.room, x: Math.max(0, Math.min(r.w - f.w, p)), y: -1, rot: 0 } : { room: g.room, x: -1, y: Math.max(0, Math.min(r.h - f.w, p)), rot: 3 };
                     checkGhost(); renderRoom(); checkGhost(); return; }
                 if (f.kind === 'one' || f.kind === 'rugone' || f.kind === 'pic') { showToast('這件不用轉'); return; }
-                if (f.kind === 'wall') { showToast('貼牆的家具會自動轉向，換一面牆放就好'); return; }
+                if (f.kind === 'wall' && !f.free) { showToast('貼牆的家具會自動轉向，換一面牆放就好'); return; }
                 pm.rot = (pm.rot + 1) % (f.kind === 'two' || f.kind === 'rug' ? 2 : 4);
                 if (pm.ghost) { const r = rlay.rooms.find(q => q.id === pm.ghost.room), [w, h] = X.fpOf(pm.k, pm.rot); pm.ghost.rot = pm.rot; pm.ghost.x = Math.max(0, Math.min(r.w - w, pm.ghost.x)); pm.ghost.y = Math.max(0, Math.min(r.h - h, pm.ghost.y)); checkGhost(); }
                 renderRoom(); if (pm.ghost) checkGhost();

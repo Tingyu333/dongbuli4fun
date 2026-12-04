@@ -1249,7 +1249,7 @@
     x.fillStyle = bright ? '#2a6ac8' : '#1f58a8'; x.fillRect(a - 4, by - 16, 1, 1);
     x.fillStyle = ln; x.fillRect(a - 2, by - 21, 1, 1); x.fillRect(a - 1, by - 22, 1, 1); x.fillRect(a, by - 22, 1, 1);
     x.restore(); }
-  function build(k, c, night, rot = 0) {   // rot：擺的方向（2026-12-04：狗屋的碗要放在看得到的那一側；小圖是 0）
+  function build(k, c, night, rot = 0, wall = true) {   // rot：擺的方向（2026-12-04：狗屋的碗要放在看得到的那一側；小圖是 0）；wall：背後有沒有牆（可以不貼牆的家具，2026-12-04；咖啡吧檯牆上的層板才不會浮在半空）
     const f = X.FURN[k], C = colorsOf(k, c), parts = [], lights = [];
     // 木頭色（淺木、胡桃木、原色）的大盒子畫幾條淡木紋（2026-11-27 審稿：全部平塗放在木地板上像塑膠積木）；白、黑是漆的，不畫
     const woody = !!{ 淺木: 1, 胡桃木: 1, 原色: 1 }[C.a];
@@ -1651,8 +1651,8 @@
         B(1.05, .2, 1.35, .5, 15, 20, '#3d4246'); B(1.12, .5, 1.28, .56, 16, 17.5, '#6a7075');
         B(1.1, .25, 1.3, .45, 20, 23, '#6e4528'); B(1.07, .22, 1.33, .48, 20, 25.5, '#e3eef1', { glass: true }); B(1.09, .24, 1.31, .46, 25.5, 26.5, '#3d4246');
         B(1.55, .3, 1.8, .55, 15, 18, '#efe6d2'); B(1.57, .32, 1.78, .53, 18, 18.6, '#a8473c');
-        B(.1, 0, W - .1, .26, 27, 28.4, top); [.25, W - .31].forEach(u => { B(u, 0, u + .06, .08, 24, 27, sh(top, -.15), { grain: false }); B(u, .08, u + .06, .16, 25.6, 27, sh(top, -.15), { grain: false }); });   // 第二輪：層板像浮在空中 → 底下兩支支架
-        [.35, .9, 1.45].forEach(u => { B(u, .06, u + .2, .2, 28.4, 30.4, '#f6f3ec'); B(u + .2, .1, u + .24, .16, 28.8, 30, '#e9e1cf'); });
+        if (wall) { B(.1, 0, W - .1, .26, 27, 28.4, top); [.25, W - .31].forEach(u => { B(u, 0, u + .06, .08, 24, 27, sh(top, -.15), { grain: false }); B(u, .08, u + .06, .16, 25.6, 27, sh(top, -.15), { grain: false }); });   // 第二輪：層板像浮在空中 → 底下兩支支架
+          [.35, .9, 1.45].forEach(u => { B(u, .06, u + .2, .2, 28.4, 30.4, '#f6f3ec'); B(u + .2, .1, u + .24, .16, 28.8, 30, '#e9e1cf'); }); }
         break;
       }
       case 'music1': {   // 平台鋼琴（2026-12-03 審稿：方盒子＋平板琴蓋像學士帽、鍵盤在長邊像風琴）：
@@ -4059,7 +4059,7 @@
     const blockIts = (r.block || []).map(bk => ({ block: bk, wb: { x0: bk[0], x1: bk[0] + bk[2], y0: bk[1], y1: bk[1] + bk[3], z0: 0, z1: R.fi === 0 ? WH : 21 } }));   // 樓梯當成一件不能點的家具
     blockIts.forEach(it => stairLights(STY, R.fi, it.block, WH).forEach(([i, j, zz, kd]) => lights.push({ at: iso(i, j, zz), fl: iso(Math.min(i + .3, r.w), Math.min(j + .3, r.h), 0), kind: kd, it })));   // 和風紙燈、城堡火把（2026-12-04 樓梯樣式）
     function itemFor(t, isGhost, bad) {
-      const f = X.FURN[t.key], rot = (f.kind === 'one' || f.kind === 'rugone') ? 0 : t.rot & 3, tf = xform(rot, t.at[0], t.at[1], f.w, f.h), bd = build(t.key, t.c, night, rot);
+      const f = X.FURN[t.key], rot = (f.kind === 'one' || f.kind === 'rugone') ? 0 : t.rot & 3, tf = xform(rot, t.at[0], t.at[1], f.w, f.h), bd = build(t.key, t.c, night, rot, !f.free || X.wallRots(r, t.key, t.at[0], t.at[1]).includes(rot));
       const [fw, fh] = X.fpOf(t.key, rot);
       return { t, f, rot, tf, bd, wb: { x0: t.at[0], x1: t.at[0] + fw, y0: t.at[1], y1: t.at[1] + fh, z0: 0, z1: 40 }, ghost: isGhost, bad: !!bad, sel: !isGhost && !!(opt.sel && opt.sel.includes(t.id)), rug: X.layerOf(t.key) === 'rug' };
     }
