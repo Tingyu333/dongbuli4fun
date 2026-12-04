@@ -30,7 +30,8 @@
     <script src="assets/company-rules.js?v=20261203e"></script>
     <script src="assets/company-themes.js?v=20261204a"></script>
     <style>
-        :root { --fb: 'Noto Sans', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Vai', 'Noto Sans Canadian Aboriginal', 'Noto Sans Kannada', 'Noto Sans Thai'; }   /* 主字型沒有的字（顏文字等）的備用字型 */
+        .fb { font-family: var(--fb), sans-serif !important; letter-spacing: 0; }
+:root { --fb: 'Noto Sans', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Vai', 'Noto Sans Canadian Aboriginal', 'Noto Sans Kannada', 'Noto Sans Thai'; }   /* 主字型沒有的字（顏文字等）的備用字型 */
 :root { --ink: #26303a; --sub: #6a7884; --teal: #2f7d90; --sub2: #51606d; --paper: #f2f6f8; --bg2: #dfe3e6; }
 /* 毛玻璃介面（跟 docs/plans/company/ui.css 的樣張同一套） */
 body { margin: 0; font-family: "Noto Sans TC", var(--fb), sans-serif; color: var(--ink); }
@@ -691,7 +692,7 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-04b';
+    const PAGE_VER = '2026-12-04c';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -1163,6 +1164,12 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
             const out = v.split(/(〈[^〉]*〉|「[^」]*」)/).map((seg, i) => i % 2 ? seg : seg.split(keepRe).map((t, j) => j % 2 ? t : sub(t)).join('')).join('');   // 〈〉「」裡、保留字都不換，其他每段只換一次
             if (out !== v) { thDone.set(n, [v, out]); n.nodeValue = out; } }
     }
+    // 名字裡主字型沒有的字（顏文字的瓦伊文、音標…）包一層 .fb 先用備用字型（2026-12-04 使用者截圖：ꔷ 還是方框——思源宋體的 Google 分割檔會「認領」這些字，但沒有字形，瀏覽器就不往下找）
+    const FB_RE = /(?:[^\u0000-ɏʰ-˿ -⁯←-⇿①-➿⺀-⿟　-ヿ㄀-ㄯㆠ-ㇿ㐀-䶿一-鿿豈-﫿︰-﹏＀-￯\uD800-\uDFFF][̀-ͯ]*)+/g;
+    function fbWrap(root) { if (!root || !root.nodeType) return; const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => !n.parentNode || /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) || (n.parentNode.closest && n.parentNode.closest('.fb')) ? 2 : 1 }), hit = [];
+        for (let n; (n = tw.nextNode());) { FB_RE.lastIndex = 0; if (FB_RE.test(n.nodeValue)) hit.push(n); }
+        hit.forEach(n => { const f = document.createDocumentFragment(), v = n.nodeValue; let last = 0; FB_RE.lastIndex = 0; for (let m; (m = FB_RE.exec(v));) { if (m.index > last) f.appendChild(document.createTextNode(v.slice(last, m.index))); const sp = document.createElement('span'); sp.className = 'fb'; sp.textContent = m[0]; f.appendChild(sp); last = m.index + m[0].length; } if (last < v.length) f.appendChild(document.createTextNode(v.slice(last))); n.parentNode.replaceChild(f, n); }); }
+    let fbBusy = false; setTimeout(() => fbWrap(document.body), 0); new MutationObserver(ms => { if (fbBusy) return; fbBusy = true; try { ms.forEach(m => m.type === 'characterData' ? fbWrap(m.target.parentNode) : m.addedNodes.forEach(n => fbWrap(n.nodeType === 3 ? n.parentNode : n))); } finally { fbBusy = false; } }).observe(document.body, { childList: true, subtree: true, characterData: true });
     let thBusy = false;
     new MutationObserver(ms => { if (thBusy || !thInd()) return; thBusy = true; try { ms.forEach(m => m.type === 'characterData' ? thWords(m.target.parentNode || document.body) : m.addedNodes.forEach(n => n.nodeType === 3 ? thWords(n.parentNode) : n.nodeType === 1 && thWords(n))); } finally { thBusy = false; } }).observe(document.body, { childList: true, subtree: true, characterData: true });
     function applyIndTheme() {

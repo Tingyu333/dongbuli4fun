@@ -31,6 +31,7 @@
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/avatar.js?v=20261203a"></script>
     <style>
+        .fb { font-family: var(--fb), sans-serif !important; letter-spacing: 0; }
         :root { --fb: 'Noto Sans', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Vai', 'Noto Sans Canadian Aboriginal', 'Noto Sans Kannada', 'Noto Sans Thai'; }   /* 主字型沒有的字（顏文字等）的備用字型 */
         body, .font-serif { font-family: 'Noto Serif TC', var(--fb), serif; } .font-sans { font-family: 'Noto Sans TC', var(--fb), sans-serif; }
         .line-btn {
@@ -419,6 +420,8 @@
         const API_URL = (window.Line && Line.API_URL) || "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpfbCoK2mffmpRootu2Hv2lYiASpDbb7n8COwnr_K/exec";
         const $ = id => document.getElementById(id);
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+        // 名字裡主字型沒有的字（顏文字的瓦伊文、音標…）包一層 .fb 先用備用字型（2026-12-04 使用者截圖：ꔷ 還是方框——思源宋體的 Google 分割檔會「認領」這些字，但沒有字形，瀏覽器就不往下找）
+        const FB_RE = /(?:[^\u0000-ɏʰ-˿ -⁯←-⇿①-➿⺀-⿟　-ヿ㄀-ㄯㆠ-ㇿ㐀-䶿一-鿿豈-﫿︰-﹏＀-￯\uD800-\uDFFF][̀-ͯ]*)+/g, fbHtml = s => esc(s).replace(FB_RE, m => '<span class="fb">' + m + '</span>');
         const fmt = n => '$' + Number(n || 0).toLocaleString('en-US');
         const secs = ms => ms ? `${(ms / 1000).toFixed(1)} 秒` : '';
         const TOP = ['壹', '貳', '參'];
@@ -697,8 +700,8 @@
                     <span class="rank${place ? ' is-top' : ''}">${place ? TOP[place - 1] : r.rank}</span>
                     ${pic}
                     <span class="flex-1 min-w-0">
-                        ${r.e.co ? `<span class="flex items-center min-w-0"><span class="cplate cp${r.e.co.stage + 1}">${esc(r.e.co.name)}</span></span>${COMPANY_IND[r.e.co.ind] ? `<span class="block mt-1 text-[11px] font-sans tracking-[0.15em] leading-snug text-wabi-accent">${COMPANY_IND[r.e.co.ind]}</span>` : ''}`
-                        : `<span class="flex items-baseline text-sm text-wabi-dark tracking-wider"><span class="truncate min-w-0 ${place ? 'gname' : ''}">${esc(r.p.name)}</span>${r.p.me ? '<span class="me-tag shrink-0">我</span>' : ''}</span>`}
+                        ${r.e.co ? `<span class="flex items-center min-w-0"><span class="cplate cp${r.e.co.stage + 1}">${fbHtml(r.e.co.name)}</span></span>${COMPANY_IND[r.e.co.ind] ? `<span class="block mt-1 text-[11px] font-sans tracking-[0.15em] leading-snug text-wabi-accent">${COMPANY_IND[r.e.co.ind]}</span>` : ''}`
+                        : `<span class="flex items-baseline text-sm text-wabi-dark tracking-wider"><span class="truncate min-w-0 ${place ? 'gname' : ''}">${fbHtml(r.p.name)}</span>${r.p.me ? '<span class="me-tag shrink-0">我</span>' : ''}</span>`}
                         ${r.e.co ? `<span class="flex items-end gap-2 mt-1"><span class="flex-1 min-w-0 text-[11px] font-sans tracking-wide leading-snug text-stone-400">${r.e.co.founder ? '<span class="founder">創始執行長</span>' : ''}${esc(r.e.sub)}${r.p.me ? '<span class="me-tag">我</span>' : ''}</span><span class="shrink-0 font-sans text-sm ${place ? 'gval' : 'text-wabi-dark'}">${esc(r.e.main)}</span></span>`
                             : `<span class="block text-[11px] font-sans tracking-wide leading-snug text-stone-400">${esc(r.e.sub)}</span>`}
                     </span>

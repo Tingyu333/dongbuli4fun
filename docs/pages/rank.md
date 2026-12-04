@@ -27,3 +27,4 @@
 
 **身價・榜一直沒出現（2026-12-03 修）**：後端 `buildBoard()` 有算 `island`，但 `leaderboard()` 回給網頁時挑欄位漏了 `island`，網頁的 `hasWorth()` 永遠是 false。補上 `island: p.island || null`（後端 `2026-12-03b`），部署後第四本「身價・榜」就會出現。
 - 備用字型（2026-12-04 使用者：公司名「雅璃彡大惡勢ꔷ̑ɞꔷ̑」有字顯示不出來）：頁面多載一組 Google Fonts（Noto Sans、Symbols 2、Math、Vai、Canadian Aboriginal、Kannada、Thai，`unicode-range` 有用到才下載），`--fb` 接在思源宋體／黑體後面，`body`、`.font-serif`、`.font-sans`、`.cplate` 都有。
+- 2026-12-04 第二版：思源宋體的 Google 分割檔會認領沒有字形的字（ꔷ 變方框），所以名字用 `fbHtml()`：`FB_RE` 抓到的少見字包成 `<span class="fb">`，`.fb` 直接用 `--fb` 備用字型。
