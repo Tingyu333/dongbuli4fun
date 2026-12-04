@@ -117,7 +117,7 @@
       northWall(B, r.x0 - 4, w + 8, st.paper, X.level(s, 'house'));
       floor(B, r.x0, TOP, w, h, st.floor, X.level(s, 'house'));
       // 窗：每 6 格一扇，有掛畫的地方不開窗
-      const pics = X.placedIn(s, r.id).filter(t => X.FURN[t.key].kind === 'pic').map(t => [t.at[0], t.at[0] + X.FURN[t.key].w]);
+      const pics = X.placedIn(s, r.id).filter(t => X.FURN[t.key].kind === 'pic' && !(X.picWest && X.picWest(t))).map(t => [t.at[0], t.at[0] + X.FURN[t.key].w]);
       { const n = Math.max(1, Math.floor((r.w + 2) / 6)), gap = (r.w - 2 * n) / (n + 1);   // 窗平均分佈（跟斜看一樣）
         if (X.level(s, 'house') > 1) for (let k = 0; k < n; k++) { const c = gap + k * (2 + gap); if (!pics.some(([a, b]) => c < b + 0.5 && a < c + 2.5)) windowN(B, Math.round(r.x0 + c * T + 2), 2 * T - 4, night); } }
       (r.block || []).forEach(([bx, by, bw, bh]) => stairs(B, r.x0 + bx * T, TOP + by * T, bw * T, bh * T));
@@ -140,7 +140,9 @@
       const at = t => [r.x0 + t.at[0] * T, lay(t) === 'pic' ? 4 : TOP + t.at[1] * T];
       list.filter(t => lay(t) === 'rug').forEach(t => { const [a, b] = at(t); drawFurn(x, t.key, t.c, t.rot, a, b, night); });
       list.filter(t => lay(t) === 'obj').sort((p, q) => p.at[1] - q.at[1]).forEach(t => { const [a, b] = at(t); drawFurn(x, t.key, t.c, t.rot, a, b, night); if (X.HOLD && X.HOLD[t.key] && X.HOLD[t.key].t === 'case') caseShow(x, s, t, a, b); });
-      list.filter(t => lay(t) === 'pic').forEach(t => { const [a, b] = at(t); drawFurn(x, t.key, t.c, 0, a, b, night); });
+      list.filter(t => lay(t) === 'pic').forEach(t => {
+        if (X.picWest && X.picWest(t)) { const f = X.FURN[t.key], b = TOP + t.at[1] * T + 1, h = f.w * T - 2, col = (f.colors[t.c] || f.colors[0]).sw || '#b07f50'; x.fillStyle = '#3a3029'; x.fillRect(r.x0 - 1, b, 1, h); x.fillStyle = col; x.fillRect(r.x0, b, 2, h); x.fillStyle = 'rgba(255,255,255,.3)'; x.fillRect(r.x0, b, 2, 1); return; }   // 掛西牆的（2026-12-04）：平面圖從正上方看只看得到畫的側邊，畫成貼著西牆的一條
+        const [a, b] = at(t); drawFurn(x, t.key, t.c, 0, a, b, night); });
       const g = opt.ghost; if (g && g.room === r.id) {
         const pic = X.FURN[g.k].kind === 'pic', a = r.x0 + g.x * T, b = pic ? 4 : TOP + g.y * T, [fw, fh] = X.fpOf(g.k, g.rot);
         drawFurn(x, g.k, g.c, g.rot, a, b, night, .6);

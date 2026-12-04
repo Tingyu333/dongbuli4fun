@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：49cfc9c8f9（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '49cfc9c8f9';
+// 版本：5cd4f3468f（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '5cd4f3468f';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -160,7 +160,7 @@ var XIAODAO_RULES_VER = '49cfc9c8f9';
 
   // ---------- 屋內（第四批） ----------
   // 家具：furniture.html 的 40 款（tools/xiaodao/dump_furniture.js 畫成 assets/xiaodao/furn.png；colors[].d 是白天那張在圖裡的 [x, y, 寬, 高]，nt 是晚上亮燈那張）
-  // w、h 是占幾格（一格 10 顆）；kind：four 四個方向、two 直放橫放、one 不用轉、wall 貼牆（自動面向房間）、pic 掛北牆、rug 地板層（可以轉）、rugone 地板層
+  // w、h 是占幾格（一格 10 顆）；kind：four 四個方向、two 直放橫放、one 不用轉、wall 貼牆（自動面向房間）、pic 掛牆（北牆，2026-12-04 起西牆也可以）、rug 地板層（可以轉）、rugone 地板層
   // 豪華的要先有洋房（企劃書：四柱床要先有洋房）
   const FURN = {
     bed1: { name: '單人木床', cat: '床', tier: '平價', note: '', w: 2, h: 4, kind: 'four', price: 1500, colors: [{ n: '淺木・藍', sw: '#6f8fa8', d: [0,0,20,40] },{ n: '胡桃木・綠', sw: '#7a9a55', d: [21,0,20,40] },{ n: '白・米', sw: '#d8c7a8', d: [42,0,20,40] }] },
@@ -806,6 +806,11 @@ var XIAODAO_RULES_VER = '49cfc9c8f9';
   const fpOf = (k, rot) => { const f = FURN[k]; return rot & 1 ? [f.h, f.w] : [f.w, f.h]; };
   const layerOf = k => FURN[k].kind === 'pic' ? 'pic' : (FURN[k].kind === 'rug' || FURN[k].kind === 'rugone') ? 'rug' : 'obj';
   const placedIn = (s, rid) => s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid && !t._skip);
+  // 掛畫掛哪面牆：西牆 at = [-1, y]、北牆 at = [x, -1]；picAt 是沿著那面牆從第幾格開始
+  const picWest = t => t.at[0] === -1 && t.at[1] >= 0;
+  const picAt = t => picWest(t) ? t.at[1] : t.at[0];
+  // 這間是這一層的第幾間（不是第一間的西牆有門）
+  const roomIdx = (s, rid) => { for (const f of floorsOf(s)) { const i = f.rooms.findIndex(r => r.id === rid); if (i >= 0) return i; } return -1; };
   // 貼牆的家具：貼哪面牆就轉成面向房間（北 0、東 1、南 2、西 3）；prefer 是想要的方向，那面貼得到就用它
   function wallRots(room, k, x, y) {
     const out = [];
@@ -823,11 +828,14 @@ var XIAODAO_RULES_VER = '49cfc9c8f9';
     x = Math.floor(Number(x)); y = Math.floor(Number(y)); rot = Math.floor(Number(rot) || 0) & 3;
     if (!Number.isFinite(x) || !Number.isFinite(y)) return { ok: false, why: '位子不對' };
     const others = placedIn(s, rid).filter(t => t.id !== ignoreId);
-    if (f.kind === 'pic') {   // 掛畫：只掛北牆，y 一定是 -1；不能跟別幅疊
-      if (y !== -1) return { ok: false, why: '掛畫只能掛北邊的牆' };
-      if (x < 0 || x + f.w > room.w) return { ok: false, why: '牆不夠寬' };
-      if (others.some(t => layerOf(t.key) === 'pic' && x < t.at[0] + FURN[t.key].w && t.at[0] < x + f.w)) return { ok: false, why: '這裡已經掛了一幅' };
-      return { ok: true, rot: 0 };
+    if (f.kind === 'pic') {   // 掛畫：北牆 at = [x, -1]（rot 0）、西牆 at = [-1, y]（rot 3，2026-12-04 加的；以前的存檔都是北牆）；同一面牆的不能疊
+      const west = x === -1 && y >= 0;
+      if (!west && y !== -1) return { ok: false, why: '掛畫要掛在牆上' };
+      const p = west ? y : x, len = west ? room.h : room.w;
+      if (p < 0 || p + f.w > len) return { ok: false, why: '牆不夠寬' };
+      if (west && roomIdx(s, rid) > 0) { const mid = Math.floor(room.h / 2); if (y <= mid && y + f.w >= mid) return { ok: false, why: '這裡是門' }; }   // 不是第一間的西牆中間有門（1.2 格寬，跟屋內斜看的畫法一樣）
+      if (others.some(t => layerOf(t.key) === 'pic' && picWest(t) === west && p < picAt(t) + FURN[t.key].w && picAt(t) < p + f.w)) return { ok: false, why: '這裡已經掛了一幅' };
+      return { ok: true, rot: west ? 3 : 0 };
     }
     if (f.kind === 'one' || f.kind === 'rugone') rot = 0;
     if (f.kind === 'two' || f.kind === 'rug') rot &= 1;
@@ -839,6 +847,24 @@ var XIAODAO_RULES_VER = '49cfc9c8f9';
     const hit = others.find(t => { if (layerOf(t.key) !== L) return false; const [tw, th] = fpOf(t.key, t.rot); return x < t.at[0] + tw && t.at[0] < x + w && y < t.at[1] + th && t.at[1] < y + h; });
     if (hit) return { ok: false, why: `這裡有${FURN[hit.key].name}了` };
     return { ok: true, rot };
+  }
+  // 一次搬一整組（2026-12-04）：moves = [{ id, x, y, rot }]，都在同一間；整組一起檢查（組裡的先全部拿起來，再一件一件放回新位子，所以組裡互換位子也可以）
+  // 不改 s；回 { ok, rots: 每件真的用的方向 } 或 { ok: false, why, id: 卡住的那件 }
+  function groupCheck(s, rid, moves) {
+    if (!roomOf(s, rid)) return { ok: false, why: '沒有這間房間' };
+    if (!Array.isArray(moves) || !moves.length || moves.length > LAYOUT_MAX) return { ok: false, why: '要搬的家具不對' };
+    const ids = new Set(), its = [];
+    for (const m of moves) {
+      const id = m && String(m.id), t = s.items.find(q => q.id === id && FURN[q.key] && q.in === 'room:' + rid);
+      if (!t || ids.has(id)) return { ok: false, why: '找不到這件' }; ids.add(id); its.push(t);
+    }
+    const copy = its.map(t => Object.assign({}, t, { _skip: true })), tmp = { v: 1, items: s.items.map(t => { const i = its.indexOf(t); return i >= 0 ? copy[i] : t; }) }, rots = [];
+    for (let i = 0; i < copy.length; i++) {
+      const t = copy[i], m = moves[i], chk = canPlace(tmp, rid, t.key, m.x, m.y, m.rot, t.id);
+      if (!chk.ok) return { ok: false, why: `${FURN[t.key].name}：${chk.why}`, id: t.id };
+      t.at = [Math.floor(Number(m.x)), Math.floor(Number(m.y))]; t.rot = chk.rot; delete t._skip; rots.push(chk.rot);
+    }
+    return { ok: true, rots };
   }
   // 家升級（房間變了）：同一間還在、擺得下的留著，其他收回倉庫
   function refitRooms(s) {
@@ -1072,6 +1098,11 @@ var XIAODAO_RULES_VER = '49cfc9c8f9';
       const rid = String(act.room || it.in.slice(5)), chk = canPlace(s, rid, it.key, act.x, act.y, act.rot, it.id); if (!chk.ok) return { ok: false, err: chk.why };
       it.in = 'room:' + rid; it.at = [Math.floor(Number(act.x)), Math.floor(Number(act.y))]; it.rot = chk.rot; return { ok: true, cost: 0, state: s };
     }
+    if (act.t === 'gmove') {   // 一次搬一整組（2026-12-04）：{ t: 'gmove', room, moves: [{ id, x, y, rot }] }；任一件放不下就整組不動
+      const rid = String(act.room || ''), chk = groupCheck(s, rid, act.moves); if (!chk.ok) return { ok: false, err: chk.why };
+      act.moves.forEach((m, i) => { const it = s.items.find(t => t.id === String(m.id)); it.at = [Math.floor(Number(m.x)), Math.floor(Number(m.y))]; it.rot = chk.rots[i]; });
+      return { ok: true, cost: 0, state: s };
+    }
     if (act.t === 'stow') {   // 收回倉庫
       const it = s.items.find(t => t.id === act.id && FURN[t.key] && t.in !== 'depot'); if (!it) return { ok: false, err: '找不到這件' };
       s.items = s.items.filter(t => t !== it); addStack(s.items, it.key, it.c, 1); return { ok: true, cost: 0, state: s };
@@ -1177,7 +1208,7 @@ var XIAODAO_RULES_VER = '49cfc9c8f9';
   }
   const worth = s => worthParts(s).total;
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, wallRots, canPlace, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis
