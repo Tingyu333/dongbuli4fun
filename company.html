@@ -27,8 +27,8 @@
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/company-office.js?v=20261125c"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/company-rules.js?v=20261204a"></script>
-    <script src="assets/company-themes.js?v=20261204b"></script>
+    <script src="assets/company-rules.js?v=20261204b"></script>
+    <script src="assets/company-themes.js?v=20261204c"></script>
     <style>
         .fb { font-family: var(--fb), sans-serif !important; letter-spacing: 0; }
 :root { --fb: 'Noto Sans', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Vai', 'Noto Sans Canadian Aboriginal', 'Noto Sans Kannada', 'Noto Sans Thai'; }   /* 主字型沒有的字（顏文字等）的備用字型 */
@@ -620,6 +620,63 @@ html.th-club .tabs span.on::after { width: 7px !important; height: 7px !importan
 html.th-club .seg i, html.th-gang .seg i { background: rgba(201,163,90,.18) !important; } html.th-club .seg i.f, html.th-gang .seg i.f { background: #c9a35a !important; box-shadow: 0 0 3px rgba(245,217,138,.6) !important; } html.th-club .seg.hi i.f, html.th-gang .seg.hi i.f { background: #f5d98a !important; box-shadow: 0 0 5px rgba(255,230,150,.9) !important; }
 /* 卡片右下角的章（金招財、機密、借）不要壓到標籤 */
 html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.th-loan .card .req { padding-right: 34px; }
+/* 物流倉儲・白天的倉庫（2026-12-04 樣張，只在試玩版；第一版是夜班，使用者說有點黑暗，改成白天、不套夜間模式）：淺灰配安全橘和警示黃；訂單卡是紙箱上的出貨標籤（膠帶、條碼、「易碎」章）、簽收單有條碼和簽名線、理貨員頭像是反光背心、按鈕是安全橘＋黃黑斜紋 */
+html.th-logi { --ink: #22272e; --sub: #6a737e; --teal: #e0701a; --sub2: #4a525c; --paper: #f3f4f6; --bg2: #e2e5e9; color-scheme: light; }
+html.th-logi body { background: linear-gradient(#eef0f3, #dfe3e8) fixed; }
+html.th-logi .glass { background: rgba(255,255,255,.9); border: 1px solid #cfd4db; box-shadow: 0 6px 18px rgba(40,50,60,.12); }
+html.th-logi .hd { position: relative; background: #ffffff !important; border: 1px solid #cfd4db; box-shadow: 0 6px 18px rgba(40,50,60,.12); overflow: hidden; }
+html.th-logi .hd::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: repeating-linear-gradient(-45deg, #f2c230 0 6px, #15171a 6px 12px); pointer-events: none; }
+html.th-logi .hd h1 { color: #22272e; font-weight: 700; letter-spacing: .35em; } html.th-logi .hd a, html.th-logi .hd .bk { color: #6a737e !important; }
+html.th-logi .np { background: #f2c230 !important; color: #15171a !important; border: 2px solid #15171a !important; border-radius: 3px !important; font-family: 'Noto Sans TC', var(--fb), sans-serif !important; font-weight: 700 !important; letter-spacing: .3em !important; filter: none !important; text-shadow: none !important; box-shadow: 0 0 0 1px #f2c230, 0 2px 0 #07080a !important; }
+html.th-logi .np::before, html.th-logi .np::after { background: #15171a !important; box-shadow: none !important; }
+html.th-logi .kp .glass { background: linear-gradient(#f08a24, #f08a24) left 0 top 0 / 4px 100% no-repeat, rgba(255,255,255,.92); }
+html.th-logi .kp b { color: #22272e; }
+html.th-logi .card { position: relative; background: linear-gradient(rgba(216,192,138,.85), rgba(216,192,138,.85)) 50% 0 / 34px 100% no-repeat, linear-gradient(170deg, #c99a62, #b4834e) !important; color: #2a1e10 !important; border: 1px solid #7a5630 !important; border-radius: 3px !important; box-shadow: 0 2px 0 #5a3e20, 0 8px 18px rgba(0,0,0,.45) !important; }
+html.th-logi .card > * { position: relative; }
+html.th-logi .card::before { content: ''; position: absolute; left: 8px; right: 8px; top: 8px; bottom: 8px; background: #f4f2ec; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.25); pointer-events: none; }
+html.th-logi .card h3 { color: #15171a; } html.th-logi .card .who, html.th-logi .card .pay small { color: #5a5f68 !important; } html.th-logi .card .pay { color: #15171a; font-weight: 700; }
+html.th-logi .card .chip { background: transparent !important; color: #15171a !important; border-color: #15171a !important; }
+html.th-logi .card .chip.gold { background: #f2c230 !important; } html.th-logi .card .chip.shu { color: #d9432f !important; border-color: #d9432f !important; }
+html.th-logi .card::after { content: ''; position: absolute; right: 18px; bottom: 16px; width: 46px; height: 16px; background: repeating-linear-gradient(90deg, #15171a 0 1px, transparent 1px 2px, #15171a 2px 4px, transparent 4px 5px, #15171a 5px 6px, transparent 6px 8px); opacity: .85; pointer-events: none; }
+html.th-logi .card.big { box-shadow: 0 2px 0 #5a3e20, 0 0 0 2px #f08a24, 0 8px 18px rgba(0,0,0,.45) !important; }
+html.th-logi .card .req { padding-right: 56px; }
+html.th-logi .ava.job { background: linear-gradient(#d8c08a, #d8c08a) 50% 0 / 6px 100% no-repeat, #b4834e !important; box-shadow: inset 0 0 0 1.5px #5a3e20 !important; }
+html.th-logi .ava:not(.job), html.th-logi .dex .c { background: linear-gradient(transparent 58%, #e8eef2 58% 66%, transparent 66%), radial-gradient(circle at 50% 30%, #f59a4a, #c9640e 75%) !important; box-shadow: inset 0 0 0 1.5px #f2c230 !important; }
+html.th-logi .bar { background: rgba(240,138,36,.18); } html.th-logi .bar i { background: linear-gradient(90deg, #c9640e, #f59a4a); box-shadow: 0 0 6px rgba(240,138,36,.6); }
+html.th-logi .seg i { background: rgba(224,112,26,.15) !important; } html.th-logi .seg i.f { background: #f08a24 !important; box-shadow: none !important; } html.th-logi .seg.hi i.f { background: #e0701a !important; }
+html.th-logi .pips i { background: rgba(224,112,26,.15); } html.th-logi .pips i.f { background: #f08a24 !important; box-shadow: none !important; }
+html.th-logi .dot { background: #f08a24; box-shadow: 0 0 0 3px rgba(240,138,36,.25), 0 0 8px rgba(255,160,60,.9); animation: thRec 1s steps(1) infinite; }
+html.th-logi .chip { background: rgba(240,138,36,.1); color: #c9640e; border-color: rgba(240,138,36,.5); }
+html.th-logi .chip.gold { background: #f2c230 !important; color: #15171a !important; border: 1px solid #15171a !important; }
+html.th-logi .tabs { background: rgba(255,255,255,.96); border: 1px solid #cfd4db; } html.th-logi .tabs span.on { color: #e0701a; text-shadow: none; }
+html.th-logi .tabs span.on::after { background: #f08a24 !important; box-shadow: none !important; height: 3px !important; border-radius: 0 !important; }
+html.th-logi .seg3 span.on { background: #f08a24; color: #15171a; }
+html.th-logi .ph { color: #c9640e; }
+html.th-logi .toast { background: #ffffff !important; color: #15171a !important; border: none !important; border-left: 6px solid #f08a24 !important; border-radius: 2px !important; box-shadow: 0 6px 16px rgba(40,50,60,.2) !important; }
+html.th-logi .toast::before { background: #f08a24; box-shadow: none; }
+html.th-logi .lvup { background: rgba(240,138,36,.1); border-color: rgba(240,138,36,.45); color: #c9640e; }
+/* 簽收單：白紙、上面黑條印「簽收單　貨到請點收」、右上條碼、最下面簽名線 */
+html.th-logi #sheet { background: #f3f4f6 !important; border-top: 5px solid; border-image: repeating-linear-gradient(-45deg, #f2c230 0 6px, #15171a 6px 12px) 1; }
+html.th-logi #sheet .rc { background: #f4f2ec !important; color: #15171a; border: 1px solid #c8c4ba !important; border-radius: 2px !important; box-shadow: 0 6px 16px rgba(0,0,0,.45) !important; padding-top: 40px; padding-bottom: 34px; }
+html.th-logi #sheet .rc::before { content: '簽收回單　貨到請點收・破損當場拒收'; letter-spacing: .06em !important; font-size: 11px !important; position: absolute; left: 0; right: 0; top: 0; padding: 9px 0 7px 16px; text-align: left; font-weight: 700; font-size: 12px; letter-spacing: .3em; color: #f2c230; background: #15171a; }
+html.th-logi #sheet .rc::after { content: '簽收：＿＿＿＿＿＿'; position: absolute; left: 16px; bottom: 10px; font-size: 11px; letter-spacing: .2em; color: #5a5f68; }
+html.th-logi #sheet .rc .lb::after { content: ''; position: absolute; right: 14px; top: 7px; width: 54px; height: 16px; background: linear-gradient(90deg, #f4f2ec, #f4f2ec) 0 0 / 0 0, repeating-linear-gradient(90deg, #15171a 0 1px, transparent 1px 2px, #15171a 2px 4px, transparent 4px 5px, #15171a 5px 6px, transparent 6px 8px); filter: invert(1); opacity: .9; }
+html.th-logi #sheet .rc, html.th-logi #sheet .rc h2, html.th-logi #sheet .rc .ln, html.th-logi #sheet .rc .who, html.th-logi #sheet .rc span { color: #15171a !important; }
+html.th-logi #sheet .rc .lb { color: #c9640e !important; } html.th-logi #sheet .rc .ln.sub span { color: #5a5f68 !important; }
+html.th-logi #sheet .rc .ln { border-color: rgba(21,23,26,.2) !important; } html.th-logi #sheet .rc .ln.tot { border-top: 2px solid #15171a !important; } html.th-logi #sheet .rc .ln.tot .v { color: #c9640e !important; font-weight: 700; }
+html.th-logi #sheet .rc .up { color: #2f8a4a !important; } html.th-logi #sheet .rc .dn { color: #d9432f !important; }
+html.th-logi #sheet .rc .lvup { background: rgba(240,138,36,.08); border-color: rgba(240,138,36,.4); color: #a8520c; }
+/* 按鈕：主要＝安全橘，兩頭黃黑斜紋；次要＝花紋鋼板；加急＝黃黑斜紋；關＝一捲膠帶 */
+html.th-logi .cta button.main, html.th-logi .btns button.main, html.th-logi .app .ft button, html.th-logi .eq button:not(.got), html.th-logi .note button {
+  background: repeating-linear-gradient(-45deg, #f2c230 0 6px, #15171a 6px 12px) left / 14px 100% no-repeat, repeating-linear-gradient(-45deg, #f2c230 0 6px, #15171a 6px 12px) right / 14px 100% no-repeat, linear-gradient(#f59a4a, #e0701a) !important; color: #15171a !important; font-weight: 700; letter-spacing: .25em; text-shadow: 0 1px 0 rgba(255,220,170,.5);
+  border: 2px solid #15171a !important; border-radius: 4px !important; box-shadow: 0 4px 0 #6a3208, 0 8px 16px rgba(0,0,0,.5) !important; transition: transform .08s; }
+html.th-logi .cta button.main:active, html.th-logi .btns button.main:active, html.th-logi .app .ft button:active, html.th-logi .eq button:not(.got):active, html.th-logi .note button:active { transform: translateY(3px); box-shadow: 0 1px 0 #6a3208 !important; }
+html.th-logi .cta button.main:disabled, html.th-logi .btns button.main:disabled { opacity: 1; filter: saturate(.3) brightness(.55); }
+html.th-logi .cta button:not(.main), html.th-logi .btns button:not(.main) { background: radial-gradient(ellipse 3px 1px at 4px 4px, #f4f6f8 60%, transparent 70%) 0 0 / 8px 8px, radial-gradient(ellipse 1px 3px at 4px 4px, #f4f6f8 60%, transparent 70%) 4px 4px / 8px 8px, linear-gradient(#c9ced6, #a9b0ba) !important; color: #22272e !important; border: 1px solid #7a828e !important; border-radius: 4px !important; text-shadow: 0 1px 0 rgba(255,255,255,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 4px 0 #6a727e, 0 8px 16px rgba(40,50,60,.2) !important; }
+html.th-logi .cta button:not(.main):active, html.th-logi .btns button:not(.main):active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 1px 0 #15181c !important; }
+html.th-logi .row .mini { background: repeating-linear-gradient(-45deg, #f2c230 0 6px, #15171a 6px 12px) !important; color: #15171a !important; border: 1px solid #15171a !important; border-radius: 4px !important; padding: 5px 10px !important; font-weight: 700; text-shadow: 0 0 3px #f2c230, 0 0 3px #f2c230; box-shadow: 0 2px 0 #07080a !important; }
+html.th-logi .row .mini:active { transform: translateY(2px); box-shadow: none !important; }
+html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-radius: 50% !important; letter-spacing: 0 !important; color: #f4f2ec !important; font-weight: 700; background: radial-gradient(circle, #1a1f26 0 7px, #6a5030 7.5px 9px, #c9a46a 9.5px 14px, #a07a44 14.5px 15.5px, transparent 16px) !important; box-shadow: 0 2px 0 #07080a !important; }
 #scene { position: relative; }
 </style>
 </head>
@@ -692,7 +749,7 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-04e';
+    const PAGE_VER = '2026-12-04f';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -1147,14 +1204,17 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     }
 
     // ---------- 灰色產業的主題風格（2026-12-03 樣張）：html 加 th-產業、強制夜間，分頁名字換成這一行的講法 ----------
-    const TH_TABS = { gang: ['據點', '目標'], loan: ['帳房', '借據'], host: ['店內', '指名'], club: ['大廳', '包廂'] };
-    const thName = i => (S && TH_TABS[S.ind] || ['辦公室', '委託'])[i];   // 2026-12-03 15:27 上線，不再只限試玩版
-    const thInd = () => S && window.CompanyThemes && CompanyThemes.has(S.ind) ? S.ind : '';   // 有整套主題（場景、換裝、用詞）的產業
+    const TH_TABS = { gang: ['據點', '目標'], loan: ['帳房', '借據'], host: ['店內', '指名'], club: ['大廳', '包廂'], logi: ['倉庫', '調度'] };
+    const TH_DAY = { logi: 1 };   // 白天的主題
+    const thOk = ind => !!TH_TABS[ind] && (PREVIEW || !(window.CompanyThemes && CompanyThemes.preview && CompanyThemes.preview[ind]));   // 物流（2026-12-04）主題還在試玩版
+    const thName = i => (S && thOk(S.ind) && TH_TABS[S.ind] || ['辦公室', '委託'])[i];   // 2026-12-03 15:27 上線，不再只限試玩版
+    const thInd = () => S && window.CompanyThemes && CompanyThemes.has(S.ind) && thOk(S.ind) ? S.ind : '';   // 有整套主題（場景、換裝、用詞）的產業
     // 用詞：畫面上的字整頁換成這一行的講法。〈〉裡的案名和公司名字不動。換完的字不會再被換一次，所以盯著整頁改也不會一直跑
+    let thKey = '';
     const thDone = new Map();   // 換過的字：節點 → [原本的字, 換完的字]；換回一般產業時還原
     function thWords(root) {
         const k = thInd(), W = k && CompanyThemes.WORDS[k];
-        if (!W) { thDone.forEach(([o, t], n) => { if (n.nodeValue === t) n.nodeValue = o; }); thDone.clear(); return; }
+        if (!W || k !== thKey) { thDone.forEach(([o, t], n) => { if (n.nodeValue === t) n.nodeValue = o; }); thDone.clear(); thKey = k; root = document.body; if (!W) return; }   // 換了主題（例如酒店換到物流）：先全部還原再換
         if (!root || !root.nodeType) return;
         // 不換的字：公司名字、對內名字、各產業的名字、各階段的名字（「小辦公室」不要變「小大廳」；2026-12-03 使用者：「軟體酒店」是啥鬼——酒店的「公司→酒店」把產業選單的「軟體公司」也換掉了）
         const keep = [S.name, inName()].concat(R.IND_KEYS.map(k => R.INDUSTRIES[k].name), R.STAGES.map(x => x.name)).filter(Boolean).sort((a, b) => b.length - a.length),
@@ -1173,13 +1233,16 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     let thBusy = false;
     new MutationObserver(ms => { if (thBusy || !thInd()) return; thBusy = true; try { ms.forEach(m => m.type === 'characterData' ? thWords(m.target.parentNode || document.body) : m.addedNodes.forEach(n => n.nodeType === 3 ? thWords(n.parentNode) : n.nodeType === 1 && thWords(n))); } finally { thBusy = false; } }).observe(document.body, { childList: true, subtree: true, characterData: true });
     function applyIndTheme() {
-        const h = document.documentElement, k = S && TH_TABS[S.ind] ? S.ind : '';
+        const h = document.documentElement, k = S && thOk(S.ind) ? S.ind : '';
         Object.keys(TH_TABS).forEach(x => h.classList.toggle('th-' + x, x === k));
-        if (k && !h.classList.contains('night')) { h.classList.add('night'); h.dataset.thNight = '1'; }   // 本來是白天的話，換回一般產業時要拿掉
-        if (!k && h.dataset.thNight) { h.classList.remove('night'); delete h.dataset.thNight; }
+        const day = !!(k && TH_DAY[k]);   // 物流是白天的倉庫（2026-12-04 使用者：有點黑暗），其他主題是晚上
+        if (k && !day && !h.classList.contains('night')) { h.classList.add('night'); h.dataset.thNight = '1'; }   // 本來是白天的話，換回一般產業時要拿掉
+        if (day && h.classList.contains('night')) { h.classList.remove('night'); h.dataset.thDay = '1'; }   // 本來是晚上的話，離開物流要放回去
+        if (!day && h.dataset.thDay) { delete h.dataset.thDay; if (!k) h.classList.add('night'); }
+        if ((!k || day) && h.dataset.thNight) { h.classList.remove('night'); delete h.dataset.thNight; }
         if (window.CompanyThemes) thWords(document.body);
     }
-    new MutationObserver(() => { const h = document.documentElement; if (S && TH_TABS[S.ind] && !h.classList.contains('night')) { h.classList.add('night'); h.dataset.thNight = '1'; } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(() => { const h = document.documentElement, k = S && thOk(S.ind) ? S.ind : ''; if (k && !TH_DAY[k] && !h.classList.contains('night')) { h.classList.add('night'); h.dataset.thNight = '1'; } if (k && TH_DAY[k] && h.classList.contains('night')) { h.classList.remove('night'); h.dataset.thDay = '1'; } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     // ---------- 臨檢（灰色產業，2026-12-03）----------
     const HIDE = { mole: '鑽回地底', julie: '當場裝睡', cat: '本來就沒在動', raccoon: '把金幣藏進披風', dog: '躲進泡泡裡', nugget: '假裝自己是早餐', apple: '把蘋果拿下來裝路人', captain: '開船跑了', xiaowu: '躲到書塔後面' };
     function raidHtml(j, team) {

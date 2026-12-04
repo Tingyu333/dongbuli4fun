@@ -15,6 +15,10 @@
     loan: [['幫我派', '幫我排班'], ['委託人', '借款人'], ['委託板', '借據簿'], ['委託', '借據'], ['辦公室', '帳房'], ['請員工', '招夥計'], ['員工', '夥計'],
       ['全部收款', '全部收帳'], ['收款', '收帳'], ['結案單', '收據'], ['薪水', '工錢'], ['公司帳戶', '錢櫃'], ['帳戶', '錢櫃'], ['搬家', '開分號'], ['加班費', '催收費'], ['加班', '催收'],
       ['做砸了', '變呆帳了'], ['開工', '開帳'], ['進行中', '辦理中'], ['打廣告', '貼紅單'], ['公司・開', '錢莊・開'], ['今天賺', '今日進帳'], ['公司', '錢莊']],
+    // 物流用詞（2026-12-04 物流專家看過：員工要涵蓋路海空改「物流員」；收款是「請款」、結案拿「簽收回單」；派單看「調度板」；在途、貨損、跑業務、今日運費都是行話）
+    logi: [['幫我派', '幫我派單'], ['委託人', '貨主'], ['委託板', '調度板'], ['委託', '訂單'], ['辦公室', '倉庫'], ['請員工', '招人手'], ['員工', '物流員'],
+      ['全部收款', '全部請款'], ['收款', '請款'], ['結案單', '簽收回單'], ['薪水', '工資'], ['搬家', '擴倉'], ['加班費', '加急費'], ['加班', '加急'],
+      ['做砸了', '貨損了'], ['開工', '發貨'], ['進行中', '在途'], ['打廣告', '跑業務'], ['公司・開', '物流・開'], ['今天賺', '今日運費'], ['公司', '物流']],
   };
 
   // ===== 酒店經營：整個場景重畫成「金招財大酒店」的大廳（不是換色）=====
@@ -100,7 +104,20 @@
   let CLUB = {};   // 畫好之後記下招牌、舞台、燈的位置給 overlay 用
   // ===== 二十七樓整層（2026-12-03 使用者：兩種整層要好好設計一下）=====
   // 整層樓是一般樓層；二十七樓整層是高樓：牆換成一整排落地窗，看得到夜景（遠近兩層大樓、亮著的窗、月亮、塔頂紅燈會閃），右邊空地各家放自己的招牌擺設
-  function skyline(px, x0, y0, w, h, frame, seed) {
+  function skyline(px, x0, y0, w, h, frame, seed, day) {
+    if (day) {   // 白天版（物流）：藍天、雲、太陽、灰藍大樓，窗戶反光，沒有會閃的燈
+      for (let yy = 0; yy < h; yy++) { const t = yy / h; px(x0, y0 + yy, w, 1, `rgb(${Math.round(118 + 100 * t)},${Math.round(176 + 60 * t)},${Math.round(226 + 22 * t)})`); }
+      const sx = x0 + Math.round(w * .8); px(sx - 3, y0 + 4, 7, 7, '#fff6d0'); px(sx - 2, y0 + 3, 5, 9, '#fff6d0'); px(sx - 4, y0 + 5, 9, 5, '#fff6d0');
+      for (let k = 0; k < Math.ceil(w / 90); k++) { const cx = x0 + ((k * 97 + seed * 13) % Math.max(20, w - 30)), cy = y0 + 6 + (k * 7) % 10; px(cx, cy, 22, 4, '#ffffff'); px(cx + 4, cy - 3, 12, 3, '#ffffff'); px(cx + 2, cy + 4, 18, 1, '#e4eef6'); }
+      for (let bx = 0, k = 0; bx < w; k++) { const bw = 10 + (k * 7 + seed) % 12, bh = Math.round(h * (.25 + ((k * 13 + seed) % 7) / 20)); px(x0 + bx, y0 + h - bh, Math.min(bw, w - bx), bh, '#a9b8c9');
+        for (let wy = y0 + h - bh + 3; wy < y0 + h - 2; wy += 4) for (let wx = x0 + bx + 2; wx < x0 + Math.min(w, bx + bw) - 2; wx += 3) px(wx, wy, 1, 2, '#cfe0ee'); bx += bw + 2; }
+      for (let bx = 0, k = 0; bx < w; k++) { const bw = 14 + (k * 11 + seed) % 16, bh = Math.round(h * (.18 + ((k * 5 + seed) % 5) / 22)); px(x0 + bx, y0 + h - bh, Math.min(bw, w - bx), bh, '#8796ab');
+        for (let wy = y0 + h - bh + 2; wy < y0 + h - 1; wy += 3) for (let wx = x0 + bx + 1; wx < x0 + Math.min(w, bx + bw) - 1; wx += 3) px(wx, wy, 2, 1, '#b8d0e4'); bx += bw + 1; }
+      for (let i = 0; i < w; i += 44) { px(x0 + i, y0, 2, h, frame[0]); px(x0 + i + 2, y0, 1, h, frame[1]); }
+      px(x0 - 2, y0 - 2, w + 4, 2, frame[0]); px(x0 - 2, y0 + h, w + 4, 3, frame[0]); px(x0 - 2, y0 - 2, 2, h + 4, frame[0]); px(x0 + w, y0 - 2, 2, h + 4, frame[0]);
+      for (let i = 6; i < w; i += 44) { px(x0 + i, y0 + 2, 1, 10, 'rgba(255,255,255,.5)'); px(x0 + i + 3, y0 + 2, 1, 6, 'rgba(255,255,255,.35)'); }
+      return { r: [x0, y0, w, h], lit: [], tower: null };
+    }
     for (let yy = 0; yy < h; yy++) { const t = yy / h, u = t * t; px(x0, y0 + yy, w, 1, `rgb(${Math.round(14 + 150 * u)},${Math.round(18 + 80 * u)},${Math.round(48 + 60 * u)})`); }   // 越靠地平線越亮（城市的光）
     for (let i = 0; i < w / 6; i++) px(x0 + (i * 37 + seed) % w, y0 + 2 + (i * 23) % Math.max(4, Math.round(h * .45)), 1, 1, i % 4 ? '#8a94b8' : '#e8ecf8');
     px(x0 + Math.round(w * .78), y0 + 5, 6, 6, '#f3ecd0'); px(x0 + Math.round(w * .78) + 1, y0 + 4, 4, 1, '#f3ecd0'); px(x0 + Math.round(w * .78) + 1, y0 + 11, 4, 1, '#f3ecd0'); px(x0 + Math.round(w * .78) + 2, y0 + 6, 2, 2, '#d8d0b0');
@@ -123,7 +140,7 @@
   function skyFx(x, sky, T) {   // 夜景：窗戶的燈偶爾一亮一暗、塔頂紅燈閃
     if (!sky) return; if (Array.isArray(sky)) return sky.forEach(k => skyFx(x, k, T));
     sky.lit.forEach(([a, b], i) => { if (Math.floor(T * .7 + i * 1.37) % 11 === 0) { x.fillStyle = 'rgba(16,20,42,.85)'; x.fillRect(a, b, 1, 1); } else if (i % 9 === 0 && Math.floor(T * 1.3 + i) % 4 === 0) { x.fillStyle = '#fff3c4'; x.fillRect(a, b, 1, 1); } });
-    if (Math.floor(T * 1.2) % 2 === 0) { const [a, b] = sky.tower; x.fillStyle = '#ff4a3a'; x.fillRect(a - 1, b - 1, 2, 2); x.save(); x.globalCompositeOperation = 'lighter'; const g = x.createRadialGradient(a, b, 0, a, b, 6); g.addColorStop(0, 'rgba(255,80,60,.6)'); g.addColorStop(1, 'rgba(255,80,60,0)'); x.fillStyle = g; x.fillRect(a - 6, b - 6, 12, 12); x.restore(); }
+    if (sky.tower && Math.floor(T * 1.2) % 2 === 0) { const [a, b] = sky.tower; x.fillStyle = '#ff4a3a'; x.fillRect(a - 1, b - 1, 2, 2); x.save(); x.globalCompositeOperation = 'lighter'; const g = x.createRadialGradient(a, b, 0, a, b, 6); g.addColorStop(0, 'rgba(255,80,60,.6)'); g.addColorStop(1, 'rgba(255,80,60,0)'); x.fillStyle = g; x.fillRect(a - 6, b - 6, 12, 12); x.restore(); }
   }
   function curtain(px, x0, y0, h, w, flip) {   // 綁起來的紅絨布窗簾
     for (let yy = 0; yy < h; yy++) { const t = yy / h, cw = Math.round(w * (t < .55 ? 1 - t * .9 : .5 + (t - .55) * 1.1)), sx = flip ? x0 + w - cw : x0;
@@ -320,7 +337,182 @@
     px(0, H - 3, W, 3, '#07080c');
     x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgb(150,160,196)'; x.fillRect(0, 0, W, H); x.restore();   // 整間壓暗偏藍（角色畫在上面，不會跟著變暗）
   }
-  function reskin(cv, ind, L, seats, door, name) { if (ind === 'club') paintClub(cv, seats || [], door, L, name); else if (ind === 'gang') paintGang(cv, seats || [], door, L); else if (ind === 'loan') paintLoan(cv, seats || [], door, L); }
+  // ===== 物流倉儲（2026-12-04 使用者：幫物流也設計風格；先畫樣張，只在試玩版）：夜班倉庫 =====
+  // 浪板牆、高架貨架（藍立柱、橘橫樑、紙箱、棧板）、捲門月台（黃黑斜紋框、號碼、紅綠燈）、「出貨區」燈箱、黃色走道線；
+  // 空地放堆高機和輸送帶（箱子在 overlay 上跑），每個位子靠著一疊紙箱坐、兩位子中間一張打包台（膠帶台、掃碼槍）；
+  // 二十七樓：落地窗夜景＋空拍機送貨；自己的大樓：一樓是卸貨月台（倒車進來的貨車）、中間自動分揀線、右邊貨架＋堆高機
+  const LG = { w0: '#8e9aa8', w1: '#c3ccd6', w2: '#d6dde5', rib: '#a7b2be', cn0: '#a9adb3', cn1: '#b7bbc1', cn2: '#c6cacf', ln: '#e8b628', ln0: '#8a6a14', bl: '#2f5f9e', bl2: '#4a7fc0', or: '#e8741c', or2: '#f59a4a',
+    kr0: '#7a5630', kr1: '#a87a48', kr2: '#c99a62', tp: '#d8c08a', wd: '#7a5a32', wd2: '#9a7642', st0: '#5a6370', st1: '#7a8490', st2: '#a8b2be', yl: '#f2c230', bk: '#15171a', red: '#d9432f', grn: '#3fbf6a', wh: '#e8e6e0' };
+  let LOGI = {};
+  function box(px, x0, y0, w, h, k) { px(x0, y0, w, h, k % 3 === 1 ? LG.kr2 : k % 3 === 2 ? LG.kr0 : LG.kr1); px(x0, y0, w, 1, LG.kr2); px(x0 + w - 1, y0, 1, h, LG.kr0); px(x0 + Math.floor(w / 2) - 1, y0, 2, h, LG.tp);
+    if (w >= 8 && h >= 6) { px(x0 + 1, y0 + h - 4, 4, 3, LG.wh); px(x0 + 2, y0 + h - 3, 2, 1, '#333'); } }
+  function pallet(px, x0, y0, w) { px(x0, y0, w, 2, LG.wd2); px(x0, y0 + 2, 2, 2, LG.wd); px(x0 + Math.floor(w / 2) - 1, y0 + 2, 2, 2, LG.wd); px(x0 + w - 2, y0 + 2, 2, 2, LG.wd); px(x0, y0 + 4, w, 1, LG.wd); }
+  function rack(px, x0, top, w, fy) {   // 高架貨架：藍立柱、橘橫樑、每層一個棧板＋紙箱
+    const lv = 3, lh = Math.floor((fy - top) / lv);
+    for (let i = 0; i <= Math.floor(w / 34); i++) { const ux = x0 + Math.min(i * 34, w - 3); px(ux, top, 3, fy - top, LG.bl); px(ux, top, 1, fy - top, LG.bl2); for (let y = top + 3; y < fy; y += 6) px(ux + 1, y, 1, 2, '#1a3a66'); }
+    for (let l = 1; l <= lv; l++) { const by = top + l * lh - 3; px(x0, by, w, 3, LG.or); px(x0, by, w, 1, LG.or2);
+      for (let bx = x0 + 4, k = l; bx < x0 + w - 12; bx += 34, k++) { pallet(px, bx, by - 5, 26); const bh = Math.min(lh - 10, 8 + (k * 5) % 9); box(px, bx + 1, by - 5 - bh, 12, bh, k); box(px, bx + 13, by - 5 - Math.max(6, bh - 4), 12, Math.max(6, bh - 4), k + 1); } }
+  }
+  function dock(K, x0, fy, n) {   // 捲門月台：黃黑斜紋框、捲門、上面號碼和燈
+    const { px, text } = K, w = 40, h = 46, y0 = fy - h;
+    for (let i = 0; i < w + 8; i++) for (let j = 0; j < 4; j++) px(x0 - 4 + i, y0 - 4 + j, 1, 1, ((i + j) >> 2) % 2 ? LG.yl : LG.bk);
+    for (let j = 0; j < h; j++) for (let i = 0; i < 4; i++) { px(x0 - 4 + i, y0 + j, 1, 1, ((i + j) >> 2) % 2 ? LG.yl : LG.bk); px(x0 + w + i, y0 + j, 1, 1, ((i + j) >> 2) % 2 ? LG.yl : LG.bk); }
+    px(x0, y0, w, h, LG.st1); for (let j = 0; j < h; j += 3) { px(x0, y0 + j, w, 1, LG.st2); px(x0, y0 + j + 2, w, 1, LG.st0); }
+    px(x0 + w / 2 - 4, y0 + h - 5, 8, 2, LG.bk); px(x0 - 6, fy - 2, w + 12, 4, LG.st0); px(x0 - 6, fy - 2, w + 12, 1, LG.yl);
+    px(x0 + w / 2 - 7, y0 - 15, 14, 9, LG.bk); text(String(n), x0 + w / 2, y0 - 15, 8, LG.yl);
+    return [x0 + w + 8, y0 - 10];
+  }
+  function forklift(px, x0, fy) {   // 堆高機（叉著一棧板紙箱）
+    px(x0 + 14, fy - 18, 22, 12, LG.yl); px(x0 + 14, fy - 18, 22, 1, '#ffe27a'); px(x0 + 22, fy - 32, 2, 14, LG.bk); px(x0 + 34, fy - 32, 2, 14, LG.bk); px(x0 + 22, fy - 33, 14, 2, LG.bk); px(x0 + 26, fy - 26, 8, 7, '#2a3a4a');
+    px(x0 + 10, fy - 36, 3, 34, LG.bk); px(x0 + 12, fy - 36, 1, 34, '#3a3d42'); px(x0, fy - 6, 13, 2, '#9aa4b0');
+    pallet(px, x0, fy - 11, 12); box(px, x0, fy - 25, 12, 14, 1);
+    [x0 + 18, x0 + 32].forEach(wx => { px(wx - 3, fy - 6, 7, 6, LG.bk); px(wx - 1, fy - 4, 3, 2, '#6a7480'); });
+    px(x0 + 30, fy - 37, 3, 2, LG.or);   // 頂燈（overlay 讓它閃）
+    return [x0 + 31, fy - 36];
+  }
+  function conveyor(px, x0, w, fy) {   // 輸送帶（箱子在 overlay 上面跑）
+    const y = fy - 10; px(x0, y, w, 4, LG.st1); px(x0, y, w, 1, LG.st2); for (let i = 0; i < w; i += 4) px(x0 + i, y + 2, 2, 1, LG.st0);
+    for (let i = 4; i < w; i += 24) { px(x0 + i, y + 4, 2, 6, LG.st0); } px(x0, y + 9, w, 1, LG.st0);
+    px(x0 - 4, y - 6, 6, 16, LG.st0); px(x0 + w - 2, y - 6, 6, 16, LG.st0); px(x0 + w - 1, y - 4, 3, 2, LG.grn);
+    return [x0, y, w];
+  }
+  function packTable(px, cx, sy, k) {   // 打包台：膠帶台、掃碼槍、一個小紙箱
+    const w = 18, x0 = cx - 9, ty = sy - 1; px(x0, ty, w, 2, LG.st2); px(x0, ty + 2, w, 1, LG.st0); px(x0 + 1, ty + 3, 2, 8, LG.st0); px(x0 + w - 3, ty + 3, 2, 8, LG.st0);
+    if (k % 2) { px(x0 + 2, ty - 4, 7, 4, LG.tp); px(x0 + 3, ty - 5, 5, 1, LG.or); px(x0 + 11, ty - 3, 5, 3, LG.bk); px(x0 + 15, ty - 4, 1, 1, LG.red); }
+    else { box(px, x0 + 2, ty - 7, 9, 7, k); px(x0 + 12, ty - 4, 4, 2, '#2a2e33'); px(x0 + 12, ty - 2, 1, 2, '#2a2e33'); px(x0 + 15, ty - 4, 1, 1, LG.red); }
+  }
+  function seatBoxes(px, cx, sy, k) {   // 位子：坐在棧板上、背後一疊紙箱
+    pallet(px, cx - 14, sy - 1, 28); box(px, cx - 13, sy - 20, 13, 10, k); box(px, cx, sy - 18, 13, 8, k + 1); box(px, cx - 10, sy - 30, 12, 10, k + 2);
+  }
+  function truck(K, x0, fy, label) {   // 倒車進月台的貨車（側面，車頭朝左）
+    const { px, text } = K; px(x0 + 30, fy - 46, 96, 38, LG.wh); px(x0 + 30, fy - 46, 96, 1, '#ffffff'); px(x0 + 30, fy - 9, 96, 2, '#9aa4b0'); px(x0 + 30, fy - 30, 96, 6, LG.or); text(label, x0 + 78, fy - 43, 10, '#2a2e33');
+    px(x0, fy - 32, 30, 24, LG.or); px(x0 + 4, fy - 30, 16, 10, '#2a3a4a'); px(x0 + 5, fy - 29, 5, 3, 'rgba(255,255,255,.35)'); px(x0, fy - 12, 32, 4, '#3a3d42'); px(x0 - 2, fy - 14, 3, 3, LG.yl);
+    [x0 + 12, x0 + 62, x0 + 110].forEach(wx => { px(wx - 6, fy - 9, 13, 11, LG.bk); px(wx - 2, fy - 6, 5, 5, '#6a7480'); });
+    return [x0 - 1, fy - 13];
+  }
+  function worldMap(px, x0, y0, w, h) {   // 世界地圖：淺藍底、幾塊陸地、紅圖釘（港口、機場）
+    px(x0 - 1, y0 - 1, w + 2, h + 2, LG.st0); px(x0, y0, w, h, '#cfe3f2');
+    [[.08, .2, .22, .35], [.12, .55, .12, .3], [.42, .15, .2, .3], [.45, .48, .12, .35], [.62, .12, .3, .35], [.8, .62, .12, .2]].forEach(([a, b, c, d]) => px(x0 + Math.round(w * a), y0 + Math.round(h * b), Math.round(w * c), Math.round(h * d), '#9cc28a'));
+    [[.18, .3], [.5, .25], [.72, .3], [.85, .7]].forEach(([a, b]) => { px(x0 + Math.round(w * a), y0 + Math.round(h * b), 2, 2, LG.red); px(x0 + Math.round(w * a), y0 + Math.round(h * b) + 2, 1, 2, '#6a1a10'); });
+    px(x0 + Math.round(w * .18) + 1, y0 + Math.round(h * .3) + 1, Math.round(w * .32), 1, 'rgba(217,67,47,.6)'); px(x0 + Math.round(w * .5) + 1, y0 + Math.round(h * .25) + 1, Math.round(w * .22), 1, 'rgba(217,67,47,.6)');
+  }
+  function palletJack(px, x0, fy) {   // 油壓拖板車：橘色把手、兩根叉子
+    px(x0, fy - 4, 22, 2, LG.st1); px(x0, fy - 2, 22, 1, LG.st0); px(x0 + 22, fy - 8, 4, 6, LG.or); for (let i = 0; i < 10; i++) px(x0 + 24 + (i >> 1), fy - 9 - i, 2, 1, LG.or); px(x0 + 28, fy - 20, 5, 2, LG.bk);
+    px(x0 + 2, fy - 1, 3, 2, LG.bk); px(x0 + 17, fy - 1, 3, 2, LG.bk); px(x0 + 23, fy - 2, 3, 3, LG.bk);
+  }
+  function container20(K, x0, fy, col, open, label) {   // 二十呎貨櫃：直條瓦楞紋、右邊門上兩根鎖桿；open＝半開、看得到裡面的紙箱
+    const { px, text } = K, w = 60, h = 28, y0 = fy - h; px(x0, y0, w, h, col); px(x0, y0, w, 2, 'rgba(255,255,255,.25)'); px(x0, y0 + h - 2, w, 2, 'rgba(0,0,0,.3)');
+    for (let i = 3; i < w; i += 3) px(x0 + i, y0 + 2, 1, h - 4, 'rgba(0,0,0,.18)');
+    const dx = x0 + w - 16; px(dx, y0 + 2, 1, h - 4, 'rgba(0,0,0,.4)'); px(dx + 5, y0 + 3, 1, h - 6, '#c8ccd2'); px(dx + 10, y0 + 3, 1, h - 6, '#c8ccd2');
+    if (open) { px(dx + 1, y0 + 2, 14, h - 4, '#2a2018'); box(px, dx + 2, y0 + h - 12, 8, 10, 1); box(px, dx + 6, y0 + h - 20, 8, 8, 2); px(x0 + w, y0 + 1, 5, h - 2, col); px(x0 + w + 1, y0 + 3, 1, h - 6, '#c8ccd2'); }
+    if (label) text(label, x0 + 22, y0 + 9, 9, '#ffffff', null, 38);
+  }
+  function uld(px, x0, fy) {   // 航空貨櫃（ULD）：銀灰色、一側斜角切掉
+    const w = 30, h = 22, y0 = fy - h; for (let j = 0; j < h; j++) { const cut = Math.max(0, 8 - j); px(x0 + cut, y0 + j, w - cut, 1, j % 4 === 0 ? '#c8ced6' : '#b0b8c2'); }
+    for (let i = 10; i < w; i += 5) px(x0 + i, y0 + 1, 1, h - 2, '#98a0aa'); px(x0, fy - 1, w, 2, LG.st0); px(x0 + 16, y0 + 8, 10, 8, '#e8e6e0'); px(x0 + 17, y0 + 10, 8, 1, '#333'); px(x0 + 17, y0 + 12, 5, 1, '#333');
+  }
+  function airPallet(px, x0, fy) {   // 空運集貨盤：鋁板上堆貨、罩綠色網子
+    px(x0, fy - 3, 52, 3, '#c8ced6'); px(x0, fy - 3, 52, 1, '#e8eef4'); box(px, x0 + 3, fy - 17, 14, 14, 0); box(px, x0 + 18, fy - 21, 16, 18, 1); box(px, x0 + 35, fy - 15, 14, 12, 2); box(px, x0 + 10, fy - 29, 14, 12, 2); box(px, x0 + 26, fy - 31, 12, 10, 0);
+    for (let i = -30; i < 52; i += 6) for (let j = 0; j < 30; j++) { const a = x0 + i + j, b = x0 + i + 30 - j; if (a >= x0 + 2 && a < x0 + 50) px(a, fy - 3 - j, 1, 1, 'rgba(40,140,70,.85)'); if (b >= x0 + 2 && b < x0 + 50) px(b, fy - 3 - j, 1, 1, 'rgba(40,140,70,.85)'); }
+  }
+  function customs(px, x0, fy) {   // 海關查驗台：不鏽鋼桌、打開的箱子、放大鏡
+    px(x0, fy - 12, 44, 3, LG.st2); px(x0, fy - 9, 44, 1, LG.st0); px(x0 + 2, fy - 9, 2, 9, LG.st0); px(x0 + 40, fy - 9, 2, 9, LG.st0);
+    box(px, x0 + 6, fy - 22, 14, 10, 1); px(x0 + 6, fy - 24, 14, 2, LG.kr2); px(x0 + 26, fy - 18, 5, 5, '#2a2e33'); px(x0 + 27, fy - 17, 3, 3, '#cfe3f2'); px(x0 + 31, fy - 14, 4, 2, '#2a2e33');
+  }
+  function smallTruck(K, x0, fy) {   // 3.5 噸小貨車：白車頭、藍色貨斗（車頭朝右）
+    const { px } = K; px(x0, fy - 30, 50, 22, '#3a6fb0'); px(x0, fy - 30, 50, 1, '#5a8fd0'); for (let i = 6; i < 50; i += 8) px(x0 + i, fy - 28, 1, 18, '#2a5a94');
+    px(x0 + 50, fy - 24, 18, 16, '#e8e6e0'); px(x0 + 56, fy - 22, 10, 7, '#2a3a4a'); px(x0 + 57, fy - 21, 3, 2, 'rgba(255,255,255,.4)'); px(x0, fy - 9, 70, 3, '#3a3d42'); px(x0 + 67, fy - 12, 3, 2, LG.yl);
+    [x0 + 12, x0 + 58].forEach(wx => { px(wx - 5, fy - 7, 11, 9, LG.bk); px(wx - 2, fy - 4, 5, 4, '#6a7480'); });
+    return [x0 + 68, fy - 11];
+  }
+  function tractor(K, x0, fy, label) {   // 曳引車拖四十呎貨櫃（車頭朝左），櫃子側面印公司名字
+    const { px, text } = K; px(x0 + 30, fy - 46, 150, 36, '#c9542e'); for (let i = 3; i < 150; i += 3) px(x0 + 30 + i, fy - 44, 1, 32, 'rgba(0,0,0,.16)'); px(x0 + 30, fy - 46, 150, 2, 'rgba(255,255,255,.25)');
+    px(x0 + 70, fy - 38, 72, 16, 'rgba(255,255,255,.85)'); text(label, x0 + 106, fy - 37, 11, '#7a2a14', null, 68);
+    px(x0 + 30, fy - 10, 150, 3, '#3a3d42'); px(x0, fy - 36, 30, 28, '#2f5f9e'); px(x0 + 3, fy - 33, 16, 11, '#2a3a4a'); px(x0 + 4, fy - 32, 5, 3, 'rgba(255,255,255,.35)'); px(x0, fy - 10, 32, 3, '#3a3d42'); px(x0 - 2, fy - 13, 3, 3, LG.yl); px(x0 + 24, fy - 44, 3, 10, '#9aa4b0');
+    [x0 + 12, x0 + 44, x0 + 140, x0 + 160].forEach(wx => { px(wx - 6, fy - 8, 13, 10, LG.bk); px(wx - 2, fy - 5, 5, 4, '#6a7480'); });
+    return [x0 - 1, fy - 12];
+  }
+  function portView(px, r) {   // 窗外遠景：港口的岸橋吊車（紅白「ㄇ」形）和一艘疊滿貨櫃的貨輪，畫在窗戶下緣
+    const [x0, y0, w, h] = r, by = y0 + h - 4, cx = x0 + Math.round(w * .62);
+    if (w < 120) return;
+    px(x0, by, w, 4, '#7d8aa0');   // 港邊的水
+    const sx = x0 + Math.round(w * .5); px(sx, by - 6, 60, 6, '#2a3a5a'); px(sx + 52, by - 10, 8, 4, '#e8e6e0'); const cs = ['#c9542e', '#2f6fae', '#e0b84a', '#3f9a5a', '#e8e6e0'];
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) px(sx + 4 + i * 5, by - 9 - j * 3, 4, 3, cs[(i * 3 + j) % 5]);
+    [cx + 34, cx + 52].forEach(gx => { if (gx + 12 > x0 + w) return; for (let j = 0; j < 22; j++) { const c = (j >> 2) % 2 ? '#d9432f' : '#f4f2ec'; px(gx, by - j, 1, 1, c); px(gx + 10, by - j, 1, 1, c); } px(gx - 8, by - 22, 26, 2, '#d9432f'); px(gx - 8, by - 23, 26, 1, '#f4f2ec'); px(gx + 4, by - 20, 2, 4, '#2a2e33'); });
+  }
+  function paintLogi(cv, seats, door, L, name) {
+    const K = kit(cv), { x, px, text } = K, W = cv.width, H = cv.height;
+    const sMin = seats.length ? Math.min(...seats.map(s => s[1])) : 150, floorY = sMin - 28;
+    // 浪板牆＋鋼樑
+    for (let yy = 0; yy < floorY; yy++) px(0, yy, W, 1, yy < 8 ? LG.w0 : LG.w1);
+    for (let xx = 0; xx < W; xx += 4) { px(xx, 8, 1, floorY - 22, LG.rib); px(xx + 2, 8, 1, floorY - 22, LG.w2); }
+    px(0, 0, W, 6, '#e8eef4'); for (let i = 0; i < W; i += 60) { px(i + 10, 1, 36, 4, '#bfe0f6'); px(i + 10, 1, 36, 1, '#ffffff'); } for (let i = 0; i < W; i += 30) { px(i, 0, 2, 7, LG.st0); } px(0, 6, W, 1, LG.st0);   // 屋頂天窗
+    px(0, floorY - 14, W, 14, LG.cn1); px(0, floorY - 14, W, 1, LG.cn2); for (let i = 0; i < W; i += 46) px(i, floorY - 13, 1, 13, LG.cn0);
+    // 水泥地：拋光、黃色走道線、箭頭
+    for (let yy = floorY; yy < H; yy++) px(0, yy, W, 1, (yy - floorY) % 2 ? LG.cn0 : LG.cn1);
+    for (let i = 0; i < W * 2; i++) { const a = (i * 53) % W, b = floorY + 3 + (i * 29) % (H - floorY - 6); if (i % 7 === 0) px(a, b, 3, 1, LG.cn2); }
+    px(0, floorY + 2, W, 1, LG.ln); px(0, H - 14, W, 2, LG.ln); for (let i = 20; i < W; i += 90) { px(i, H - 22, 8, 2, LG.ln); px(i + 6, H - 24, 2, 6, LG.ln); px(i + 8, H - 23, 1, 4, LG.ln); }
+    const free = []; let run = null; for (let xx = 0; xx < W; xx++) { const ok = !seats.some(([sx]) => Math.abs(sx - xx) < 30) && Math.abs(xx - (door ?? -99)) > 18; if (ok && !run) run = [xx, xx]; if (ok) run[1] = xx; if (!ok && run) { free.push(run); run = null; } } if (run) free.push(run);
+    const big = free.filter(r => r[1] - r[0] >= 56).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
+    const seatMid = seats.length ? (Math.min(...seats.map(s => s[0])) + Math.max(...seats.map(s => s[0]))) / 2 : W / 2;
+    LOGI = { lamps: [], belts: [], beacons: [], docks: [], sky: null, drone: null, plane: null, hwy: [], floorY, W };
+    const high = L === 3, tower = L === 4;
+    const rx = (door ?? 0) + 22;
+    // 路、海、空都要有（2026-12-04 使用者：希望有路、海、空的；擺設和標示照物流專家的建議）
+    const sign = (cx, y, t, w) => { w = w || Math.max(30, t.length * 10 + 8); px(cx - w / 2 - 1, y - 1, w + 2, 13, LG.bk); px(cx - w / 2, y, w, 11, LG.yl); text(t, cx, y + 1, 9, LG.bk, null, w - 4); };
+    if (tower) {   // 大樓：一樓大廳分三段——左邊陸運（月台、曳引車拖四十呎貨櫃）、中間海運（海關查驗台、待通關貨櫃）、右邊空運（集貨盤罩綠網、航空貨櫃）；辦公區上面是落地窗
+      LOGI.sky = TOWER.wins.map(([a, b], k) => skyline(px, a, 10, b - a, floorY - 30, [LG.st0, LG.st1], 17 + k * 4, true)); LOGI.sky.forEach(sk => portView(px, sk.r)); LOGI.plane = TOWER.wins[1]; LOGI.hwy = TOWER.wins.map(([a, b]) => [a, b, floorY - 22]);
+      px(240, 0, 8, floorY, LG.st0); px(240, 0, 1, floorY, LG.st2);
+      LOGI.docks.push(dock(K, 160, floorY, 3)); sign(180, 8, '月台 3'); sign(60, 8, '限高 3.8M', 64);
+      LOGI.beacons.push(tractor(K, 22, floorY + 36, (name || '').trim() || '物流'));
+      const [m0, m1] = TOWER.mid, mm = Math.round((m0 + m1) / 2); container20(K, m0 + 6, floorY + 10, '#2f6fae', false, '待通關'); customs(px, m1 - 50, floorY + 14); sign(mm, 8, '貨櫃場', 50);
+      const r0 = TOWER.right[0]; airPallet(px, r0 + 8, floorY + 16); uld(px, r0 + 66, floorY + 14); sign(Math.round((r0 + W) / 2), 8, '空運集貨', 54); palletJack(px, r0 + 100, floorY + 30);
+    } else if (high) {   // 二十七樓：窗外看得到港口（岸橋吊車、貨輪）、高架橋上的貨櫃車、偶爾一架貨機飛過；室內一只航空貨櫃
+      rack(px, rx, 14, 70, floorY - 2);
+      const wx0 = rx + 82, wx1 = W - 8; LOGI.sky = [skyline(px, wx0, 10, wx1 - wx0, floorY - 30, [LG.st0, LG.st1], 13, true)]; portView(px, LOGI.sky[0].r); LOGI.drone = [wx0, wx1]; LOGI.plane = [wx0, wx1]; LOGI.hwy = [[wx0, wx1, floorY - 22]];
+      const st = big[0]; if (st) { const bw = Math.min(90, st[1] - st[0] - 76); if (bw > 30) LOGI.belts.push(conveyor(px, st[0] + 6, bw, floorY + 12)); uld(px, st[1] - 62, floorY + 14); sign(st[1] - 46, floorY - 26, '空運集貨', 54); }
+    } else {
+      const rw = Math.min(96, Math.max(60, Math.round(W * .22))); rack(px, rx, 12, rw, floorY - 2);
+      if (L === 0) { worldMap(px, Math.round(seatMid + 30), 12, 64, 36); }   // 車庫：牆上一張世界地圖，紅圖釘標港口和機場（以後要做路海空）
+      else { const dx0 = Math.round(seatMid + 16); LOGI.docks.push(dock(K, dx0, floorY, 1)); const two = L >= 2 && dx0 + 104 < W - 10; if (two) LOGI.docks.push(dock(K, dx0 + 58, floorY, 2));
+        sign(dx0 + (two ? 49 : 20), 8, '出貨區', 44); if (L >= 2 && dx0 + 170 < W) sign(dx0 + 140, 8, '退貨區', 44); }
+      const st = big[0]; if (st) { const w = st[1] - st[0];
+        if (L === 0) { palletJack(px, st[0] + 10, floorY + 30); pallet(px, st[0] + 34, floorY + 20, 28); box(px, st[0] + 35, floorY + 8, 13, 12, 0); box(px, st[0] + 48, floorY + 10, 13, 10, 1); }
+        else if (L === 1) { LOGI.beacons.push(smallTruck(K, st[0] + 4, floorY + 34)); }
+        else if (w >= 120) { container20(K, st[0] + 4, floorY + 10, '#b5402e', true); LOGI.beacons.push(forklift(px, st[1] - 48, floorY + 30)); }
+        else LOGI.beacons.push(forklift(px, Math.round((st[0] + st[1]) / 2) - 20, floorY + 30)); }
+      if (big[1]) { const m = Math.round((big[1][0] + big[1][1]) / 2); pallet(px, m - 14, floorY + 20, 28); box(px, m - 13, floorY + 8, 13, 12, 0); box(px, m, floorY + 10, 13, 10, 1); box(px, m - 8, floorY - 1, 13, 9, 2); }
+    }
+    // 大門：鐵捲門（小）
+    if (door != null) { const ddx = door - 10, ddy = floorY - 40; px(ddx - 2, ddy - 2, 24, 42, LG.st0); for (let i = 0; i < 38; i += 2) px(ddx, ddy + i, 20, 1, i % 4 ? LG.st1 : LG.st2); px(ddx + 8, ddy + 30, 4, 2, LG.bk); }
+    // 位子：棧板＋紙箱；兩位子中間：打包台
+    const rows = {}; seats.forEach(s => (rows[s[1]] = rows[s[1]] || []).push(s[0]));
+    Object.keys(rows).sort((a, b) => a - b).forEach(y => { const xs = rows[y].sort((a, b) => a - b); xs.forEach((sx, i) => seatBoxes(px, sx, +y, i)); xs.forEach((sx, i) => { const nx = xs[i + 1]; if (nx && nx - sx <= 84) packTable(px, Math.round((sx + nx) / 2), +y + 4, i); }); });
+    // 高天井燈（overlay 打光）
+    for (let k = 0, n = Math.max(2, Math.round(W / 100)); k < n; k++) { const lx = Math.round((k + .5) * W / n); px(lx, 6, 1, 6, LG.st0); px(lx - 5, 12, 11, 3, LG.st1); px(lx - 3, 15, 7, 1, '#ffe8b0'); LOGI.lamps.push(lx); }
+    px(0, H - 3, W, 3, '#7a8088');
+    x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = 'rgb(236,238,242)'; x.fillRect(0, 0, W, H); x.restore();   // 白天：只壓一點點
+    LOGI.sun = [];
+    for (let i = 0; i < W; i += 60) LOGI.sun.push(i + 28);
+  }
+  function overlayLogi(x, cv, T) {
+    const glow = (cx, cy, r, a, c) => { const g = x.createRadialGradient(cx, cy, 1, cx, cy, r); g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
+    skyFx(x, LOGI.sky, T);
+    LOGI.belts.forEach(([bx, by, bw], k) => { for (let i = 0; i < 4; i++) { const p = ((T * 14 + i * bw / 4 + k * 30) % bw); const px0 = Math.round(bx + p); if (px0 + 9 > bx + bw) continue; x.fillStyle = i % 2 ? '#a87a48' : '#c99a62'; x.fillRect(px0, by - 7, 9, 7); x.fillStyle = '#d8c08a'; x.fillRect(px0 + 4, by - 7, 1, 7); x.fillStyle = '#e8e6e0'; x.fillRect(px0 + 1, by - 3, 3, 2); } });
+    if (LOGI.plane) { const [a, b] = LOGI.plane, span = b - a + 60, t = (T * 9) % (span * 1.6);   // 貨機從窗外飛過（機身白、沒有一排窗、尾巴紅燈閃）
+      if (t < span) { const px0 = Math.round(b + 20 - t), py = 16 + Math.round(Math.sin(T * .5) * 2); x.save(); x.beginPath(); x.rect(a, 10, b - a, 40); x.clip();
+        x.fillStyle = '#f4f6f8'; x.fillRect(px0, py, 22, 4); x.fillRect(px0 - 2, py + 1, 2, 2); x.fillStyle = '#c8ced6'; x.fillRect(px0 + 8, py + 4, 8, 2); x.fillRect(px0 + 10, py - 2, 5, 2); x.fillRect(px0 + 18, py - 4, 4, 4);
+        x.fillStyle = Math.floor(T * 3) % 2 ? '#ff4a3a' : '#f4f6f8'; x.fillRect(px0 + 21, py - 4, 1, 1); x.restore(); } }
+    if (LOGI.drone) { const [a, b] = LOGI.drone, dx = Math.round(a + ((T * 18) % (b - a + 40)) - 20), dy = 22 + Math.round(Math.sin(T * 3) * 3);   // 空拍機送貨，從窗外飛過
+      if (dx > a && dx < b - 10) { x.fillStyle = '#2a2e33'; x.fillRect(dx, dy, 10, 2); x.fillRect(dx - 2, dy - 1, 4, 1); x.fillRect(dx + 8, dy - 1, 4, 1); x.fillStyle = '#c99a62'; x.fillRect(dx + 3, dy + 3, 5, 4); x.fillStyle = Math.floor(T * 4) % 2 ? '#ff5a4a' : '#3fbf6a'; x.fillRect(dx + 4, dy + 1, 2, 1); } }
+    x.save(); x.globalCompositeOperation = 'lighter';
+    (LOGI.sun || []).forEach((sx, k) => { const a = .07 + .015 * Math.sin(T * .8 + k); x.fillStyle = `rgba(255,250,225,${a.toFixed(3)})`; x.beginPath(); x.moveTo(sx - 18, 6); x.lineTo(sx + 18, 6); x.lineTo(sx + 34, LOGI.floorY + 50); x.lineTo(sx - 2, LOGI.floorY + 50); x.fill(); });   // 天窗照下來的光
+    LOGI.lamps.forEach((lx, k) => glow(lx, 16, 26, .12, '255,236,190'));
+    LOGI.beacons.forEach(([bx, by], k) => { if (Math.floor(T * 2.5 + k) % 2) glow(bx, by, 14, .55, '255,150,40'); });   // 堆高機、貨車的警示燈
+    LOGI.docks.forEach(([dx, dy], k) => { const on = (T + k * 3) % 8 < 4; glow(dx, dy, 8, .6, on ? '80,255,120' : '255,70,60'); x.fillStyle = on ? '#3fbf6a' : '#d9432f'; x.fillRect(dx - 1, dy - 1, 3, 3); });   // 月台燈：綠＝可以靠、紅＝裝貨中
+    x.restore();
+  }
+  function reskin(cv, ind, L, seats, door, name) { if (ind === 'logi') return paintLogi(cv, seats || [], door, L, name); if (ind === 'club') paintClub(cv, seats || [], door, L, name); else if (ind === 'gang') paintGang(cv, seats || [], door, L); else if (ind === 'loan') paintLoan(cv, seats || [], door, L); }
 
   // ===== 地下錢莊：整個場景重畫成老派「帳房」（只借蘿蔔和金幣，催收靠唱歌）=====
   // 上半米黃灰泥牆、下半綠磁磚、磨石子地；櫃台窗口（鐵欄杆＋後面的帳簿架）、「有借有還」紅匾、大算盤、日曆、招財貓（手會招，在 overlay 畫）、
@@ -469,6 +661,7 @@
       x.fillStyle = '#f3ecd8'; x.fillRect(cx - 1, cy - 4 - up, 3, 5 + up); x.fillRect(cx - 1, cy - 6 - up, 4, 3); x.fillStyle = '#e88a8a'; x.fillRect(cx, cy - 5 - up, 2, 1); }
   }
   function overlay(x, cv, ind, T) {
+    if (ind === 'logi') return LOGI.lamps && overlayLogi(x, cv, T);
     if (ind === 'loan') return LOAN.fans && overlayLoan(x, cv, T);
     if (ind === 'gang') return GANG.lamps && overlayGang(x, cv, T);
     if (ind !== 'club' || !CLUB.chand) return;
@@ -496,6 +689,10 @@
     captain: [17, 47], cat: [27, 22], dog: [21, 35], mole: [17, 27], xiaowu: [21, 32], nugget: [27, 26], julie: [32, 19], 'julie-sleep': [26, 33], yaya: [19, 29] };
   function outfit(x, key, ox, oy, ind) {
     const n = NECK[key.replace(/-c\d$/, '')]; if (!n) return; const cx = ox + n[0], cy = oy + n[1];
+    if (ind === 'logi') {   // 物流：反光背心（兩條橘色肩帶＋一條銀色反光條）
+      x.fillStyle = '#f08a24'; for (let r = 0; r < 6; r++) { x.fillRect(cx - 4 - (r >> 1), cy + r, 2, 1); x.fillRect(cx + 3 + (r >> 1), cy + r, 2, 1); }
+      x.fillStyle = '#e8eef2'; x.fillRect(cx - 6, cy + 4, 3, 1); x.fillRect(cx + 4, cy + 4, 3, 1); return;
+    }
     if (ind === 'loan') {   // 地下錢莊：袖套（不好畫）改成胸前別一枝紅筆＋一顆金色算盤珠胸針
       x.fillStyle = '#a8281e'; x.fillRect(cx + 2, cy + 1, 1, 5); x.fillStyle = '#f3ecd0'; x.fillRect(cx + 2, cy, 1, 1); x.fillStyle = '#8a5a2e'; x.fillRect(cx - 3, cy + 1, 3, 2); x.fillStyle = '#e0b84a'; x.fillRect(cx - 2, cy + 1, 1, 1); return;
     }
@@ -509,6 +706,6 @@
   }
 
   // 畫縮圖會蓋掉「現在這間」記下的燈、招牌位置：畫之前 snap() 存起來、畫完 restore() 放回去（2026-12-03 縮圖也換主題）
-  const snap = () => ({ CLUB, GANG, LOAN }), restore = s => { if (s) { CLUB = s.CLUB; GANG = s.GANG; LOAN = s.LOAN; } };
-  window.CompanyThemes = { has: ind => ind === 'club' || ind === 'gang' || ind === 'loan', WORDS, reskin, overlay, outfit, NECK, snap, restore };
+  const snap = () => ({ CLUB, GANG, LOAN, LOGI }), restore = s => { if (s) { CLUB = s.CLUB; GANG = s.GANG; LOAN = s.LOAN; LOGI = s.LOGI; } };
+  window.CompanyThemes = { preview: { logi: true }, has: ind => ind === 'club' || ind === 'gang' || ind === 'loan' || ind === 'logi', WORDS, reskin, overlay, outfit, NECK, snap, restore };
 })();
