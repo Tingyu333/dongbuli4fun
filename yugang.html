@@ -176,7 +176,7 @@
     const COIN = { silver: 15, gold: 35, gem: 200, chest: 2000, pearl: 50 };
     // 工資（使用者 2026-12-04 定的：「跟礦坑差不多」，一缸真人 5～10 分鐘，一分鐘大約 $10,000；沒過缸給一點出勤費）
     // 試玩版只算給玩家看，不進錢包；上線時接 Wallet.earn
-    const WAGE = [60000, 90000, 120000, 160000], ALL_CLEAR = 100000;   // 過一到四缸；四缸都過再加
+    const WAGE = [70000, 100000, 130000, 180000], ALL_CLEAR = 120000;   // 過一到四缸；四缸都過再加（2026-12-05 使用者：四缸全過湊 60 萬，原本 6/9/12/16 萬＋10 萬＝53 萬）
     const FAIL_PER_MIN = 2000, FAIL_CAP = 20000;                        // 沒過缸：照玩了幾分鐘給，最多 $20,000
     const wageText = n => '$' + n.toLocaleString('en-US');
     const FEED_COST = 5, FISH_MAX = 24;
