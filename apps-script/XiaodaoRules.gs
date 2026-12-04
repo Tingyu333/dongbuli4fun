@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：4c249205c4（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '4c249205c4';
+// 版本：b1d74b1d92（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'b1d74b1d92';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -219,6 +219,21 @@ var XIAODAO_RULES_VER = '4c249205c4';
     pic3: { name: '掛鐘', cat: '掛畫', tier: '平價', note: '掛北牆', w: 1, h: 0, kind: 'pic', price: 1000, colors: [{ n: '原色', sw: '#8a5a36' },{ n: '白', sw: '#ece7dc' },{ n: '粉紅', sw: '#e3a3b1' }] },
     pic4: { name: '圓鏡', cat: '掛畫', tier: '平價', note: '掛北牆', w: 2, h: 0, kind: 'pic', price: 1200, colors: [{ n: '金', sw: '#d4a83c' },{ n: '白', sw: '#ece7dc' },{ n: '粉紅', sw: '#e3a3b1' }] },
     music1: { name: '平台鋼琴', cat: '樂器', tier: '豪華', note: '', w: 3, h: 3, kind: 'four', price: 150000, colors: [{ n: '黑', sw: '#3d4246' },{ n: '白', sw: '#efe9df' }] },
+    // 2026-12-04 一般家具擴充（使用者：一般款、全年都賣，53 件＋8 款壁紙地板，分五批做）：furn2 是第幾批；還沒上線，xiaodao.html 的 FURN2_ON 沒打開時商店看不到（後端照樣認得，上線前要貼新的 XiaodaoRules.gs）
+    // 第 1 批：新分類「浴室」「寵物」「老家」
+    bath1: { name: '洗手台', cat: '浴室', furn2: 1, tier: '平價', note: '靠牆・圓鏡加小檯面', w: 1, h: 1, kind: 'wall', price: 900, colors: [{ n: '白', sw: '#efe9df' },{ n: '淺木', sw: '#c48d5c' },{ n: '胡桃木', sw: '#8a5a34' }] },
+    bath2: { name: '馬桶', cat: '浴室', furn2: 1, tier: '平價', note: '靠牆', w: 1, h: 1, kind: 'wall', price: 700, colors: [{ n: '蓋上', sw: '#f3efe6' },{ n: '掀開', sw: '#a9cfd9' }] },
+    bath3: { name: '淋浴間', cat: '浴室', furn2: 1, tier: '高級', note: '靠牆・霧面玻璃門', w: 2, h: 2, kind: 'wall', price: 6500, colors: [{ n: '銀框', sw: '#c3c8c9' },{ n: '黑框', sw: '#3d4246' },{ n: '金框', sw: '#c9a24a' }] },
+    bath4: { name: '貓腳浴缸', cat: '浴室', furn2: 1, tier: '高級', note: '白瓷、金色貓腳', w: 3, h: 2, kind: 'four', price: 12000, colors: [{ n: '白', sw: '#f3efe6' },{ n: '粉紅', sw: '#e3a3b1' },{ n: '墨綠', sw: '#3f5a4a' }] },
+    bath5: { name: '檜木泡澡桶', cat: '浴室', furn2: 1, tier: '豪華', note: '晚上冒熱氣', w: 2, h: 2, kind: 'one', price: 68000, colors: [{ n: '原色', sw: '#e0c08a' }] },
+    pet1: { name: '貓跳台', cat: '寵物', furn2: 1, tier: '高級', note: '三層・頂上睡著一隻店貓', w: 2, h: 2, kind: 'four', price: 5800, colors: [{ n: '米', sw: '#ddd0b4' },{ n: '灰', sw: '#8f8c87' },{ n: '粉紅', sw: '#e3a3b1' }] },
+    pet2: { name: '狗屋', cat: '寵物', furn2: 1, tier: '平價', note: '紅屋頂・門口一個碗', w: 2, h: 2, kind: 'four', price: 1800, colors: [{ n: '原木', sw: '#c9a072' },{ n: '白', sw: '#efe9df' },{ n: '藍', sw: '#7d9cbd' }] },
+    pet3: { name: '鳥籠架', cat: '寵物', furn2: 1, tier: '高級', note: '金籠裡一隻黃鳥、白籠裡一隻藍鳥', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '金', sw: '#d4a83c' },{ n: '白', sw: '#efe9df' }] },
+    old1: { name: '紅色塑膠椅', cat: '老家', furn2: 1, tier: '平價', note: '辦桌那種', w: 1, h: 1, kind: 'one', price: 200, colors: [{ n: '一張', sw: '#c8302a' },{ n: '疊成一疊', sw: '#a8281f' }] },
+    old2: { name: '辦桌圓桌', cat: '老家', furn2: 1, tier: '平價', note: '辦桌那種・鋪塑膠桌巾、中間一個轉盤', w: 3, h: 3, kind: 'one', price: 800, colors: [{ n: '紅', sw: '#c8302a' },{ n: '粉紅', sw: '#e88f9c' },{ n: '白', sw: '#f3efe6' }] },
+    old3: { name: '大同電鍋', cat: '老家', furn2: 1, tier: '平價', note: '放在小板凳上', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '綠', sw: '#86b394' },{ n: '紅', sw: '#c8432f' }] },
+    old4: { name: '神明桌', cat: '老家', furn2: 1, tier: '高級', note: '靠牆・紅燈、香爐，晚上紅光', w: 3, h: 1, kind: 'wall', price: 13000, colors: [{ n: '紅木', sw: '#7a3226' },{ n: '原木', sw: '#a8784a' }] },
+    old5: { name: '老式電風扇', cat: '老家', furn2: 1, tier: '平價', note: '藍色扇葉', w: 1, h: 1, kind: 'one', price: 800, colors: [{ n: '米白', sw: '#ece4d0' },{ n: '淺綠', sw: '#a8c8b0' }] },
     // 2026-12-03 聖誕系列 21 件（使用者：完整系列、湊 20 件，審稿後加一款 4×3 大地毯；12 月整個月賣、明年 12 月再回來；買到的永遠留著）：season: 'xmas'，商店「聖誕」分頁只有 12 月看得到，買的時候照台灣日期檢查（seasonOpen）
     xmas1: { name: '大聖誕樹', cat: '聖誕', season: 'xmas', tier: '高級', note: '晚上彩燈會亮', w: 2, h: 2, kind: 'one', price: 12000, colors: [{ n: '綠・彩燈', sw: '#4f7a3e' },{ n: '綠・暖白燈', sw: '#5e8a46' },{ n: '白・金', sw: '#efe9df' }] },
     xmas2: { name: '桌上小聖誕樹', cat: '聖誕', season: 'xmas', tier: '平價', note: '小圓桌上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '綠', sw: '#5e8a46' },{ n: '白', sw: '#efe9df' }] },
@@ -384,8 +399,8 @@ var XIAODAO_RULES_VER = '4c249205c4';
   const zodiacOf = y => (y - 2020 + 1200) % 12;   // 2020 鼠 → 0；2027 羊 → 7
   const seasonOpen = (k, now, f) => { if (!k || !SEASONS[k]) return true; if (k === 'cny') { const y = cnyYear(now); return !!y && (f == null || f.zodiac == null || zodiacOf(y) === f.zodiac); } if (SEASONS[k].lunar) return !!lunarYear(k, now); return twMonth(now) === SEASONS[k].month; };
   // 地板、壁紙：木地板、米色條紋送的，其他買一次就每一間都能用
-  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }, { n: '燒杉木地板', p: 4000, season: 'halloween' }, { n: '南瓜格子磚', p: 3000, season: 'halloween' }];
-  const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }, { n: '青海波', p: 3000, season: 'duanwu' }, { n: '竹林', p: 3000, season: 'duanwu' }, { n: '銀河', p: 3500, season: 'qixi' }, { n: '藕粉雲紋', p: 3000, season: 'qixi' }, { n: '桂花', p: 3000, season: 'zhongqiu' }, { n: '秋夜', p: 3500, season: 'zhongqiu' }, { n: '紫夜蝙蝠', p: 3500, season: 'halloween' }, { n: '障子紅葉', p: 4000, season: 'halloween' }];
+  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }, { n: '燒杉木地板', p: 4000, season: 'halloween' }, { n: '南瓜格子磚', p: 3000, season: 'halloween' }, { n: '浴室防滑磚', p: 3500, furn2: 1 }];
+  const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }, { n: '青海波', p: 3000, season: 'duanwu' }, { n: '竹林', p: 3000, season: 'duanwu' }, { n: '銀河', p: 3500, season: 'qixi' }, { n: '藕粉雲紋', p: 3000, season: 'qixi' }, { n: '桂花', p: 3000, season: 'zhongqiu' }, { n: '秋夜', p: 3500, season: 'zhongqiu' }, { n: '紫夜蝙蝠', p: 3500, season: 'halloween' }, { n: '障子紅葉', p: 4000, season: 'halloween' }, { n: '白磁磚', p: 3000, furn2: 1 }];
   const STYLE0 = { floor: 1, paper: 0 };
   // 每一階的家有哪幾層、哪幾間（格數；block 是樓梯，不能擺）。同一個 id 的房間升級後還在，裡面的家具擺得下就留著
   // 樓梯（2026-11-27）：一樓客廳和二樓臥室都在 [9, 6, 2, 4]，上下對齊；一樓往北走上去，最下面一階前面留兩格
