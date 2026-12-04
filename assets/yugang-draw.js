@@ -39,7 +39,7 @@
     return s;
   }
   function blit(c, s, x, y, o = {}) {
-    c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); c.scale(o.flip ? -1 : 1, o.flipY ? -1 : 1); if (o.alpha != null) c.globalAlpha = o.alpha;
+    c.save(); c.translate(x, y); if (o.rot) c.rotate(o.rot); const k = o.scale || 1; c.scale((o.flip ? -1 : 1) * k, (o.flipY ? -1 : 1) * k); if (o.alpha != null) c.globalAlpha = o.alpha;
     c.drawImage(s.cv, -s.w / 2, -s.h / 2, s.w, s.h); c.restore();
   }
 
@@ -209,7 +209,7 @@
     [[0, '#eafcf6'], [.08, '#c6f3ec'], [.3, '#93e2e4'], [.6, '#62cde0'], [.84, '#48bcdb'], [1, '#4cc2cf']],
     [[0, '#f0fbf2'], [.08, '#cdf3e0'], [.3, '#9de3d2'], [.6, '#66cfc6'], [.84, '#4bbcb8'], [1, '#52c0b0']],
     [[0, '#f2f7fd'], [.08, '#d3ecfb'], [.3, '#a3d6f3'], [.6, '#70bde9'], [.84, '#55a9de'], [1, '#5eb3d6']],
-    [[0, '#fbf6fb'], [.08, '#ecdff4'], [.3, '#c9c4ec'], [.6, '#98b4e4'], [.84, '#7aa3da'], [1, '#7cb0cf']],
+    [[0, '#fff6fb'], [.08, '#fbe1f1'], [.3, '#ecc8f1'], [.6, '#cdb5f3'], [.84, '#ae9ff0'], [1, '#b7a6e6']],
   ];
   function background(W, H, SURF, SAND, tint = 0) {
     const out = canvas(W, H), c = out.getContext('2d'); c.scale(DPR, DPR);
@@ -312,14 +312,14 @@
       c.fillStyle = 'rgba(255,255,255,.92)'; ell(c, mx, my, 15, 15); c.fill(); c.setLineDash([3.5, 3]); c.strokeStyle = '#b33a2f'; c.lineWidth = 2; ell(c, mx, my, 15, 15); c.stroke(); c.setLineDash([]);
       c.fillStyle = '#b33a2f'; c.font = "700 13px 'Noto Sans TC', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('剪', mx, my + .5);
     }
-    c.save(); c.beginPath(); c.rect(-10, -20, 150, 60); c.clip(); c.drawImage(head.cv ? head.cv : head, 46 - 50, 30 - 50, 100, 100); c.restore();
+    c.save(); c.beginPath(); c.rect(-10, -20, 150, 96); c.clip(); c.drawImage(head.cv ? head.cv : head, 46 - 50, 34 - 50, 100, 100); c.restore();   // 妹妹：只露半顆頭像在偷看 → 整顆頭露出來
     ell(c, 84, 37, 6, 5); c.fillStyle = '#c9c3cb'; c.fill(); ell(c, 84, 37, 6, 5); ink(c, 1, 1.6);
     ell(c, 72, 42, 8, 7); c.fillStyle = '#8b8792'; c.fill(); ell(c, 72, 42, 8, 7); ink(c); ell(c, 74, 43, 3.4, 2.8); c.fillStyle = '#3c3940'; c.fill();
   }
   const mole = () => stickerCanvas(70, 70, o => { o.save(); o.beginPath(); o.arc(0, 0, 30, 0, TAU); o.clip(); o.scale(.62, .62); art(o, 'mole'); o.restore(); blush(o, -13, 9, 4); blush(o, 13, 9, 4); });
   const nugget = () => stickerCanvas(64, 64, o => { o.save(); o.beginPath(); o.arc(0, 0, 27, 0, TAU); o.clip(); o.scale(.56, .56); art(o, 'nugget'); o.restore(); });
-  const julie = () => stickerCanvas(96, 84, o => {
-    o.translate(0, -10);
+  const julie = () => stickerCanvas(100, 100, o => {
+    o.translate(0, 4);
     o.beginPath(); o.ellipse(4, 14, 30, 17, 0, 0, TAU); o.fillStyle = rg(o, -6, 6, 2, 4, 14, 32, [[0, '#ffffff'], [1, '#e9e6df']]); o.fill();
     o.beginPath(); o.moveTo(28, 6); o.quadraticCurveTo(42, -4, 38, 12); o.closePath(); o.fill();
     o.fillStyle = '#f1eee7'; o.beginPath(); o.ellipse(10, 10, 14, 7, -0.25, 0, TAU); o.fill();
@@ -342,11 +342,12 @@
     }
     if (k === 'more') { pellet(x, 12, 18); pellet(x, 19, 13); x.fillStyle = '#b33a2f'; x.font = "700 11px 'Noto Sans TC', sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('+1', 30, 17); }
     if (k === 'piranha') { x.save(); x.translate(21, 16); piranha(x, .5); x.restore(); }
-    if (k === 'swat') {
-      x.save(); x.translate(18, 17); x.rotate(-0.6);
-      x.beginPath(); x.roundRect(-14, -5, 28, 10, 4); x.fillStyle = lin(x, 0, -5, 0, 5, [[0, '#f8f4ea'], [1, '#d9d2c4']]); x.fill(); x.beginPath(); x.roundRect(-14, -5, 28, 10, 4); ink(x, 1, 1.6);
-      x.strokeStyle = 'rgba(90,80,70,.5)'; x.lineWidth = .8; [-8, -4, 0].forEach(px => { x.beginPath(); x.moveTo(px, -2.5); x.lineTo(px + 5, -2.5); x.stroke(); });
-      x.strokeStyle = '#b33a2f'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(7, -5); x.lineTo(7, 5); x.stroke();
+    if (k === 'swat') {   // 藍白拖（2026-12-04 使用者選的，取代「趕壞人」）
+      x.save(); x.translate(19, 17); x.rotate(-0.5);
+      const sole = () => { x.beginPath(); x.ellipse(0, 0, 15, 6.5, 0, 0, TAU); };
+      sole(); x.fillStyle = '#f4f2ec'; x.fill(); sole(); ink(x, 1, 1.6);
+      x.fillStyle = '#3f7fd0'; x.beginPath(); x.ellipse(0, 0, 15, 6.5, 0, 0, TAU); x.save(); x.clip(); x.fillRect(-16, 2.5, 32, 6); x.restore();
+      x.beginPath(); x.moveTo(-2, -6); x.quadraticCurveTo(3, 0, -2, 6); x.lineTo(4, 6); x.quadraticCurveTo(9, 0, 4, -6); x.closePath(); x.fillStyle = '#3f7fd0'; x.fill(); ink(x, 1, 1.4);
       x.restore();
       x.strokeStyle = OUT; x.lineWidth = 1.4; x.lineCap = 'round'; [[31, 5, 35, 2], [33, 11, 38, 11], [31, 17, 35, 20]].forEach(([a, b, cc, d]) => { x.beginPath(); x.moveTo(a, b); x.lineTo(cc, d); x.stroke(); });
     }
@@ -354,15 +355,25 @@
       x.save(); x.translate(20, 16); x.rotate(-0.08);
       x.beginPath(); x.roundRect(-13, -9, 26, 18, 2.5); x.fillStyle = '#fffaf4'; x.fill(); x.strokeStyle = '#b33a2f'; x.lineWidth = 1.6; x.stroke();
       x.setLineDash([2, 2]); x.beginPath(); x.moveTo(5, -9); x.lineTo(5, 9); x.stroke(); x.setLineDash([]);
-      x.fillStyle = '#b33a2f'; x.font = "700 8px 'Noto Serif TC', serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('升', -4, -2.5); x.fillText('級', -4, 5);
+      x.fillStyle = '#b33a2f'; x.font = "700 8px 'Noto Serif TC', serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('換', -4, -2.5); x.fillText('缸', -4, 5);
       x.beginPath(); x.arc(9.5, 0, 2.2, 0, TAU); x.fill();
       x.restore();
     }
   }
 
+  // 魚缸空了：鼴鼠哭哭（兩條淚、一滴往下掉）
+  function tears(c, x, y, t) {
+    c.save(); c.translate(x, y);
+    [-1, 1].forEach(k => {
+      c.beginPath(); c.moveTo(k * 7, -2); c.quadraticCurveTo(k * 9, 6, k * 8, 12); c.strokeStyle = 'rgba(120,200,235,.95)'; c.lineWidth = 2.4; c.lineCap = 'round'; c.stroke();
+      const d = (t * 1.4 + (k > 0 ? .5 : 0)) % 1;
+      c.beginPath(); c.ellipse(k * 8, 12 + d * 16, 2.2, 3, 0, 0, TAU); c.fillStyle = `rgba(150,215,240,${1 - d})`; c.fill();
+    });
+    c.restore();
+  }
   window.YD = {
     OUT, TAU, setDPR: d => { DPR = d; CACHE.clear(); }, ell, ink, lin, rg, sprite, blit, stickerCanvas,
     guppy, koi, piranha, hungryMark, coin, pellet, bubble, background, shimmer,
-    catDiver, raccoonHead, raccoonRig, mole, nugget, julie, icon,
+    catDiver, raccoonHead, raccoonRig, mole, nugget, julie, icon, tears,
   };
 })();
