@@ -117,6 +117,11 @@
   // ---------- 硬幣、寶石、飼料、泡泡 ----------
   function coin(c, kind) {
     if (kind === 'chest') { chest(c); return; }
+    if (kind === 'pearl') {   // 珍珠（點貝殼養出來的）
+      c.fillStyle = rg(c, -4, -4, 1, 0, 0, 10, [[0, '#ffffff'], [.5, '#f6eefa'], [1, '#d8c8e8']]); ell(c, 0, 0, 9.5, 9.5); c.fill(); ink(c);
+      c.fillStyle = 'rgba(255,200,230,.5)'; ell(c, 3, 3, 4, 3); c.fill(); c.fillStyle = '#fff'; ell(c, -3.4, -3.6, 2.6, 1.8); c.fill();
+      return;
+    }
     if (kind === 'gem') {
       c.beginPath(); c.moveTo(0, -13); c.lineTo(11, -4); c.lineTo(0, 14); c.lineTo(-11, -4); c.closePath();
       c.fillStyle = lin(c, -10, -12, 10, 12, [[0, '#e8fdff'], [.45, '#6fdcf0'], [1, '#2b93c9']]); c.fill(); ink(c);
@@ -496,10 +501,109 @@
     });
     c.restore();
   }
+
+  // ---------- 每缸的王（2026-12-04 使用者：每缸一隻 BOSS）----------
+  // 一缸：浣熊大王親自下水（戴玻璃潛水頭盔、紅披風在水裡飄），臉朝左
+  function raccoonDiver() {
+    return stickerCanvas(180, 150, o => {
+      // 尾巴（一圈一圈）
+      // 蓬蓬的大尾巴（妹妹：一截一截的像吸塵器管子 → 改成往上翹、一節比一節粗的蓬尾巴）
+      o.save(); o.translate(40, 8); o.rotate(-.95);
+      const tailP = () => { o.beginPath(); o.moveTo(0, -7); o.bezierCurveTo(14, -12, 34, -15, 44, -6); o.quadraticCurveTo(48, 0, 44, 6); o.bezierCurveTo(34, 15, 14, 12, 0, 7); o.closePath(); };
+      tailP(); o.fillStyle = lin(o, 0, 0, 46, 0, [[0, '#bdb6af'], [1, '#d6d0c9']]); o.fill();
+      o.save(); tailP(); o.clip(); o.fillStyle = '#4a4442'; [12, 26, 39].forEach(a => { o.beginPath(); o.ellipse(a, 0, 4.5, 16, 0, 0, TAU); o.fill(); }); o.restore();
+      o.restore();
+      // 紅披風（往後飄）
+      o.beginPath(); o.moveTo(-18, -10); o.bezierCurveTo(10, -26, 44, -18, 62, -30); o.quadraticCurveTo(58, -6, 66, 10); o.bezierCurveTo(40, 6, 16, 14, -6, 10); o.closePath();
+      o.fillStyle = lin(o, -18, -10, 66, 0, [[0, '#d8443a'], [1, '#a92c24']]); o.fill();
+      o.strokeStyle = 'rgba(255,255,255,.3)'; o.lineWidth = 1.4; [[0, -12, 50, -20], [4, 2, 56, 2]].forEach(([a, b, x2, y2]) => { o.beginPath(); o.moveTo(a, b); o.quadraticCurveTo(28, b - 6, x2, y2); o.stroke(); });
+      // 身體、手腳
+      o.beginPath(); o.ellipse(10, 8, 30, 20, -0.05, 0, TAU); o.fillStyle = rg(o, 2, -2, 4, 10, 8, 34, [[0, '#cfc9c2'], [.7, '#a39c95'], [1, '#8b847e']]); o.fill();
+      o.save(); o.beginPath(); o.ellipse(10, 8, 30, 20, -0.05, 0, TAU); o.clip(); o.fillStyle = '#efe9e2'; o.beginPath(); o.ellipse(6, 22, 24, 9, 0, 0, TAU); o.fill(); o.restore();
+      [[-12, 24, -.4], [24, 26, .3], [36, 20, .6]].forEach(([a, b, r]) => { o.beginPath(); o.ellipse(a, b, 9, 5.5, r, 0, TAU); o.fillStyle = '#4a4442'; o.fill(); });
+      // 白毛領
+      [-22, -16, -10, -4].forEach((a, i) => { o.beginPath(); o.arc(a + 4, -10 + (i % 2) * 3, 6, 0, TAU); o.fillStyle = '#fffaf2'; o.fill(); });
+      // 頭（網站的浣熊大王）＋玻璃潛水頭盔
+      o.save(); o.translate(-40, -14); o.scale(.62, .62);
+      o.save(); o.beginPath(); o.arc(0, 0, 44, 0, TAU); o.clip(); art(o, 'raccoon'); o.restore();
+      o.restore();
+      o.beginPath(); o.arc(-40, -16, 34, 0, TAU); o.fillStyle = 'rgba(190,235,255,.28)'; o.fill(); o.strokeStyle = 'rgba(255,255,255,.95)'; o.lineWidth = 2.4; o.stroke();
+      o.strokeStyle = 'rgba(255,255,255,.75)'; o.lineWidth = 3; o.lineCap = 'round'; o.beginPath(); o.arc(-40, -16, 27, 3.6, 4.4); o.stroke();
+      o.beginPath(); o.ellipse(-36, 16, 24, 6, 0, 0, TAU); o.fillStyle = lin(o, -60, 0, -12, 0, [[0, '#d9a64a'], [.5, '#ffe08a'], [1, '#b8862e']]); o.fill(); o.strokeStyle = OUT; o.lineWidth = 2; o.stroke();
+      [-52, -36, -20].forEach(a => { o.fillStyle = '#8a6a2a'; ell(o, a, 16, 1.6, 1.6); o.fill(); });
+    });
+  }
+  // 三缸：青江菜船長的潛水艇（黃色、圓窗看得到船長、潛望鏡、後面螺旋槳），臉朝左
+  function submarine() {
+    return stickerCanvas(180, 120, o => {
+      // 潛望鏡、艦橋
+      o.beginPath(); o.roundRect(8, -50, 6, 26, 2); o.fillStyle = '#c9a43a'; o.fill(); o.beginPath(); o.roundRect(-2, -54, 16, 8, 3); o.fill();
+      o.beginPath(); o.roundRect(-10, -34, 40, 20, 8); o.fillStyle = lin(o, 0, -34, 0, -14, [[0, '#ffe27a'], [1, '#f0bd32']]); o.fill(); o.strokeStyle = OUT; o.lineWidth = 2; o.stroke();
+      // 船身
+      o.beginPath(); o.ellipse(4, 2, 62, 26, 0, 0, TAU); o.fillStyle = rg(o, -14, -12, 4, 4, 2, 66, [[0, '#fff2a8'], [.6, '#ffd24a'], [1, '#e2a321']]); o.fill();
+      o.save(); o.beginPath(); o.ellipse(4, 2, 62, 26, 0, 0, TAU); o.clip();
+      o.fillStyle = '#7fbf5a'; o.fillRect(-60, 12, 130, 20);   // 青江菜綠的船底
+      o.fillStyle = 'rgba(255,255,255,.45)'; o.beginPath(); o.ellipse(-6, -14, 40, 5, -0.05, 0, TAU); o.fill(); o.restore();
+      o.beginPath(); o.ellipse(4, 2, 62, 26, 0, 0, TAU); o.strokeStyle = OUT; o.lineWidth = 2; o.stroke();
+      [16, 34].forEach(a => { o.fillStyle = '#c9a43a'; ell(o, a, 2, 3.2, 3.2); o.fill(); });
+      // 螺旋槳
+      o.save(); o.translate(68, 2); [[0, -12], [0, 12]].forEach(([a, b]) => { o.beginPath(); o.ellipse(a, b * .7, 5, 9, 0, 0, TAU); o.fillStyle = '#b8862e'; o.fill(); o.strokeStyle = OUT; o.lineWidth = 1.6; o.stroke(); }); o.restore();
+      // 圓窗：船長
+      o.beginPath(); o.arc(-28, 0, 22, 0, TAU); o.fillStyle = '#d7f2fb'; o.fill();
+      o.save(); o.beginPath(); o.arc(-28, 0, 19.5, 0, TAU); o.clip(); o.translate(-28, 9); o.scale(.56, .56); art(o, 'captain'); o.restore();   // 妹妹：船長太小看不清楚 → 放大
+      o.beginPath(); o.arc(-28, 0, 20.5, 0, TAU); o.strokeStyle = '#b8862e'; o.lineWidth = 4; o.stroke(); o.beginPath(); o.arc(-28, 0, 22.5, 0, TAU); o.strokeStyle = OUT; o.lineWidth = 1.6; o.stroke();
+      o.strokeStyle = 'rgba(255,255,255,.85)'; o.lineWidth = 2; o.lineCap = 'round'; o.beginPath(); o.arc(-28, 0, 13, 3.7, 4.5); o.stroke();
+      o.fillStyle = '#b33a2f'; o.font = "700 12px 'Noto Serif TC', serif"; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText('絆', 26, -24);
+    });
+  }
+  // 魚雷：灰色、紅頭（臉朝右，畫的時候轉方向）
+  function torpedo(c) {
+    c.save();
+    c.beginPath(); c.roundRect(-12, -4.5, 22, 9, 4.5); c.fillStyle = lin(c, 0, -5, 0, 5, [[0, '#e6edf2'], [1, '#93a3b0']]); c.fill(); ink(c, 1, 1.6);
+    c.beginPath(); c.arc(9, 0, 4.6, -Math.PI / 2, Math.PI / 2); c.fillStyle = '#e0573f'; c.fill(); ink(c, 1, 1.4);
+    c.beginPath(); c.moveTo(-12, 0); c.lineTo(-17, -5); c.lineTo(-17, 5); c.closePath(); c.fillStyle = '#93a3b0'; c.fill(); ink(c, 1, 1.4);
+    c.restore();
+  }
+  // 四缸：店貓變臉時頭上的紅臉（「怒」字印）
+  function oniMark(c, x, y, a, sc = 1) {
+    c.save(); c.translate(x, y); c.rotate(-0.12); c.scale(sc, sc); c.globalAlpha = a;
+    c.fillStyle = '#fffaf4'; c.beginPath(); c.roundRect(-13, -13, 26, 26, 3); c.fill(); c.strokeStyle = '#b33a2f'; c.lineWidth = 2.4; c.stroke();
+    c.fillStyle = '#b33a2f'; c.font = "700 16px 'Noto Serif TC', serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('怒', 0, 1);
+    c.restore();
+  }
+
+  // ---------- 魚缸擺設可以點（2026-12-04 使用者）----------
+  // 石頭後面探頭的小螃蟹（只畫上半身）
+  function crab(c, x, y, wave) {
+    c.save(); c.translate(x, y);
+    [[-1, 1], [1, 1]].forEach(([s]) => { c.save(); c.translate(s * 12, -6); c.rotate(s * (.5 + wave * .4)); c.beginPath(); c.ellipse(0, -8, 5, 7, 0, 0, TAU); c.fillStyle = '#f2785a'; c.fill(); ink(c, 1, 1.4); c.beginPath(); c.moveTo(-2, -14); c.lineTo(0, -9); c.lineTo(2, -14); c.strokeStyle = OUT; c.lineWidth = 1.4; c.stroke(); c.restore(); });
+    c.beginPath(); c.ellipse(0, 2, 14, 9, 0, Math.PI, TAU); c.closePath(); c.fillStyle = rg(c, -4, -4, 1, 0, 0, 14, [[0, '#ffb08f'], [1, '#e85f40']]); c.fill(); ink(c, 1, 1.6);
+    [[-5, -9], [5, -9]].forEach(([a, b]) => { c.strokeStyle = OUT; c.lineWidth = 1.4; c.beginPath(); c.moveTo(a, -5); c.lineTo(a, b); c.stroke(); c.fillStyle = '#fff'; ell(c, a, b - 1, 2.6, 2.6); c.fill(); ink(c, 1, 1.1); c.fillStyle = OUT; ell(c, a + .4, b - .8, 1.2, 1.3); c.fill(); });
+    blush(c, -7, -1, 2.4); blush(c, 7, -1, 2.4);
+    c.restore();
+  }
+  // 打開的貝殼（上蓋翻起來）
+  function shellOpen(c, x, y) {
+    c.save(); c.translate(x, y);
+    c.beginPath(); c.moveTo(-9, 3); c.quadraticCurveTo(0, 8, 9, 3); c.quadraticCurveTo(0, 1, -9, 3); c.fillStyle = '#f6b9b0'; c.fill(); ink(c, 1, 1.4);
+    c.save(); c.translate(0, 1); c.rotate(-0.1); c.beginPath(); c.moveTo(-9, 0); c.quadraticCurveTo(-10, -16, 0, -17); c.quadraticCurveTo(10, -16, 9, 0); c.quadraticCurveTo(0, -3, -9, 0); c.fillStyle = lin(c, 0, -17, 0, 0, [[0, '#fff1ec'], [1, '#f6b9b0']]); c.fill(); ink(c, 1, 1.6); c.restore();
+    c.restore();
+  }
+  // 籤紙（點鳥居抽的）
+  function kuji(c, x, y, word, a) {
+    c.save(); c.translate(x, y); c.globalAlpha = a; c.rotate(-0.06);
+    c.fillStyle = '#fffdf8'; c.beginPath(); c.roundRect(-13, -26, 26, 52, 2); c.fill(); c.strokeStyle = OUT; c.lineWidth = 1.6; c.stroke();
+    c.strokeStyle = '#b33a2f'; c.lineWidth = 1; c.strokeRect(-9, -22, 18, 44);
+    c.fillStyle = word[0] === '大' || word === '吉' || word[1] === '吉' ? '#b33a2f' : '#4a4a4a'; c.font = "700 13px 'Noto Serif TC', serif"; c.textAlign = 'center'; c.textBaseline = 'middle';
+    [...word].forEach((ch, i, arr) => c.fillText(ch, 0, (i - (arr.length - 1) / 2) * 15));
+    c.restore();
+  }
+
   window.YD = {
     OUT, TAU, setDPR: d => { DPR = d; CACHE.clear(); }, ell, ink, lin, rg, sprite, blit, stickerCanvas,
     guppy, koi, piranha, hungryMark, coin, pellet, bubble, background, shimmer,
     catDiver, raccoonHead, raccoonRig, mole, nugget, julie, icon, tears,
     breeder, arowana, chest, dogDiver, angryMark, boat, anchor, petHead,
+    raccoonDiver, submarine, torpedo, oniMark, crab, shellOpen, kuji, star, shell,
   };
 })();

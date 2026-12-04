@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/avatar.js?v=20261204a"></script>
-    <script src="assets/yugang-draw.js?v=20261204d"></script>
+    <script src="assets/yugang-draw.js?v=20261204f"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <style>
         /* 魚缸：一直點，不能捲動頁面、長按不能跳出系統選單 */
@@ -155,7 +155,7 @@
     };
     const PET_ORDER = ['mole', 'julie', 'nugget', 'xiaowu', 'appleduck', 'yaya'];
     const BRING_MAX = 3;
-    const COIN = { silver: 15, gold: 35, gem: 200, chest: 2000 };
+    const COIN = { silver: 15, gold: 35, gem: 200, chest: 2000, pearl: 50 };
     // 工資（使用者 2026-12-04 定的：「跟礦坑差不多」，一缸真人 5～10 分鐘，一分鐘大約 $10,000；沒過缸給一點出勤費）
     // 試玩版只算給玩家看，不進錢包；上線時接 Wallet.earn
     const WAGE = [60000, 90000, 120000, 160000], ALL_CLEAR = 100000;   // 過一到四缸；四缸都過再加
@@ -220,6 +220,8 @@
             mole: { x: 180, vx: 0, dir: 1 }, julie: { x: 260, dir: -1, cd: 6 }, nug: { x: 80, y: SAND - 40, cd: 0 },
             crow: { x: 60, y: SURF + 4, st: 'idle', cd: 5, tx: 0, ty: 0, coin: null }, yaya: { cd: 20, wash: 0 },
             banner: '', bannerT: 0, lost: 0, offer: null, picked: null,
+            boss: null, bossWarn: 0, bossDone: false, torps: [],
+            dec: { kuji: null, luck: 0, pearl: 15, shell: 0, star: 0, crab: 0, coral: 0 },
         };
         $('tankNo').textContent = `第 ${T.no} 缸`; $('tankName').textContent = T.name;
         SHIM = SHIM || YD.shimmer(W, SURF, SAND);
@@ -235,7 +237,7 @@
         piranha: { name: '食人魚', price: () => G.fish.length >= FISH_MAX ? null : 1000, buy: () => G.fish.push(newFish('piranha', rnd(60, 300), SURF + 40)), full: '滿了' },
         arowana: { name: '紅龍', price: () => G.fish.length >= FISH_MAX ? null : 5000, buy: () => G.fish.push(newFish('arowana', rnd(80, 280), SURF + 50)), full: '滿了' },
         swat: { name: '藍白拖', price: () => G.swat < 4 ? 800 : null, buy: () => G.swat++, lv: () => G.swat, full: '最強' },
-        egg: { name: '換缸券', price: () => G.T.egg, buy: () => { G.eggs++; if (G.eggs >= 3) clearTank(); }, egg: true },
+        egg: { name: '換缸券', price: () => G.T.egg, buy: () => { G.eggs++; if (G.eggs === 2 && !G.bossDone) G.bossWarn = 3; if (G.eggs >= 3) clearTank(); }, egg: true },   // 買第二張，王就來了
     };
     const shopEl = $('shop');
     let shopKeys = [];
@@ -251,6 +253,7 @@
         const el = e.target.closest('.slot'); if (!el || !G || G.phase !== 'play') return;
         const s = ITEMS[el.dataset.k], p = s.price();
         if (p == null) return;
+        if (s.egg && bossBlock()) { flash(`先打王：把${BOSS[G.i].short}趕走才能買最後一張`); return; }
         if (G.money < p) { flash(`還差 $${(p - G.money).toLocaleString('en-US')}`); return; }
         G.money -= p; s.buy(); updateMoney(); renderShop();
     });
@@ -259,6 +262,7 @@
             const s = ITEMS[el.dataset.k], p = G ? s.price() : null;
             // 妹妹：錢不夠要看得出來 → 整格變淡、價錢換成灰色的「差 $多少」；還沒開始（開始卡片）不變淡
             const poor = G && G.phase === 'play' && p != null && G.money < p;
+            if (s.egg && G && bossBlock()) { el.querySelector('span').textContent = '先打王'; el.classList.add('poor'); el.classList.remove('max'); el.querySelector('.pips').textContent = `${G.eggs}/3`; return; }
             el.querySelector('span').textContent = p == null ? s.full : poor ? '差 $' + (p - G.money).toLocaleString('en-US') : '$' + p.toLocaleString('en-US');
             el.classList.toggle('max', p == null);
             el.classList.toggle('poor', !!poor);
@@ -328,6 +332,12 @@
         if (G.phase === 'over') { if (G.t - G.endAt > .6) startTank(G.i); return; }
         if (G.phase === 'pause') { G.phase = 'play'; return; }
         if (G.phase !== 'play') return;
+        // 0. 王、魚雷
+        if (G.boss && G.boss.st === 'fight') {
+            const B = G.boss;
+            for (const T of G.torps) if (Math.hypot(p.x - T.x, p.y - T.y) < 24) { G.torps.splice(G.torps.indexOf(T), 1); G.fx.push({ k: 'hit', x: T.x, y: T.y, t: 0, text: '碰！' }); return; }
+            if (Math.hypot(p.x - B.x, p.y - B.y) < BOSS_R[B.k]) { hitBoss(B, p); return; }
+        }
         // 1. 壞人
         for (const E of G.enemies) {
             if ((E.k === 'cat' || E.k === 'bigcat') && E.st !== 'flee' && Math.hypot(p.x - E.x, p.y - E.y) < (E.k === 'bigcat' ? 52 : 40)) { hitCat(E, p); return; }
@@ -339,6 +349,9 @@
         let best = null, bd = 26;
         for (const k of G.coins) { const d = Math.hypot(p.x - k.x, p.y - k.y); if (d < bd) { bd = d; best = k; } }
         if (best) { collect(best); return; }
+        // 2.5 擺設（鳥居、貝殼、海星、石頭、打氣石、珊瑚）
+        const D = DECOR.find(d => Math.hypot(p.x - d.x, p.y - d.y) < d.r);
+        if (D) { tapDecor(D); return; }
         // 3. 撒飼料
         if (p.y < SURF - 4 || p.y > SAND) return;
         if (G.pellets.length >= G.foodMax) { flash(`一次最多撒 ${G.foodMax} 顆，要更多去買「多撒一顆」`); return; }
@@ -409,6 +422,159 @@
         G.fx.push({ k: 'txt', x: E.hx, y: E.hy - 30, text: '喀嚓！', t: 0, big: 1 });
     }
 
+    // ---------- 每缸的王（2026-12-04 使用者：每缸一隻 BOSS）----------
+    // 買第二張換缸券就來，打倒才能買第三張；王在的時候一般壞人不來
+    const BOSS = [
+        { k: 'rdiver', tip: '連點他！', short: '浣熊大王', name: '浣熊大王（親自下水）', warn: '浣熊大王親自下水了！', hint: '連點大王，把他趕上岸', hp: 30, bye: '大王說今天先這樣' },
+        { k: 'bigdog', tip: '撒飼料餵飽牠', short: '大胃王', name: '大胃王（坐洗部的狗）', warn: '坐洗部的狗餓了！', hint: '打牠沒用，撒飼料餵到飽', hp: 14, bye: '吃撐了，回去睡' },
+        { k: 'sub', tip: '先點掉魚雷，再打潛水艇', short: '潛水艇', name: '潛水艇（青江菜船長）', warn: '青江菜船長開潛水艇來了！', hint: '先點掉魚雷，再打潛水艇', hp: 24, bye: '潛水艇漏水了' },
+        { k: 'oni', tip: '連點牠，紅臉別碰', short: '變臉的店貓', name: '店貓（變臉）', warn: '店貓變臉了！', hint: '紅臉別點，越打越有精神', hp: 50, bye: '店貓說今天不想玩了' },
+    ];
+    const BOSS_R = { rdiver: 54, bigdog: 58, sub: 58, oni: 62 };
+    const bossBlock = () => G.eggs === 2 && !G.bossDone;
+    function enterBoss() {
+        const D = BOSS[G.i], hp = D.hp;
+        if (D.k === 'sub') G.boss = { k: 'sub', x: -90, y: SAND - 96,   // 妹妹：壓到鳥居跟鼴鼠很難點 → 往上抬
+                 dir: 1, st: 'in', hp, max: hp, cd: 3, hitT: 0, t: 0 };
+        else G.boss = { k: D.k, x: rnd(110, 250), y: -60, vx: 0, vy: 150, dir: -1, st: 'dive', hp, max: hp, eat: 0, hitT: 0, t: 0, cyc: 0, red: false };
+        flash(D.hint); renderShop();
+    }
+    function hitBoss(B, p) {
+        if (B.k === 'bigdog') { G.fx.push({ k: 'hit', x: p.x, y: p.y, t: 0, text: '汪？' }); flash(BOSS[G.i].hint); return; }
+        if (B.k === 'oni' && B.red) { B.hp = Math.min(B.max, B.hp + 2); B.hitT = .2; G.fx.push({ k: 'hit', x: p.x, y: p.y, t: 0, text: '越打越有精神' }); return; }
+        if (B.k !== 'sub') { const d = Math.max(1, Math.hypot(B.x - p.x, B.y - p.y)); B.vx += (B.x - p.x) / d * 90; B.vy += (B.y - p.y) / d * 90; }
+        G.fx.push({ k: 'hit', x: p.x, y: p.y, t: 0, text: B.k === 'sub' ? '鏗' : B.k === 'rdiver' ? ['哼', '放肆', '本王'][Math.floor(Math.random() * 3)] : ['嘶', '喵嗚！'][Math.floor(Math.random() * 2)] });
+        hurtBoss(G.swat);
+    }
+    function hurtBoss(n) {
+        const B = G.boss; if (!B || B.st !== 'fight') return;
+        B.hp -= n; B.hitT = .18;
+        if (B.hp > 0) return;
+        B.hp = 0; B.st = 'out'; G.bossDone = true; G.nextEnemy = G.t + 25; G.torps = [];
+        for (let i = 0; i < 3; i++) dropCoin(B.x - 24 + i * 24, B.y, 'gem');
+        for (let i = 0; i < 3; i++) dropCoin(B.x - 30 + i * 30, B.y + 14, 'gold');
+        G.fx.push({ k: 'txt', x: B.x, y: B.y - 44, text: BOSS[G.i].bye, t: 0, big: 1 });
+        renderShop();
+    }
+    function updateBoss(dt) {
+        const B = G.boss; B.t += dt; B.hitT = Math.max(0, B.hitT - dt);
+        if (B.k === 'sub') {
+            if (B.st === 'in') { B.x += 60 * dt; if (B.x >= 90) B.st = 'fight'; return; }
+            if (B.st === 'out') { B.y += 30 * dt; B.x -= 70 * dt; if (B.x < -120) G.boss = null; return; }
+            B.x += B.dir * 22 * dt; if (B.x > 270) B.dir = -1; if (B.x < 90) B.dir = 1;
+            B.cd -= dt;
+            if (B.cd <= 0) {
+                B.cd = rnd(2.8, 3.6);
+                const live = alive(); if (live.length) {
+                    const f = live[Math.floor(Math.random() * live.length)], sx = B.x, sy = B.y - 30, d = Math.max(1, Math.hypot(f.x - sx, f.y - sy));
+                    G.torps.push({ x: sx, y: sy, vx: (f.x - sx) / d * 80, vy: (f.y - sy) / d * 80, t: 0 });
+                }
+            }
+            for (const T of G.torps.slice()) {
+                T.t += dt; T.x += T.vx * dt; T.y += T.vy * dt;
+                const f = alive().find(f => Math.hypot(f.x - T.x, f.y - T.y) < 16 + fscale(f) * 4);
+                if (f) { G.fish.splice(G.fish.indexOf(f), 1); G.lost++; G.torps.splice(G.torps.indexOf(T), 1); G.fx.push({ k: 'txt', x: f.x, y: f.y - 20, text: '被魚雷打中了……', t: 0, sad: 1 }); continue; }
+                if (T.t > 7 || T.y < SURF || T.x < -20 || T.x > W + 20) G.torps.splice(G.torps.indexOf(T), 1);
+            }
+            return;
+        }
+        if (B.st === 'dive') { B.y += B.vy * dt; B.vy = Math.max(70, B.vy * (1 - dt * 1.2)); if (B.y > 140) { B.st = 'fight'; B.vy = 0; } return; }
+        if (B.st === 'out') { B.y -= 240 * dt; if (B.y < -120) G.boss = null; return; }
+        if (B.k === 'oni') { B.cyc += dt; B.red = B.cyc % 8 > 5; }                 // 8 秒一輪：5 秒普通、3 秒紅臉
+        // 大胃王：附近的飼料被吸過去，吃一顆少一格
+        let tgt = null;
+        if (B.k === 'bigdog') {
+            const mx = B.x + B.dir * 44, my = B.y + 4;
+            for (const P of G.pellets) if (!P.floor || P.floor < 2) { const d = Math.hypot(P.x - mx, P.y - my); if (d < 150) { P.x += (mx - P.x) / Math.max(1, d) * 90 * dt; P.y += (my - P.y) / Math.max(1, d) * 90 * dt; } }
+            for (const P of G.pellets.slice()) if (Math.hypot(P.x - mx, P.y - my) < 18) { G.pellets.splice(G.pellets.indexOf(P), 1); G.fx.push({ k: 'hit', x: B.x, y: B.y - 50, t: 0, text: '嚼嚼' }); B.hp -= 1; B.hitT = .15; if (B.hp <= 0) { B.hp = 1; B.st = 'fight'; hurtBoss(1); return; } }
+            if (G.pellets.length) tgt = nearest(G.pellets, B)[0];
+        }
+        if (!tgt) tgt = nearest(alive().filter(f => f.k !== 'arowana'), B)[0];
+        const sp = { rdiver: 30, bigdog: 26, oni: 36 }[B.k];
+        if (tgt) {
+            const dx = tgt.x - B.x, dy = tgt.y - B.y, d = Math.max(1, Math.hypot(dx, dy));
+            B.vx += ((dx / d) * sp - B.vx) * Math.min(1, dt * 1.5); B.vy += ((dy / d) * sp - B.vy) * Math.min(1, dt * 1.5);
+            if (G.fish.includes(tgt) && d < 40 && B.eat <= 0) { G.fish.splice(G.fish.indexOf(tgt), 1); G.lost++; B.eat = 3; G.fx.push({ k: 'txt', x: B.x, y: B.y - 44, text: B.k === 'rdiver' ? '本王收下了' : B.k === 'bigdog' ? '這也能吃' : '刺身！', t: 0, sad: 1 }); }
+        } else { B.vx *= .95; B.vy *= .95; }
+        B.eat -= dt;
+        B.x = clamp(B.x + B.vx * dt, 60, W - 60); B.y = clamp(B.y + B.vy * dt, SURF + 125, SAND - 50);   // 不要蓋到上面的名字和血條
+        if (B.vx > 6) B.dir = 1; else if (B.vx < -6) B.dir = -1;
+    }
+    // 把一張貼紙染紅（店貓變臉）
+    function redden(src) {
+        const o = document.createElement('canvas'); o.width = src.width; o.height = src.height; const x = o.getContext('2d');
+        x.drawImage(src, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(224,70,50,.45)'; x.fillRect(0, 0, o.width, o.height);
+        return o;
+    }
+    function drawBoss(B) {
+        const shake = B.hitT ? rnd(-3, 3) : 0, bob = Math.sin(G.t * 2) * 2;
+        if (B.k === 'sub') YD.blit(c, big('sub', YD.submarine, 180, 120), B.x + shake, B.y + bob, { flip: B.dir > 0 });
+        else if (B.k === 'rdiver') YD.blit(c, big('rdiver', YD.raccoonDiver, 180, 150), B.x + shake, B.y + bob, { flip: B.dir > 0, rot: Math.sin(G.t * 3) * .04 });
+        else if (B.k === 'bigdog') YD.blit(c, big('dog', YD.dogDiver, 180, 130), B.x + shake, B.y + bob, { flip: B.dir > 0, scale: 1.55 });
+        else {
+            if (B.red) { c.save(); c.globalAlpha = .7 + Math.sin(G.t * 10) * .15; c.fillStyle = YD.rg(c, B.x, B.y, 4, B.x, B.y, 90, [[0, 'rgba(224,87,63,.9)'], [1, 'rgba(224,87,63,0)']]); YD.ell(c, B.x, B.y, 90, 70); c.fill(); c.restore(); }
+            const sh2 = B.red ? rnd(-2.5, 2.5) : 0;   // 妹妹：紅光太淡看不出來 → 紅臉時整隻變紅、一直抖
+            YD.blit(c, B.red ? big('catRed', () => redden(big('cat', YD.catDiver, 190, 130).cv), 190, 130) : big('cat', YD.catDiver, 190, 130), B.x + shake + sh2, B.y + bob, { flip: B.dir > 0, scale: 1.6, rot: Math.sin(G.t * 9) * .04 });
+            if (B.red) YD.oniMark(c, B.x + (B.dir > 0 ? 58 : -58), B.y - 10, 1, 1.5);   // 「怒」字面具蓋在臉上
+        }
+        if (B.st === 'out') return;
+        // 王的名字和血條（缸的上面）
+        const x0 = 40, w = W - 80, y0 = SURF + 46;
+        c.save(); c.font = "500 11px 'Noto Sans TC', sans-serif"; c.textAlign = 'left'; c.textBaseline = 'middle';
+        c.strokeStyle = '#fff'; c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeText('王・' + BOSS[G.i].name, x0, y0 - 9); c.fillStyle = '#2c2c2c'; c.fillText('王・' + BOSS[G.i].name, x0, y0 - 9);
+        if (B.k === 'bigdog') { c.textAlign = 'right'; c.strokeText(`還要吃 ${Math.max(0, B.hp)} 顆`, x0 + w, y0 - 9); c.fillText(`還要吃 ${Math.max(0, B.hp)} 顆`, x0 + w, y0 - 9); }
+        c.restore();
+        c.beginPath(); c.roundRect(x0, y0, w, 10, 5); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.roundRect(x0, y0, w, 10, 5); YD.ink(c, 1, 1.8);
+        { const tip = B.k === 'oni' && B.red ? '紅臉了，別碰！' : BOSS[G.i].tip;   // 妹妹：沒寫要連點，會以為要撒飼料 → 打法一直寫在血條下面
+          c.save(); c.font = "700 12px 'Noto Sans TC', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeStyle = '#fff'; c.lineWidth = 4; c.lineJoin = 'round';
+          c.strokeText(tip, W / 2, y0 + 22); c.fillStyle = B.k === 'oni' && B.red ? '#b33a2f' : '#2c2c2c'; c.fillText(tip, W / 2, y0 + 22); c.restore(); }
+        c.beginPath(); c.roundRect(x0 + 1.5, y0 + 1.5, Math.max(0, (w - 3) * B.hp / B.max), 7, 3.5); c.fillStyle = B.k === 'bigdog' ? '#f2a93b' : B.red ? '#ff9a7a' : '#b33a2f'; c.fill();
+    }
+
+    // ---------- 魚缸擺設可以點（2026-12-04 使用者）----------
+    const DECOR = [
+        { k: 'torii', x: 212, y: SAND - 22, r: 26 },
+        { k: 'shell', x: 252, y: SAND + 32, r: 18 },
+        { k: 'star', x: 112, y: SAND + 40, r: 16 },
+        { k: 'rock', x: 288, y: SAND + 6, r: 26 },
+        { k: 'bubbler', x: 96, y: SAND + 6, r: 16 },
+        { k: 'coral', x: 64, y: SAND - 14, r: 20 },
+    ];
+    const KUJI = [['大吉', 1], ['中吉', 2], ['小吉', 3], ['吉', 3], ['末吉', 2], ['凶', 1]];
+    function tapDecor(D) {
+        const S = G.dec;
+        if (D.k === 'torii') {   // 抽籤：大吉掉一枚金幣（30 秒一次）
+            let r = Math.random() * 12, w = KUJI[0][0]; for (const [k, n] of KUJI) { if ((r -= n) < 0) { w = k; break; } }
+            S.kuji = { w, t: 0 };
+            if (w === '大吉' && S.luck <= 0) { S.luck = 30; dropCoin(212, SAND - 60, 'gold'); G.fx.push({ k: 'txt', x: 212, y: SAND - 90, text: '大吉，掉了一枚金幣', t: 0, dec: 1 }); }
+            else G.fx.push({ k: 'txt', x: 212, y: SAND - 90, text: w === '凶' ? '凶……再抽一次' : w === '大吉' ? '大吉，但神明說剛給過了' : '參拜：' + w, t: 0, dec: 1 });   // 專家的梗：30 秒內又抽到大吉
+        } else if (D.k === 'shell') {   // 貝殼：養好了就吐一顆珍珠（40 秒一顆）
+            if (S.pearl <= 0) { S.pearl = 40; S.shell = 2.2; dropCoin(252, SAND - 2, 'pearl'); G.fx.push({ k: 'txt', x: 252, y: SAND - 20, text: '吐了一顆珍珠', t: 0, dec: 1 }); }
+            else { S.shell = .6; G.fx.push({ k: 'txt', x: 252, y: SAND - 6, text: '珍珠還在養', t: 0, dec: 1 }); }
+        } else if (D.k === 'star') { S.star = 1.2; G.fx.push({ k: 'txt', x: 112, y: SAND + 14, text: '轉～', t: 0, dec: 1 }); }
+        else if (D.k === 'rock') { if (!S.crab) { S.crab = 2.6; G.fx.push({ k: 'txt', x: 262, y: SAND - 30, text: '有人嗎', t: 0, dec: 1 }); } }
+        else if (D.k === 'bubbler') { for (let i = 0; i < 14; i++) G.bubbles.push({ x: 96 + rnd(-8, 8), y: SAND - rnd(0, 30), r: rnd(2, 5), ph: rnd(0, 6) }); G.fx.push({ k: 'txt', x: 96, y: SAND - 40, text: '咕嚕咕嚕', t: 0, dec: 1 }); }
+        else if (D.k === 'coral') { S.coral = 1.4; G.fx.push({ k: 'txt', x: 64, y: SAND - 50, text: '珊瑚在睡覺', t: 0, dec: 1 }); }
+    }
+    function updateDecor(dt) {
+        const S = G.dec;
+        S.luck = Math.max(0, S.luck - dt); S.pearl = Math.max(0, S.pearl - dt);
+        ['shell', 'star', 'crab', 'coral'].forEach(k => S[k] = Math.max(0, S[k] - dt));
+        if (S.kuji) { S.kuji.t += dt; if (S.kuji.t > 1.8) S.kuji = null; }
+    }
+    function drawDecorLow() {
+        const S = G.dec; if (!S) return;
+        if (S.crab) { const up = Math.min(1, (2.6 - S.crab) * 4, S.crab * 4); YD.crab(c, 262, SAND + 4 - up * 12, Math.sin(G.t * 8)); }
+        if (S.shell) { c.fillStyle = '#efe4d2'; YD.ell(c, 252, SAND + 32, 11, 7); c.fill(); YD.shellOpen(c, 252, SAND + 34); }
+        else if (S.pearl <= 0) { c.save(); c.globalAlpha = .5 + Math.sin(G.t * 4) * .3; c.fillStyle = '#fff'; YD.ell(c, 258, SAND + 24, 2, 2); c.fill(); c.restore(); }   // 珍珠養好了：貝殼閃一下
+        if (S.star) { c.fillStyle = '#efe4d2'; YD.ell(c, 112, SAND + 40, 11, 11); c.fill(); c.save(); c.translate(112, SAND + 40 - Math.sin((1.2 - S.star) / 1.2 * Math.PI) * 14); c.rotate((1.2 - S.star) * 9); YD.star(c, 0, 0); c.restore(); }
+        if (S.coral) for (let i = 0; i < 6; i++) { const a = (1.4 - S.coral) * 2 + i; c.fillStyle = `rgba(255,255,255,${S.coral / 1.4})`; YD.ell(c, 64 + Math.cos(a * 1.7) * 16, SAND - 20 - (1.4 - S.coral) * 22 - i * 3, 1.6, 1.6); c.fill(); }
+    }
+    function drawDecorTop() {
+        const K = G.dec && G.dec.kuji; if (!K) return;
+        YD.kuji(c, 236, SAND - 70 - Math.min(1, K.t * 3) * 10, K.w, Math.min(1, (1.8 - K.t) * 3));
+    }
+
     // ---------- 掉錢 ----------
     function dropCoin(x, y, k) { G.coins.push({ k, v: COIN[k], x: clamp(x, 14, W - 14), y, vy: k === 'gem' || k === 'chest' ? 26 : 34, floor: 0, ph: rnd(0, 6) }); }
 
@@ -417,7 +583,10 @@
         if (G.phase !== 'play') { G.t += dt; G.fx = G.fx.filter(f => (f.t += dt) < 1.2); return; }
         G.t += dt;
         // 壞人什麼時候來
-        if (!G.enemies.length && !G.warn && G.t >= G.nextEnemy) spawnEnemy();
+        if (!G.enemies.length && !G.warn && !G.boss && !G.bossWarn && G.t >= G.nextEnemy) spawnEnemy();   // 王在的時候一般壞人不來
+        if (G.bossWarn) { G.bossWarn -= dt; if (G.bossWarn <= 0) { G.bossWarn = 0; enterBoss(); } }
+        if (G.boss) updateBoss(dt);
+        updateDecor(dt);
         if (G.warn) { G.warn -= dt; if (G.warn <= 0) { G.warn = 0; G.warnKinds.forEach(enterEnemy); G.nextEnemy = G.t + G.T.gap * rnd(.8, 1.2); } }
         // 飼料
         for (const p of G.pellets) { if (p.floor) p.floor += dt; else { p.y += p.vy * dt; p.x += Math.sin(G.t * 2 + p.y * .05) * 6 * dt; if (p.y >= SAND - 4) { p.y = SAND - 4; p.floor = .001; } } }
@@ -451,7 +620,7 @@
         const k = f.k, s = fscale(f);
         const isP = k === 'piranha', isU = k === 'arowana', eatsFood = !isP && !isU;
         const starve = isP ? P_STARVE : isU ? U_STARVE : STARVE, hungry = isP ? P_HUNGRY : isU ? U_HUNGRY : HUNGRY;
-        if (f.hun > starve) { f.dead = .001; G.lost++; G.fx.push({ k: 'txt', x: f.x, y: f.y - 20, text: '翻肚了…', t: 0, sad: 1 }); return; }
+        if (f.hun > starve) { f.dead = .001; G.lost++; G.fx.push({ k: 'txt', x: f.x, y: f.y - 20, text: '翻肚了……', t: 0, sad: 1 }); return; }
         let speed = isU ? 18 : 26, tx = f.tx, ty = f.ty;
         // 找吃的
         if (eatsFood && f.hun > PEEKISH && G.pellets.length) {
@@ -471,7 +640,7 @@
         if (f.scared) { f.scared -= dt; speed = 90; if (f.scared <= 0) f.scared = 0; }
         if (tx === f.tx && ty === f.ty && Math.hypot(tx - f.x, ty - f.y) < 10) { f.tx = rnd(30, W - 30); f.ty = rnd(SURF + 40, SAND - 40); }
         // 躲下水的壞人
-        if (!isU) for (const E of G.enemies) if ((E.k === 'cat' || E.k === 'bigcat' || E.k === 'dog') && E.st === 'hunt' && Math.hypot(E.x - f.x, E.y - f.y) < 90) {
+        if (!isU) for (const E of G.boss && G.boss.k !== 'sub' && G.boss.st === 'fight' ? G.enemies.concat([Object.assign({}, G.boss, { k: 'cat', st: 'hunt' })]) : G.enemies) if ((E.k === 'cat' || E.k === 'bigcat' || E.k === 'dog') && E.st === 'hunt' && Math.hypot(E.x - f.x, E.y - f.y) < 90) {
             const d = Math.max(1, Math.hypot(E.x - f.x, E.y - f.y)); tx = f.x + (f.x - E.x) / d * 80; ty = f.y + (f.y - E.y) / d * 80; speed = Math.max(speed, 54);
         }
         const dx = tx - f.x, dy = ty - f.y, d = Math.max(1, Math.hypot(dx, dy));
@@ -569,7 +738,7 @@
             if (A.floor) { A.floor += dt; continue; }
             A.vy = Math.min(150, A.vy + 220 * dt); A.y += A.vy * dt;
             for (const f of alive()) if (Math.hypot(f.x - A.x, f.y - (A.y + 8)) < 14 + fscale(f) * 6) {
-                G.fish.splice(G.fish.indexOf(f), 1); G.lost++; G.fx.push({ k: 'txt', x: f.x, y: f.y - 20, text: '壓到了…', t: 0, sad: 1 });
+                G.fish.splice(G.fish.indexOf(f), 1); G.lost++; G.fx.push({ k: 'txt', x: f.x, y: f.y - 20, text: '壓到了……', t: 0, sad: 1 });
             }
             if (A.y >= SAND - 10) { A.y = SAND - 10; A.floor = .001; }
         }
@@ -596,12 +765,13 @@
             }
         }
         if (G.pets.includes('nugget')) {
-            const N = G.nug, E = G.enemies.find(e => (e.k === 'cat' || e.k === 'bigcat') && e.st === 'hunt');
+            const B = G.boss && G.boss.st === 'fight' && (G.boss.k === 'rdiver' || (G.boss.k === 'oni' && !G.boss.red)) ? G.boss : null;   // 雞塊也撞王（變臉的時候不撞）
+            const N = G.nug, E = B || G.enemies.find(e => (e.k === 'cat' || e.k === 'bigcat') && e.st === 'hunt');
             const tx = E ? E.x : 60 + Math.sin(G.t * .3) * 40, ty = E ? E.y : SAND - 40;
             N.x += clamp(tx - N.x, -70 * dt, 70 * dt); N.y += clamp(ty - N.y, -70 * dt, 70 * dt);
             N.cd -= dt;
             if (E && Math.hypot(E.x - N.x, E.y - N.y) < 40 && N.cd <= 0) {
-                N.cd = 1.5; E.hp -= 1; E.hitT = .15; G.fx.push({ k: 'hit', x: E.x - 10, y: E.y + 10, t: 0, text: '撞' }); if (E.hp <= 0) flee(E);
+                N.cd = 1.5; G.fx.push({ k: 'hit', x: E.x - 10, y: E.y + 10, t: 0, text: '撞' }); if (E === G.boss) hurtBoss(1); else { E.hp -= 1; E.hitT = .15; if (E.hp <= 0) flee(E); }
             }
         }
         if (G.pets.includes('xiaowu')) {   // 小吳鴨：在水面上飛，每 5 秒俯衝叼走最上面的那顆錢
@@ -640,6 +810,7 @@
         for (let r = 0; r < 2; r++) { c.beginPath(); for (let x = -6; x <= W + 6; x += 4) { const y = SURF + 7 + r * 7 + Math.sin(x / 11 + r * 1.7 + G.t * 1.2) * 1.6 + Math.sin(x / 4.1 + r - G.t) * .7; x === -6 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); }
         for (const b of G.bubbles) YD.bubble(c, b.x, b.y, b.r);
         for (const p of G.pellets) { c.globalAlpha = p.floor ? Math.max(0, 1 - p.floor / 2.5) : 1; YD.pellet(c, p.x, p.y, p.lv); c.globalAlpha = 1; }
+        drawDecorLow();
         // 寵物（在魚後面）
         if (G.pets.includes('mole')) { const M = G.mole; YD.blit(c, petSprite('mole'), M.x, SAND - 16 + Math.abs(Math.sin(G.t * 6)) * -2 * (Math.abs(M.vx) > 5 ? 1 : 0), { flip: M.dir > 0 });
             if (G.phase === 'over') YD.tears(c, M.x, SAND - 20, G.t); }
@@ -667,8 +838,11 @@
             c.save(); c.font = "700 20px 'Noto Serif TC', serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; const hy = SURF - 14 + Math.sin(G.t * 3) * 3;
             c.strokeStyle = '#fff'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeText('～', 58, hy); c.fillStyle = '#b33a2f'; c.fillText('～', 58, hy); c.restore(); }   // 哼歌（妹妹：太小看不見）
         if (G.pets.includes('xiaowu')) { const C = G.crow; YD.blit(c, petSprite('xiaowu'), C.x, C.y, { scale: .9, rot: C.st === 'dive' ? .5 : 0 }); }
-        // 壞人
+        // 壞人、王
         for (const E of G.enemies) drawEnemy(E);
+        if (G.boss) drawBoss(G.boss);
+        for (const T of G.torps) YD.blit(c, big('torp', () => YD.stickerCanvas(44, 24, o => YD.torpedo(o), 1.6), 44, 24), T.x, T.y, { rot: Math.atan2(T.vy, T.vx) });
+        drawDecorTop();
         // 特效
         for (const f of G.fx) {
             const a = Math.max(0, 1 - f.t / 1.2);
@@ -679,13 +853,18 @@
                 c.fillStyle = '#fff'; YD.ell(c, 0, 0, bw, 11); c.fill(); YD.ink(c, 1, 1.8);
                 c.fillStyle = '#b33a2f'; c.font = `700 ${f.text.length > 1 ? 11 : 13}px 'Noto Serif TC', serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(f.text, 0, 1); c.restore(); continue;
             }
+            if (f.dec) {   // 擺設的字：深色加白邊（妹妹：淡淡的跟水混在一起）
+                c.save(); c.globalAlpha = Math.min(1, a * 1.5); c.font = "700 14px 'Noto Sans TC', sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+                const tx = clamp(f.x, 70, W - 70), ty = f.y - f.t * 20; c.strokeStyle = '#fff'; c.lineWidth = 4.5; c.strokeText(f.text, tx, ty); c.fillStyle = '#2c2c2c'; c.fillText(f.text, tx, ty); c.restore(); continue;
+            }
             c.save(); c.globalAlpha = f.coin ? Math.min(1, a * 1.6) : a; c.font = `700 ${f.big || f.coin ? 17 : 13}px 'Noto Sans TC', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
             c.strokeStyle = YD.OUT; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeText(f.text, clamp(f.x, 50, W - 50), f.y - f.t * 26);
             c.fillStyle = f.sad ? '#ffd6d0' : f.coin ? '#ffd84a' : '#ffe48a'; c.fillText(f.text, clamp(f.x, 50, W - 50), f.y - f.t * 26); c.restore();
         }
         // 提示條（卡片蓋著的時候不顯示）
         if (G.phase === 'play') {
-            if (G.warn) pill(G.warnKinds.map(k => WARN[k]).join(' '), SURF + 12, Math.floor(G.t * 4) % 2 ? .85 : 1);
+            if (G.bossWarn) pill('王來了：' + BOSS[G.i].warn, SURF + 12, Math.floor(G.t * 4) % 2 ? .85 : 1);
+            else if (G.warn) pill(G.warnKinds.map(k => WARN[k]).join(' '), SURF + 12, Math.floor(G.t * 4) % 2 ? .85 : 1);
             else if (G.bannerT) pill(G.banner, SURF + 12, Math.min(1, G.bannerT * 2));
         }
         if (G.phase !== 'play') card();
@@ -880,7 +1059,7 @@
 
     startTank(SAVE.tank);
     startLoop();
-    if (PREVIEW) window.__yg = { get G() { return G; }, update, draw, startTank, enterEnemy, dropCoin, newFish, pickPet, TANKS, PETS, get SAVE() { return SAVE; } };
+    if (PREVIEW) window.__yg = { get G() { return G; }, update, draw, startTank, enterEnemy, dropCoin, newFish, pickPet, hurtBoss, tapDecor, DECOR, TANKS, PETS, get SAVE() { return SAVE; } };
     })();
     </script>
 </body>
