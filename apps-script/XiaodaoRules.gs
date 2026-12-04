@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：b2f60ef77d（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'b2f60ef77d';
+// 版本：e56a055749（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'e56a055749';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -256,6 +256,18 @@ var XIAODAO_RULES_VER = 'b2f60ef77d';
     lamp5: { name: '鹽燈', cat: '燈', furn2: 3, tier: '平價', note: '晚上透橘粉色暖光', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原色', sw: '#f0a07a' }] },
     lamp6: { name: '熔岩燈', cat: '燈', furn2: 3, tier: '平價', note: '晚上泡泡會亮', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '橘紅', sw: '#e86a3a' },{ n: '紫', sw: '#a068c8' },{ n: '綠', sw: '#6ac87a' }] },
     lamp7: { name: '攝影三腳燈', cat: '燈', furn2: 3, tier: '高級', note: '晚上會亮', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '黑', sw: '#5a5650' },{ n: '白', sw: '#efe9df' }] },
+    store9: { name: '鞋櫃', cat: '收納', furn2: 4, tier: '平價', note: '兩扇門・上面一雙球鞋', w: 2, h: 1, kind: 'wall', price: 900, colors: [{ n: '白', sw: '#ece7dc' },{ n: '淺木', sw: '#c9a072' }] },
+    store10: { name: '中藥百子櫃', cat: '收納', furn2: 4, tier: '高級', note: '一整面小抽屜・每格貼藥名小牌', w: 2, h: 1, kind: 'wall', price: 11000, colors: [{ n: '胡桃木', sw: '#8a5a36' },{ n: '原木', sw: '#b07f50' }] },
+    store11: { name: '黑膠唱片櫃', cat: '收納', furn2: 4, tier: '高級', note: '格子裡塞滿唱片・上面一台唱盤', w: 2, h: 1, kind: 'wall', price: 8800, colors: [{ n: '胡桃木', sw: '#8a5a36' },{ n: '白', sw: '#ece7dc' }] },
+    table11: { name: '和室矮桌＋坐墊', cat: '桌椅', furn2: 4, tier: '平價', note: '四個坐墊・桌上一壺茶', w: 2, h: 2, kind: 'one', price: 1600, colors: [{ n: '原木配朱墊', sw: '#b33a2f' },{ n: '胡桃木配藍墊', sw: '#5f80a8' }] },
+    table12: { name: '吧台高腳椅', cat: '桌椅', furn2: 4, tier: '平價', note: '可以轉的圓凳・腳踏圈', w: 1, h: 1, kind: 'one', price: 800, colors: [{ n: '淺木', sw: '#c9a072' },{ n: '黑', sw: '#5a5650' }] },
+    table13: { name: '電競椅', cat: '桌椅', furn2: 4, tier: '高級', note: '賽車高背・頭枕腰枕', w: 1, h: 1, kind: 'four', price: 7800, colors: [{ n: '黑紅', sw: '#c8432f' },{ n: '黑藍', sw: '#3f7fd0' },{ n: '粉白', sw: '#f0a8c0' }] },
+    sofa7: { name: '藤編單人椅', cat: '沙發', furn2: 4, tier: '平價', note: '孔雀椅・扇形高背', w: 1, h: 1, kind: 'four', price: 1000, colors: [{ n: '米', sw: '#ddd0b4' },{ n: '綠', sw: '#7d9a8c' }] },
+    sofa8: { name: '貴妃椅', cat: '沙發', furn2: 4, tier: '高級', note: '一邊捲起來的扶手・絨布拉扣', w: 3, h: 2, kind: 'four', price: 11000, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '深藍', sw: '#34476e' },{ n: '奶茶', sw: '#c9a98a' }] },
+    sofa9: { name: '按摩椅', cat: '沙發', furn2: 4, tier: '豪華', note: '整張包起來的大椅子・小腿槽・遙控器', w: 2, h: 2, kind: 'four', price: 58000, colors: [{ n: '黑', sw: '#5a5650' },{ n: '香檳', sw: '#d8c4a0' }] },
+    plant6: { name: '琴葉榕', cat: '盆栽', furn2: 4, tier: '高級', note: '提琴形的大葉子', w: 2, h: 2, kind: 'one', price: 5800, colors: [{ n: '原色', sw: '#3f7a3a' }] },
+    plant7: { name: '多肉植物架', cat: '盆栽', furn2: 4, tier: '平價', note: '三層小木架・擺滿多肉', w: 2, h: 1, kind: 'wall', price: 1200, colors: [{ n: '原色', sw: '#b07f50' }] },
+    plant8: { name: '發財樹', cat: '盆栽', furn2: 4, tier: '高級', note: '辮子樹幹・綁紅緞帶', w: 1, h: 1, kind: 'one', price: 6600, colors: [{ n: '原色', sw: '#4a8a3e' }] },
     // 2026-12-03 聖誕系列 21 件（使用者：完整系列、湊 20 件，審稿後加一款 4×3 大地毯；12 月整個月賣、明年 12 月再回來；買到的永遠留著）：season: 'xmas'，商店「聖誕」分頁只有 12 月看得到，買的時候照台灣日期檢查（seasonOpen）
     xmas1: { name: '大聖誕樹', cat: '聖誕', season: 'xmas', tier: '高級', note: '晚上彩燈會亮', w: 2, h: 2, kind: 'one', price: 12000, colors: [{ n: '綠・彩燈', sw: '#4f7a3e' },{ n: '綠・暖白燈', sw: '#5e8a46' },{ n: '白・金', sw: '#efe9df' }] },
     xmas2: { name: '桌上小聖誕樹', cat: '聖誕', season: 'xmas', tier: '平價', note: '小圓桌上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '綠', sw: '#5e8a46' },{ n: '白', sw: '#efe9df' }] },
