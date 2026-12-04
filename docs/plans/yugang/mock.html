@@ -233,27 +233,27 @@
   }
   function water(c) {
     // 底色：上面透亮的淺青綠 → 中間湖水藍 → 下面深一點的藍，最下面帶一點青綠（水草的反光）
-    c.fillStyle = lin(c, 0, 0, 0, H, [[0, '#d6f2ec'], [.08, '#b4e6e3'], [.3, '#7fcbd6'], [.6, '#4fa9c2'], [.84, '#3a90ae'], [1, '#3a8f9e']]); c.fillRect(0, 0, W, H);
+    c.fillStyle = lin(c, 0, 0, 0, H, [[0, '#eafcf6'], [.08, '#c6f3ec'], [.3, '#93e2e4'], [.6, '#62cde0'], [.84, '#48bcdb'], [1, '#4cc2cf']]); c.fillRect(0, 0, W, H);   // 2026-12-04 第四版：使用者嫌暗淡、憂鬱 → 晴天的熱帶水色
     // 左右兩邊稍暗（看進玻璃缸的深度）
-    c.fillStyle = lin(c, 0, 0, W, 0, [[0, 'rgba(20,70,100,.22)'], [.18, 'rgba(20,70,100,0)'], [.82, 'rgba(20,70,100,0)'], [1, 'rgba(20,70,100,.22)']]); c.fillRect(0, 0, W, H);
+    c.fillStyle = lin(c, 0, 0, W, 0, [[0, 'rgba(30,120,150,.1)'], [.16, 'rgba(30,120,150,0)'], [.84, 'rgba(30,120,150,0)'], [1, 'rgba(30,120,150,.1)']]); c.fillRect(0, 0, W, H);
     // 遠景：模糊的岩石和水草剪影（只比水深一點點，有空氣感）
     c.drawImage(soft(W, H, 3.5, x => {
-      x.fillStyle = 'rgba(40,110,140,.35)';
+      x.fillStyle = 'rgba(60,160,180,.28)';
       x.beginPath(); x.moveTo(0, SAND - 30); x.quadraticCurveTo(50, SAND - 100, 110, SAND - 46); x.quadraticCurveTo(160, SAND - 20, 200, SAND - 64); x.quadraticCurveTo(250, SAND - 118, 300, SAND - 52); x.quadraticCurveTo(334, SAND - 30, W, SAND - 80); x.lineTo(W, SAND + 10); x.lineTo(0, SAND + 10); x.fill();
-      x.strokeStyle = 'rgba(40,120,120,.4)'; x.lineCap = 'round';
+      x.strokeStyle = 'rgba(60,170,150,.35)'; x.lineCap = 'round';
       [[60, 150, 5], [76, 120, 4], [250, 170, 5], [268, 130, 4], [190, 100, 4]].forEach(([bx, hh, lw]) => { x.lineWidth = lw; x.beginPath(); x.moveTo(bx, SAND); x.bezierCurveTo(bx + 14, SAND - hh * .4, bx - 12, SAND - hh * .7, bx + 6, SAND - hh); x.stroke(); });
     }), 0, 0, W, H);
     // 光柱：柔焦、有粗有細、往下斜，用「濾色」疊上去
     c.save(); c.globalCompositeOperation = 'screen';
     c.drawImage(soft(W, H, 9, x => {
       [[18, 34, .30], [96, 16, .22], [150, 46, .26], [238, 22, .2], [292, 38, .28], [340, 12, .16]].forEach(([sx, w, a]) => {
-        x.fillStyle = lin(x, 0, SURF, 0, SAND, [[0, `rgba(255,252,225,${a})`], [.55, `rgba(255,252,225,${a * .35})`], [1, 'rgba(255,252,225,0)']]);
+        x.fillStyle = lin(x, 0, SURF, 0, SAND, [[0, `rgba(255,250,215,${a * 1.3})`], [.55, `rgba(255,250,215,${a * .5})`], [1, 'rgba(255,250,215,0)']]);
         x.beginPath(); x.moveTo(sx, SURF); x.lineTo(sx + w, SURF); x.lineTo(sx + w * 1.8 + 60, SAND); x.lineTo(sx + 60, SAND); x.fill();
       });
     }), 0, 0, W, H);
     // 焦散光網：水面下最亮，越深越淡
-    c.globalAlpha = .85;
-    c.drawImage(causticLayer(SURF, SAND, yy => Math.max(0, 1 - (yy - SURF) / 260) * .9 + .06), 0, SURF, W, SAND - SURF);
+    c.globalAlpha = .9;
+    c.drawImage(causticLayer(SURF, SAND, yy => Math.max(0, 1 - (yy - SURF) / 320) * .95 + .1), 0, SURF, W, SAND - SURF);
     c.restore();
     // 水面從下面看：亮亮的一條，邊緣有折射的波紋
     c.fillStyle = lin(c, 0, SURF - 4, 0, SURF + 26, [[0, 'rgba(255,255,255,.75)'], [.35, 'rgba(255,255,255,.25)'], [1, 'rgba(255,255,255,0)']]); c.fillRect(0, SURF - 4, W, 30);
@@ -267,10 +267,10 @@
   function waterFinish(c) {
     // 沙也在水裡：蓋一層淡淡的水色（不然像在缸外面）
     c.save(); c.beginPath(); c.rect(0, SAND - 10, W, H - SAND + 10); c.clip(); c.globalCompositeOperation = 'multiply';
-    c.fillStyle = lin(c, 0, SAND - 10, 0, H, [[0, 'rgba(120,190,205,.55)'], [.4, 'rgba(170,215,220,.35)'], [1, 'rgba(200,225,225,.25)']]); c.fillRect(0, SAND - 10, W, H - SAND + 10); c.restore();
+    c.fillStyle = lin(c, 0, SAND - 10, 0, H, [[0, 'rgba(150,215,220,.45)'], [.4, 'rgba(195,232,232,.28)'], [1, 'rgba(220,240,238,.18)']]); c.fillRect(0, SAND - 10, W, H - SAND + 10); c.restore();
     c.save(); c.beginPath(); c.rect(0, SAND - 6, W, H - SAND + 6); c.clip(); c.globalCompositeOperation = 'screen'; c.globalAlpha = .6;
     c.drawImage(causticLayer(SAND - 6, H, () => .9), 0, SAND - 6, W, H - SAND + 6); c.restore();
-    c.fillStyle = rg(c, W / 2, H * .46, H * .32, W / 2, H * .5, H * .78, [[0, 'rgba(10,50,80,0)'], [1, 'rgba(10,50,80,.2)']]); c.fillRect(0, SURF, W, H - SURF);
+    c.fillStyle = rg(c, W / 2, H * .46, H * .32, W / 2, H * .5, H * .78, [[0, 'rgba(20,110,140,0)'], [1, 'rgba(20,110,140,.08)']]); c.fillRect(0, SURF, W, H - SURF);
   }
   // ---------- 魚缸 ----------
   function tank(c) {
@@ -301,8 +301,8 @@
   function weed(c, x, y, h, n) {
     for (let k = 0; k < n; k++) {
       const dx = (k - (n - 1) / 2) * 9, hh = h * (0.72 + 0.28 * ((k * 37) % 10) / 10), sw = k % 2 ? 1 : -1;
-      const leaf = () => { c.beginPath(); c.moveTo(x + dx - 4, y); c.bezierCurveTo(x + dx + 16 * sw, y - hh * .35, x + dx - 14 * sw, y - hh * .68, x + dx + 4 * sw, y - hh); c.bezierCurveTo(x + dx - 8 * sw, y - hh * .66, x + dx + 20 * sw, y - hh * .34, x + dx + 4, y); c.closePath(); };
-      leaf(); c.fillStyle = lin(c, 0, y - hh, 0, y, [[0, '#9fe0a8'], [1, '#4fae78']]); c.fill(); leaf(); ink(c);
+      const leaf = () => { c.beginPath(); c.moveTo(x + dx - 5, y); c.bezierCurveTo(x + dx + 12 * sw - 5, y - hh * .35, x + dx - 16 * sw - 4, y - hh * .68, x + dx + 4 * sw, y - hh); c.bezierCurveTo(x + dx - 10 * sw + 9, y - hh * .66, x + dx + 18 * sw + 8, y - hh * .34, x + dx + 6, y); c.closePath(); };   // 葉子寬一點、亮一點（水變亮以後細葉子顯得暗）
+      leaf(); c.fillStyle = lin(c, 0, y - hh, 0, y, [[0, '#b8f0b4'], [.5, '#7fd690'], [1, '#4fb57c']]); c.fill(); leaf(); ink(c);
       c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x + dx, y - 4); c.bezierCurveTo(x + dx + 10 * sw, y - hh * .35, x + dx - 10 * sw, y - hh * .66, x + dx + 3 * sw, y - hh + 6); c.stroke();
     }
   }
