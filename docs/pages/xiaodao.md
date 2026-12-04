@@ -477,16 +477,16 @@
 - 小島（`assets/xiaodao-draw.js` 的 `xmasHouse()`，`D.render(…, { xmas })`）：12 月家的屋頂照 `ROOF[家的等級]` 那一圈掛燈泡（每三顆一顆、中間是電線），門口一棵小聖誕樹（別墅放在路燈右邊，不然壓在椰子樹下）；晚上 `xiaodao-fx.js` 把 `out.xbulbs` 再亮一層。
 - 審稿兩輪＋使用者要雪人圓一點，紀錄 `docs/plans/jiayuan/xmas-review.md`。
 
-### 新春系列（還沒上線：`xiaodao.html` 的 `CNY_ON = PREVIEW`；使用者說上線才改 `true`）
+### 新春系列（2026-12-04 13:55 上線：`xiaodao.html` 的 `CNY_ON = true`；要下架改回 `PREVIEW`。開關打開以後還要到檔期才會出現）
 
 - 使用者：除夕前兩週到元宵賣（照農曆，每年自動），系列含壁紙地板、小島上的新春裝飾、每年換一隻的生肖玩偶，約 20 件；第一輪審稿後加金元寶，共 21 件（`cny1`～`cny21`，`season: 'cny'`、`cat: '新春'`）：圍爐圓桌、麻將桌、舞獅頭、太師椅、梅花屏風、大金桔、糖果攢盒、梅花盆景、蝴蝶蘭、搖錢樹、年糕發糕桌、寫春聯書桌、紅燈籠一對、走馬燈、祥雲紅地毯、春聯、倒福、鞭炮串、紅包吊飾、金元寶、生肖玩偶（`zodiac` 欄位，2027 是羊，`zodiacOf(年)` 算；不是今年那隻的不賣）。
 - 規則（`assets/xiaodao-rules.js`）：`CNY` 表是 2027～2037 的大年初一，`cnyYear(now)` 算檔期（初一前 15 天到初一後 14 天＝元宵）；`SEASONS.cny`、`seasonOpen()` 多看 `f.zodiac`。地板 `閩南紅磚`、`老花磚`，壁紙 `朱紅祥雲`、`米金回紋`（排在 `PAPER` 陣列最後，順序要跟 `PAPERS` 一樣）。
 - 試玩：`xiaodao.html?preview&season=cny` 把時間假裝成 2027-02-01（`X.setNow()`，只在試玩；要寫在 `const X = …` 後面）。
 - 掛在紅牆上的鞭炮串、紅包吊飾外面描一圈米白（`HALO`）；倒福的字是真的倒過來（`FU9` 本身是倒字）。
 - 小島（`xiaodao-draw.js` 的 `cnyHouse()`）：門口兩顆燈籠＋春聯＋橫批，門的位置照 `DOOR[家的等級]`（量 sprite 的），燈籠晚上會亮（`out.xbulbs`）。
-- 審稿三輪的樣張在 `/home/claude/work/cny-review*`（還沒放進 repo，上線時放 `docs/plans/jiayuan/cny-*.png`）。
+- 審稿紀錄 `docs/plans/jiayuan/cny-review.md`，定稿樣張 `docs/plans/jiayuan/cny-after-*.png`。
 
-### 端午系列（還沒上線：`xiaodao.html` 的 `DUANWU_ON = PREVIEW`；使用者說上線才改 `true`）
+### 端午系列（2026-12-04 13:55 上線：`xiaodao.html` 的 `DUANWU_ON = true`；要下架改回 `PREVIEW`。開關打開以後還要到檔期才會出現）
 
 - 使用者：四季節慶家具的第一季。檔期「端午節前 14 天到節後 7 天」，照農曆每年自動換；系列含壁紙地板、小島上家門口的裝飾，約 20 件。共 21 件（`duanwu1`～`duanwu21`，`season: 'duanwu'`、`cat: '端午'`）：
 
@@ -545,7 +545,7 @@
 - 審稿：進度總管自己看一輪、三位審稿員兩輪，紀錄 `docs/plans/jiayuan/duanwu-review.md`，樣張 `docs/plans/jiayuan/duanwu-*.png`。
 - 上線要做的事：後端貼新的 `XiaodaoRules.gs` 重新部署，`DUANWU_ON` 改 `true`。
 
-### 七夕系列（還沒上線：`xiaodao.html` 的 `QIXI_ON = PREVIEW`；使用者說上線才改 `true`）
+### 七夕系列（2026-12-04 13:55 上線：`xiaodao.html` 的 `QIXI_ON = true`；要下架改回 `PREVIEW`。開關打開以後還要到檔期才會出現）
 
 - 四季節慶家具的第二季。檔期「七夕前 14 天到節後 7 天」，照農曆每年自動換（跟端午同一套 `lunarYear()`，`SEASONS.qixi = { lunar: QIXI, before: 14, after: 7 }`）。共 21 件（`qixi1`～`qixi21`，`season: 'qixi'`、`cat: '七夕'`）：
 
@@ -600,7 +600,7 @@
 - 審稿：三位審稿員三輪＋第四輪只改剪紙，紀錄 `docs/plans/jiayuan/qixi-review.md`，樣張 `docs/plans/jiayuan/qixi-*.png`。
 - 上線要做的事：後端貼新的 `XiaodaoRules.gs` 重新部署，`QIXI_ON` 改 `true`。
 
-### 中秋系列（還沒上線：`xiaodao.html` 的 `ZHONGQIU_ON = PREVIEW`；使用者說上線才改 `true`）
+### 中秋系列（2026-12-04 13:55 上線：`xiaodao.html` 的 `ZHONGQIU_ON = true`；要下架改回 `PREVIEW`。開關打開以後還要到檔期才會出現）
 
 - 四季節慶家具的第三季，走台灣味（烤肉、文旦、阿公的老人茶、彈珠汽水和沙士）。檔期「中秋前 14 天到節後 7 天」，照農曆每年自動換（`SEASONS.zhongqiu = { lunar: ZHONGQIU, before: 14, after: 7 }`）。有幾年中秋在 10 月初，會跟萬聖節同時賣，沒關係。共 21 件（`zhongqiu1`～`zhongqiu21`，`season: 'zhongqiu'`、`cat: '中秋'`）：
 
@@ -657,7 +657,7 @@
 - 審稿：三位審稿員兩輪，加一次銀白月亮燈小修，紀錄在 `docs/plans/jiayuan/zhongqiu-review.md`，樣張是 `docs/plans/jiayuan/zhongqiu-*.png`。
 - 上線要做的事：後端貼新的 `XiaodaoRules.gs` 重新部署，`ZHONGQIU_ON` 改 `true`。
 
-### 萬聖節系列（還沒上線：`xiaodao.html` 的 `HALLOWEEN_ON = PREVIEW`；使用者說上線才改 `true`）
+### 萬聖節系列（2026-12-04 13:55 上線：`xiaodao.html` 的 `HALLOWEEN_ON = true`；要下架改回 `PREVIEW`。開關打開以後還要到檔期才會出現）
 
 - 四季節慶家具的第四季，風格是西式南瓜（南瓜燈、糖果桶）加可愛的日本妖怪（提燈妖怪、唐傘妖怪、狐狸面具、貓又、河童、座敷童子），跟侘寂風比較搭。**妖怪都畫成可愛的**（大眼睛、腮紅、吐舌頭），不要嚇人。
 - 檔期是每年 10 月整個月，照台灣日期。跟聖誕一樣照月份算：`SEASONS.halloween = { month: 10, when: '10 月' }`。有幾年中秋在 10 月初，兩季會同時賣，沒關係。

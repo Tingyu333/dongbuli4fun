@@ -481,11 +481,11 @@
         const OPEN = true;   // 2026-12-01 23:40 使用者：「開放吧」
         const PREVIEW = /[?&]preview\b/.test(location.search);
         const XMAS_ON = true;   // 聖誕系列（2026-12-03 15:57 使用者說上線）；要下架改回 PREVIEW（只有試玩看得到）。12 月以外本來就不賣（seasonOpen）
-        const CNY_ON = PREVIEW;   // 新春系列（2026-12-03）：還沒上線，只有試玩看得到；上線改 true（後端要先貼新的 XiaodaoRules.gs）
-        const HALLOWEEN_ON = PREVIEW;   // 萬聖節系列（2026-12-03）：還沒上線，只有試玩看得到；上線改 true（後端要先貼新的 XiaodaoRules.gs）。10 月以外本來就不賣（seasonOpen）
-        const ZHONGQIU_ON = PREVIEW;   // 中秋系列（2026-12-03）：還沒上線，只有試玩看得到；上線改 true（後端要先貼新的 XiaodaoRules.gs）
-        const QIXI_ON = PREVIEW;   // 七夕系列（2026-12-03）：還沒上線，只有試玩看得到；上線改 true（後端要先貼新的 XiaodaoRules.gs）
-        const DUANWU_ON = PREVIEW;   // 端午系列（2026-12-03）：還沒上線，只有試玩看得到；上線改 true（後端要先貼新的 XiaodaoRules.gs）
+        const CNY_ON = true;   // 新春系列（2026-12-04 13:55 使用者說「季節限定都可以上線」）；要下架改回 PREVIEW（只有試玩看得到）。開關打開以後還要到檔期才出現（seasonOpen）
+        const HALLOWEEN_ON = true;   // 萬聖節系列（2026-12-04 13:55 使用者說「季節限定都可以上線」）；要下架改回 PREVIEW（只有試玩看得到）。開關打開以後還要到檔期才出現（seasonOpen）
+        const ZHONGQIU_ON = true;   // 中秋系列（2026-12-04 13:55 使用者說「季節限定都可以上線」）；要下架改回 PREVIEW（只有試玩看得到）。開關打開以後還要到檔期才出現（seasonOpen）
+        const QIXI_ON = true;   // 七夕系列（2026-12-04 13:55 使用者說「季節限定都可以上線」）；要下架改回 PREVIEW（只有試玩看得到）。開關打開以後還要到檔期才出現（seasonOpen）
+        const DUANWU_ON = true;   // 端午系列（2026-12-04 13:55 使用者說「季節限定都可以上線」）；要下架改回 PREVIEW（只有試玩看得到）。開關打開以後還要到檔期才出現（seasonOpen）
         const seasonShow = (k, f) => !k || (k === 'xmas' ? XMAS_ON : k === 'cny' ? CNY_ON : k === 'duanwu' ? DUANWU_ON : k === 'qixi' ? QIXI_ON : k === 'zhongqiu' ? ZHONGQIU_ON : k === 'halloween' ? HALLOWEEN_ON : true) && X.seasonOpen(k, null, f);
         const LAY_ON = true;   // 佈置存檔（2026-12-03 15:00 使用者說上線）；要下架改回 PREVIEW（只有試玩看得到）
         const BETA = /[?&]beta\b/.test(location.search);   // 開放前用真的錢包、LINE 帳號試（接好後端，2026-12-01）；開放之後不用加
