@@ -63,6 +63,8 @@ var STACK_LOGS_PER_HOUR = 60;    // 一支手機每小時最多送幾次疊巢�
 var STACK_ROWS_PER_HOUR = 2000;
 var MINE_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次礦坑紀錄（一關一筆，一次最多 20 關）
 var MINE_ROWS_PER_HOUR = 3000;
+var FISH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次魚缸紀錄（一缸一筆，2026-12-04 先準備好，網頁還沒接）
+var FISH_ROWS_PER_HOUR = 2000;
 var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
 var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 
@@ -73,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-04a';
+var BACKEND_VERSION = '2026-12-04b';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -137,6 +139,7 @@ function route(type, input) {
     if (type === 'dessertLog') return dessertLog(input);
     if (type === 'stackLog') return stackLog(input);
     if (type === 'mineLog') return mineLog(input);
+    if (type === 'fishLog') return fishLog(input);
     if (type === 'shipLog') return shipLog(input);
     if (type === 'gongdeLog') return gongdeLog(input);
     if (type === 'leaderboard') return leaderboard(input);
@@ -1180,7 +1183,7 @@ function cleanMoney(v, min, max) {
 function cleanEarned(earned) {
   if (!earned || typeof earned !== 'object' || Array.isArray(earned)) return null;
   var out = {}, keys = Object.keys(earned);
-  if (keys.length > 20) return null;
+  if (keys.length > 40) return null;   // 2026-12-04 從 20 放寬：賺錢的來源已經 18 種（加了魚缸），超過會整包錢包同步被擋
   for (var i = 0; i < keys.length; i++) {
     var k = keys[i], e = earned[k];
     if (!/^[a-z]{1,16}$/.test(k) || !e || typeof e !== 'object') return null;
@@ -1650,7 +1653,7 @@ function boardScan(st, name) {
 // 執行 archiveLogs() 把 90 天以前的紀錄搬到新的一份試算表（檔名「丼步喱紀錄封存 日期」，在你的雲端硬碟），這份裡的刪掉。
 // 排行榜的最好成績先記進 Board 再搬，所以搬走的那幾場還是算數。第一次執行會跳出授權（要能建新的試算表）。
 var CELL_LIMIT = 10000000;
-var ARCHIVE_SHEETS = ['Washes', 'Cleans', 'Farms', 'Wifis', 'Zaocans', 'Ships', 'Desserts', 'Stacks', 'Mines', 'Gongde'];
+var ARCHIVE_SHEETS = ['Washes', 'Cleans', 'Farms', 'Wifis', 'Zaocans', 'Ships', 'Desserts', 'Stacks', 'Mines', 'Fishes', 'Gongde'];
 function logSize() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), total = 0, lines = [];
   ss.getSheets().forEach(function (sh) {
@@ -3468,6 +3471,77 @@ function mineLog(input) {
   return { result: 'success', saved: rows.length, skipped: skipped };
 }
 
+// --- 魚缸・養（yugang.html）：每一缸的紀錄（2026-12-04 先準備好，網頁上線時才接）---
+// 跟礦坑紀錄一樣：公開、appendRow 不排隊、不寄信不回資料；session 對就記 line_id。一缸一筆（過缸、魚缸空了都記）。
+// total 是那缸發的工資（過缸 $60,000～$160,000、四缸全過再加 $100,000；沒過是出勤費，最多 $20,000），真人工資表用；
+// tank 第幾缸（1～4）、clear 有沒有過、all 這缸打完四缸全過、len 玩了幾秒、lost 送走幾條魚、boss 有沒有打倒那缸的王、
+// pets 帶進缸的寵物（逗號分開，只收認得的）、owned 有幾隻寵物、run_len / run_lost 這一輪四缸加起來（結業證書上的數字，排行榜之後可以用）。
+var FISH_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'total', 'tank', 'clear', 'all', 'len', 'lost',
+  'boss', 'eggs', 'fish', 'koi', 'money', 'pets', 'owned', 'run_len', 'run_lost', 'login'];
+var FISH_PETS = ['mole', 'julie', 'nugget', 'xiaowu', 'appleduck', 'yaya'];
+
+function fishesSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Fishes');
+  if (!sheet) {
+    sheet = ss.insertSheet('Fishes');
+    sheet.appendRow(FISH_HEADERS);
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < FISH_HEADERS.length) {
+    sheet.getRange(1, 1, 1, FISH_HEADERS.length).setValues([FISH_HEADERS]);
+  }
+  return sheet;
+}
+
+function fishRow(r, now, lineId, device) {
+  if (!r || typeof r !== 'object') return null;
+  var at = new Date(r.at);
+  if (isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) return null;
+  var tank = washNum(r.tank, 1, 4), clear = !!r.clear;
+  var pets = String(r.pets || '').split(',').filter(function (k) { return FISH_PETS.indexOf(k) >= 0; }).slice(0, 3).join(',');
+  return [
+    now, at, lineId || '', device,
+    washNum(r.total, 0, 300000), tank, clear, clear && tank === 4 && !!r.all, washNum(r.len, 0, 7200), washNum(r.lost, 0, 9999),
+    !!r.boss, washNum(r.eggs, 0, 3), washNum(r.fish, 0, 99), washNum(r.koi, 0, 99), washNum(r.money, 0, 10000000), pets, washNum(r.owned, 0, 6),
+    washNum(r.run_len, 0, 36000), washNum(r.run_lost, 0, 99999), !!r.login
+  ];
+}
+
+// 在編輯器選這個按「執行」：先把 Fishes 分頁建出來
+function setupFishes() {
+  var sheet = fishesSheet();
+  Logger.log('Fishes 分頁好了，目前有 ' + (sheet.getLastRow() - 1) + ' 缸。網頁要能存，還要「部署 → 管理部署作業 → 編輯 → 版本選新版本 → 部署」。');
+}
+
+function fishLog(input) {
+  var device = String(input.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (device.length < 8) return { result: 'error', error: '沒有裝置代號' };
+  var recs = Array.isArray(input.recs) ? input.recs.slice(0, 20) : [];
+  if (!recs.length) return { result: 'success', saved: 0 };
+  var cache = CacheService.getScriptCache();
+  var hour = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var allKey = 'fishRows' + ':' + hour, gate = logGate('fish', device, hour);
+  var devCount = gate.n, allCount = Number(cache.get(allKey) || 0);
+  if (devCount >= FISH_LOGS_PER_HOUR) return { result: 'error', error: '這小時送太多次了' };
+  if (allCount + recs.length > FISH_ROWS_PER_HOUR) return { result: 'error', error: '這小時全站養太多缸了' };
+  gate.count();
+  var lineId = input.session ? sessionUser(input.session) : null;
+  var now = new Date(), rows = [], skipped = 0;
+  recs.forEach(function (r) {
+    var row = fishRow(r, now, lineId, device);
+    if (!row) { skipped++; return; }
+    if (gate.seen(row[1].getTime())) { skipped++; return; }   // 同一支手機重送的同一缸，不要存兩次
+    rows.push(row);
+  });
+  if (rows.length) {
+    var sheet = fishesSheet();
+    rows.forEach(function (row) { sheet.appendRow(row); });
+    cache.put(allKey, String(allCount + rows.length), 3600);
+  }
+  gate.save();
+  return { result: 'success', saved: rows.length, skipped: skipped };
+}
+
 // --- 貨運・航（huoyun.html）：每一趟的紀錄 ---
 // 跟早餐店紀錄一樣：公開、appendRow 不排隊、不寄信不回資料；session 對就記 line_id。欄位收齊，之後排行榜、升級都從這裡算。
 var SHIP_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'total', 'sales', 'grade', 'sank', 'hull',
@@ -3854,7 +3928,8 @@ var ECON_SOURCES = [
   { sheet: 'Ships', name: '貨運・航', dur: 'len', fallback: 60, mode: true },
   { sheet: 'Desserts', name: '甜點・轉', dur: 'len', fallback: 75 },
   { sheet: 'Stacks', name: '疊・巢', dur: 'len', fallback: 60 },
-  { sheet: 'Mines', name: '礦坑・挖', dur: 'len', fallback: 60 }
+  { sheet: 'Mines', name: '礦坑・挖', dur: 'len', fallback: 60 },
+  { sheet: 'Fishes', name: '魚缸・養', dur: 'len', fallback: 300 }
 ];
 function econMedian(a) { if (!a.length) return 0; a = a.slice().sort(function (x, y) { return x - y; }); var m = Math.floor(a.length / 2); return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
 function econPct(a, p) { if (!a.length) return 0; a = a.slice().sort(function (x, y) { return x - y; }); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; }
@@ -4758,7 +4833,7 @@ function gaEcon() {
     top: top, flags: flags.slice(0, 30)
   };
 }
-var ECON_NAMES = { xitou: '坐洗・泡', clean: '房務・淨', farm: '菜園・拔', wifi: '蹭・網', zaocan: '早餐・煎', ship: '貨運・航', dessert: '甜點・轉', stack: '疊・巢', mine: '礦坑・挖',
+var ECON_NAMES = { xitou: '坐洗・泡', clean: '房務・淨', farm: '菜園・拔', wifi: '蹭・網', zaocan: '早餐・煎', ship: '貨運・航', dessert: '甜點・轉', stack: '疊・巢', mine: '礦坑・挖', fish: '魚缸・養',
   scratch: '刮刮樂', bonus: '紅包', caishen: '財神燈', insure: '保險', wish: '許願池', company: '公司・開', island: '小島收租', fair: '功德山廟會' };
 
 // 真人工資：照紀錄分頁算（跟 econReport 一樣，但只回傳、不寫「對帳」分頁）。{ days?: 30 }

@@ -81,6 +81,12 @@
 ## 試玩存檔
 `localStorage` 的 `dongbuli-yugang-preview`：`{ tank, pets, bring, best, run }`（第幾缸、有哪些寵物、帶哪三隻、這一輪過缸加起來的秒數和送走幾條）。缸裡的進度不存（照原作）。頁面下面「從第一缸重新開始」清掉。`?preview&tank=3` 直接玩第三缸。`window.__yg` 給測試用。
 
+## 後端（2026-12-04b 先準備好）
+使用者說「後端先幫我準備」：`apps-script/Code.gs` 加了 `fishLog`、`Fishes` 分頁、真人工資表「魚缸・養」、錢包來源名 `fish`（`ECON_NAMES.fish`），細節見 `docs/api.md`。**網頁還沒接**（試玩照舊不送）。上線時網頁要做的：
+- 過缸、魚缸空了：`Wallet.earn(G.pay, 'fish')`（四缸全過的 $100,000 算在第四缸那筆裡）。頁面要載 `assets/wallet.js`、`assets/line.js`。
+- 每一缸送一筆 `fishLog`（`{ at, total, tank, clear, all, len, lost, boss, eggs, fish, koi, money, pets, owned, run_len, run_lost, login }`），照礦坑的 `sendLogs()` 寫：先存手機、送成功才清。
+- 結業證書的「旅人」換成 LINE 暱稱。
+
 ## 還沒做（上線前要定）
 - 工資接進錢包（金額已經定了，見上面）、排行榜、會員中心入口。
 - 背景音樂、音效。
