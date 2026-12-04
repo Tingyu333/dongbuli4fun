@@ -19,6 +19,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- 名字裡的特殊符號（顏文字、少見的文字）：主字型沒有的字改用這幾套 Noto；用 unicode-range，畫面上真的有這些字才會下載（2026-12-04 使用者：排行榜公司名有字顯示不出來，例如「雅璃彡大惡勢ꔷ̑ɞꔷ̑」）-->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Sans+Symbols+2&family=Noto+Sans+Math&family=Noto+Sans+Vai&family=Noto+Sans+Canadian+Aboriginal&family=Noto+Sans+Kannada&family=Noto+Sans+Thai&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
@@ -26,11 +28,12 @@
     <script src="assets/company-office.js?v=20261125c"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/company-rules.js?v=20261203e"></script>
-    <script src="assets/company-themes.js?v=20261203h"></script>
+    <script src="assets/company-themes.js?v=20261204a"></script>
     <style>
+        :root { --fb: 'Noto Sans', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Vai', 'Noto Sans Canadian Aboriginal', 'Noto Sans Kannada', 'Noto Sans Thai'; }   /* 主字型沒有的字（顏文字等）的備用字型 */
 :root { --ink: #26303a; --sub: #6a7884; --teal: #2f7d90; --sub2: #51606d; --paper: #f2f6f8; --bg2: #dfe3e6; }
 /* 毛玻璃介面（跟 docs/plans/company/ui.css 的樣張同一套） */
-body { margin: 0; font-family: "Noto Sans TC", sans-serif; color: var(--ink); }
+body { margin: 0; font-family: "Noto Sans TC", var(--fb), sans-serif; color: var(--ink); }
   img.px { image-rendering: pixelated; display: block; }
   .num { font-variant-numeric: tabular-nums; }
   .glass { background: rgba(250,252,253,.6); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); border: 1px solid rgba(255,255,255,.78); box-shadow: 0 8px 24px rgba(40,60,80,.12), inset 0 1px 0 rgba(255,255,255,.9); border-radius: 16px; }
@@ -129,7 +132,7 @@ body { margin: 0; font-family: "Noto Sans TC", sans-serif; color: var(--ink); }
   .ad { position: relative; margin: 8px 12px 0; padding: 10px 14px; display: flex; align-items: center; gap: 10px; font-size: 12px; } .ad small { display: block; font-size: 10px; color: var(--sub); margin-top: 2px; } .ad button { margin-left: auto; font: inherit; font-size: 11.5px; letter-spacing: .12em; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); }
   .foot { position: relative; margin: 8px 18px 0; font-size: 10px; color: var(--sub); text-align: center; letter-spacing: .06em; }
 
-  .np { display: inline-flex; align-items: center; gap: 6px; font-family: 'Noto Serif TC', serif; font-size: 13px; letter-spacing: .28em; padding: 4px 10px 4px 12px; line-height: 1.3; white-space: nowrap; position: relative; }
+  .np { display: inline-flex; align-items: center; gap: 6px; font-family: 'Noto Serif TC', var(--fb), serif; font-size: 13px; letter-spacing: .28em; padding: 4px 10px 4px 12px; line-height: 1.3; white-space: nowrap; position: relative; }
   .np1 { background: #f6f1e6; color: #6b6052; border: 1px solid #cfc6b6; }
   .np2 { background: linear-gradient(#c19866, #a77d4c); color: #fbf3e2; border: 1px solid #7d5c3c; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 1px 2px rgba(0,0,0,.2); text-shadow: 0 1px 0 rgba(0,0,0,.25); }
   .np2::before, .np2::after { content: ''; width: 3px; height: 3px; border-radius: 50%; background: #e6cf9c; box-shadow: inset 0 0 0 1px #6b4a2a; }
@@ -173,7 +176,7 @@ body { margin: 0; font-family: "Noto Sans TC", sans-serif; color: var(--ink); }
 .quote { font-size: 11.5px; line-height: 1.6; color: var(--ink); padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.65); border-left: 2px solid #8fd3e0; margin-top: 8px; display: flex; gap: 8px; align-items: center; } .quote .ava { width: 32px; height: 32px; border-radius: 8px; }
 .lvup { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(143,211,224,.16); border: 1px solid rgba(79,169,191,.4); font-size: 11px; color: #2f6f80; }
 .note { position: absolute; z-index: 4; left: 20px; right: 20px; top: 330px; padding: 20px 20px 16px; }
-.note .from { font-size: 10.5px; letter-spacing: .3em; color: var(--sub); } .note p { margin: 12px 0 0; font-family: 'Noto Serif TC', serif; font-size: 16px; line-height: 1.9; letter-spacing: .08em; color: var(--ink); }
+.note .from { font-size: 10.5px; letter-spacing: .3em; color: var(--sub); } .note p { margin: 12px 0 0; font-family: 'Noto Serif TC', var(--fb), serif; font-size: 16px; line-height: 1.9; letter-spacing: .08em; color: var(--ink); }
 .note .nx { margin-top: 18px; display: flex; align-items: center; } .note .dots { display: flex; gap: 6px; } .note .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(120,140,155,.35); } .note .dots i.on { background: var(--teal); box-shadow: 0 0 6px #8fd3e0; }
 .note button { margin-left: auto; font: inherit; font-size: 12px; letter-spacing: .2em; padding: 9px 22px; border-radius: 12px; border: 0; background: var(--ink); color: var(--paper); }
 .skip { position: absolute; z-index: 4; right: 18px; top: 22px; font-size: 11px; letter-spacing: .2em; color: var(--sub2); padding: 6px 12px; }
@@ -182,7 +185,7 @@ body { margin: 0; font-family: "Noto Sans TC", sans-serif; color: var(--ink); }
 .namef .in { margin-top: 14px; display: flex; align-items: center; padding: 11px 12px; border-radius: 12px; background: rgba(255,255,255,.85); border: 1px solid rgba(79,169,191,.6); box-shadow: 0 0 0 3px rgba(143,211,224,.25); font-size: 15px; letter-spacing: .1em; } .namef .in .cur { width: 1px; height: 18px; background: var(--teal); margin-left: 2px; } .namef .in small { margin-left: auto; font-size: 10.5px; color: var(--sub); }
 .namef .sug { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .card-biz { position: relative; margin: 14px auto 0; width: 260px; height: 140px; border-radius: 6px; background: #fff; box-shadow: 0 10px 30px rgba(40,60,80,.2); padding: 18px 20px; box-sizing: border-box; }
-.card-biz .lg { width: 26px; height: 26px; } .card-biz .n { position: absolute; left: 20px; bottom: 34px; font-family: 'Noto Serif TC', serif; font-size: 16px; letter-spacing: .2em; } .card-biz .t { position: absolute; left: 20px; bottom: 16px; font-size: 10px; letter-spacing: .3em; color: var(--sub); } .card-biz .dt { position: absolute; right: 18px; top: 18px; width: 6px; height: 6px; border-radius: 50%; background: #b33a2f; }
+.card-biz .lg { width: 26px; height: 26px; } .card-biz .n { position: absolute; left: 20px; bottom: 34px; font-family: 'Noto Serif TC', var(--fb), serif; font-size: 16px; letter-spacing: .2em; } .card-biz .t { position: absolute; left: 20px; bottom: 16px; font-size: 10px; letter-spacing: .3em; color: var(--sub); } .card-biz .dt { position: absolute; right: 18px; top: 18px; width: 6px; height: 6px; border-radius: 50%; background: #b33a2f; }
 .tut { position: absolute; z-index: 5; left: 50%; transform: translateX(-50%); padding: 7px 12px; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 11px; letter-spacing: .1em; white-space: nowrap; box-shadow: 0 6px 16px rgba(38,48,58,.3); }
 .tut::after { content: ''; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; width: 10px; height: 10px; background: var(--ink); transform: rotate(45deg); }
 .pulse { box-shadow: 0 0 0 3px rgba(143,211,224,.6), 0 0 18px rgba(143,211,224,.9), 0 8px 24px rgba(40,60,80,.12) !important; border-color: #8fd3e0 !important; }
@@ -271,7 +274,7 @@ button { cursor: pointer; } button:disabled { opacity: .45; cursor: default; }
 .gate { max-width: 360px; margin: 18vh auto 0; text-align: center; padding: 28px 20px; } .gate h1 { font-size: 18px; font-weight: 400; letter-spacing: .4em; margin: 0 0 10px; } .gate p { font-size: 12px; color: var(--sub); line-height: 1.8; letter-spacing: .1em; } .gate a { display: inline-block; margin-top: 14px; font-size: 12px; letter-spacing: .2em; color: var(--ink); }
 .toast { z-index: 40 !important; top: auto !important; bottom: calc(84px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100vw - 48px); box-sizing: border-box; padding: 9px 16px 9px 14px !important; border-radius: 999px; border: 1px solid rgba(255,255,255,.8) !important;
   background: rgba(250,252,253,.82) !important; backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 8px 24px rgba(40,60,80,.16), inset 0 1px 0 rgba(255,255,255,.9) !important; color: var(--ink) !important; font-family: 'Noto Sans TC', sans-serif !important; font-size: 12px !important; letter-spacing: .1em !important;
+  box-shadow: 0 8px 24px rgba(40,60,80,.16), inset 0 1px 0 rgba(255,255,255,.9) !important; color: var(--ink) !important; font-family: 'Noto Sans TC', var(--fb), sans-serif !important; font-size: 12px !important; letter-spacing: .1em !important;
   white-space: normal !important; transform: translateX(-50%) !important; animation: tIn .25s ease-out; }   /* 這頁的提示改成毛玻璃小膠囊、從分頁列上方浮出來（網站其他頁還是紙條），左邊一顆青色亮點 */
 .toast::before { content: ''; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #8fd3e0; box-shadow: 0 0 0 3px rgba(143,211,224,.25), 0 0 8px #8fd3e0; }
 @keyframes tIn { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
@@ -366,7 +369,7 @@ html.night .scene .hint { background: rgba(0,0,0,.5); }
 /* 專屬道具（2026-11-27）：大王的名片（黑漆金框，實物、顏色固定）、大王的山洞 */
 .kcard { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; max-width: 320px; margin: 0 auto; aspect-ratio: 1.75; box-sizing: border-box; padding: 12px 16px 12px 12px; border-radius: 6px;
   background: linear-gradient(170deg, #3a3330 0 16%, #15110f 30%, #241d19 100%); border: 2px solid; border-color: #ffe9a0 #8a6216 #6b4a12 #f6dc8a;
-  box-shadow: inset 0 0 0 1px #c9a35a, inset 0 0 0 5px #1b1613, inset 0 0 0 6px rgba(201,163,90,.55), 0 10px 24px rgba(20,16,12,.35); color: #f6d98a; font-family: 'Noto Serif TC', serif; text-align: left; overflow: hidden; }
+  box-shadow: inset 0 0 0 1px #c9a35a, inset 0 0 0 5px #1b1613, inset 0 0 0 6px rgba(201,163,90,.55), 0 10px 24px rgba(20,16,12,.35); color: #f6d98a; font-family: 'Noto Serif TC', var(--fb), serif; text-align: left; overflow: hidden; }
 .kcard::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 38%, rgba(255,240,190,.16) 46%, transparent 54%); background-size: 260% 100%; animation: kc-shine 4.5s ease-in-out infinite; pointer-events: none; }
 @keyframes kc-shine { 0%, 55% { background-position: 130% 0; } 100% { background-position: -30% 0; } }
 .kcard .pic { flex: none; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(#4a3f2a, #1c1712 70%); box-shadow: 0 0 0 2px #c9a35a, 0 0 0 4px #1b1613, 0 0 0 5px rgba(201,163,90,.6); }
@@ -420,7 +423,7 @@ html.th-gang .hd { position: relative; background: #0d1018 !important; border: 1
 html.th-gang .hd::before, html.th-gang .hd::after { content: ''; position: absolute; top: -6px; width: 34px; height: 13px; background: linear-gradient(rgba(233,223,194,.85), rgba(214,200,160,.85)); box-shadow: 0 1px 2px rgba(0,0,0,.4); pointer-events: none; }
 html.th-gang .hd::before { left: 14px; transform: rotate(-8deg); } html.th-gang .hd::after { right: 14px; transform: rotate(7deg); }
 html.th-gang .hd h1 { color: #f2efe6; font-weight: 700; letter-spacing: .35em; text-shadow: 1px 1px 0 rgba(201,71,58,.7); }
-html.th-gang .np { background: linear-gradient(#2a2f3c, #181b24) !important; color: #f2efe6 !important; border: 1px solid #4a5266 !important; border-radius: 3px !important; font-family: 'Noto Sans TC', sans-serif !important; font-weight: 700 !important; letter-spacing: .3em !important; filter: none !important; text-shadow: none !important;
+html.th-gang .np { background: linear-gradient(#2a2f3c, #181b24) !important; color: #f2efe6 !important; border: 1px solid #4a5266 !important; border-radius: 3px !important; font-family: 'Noto Sans TC', var(--fb), sans-serif !important; font-weight: 700 !important; letter-spacing: .3em !important; filter: none !important; text-shadow: none !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 2px 0 #07080c !important; background-image: radial-gradient(circle at 35% 35%, #fff3c4 0 1px, #8a6a20 1.5px 2.5px, transparent 3px), radial-gradient(circle at 35% 35%, #fff3c4 0 1px, #8a6a20 1.5px 2.5px, transparent 3px), linear-gradient(#2a2f3c, #181b24) !important; background-size: 8px 8px, 8px 8px, auto !important; background-position: 3px 50%, calc(100% - 3px) 50%, 0 0 !important; background-repeat: no-repeat !important; }
 html.th-gang .np::before, html.th-gang .np::after { display: none !important; }
 html.th-gang .kp .glass { position: relative; background: linear-gradient(#e8c25a, #e8c25a) left 10px top 0 / 28px 3px no-repeat, rgba(20,24,36,.85); }
@@ -429,7 +432,7 @@ html.th-gang .card { position: relative; background: linear-gradient(170deg, #dc
 html.th-gang .card h3 { color: #2a2014; } html.th-gang .card .who, html.th-gang .card .pay small { color: #5e4a2a !important; } html.th-gang .card .pay { color: #2a2014; font-weight: 500; }
 html.th-gang .card .chip { background: rgba(42,32,20,.08) !important; color: #3a2c18 !important; border-color: rgba(42,32,20,.45) !important; }
 html.th-gang .card::before { content: ''; position: absolute; top: -6px; left: 30px; width: 8px; height: 22px; border: 2px solid #9aa3b8; border-radius: 5px; border-bottom-color: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); pointer-events: none; }
-html.th-gang .card::after { content: '機密'; position: absolute; right: 14px; bottom: 12px; font-family: 'Noto Sans TC', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .3em; color: #b33a2f; border: 2px solid #b33a2f; border-radius: 2px; padding: 1px 3px 1px 6px; transform: rotate(-10deg); opacity: .75; pointer-events: none; }
+html.th-gang .card::after { content: '機密'; position: absolute; right: 14px; bottom: 12px; font-family: 'Noto Sans TC', var(--fb), sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .3em; color: #b33a2f; border: 2px solid #b33a2f; border-radius: 2px; padding: 1px 3px 1px 6px; transform: rotate(-10deg); opacity: .75; pointer-events: none; }
 html.th-gang .card.big { box-shadow: 0 2px 0 #6e5630, 0 0 0 2px #e8c25a, 0 8px 18px rgba(0,0,0,.45) !important; }
 html.th-gang .ava.job { background: linear-gradient(rgba(169,200,238,.25) 1px, transparent 1px) 0 0 / 6px 6px, linear-gradient(90deg, rgba(169,200,238,.25) 1px, transparent 1px) 0 0 / 6px 6px, #1d3f78 !important; box-shadow: inset 0 0 0 1.5px #a9c8ee !important; }
 html.th-gang .ava:not(.job), html.th-gang .dex .c { background: repeating-linear-gradient(#aeb3bf 0 7px, #858b99 7px 8px), #aeb3bf !important; box-shadow: inset 0 0 0 1.5px #4a5266 !important; }
@@ -484,7 +487,7 @@ html.th-loan .card { position: relative; background: linear-gradient(90deg, rgba
 html.th-loan .card h3 { color: #2a2014; } html.th-loan .card .who, html.th-loan .card .pay small { color: #6b5a3a !important; } html.th-loan .card .pay { color: #8c2f24; font-weight: 500; }
 html.th-loan .card .chip { background: rgba(168,40,30,.07) !important; color: #7a2a1e !important; border-color: rgba(168,40,30,.45) !important; }
 html.th-loan .card::before { content: ''; position: absolute; top: 4px; bottom: 4px; left: 64px; border-left: 2px dotted rgba(59,50,32,.35); pointer-events: none; }
-html.th-loan .card::after { content: '借'; position: absolute; right: 14px; bottom: 10px; width: 26px; height: 26px; border: 2px solid #b33a2f; border-radius: 50%; color: #b33a2f; font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 14px; line-height: 24px; text-align: center; transform: rotate(-12deg); opacity: .72; box-shadow: inset 0 0 0 2px rgba(179,58,47,.25); pointer-events: none; }
+html.th-loan .card::after { content: '借'; position: absolute; right: 14px; bottom: 10px; width: 26px; height: 26px; border: 2px solid #b33a2f; border-radius: 50%; color: #b33a2f; font-family: 'Noto Serif TC', var(--fb), serif; font-weight: 700; font-size: 14px; line-height: 24px; text-align: center; transform: rotate(-12deg); opacity: .72; box-shadow: inset 0 0 0 2px rgba(179,58,47,.25); pointer-events: none; }
 html.th-loan .card.big { box-shadow: 0 2px 0 #8a7a54, 0 0 0 2px #e0b84a, 0 8px 18px rgba(0,0,0,.4) !important; }
 html.th-loan .ava.job { background: linear-gradient(rgba(168,40,30,.28) 1px, transparent 1px) 0 0 / 8px 8px, linear-gradient(90deg, rgba(168,40,30,.28) 1px, transparent 1px) 0 0 / 8px 8px, #f6efd9 !important; box-shadow: inset 0 0 0 1.5px #a8281e !important; }
 html.th-loan .ava:not(.job), html.th-loan .dex .c { background: radial-gradient(circle at 50% 30%, #3f7a5a, #1a3a2a 75%) !important; box-shadow: inset 0 0 0 1.5px #c99a3e, inset 0 0 0 3px rgba(26,40,33,.8) !important; }
@@ -504,7 +507,7 @@ html.th-loan .lvup { background: rgba(224,184,74,.1); border-color: rgba(224,184
 /* 收據：老帳簿（米色紙、紅直格），上面紅條印「收據　有借有還」 */
 html.th-loan #sheet { background: linear-gradient(#1f3029, #121c17) !important; }
 html.th-loan #sheet .rc { background: linear-gradient(90deg, rgba(168,40,30,.16) 1px, transparent 1px) 0 0 / 24px 100%, linear-gradient(#f6efd9, #ebdfbf) !important; color: #3b3220; border: 1px solid #b9a67a !important; border-radius: 2px !important; box-shadow: 0 6px 16px rgba(0,0,0,.45) !important; padding-top: 40px; }
-html.th-loan #sheet .rc::before { content: '收據　有借有還'; position: absolute; left: 0; right: 0; top: 0; padding: 9px 0 7px; text-align: center; font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 12px; letter-spacing: .4em; color: #f5d98a; background: #a8281e; border-bottom: 3px double #f3e2c0; }
+html.th-loan #sheet .rc::before { content: '收據　有借有還'; position: absolute; left: 0; right: 0; top: 0; padding: 9px 0 7px; text-align: center; font-family: 'Noto Serif TC', var(--fb), serif; font-weight: 700; font-size: 12px; letter-spacing: .4em; color: #f5d98a; background: #a8281e; border-bottom: 3px double #f3e2c0; }
 html.th-loan #sheet .rc, html.th-loan #sheet .rc h2, html.th-loan #sheet .rc .ln, html.th-loan #sheet .rc .who, html.th-loan #sheet .rc span { color: #3b3220 !important; }
 html.th-loan #sheet .rc .lb { color: #a8281e !important; } html.th-loan #sheet .rc .ln.sub span { color: #7a6544 !important; }
 html.th-loan #sheet .rc .ln { border-color: rgba(59,50,32,.25) !important; } html.th-loan #sheet .rc .ln.tot { border-top: 3px double #a8281e !important; } html.th-loan #sheet .rc .ln.tot .v { color: #a8281e !important; font-weight: 700; }
@@ -547,9 +550,9 @@ html.th-club body { background: radial-gradient(ellipse at 50% -10%, #3a1610, #1
 html.th-club .hd { position: relative; border: 1.5px solid #c9a35a; box-shadow: 0 0 0 3px #120d05, 0 0 0 4px rgba(201,163,90,.45), 0 8px 24px rgba(0,0,0,.5); }
 html.th-club .hd::after { content: ''; position: absolute; inset: 4px; border-radius: inherit; pointer-events: none; border: 2px dotted #f5d98a; animation: thBulb .9s steps(1) infinite; }
 @keyframes thBulb { 50% { border-color: #7a5a20; } }
-html.th-club .hd h1 { color: #f5d98a; text-shadow: 0 0 8px rgba(245,217,138,.7), 0 0 18px rgba(224,184,74,.45); font-family: 'Noto Serif TC', serif; }
+html.th-club .hd h1 { color: #f5d98a; text-shadow: 0 0 8px rgba(245,217,138,.7), 0 0 18px rgba(224,184,74,.45); font-family: 'Noto Serif TC', var(--fb), serif; }
 html.th-club .card { position: relative; background: linear-gradient(170deg, #2e1f0c, #1a1207 70%); border: 1px solid rgba(201,163,90,.7); box-shadow: inset 0 0 0 3px #1a1207, inset 0 0 0 4px rgba(201,163,90,.35), 0 6px 18px rgba(0,0,0,.45); border-left: 1px solid rgba(201,163,90,.7); }
-html.th-club .card::after { content: '金招財'; position: absolute; right: 16px; bottom: 14px; font-family: 'Noto Serif TC', serif; font-size: 10px; letter-spacing: .15em; color: #c9473a; border: 1.5px solid #c9473a; border-radius: 3px; padding: 2px 4px 2px 6px; transform: rotate(-8deg); opacity: .8; pointer-events: none; }
+html.th-club .card::after { content: '金招財'; position: absolute; right: 16px; bottom: 14px; font-family: 'Noto Serif TC', var(--fb), serif; font-size: 10px; letter-spacing: .15em; color: #c9473a; border: 1.5px solid #c9473a; border-radius: 3px; padding: 2px 4px 2px 6px; transform: rotate(-8deg); opacity: .8; pointer-events: none; }
 html.th-club .card.big { box-shadow: inset 0 0 0 3px #1a1207, inset 0 0 0 4px rgba(245,217,138,.8), 0 0 16px rgba(224,184,74,.35); }
 html.th-club .ava.job { background: radial-gradient(circle at 35% 30%, #6e1c17, #2a0c0a) !important; box-shadow: inset 0 0 0 1.5px #c9a35a, 0 0 8px rgba(224,184,74,.3) !important; }
 html.th-club .ava.job canvas { filter: sepia(.35) saturate(1.2) brightness(1.08); }
@@ -581,7 +584,7 @@ html.th-club #roster > div + div, html.th-club .panel > div + div { border-color
 /* 結帳單 → 紙本帳單：米色紙、上面印店名、下面撕線 */
 html.th-club #sheet .rc { background: linear-gradient(#f8efd8, #efe2c2) !important; color: #3b2a14; border: none !important; border-radius: 2px !important; box-shadow: 0 6px 16px rgba(0,0,0,.45) !important; padding-top: 40px; padding-bottom: 22px;
   -webkit-mask: linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/12px 6px repeat-x; mask: linear-gradient(#000 0 0) top/100% calc(100% - 6px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom/12px 6px repeat-x; }
-html.th-club #sheet .rc::before { content: '金招財大酒店　帳單'; position: absolute; left: 0; right: 0; top: 0; padding: 9px 0 7px; text-align: center; font-family: 'Noto Serif TC', serif; font-size: 12px; letter-spacing: .4em; color: #f5d98a; background: #7a1a14; border-bottom: 2px solid #c9a35a; }
+html.th-club #sheet .rc::before { content: '金招財大酒店　帳單'; position: absolute; left: 0; right: 0; top: 0; padding: 9px 0 7px; text-align: center; font-family: 'Noto Serif TC', var(--fb), serif; font-size: 12px; letter-spacing: .4em; color: #f5d98a; background: #7a1a14; border-bottom: 2px solid #c9a35a; }
 html.th-club #sheet .rc, html.th-club #sheet .rc h2, html.th-club #sheet .rc .ln, html.th-club #sheet .rc .who, html.th-club #sheet .rc span { color: #3b2a14 !important; }
 html.th-club #sheet .rc .lb { color: #8c2f24 !important; } html.th-club #sheet .rc .ln.sub span { color: #7a6544 !important; }
 html.th-club #sheet .rc .ln { border-color: rgba(59,42,20,.25) !important; } html.th-club #sheet .rc .ln.tot { border-top: 1px dashed #3b2a14 !important; } html.th-club #sheet .rc .ln.tot .v { color: #8c2f24 !important; font-weight: 500; }
@@ -688,7 +691,7 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-04a';
+    const PAGE_VER = '2026-12-04b';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -1327,7 +1330,7 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     }
     async function drawBizCard(cv) {   // 名片是「紙本」：固定用白天的顏色
         try { await Promise.race([Promise.all(['600 52px "Noto Serif TC"', '400 24px "Noto Serif TC"', '400 18px "Noto Sans TC"'].map(f => document.fonts.load(f, S.name + meName() + '執行長員工'))), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
-        const x = cv.getContext('2d'), bc = bcToday(), serif = '"Noto Serif TC", serif', sans = '"Noto Sans TC", sans-serif';
+        const x = cv.getContext('2d'), bc = bcToday(), serif = '"Noto Serif TC", "Noto Sans", "Noto Sans Symbols 2", "Noto Sans Math", "Noto Sans Vai", "Noto Sans Canadian Aboriginal", "Noto Sans Kannada", "Noto Sans Thai", serif', sans = '"Noto Sans TC", "Noto Sans", "Noto Sans Symbols 2", "Noto Sans Math", "Noto Sans Vai", "Noto Sans Canadian Aboriginal", "Noto Sans Kannada", "Noto Sans Thai", sans-serif';   // 畫布不能用 CSS 變數，備用字型直接寫
         x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#fcfaf8'; x.fillRect(0, 0, BC_W, BC_H);
         let sd = 27; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;   // 紙的小點點（固定的，每次一樣）
         for (let k = 0; k < 900; k++) { x.fillStyle = 'rgba(142,128,112,' + (.03 + rnd() * .05).toFixed(3) + ')'; x.fillRect(rnd() * BC_W, rnd() * BC_H, 1.5, 1.5); }
@@ -1443,7 +1446,7 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
         const cv = $('cv'), x = cv.getContext('2d');
         const L = look();
         const TH = thInd();
-        if (TH && document.fonts && thFontKey !== TH + inName()) { thFontKey = TH + inName(); document.fonts.load("700 13px 'Noto Serif TC'", '金招財錢莊總號有借有還懸賞還' + inName()).then(() => { baseName = ''; }, () => {}); }   // 招牌的字要等字型載好再畫一次（不然手機上先用別的字型，大小位置都會跑掉）
+        if (TH && document.fonts && thFontKey !== TH + inName()) { thFontKey = TH + inName(); document.fonts.load("700 13px 'Noto Serif TC', 'Noto Sans', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Vai', 'Noto Sans Canadian Aboriginal', 'Noto Sans Kannada', 'Noto Sans Thai'", '金招財錢莊總號有借有還懸賞還' + inName()).then(() => { baseName = ''; }, () => {}); }   // 招牌的字要等字型載好再畫一次（不然手機上先用別的字型，大小位置都會跑掉）
         if (baseStage !== L || baseName !== inName() + TH) { baseName = inName() + TH; baseCv = document.createElement('canvas'); seats = CompanyOffice.paint(baseCv, L + 1, firstCh()).slice(); if (TH) { CompanyThemes.reskin(baseCv, TH, L, seats, DOOR[L][0], inName()); ofx = { mon: [], bulb: [] }; } else ofx = CompanyOffice.fx(L + 1); baseStage = L;
             const bx = baseCv.getContext('2d'); monBg = ofx.mon.map(([mx, my]) => { const d = bx.getImageData(mx + 6, my + 3, 1, 1).data; return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; });
             dust = []; ofx.bulb.forEach(([lx, ly]) => { for (let k = 0; k < 7; k++) dust.push({ cx: lx, cy: ly, a: Math.random() * 6.28, r: 4 + Math.random() * 16, h: Math.random(), sp: .5 + Math.random() }); }); cv.width = baseCv.width; cv.height = baseCv.height; cv.style.width = baseCv.width + 'px'; cv.style.height = baseCv.height + 'px'; $('sceneHint').hidden = baseCv.width <= 380; requestAnimationFrame(() => { $('scene').scrollLeft = L === 4 ? 250 : 0; }); }   // 大樓一打開先看辦公區，大廳往左滑

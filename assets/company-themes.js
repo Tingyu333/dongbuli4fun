@@ -30,7 +30,7 @@
     // 現在用寬的暫存畫布寫一次，量出筆畫實際的上下左右，再把筆畫的正中間對準 (cx, top + size / 2)；給 maxW 的話太寬會自動縮小字
     const raster = (str, size) => {
       const tw = Math.ceil(size * (Array.from(str).length * 1.6 + 2)), th = Math.ceil(size * 2.4), t = document.createElement('canvas'); t.width = tw; t.height = th; const tx = t.getContext('2d');
-      tx.font = '700 ' + size + "px 'Noto Serif TC', serif"; tx.textBaseline = 'middle'; tx.fillStyle = '#000'; tx.fillText(str, size, th / 2);
+      tx.font = '700 ' + size + "px 'Noto Serif TC', 'Noto Sans', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Vai', 'Noto Sans Canadian Aboriginal', 'Noto Sans Kannada', 'Noto Sans Thai', serif";   // 公司名字可能有顏文字 tx.textBaseline = 'middle'; tx.fillStyle = '#000'; tx.fillText(str, size, th / 2);
       const d = tx.getImageData(0, 0, tw, th).data; let x0 = tw, x1 = -1, y0 = th, y1 = -1; const on = [];
       for (let i = 0; i < tw * th; i++) if (d[i * 4 + 3] > 110) { const xx = i % tw, yy = (i / tw) | 0; on.push(xx, yy); if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
       return { on, x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };

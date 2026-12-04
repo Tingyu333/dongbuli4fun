@@ -22,6 +22,8 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500&display=swap"
         rel="stylesheet">
+    <!-- 名字裡的特殊符號（顏文字、少見的文字）：主字型沒有的字改用這幾套 Noto；用 unicode-range，畫面上真的有這些字才會下載（2026-12-04 使用者：排行榜公司名有字顯示不出來，例如「雅璃彡大惡勢ꔷ̑ɞꔷ̑」）-->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;700&family=Noto+Sans+Symbols+2&family=Noto+Sans+Math&family=Noto+Sans+Vai&family=Noto+Sans+Canadian+Aboriginal&family=Noto+Sans+Kannada&family=Noto+Sans+Thai&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
@@ -29,13 +31,15 @@
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/avatar.js?v=20261203a"></script>
     <style>
+        :root { --fb: 'Noto Sans', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Vai', 'Noto Sans Canadian Aboriginal', 'Noto Sans Kannada', 'Noto Sans Thai'; }   /* 主字型沒有的字（顏文字等）的備用字型 */
+        body, .font-serif { font-family: 'Noto Serif TC', var(--fb), serif; } .font-sans { font-family: 'Noto Sans TC', var(--fb), sans-serif; }
         .line-btn {
             min-height: 44px;
             padding: 0 1.4rem;
             border-radius: 6px;
             background: #06c755;
             color: #fff;
-            font-family: 'Noto Sans TC', sans-serif;
+            font-family: 'Noto Sans TC', var(--fb), sans-serif;
             font-weight: 500;
             font-size: 0.85rem;
             letter-spacing: 0.1em;
@@ -52,7 +56,7 @@
         .seg button {
             flex: 1;
             min-height: 44px;
-            font-family: 'Noto Sans TC', sans-serif;
+            font-family: 'Noto Sans TC', var(--fb), sans-serif;
             font-size: 0.78rem;
             letter-spacing: 0.15em;
             color: rgb(var(--wabi-accent));
@@ -74,7 +78,7 @@
         @media (min-width: 400px) { .book { gap: 1.75rem; } }
         .book button {
             min-height: 44px; padding: 0 0.25rem;
-            font-family: 'Noto Serif TC', serif; font-size: 1rem; letter-spacing: 0.3em;
+            font-family: 'Noto Serif TC', var(--fb), serif; font-size: 1rem; letter-spacing: 0.3em;
             color: rgb(var(--wabi-accent) / 0.7); border-bottom: 2px solid transparent;
             touch-action: manipulation; -webkit-tap-highlight-color: transparent;
         }
@@ -88,13 +92,13 @@
         @media (min-width: 400px) { .book.five { gap: .8rem; } .book.five button { letter-spacing: .14em; } }
         /* 公司・榜：公司名字寫在現在的銘牌上（材質是實物、顏色固定，跟 company.html 的 .np1～.np5 同一套，縮小） */
         .cplate { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; box-sizing: border-box;
-            font-family: 'Noto Serif TC', serif; font-size: 12px; line-height: 1.35; letter-spacing: .08em; padding: 2px 8px; border-radius: 2px; }
+            font-family: 'Noto Serif TC', var(--fb), serif; font-size: 12px; line-height: 1.35; letter-spacing: .08em; padding: 2px 8px; border-radius: 2px; }
         .cp1 { background: #f6f1e6; color: #6b6052; border: 1px solid #cfc6b6; }
         .cp2 { background: linear-gradient(#c19866, #a77d4c); color: #fbf3e2; border: 1px solid #7d5c3c; text-shadow: 0 1px 0 rgba(0,0,0,.25); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
         .cp3 { background: linear-gradient(#f3f4f6, #c9ccd1 55%, #e2e4e7); color: #34373d; border: 3px double #8f949b; padding: 1px 9px; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
         .cp4 { background: #1f2125; color: #d9b75e; border: 1px solid #6b5a2c; box-shadow: inset 0 0 0 2px #1f2125, inset 0 0 0 3px #a88c45; padding: 3px 11px; }
         .cp5 { background: linear-gradient(170deg, #3a3330 0 18%, #15110f 32%, #241d19 100%); color: #f6d98a; border: 2px solid; border-color: #ffe9a0 #8a6216 #6b4a12 #f6dc8a; box-shadow: inset 0 0 0 1px #c9a35a; padding: 2px 11px; }
-        .founder { display: inline-block; margin-right: .35rem; padding: 0 .3rem; border: 1px solid rgb(var(--wabi-shu) / .7); color: rgb(var(--wabi-shu)); font-family: 'Noto Sans TC', sans-serif; font-size: 10px; letter-spacing: .1em; line-height: 1.5; transform: rotate(-4deg); }
+        .founder { display: inline-block; margin-right: .35rem; padding: 0 .3rem; border: 1px solid rgb(var(--wabi-shu) / .7); color: rgb(var(--wabi-shu)); font-family: 'Noto Sans TC', var(--fb), sans-serif; font-size: 10px; letter-spacing: .1em; line-height: 1.5; transform: rotate(-4deg); }
 
         /* 部門：七個一排擠不下，排成兩排（一排四個） */
         .seg.is-small { display: grid; grid-template-columns: repeat(5, 1fr); }   /* 九個部門加「全部」：五個一排，兩排 */
@@ -125,7 +129,7 @@
             flex-shrink: 0;
             width: 2rem;
             text-align: center;
-            font-family: 'Noto Sans TC', sans-serif;
+            font-family: 'Noto Sans TC', var(--fb), sans-serif;
             font-size: 0.85rem;
             color: rgb(var(--wabi-accent));
         }
@@ -138,7 +142,7 @@
             border: 2px solid rgb(var(--wabi-shu));
             border-radius: 3px;
             color: rgb(var(--wabi-shu));
-            font-family: 'Noto Serif TC', serif;
+            font-family: 'Noto Serif TC', var(--fb), serif;
             font-weight: 700;
             font-size: 1rem;
             transform: rotate(-6deg);
@@ -243,7 +247,7 @@
             padding: 0 0.3rem;
             border: 1px solid rgb(var(--wabi-shu));
             color: rgb(var(--wabi-shu));
-            font-family: 'Noto Sans TC', sans-serif;
+            font-family: 'Noto Sans TC', var(--fb), sans-serif;
             font-size: 0.6rem;
             letter-spacing: 0.1em;
             line-height: 1.3;
@@ -251,7 +255,7 @@
         }
         /* 刷新鈕＋重抄榜單的蓋板（榜單是紙本，顏色固定） */
         .at-row { display: flex; align-items: center; justify-content: flex-end; gap: .7rem; margin-top: .5rem; margin-bottom: .25rem; }
-        .refresh-btn { min-height: 32px; padding: 0 .85rem; border: 1px solid rgb(var(--wabi-sub)); border-radius: 999px; font-family: 'Noto Sans TC', sans-serif; font-size: .68rem; letter-spacing: .2em; color: rgb(var(--wabi-text)); background: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+        .refresh-btn { min-height: 32px; padding: 0 .85rem; border: 1px solid rgb(var(--wabi-sub)); border-radius: 999px; font-family: 'Noto Sans TC', var(--fb), sans-serif; font-size: .68rem; letter-spacing: .2em; color: rgb(var(--wabi-text)); background: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
         .refresh-btn:active { transform: scale(.96); }
         .refresh-btn:disabled { opacity: .45; }
         #boardBusy { position: fixed; inset: 0; z-index: 85; display: flex; align-items: center; justify-content: center; background: rgba(30, 25, 20, .74); opacity: 0; pointer-events: none; transition: opacity .18s; -webkit-user-select: none; user-select: none; touch-action: none; }
@@ -261,16 +265,16 @@
         #boardBusy .scroll::before, #boardBusy .scroll::after { content: ''; position: absolute; left: -.45rem; right: -.45rem; height: .55rem; border-radius: 999px; background: #7a5c3e; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
         #boardBusy .scroll::before { top: -.35rem; } #boardBusy .scroll::after { bottom: -.35rem; }
         #boardBusy.on .scroll { animation: bbUnroll .7s cubic-bezier(.3, .8, .3, 1) both; }
-        #boardBusy .bh { text-align: center; font-family: 'Noto Serif TC', serif; font-weight: 700; letter-spacing: .6em; font-size: .95rem; padding-bottom: .35rem; border-bottom: 1.5px solid #3b342e; }
+        #boardBusy .bh { text-align: center; font-family: 'Noto Serif TC', var(--fb), serif; font-weight: 700; letter-spacing: .6em; font-size: .95rem; padding-bottom: .35rem; border-bottom: 1.5px solid #3b342e; }
         #boardBusy ol { margin-top: .55rem; }
         #boardBusy li { display: flex; align-items: center; gap: .6rem; height: 1.45rem; border-bottom: 1px dotted #d9cdb4; }
-        #boardBusy li b { width: 1.2rem; font-family: 'Noto Serif TC', serif; font-weight: 600; font-size: .78rem; color: #8c7f6c; }
+        #boardBusy li b { width: 1.2rem; font-family: 'Noto Serif TC', var(--fb), serif; font-weight: 600; font-size: .78rem; color: #8c7f6c; }
         #boardBusy li i { display: block; height: .32rem; width: 0; border-radius: 2px; background: #3b342e; opacity: .85; }
         #boardBusy.on li i { animation: bbInk 3.2s ease-in-out infinite; }
-        #boardBusy .brush { position: absolute; right: .7rem; top: .55rem; font-family: 'Noto Serif TC', serif; font-size: .62rem; letter-spacing: .15em; color: #8c7f6c; }
-        #boardBusy .stamp { position: absolute; right: .9rem; bottom: .9rem; width: 3.2rem; height: 3.2rem; border: 3px solid #b33a2f; border-radius: 6px; color: #b33a2f; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif TC', serif; font-weight: 700; font-size: 1.25rem; opacity: 0; transform: scale(1.9) rotate(-14deg); }
+        #boardBusy .brush { position: absolute; right: .7rem; top: .55rem; font-family: 'Noto Serif TC', var(--fb), serif; font-size: .62rem; letter-spacing: .15em; color: #8c7f6c; }
+        #boardBusy .stamp { position: absolute; right: .9rem; bottom: .9rem; width: 3.2rem; height: 3.2rem; border: 3px solid #b33a2f; border-radius: 6px; color: #b33a2f; display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif TC', var(--fb), serif; font-weight: 700; font-size: 1.25rem; opacity: 0; transform: scale(1.9) rotate(-14deg); }
         #boardBusy.done .stamp { animation: bbStamp .45s cubic-bezier(.3, 1.5, .5, 1) both; }
-        #boardBusy .bb-msg { margin-top: 1.2rem; padding: .3rem .9rem; border-radius: 999px; background: rgba(0, 0, 0, .35); font-family: 'Noto Sans TC', sans-serif; font-size: .78rem; letter-spacing: .2em; color: #fbf7ec; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); min-height: 1.2em; text-align: center; }
+        #boardBusy .bb-msg { margin-top: 1.2rem; padding: .3rem .9rem; border-radius: 999px; background: rgba(0, 0, 0, .35); font-family: 'Noto Sans TC', var(--fb), sans-serif; font-size: .78rem; letter-spacing: .2em; color: #fbf7ec; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); min-height: 1.2em; text-align: center; }
         @keyframes bbUnroll { from { transform: translateY(18px) rotate(-5deg) scaleY(.2); opacity: 0; } to { transform: rotate(-1.5deg); opacity: 1; } }
         @keyframes bbInk { 0% { width: 0; opacity: .85; } 30% { width: var(--w); } 82% { width: var(--w); opacity: .85; } 100% { width: var(--w); opacity: 0; } }
         @keyframes bbStamp { from { opacity: 0; transform: scale(1.9) rotate(-14deg); } to { opacity: .92; transform: scale(1) rotate(-10deg); } }
