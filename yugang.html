@@ -237,7 +237,8 @@
         guppy: { name: '孔雀魚', price: () => G.fish.length >= FISH_MAX ? null : 100, buy: () => G.fish.push(newFish('guppy', rnd(60, 300), SURF + 30)), full: '滿了' },
         breeder: { name: '魚媽媽', price: () => G.fish.length >= FISH_MAX ? null : 750, buy: () => G.fish.push(newFish('breeder', rnd(60, 300), SURF + 30)), full: '滿了' },
         food: { name: '高級飼料', price: () => [0, 200, 500][G.foodLv] || null, buy: () => G.foodLv++, lv: () => G.foodLv, full: '最好' },
-        more: { name: '多撒一顆', price: () => G.foodMax < 6 ? 300 : null, buy: () => G.foodMax++, lv: () => G.foodMax, full: '最多' },
+        more: { name: '多撒一顆', price: () => G.foodMax < 10 ? 300 : null,   // 2026-12-05 使用者：六顆太少 → 最多 10 顆
+            buy: () => G.foodMax++, lv: () => G.foodMax, full: '最多' },
         piranha: { name: '食人魚', price: () => G.fish.length >= FISH_MAX ? null : 1000, buy: () => G.fish.push(newFish('piranha', rnd(60, 300), SURF + 40)), full: '滿了' },
         arowana: { name: '紅龍', price: () => G.fish.length >= FISH_MAX ? null : 5000, buy: () => G.fish.push(newFish('arowana', rnd(80, 280), SURF + 50)), full: '滿了' },
         swat: { name: '藍白拖', price: () => G.swat < 4 ? 800 : null, buy: () => G.swat++, lv: () => G.swat, full: '最強' },
