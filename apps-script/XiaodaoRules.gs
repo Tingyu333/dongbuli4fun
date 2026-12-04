@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：b1d74b1d92（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'b1d74b1d92';
+// 版本：87e23098bf（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '87e23098bf';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -234,6 +234,17 @@ var XIAODAO_RULES_VER = 'b1d74b1d92';
     old3: { name: '大同電鍋', cat: '老家', furn2: 1, tier: '平價', note: '放在小板凳上', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '綠', sw: '#86b394' },{ n: '紅', sw: '#c8432f' }] },
     old4: { name: '神明桌', cat: '老家', furn2: 1, tier: '高級', note: '靠牆・紅燈、香爐，晚上紅光', w: 3, h: 1, kind: 'wall', price: 13000, colors: [{ n: '紅木', sw: '#7a3226' },{ n: '原木', sw: '#a8784a' }] },
     old5: { name: '老式電風扇', cat: '老家', furn2: 1, tier: '平價', note: '藍色扇葉', w: 1, h: 1, kind: 'one', price: 800, colors: [{ n: '米白', sw: '#ece4d0' },{ n: '淺綠', sw: '#a8c8b0' }] },
+    // 第 2 批：新分類「娛樂」＋電視 4 款
+    ent1: { name: '夾娃娃機', cat: '娛樂', furn2: 2, tier: '高級', note: '裡面塞滿茱莉鴨・晚上會亮', w: 1, h: 1, kind: 'four', price: 9800, colors: [{ n: '粉紅', sw: '#e88aa8' },{ n: '藍', sw: '#6fa0d8' }] },
+    ent2: { name: '扭蛋機', cat: '娛樂', furn2: 2, tier: '平價', note: '一顆顆彩色扭蛋', w: 1, h: 1, kind: 'one', price: 1500, colors: [{ n: '紅', sw: '#c8302a' }] },
+    ent3: { name: '大型電玩機台', cat: '娛樂', furn2: 2, tier: '高級', note: '螢幕晚上會亮', w: 1, h: 1, kind: 'four', price: 12000, colors: [{ n: '黑', sw: '#3d4246' },{ n: '紅', sw: '#b33a2f' }] },
+    ent4: { name: '桌上足球', cat: '娛樂', furn2: 2, tier: '高級', note: '', w: 2, h: 1, kind: 'two', price: 8500, colors: [{ n: '原木', sw: '#b07f50' },{ n: '黑', sw: '#3d4246' }] },
+    ent5: { name: '撞球台', cat: '娛樂', furn2: 2, tier: '豪華', note: '綠色檯面', w: 4, h: 3, kind: 'two', price: 88000, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '黑', sw: '#3d4246' }] },
+    ent6: { name: '卡拉OK點唱機', cat: '娛樂', furn2: 2, tier: '高級', note: '靠牆・附麥克風・晚上彩燈', w: 2, h: 1, kind: 'wall', price: 11000, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '白', sw: '#efe9df' }] },
+    tv4: { name: '投影機加布幕', cat: '電視', furn2: 2, tier: '豪華', note: '靠牆・晚上布幕會亮', w: 4, h: 1, kind: 'wall', price: 68000, colors: [{ n: '原色', sw: '#f3efe6' }] },
+    tv5: { name: '升降捲軸電視', cat: '電視', furn2: 2, tier: '豪華', note: '靠牆・螢幕從低櫃裡捲上來・晚上會亮', w: 5, h: 1, kind: 'wall', price: 150000, colors: [{ n: '白', sw: '#efe9df' },{ n: '黑', sw: '#3d4246' }] },
+    tv6: { name: '古董落地電視', cat: '電視', furn2: 2, tier: '豪華', note: '靠牆・木箱四隻腳、兩扇拉門・映像管晚上會亮', w: 3, h: 1, kind: 'wall', price: 98000, colors: [{ n: '柚木', sw: '#a8683a' },{ n: '胡桃木', sw: '#6e4228' }] },
+    tv7: { name: '全息投影台', cat: '電視', furn2: 2, tier: '豪華', note: '圓底座上浮著一隻立體茱莉鴨・晚上會亮', w: 2, h: 2, kind: 'one', price: 188000, colors: [{ n: '銀白', sw: '#d6dadb' },{ n: '霧黑', sw: '#3d4246' }] },
     // 2026-12-03 聖誕系列 21 件（使用者：完整系列、湊 20 件，審稿後加一款 4×3 大地毯；12 月整個月賣、明年 12 月再回來；買到的永遠留著）：season: 'xmas'，商店「聖誕」分頁只有 12 月看得到，買的時候照台灣日期檢查（seasonOpen）
     xmas1: { name: '大聖誕樹', cat: '聖誕', season: 'xmas', tier: '高級', note: '晚上彩燈會亮', w: 2, h: 2, kind: 'one', price: 12000, colors: [{ n: '綠・彩燈', sw: '#4f7a3e' },{ n: '綠・暖白燈', sw: '#5e8a46' },{ n: '白・金', sw: '#efe9df' }] },
     xmas2: { name: '桌上小聖誕樹', cat: '聖誕', season: 'xmas', tier: '平價', note: '小圓桌上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '綠', sw: '#5e8a46' },{ n: '白', sw: '#efe9df' }] },
