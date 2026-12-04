@@ -241,6 +241,17 @@
     tv5: { name: '升降捲軸電視', cat: '電視', furn2: 2, tier: '豪華', note: '靠牆・螢幕從低櫃裡捲上來・晚上會亮', w: 5, h: 1, kind: 'wall', price: 150000, colors: [{ n: '白', sw: '#efe9df' },{ n: '黑', sw: '#3d4246' }] },
     tv6: { name: '古董落地電視', cat: '電視', furn2: 2, tier: '豪華', note: '靠牆・木箱四隻腳、兩扇拉門・映像管晚上會亮', w: 3, h: 1, kind: 'wall', price: 98000, colors: [{ n: '柚木', sw: '#a8683a' },{ n: '胡桃木', sw: '#6e4228' }] },
     tv7: { name: '全息投影台', cat: '電視', furn2: 2, tier: '豪華', note: '圓底座上浮著一隻立體茱莉鴨・晚上會亮', w: 2, h: 2, kind: 'one', price: 188000, colors: [{ n: '銀白', sw: '#d6dadb' },{ n: '霧黑', sw: '#3d4246' }] },
+    // 第 3 批：床 7 款＋燈 3 款
+    bed5: { name: '和室被褥', cat: '床', furn2: 3, tier: '平價', note: '直接鋪在地上', w: 2, h: 4, kind: 'four', price: 1200, colors: [{ n: '藍', sw: '#5f80a8' },{ n: '綠', sw: '#7d9a8c' },{ n: '粉紅', sw: '#e3a3b1' }] },
+    bed6: { name: '吊床', cat: '床', furn2: 3, tier: '高級', note: '兩根木柱', w: 3, h: 1, kind: 'two', price: 5500, colors: [{ n: '紅白條', sw: '#c8432f' },{ n: '藍白條', sw: '#4a7cc4' },{ n: '米', sw: '#ddd0b4' }] },
+    bed7: { name: '閣樓床', cat: '床', furn2: 3, tier: '豪華', note: '上面睡、下面書桌', w: 3, h: 4, kind: 'four', price: 68000, colors: [{ n: '白', sw: '#efe9df' },{ n: '淺木', sw: '#c48d5c' },{ n: '黑', sw: '#5a5650' }] },
+    bed8: { name: '雕花紅眠床', cat: '床', furn2: 3, tier: '豪華', note: '台灣古早大床・三面雕花、垂布簾・晚上簾子裡透暖光', w: 4, h: 4, kind: 'four', price: 168000, colors: [{ n: '朱漆', sw: '#a8322a' },{ n: '原木', sw: '#a8784a' }] },
+    bed9: { name: '浣熊大王的國王床', cat: '床', furn2: 3, tier: '豪華', note: '床頭一頂大皇冠・紅披風當床罩', w: 4, h: 4, kind: 'four', price: 138000, colors: [{ n: '紅絨', sw: '#b33a2f' },{ n: '紫絨', sw: '#5a3a6a' }] },
+    bed10: { name: '青江菜船長的船床', cat: '床', furn2: 3, tier: '豪華', note: '整張床是一艘小木船・船頭舵盤、床尾救生圈', w: 4, h: 4, kind: 'four', price: 128000, colors: [{ n: '海軍藍', sw: '#2f4166' },{ n: '原木', sw: '#b07f50' }] },
+    bed11: { name: '雲朵雙人大床', cat: '床', furn2: 3, tier: '豪華', note: '雲朵床頭・堆滿枕頭・兩邊小床頭櫃', w: 4, h: 4, kind: 'four', price: 108000, colors: [{ n: '米白', sw: '#efe9df' },{ n: '奶茶', sw: '#c9a98a' },{ n: '灰藍', sw: '#8aa0b8' }] },
+    lamp5: { name: '鹽燈', cat: '燈', furn2: 3, tier: '平價', note: '晚上透橘粉色暖光', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原色', sw: '#f0a07a' }] },
+    lamp6: { name: '熔岩燈', cat: '燈', furn2: 3, tier: '平價', note: '晚上泡泡會亮', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '橘紅', sw: '#e86a3a' },{ n: '紫', sw: '#a068c8' },{ n: '綠', sw: '#6ac87a' }] },
+    lamp7: { name: '攝影三腳燈', cat: '燈', furn2: 3, tier: '高級', note: '晚上會亮', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '黑', sw: '#5a5650' },{ n: '白', sw: '#efe9df' }] },
     // 2026-12-03 聖誕系列 21 件（使用者：完整系列、湊 20 件，審稿後加一款 4×3 大地毯；12 月整個月賣、明年 12 月再回來；買到的永遠留著）：season: 'xmas'，商店「聖誕」分頁只有 12 月看得到，買的時候照台灣日期檢查（seasonOpen）
     xmas1: { name: '大聖誕樹', cat: '聖誕', season: 'xmas', tier: '高級', note: '晚上彩燈會亮', w: 2, h: 2, kind: 'one', price: 12000, colors: [{ n: '綠・彩燈', sw: '#4f7a3e' },{ n: '綠・暖白燈', sw: '#5e8a46' },{ n: '白・金', sw: '#efe9df' }] },
     xmas2: { name: '桌上小聖誕樹', cat: '聖誕', season: 'xmas', tier: '平價', note: '小圓桌上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '綠', sw: '#5e8a46' },{ n: '白', sw: '#efe9df' }] },

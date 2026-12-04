@@ -2839,6 +2839,194 @@
           glow: x => { if (!at) return; const [a, b2] = at, by = b2 - 1; hwGlow(x, a, by - 9, 12, '90,170,255', .45); fe(x, a, by - 9, 12, 6, '#7fd0ff'); fe(x, a, by - 9, 11, 5.2, '#262a30'); cone(x, a, by - 9, .28); holoDuck(x, a, by - 13, true); } });
         L(1, 1, 10, 'screen'); break;
       }
+      // ===== 2026-12-04 一般家具擴充・第 3 批：床、燈 =====
+      case 'bed5': {   // 和室被褥（2×4，四個方向）：直接鋪在地上的白色墊被（薄薄一層、側邊看得到），上面蓋一條款式色的厚棉被（靠枕頭那頭摺一截、被面淡淡的格紋），枕頭是小小的米色蕎麥枕（中間一條綁帶）
+        const fc = C.main;
+        const mt = B(.12, .1, W - .12, H - .1, 0, 2.4, '#f6f3ec', { grain: false }); D(mt, '+v', .12, W - .12, 0, .8, '#ddd7cb'); D(mt, '+u', .1, H - .1, 0, .8, '#ddd7cb');
+        const cv = B(.16, 1.35, W - .16, H - .22, 2.4, 5, fc, { grain: false }); [.75, 1.25].forEach(u => T(cv, u - .02, 1.35, u + .02, H - .22, sh(fc, .14))); [2.1, 2.85].forEach(v => T(cv, .16, v - .02, W - .16, v + .02, sh(fc, .14)));
+        B(.16, .95, W - .16, 1.2, 2.4, 5.4, '#f6f3ec', { grain: false }); B(.16, 1.2, W - .16, 1.35, 2.4, 5.6, sh(fc, .3), { grain: false });   // 棉被靠枕頭那頭摺回一截，露出白色的那面
+        const pw = B(.55, .28, W - .55, .8, 2.4, 4.4, '#e2d6b8', { grain: false }); T(pw, W / 2 - .05, .28, W / 2 + .05, .8, '#b8a888');
+        break;
+      }
+      case 'bed6': {   // 吊床（3×1，直放橫放；第二版，審稿：像排隊用的紅龍柱）：兩根木柱（底下一塊小木座），中間一張有寬度的布吊床——寬約長的三分之一、往中間凹像一艘小獨木舟，條紋順著長邊、跟著弧度彎，內側亮、靠鏡頭那一邊下緣一條暗邊看得出厚度；兩頭各一根木撐桿橫跨布寬，撐桿到柱頂四條細繩像扇子收在一點
+        const wd = '#9a6a40', st = C.a === '藍白條' ? ['#4a7cc4', '#f3efe6'] : C.a === '米' ? ['#d8c8a4', '#efe6d2'] : ['#c8432f', '#f3efe6'], edge = C.a === '米' ? '#a8946a' : sh(st[0], -.3);
+        [[.08, .38], [W - .24, .38]].forEach(([u, v]) => { B(u - .04, v - .06, u + .2, v + .3, 0, 1.4, sh(wd, -.1)); B(u, v, u + .16, v + .18, 1.4, 22, wd); B(u - .01, v - .01, u + .17, v + .19, 22, 23, sh(wd, .15)); });
+        const U0 = .55, U1 = W - .55, V0 = .18, V1 = .82, zf = (t, sx) => 15 - 7.5 * Math.sin(t * Math.PI) - 2.6 * Math.sin(t * Math.PI) * (1 - (2 * sx - 1) ** 2);
+        parts.push({ t: 'fn', u0: .3, v0: .15, u1: W - .3, v1: .85, z0: 6, z1: 22, u: W / 2, v: .5, z: 6, hit: hitR(.3, .15, W - .3, .85, 22), draw: (x, a, b2, n2, P) => {
+          const Q = (t, sx, dz = 0) => P(U0 + (U1 - U0) * t, V0 + (V1 - V0) * sx, zf(t, sx) + dz), near = P(1, .9, 10)[1] > P(1, .1, 10)[1] ? 1 : 0;
+          [[.24, U0], [W - .24, U1]].forEach(([up, ue]) => [0, .33, .67, 1].forEach(sx => { const p0 = P(up, .47, 21.5), p1 = Q(ue === U0 ? 0 : 1, sx); line(x, p0[0], p0[1], p1[0], p1[1], '#c9b48a'); }));
+          const NT = 26, NS = C.a === '米' ? 8 : 4, cells = []; for (let i = 0; i < NT; i++) for (let k = 0; k < NS; k++) { const t0 = i / NT, t1 = (i + 1) / NT, s0 = k / NS, s1 = (k + 1) / NS, pts = [Q(t0, s0), Q(t1, s0), Q(t1, s1), Q(t0, s1)]; cells.push({ pts, y: pts.reduce((m, p) => m + p[1], 0) / 4, col: k % 2 ? st[1] : st[0], k }); }   // 紅白、藍白：四條 2px 寬的直條紋（第三版審稿：八條細的像網子）
+          for (let i = 0; i < NT; i++) { const t0 = i / NT, t1 = (i + 1) / NT; poly(x, [Q(t0, near), Q(t1, near), Q(t1, near, -1.2), Q(t0, near, -1.2)], edge); }
+          cells.sort((p, q) => p.y - q.y).forEach(c2 => poly(x, c2.pts, NS === 8 && (c2.k === 3 || c2.k === 4) ? sh(c2.col, .12) : c2.col));
+          [0, 1].forEach(t => { const e0 = Q(t, 0), e1 = Q(t, 1); line(x, e0[0], e0[1], e1[0], e1[1], '#7a4a2a'); });
+          const pp = Q(.16, .5, 1).map(Math.round); x.fillStyle = '#f6f3ec'; x.fillRect(pp[0] - 2, pp[1] - 2, 5, 2); x.fillStyle = '#d6d0c4'; x.fillRect(pp[0] - 2, pp[1], 5, 1); } });
+        break;
+      }
+      case 'bed7': {   // 閣樓床（3×4，四個方向）：款式色的木架（四根立柱、上面一層床板、四周護欄、右側一座梯子），上面床墊、被子、枕頭；下面靠床頭那邊一張書桌（檯燈、一台筆電、一疊書）和一張椅子
+        const fr = C.a === '黑' ? CHAR : C.a === '白' ? '#ece7dc' : '#c9a072', bl = C.a === '白' ? '#6f8fa8' : '#7d9a8c';
+        parts.push({ t: 'fn', u0: .1, v0: .1, u1: W - .1, v1: H - .1, z0: 0, z1: .1, u: W / 2, v: H / 2, z: 0, draw: (x, a, b2, n2, P) => { x.save(); x.globalAlpha = .14; poly(x, [P(.2, .2, 0), P(W - .1, .2, 0), P(W - .1, H - .1, 0), P(.2, H - .1, 0)], '#281c12'); x.restore(); } });   // 床底那塊地面影子深一點
+        [[0, 0], [W - .16, 0], [0, H - .16], [W - .16, H - .16]].forEach(([u, v]) => B(u, v, u + .16, v + .16, 0, 32, fr));
+        const pf = B(.02, .02, W - .02, H - .02, 22, 24, fr); D(pf, '+v', .02, W - .02, 22, 22.6, sh(fr, -.2));
+        B(.14, .14, W - .14, H - .14, 24, 27.5, '#f3efe6', { grain: false }); B(.12, 1.7, W - .12, H - .12, 26, 28.4, bl, { grain: false }); B(.12, 1.3, W - .12, 1.7, 26, 28.9, sh(bl, .3), { grain: false });
+        B(.5, .3, W - .5, .95, 27.5, 29.6, '#f6f3ec', { grain: false });
+        [[0, 0, W, .1], [0, H - .1, W, H], [0, 0, .1, H], [W - .1, 0, W, 2.4]].forEach(([a0, b0, a1, b1]) => { [B(a0, b0, a1, b1, 30.4, 31.6, fr), B(a0, b0, a1, b1, 26.6, 27.4, fr)].forEach(rb => { if (C.a === '白') { ['+v', '-v'].forEach(fc => D(rb, fc, a0, a1, rb.z0, rb.z0 + .5, '#c4beb2')); ['+u', '-u'].forEach(fc => D(rb, fc, b0, b1, rb.z0, rb.z0 + .5, '#c4beb2')); } }); });   // 白款護欄下緣一條淺灰線
+        [2.6, 3.4].forEach(v => B(W - .1, v, W, v + .1, 0, 31.6, fr)); for (let z = 3; z < 24; z += 3.6) B(W - .1, 2.6, W, 3.5, z, z + .8, sh(fr, .1));
+        legs(.25, .3, W - .25, 1.3, 13, sh(fr, -.08), .08); const dk = B(.2, .25, W - .2, 1.35, 13, 14.2, fr); D(dk, '+v', .3, W - .3, 11.6, 13, sh(fr, -.1));
+        B(.4, .4, 1.2, .9, 14.2, 14.8, '#4a4f53', { grain: false }); B(.4, .36, 1.2, .44, 14.8, 19, '#3d4246', { grain: false }); D(B(.42, .37, 1.18, .43, 15.2, 18.6, '#3d4246', { grain: false }), '+v', .46, 1.14, 15.4, 18.4, nt(night, '#9ec4f0', '#5a6b76'));
+        [[1.6, '#a8473c'], [1.74, '#45557a'], [1.88, '#c9a54e']].forEach(([u, c2]) => B(u, .45, u + .12, .85, 14.2, 17.4, c2, { grain: false }));
+        B(2.3, .4, 2.5, .6, 14.2, 15, '#4a4f53', { grain: false }); B(2.37, .47, 2.43, .53, 15, 19, '#5e5a55', { grain: false }); FN(2.4, .5, 19, 5, (x, a, b2, nt2) => shade(x, a, b2, 3, 5, 4, '#efe2c4', nt2)); L(2.4, .5, 19.5, 'dim');
+        chair(1.1, 1.8, '-v', fr === CHAR ? '#8a5a36' : fr, '#c8432f');
+        break;
+      }
+      case 'bed8': {   // 雕花紅眠床（4×4，四個方向，床頭朝 -v；第二版，審稿：像紅色嬰兒床、籠子、貨櫃）：台灣古早大床——款式色（朱漆／原木）的床台（正面一排金色雕花），四根立柱撐一塊頂蓋（金邊）
+        // 床頭板、兩片側板都是同一套花窗格（深色底、亮色格線、交叉點金）；靠鏡頭那片側板只到床墊高，上面留一根雕花橫樑，另一片畫滿；背對鏡頭時床頭板背面也有框線
+        // 敞開的正面頂上一塊往下垂的眉板（一排金色雕花、正中一朵金色主花紋、兩端往下翹的金色雀替），兩邊從眉板垂下米白布簾（直褶紋、半高處紅繩收成沙漏形、下擺散開）；床頭內側、靠鏡頭那一邊一盞小油燈（晚上亮，照在床褥上；頂蓋、側板擋得到它的光）
+        const wd = C.a === '原木' ? '#a8784a' : '#a8322a', gd = '#d4a83c', dk = sh(wd, -.28), ln = sh(wd, .25), nearR = rot === 0 || rot === 1;
+        const lattice = (bx, fc, a0, a1, z0, z1) => { D(bx, fc, a0, a1, z0, z1, dk); const zs = [], as = []; for (let z = z0 + 1.2; z < z1 - .6; z += 2.6) zs.push(z); for (let a = a0 + .12; a < a1 - .06; a += .26) as.push(a);
+          zs.forEach(z => D(bx, fc, a0, a1, z, z + .8, ln)); as.forEach(a => D(bx, fc, a, a + .07, z0, z1, ln)); zs.forEach(z => as.forEach(a => D(bx, fc, a, a + .07, z, z + .8, gd))); };
+        // 外面看得到的板子（第三版審稿：背對鏡頭像素面大紅箱子）：最下面一條 3px 床裙雕花帶，上面分三格，每格 1px 金框、中間六成一塊花窗格，中間那格再壓一朵金色主花紋（呼應頂蓋的菱形）
+        const framed = (bx, fc, a0, a1, z0, z1) => { D(bx, fc, a0, a1, z0, z0 + 3, dk); for (let a = a0 + .1; a < a1 - .3; a += .45) { D(bx, fc, a, a + .3, z0 + .6, z0 + 2.4, gd); D(bx, fc, a + .1, a + .2, z0 + 1.2, z0 + 1.8, dk); }
+          const c0 = z0 + 3.6, w = (a1 - a0) / 3; for (let k = 0; k < 3; k++) { const p0 = a0 + k * w + .04, p1 = a0 + (k + 1) * w - .04, iw = (p1 - p0) * .2, ih = (z1 - c0) * .2;
+            D(bx, fc, p0, p1, c0, z1, gd); D(bx, fc, p0 + .07, p1 - .07, c0 + 1, z1 - 1, wd); lattice(bx, fc, p0 + iw, p1 - iw, c0 + ih, z1 - ih);
+            if (k === 1 && z1 - c0 > 10) { const m = (p0 + p1) / 2, mz = (c0 + z1) / 2; D(bx, fc, m - .34, m + .34, mz - 1.6, mz + 1.6, gd); D(bx, fc, m - .2, m + .2, mz - 2.6, mz + 2.6, gd); D(bx, fc, m - .2, m + .2, mz - 1, mz + 1, dk); D(bx, fc, m - .06, m + .06, mz - .5, mz + .5, '#e8432f'); } } };
+        const base = B(.05, .3, W - .05, H - .05, 1.4, 9, wd); D(base, '+v', .2, W - .2, 3, 7.4, dk); for (let a = .35; a < W - .4; a += .45) { D(base, '+v', a, a + .3, 4, 6.4, gd); D(base, '+v', a + .1, a + .2, 4.6, 5.8, dk); } D(base, '+u', .3, H - .05, 3, 7.4, dk); D(base, '-u', .3, H - .05, 3, 7.4, dk);
+        [[.1, .35], [W - .4, .35], [.1, H - .3], [W - .4, H - .3]].forEach(([u, v]) => B(u, v, u + .3, v + .25, 0, 1.4, sh(wd, -.15)));
+        B(.25, .5, W - .25, H - .25, 9, 11, '#efe6d2', { grain: false }); const qt = B(.25, 1.9, W - .25, H - .25, 10.4, 12.4, '#c8432f', { grain: false }); for (let a = .6; a < W - .4; a += .6) for (let b = 2.2; b < H - .4; b += .55) T(qt, a, b, a + .12, b + .12, '#e8c35a'); B(.25, 1.5, W - .25, 1.9, 10.4, 12.8, '#e86a5a', { grain: false });
+        [1.0, W - 1.6].forEach(u => { const pw = B(u, .55, u + .6, 1.1, 11, 13, '#f3ead8', { grain: false }); T(pw, u + .2, .7, u + .4, .95, '#c8432f'); });
+        const hb = B(.05, .05, W - .05, .3, 9, 38.6, wd, { backPanel: true }); lattice(hb, '+v', .15, W - .15, 12, 35.6); D(hb, '+v', .05, W - .05, 9, 10.4, gd);
+        framed(hb, '-v', .2, W - .2, 9, 36.6); D(hb, '-v', .05, .2, 9, 38.6, gd); D(hb, '-v', W - .2, W - .05, 9, 38.6, gd);
+        [[.05, .25, !nearR], [W - .25, W - .05, nearR]].forEach(([u0, u1, near]) => { const top = near ? 17 : 34.6, sp = B(u0, .3, u1, H - .3, 9, top, wd), out = u0 < W / 2 ? '-u' : '+u'; framed(sp, out, .4, H - .4, 9, top - .4); lattice(sp, out === '-u' ? '+u' : '-u', .4, H - .4, near ? 10.4 : 10, top - .6);
+          const bm = B(u0, .3, u1, H - .3, 34.6, 38.6, wd); ['+u', '-u'].forEach(fc => { D(bm, fc, .3, H - .3, 37.8, 38.6, gd); for (let v = .5; v < H - .5; v += .4) D(bm, fc, v, v + .2, 35.4, 37.2, ln); }); });
+        [[.05, .05], [W - .25, .05], [.05, H - .3], [W - .25, H - .3]].forEach(([u, v]) => B(u, v, u + .2, v + .25, 9, 38.6, sh(wd, .05)));
+        const rf = B(-.1, -.1, W + .1, H + .1, 37.4, 40.6, wd, { topPanel: true }); [['+v', W], ['-v', W], ['+u', H], ['-u', H]].forEach(([fc, L2]) => { D(rf, fc, -.1, L2 + .1, 39.4, 40, gd); D(rf, fc, -.1, L2 + .1, 37.4, 38.2, sh(wd, -.18)); for (let a = .05; a < L2; a += .3) D(rf, fc, a, a + .07, 37.4, 38.2, gd); }); T(rf, .1, .1, W - .1, H - .1, sh(wd, .14)); T(rf, .22, .22, W - .22, H - .22, gd); T(rf, .3, .3, W - .3, H - .3, sh(wd, -.06)); T(rf, W / 2 - .35, H / 2 - .35, W / 2 + .35, H / 2 + .35, gd); T(rf, W / 2 - .22, H / 2 - .22, W / 2 + .22, H / 2 + .22, sh(wd, -.06)); T(rf, W / 2 - .08, H / 2 - .08, W / 2 + .08, H / 2 + .08, gd); [[.6, .6], [W - .6, .6], [.6, H - .6], [W - .6, H - .6]].forEach(([u, v]) => T(rf, u - .1, v - .1, u + .1, v + .1, gd));   // 頂蓋四邊往外凸一點、往下垂，垂下那一條每隔 3px 一顆金
+        const vl = B(.05, H - .3, W - .05, H - .1, 32.4, 38.6, wd, { frontPanel: true }); D(vl, '+v', .05, W - .05, 37.8, 38.6, gd); for (let a = .35; a < W - .35; a += .32) { if (Math.abs(a + .1 - W / 2) < .45) continue; D(vl, '+v', a, a + .2, 34.6, 37, gd); D(vl, '+v', a + .06, a + .14, 35.4, 36.2, dk); }
+        D(vl, '+v', W / 2 - .3, W / 2 + .3, 34.2, 37.4, gd); D(vl, '+v', W / 2 - .18, W / 2 + .18, 35, 36.6, dk); D(vl, '+v', W / 2 - .06, W / 2 + .06, 35.4, 36.2, '#e8432f'); D(vl, '-v', .05, W - .05, 37.8, 38.6, gd);
+        [[.25, .7, 1], [W - .7, W - .25, -1]].forEach(([a0, a1, s2]) => { B(a0, H - .3, a1, H - .14, 31.2, 32.4, gd, { frontPanel: true, grain: false }); const e0 = s2 > 0 ? a0 : a1 - .22; B(e0, H - .3, e0 + .22, H - .14, 29.8, 31.2, gd, { frontPanel: true, grain: false }); });
+        [.5, W - .5].forEach(m => { [[32.4, 29.5, .3], [29.5, 25.5, .2], [25.5, 22.5, .11], [20.6, 17, .12], [17, 13.5, .21], [13.5, 10.6, .32]].forEach(([z1, z0, hw]) => { const cb = B(m - hw, H - .42, m + hw, H - .32, z0, z1, '#f3ead8', { grain: false, frontPanel: true }); for (let a = m - hw + .04; a < m + hw - .02; a += .1) D(cb, '+v', a, a + .045, z0, z1, '#d8ccb4'); });
+          const tb = B(m - .1, H - .44, m + .1, H - .3, 20.6, 22.6, '#c8432f', { grain: false, frontPanel: true }); D(tb, '+v', m - .03, m + .03, 21.2, 22, gd); });
+        const lu = nearR ? W - .62 : .62; let ol = null; parts.push({ t: 'fn', occ: true, u0: lu - .1, v0: .5, u1: lu + .1, v1: .7, z0: 12.4, z1: 18, u: lu, v: .6, z: 12.4, draw: (x, a, b2) => { ol = [a, b2]; x.fillStyle = '#b8892e'; x.fillRect(a - 1, b2 - 1, 3, 1); x.fillStyle = '#e8f0f2'; x.fillRect(a - 1, b2 - 4, 2, 3); x.fillStyle = '#f2a040'; x.fillRect(a, b2 - 3, 1, 1); },
+          glow: x => { if (!ol) return; hwGlow(x, ol[0], ol[1] - 3, 7, '255,200,120', .5); litDot(x, ol[0], ol[1] - 3, '#ffd27a'); } });
+        L(nearR ? W - 1.1 : 1.1, 1.2, 12, 'dim'); break;
+      }
+      case 'bed9': {   // 浣熊大王的國王床（4×4，四個方向，床頭朝 -v；第二版）：金色床座、款式色的絨布床裙；高高的絨布床頭（拉扣、金框，背面也有金框和兩道線），床頭正中上方一頂大金皇冠（三個尖、尖端珍珠、正中 2×2 紅寶石、兩邊藍寶石；背對鏡頭時只畫金色的背面）
+        // 床上：兩顆白枕頭、中間靠著一隻小浣熊大王玩偶（灰臉黑眼罩白嘴邊、頭上小皇冠），前面一條灰黑條紋的浣熊尾巴長抱枕；床罩是一件披風（款式色、金邊花紋，超出床墊往下垂、下擺一點波浪），靠枕頭那頭和床尾一圈白毛邊（白毛上一小簇一小簇的黑斑）
+        const vel = c === 1 ? '#5a3a6a' : '#a8322a', gd = '#d4a83c', front = rot === 0 || rot === 3;
+        const tufts = (bx, a0, a1, b0, b1) => { for (let a = a0 + .15; a < a1 - .1; a += .42) { const b = b0 + (b1 - b0) * (.3 + hash(a * 10 | 0, 7) * .4); T(bx, a, b, a + .07, b + .06, '#3a3840'); T(bx, a + .07, b + .03, a + .11, b + .07, '#8e8a90'); } };
+        [[.12, .45], [W - .4, .45], [.12, H - .35], [W - .4, H - .35]].forEach(([u, v]) => B(u, v, u + .28, v + .28, 0, 2.6, gd));
+        const sk = B(.14, .44, W - .14, H - .14, 2.6, 8, vel, { grain: false }); D(sk, '+v', .14, W - .14, 2.6, 3.2, gd); D(sk, '+u', .44, H - .14, 2.6, 3.2, gd); D(sk, '-u', .44, H - .14, 2.6, 3.2, gd);
+        B(.2, .5, W - .2, 1.6, 8, 11, '#f3efe6', { grain: false });
+        const cp = B(.1, 1.6, W - .1, H - .08, 7, 12, vel, { grain: false }); T(cp, .1, 1.55, W - .1, 1.63, gd); T(cp, .1, 1.55, .18, H - .08, gd); T(cp, W - .18, 1.55, W - .1, H - .08, gd); for (let a = .6; a < W - .4; a += .7) for (let b = 2.1; b < H - .7; b += .6) { T(cp, a, b, a + .1, b + .1, gd); T(cp, a + .03, b + .03, a + .07, b + .07, sh(vel, .25)); }
+        ['+u', '-u'].forEach(fc => { D(cp, fc, 1.55, H - .08, 11.2, 12, gd); for (let b = 1.6; b < H - .1; b += .24) D(cp, fc, b, b + .12, 7, 7.6, sh(vel, -.25)); }); for (let a = .15; a < W - .1; a += .24) D(cp, '+v', a, a + .12, 7, 7.6, '#d8d2c6');
+        T(cp, .1, H - .5, W - .1, H - .08, '#f6f3ec'); D(cp, '+v', .1, W - .1, 7.6, 12, '#f6f3ec'); tufts(cp, .1, W - .1, H - .48, H - .12); for (let a = .3; a < W - .2; a += .5) D(cp, '+v', a, a + .07, 9 + hash(a * 10 | 0, 3) * 2, 10.2 + hash(a * 10 | 0, 3) * 2, '#3a3840');
+        const fur = B(.1, 1.3, W - .1, 1.6, 9.6, 12.6, '#f6f3ec', { grain: false }); tufts(fur, .1, W - .1, 1.32, 1.58);
+        [1.0, W - 1.7].forEach(u => B(u, .6, u + .7, 1.15, 11, 13.6, '#fbf9f4', { grain: false }));
+        const bo = B(.8, 1.05, W - .75, 1.3, 11, 13, '#8e8a90', { grain: false }); for (let a = .95; a < W - .85; a += .36) { T(bo, a, 1.05, a + .16, 1.3, '#3a3840'); D(bo, '+v', a, a + .16, 11, 13, '#3a3840'); }
+        B(.6, 1.1, .8, 1.25, 11.3, 12.6, '#8e8a90', { grain: false }); B(W - .75, 1.07, W - .55, 1.28, 11.1, 12.9, '#2a282e', { grain: false });   // 浣熊尾巴（第三版審稿：像毛毛蟲）：一頭收細、另一頭黑色尾巴尖
+        FN(W / 2, .9, 11, 12, (x, a, b2) => bufO(x, a, b2 - 1, put => {   // 小浣熊大王玩偶（照 avatar.js 浣熊大王：灰臉、黑眼罩、白嘴邊、黑鼻子、尖耳朵、頭上小金皇冠）
+          ['..Y.Y.Y..', '..YYYYY..', 'gg.....gg', 'gGGGGGGGg', 'GkkGGGkkG', 'kekkGkkek', 'GkkwwwkkG', '.GwwkwwG.', '..GwwwG..', '.ggrrrgg.', '.ggrrrgg.'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; put(i - 4, j - 11, { g: '#7c7984', G: '#a8a5b0', k: '#2f2d35', e: '#ffffff', w: '#f6f4f0', Y: '#e8c35a', r: vel }[ch]); })); }, '#4a4650'));
+        const hb = B(.1, .12, W - .1, .4, 2.6, 26, vel, { backPanel: true }); D(hb, '+v', .1, W - .1, 24.6, 26, gd); D(hb, '+v', .1, .22, 2.6, 26, gd); D(hb, '+v', W - .22, W - .1, 2.6, 26, gd); for (let z = 15; z < 24; z += 3) for (let a = .6; a < W - .5; a += .5) D(hb, '+v', a + (z % 2 ? .25 : 0), a + .06 + (z % 2 ? .25 : 0), z, z + .8, sh(vel, -.25));
+        D(hb, '-v', .1, W - .1, 24.6, 26, gd); D(hb, '-v', .1, .22, 2.6, 26, gd); D(hb, '-v', W - .22, W - .1, 2.6, 26, gd); [10, 18].forEach(z => D(hb, '-v', .3, W - .3, z, z + .8, sh(vel, .2)));
+        [.1, W - .32].forEach(u => { B(u, .1, u + .22, .42, 2.6, 27, gd, { backPanel: true }); B(u + .03, .13, u + .19, .39, 27, 29, '#f6d77a', { backPanel: true }); });
+        parts.push({ t: 'fn', backPanel: true, u0: 1, v0: .22, u1: 3, v1: .3, z0: 26, z1: 42, u: 2, v: .26, z: 26, draw: (x, a, b2, n2, P) => { const v = .26, Q = (u, z) => P(u, v, z), U = u => W / 2 + (u - 2);
+          poly(x, [Q(U(1.05), 26), Q(U(2.95), 26), Q(U(2.95), 31.5), Q(U(1.05), 31.5)], '#c48d2b'); poly(x, [Q(U(1.05), 31.5), Q(U(1.33), 38), Q(U(1.6), 31.5)], '#e8c35a'); poly(x, [Q(U(1.6), 31.5), Q(U(2), 41), Q(U(2.4), 31.5)], '#f6d77a'); poly(x, [Q(U(2.4), 31.5), Q(U(2.67), 38), Q(U(2.95), 31.5)], '#e8c35a');
+          poly(x, [Q(U(1.05), 30.6), Q(U(2.95), 30.6), Q(U(2.95), 31.5), Q(U(1.05), 31.5)], '#f8dc7c'); poly(x, [Q(U(1.05), 26), Q(U(2.95), 26), Q(U(2.95), 26.8), Q(U(1.05), 26.8)], '#94691c');
+          [[1.33, 38.6], [2, 41.6], [2.67, 38.6]].forEach(([u, z]) => { const p = Q(U(u), z).map(Math.round); x.fillStyle = '#fff3d0'; x.fillRect(p[0] - 1, p[1] - 1, 2, 2); });
+          if (front) [[2, 28.8, '#b33a2f', 2], [1.5, 28.8, '#3f6fb3', 1], [2.5, 28.8, '#3f6fb3', 1]].forEach(([u, z, cc, n]) => { const p = Q(U(u), z).map(Math.round); x.fillStyle = cc; x.fillRect(p[0] - (n > 1 ? 1 : 0), p[1] - (n > 1 ? 1 : 0), n, n); if (n > 1) { x.fillStyle = '#ffffff'; x.fillRect(p[0] - 1, p[1] - 1, 1, 1); } });
+          else { const p0 = Q(U(1.2), 28.6), p1 = Q(U(2.8), 28.6); line(x, p0[0], p0[1], p1[0], p1[1], '#a77f25'); } } });
+        break;
+      }
+      case 'bed10': {   // 青江菜船長的船床（4×4，四個方向，船頭朝 -v；第二版）：整張床是一艘小木船——船身（海軍藍／原木，兩道深一階的船板線、一條白色腰線、頂上 2px 亮木色船舷、左上一條更亮），船頭尖、船尾平；船裡白床墊、兩顆白枕頭、中間一顆綠色青江菜葉子抱枕；床尾一條摺起來的藍白細條紋被（靠枕頭那頭往下摺、被緣一條亮線）
+        // 船頭一根柱子頂一個木頭舵盤（乾淨的圓：外圈 1px 亮木色、8 根輪輻、2×2 金軸心、外面 8 個握把），舵盤上掛一頂白頂黑簷的船長帽；船尾掛一個紅白救生圈
+        const hull = c === 1 ? '#b07f50' : '#34476e', rail = '#d8b07e', oc = sh(hull, -.45), nav = '#34476e';
+        const half = v => { const t = (v - .15) / (H - .3); return t < .45 ? (W / 2 - .2) * Math.sqrt(Math.max(0, t / .45)) * (1 - .15 * (1 - t / .45)) : W / 2 - .2; };
+        const deck = (P, z, f) => { const L2 = [], R2 = []; for (let k = 0; k <= 20; k++) { const v = .15 + (H - .3) * k / 20, w = half(v) * f; L2.push(P(W / 2 - w, v, z)); R2.push(P(W / 2 + w, v, z)); } return L2.concat(R2.reverse()); };
+        const quad = (Q, u0, v0, u1, v1, z, cc, g) => poly(g, [Q(u0, v0, z), Q(u1, v0, z), Q(u1, v1, z), Q(u0, v1, z)], cc);
+        parts.push({ t: 'fn', u0: .1, v0: .1, u1: W - .1, v1: H - .1, z0: 0, z1: 13, u: W / 2, v: H / 2, z: 0, hit: hitR(.1, .1, W - .1, H - .1, 13), draw: (x, a, b2, n2, P) => outP(x, P, [.1, .1, W - .1, H - .1, 0, 16], oc, (g, Q) => {
+          for (let z = 1; z < 12; z++) { const f = .84 + .16 * z / 12, pts = deck(Q, z, f), xs = pts.map(p => p[0]), mn = Math.min(...xs), w = Math.max(...xs) - mn, col = z >= 11 ? rail : z >= 9 && z < 10.4 ? '#f3efe6' : z === 4 || z === 7 ? sh(hull, -.22) : hull;
+            poly(g, pts, col); g.save(); g.beginPath(); g.rect(mn + w * .62, -9999, 99999, 99999); g.clip(); poly(g, pts, sh(col, -.16)); g.restore(); }
+          const top = deck(Q, 12, 1); poly(g, top, sh(rail, .35)); g.save(); g.translate(1, 1); poly(g, top, rail); g.restore(); poly(g, deck(Q, 12, .9), sh(rail, -.3)); poly(g, deck(Q, 12, .86), '#f6f3ec');
+          const b0 = 2.3, b1 = H - .55; for (let v = b0, k = 0; v < b1; v += .13, k++) quad(Q, .7, v, W - .7, Math.min(b1, v + .13), 12.6, k % 2 ? '#f6f3ec' : nav, g);
+          quad(Q, .7, b0, W - .7, b0 + .3, 12.9, '#fbf9f4', g); quad(Q, .7, b0 + .3, W - .7, b0 + .36, 12.9, sh(nav, -.2), g); quad(Q, .7, b0, W - .7, b0 + .06, 12.95, '#ffffff', g);
+          [[1.0, 1.75], [2.25, 3.0]].forEach(([u0, u1]) => { quad(Q, u0, 1.0, u1, 1.6, 13.6, '#ffffff', g); poly(g, [Q(u0, 1.6, 12), Q(u1, 1.6, 12), Q(u1, 1.6, 13.6), Q(u0, 1.6, 13.6)], '#e2ddd2'); });
+          wallDisc(g, Q, W / 2, H - .12, 7.2, 4, 4.2, (ex, ez, e, fr) => { if (!fr || e < .3) return null; const an = Math.atan2(ez, ex); return Math.floor((an + Math.PI) / (Math.PI / 4)) % 2 ? '#f6f3ec' : '#d8463a'; });
+        }) });
+        FN(W / 2, 1.3, 13.6, 5, (x, a, b2) => bufO(x, a, b2 - 1, put => {   // 青江菜葉子抱枕（第三版審稿：圓的像高麗菜）：一片長長的湯匙形深綠葉子橫躺在枕頭上、亮綠葉脈，接一截白色菜梗
+          ['..ggGGg.....', '.gGGGGGg....', 'gGlllllllwww', '.gGGGGGgwWWw', '..gggggg....'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; put(i - 6, j - 5, { g: '#256b31', G: '#3f8a4a', l: '#8ab86a', w: '#e8f0d8', W: '#c8dcae' }[ch]); })); }, '#1a4422'));
+        parts.push({ t: 'fn', u0: 1.8, v0: .5, u1: 2.2, v1: .7, z0: 13, z1: 34, u: 2, v: .6, z: 13, draw: (x, a, b2, n2, P) => { const p0 = P(2, .6, 11), p1 = P(2, .6, 22); line(x, p0[0], p0[1], p1[0], p1[1], '#8a5a36'); line(x, p0[0] + 1, p0[1], p1[0] + 1, p1[1], '#6e4528');
+          const c0 = P(2, .62, 23).map(Math.round), cx = c0[0], cy = c0[1], R = 7.5;
+          for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4; line(x, cx, cy, Math.round(cx + Math.cos(an) * (R - 1)), Math.round(cy - Math.sin(an) * (R - 1)), '#9a6a40'); }
+          for (let dy = -R - 1; dy <= R + 1; dy++) for (let dx = -R - 1; dx <= R + 1; dx++) { const d = Math.hypot(dx + .5, dy + .5) - .5; if (d > R - 1.6 && d <= R - .5) { x.fillStyle = '#6e4528'; x.fillRect(cx + dx, cy + dy, 1, 1); } if (d > R - .5 && d <= R + .5) { x.fillStyle = dx + dy < 0 ? '#ecc796' : '#d8a86c'; x.fillRect(cx + dx, cy + dy, 1, 1); } }
+          for (let k = 0; k < 8; k++) { const an = k * Math.PI / 4, hx = Math.round(cx + Math.cos(an) * (R + 1.6) - .5), hy = Math.round(cy - Math.sin(an) * (R + 1.6) - .5); x.fillStyle = '#7a4c2c'; if (k % 4 === 0) x.fillRect(hx - (k ? 1 : 0), hy, 2, 1); else if (k % 4 === 2) x.fillRect(hx, hy - (k === 2 ? 1 : 0), 1, 2); else { x.fillRect(hx, hy, 1, 1); x.fillRect(hx + Math.sign(Math.cos(an)), hy - Math.sign(Math.sin(an)), 1, 1); } }
+          x.fillStyle = '#e8c35a'; x.fillRect(cx - 1, cy - 1, 2, 2); x.fillStyle = '#fff3c0'; x.fillRect(cx - 1, cy - 1, 1, 1);
+          const hy = cy - Math.round(R) - 1; bufO(x, cx, hy, put => ['..WWWWW..', '.WWWWWWW.', '.WWWYWWW.', 'kkkkkkkkk', '.kkkkkkk.'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; put(i - 4, j - 4, { W: '#fbf9f4', Y: '#d4a83c', k: '#25272b' }[ch]); })), '#5a5650'); } });
+        break;
+      }
+      case 'bed11': {   // 雲朵雙人大床（4×4，四個方向，床頭朝 -v；第二版）：超厚床墊（款式色床座、黃銅小床腳、白床墊側面一條滾邊分上下兩層）；軟包床頭是一片片雲（下面一塊方的、上面四團鼓起來的雲，每團左上亮右下暗、團與團之間一條暗線、中間一顆拉扣，雲上兩三顆小星星燈晚上微亮；背對鏡頭也看得出雲的輪廓）
+        // 床上：後排兩顆白色大枕頭、前排兩顆跟床頭同色深一階的小抱枕；款式色被子、床尾一條米白針織毯（直的麻花紋、毯邊往床側和床尾垂下來、下擺一點波浪）；兩邊各一個圓角小床頭櫃（一疊書、一杯水）
+        const col = C.main === '#b07f50' ? (c === 2 ? '#8aa0b8' : '#efe9df') : C.main, pc = sh(col, -.12), oc = col === '#efe9df' ? '#a8a296' : sh(col, -.4), knit = '#efe4cf', kd = '#d2c4a6';
+        [[.0, .05], [W - .55, .05]].forEach(([u, v]) => { const ns = B(u, v, u + .55, v + .55, 0, 10, '#e8dcc6'); D(ns, '+v', u + .06, u + .49, 5, 9, '#f3ead8'); D(ns, '+v', u + .22, u + .33, 6.6, 7.4, '#c9a072'); });
+        B(.08, .15, .36, .4, 10, 12, '#7d9a8c', { grain: false }); B(.1, .17, .34, .38, 12, 13, '#c8432f', { grain: false }); B(W - .4, .2, W - .26, .34, 10, 13, '#dfeef2', { glass: true, grain: false });
+        [[.62, .42], [W - .84, .42], [.62, H - .34], [W - .84, H - .34]].forEach(([u, v]) => B(u, v, u + .22, v + .22, 0, 1.4, '#c9a24a', { grain: false }));
+        const bs = B(.6, .4, W - .6, H - .1, 1.4, 5, col, { grain: false }); D(bs, '+v', .6, W - .6, 1.4, 2.2, sh(col, -.25));
+        const mt = B(.64, .45, W - .64, H - .14, 5, 14, '#f6f3ec', { grain: false }); ['+v', '-v'].forEach(fc => { D(mt, fc, .64, W - .64, 8.6, 9.6, '#d8d0c0'); D(mt, fc, .64, W - .64, 9.6, 10.6, '#ffffff'); }); ['+u', '-u'].forEach(fc => { D(mt, fc, .45, H - .14, 8.6, 9.6, '#d8d0c0'); D(mt, fc, .45, H - .14, 9.6, 10.6, '#ffffff'); });
+        const dv = B(.6, 1.8, W - .6, H - 1.15, 11.5, 15.4, col, { grain: false }); B(.6, 1.4, W - .6, 1.8, 11.5, 16, sh(col, .35), { grain: false });
+        const th = B(.56, H - 1.15, W - .56, H - .08, 13.2, 16.6, knit, { grain: false });
+        parts.push({ t: 'fn', u0: .56, v0: H - 1.15, u1: W - .56, v1: H - .08, z0: 16.6, z1: 16.8, u: W / 2, v: H - .6, z: 16.6, draw: (x, a, b2, n2, P) => { const fr = P(2, H, 15)[1] > P(2, H - .3, 15)[1], r = p => p.map(Math.round);   // 針織毯的麻花紋：每一欄一條暗線，欄裡一個個 V
+          for (let u = .72; u < W - .6; u += .25) { const p0 = r(P(u, H - 1.13, 16.6)), p1 = r(P(u, H - .1, 16.6)); line(x, p0[0], p0[1], p1[0], p1[1], kd); if (fr) { const q0 = r(P(u, H - .08, 16.4)), q1 = r(P(u, H - .08, 13.8)); line(x, q0[0], q0[1], q1[0], q1[1], kd); }
+            if (u + .25 < W - .6) for (let b = H - 1.0; b < H - .2; b += .22) { const m = r(P(u + .125, b, 16.6)); x.fillStyle = kd; x.fillRect(m[0] - 1, m[1] - 1, 1, 1); x.fillRect(m[0], m[1], 1, 1); x.fillRect(m[0] + 1, m[1] - 1, 1, 1); } } } });
+        ['+u', '-u'].forEach(fc => { for (let b = H - 1.1, k = 0; b < H - .1; b += .16, k++) D(th, fc, b, b + .16, 13.2, k % 2 ? 13.6 : 14, k % 2 ? knit : kd); D(th, fc, H - 1.15, H - .08, 16.2, 16.6, '#fbf6ea'); });
+        for (let a = .6, k = 0; a < W - .56; a += .16, k++) D(th, '+v', a, a + .16, 13.2, k % 2 ? 13.6 : 14, k % 2 ? knit : kd);
+        [[.9, .55], [2.05, .55]].forEach(([u, v]) => B(u, v, u + 1.05, v + .55, 14, 18.4, '#fbf9f4', { grain: false }));
+        [[1.05, 1.05], [2.2, 1.05]].forEach(([u, v]) => B(u, v, u + .75, v + .38, 14, 16.8, pc, { grain: false }));
+        const stars = [];
+        parts.push({ t: 'fn', backPanel: true, u0: .6, v0: .1, u1: W - .6, v1: .4, z0: 5, z1: 36, u: W / 2, v: .25, z: 5, hit: hitR(.6, .1, W - .6, .4, 36), draw: (x, a, b2, n2, P) => { const front = P(2, .5, 20)[1] > P(2, .3, 20)[1];
+          outP(x, P, [.6, .1, W - .6, .4, 5, 38], oc, (g, Q) => {
+            const lobes = [[1.0, 21, 4.6], [1.65, 24.5, 5.4], [2.35, 24.5, 5.4], [3.0, 21, 4.6]], slab = (v, cc) => poly(g, [Q(.65, v, 5), Q(W - .65, v, 5), Q(W - .65, v, 20), Q(.65, v, 20)], cc);
+            const vs = front ? [.12, .2, .28, .34] : [.34, .28, .2, .12], last = vs[vs.length - 1];
+            vs.forEach(v => { if (v !== last) { slab(v, sh(col, -.14)); lobes.forEach(([u, z, r]) => wallDisc(g, Q, u, v, z, r, r, () => sh(col, -.14))); return; }
+              if (!front) { slab(v, col); lobes.forEach(([u, z, r]) => wallDisc(g, Q, u, v, z, r, r, (ex, ez, e) => e > .78 ? sh(col, -.16) : col)); return; }   // 背面：素面、每團雲一圈 1px 框線，不畫拉扣
+              slab(v, col); const s0 = Q(.65, v, 5), s1 = Q(W - .65, v, 5); line(g, Math.round(s0[0]), Math.round(s0[1]) - 1, Math.round(s1[0]), Math.round(s1[1]) - 1, sh(col, -.1));
+              lobes.forEach(([u, z, r], i) => wallDisc(g, Q, u, v, z, r, r, (ex, ez, e) => { const lt = ex - ez; if (e > .8 && i) return sh(col, -.22); if (e > .82) return sh(col, -.12); if (lt < -.55 && e > .3) return sh(col, .32); if (lt > .55 && e > .35) return sh(col, -.1); return sh(col, .12); }));
+              lobes.forEach(([u, z]) => { const p = Q(u, v, z).map(Math.round); g.fillStyle = sh(col, -.25); g.fillRect(p[0], p[1], 1, 1); }); });
+          });
+          stars.length = 0; if (front) {   // 星星小燈串（第三版審稿）：沿著雲的上緣一條 1px 細電線，每隔 5px 一顆小燈泡（白天暖白、晚上才亮），只在正面
+            const lobes = [[1.0, 21, 4.6], [1.65, 24.5, 5.4], [2.35, 24.5, 5.4], [3.0, 21, 4.6]], c0 = P(0, .36, 0), c1 = P(1, .36, 0), sl = (c1[1] - c0[1]) / (c1[0] - c0[0]);
+            const C2 = lobes.map(([u, z, r]) => { const c = P(u, .36, z).map(Math.round); return { cx: c[0], cy: c[1], r }; }), inOther = (px, py, i) => C2.some((o, j) => { if (j === i) return false; const dx = px - o.cx, dz = o.cy + Math.round(Math.floor(dx / 2) * 2 * sl) - py; return (dx * dx + dz * dz) / (o.r * o.r) < .9; });
+            const seen = new Set(), path = []; C2.forEach((o, i) => { const rr = o.r - 1.2; for (let t = Math.PI * .92; t > Math.PI * .08; t -= .05) { const dx = Math.round(Math.cos(t) * rr), px = o.cx + dx, py = o.cy + Math.round(Math.floor(dx / 2) * 2 * sl) - Math.round(Math.sin(t) * rr), k = px + ',' + py; if (seen.has(k) || inOther(px, py, i)) continue; seen.add(k); path.push([px, py]); } });
+            path.forEach(([px, py], n) => { const b = n % 5 === 2; x.fillStyle = b ? '#fff1d6' : '#a39a8a'; x.fillRect(px, py, 1, 1); if (b) stars.push([px, py]); }); } },
+          glow: x => stars.forEach(([bx, by]) => litDot(x, bx, by, '#fff4c0')) });
+        break;
+      }
+      case 'lamp5': {   // 鹽燈（第二版，審稿：像粉紅火焰、鮭魚）：小圓凳上一塊矮胖不規則的鹽岩，幾個面、面與面之間 1 顆亮邊，中心亮橘、邊緣暗橘粉；晚上整塊透出暖光（光的範圍小）
+        let at = null; B(.46, .46, .54, .54, 1, 6, '#6e4528'); B(.3, .3, .7, .7, 0, 1, '#6e4528'); B(.24, .24, .76, .76, 6, 7, '#8a5a36');
+        const ROCK = ['..eeL.aee..', '.eaaLccae.e', 'eaacLcccaae', 'eacccLccLae', 'daccLcccLae', 'daaLcccLaad', '.daLaaaLad.', '..ddLdddd..'];   // 第三版審稿（圓球像橘子）：不規則石塊，上緣削掉幾個缺角，L 是面與面之間的亮邊
+        const rock = (x, a, by, lit) => { const pal = lit ? { L: '#fff0d8', c: '#ffd09a', a: '#ffb888', e: '#f69a7a', d: '#e07a68' } : { L: '#ffd8b0', c: '#f8a868', a: '#ec8e62', e: '#d4705c', d: '#b0564c' }; ROCK.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; x.fillStyle = pal[ch]; x.fillRect(a - 5 + i, by - 8 + j, 1, 1); })); };
+        parts.push({ t: 'fn', u0: .35, v0: .35, u1: .65, v1: .65, z0: 7, z1: 15, u: .5, v: .5, z: 7, draw: (x, a, b2) => { at = [a, b2]; rock(x, a, b2 - 1, false); }, glow: x => { if (!at) return; hwGlow(x, at[0], at[1] - 5, 8, '255,160,120', .5); rock(x, at[0], at[1] - 1, true); } });
+        L(.5, .5, 10, 'dim'); break;
+      }
+      case 'lamp6': {   // 熔岩燈（第二版，審稿：像一根直瓶子）：放在小圓邊桌上——灰色梯形底座（下寬上窄）、玻璃從底座往上先變寬再收窄（像火箭，左邊一條亮線）、頂端小蓋子，款式色的液體裡三團比液體深兩階的熔岩；晚上液體和熔岩亮（光的範圍小）
+        const lq = c === 1 ? ['#c8a0e8', '#8a4ac8'] : c === 2 ? ['#b8eac0', '#3aa85a'] : ['#f6c090', '#d0502a']; let at = null;
+        B(.46, .46, .54, .54, 1, 8, '#6e4528'); B(.3, .3, .7, .7, 0, 1, '#6e4528'); B(.22, .22, .78, .78, 8, 9, '#8a5a36');
+        const GW = [3, 3, 3, 3, 2, 2, 2, 1, 1, 1];
+        const lamp = (x, a, by, lit) => { [[3, 0], [3, 1], [2, 2], [2, 3]].forEach(([w, v]) => { for (let u = -w; u <= w; u++) { x.fillStyle = u < -w + 1 ? '#c3c8c9' : u > w - 2 ? '#6e767a' : '#8e9396'; x.fillRect(a + u, by - 1 - v, 1, 1); } });
+          GW.forEach((w, v) => { for (let u = -w; u <= w; u++) { x.fillStyle = u === -w ? (lit ? '#ffffff' : '#f4fbfd') : lit ? sh(lq[0], .25) : lq[0]; x.fillRect(a + u, by - 5 - v, 1, 1); } });
+          const bl = lit ? sh(lq[1], .35) : lq[1]; x.fillStyle = bl; x.fillRect(a - 1, by - 8, 3, 3); x.fillRect(a, by - 11, 2, 2); x.fillRect(a, by - 14, 1, 2); x.fillRect(a - 1, by - 13, 1, 2);
+          x.fillStyle = '#8e9396'; x.fillRect(a - 1, by - 16, 3, 2); x.fillStyle = '#c3c8c9'; x.fillRect(a - 1, by - 16, 1, 1); };
+        parts.push({ t: 'fn', u0: .4, v0: .4, u1: .6, v1: .6, z0: 9, z1: 26, u: .5, v: .5, z: 9, draw: (x, a, b2) => { at = [a, b2]; lamp(x, a, b2, false); }, glow: x => { if (!at) return; hwGlow(x, at[0], at[1] - 9, 7, c === 1 ? '200,150,255' : c === 2 ? '150,240,170' : '255,170,110', .5); lamp(x, at[0], at[1], true); } });
+        L(.5, .5, 14, 'dim'); break;
+      }
+      case 'lamp7': {   // 攝影三腳燈（第三版，審稿：小圖像空心方框、從背面看、白天像畫架）：三腳架和立管，頂上一個柔光箱——正面朝鏡頭（左前），2px 粗的燈罩框（黑款近黑、白款暖灰）包著一片白色擴散布（左上 1px 亮、右下 1px 暗），後面往右上收成一個梯形箱身接在立管上；晚上整片正面發光，地上的光照向正面那邊（範圍小）
+        const wh = C.a === '白', side = wh ? ['#e8e3d8', '#cfc8bb'] : ['#5a5650', '#48443f'], rim = wh ? '#8e877a' : '#25272b';
+        const box = (x, a, by, lit) => { const L0 = a - 7, T0 = by - 37, Wd = 13, Hd = 10, bx0 = L0 + 4, bx1 = L0 + Wd + 2, by0 = T0 - 3, by1 = T0 + Hd - 4;
+          poly(x, [[L0, T0], [L0 + Wd, T0], [bx1, by0], [bx0, by0]], side[0]); poly(x, [[L0 + Wd, T0], [L0 + Wd, T0 + Hd], [bx1, by1], [bx1, by0]], side[1]);
+          x.fillStyle = rim; x.fillRect(L0, T0, Wd, Hd); x.fillStyle = lit ? '#fffaf0' : '#f6f4ef'; x.fillRect(L0 + 2, T0 + 2, Wd - 4, Hd - 4);
+          x.fillStyle = lit ? '#ffffff' : '#ffffff'; x.fillRect(L0 + 2, T0 + 2, Wd - 4, 1); x.fillRect(L0 + 2, T0 + 2, 1, Hd - 4); x.fillStyle = lit ? '#fff0d0' : '#dcd8ce'; x.fillRect(L0 + 3, T0 + Hd - 3, Wd - 5, 1); x.fillRect(L0 + Wd - 3, T0 + 3, 1, Hd - 5);
+          if (wh) { x.fillStyle = '#6e685e'; x.fillRect(L0, T0 + Hd, Wd, 1); } };
+        let at = null;
+        parts.push({ t: 'fn', u0: .15, v0: .15, u1: .85, v1: .85, z0: 0, z1: 40, u: .5, v: .5, z: 0, hit: hitR(.15, .15, .85, .85, 40), draw: (x, a, b2) => { const by = b2 - 1; at = [a, by]; [[-6, 0], [6, 0], [1, 3]].forEach(([u, v]) => line(x, a, by - 12, a + u, by + v, '#5e5a55')); x.fillStyle = '#4a4f53'; x.fillRect(a, by - 27, 1, 15); x.fillStyle = '#8e9396'; x.fillRect(a - 1, by - 27, 1, 15); box(x, a, by, false); },
+          glow: x => { if (!at) return; hwGlow(x, at[0] - 1, at[1] - 32, 10, '255,236,200', .4); box(x, at[0], at[1], true); } });
+        L(.5, .95, 26, 'dim'); break;
+      }
     }
     return { parts, lights, C };
   }
@@ -2871,7 +3059,9 @@
   // 椅子各自一組（grp），在桌子中心後面的先畫、桌子、在前面的後畫；每一組裡面再照前後排
   // 靠牆家具背後那一整片板（神明桌的背屏、淋浴間的磁磚牆，2026-12-04）：朝鏡頭時（方向 0、3）一定最先畫，背對鏡頭時（方向 1、2，板在最前面）一定最後畫
   // 零件很多又小的時候兩兩比前後會繞圈，背板會被排到中間（第二輪審稿：貼南牆的神明桌，神龕畫在背屏前面）
-  const backLast = (ord, rot) => { if (!ord.some(p => p.backPanel)) return ord; const bp = ord.filter(p => p.backPanel), rest = ord.filter(p => !p.backPanel); return rot === 1 || rot === 2 ? rest.concat(bp) : bp.concat(rest); };
+  // frontPanel（2026-12-04 第 3 批，紅眠床正面的橫楣和布簾）反過來：朝鏡頭時最後畫、背對時最先畫。床頭板也標 backPanel（床頭在 -v）
+  // topPanel（紅眠床的頂蓋）：不管朝哪邊都最後畫（蓋在整張床最上面）
+  const backLast = (ord, rot) => { if (!ord.some(p => p.backPanel || p.frontPanel || p.topPanel)) return ord; const tp = ord.filter(p => p.topPanel), o2 = ord.filter(p => !p.topPanel), bp = o2.filter(p => p.backPanel), fp = o2.filter(p => p.frontPanel), rest = o2.filter(p => !p.backPanel && !p.frontPanel); return (rot === 1 || rot === 2 ? fp.concat(rest, bp) : bp.concat(rest, fp)).concat(tp); };
   function orderParts(list) {
     if (!list.some(p => p.grp)) return depthSort(list);
     const ctr = p => (p.wb.x0 + p.wb.x1 + p.wb.y0 + p.wb.y1) / 2, base = list.filter(p => !p.grp);
@@ -2886,8 +3076,8 @@
   const LUM_MIN = 52;   // #30353a 的亮度（第三輪：照最亮那個色版算會漏掉 (42,47,51) 這種，改照亮度）
   const clampDark = c => { if (c[0] !== '#') return c; const a = hex(c); return a[0] * .3 + a[1] * .59 + a[2] * .11 < LUM_MIN ? '#30353a' : c; };
   // 影子只在底座下面的（立燈、弧形落地燈；第二輪：小圖底下一大塊菱形像墊了地磚）：自己座標的 [u0, v0, u1, v1]
-  const SHADOW = { lamp2: [.25, .25, .75, .75], lamp3: [.12, .12, .78, .78], table7: [.7, .7, 3.3, 3.3], table8: [.5, .6, 5.5, 3.4], sofa5: [[0, 0, 5, 2], [3.3, 2, 5, 4]], bath4: [.25, .3, 2.75, 1.7], bath5: [.2, .2, 1.8, 1.8], old1: [.18, .25, .82, .8], old2: [.5, .5, 2.5, 2.5], old3: [.15, .15, .85, .85], ent2: [.2, .25, .8, .8], tv7: [-.05, 0, 2, 2], old5: [.25, .3, .75, .75], pet3: [.25, .3, .75, .75] };   // 2026-12-04 一般家具擴充：圓的東西影子只在底下
-  const SH_ROUND = { bath4: 1, bath5: 1, old1: 1, old2: 1, old5: 1, pet3: 1, ent2: 1, tv7: 1 };   // 2026-12-04 審稿：圓的東西影子畫成橢圓（原本照方框畫成菱形）
+  const SHADOW = { lamp2: [.25, .25, .75, .75], lamp3: [.12, .12, .78, .78], table7: [.7, .7, 3.3, 3.3], table8: [.5, .6, 5.5, 3.4], sofa5: [[0, 0, 5, 2], [3.3, 2, 5, 4]], bath4: [.25, .3, 2.75, 1.7], bath5: [.2, .2, 1.8, 1.8], old1: [.18, .25, .82, .8], old2: [.5, .5, 2.5, 2.5], old3: [.15, .15, .85, .85], ent2: [.2, .25, .8, .8], lamp5: [.25, .3, .75, .75], lamp6: [.2, .25, .8, .8], lamp7: [.15, .2, .85, .85], tv7: [-.05, 0, 2, 2], old5: [.25, .3, .75, .75], pet3: [.25, .3, .75, .75] };   // 2026-12-04 一般家具擴充：圓的東西影子只在底下
+  const SH_ROUND = { bath4: 1, bath5: 1, old1: 1, old2: 1, old5: 1, pet3: 1, ent2: 1, tv7: 1, lamp5: 1, lamp6: 1, lamp7: 1 };   // 2026-12-04 審稿：圓的東西影子畫成橢圓（原本照方框畫成菱形）
   // 橢圓影子：自己座標（已經轉到房間格子）的方框 [x0, y0, x1, y1] 裡面的橢圓，往右下偏一點
   function shadowEll(x, iso, x0, y0, x1, y1, s2, col) { const cx = (x0 + x1) / 2 + s2, cy = (y0 + y1) / 2 + s2 * .7, rx = (x1 - x0) / 2, ry = (y1 - y0) / 2, pts = []; for (let k = 0; k < 32; k++) { const t = k / 32 * Math.PI * 2; pts.push(iso(cx + Math.cos(t) * rx, cy + Math.sin(t) * ry)); } poly(x, pts, col); }
   const shadowRects = k => { const s0 = SHADOW[k]; return s0 ? (Array.isArray(s0[0]) ? s0 : [s0]) : null; };   // L 型沙發（後 20 件審稿：整個 5×4 的影子連缺角也有）分兩塊   // 餐桌（第三輪：四角是空的，整格的影子像墊了一塊地毯）只在桌子下面
@@ -3126,7 +3316,7 @@
     if (g && X.FURN[g.k].kind !== 'pic') items.push(itemFor({ id: '_ghost', key: g.k, c: g.c, rot: g.rot, at: [g.x, g.y] }, true));
     // 燈的位置先算好（晚上地上、牆上的光要在家具之前畫，才不會蓋到家具和前面的矮牆；第三輪審稿）
     items.filter(it => !it.ghost).forEach(it => { const P = (u, v, zz) => { const [a, b] = it.tf(u, v); return iso(a, b, zz); };
-      it.bd.lights.forEach(l => lights.push({ at: P(l.u, l.v, l.z), fl: P(l.u, l.v, 0), kind: l.kind }));
+      it.bd.lights.forEach(l => lights.push({ at: P(l.u, l.v, l.z), fl: P(l.u, l.v, 0), kind: l.kind, it }));
       it.bd.parts.forEach(p => { if (p.t !== 'case') return; const b = worldBox(p, it.tf), f = caseFront(it.rot), xm = (b.x0 + b.x1) / 2, ym = (b.y0 + b.y1) / 2, zm = (b.z0 + b.z1) / 2;
         // 燈在正面的中間、地上的光往正面外面一點；背對鏡頭的照在櫃子底下
         const at = f === '+y' ? [xm, b.y1] : f === '+x' ? [b.x1, ym] : [xm, ym], fl = f === '+y' ? [xm, b.y1 + .3] : f === '+x' ? [b.x1 + .3, ym] : [xm, ym];
@@ -3155,7 +3345,7 @@
     const glow = (a, b, rad, col, al, flat) => { x.save(); x.translate(a, b); if (flat) x.scale(1, .5); const gr = x.createRadialGradient(0, 0, 0, 0, 0, rad); gr.addColorStop(0, `rgba(${col},${al})`); gr.addColorStop(.55, `rgba(${col},${al * .45})`); gr.addColorStop(1, `rgba(${col},0)`); x.fillStyle = gr; x.fillRect(-rad, -rad, rad * 2, rad * 2); x.restore(); };
     const clipTo = pts => { x.beginPath(); pts.forEach((pt, i2) => i2 ? x.lineTo(pt[0], pt[1]) : x.moveTo(pt[0], pt[1])); x.closePath(); x.clip(); };
     const darken = () => { x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = '#5b6189'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; x.fillStyle = 'rgb(20,20,26)'; x.fillRect(0, 0, W, H); x.restore(); };
-    const main = x; let lay = null;
+    const main = x; let lay = null, E = null, OCC = null;
     if (night) {
       darken();
       x.save(); clipTo([iso(0, 0), iso(r.w, 0), iso(r.w, r.h), iso(0, r.h)]); x.globalCompositeOperation = 'lighter';
@@ -3164,13 +3354,29 @@
       lights.forEach(l => { const t = LT[l.kind] || LT.case, [a, b] = l.at; glow(a, b, t[0] * .6, t[1], t[2] * .55); });
       winN.forEach(c => { const [a, b] = onN(c + 1, 26); glow(a, b, 16, '150,175,230', .14); }); winW.forEach(c => { const [a, b] = onWl(c + 1, 26); glow(a, b, 16, '150,175,230', .14); }); x.restore();
       lay = document.createElement('canvas'); lay.width = cv.width; lay.height = cv.height; x = lay.getContext('2d'); x.imageSmoothingEnabled = false; x.setTransform(z, 0, 0, z, 0, 0);
+      E = document.createElement('canvas'); E.width = cv.width; E.height = cv.height; const ex = E.getContext('2d'); ex.imageSmoothingEnabled = false; ex.setTransform(z, 0, 0, z, 0, 0);
+      picBulbs.forEach(([bx, by, cc]) => litDot(ex, bx, by, cc));   // 牆上的燈泡（彩燈串）先畫進亮光層，前面的家具擋得到
     }
-    objs.forEach(drawOne);
+    // 晚上的亮光層 E（2026-12-04 第 3 批審稿：燈、螢幕的亮光原本最後才整層補畫，燈放在床頭後面也會畫到床前面）：
+    // 家具照前後一件一件畫，每件先畫在暫存畫布 S 上，貼到家具層，同時用它的形狀把 E 上它後面的亮光擦掉，再把它自己的亮光（glow、發光的貼面、燈泡）畫進 E；最後 E 貼在調暗的房間上面
+    // 零件標 occ（紅眠床裡的小油燈）：同一件家具裡排在它後面畫的零件（頂蓋、側板）也擋它的亮光——那些零件另外再畫一次到 S2，亮光先畫在 G、用 S2 擦掉再加進 E
+    if (night) { const ex = E.getContext('2d'), mk = () => { const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; const g2 = c2.getContext('2d'); g2.imageSmoothingEnabled = false; g2.setTransform(z, 0, 0, z, 0, 0); return [c2, g2]; }, [S, sg] = mk(); let S2 = null, s2g = null, G = null, gg = null;
+      objs.forEach(it => { const b = it.wb, pts = []; [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].forEach(([i, j]) => { pts.push(iso(i, j, 0), iso(i, j, 50)); });
+        const X0 = Math.max(0, Math.floor((Math.min(...pts.map(p => p[0])) - 24) * z)), Y0 = Math.max(0, Math.floor((Math.min(...pts.map(p => p[1])) - 24) * z)), X1 = Math.min(cv.width, Math.ceil((Math.max(...pts.map(p => p[0])) + 24) * z)), Y1 = Math.min(cv.height, Math.ceil((Math.max(...pts.map(p => p[1])) + 24) * z)), bw = X1 - X0, bh = Y1 - Y0;
+        if (bw <= 0 || bh <= 0) return;
+        sg.save(); sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(X0, Y0, bw, bh); sg.restore();
+        const L0 = x, n1 = emit.length; if (it.bd && it.bd.parts.some(p => p.occ)) { if (!S2) { [S2, s2g] = mk(); [G, gg] = mk(); } [sg, s2g, gg].forEach(g => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(X0, Y0, bw, bh); g.restore(); }); OCC = { g: s2g, emits: [] }; }
+        x = sg; drawOne(it); x = L0; const occE = OCC ? OCC.emits : null; OCC = null;
+        x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(S, X0, Y0, bw, bh, X0, Y0, bw, bh); x.restore();
+        ex.save(); ex.setTransform(1, 0, 0, 1, 0, 0); ex.globalCompositeOperation = 'destination-out'; ex.drawImage(S, X0, Y0, bw, bh, X0, Y0, bw, bh); ex.restore();
+        x = ex; emit.slice(n1).forEach(e => e()); lights.forEach(l => { if (l.it === it && l.kind === 'warm') { x.save(); x.globalCompositeOperation = 'lighter'; glow(l.at[0], l.at[1], 5, LT.warm[3], .55); x.restore(); } }); x = L0; emit.length = n1;
+        if (occE && occE.length) { x = gg; occE.forEach(e => e()); x = L0; gg.save(); gg.setTransform(1, 0, 0, 1, 0, 0); gg.globalCompositeOperation = 'destination-out'; gg.drawImage(S2, X0, Y0, bw, bh, X0, Y0, bw, bh); gg.restore(); ex.save(); ex.setTransform(1, 0, 0, 1, 0, 0); ex.globalCompositeOperation = 'lighter'; ex.drawImage(G, X0, Y0, bw, bh, X0, Y0, bw, bh); ex.restore(); } });
+    } else objs.forEach(drawOne);
     function drawItem(it) {
       const { tf, bd, rot, t } = it, P = (u, v, zz) => { const [a, b] = tf(u, v); return iso(a, b, zz); }, shapes = [];
       const vis = face => { const n = NORMAL[face][rot]; return n === '+x' || n === '+y'; };
       const list = bd.parts.map(p => Object.assign({ wb: worldBox(p, tf) }, p));
-      backLast(orderParts(list), rot).forEach(p => {
+      let occG = null; const part = p => {
         const b = p.wb;
         if (p.t === 'box') shapes.push(...drawBox(x, iso, p, b, P, face => { const n = NORMAL[face][rot]; return n === '+x' || n === '+y' ? n : null; }, night ? (pts, g) => emit.push(() => { x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = g === 'warm' ? .62 : .32; poly(x, pts, g === 'warm' ? '#ffc56a' : '#6f8fc8'); x.restore(); }) : null));   // warm：和紙燈的紙面（2026-12-03），其他是螢幕的冷光
         else if (p.t === 'fn') { const [a, c] = P(p.u, p.v, p.z); p.draw(x, Math.round(a), Math.round(c), night, (u, v, zz) => P(u, v, zz)); if (night && p.glow) emit.push(() => p.glow(x)); shapes.push(p.hit ? p.hit(P) : [[a - 8, c - (p.z1 - p.z0) - 4], [a + 8, c - (p.z1 - p.z0) - 4], [a + 8, c + 3], [a - 8, c + 3]]); }
@@ -3185,11 +3391,15 @@
           caseGlass(x, iso, b, vf);
           if (night && vf) emit.push(() => { x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .22; const F = caseFace(iso, b, vf); q([F(0, b.z0), F(1, b.z0), F(1, b.z1), F(0, b.z1)], '#ffd98a'); x.restore(); });   // 正面的玻璃發光（背對鏡頭就不畫，看不到正面）
         }
-      });
+      };
+      backLast(orderParts(list), rot).forEach(p => { const n0 = emit.length; part(p);
+        if (occG) { const L0 = x, n1 = emit.length, s1 = shapes.length; x = occG; part(p); x = L0; emit.length = n1; shapes.length = s1; }
+        if (p.occ && OCC) { occG = OCC.g; OCC.emits.push(...emit.splice(n0)); } });
       return shapes;
     }
 
-    // 4. 前面兩道矮牆（剖開的牆）；有門的地方留空
+    // 4. 前面兩道矮牆（剖開的牆）；有門的地方留空（晚上再用同樣的形狀把亮光層 E 擦掉一次，牆擋得住後面的燈）
+    const frontWalls = () => {
     // 2026-12-04 審稿（疊椅擺在左下牆角，底部蓋到牆）：西牆南端、北牆東端那一截牆的切面在家具前面，家具畫完再補一次
     q([iso(0, r.h, 0), iso(0, r.h + WT, 0), iso(0, r.h + WT, WH), iso(0, r.h, WH)], '#d9cdb3'); q([iso(r.w, 0, 0), iso(r.w + WT, 0, 0), iso(r.w + WT, 0, WH), iso(r.w, 0, WH)], '#cfc2a6');
     const lowWall = (x0, y0, x1, y1, hz, c1, c2) => { q([iso(x0, y1, 0), iso(x1, y1, 0), iso(x1, y1, hz), iso(x0, y1, hz)], c1); q([iso(x1, y0, 0), iso(x1, y1, 0), iso(x1, y1, hz), iso(x1, y0, hz)], c2); q([iso(x0, y0, hz), iso(x1, y0, hz), iso(x1, y1, hz), iso(x0, y1, hz)], '#e9dfca'); };
@@ -3205,6 +3415,8 @@
       q([iso(a0, j0 + .08, 0), iso(a1, j0 + .08, 0), iso(a1, j1 - .1, 0), iso(a0, j1 - .1, 0)], '#a07a4a');
       for (let t = j0 + .2; t < j1 - .15; t += .14) q([iso(a0 + .04, t, 0), iso(a1 - .04, t, 0), iso(a1 - .04, t + .04, 0), iso(a0 + .04, t + .04, 0)], '#8a6538');
       q([iso(a0, j1 - .14, 0), iso(a1, j1 - .14, 0), iso(a1, j1 - .1, 0), iso(a0, j1 - .1, 0)], '#c49a64'); }
+    };
+    frontWalls(); if (night) { const L0 = x; x = E.getContext('2d'); x.save(); x.globalCompositeOperation = 'destination-out'; frontWalls(); x.restore(); x = L0; }
 
     // 5. 夜晚：家具那一層調暗（只調有畫的地方）後貼回去，最後燈泡一小團亮、展示櫃的玻璃發光
     if (night) {
@@ -3213,10 +3425,7 @@
       // 調暗之後再過一次最暗下限（第四輪：黑色電腦桌晚上掉到下限以下）：亮度不到 52 的，三個色版一起往上補到 52，色調不變
       { const im = x.getImageData(0, 0, lay.width, lay.height), d = im.data; for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const L = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; if (L < LUM_MIN) { const add = LUM_MIN - L; d[i] += add; d[i + 1] += add; d[i + 2] += add; } } x.putImageData(im, 0, 0); }
       x = main; x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(lay, 0, 0); x.restore();
-      x.save(); clipTo([iso(0, r.h + WT, 0), iso(0, r.h + WT, WH), iso(0, 0, WH), iso(r.w + WT, 0, WH), iso(r.w + WT, 0, 0), iso(r.w + WT, r.h + WT, 0)]); x.globalCompositeOperation = 'lighter';
-      lights.forEach(l => { const t = LT[l.kind] || LT.case, [a, b] = l.at; if (l.kind === 'warm') glow(a, b, 5, t[3], .55); }); x.restore();   // 燈泡（螢幕不畫，螢幕是整片亮）
-      emit.forEach(e => e());
-      picBulbs.forEach(([bx, by, cc]) => litDot(x, bx, by, cc));
+      x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(E, 0, 0); x.restore();   // 亮光層（燈泡、螢幕、發光的燈身；已經被前面的家具和矮牆擋掉）
     }
     x.setTransform(1, 0, 0, 1, 0, 0);
 
