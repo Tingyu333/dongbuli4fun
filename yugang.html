@@ -407,7 +407,7 @@
         if (D) { tapDecor(D); return; }
         // 3. 撒飼料
         if (p.y < SURF - 4 || p.y > SAND) return;
-        if (G.pellets.filter(p => !p.pet).length >= G.foodMax) { flash(`一次最多撒 ${G.foodMax} 顆，要更多去買「多撒一顆」`); return; }
+        if (G.pellets.filter(p => !p.pet && !p.floor).length >= G.foodMax) { flash(`一次最多撒 ${G.foodMax} 顆，要更多去買「多撒一顆」`); return; }
         if (G.money < FEED_COST) { flash('錢不夠撒飼料了'); return; }
         G.money -= FEED_COST; updateMoney();
         G.pellets.push({ x: clamp(p.x, 12, W - 12), y: Math.max(p.y, SURF + 4), vy: 26, floor: 0, lv: G.foodLv });
@@ -694,7 +694,12 @@
         if (tx === f.tx && ty === f.ty && Math.hypot(tx - f.x, ty - f.y) < 10) { f.tx = rnd(30, W - 30); f.ty = rnd(SURF + 40, SAND - 40); }
         // 躲下水的壞人
         if (!isU) for (const E of G.boss && G.boss.k !== 'sub' && G.boss.st === 'fight' ? G.enemies.concat([Object.assign({}, G.boss, { k: 'cat', st: 'hunt' })]) : G.enemies) if ((E.k === 'cat' || E.k === 'bigcat' || E.k === 'dog') && E.st === 'hunt' && Math.hypot(E.x - f.x, E.y - f.y) < 90) {
-            const d = Math.max(1, Math.hypot(E.x - f.x, E.y - f.y)); tx = f.x + (f.x - E.x) / d * 80; ty = f.y + (f.y - E.y) / d * 80; speed = Math.max(speed, 54);
+            const d = Math.max(1, Math.hypot(E.x - f.x, E.y - f.y)), ux = (f.x - E.x) / d, uy = (f.y - E.y) / d;
+            tx = clamp(f.x + ux * 80, 40, W - 40); ty = clamp(f.y + uy * 80, SURF + 50, SAND - 50); speed = Math.max(speed, 54);
+            if (Math.hypot(tx - f.x, ty - f.y) < 30) {   // 逃到牆角了（2026-12-05 使用者：狗來了魚會卡住）：沿著牆，往離壞人遠、離缸中間近的那邊滑
+                const s1 = (-uy) * (W / 2 - f.x) + ux * ((SURF + SAND) / 2 - f.y) >= 0 ? 1 : -1;
+                tx = clamp(f.x - uy * s1 * 90, 40, W - 40); ty = clamp(f.y + ux * s1 * 90, SURF + 50, SAND - 50);
+            }
         }
         const dx = tx - f.x, dy = ty - f.y, d = Math.max(1, Math.hypot(dx, dy));
         const kk = Math.min(1, dt * 3);
@@ -737,7 +742,7 @@
             if (E.k === 'dog' && G.pellets.length) {
                 const [p] = nearest(G.pellets, E); tgt = p;
                 const mx = E.x + E.dir * 30;
-                if (Math.hypot(p.x - mx, p.y - (E.y + 4)) < 26) { G.pellets.splice(G.pellets.indexOf(p), 1); E.hp -= 1; E.hitT = .15; G.fx.push({ k: 'hit', x: E.x, y: E.y - 34, t: 0, text: '嚼嚼' }); if (E.hp <= 0) { flee(E); return; } }
+                if (Math.hypot(p.x - mx, p.y - (E.y + 4)) < 30 || Math.hypot(p.x - E.x, p.y - E.y) < 36) { G.pellets.splice(G.pellets.indexOf(p), 1); E.hp -= 1; E.hitT = .15; G.fx.push({ k: 'hit', x: E.x, y: E.y - 34, t: 0, text: '嚼嚼' }); if (E.hp <= 0) { flee(E); return; } }
             }
             if (!tgt) { const [f] = nearest(alive(), E); tgt = f; }
             const sp = (E.k === 'bigcat' ? 34 : E.k === 'dog' ? 38 : 44) + G.i * 4;   // 模擬：太快的話第三、四缸會被吃光
@@ -750,7 +755,7 @@
                 }
             } else { E.vx *= .95; E.vy *= .95; }
             E.eat -= dt;
-            E.x = clamp(E.x + E.vx * dt, 40, W - 40); E.y = clamp(E.y + E.vy * dt, SURF + 40, SAND - 40);
+            E.x = clamp(E.x + E.vx * dt, 40, W - 40); E.y = clamp(E.y + E.vy * dt, SURF + 40, SAND - (E.k === 'dog' ? 26 : 40));   // 狗要下得去吃沉到底的飼料
             if (E.vx > 8) E.dir = 1; else if (E.vx < -8) E.dir = -1;
         } else if (E.k === 'captain') {
             E.t += dt;
