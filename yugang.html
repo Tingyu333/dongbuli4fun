@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/avatar.js?v=20261204a"></script>
-    <script src="assets/yugang-draw.js?v=20261204c"></script>
+    <script src="assets/yugang-draw.js?v=20261204d"></script>
     <style>
         /* 魚缸：一直點，不能捲動頁面、長按不能跳出系統選單 */
         .tankwrap, .tankwrap *, .shop, .shop * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -121,16 +121,16 @@
     const DPR = Math.min(3, Math.max(2, window.devicePixelRatio || 2));
     YD.setDPR(DPR);
     // 每一缸：換缸券價錢、一開始的錢、會來哪些壞人（照順序輪）、第一次來的秒數、之後間隔、店貓血量、兩個一起來的機率、商店開放哪些
-    // 2026-12-04 使用者「都加」：二缸開放魚媽媽；三缸開放大石斑、坐洗部的狗、青江菜船長；四缸大隻店貓、兩個壞人一起來
+    // 2026-12-04 使用者「都加」：二缸開放魚媽媽；三缸開放紅龍、坐洗部的狗、青江菜船長；四缸大隻店貓、兩個壞人一起來
     const TANKS = [
         { no: '一', name: '試水溫', line: '新缸先試水溫，魚跟人都是。', egg: 750, start: 200, enemies: ['cat'], first: 75, gap: 70, catHp: 10, duo: 0,
           shop: ['guppy', 'food', 'more', 'piranha', 'swat', 'egg'] },
         { no: '二', name: '浣熊出沒', line: '大王說他只是路過。', egg: 1500, start: 200, enemies: ['cat', 'raccoon'], first: 60, gap: 60, catHp: 16, duo: 0,
           shop: ['guppy', 'breeder', 'food', 'more', 'piranha', 'swat', 'egg'] },
         { no: '三', name: '上下夾攻', line: '樓上樓下，都有人惦記著。', egg: 2500, start: 250, enemies: ['dog', 'cat', 'captain', 'raccoon'], first: 60, gap: 55, catHp: 22, duo: 0,
-          shop: ['guppy', 'breeder', 'piranha', 'grouper', 'food', 'more', 'swat', 'egg'] },
+          shop: ['guppy', 'breeder', 'piranha', 'arowana', 'food', 'more', 'swat', 'egg'] },
         { no: '四', name: '年年有魚', line: '缸大了，心也要放寬。', egg: 4000, start: 300, enemies: ['bigcat', 'dog', 'captain', 'cat', 'raccoon'], first: 60, gap: 55, catHp: 26, duo: .3,
-          shop: ['guppy', 'breeder', 'piranha', 'grouper', 'food', 'more', 'swat', 'egg'] },
+          shop: ['guppy', 'breeder', 'piranha', 'arowana', 'food', 'more', 'swat', 'egg'] },
     ];
     // 寵物：原作過一缸挑一隻新的、每缸最多帶三隻（2026-12-04 使用者「都加」）
     const PETS = {
@@ -156,7 +156,7 @@
     const BSCALE = [0.9, 1.08, 1.25];                  // 魚媽媽（妹妹：跟孔雀魚一樣大看不出是媽媽，放大）
     const PEEKISH = 5, HUNGRY = 15, STARVE = 32;       // 幾秒沒吃：想吃、餓（變綠）、翻肚
     const P_HUNGRY = 16, P_STARVE = 45;                // 食人魚
-    const U_HUNGRY = 22, U_STARVE = 60;                // 大石斑
+    const U_HUNGRY = 22, U_STARVE = 60;                // 紅龍
     const BIRTH = [0, 24, 17];                         // 魚媽媽中、大：幾秒生一條小孔雀魚（吃飽的時候才生）
 
     // ---------- 存檔（試玩：第幾缸、有哪些寵物、帶哪幾隻，存在這支手機）----------
@@ -176,11 +176,11 @@
     const BG = {}, bgOf = i => BG[i] || (BG[i] = YD.background(W, H, SURF, SAND, i));
     let SHIM = null;
     const SP = {};
-    const fscale = f => f.k === 'guppy' ? GSCALE[f.st] : f.k === 'breeder' ? BSCALE[f.st] : f.k === 'koi' ? 1.12 : f.k === 'grouper' ? 1.15 : 1.0;
+    const fscale = f => f.k === 'guppy' ? GSCALE[f.st] : f.k === 'breeder' ? BSCALE[f.st] : f.k === 'koi' ? 1.12 : f.k === 'arowana' ? 1.15 : 1.0;
     const fishSprite = (k, st, hun) => {
         const s = fscale({ k, st });
-        const fn = { guppy: YD.guppy, koi: YD.koi, piranha: YD.piranha, breeder: YD.breeder, grouper: YD.grouper }[k];
-        return YD.sprite(`f:${k}:${st}:${hun ? 1 : 0}`, (k === 'grouper' ? 110 : 120) * s, (k === 'grouper' ? 70 : 64) * s, o => fn(o, s, hun));
+        const fn = { guppy: YD.guppy, koi: YD.koi, piranha: YD.piranha, breeder: YD.breeder, arowana: YD.arowana }[k];
+        return YD.sprite(`f:${k}:${st}:${hun ? 1 : 0}`, (k === 'arowana' ? 130 : 120) * s, (k === 'arowana' ? 70 : 64) * s, o => fn(o, s, hun));
     };
     const coinSprite = k => k === 'chest' ? YD.sprite('c:chest', 50, 46, o => { o.scale(1.45, 1.45); YD.coin(o, k); })   // 寶箱大一點（妹妹：只看到 +2,000、沒看到寶箱）
         : YD.sprite('c:' + k, 36, 36, o => YD.coin(o, k));
@@ -221,7 +221,7 @@
         food: { name: '高級飼料', price: () => [0, 200, 500][G.foodLv] || null, buy: () => G.foodLv++, lv: () => G.foodLv, full: '最好' },
         more: { name: '多撒一顆', price: () => G.foodMax < 6 ? 300 : null, buy: () => G.foodMax++, lv: () => G.foodMax, full: '最多' },
         piranha: { name: '食人魚', price: () => G.fish.length >= FISH_MAX ? null : 1000, buy: () => G.fish.push(newFish('piranha', rnd(60, 300), SURF + 40)), full: '滿了' },
-        grouper: { name: '大石斑', price: () => G.fish.length >= FISH_MAX ? null : 5000, buy: () => G.fish.push(newFish('grouper', rnd(80, 280), SURF + 50)), full: '滿了' },
+        arowana: { name: '紅龍', price: () => G.fish.length >= FISH_MAX ? null : 5000, buy: () => G.fish.push(newFish('arowana', rnd(80, 280), SURF + 50)), full: '滿了' },
         swat: { name: '藍白拖', price: () => G.swat < 4 ? 800 : null, buy: () => G.swat++, lv: () => G.swat, full: '最強' },
         egg: { name: '換缸券', price: () => G.T.egg, buy: () => { G.eggs++; if (G.eggs >= 3) clearTank(); }, egg: true },
     };
@@ -357,7 +357,7 @@
             G.enemies.push({ k: 'captain', x: -50, dir: 1, st: 'sail', drops: 5, cd: 2.5, t: 0 });
             flash('青江菜船長丟錨了！點錨彈開');
         } else {
-            const live = alive().filter(f => f.k !== 'grouper');
+            const live = alive().filter(f => f.k !== 'arowana');
             if (!live.length) return;
             const target = live[Math.floor(Math.random() * live.length)];
             if (G.enemies.some(e => e.k === 'raccoon')) return;
@@ -433,7 +433,7 @@
         if (f.hooked) return;                                   // 被浣熊大王鉤住：跟著鉤子走
         f.hun += dt * hungerRate; f.ph += dt;
         const k = f.k, s = fscale(f);
-        const isP = k === 'piranha', isU = k === 'grouper', eatsFood = !isP && !isU;
+        const isP = k === 'piranha', isU = k === 'arowana', eatsFood = !isP && !isU;
         const starve = isP ? P_STARVE : isU ? U_STARVE : STARVE, hungry = isP ? P_HUNGRY : isU ? U_HUNGRY : HUNGRY;
         if (f.hun > starve) { f.dead = .001; G.lost++; G.fx.push({ k: 'txt', x: f.x, y: f.y - 20, text: '翻肚了…', t: 0, sad: 1 }); return; }
         let speed = isU ? 18 : 26, tx = f.tx, ty = f.ty;
@@ -447,7 +447,7 @@
             const [best, bd] = nearest(G.fish.filter(g => g.k === 'guppy' && g.st === 0 && !g.dead && !g.hooked), f);
             if (best) { tx = best.x; ty = best.y; speed = 70;
                 if (bd < 20) { G.fish.splice(G.fish.indexOf(best), 1); f.hun = 0; dropCoin(f.x, f.y, 'gem'); G.fx.push({ k: 'txt', x: f.x, y: f.y - 22, text: '咕嘟', t: 0 }); } }
-        } else if (isU && f.hun > U_HUNGRY) {                                         // 大石斑：只吃食人魚，吃了吐寶箱
+        } else if (isU && f.hun > U_HUNGRY) {                                         // 紅龍：只吃食人魚，吃了吐寶箱
             const [best, bd] = nearest(G.fish.filter(g => g.k === 'piranha' && !g.dead && !g.hooked), f);
             if (best) { tx = best.x; ty = best.y; speed = 58;
                 if (bd < 30) { G.fish.splice(G.fish.indexOf(best), 1); f.hun = 0; dropCoin(f.x, f.y + 10, 'chest'); G.fx.push({ k: 'txt', x: f.x, y: f.y - 30, text: '一口吞了', t: 0, big: 1 }); } }
@@ -632,11 +632,11 @@
         if (G.pets.includes('nugget')) { const N = G.nug; YD.blit(c, petSprite('nugget'), N.x, N.y + Math.sin(G.t * 2) * 2); }
         // 魚
         for (const f of G.fish) {
-            const hun = !f.dead && (f.k === 'piranha' ? f.hun > P_HUNGRY : f.k === 'grouper' ? f.hun > U_HUNGRY : f.hun > HUNGRY);
+            const hun = !f.dead && (f.k === 'piranha' ? f.hun > P_HUNGRY : f.k === 'arowana' ? f.hun > U_HUNGRY : f.hun > HUNGRY);
             const s = fishSprite(f.k, f.st, hun), sc = fscale(f);
             const bob = f.dead ? 0 : Math.sin(f.ph * 3) * 1.6, tilt = f.dead ? 0 : clamp(f.vy / 140, -.35, .35) * f.dir;
             YD.blit(c, s, f.x, f.y + bob, { flip: f.dir < 0, flipY: !!f.dead, rot: tilt, alpha: f.dead ? Math.max(0, 1 - f.dead / 3) : null });
-            if (hun && f.k !== 'piranha' && f.k !== 'grouper') YD.hungryMark(c, f.x + f.dir * 10 * sc, f.y - 24 * sc);
+            if (hun && f.k !== 'piranha' && f.k !== 'arowana') YD.hungryMark(c, f.x + f.dir * 10 * sc, f.y - 24 * sc);
         }
         // 錨
         for (const A of G.anchors) { c.save(); c.translate(A.x, A.y); if (A.gone) c.rotate(A.t * 8); c.globalAlpha = A.floor ? Math.max(0, 1 - A.floor / 1.2) : 1;
@@ -716,7 +716,7 @@
             txt(T.line, y + 82, 11, '#8e8070', 300, 'Noto Serif TC');
             txt('點水面撒飼料（一顆 $5），點硬幣撿錢', y + 110, 12);
             txt(`買齊三張換缸券（一張 $${T.egg.toLocaleString('en-US')}）就換大缸`, y + 130, 12);
-            const news = { 0: ['魚餓太久會翻肚，記得餵', '小心戴潛水鏡跳下來的店貓'], 1: ['新魚：魚媽媽，吃飽了會生小魚', '浣熊大王也會來釣魚'], 2: ['新魚：大石斑，專吃食人魚，吐寶箱', '新壞人：坐洗部的狗、青江菜船長'], 3: ['大隻店貓出沒', '壞人有時一次來兩個'] }[G.i];
+            const news = { 0: ['魚餓太久會翻肚，記得餵', '小心戴潛水鏡跳下來的店貓'], 1: ['新魚：魚媽媽，吃飽了會生小魚', '浣熊大王也會來釣魚'], 2: ['新魚：紅龍，專吃食人魚，吐寶箱', '新壞人：坐洗部的狗、青江菜船長'], 3: ['大隻店貓出沒', '壞人有時一次來兩個'] }[G.i];
             txt(news[0], y + 150, 12, '#b33a2f'); if (news[1]) txt(news[1], y + 168, 12, '#b33a2f');
             txt(`過這缸，工資 ${wageText(WAGE[G.i])}`, y + 190, 11, '#8e8070');
             if (pickRow) { txt(`帶哪三隻寵物進缸？已選 ${G.pets.length}/${BRING_MAX}`, y + 214, 11, '#4a4a4a', 500); petRow(SAVE.pets, y + 248, k => G.pets.includes(k), k => toggleBring(k), .6); txt('點灰色的換進來', y + 294, 10, '#8e8070'); }
