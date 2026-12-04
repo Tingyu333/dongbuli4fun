@@ -406,7 +406,7 @@
         if (D) { tapDecor(D); return; }
         // 3. 撒飼料
         if (p.y < SURF - 4 || p.y > SAND) return;
-        if (G.pellets.length >= G.foodMax) { flash(`一次最多撒 ${G.foodMax} 顆，要更多去買「多撒一顆」`); return; }
+        if (G.pellets.filter(p => !p.pet).length >= G.foodMax) { flash(`一次最多撒 ${G.foodMax} 顆，要更多去買「多撒一顆」`); return; }
         if (G.money < FEED_COST) { flash('錢不夠撒飼料了'); return; }
         G.money -= FEED_COST; updateMoney();
         G.pellets.push({ x: clamp(p.x, 12, W - 12), y: Math.max(p.y, SURF + 4), vy: 26, floor: 0, lv: G.foodLv });
@@ -811,8 +811,8 @@
             else if (boat && Math.abs(boat.x - J.x) < 90) { J.dir = J.x < boat.x ? -1 : 1; J.x = clamp(J.x + J.dir * 60 * dt, 40, W - 40); }   // 船長的船靠近也讓開
             else { J.x += J.dir * 16 * dt; if (J.x < 40) J.dir = 1; if (J.x > W - 40) J.dir = -1; }
             J.cd -= dt;
-            if (J.cd <= 0 && G.pellets.length < G.foodMax && G.fish.some(f => !f.dead && (f.k === 'guppy' || f.k === 'koi' || f.k === 'breeder') && f.hun > HUNGRY)) {
-                J.cd = 8; G.pellets.push({ x: J.x, y: SURF + 10, vy: 26, floor: 0, lv: G.foodLv });
+            if (J.cd <= 0 && !G.pellets.some(p => p.pet) && G.fish.some(f => !f.dead && (f.k === 'guppy' || f.k === 'koi' || f.k === 'breeder') && f.hun > HUNGRY)) {
+                J.cd = 8; G.pellets.push({ x: J.x, y: SURF + 10, vy: 26, floor: 0, lv: G.foodLv, pet: 1 });   // pet：茱莉鴨撒的，不佔玩家「一次最多撒幾顆」（2026-12-05 使用者）；她自己一次只撒一顆
                 G.fx.push({ k: 'txt', x: J.x, y: SURF + 30, text: '撒一顆', t: 0 });
             }
         }
