@@ -28,11 +28,11 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261204w"></script>
+    <script src="assets/xiaodao-rules.js?v=20261204x"></script>
     <script src="assets/xiaodao-draw.js?v=20261203j"></script>
     <script src="assets/xiaodao-fx.js?v=20261203a"></script>
-    <script src="assets/xiaodao-room.js?v=20261204w"></script>
-    <script src="assets/xiaodao-iso.js?v=20261204w"></script>
+    <script src="assets/xiaodao-room.js?v=20261204x"></script>
+    <script src="assets/xiaodao-iso.js?v=20261204x"></script>
     <script src="assets/xiaodao-door.js?v=20261130a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -161,6 +161,12 @@
         .sw button.on { border-color: rgb(var(--wabi-shu)); box-shadow: 0 0 0 1px rgb(var(--wabi-shu)); }
         .sw img { width: 52px; height: 39px; image-rendering: pixelated; border-radius: 3px; }
         .sw i { font-style: normal; color: rgb(var(--wabi-accent)); font-size: 9.5px; }
+        .sw.st button { width: 74px; }
+        .sw.st img { width: auto; max-width: 68px; height: 48px; object-fit: contain; border-radius: 0; }
+        .sw .try { flex: none; width: 74px; padding: 4px 3px; border: 1px solid rgb(var(--wabi-shu)); box-shadow: 0 0 0 1px rgb(var(--wabi-shu)); border-radius: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: 'Noto Sans TC', sans-serif; font-size: 10px; color: rgb(var(--wabi-dark)); }
+        .sw .try button { width: auto; flex: none; display: block; margin-top: 1px; padding: 3px 5px; border: 0; border-radius: 4px; background: rgb(var(--wabi-shu)); color: rgb(var(--wabi-bg)); font-family: 'Noto Sans TC', sans-serif; font-size: 9.5px; letter-spacing: .02em; white-space: nowrap; touch-action: manipulation; }
+        .dnote { margin: 0 0 4px; font-family: 'Noto Sans TC', sans-serif; font-size: 10.5px; letter-spacing: .04em; line-height: 1.6; color: rgb(var(--wabi-accent)); }
+        .swl .swn { margin-left: 8px; letter-spacing: .05em; color: rgb(var(--wabi-accent)); font-size: 10px; }
         .swl { margin: 2px 0 0; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .15em; color: rgb(var(--wabi-shu)); }
         .cdots { display: inline-flex; gap: 5px; margin-left: 4px; vertical-align: middle; }
         .cdots button { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); padding: 0; touch-action: manipulation; }
@@ -442,6 +448,14 @@
         </div>
     </div>
 
+    <div id="stAsk" class="up" hidden>
+        <div class="up-in">
+            <span class="up-seal">樓梯</span>
+            <p id="stAskText"></p>
+            <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn main" id="stAskBuy" style="width:100%">買下</button><button type="button" class="btn" id="stAskNo" style="width:100%">不要</button></div>
+        </div>
+    </div>
+
     <div id="up" class="up" hidden>
         <div class="up-in">
             <span id="upSeal" class="up-seal">島 貳</span>
@@ -490,6 +504,7 @@
         const LAY_ON = true;   // 佈置存檔（2026-12-03 15:00 使用者說上線）；要下架改回 PREVIEW（只有試玩看得到）
         const FURN2_ON = PREVIEW;   // 一般家具擴充（2026-12-04 開始做，分五批；FURN 裡有 furn2 的那些、還有新的壁紙地板）：還沒上線，只有試玩看得到；使用者說「上線」才改成 true
         const WALL2_ON = PREVIEW;   // 西牆也能掛畫（2026-12-04 開始做）：還沒上線，只有試玩看得到；使用者說「上線」才改成 true（關著的時候已經掛在西牆的照樣畫，只是不能掛上去）
+        const STAIR_ON = PREVIEW;   // 樓梯樣式（2026-12-04 開始做，十款、整棟一起換、在「地板壁紙」那裡買）：還沒上線，只有試玩看得到；使用者說「上線」才改成 true（關著的時候存檔裡有樓梯樣式照樣畫，只是不能換）
         const GROUP_ON = PREVIEW;   // 擺放的「多選」：一次搬一整組家具（2026-12-04 開始做）：還沒上線，只有試玩看得到；使用者說「上線」才改成 true
         const fnote = f => WALL2_ON ? f.note.replace('掛北牆', '掛牆') : f.note;   // 西牆開了以後，商店的說明不寫「北」
         const furnShow = f => (FURN2_ON || !f.furn2) && seasonShow(f.season, f);   // 商店看得到哪些家具（季節限定看檔期、一般家具擴充看 FURN2_ON）
@@ -1221,6 +1236,7 @@
                 else if (a.t === 'sellf') showToast(`${FU.name}賣掉了・拿回 ${fmt(-r.cost)}`);
                 else if (a.t === 'stow') showToast('收回倉庫了');
                 else if (a.t === 'deco') showToast(r.cost ? `買了・花 ${fmt(r.cost)}，之後每一間都能用` : '換好了');
+                else if (a.t === 'stair') { const sn = X.STAIRS[a.i].n; showToast(r.cost ? `買了${sn}${/[梯階]$/.test(sn) ? '' : '樓梯'}・花 ${fmt(r.cost)}，一樓和二樓一起換` : '樓梯換好了・一樓和二樓一起'); }
                 else if (a.t === 'laysave') showToast(`存好了・${r.n} 件`); else if (a.t === 'laydel') showToast('刪掉了'); else if (a.t === 'layname') showToast('改好名字了');
                 else if (a.t === 'layload') { const cnt = {}; r.miss.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; }); const ms = Object.keys(cnt).map(k => X.FURN[k].name + (cnt[k] > 1 ? '×' + cnt[k] : ''));
                     showToast('換好了' + (r.stowed ? `・${r.stowed} 件收回倉庫` : '') + (ms.length ? `・少了 ${ms.slice(0, 4).join('、')}${ms.length > 4 ? ` 等 ${ms.length} 樣` : ''}（倉庫沒有或擺不下）` : '') + (r.noDeco.length ? `・${r.noDeco.join('、')}還沒買，先不換` : '')); }
@@ -1232,7 +1248,7 @@
                 else if (a.t === 'gacha') { lastGot = r.got; playGacha(r.got); }
                 if (['buyc', 'sellc'].includes(a.t) && X.level(S, 'house') === 3) { rebuild(false); return r; }   // 平房的曬衣繩會換
                 if (a.t === 'build' && r.stowed) showToast(`${X.FAC.house.levels[r.lv - 1]}・蓋好了（房間變了，${r.stowed} 件家具先收回倉庫）`);
-                if (['buyf', 'sellf', 'place', 'move', 'gmove', 'stow', 'deco', 'laysave', 'laydel', 'layname', 'layload', 'buyc', 'sellc', 'wrin', 'wrout', 'casein', 'caseout', 'gacha'].includes(a.t)) { renderTop(); refreshUI(); if (roomOn) renderRoom(); return r; }
+                if (['buyf', 'sellf', 'place', 'move', 'gmove', 'stow', 'deco', 'stair', 'laysave', 'laydel', 'layname', 'layload', 'buyc', 'sellc', 'wrin', 'wrout', 'casein', 'caseout', 'gacha'].includes(a.t)) { renderTop(); refreshUI(); if (roomOn) renderRoom(); return r; }
                 rebuild(false);
                 if (r.tierUp) {
                     $('upSeal').textContent = '島 ' + X.TIERS[r.tierUp].name;
@@ -1394,6 +1410,16 @@
             const RM = XiaodaoRoom, RI = XiaodaoIso, rcv = $('rcv');
             // 斜看（2026-11-23，預設）：一次看一間（rri 是這層第幾間）；平面圖：舊的正上方、一層一張。存在這台手機
             let rview = 'iso', rri = 0, rio = null; try { if (localStorage.getItem('dongbuli-xiaodao-rview') === 'flat') rview = 'flat'; } catch (e) { }
+            let stTry = null;   // 樓梯試穿中的那款（2026-12-04，還沒買，只畫不存）
+            // 試穿中按「完成」（第二輪審稿：默默換回去會以為買了或壞掉）：先問要不要買下；錢不夠「買下」按不了
+            function stairAsk(done) {
+                const i = stTry, x = X.STAIRS[i], cur = X.STAIRS[X.stairOf(S)].n, can = money >= x.p;
+                $('stAskText').innerHTML = `${x.n}還沒買，要買下 ${fmt(x.p)} 嗎？`;
+                $('stAskBuy').disabled = !can; $('stAskBuy').textContent = can ? '買下' : '錢包不夠'; $('stAskNo').textContent = `不要，換回${cur}`;
+                $('stAskBuy').onclick = () => { $('stAsk').hidden = true; stTry = null; if (act({ t: 'stair', i })) done(); else { stTry = i; renderRoom(); } };
+                $('stAskNo').onclick = () => { $('stAsk').hidden = true; stTry = null; done(); showToast(`沒買${x.n}・換回${cur}了`); };
+                $('stAsk').hidden = false;
+            }
             let roomOn = false, rfl = 0, rmode = 'view', pm = null, gm = null, rdeco = null, rscale = 1, rscale0 = 1, rzoom = 1, rpan = [0, 0], RZ = 1, rlay = null, fcat = '床', fcol = {}, roomLoaded = null;
             // ----- 家門口（2026-11-23）：XiaodaoDoor 畫院子和整棟房子；晾的是你有的衣服；店貓先坐在台階上（之後換成來玩的角色）-----
             let doorOn = false, dspots = null, dguests = [], dscale = 1, roomFrom = null;
@@ -1521,6 +1547,7 @@
             function closeRoom() { roomOn = false; $('room').hidden = true; if (roomFrom === 'door') { roomFrom = null; openDoor(); return; } $('view').hidden = false; document.querySelector('.tabs').hidden = false; size(); fit(); nextFrame(); }
             function renderRoom() {
                 if (!roomOn) return;
+                if (rmode !== 'deco') stTry = null;   // 樓梯試穿：取消、完成、離開都換回原本用的那款
                 const fls = X.floorsOf(S); rfl = Math.min(rfl, fls.length - 1);
                 $('rName').textContent = rmode === 'group' ? '整組搬' : X.FAC.house.levels[X.level(S, 'house') - 1];   // 多選的時候標題換掉，看得出現在在搬整組
                 if (rview === 'iso') {   // 斜看：每一間一顆鈕
@@ -1532,15 +1559,15 @@
                 $('rFloors').querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { rfl = +b.dataset.fl; rri = +(b.dataset.ri || 0); if (pm) { pm.ghost = null; if (pm.move) pm.move = null; } if (gm) { gm.ids = []; gm.prev = null; gm.drag = null; } if (rmode === 'deco' || rmode === 'lay') rdeco = X.floorsOf(S)[rfl].rooms[rview === 'iso' ? rri : 0].id; else rdeco = null; renderRoom(); });
                 // 上面左右：看的時候「← 回島上」；擺放、地板壁紙的時候「取消／完成」
                 if (rmode === 'view') { $('rLeft').innerHTML = `<button type="button" id="rBack">${roomFrom === 'door' ? '← 出門' : '← 回島上'}</button>`; $('rRight').innerHTML = `<button type="button" id="rShop">買家具</button>`; $('rBack').onclick = closeRoom; $('rShop').onclick = () => openSheet('shop', 'furn'); }
-                else { $('rLeft').innerHTML = `<button type="button" id="rCancel">${rmode === 'group' ? '取消這組' : '取消'}</button>`; $('rRight').innerHTML = `<button type="button" class="main" id="rDone">${rmode === 'group' ? '搬好了' : '完成'}</button>`; $('rCancel').onclick = rmode === 'group' ? groupCancel : cancelMode; $('rDone').onclick = rmode === 'group' ? groupDone : () => { rmode = 'view'; pm = null; rdeco = null; rsnap = null; renderRoom(); flush(); }; }
+                else { $('rLeft').innerHTML = `<button type="button" id="rCancel">${rmode === 'group' ? '取消這組' : '取消'}</button>`; $('rRight').innerHTML = `<button type="button" class="main" id="rDone">${rmode === 'group' ? '搬好了' : '完成'}</button>`; $('rCancel').onclick = rmode === 'group' ? groupCancel : cancelMode; $('rDone').onclick = rmode === 'group' ? groupDone : () => { const fin = () => { rmode = 'view'; pm = null; rdeco = null; rsnap = null; renderRoom(); flush(); }; if (rmode === 'deco' && stTry != null) stairAsk(fin); else fin(); }; }
                 // 畫房間（擺放中：選好的那件半透明預覽）
                 const g = pm && pm.ghost ? Object.assign({ k: pm.k, c: pm.c }, pm.ghost) : null;
                 // 畫的時候放大 RZ 倍（一格 10 顆 × RZ），手指放大看展示櫃裡的藏品才清楚；圖最寬約 2400 顆
                 let o;
                 if (rview === 'iso') { const rid = fls[rfl].rooms[rri].id, info = RI.roomInfo(S, rfl, rid); RZ = Math.max(2, Math.min(6, Math.floor(2000 / info.W)));
-                    o = rio = RI.render(S, rfl, rid, { canvas: rcv, z: RZ, night: isNight(), ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, sel: rmode === 'group' && gm ? gm.ids : null, group: rmode === 'group' && gm && gm.prev ? gm.prev : null }); }
+                    o = rio = RI.render(S, rfl, rid, { canvas: rcv, z: RZ, night: isNight(), ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, sel: rmode === 'group' && gm ? gm.ids : null, group: rmode === 'group' && gm && gm.prev ? gm.prev : null, stair: stTry != null ? stTry : undefined, see: STAIR_ON && (rmode === 'place' || rmode === 'group') }); }
                 else { const L0 = RM.layout(S, rfl); RZ = Math.max(2, Math.min(6, Math.floor(2400 / L0.W))); rio = null;
-                    o = RM.render(S, rfl, { canvas: rcv, z: RZ, night: isNight(), ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null }); }
+                    o = RM.render(S, rfl, { canvas: rcv, z: RZ, night: isNight(), ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, stair: stTry != null ? stTry : undefined }); }
                 rlay = o.layout; $('rzView').textContent = rview === 'iso' ? '平' : '斜';
                 const st = $('rStage').getBoundingClientRect();
                 rscale0 = Math.min((st.width - 16) / rlay.W, (st.height - 28) / rlay.H);
@@ -1585,10 +1612,23 @@
                     P.querySelector('[data-r=gturn]').onclick = groupTurn;
                 } else if (rmode === 'deco') {
                     const st = X.styleOf(S, rdeco), r = rlay.rooms.find(q => q.id === rdeco);
-                    rHint(rview === 'iso' ? `改「${r ? r.name : ''}」：上面點別間可以換` : `改「${r ? r.name : ''}」：點別間房間可以換`);
+                    const dHint = rview === 'iso' ? `改「${r ? r.name : ''}」：上面點別間可以換` : `改「${r ? r.name : ''}」：點別間房間可以換`;
+                    rHint(STAIR_ON ? '' : dHint);   // 2026-12-04 樓梯審稿：這行字壓在房間圖上，開了樓梯樣式以後改寫在下面的面板
                     const sw = (kind, list) => list.map((x, i) => { const own = kind === 'floor' ? X.hasFloor(S, i, rdeco) : X.hasPaper(S, i), on = (kind === 'floor' ? st.floor : st.paper) === i; if (x.season && !own && !on && !seasonShow(x.season)) return ''; if (x.furn2 && !FURN2_ON && !own && !on) return '';   // 季節限定：沒買過的只有那個月出現   // 這間的預設地板不用買；第 0 種壁紙在帳篷、小木屋叫帆布、圓木牆
                         return `<button type="button" class="${on ? 'on' : ''}" data-${kind}="${i}"><img src="${RM.swatch(kind, i, 40, 30, X.level(S, 'house'))}" alt="">${kind === 'paper' ? X.paperName(S, i) : X.floorName(S, i)}<i>${on ? '用著' : own ? '有了' : fmt(x.p)}</i></button>`; }).join('');
-                    P.innerHTML = `<p class="swl">地板</p><div class="sw">${sw('floor', X.FLOORS)}</div><p class="swl">壁紙</p><div class="sw">${sw('paper', X.PAPERS)}</div>`;
+                    // 樓梯樣式（2026-12-04，STAIR_ON）：只在有樓梯的那間（一樓客廳、二樓臥室）出現，整棟一起換
+                    const rr = X.roomOf(S, rdeco), stH = STAIR_ON && rr && rr.block && rr.block.length, stNow = X.stairOf(S);
+                    // 2026-12-04 第一輪審稿（點一下就扣六萬六太可怕）：還沒買的款「先試穿」——房間先換成那款（stTry，不扣錢），那張卡片出現「買下」才扣；已經有的照舊點了就換（免費）
+                    const ssw = stH ? X.STAIRS.map((x, i) => { const own = X.hasStair(S, i), img = `<img src="${RI.stairThumb(i).url}" alt="">`;
+                        if (stTry === i) return `<div class="try on">${img}${x.n}<button type="button" data-sbuy="${i}">買下 ${fmt(x.p)}</button></div>`;
+                        return `<button type="button" class="${stTry == null && stNow === i ? 'on' : ''}" data-stair="${i}">${img}${x.n}<i>${stNow === i ? '用著' : own ? '有了' : fmt(x.p)}</i></button>`; }).join('') : '';
+                    const dnote = STAIR_ON ? `<p class="dnote">${dHint}。按「取消」會全部還原，這次花的錢會退回來。${!stH && X.stairHouse(S) ? '<br>樓梯在一樓客廳或二樓臥室換。' : ''}</p>` : '';
+                    P.innerHTML = dnote + `<p class="swl">地板</p><div class="sw">${sw('floor', X.FLOORS)}</div><p class="swl">壁紙</p><div class="sw">${sw('paper', X.PAPERS)}</div>` + (stH ? `<p class="swl">樓梯<span class="swn">${stTry != null ? `試穿中・按「買下」才扣錢` : '一樓樓梯和二樓樓梯口一起換・沒買過的先試穿'}</span></p><div class="sw st">${ssw}</div>` : '');
+                    { const sr = P.querySelector('.sw.st'), on = sr && sr.querySelector('.on'); if (on) sr.scrollLeft = Math.max(0, on.getBoundingClientRect().left - sr.getBoundingClientRect().left - (sr.clientWidth - on.offsetWidth) / 2); }   // 打開時捲到用著（或試穿中）的那款
+                    P.querySelectorAll('[data-stair]').forEach(b => b.onclick = () => { const i = +b.dataset.stair;
+                        if (X.hasStair(S, i)) { stTry = null; if (i !== stNow) act({ t: 'stair', i }); else renderRoom(); return; }
+                        stTry = i; renderRoom(); });
+                    P.querySelectorAll('[data-sbuy]').forEach(b => b.onclick = () => { const i = +b.dataset.sbuy; stTry = null; if (!act({ t: 'stair', i })) { stTry = i; renderRoom(); } });
                     P.querySelectorAll('[data-floor]').forEach(b => b.onclick = () => act({ t: 'deco', room: rdeco, floor: +b.dataset.floor }));
                     P.querySelectorAll('[data-paper]').forEach(b => b.onclick = () => act({ t: 'deco', room: rdeco, paper: +b.dataset.paper }));
                 } else if (rmode === 'lay') {   // 佈置存檔（2026-12-03）：這間五格，存現在的、換成那一套、改名、刪掉
@@ -1630,7 +1670,7 @@
             // 取消：回到進這個模式之前（擺放、換地板壁紙都可以整個還原；花掉的錢也退回）
             function snap() { rsnap = { s: JSON.stringify(S), money, q: queue.length }; }
             let rsnap = null;
-            function cancelMode() { if (rsnap) { S = X.clean(JSON.parse(rsnap.s)); money = rsnap.money; queue.length = Math.min(queue.length, rsnap.q || 0); save(); renderTop(); refreshUI(); } rmode = 'view'; pm = null; rdeco = null; rsnap = null; renderRoom(); showToast('都還原了'); }   // 正式：這段時間排著沒送的也一起丟掉
+            function cancelMode() { if (rsnap) { S = X.clean(JSON.parse(rsnap.s)); money = rsnap.money; queue.length = Math.min(queue.length, rsnap.q || 0); save(); renderTop(); refreshUI(); } const tried = stTry != null ? X.STAIRS[stTry].n : ''; rmode = 'view'; pm = null; rdeco = null; rsnap = null; renderRoom(); showToast(tried ? `都還原了・沒買${tried}` : '都還原了'); }   // 正式：這段時間排著沒送的也一起丟掉
             function startPlace(pick) { rmode = 'place'; rsnap = { s: JSON.stringify(S), money, q: queue.length }; pm = { k: pick ? pick.k : null, c: pick ? pick.c : 0, rot: 0, ghost: null, move: null }; }
             // 放大縮小：rscale0 是剛好塞進畫面的大小，rzoom 1～6 倍，rpan 是拖過去多少（畫面的 px，從正中間算）
             const RZMAX = 6;
