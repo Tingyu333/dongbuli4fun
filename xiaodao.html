@@ -999,7 +999,7 @@
                 let h = `<p class="rline">${nm}・每小時 <b>${fmt(rt.total)}</b>${rt.veh >= 1 ? ` <small>（含停著的${VEH_WORD[k] || ''}）</small>` : ''}</p>`;
                 if (v.bank >= 1) h += `<button type="button" class="rbtn" data-a="rent">${v.full ? '金庫滿了・' : ''}收租 ${fmt(Math.floor(v.bank))}</button>`;
                 else h += `<p class="rline"><small>金庫還不到 $1・每分鐘存 ${fmt(Math.round(rt.total / 60 * 10) / 10)}，等一下就有</small></p>`;   // 新手試玩：剛蓋好看不到「收租」以為壞掉
-                if (i && i.ok && !i.max && i.next) { const d = X.rentRate(S, k, i.next).total - rt.total; if (d > 0) h += `<p class="rline">升到${i.name}：每小時多賺 <b>${fmt(d)}</b>・回本約 ${Math.max(1, Math.round(i.price / (d * 24)))} 天</p>`; }
+                if (i && i.ok && !i.max && i.next) { const d = X.rentRate(S, k, i.next).total - rt.total; if (d > 0) h += `<p class="rline">升到${i.name}：每小時多賺 <b>${fmt(d)}</b></p>`; }   // 使用者 2026-12-04：不要寫幾天回本
                 return h;
             }
             // 卡片開著的時候金庫數字每 3 秒更新、錢一到 $1 就換上「收租」（新手試玩：卡片開著一直寫「不到 $1」等不到）
