@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
     <title>魚缸・養 | 丼步喱</title>
     <meta name="robots" content="noindex">
     <meta name="description" content="一樓大廳的魚缸：撒飼料、撿硬幣、買新魚，小心戴潛水鏡跳下來的店貓。">
@@ -63,6 +63,10 @@
         .slot .lvdot { position: absolute; top: 3px; left: 5px; font-size: 8px; color: #8e8070; letter-spacing: 0; }
         .tankwrap { position: relative; border-radius: 16px; overflow: hidden; border: 2px solid #5b4336; box-shadow: 0 4px 0 #5b4336, 0 10px 22px rgba(40, 70, 90, .18); }
         #cv { display: block; width: 100%; height: auto; touch-action: manipulation; }
+        /* 2026-12-05 使用者：要禁止點兩下放大（打店貓要連點，點到格子旁邊、缸框就會放大）。整頁都不吃連點放大、長按不跳選單 */
+        html, body, #main, #main * { touch-action: manipulation; }
+        #main { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+        #main #certImg { -webkit-touch-callout: default; }
         .trial { border: 1px dashed rgb(var(--wabi-accent) / .7); padding: .7rem .8rem; border-radius: 3px;
                  font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .06em; color: rgb(var(--wabi-accent)); line-height: 1.7; }
         .trial button { text-decoration: underline; text-underline-offset: 3px; }
@@ -129,6 +133,14 @@
     const OPEN = true;    // 2026-12-05 01:25 使用者說「上線」；改 false 會蓋「還在養水」，網址加 ?preview 照舊是試玩（不進錢包、不記錄）
     const PREVIEW = /[?&]preview\b/.test(location.search);
     if (!OPEN && !PREVIEW) { $('gate').hidden = false; return; }
+    // 有些手機（LINE 內建瀏覽器）不管 touch-action，連點兩下照樣放大：按鈕、連結以外的地方，兩下太近就擋掉第二下的預設動作
+    let lastTouch = 0;
+    document.addEventListener('touchend', e => {
+        const now = Date.now();
+        if (now - lastTouch < 350 && !e.target.closest('button, a, input, select, textarea, .slot')) e.preventDefault();
+        lastTouch = now;
+    }, { passive: false });
+    document.addEventListener('dblclick', e => e.preventDefault());
     const REAL = !PREVIEW;   // 正式：工資進共用錢包（earned.fish）、每缸送一筆紀錄（fishLog）
     $('main').hidden = false;
 
