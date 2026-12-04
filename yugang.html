@@ -782,7 +782,12 @@
                     const [f] = nearest(alive(), { x: E.x, y: 200 });
                     G.anchors.push({ x: f ? clamp(f.x, 20, W - 20) : E.x, y: SURF + 6, vy: 40, gone: 0, floor: 0, vx: 0 });
                 }
-                if (E.drops <= 0 && E.cd <= 0) E.st = 'leave';
+                if (E.drops <= 0 && E.cd <= 0) {   // 錨丟完就走，走之前留錢（2026-12-05 使用者：船長最煩，離開要給錢）：一顆寶石、兩枚金幣，跟趕走店貓一樣
+                    E.st = 'leave';
+                    const bx = clamp(E.x, 40, W - 40);
+                    dropCoin(bx, SURF + 20, 'gem'); dropCoin(bx - 16, SURF + 26, 'gold'); dropCoin(bx + 16, SURF + 26, 'gold');
+                    G.fx.push({ k: 'txt', x: bx, y: SURF + 50, text: '船長收錨回家了，留了點錢', t: 0, big: 1 });
+                }
             } else { E.x += (E.x < W / 2 ? -1 : 1) * 90 * dt; if (E.x < -80 || E.x > W + 80) E.gone = 1; }
         } else {
             E.t += dt;
