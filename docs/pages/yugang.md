@@ -81,8 +81,16 @@
 ## 試玩存檔
 `localStorage` 的 `dongbuli-yugang-preview`：`{ tank, pets, bring, best, run }`（第幾缸、有哪些寵物、帶哪三隻、這一輪過缸加起來的秒數和送走幾條）。缸裡的進度不存（照原作）。頁面下面「從第一缸重新開始」清掉。`?preview&tank=3` 直接玩第三缸。`window.__yg` 給測試用。
 
+## 上線（2026-12-05 01:25，使用者說「上線」）
+- `OPEN = true`；`?preview` 照舊是試玩（不進錢包、不記錄、存檔分開 `dongbuli-yugang-preview`），正式存檔 `dongbuli-yugang`。頁面多載 `assets/line.js`、`assets/wallet.js`。不用登入也能玩（錢包先存手機，登入才同步、才上榜），跟礦坑一樣。
+- 過缸、魚缸空了：`Wallet.earn(G.pay, 'fish')`（出勤費玩不到一分鐘是 $0，不進錢包但照樣記一筆）；卡片寫「已進錢包・現在 $X」。
+- 每一缸一筆紀錄存在手機 `dongbuli-yugang-stats`（最多 50 筆），送 `fishLog`，送成功記 `synced`；打開頁面 1.5 秒後補送。紀錄下面那框寫存到雲端了沒、「看魚缸部排行榜」。
+- 結業證書寫 LINE 暱稱（沒登入還是「旅人」），證書下面多一顆「看魚缸部排行榜」（`rank.html#fish`）。
+- 入口：會員中心打工區最後一格「養 魚缸・養／魚會吐錢，店貓會下水」。排行榜 `FISH_OPEN = true`。
+- 用假後端測過：四缸全過一筆 $260,000（含全過）、`run_len`／`run_lost` 有送、魚缸空了的出勤費、錢包加對了、裝置代號有帶。
+
 ## 後端（2026-12-04b 先準備好）
-使用者說「後端先幫我準備」：`apps-script/Code.gs` 加了 `fishLog`、`Fishes` 分頁、真人工資表「魚缸・養」、錢包來源名 `fish`（`ECON_NAMES.fish`），細節見 `docs/api.md`。**網頁還沒接**（試玩照舊不送）。上線時網頁要做的：
+使用者說「後端先幫我準備」：`apps-script/Code.gs` 加了 `fishLog`、`Fishes` 分頁、真人工資表「魚缸・養」、錢包來源名 `fish`（`ECON_NAMES.fish`），細節見 `docs/api.md`。上線時網頁做的（2026-12-05 做完了）：
 - 過缸、魚缸空了：`Wallet.earn(G.pay, 'fish')`（四缸全過的 $100,000 算在第四缸那筆裡）。頁面要載 `assets/wallet.js`、`assets/line.js`。
 - 每一缸送一筆 `fishLog`（`{ at, total, tank, clear, all, len, lost, boss, eggs, fish, koi, money, pets, owned, run_len, run_lost, login }`），照礦坑的 `sendLogs()` 寫：先存手機、送成功才清。
 - 結業證書的「旅人」換成 LINE 暱稱。

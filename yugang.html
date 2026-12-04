@@ -27,6 +27,8 @@
     <script src="assets/avatar.js?v=20261204a"></script>
     <script src="assets/yugang-draw.js?v=20261204f"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
+    <script src="assets/line.js?v=20261116d"></script>
+    <script src="assets/wallet.js?v=20261120c"></script>
     <style>
         /* 魚缸：一直點，不能捲動頁面、長按不能跳出系統選單 */
         .tankwrap, .tankwrap *, .shop, .shop * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -112,6 +114,7 @@
                 <div class="mt-6 flex flex-col gap-3">
                     <button id="certShare" type="button" class="w-full bg-wabi-dark text-wabi-bg py-4 px-8 tracking-[0.2em] font-sans text-xs shadow-lg">分享結業證書</button>
                     <button id="certAgain" type="button" class="w-full py-4 px-8 border border-stone-300 text-wabi-dark hover:border-wabi-dark transition-colors tracking-[0.2em] font-sans text-xs">從第一缸重新養起</button>
+                    <a href="rank.html#fish" class="block w-full py-4 px-8 border border-stone-300 text-wabi-dark hover:border-wabi-dark transition-colors tracking-[0.2em] font-sans text-xs text-center">看魚缸部排行榜</a>
                 </div>
             </section>
 
@@ -123,9 +126,10 @@
     <script>
     (function () {
     const $ = id => document.getElementById(id);
-    const OPEN = false;   // 還沒開放（使用者 2026-12-04：先出試玩，不要上線）；網址加 ?preview 才進得去
+    const OPEN = true;    // 2026-12-05 01:25 使用者說「上線」；改 false 會蓋「還在養水」，網址加 ?preview 照舊是試玩（不進錢包、不記錄）
     const PREVIEW = /[?&]preview\b/.test(location.search);
     if (!OPEN && !PREVIEW) { $('gate').hidden = false; return; }
+    const REAL = !PREVIEW;   // 正式：工資進共用錢包（earned.fish）、每缸送一筆紀錄（fishLog）
     $('main').hidden = false;
 
     // ---------- 規則（照「怪怪水族館」原作）----------
@@ -172,7 +176,7 @@
     const BIRTH = [0, 24, 17];                         // 魚媽媽中、大：幾秒生一條小孔雀魚（吃飽的時候才生）
 
     // ---------- 存檔（試玩：第幾缸、有哪些寵物、帶哪幾隻，存在這支手機）----------
-    const KEY = 'dongbuli-yugang-preview';
+    const KEY = PREVIEW ? 'dongbuli-yugang-preview' : 'dongbuli-yugang';   // 試玩跟正式分開存
     let SAVE = { tank: 0, pets: [], bring: [], best: 0, run: { t: 0, lost: 0 } };
     try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s.tank === 'number') SAVE = Object.assign(SAVE, s); } catch (e) {}
     SAVE.pets = SAVE.pets.filter(p => PETS[p]); SAVE.bring = (SAVE.bring || []).filter(p => SAVE.pets.includes(p)).slice(0, BRING_MAX);
@@ -275,7 +279,9 @@
     function flash(text) { if (G) { G.banner = text; G.bannerT = 1.8; } }
     function renderTrial() {
         const pets = SAVE.pets.length ? SAVE.pets.map(p => PETS[p].name).join('、') : '還沒有';
-        $('trial').innerHTML = `試玩版：網址加 ?preview 才進得來，不發工資、不記錄。進度存在這支手機：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><button type="button" id="resetBtn">從第一缸重新開始</button>`;
+        $('trial').innerHTML = PREVIEW
+            ? `試玩版：不發工資、不記錄。進度存在這支手機：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><button type="button" id="resetBtn">從第一缸重新開始</button>`
+            : `工資進共用錢包：過一缸 $60,000～$160,000，四缸全過再加 $100,000；魚缸空了照玩的分鐘給出勤費。進度存在這支手機：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><span id="syncNote">${window.Line && Line.loggedIn ? '' : '用 LINE 登入才上排行榜。'}</span><a href="rank.html#fish" class="ml-1 underline underline-offset-2">看魚缸部排行榜</a><br><button type="button" id="resetBtn">從第一缸重新開始</button>`;
         $('resetBtn').onclick = () => { SAVE = { tank: 0, pets: [], bring: [], best: 0, run: { t: 0, lost: 0 } }; store(); $('cert').classList.add('hidden'); startTank(0); };
     }
 
@@ -294,6 +300,7 @@
         SAVE.best = Math.max(SAVE.best, G.i + 1);
         SAVE.tank = G.i === TANKS.length - 1 ? 0 : G.i + 1;
         store(); renderShop(); renderTrial();
+        payOut(true);
     }
     function pickPet(k) {
         if (!k || SAVE.pets.includes(k)) return;
@@ -306,7 +313,52 @@
             G.phase = 'over'; G.endAt = G.t;
             G.pay = Math.min(FAIL_CAP, Math.floor(G.t / 60 * FAIL_PER_MIN / 100) * 100);   // 出勤費：一分鐘 $2,000，算到百位
             renderShop();
+            payOut(false);
         }
+    }
+    // ---------- 正式：工資進錢包、一缸送一筆紀錄（照礦坑：先存手機，送成功才算送過；打開頁面會補送）----------
+    const STATS_KEY = 'dongbuli-yugang-stats';
+    function loadStats() { let st = null; try { st = JSON.parse(localStorage.getItem(STATS_KEY)); } catch (e) { } st = st && typeof st === 'object' ? st : {}; st.recent = Array.isArray(st.recent) ? st.recent : []; return st; }
+    function payOut(clear) {
+        if (!REAL) return;
+        if (G.pay > 0) Wallet.earn(G.pay, 'fish');
+        G.wallet = Wallet.money;
+        const st = loadStats(), all = clear && G.i === TANKS.length - 1, run = SAVE.run || { t: 0, lost: 0 };
+        st.recent.unshift({
+            at: new Date().toISOString(), total: G.pay, tank: G.i + 1, clear, all, len: Math.round(G.t), lost: G.lost,
+            boss: !!G.bossDone, eggs: G.eggs, fish: alive().length, koi: alive().filter(f => f.k === 'koi').length, money: Math.round(G.money),
+            pets: G.pets.join(','), owned: SAVE.pets.length, run_len: all ? Math.round(run.t) : 0, run_lost: all ? run.lost : 0, login: !!(window.Line && Line.loggedIn),
+        });
+        st.recent = st.recent.slice(0, 50);
+        try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) { }
+        syncNote('紀錄存到雲端中……'); uploadRounds().then(showSync);
+    }
+    const API_URL = (window.Line && Line.API_URL) || "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpfbCoK2mffmpRootu2Hv2lYiASpDbb7n8COwnr_K/exec";
+    function deviceId() {
+        let id = ''; try { id = localStorage.getItem('dongbuli-device') || ''; } catch (e) { }
+        if (!id) { id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'd-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); try { localStorage.setItem('dongbuli-device', id); } catch (e) { } }
+        return id;
+    }
+    let uploading = null;
+    function uploadRounds() { if (!uploading) uploading = doUpload().finally(() => { uploading = null; }); return uploading; }
+    async function doUpload() {
+        const st = loadStats(), todo = st.recent.filter(r => !st.synced || r.at > st.synced).reverse().slice(0, 20);
+        if (!todo.length) return { ok: true, saved: 0 };
+        try {
+            let session = ''; try { session = localStorage.getItem('dongbuli-session') || ''; } catch (e) { }
+            const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ type: 'fishLog', device: deviceId(), session, recs: todo }) });
+            const r = await res.json();
+            if (r.result !== 'success') return { ok: false, error: r.error || r.result || '後端沒回成功' };
+            const now = loadStats(); now.synced = todo[todo.length - 1].at; try { localStorage.setItem(STATS_KEY, JSON.stringify(now)); } catch (e) { }
+            if (todo.length === 20) setTimeout(uploadRounds, 1500);
+            return { ok: true, saved: r.saved };
+        } catch (e) { return { ok: false, error: '連不到後端' }; }
+    }
+    const syncNote = t => { const el = $('syncNote'); if (el) el.textContent = t; };
+    function showSync(r) {
+        if (r.ok) syncNote(window.Line && Line.loggedIn ? '這一缸的紀錄存到雲端了，最多五分鐘上排行榜。' : '這一缸的紀錄存到雲端了（用 LINE 登入才上排行榜）。');
+        else if (/不認得的請求/.test(r.error)) syncNote('紀錄先存在這支手機：後端還沒部署新版本，部署好下次打開會自己補送。');
+        else syncNote(`紀錄先存在這支手機（${r.error}），下次會補送。`);
     }
 
     // ---------- 卡片上可以點的地方（挑寵物、選帶哪幾隻）----------
@@ -922,7 +974,7 @@
             if (!end) txt(`第 ${T.no} 缸`, y + 26, 11, '#8e8070', 500);
             txt(`${end ? '最後一缸' : ''}花了 ${took}，${lost}`, y + (end ? 72 : 88), 12);
             txt(`工資 ${wageText(G.pay)}`, y + (end ? 98 : 114), 16, '#2c2c2c', 500);
-            txt(end ? `（含四缸全過 ${wageText(ALL_CLEAR)}）試玩版不進錢包` : '試玩版不進錢包', y + (end ? 118 : 134), 10, '#8e8070');
+            txt(end ? `（含四缸全過 ${wageText(ALL_CLEAR)}）${REAL ? '已進錢包' : '試玩版不進錢包'}` : REAL ? `已進錢包・現在 ${wageText(G.wallet || 0)}` : '試玩版不進錢包', y + (end ? 118 : 134), 10, '#8e8070');
             let yy = y + (end ? 142 : 156);
             if (choose) {
                 txt(G.picked ? `新寵物：${PETS[G.picked].name}` : '挑一隻新寵物', yy, 13, '#b33a2f', 500);
@@ -946,7 +998,7 @@
             txt('魚走光了，錢包也見底了', y + 84, 12);
             txt(`出勤費 ${wageText(G.pay)}`, y + 116, 16, '#2c2c2c', 500);
             txt('辛苦了。按分鐘算，最多 $20,000', y + 138, 11, '#8e8070');
-            txt('試玩版不進錢包', y + 156, 10, '#8e8070');
+            txt(REAL ? (G.pay ? `已進錢包・現在 ${wageText(G.wallet || 0)}` : '玩不到一分鐘，沒有出勤費') : '試玩版不進錢包', y + 156, 10, '#8e8070');
             txt('點一下重來這一缸', y + 204, 13, '#2c2c2c', 500);
         } else if (G.phase === 'pause') {
             txt('暫停', y + 80, 22, '#2c2c2c', 300, 'Noto Serif TC'); txt('點一下繼續', y + 150, 13, '#2c2c2c', 500);
@@ -1005,7 +1057,8 @@
         pets.forEach((kk, j) => YD.blit(x, petSprite(kk), Wd / 2 + (j - (pets.length - 1) / 2) * gap, py + ph - 34, { flip: true, scale: kk === 'julie' ? .5 : .62 }));
         x.restore(); x.strokeStyle = '#b8b0a2'; x.lineWidth = 1; x.strokeRect(px, py, pw, ph);
         let y = 372;
-        T('茲證明　旅人', Wd / 2, y, { size: 19, color: '#2c2c2c', align: 'center', ls: 3 }); y += 46;
+        const who = (() => { const p = window.Line && Line.loggedIn && Line.profile; return String((p && (p.nick || p.name)) || '旅人').slice(0, 14); })();   // 有登入寫 LINE 暱稱
+        T('茲證明　' + who, Wd / 2, y, { size: 19, color: '#2c2c2c', align: 'center', ls: 3 }); y += 46;
         const run = SAVE.run || { t: 0, lost: 0 };
         ['於一樓大廳的魚缸，四缸全數養成，',
          `歷時 ${howLong(run.t)}，${run.lost ? `途中送走 ${run.lost} 條魚，` : '一條魚也沒送走，'}`,
@@ -1059,6 +1112,7 @@
 
     startTank(SAVE.tank);
     startLoop();
+    if (REAL) setTimeout(() => uploadRounds().then(r => { if (!r.ok || r.saved) showSync(r); }), 1500);   // 上次沒送成功的補送
     if (PREVIEW) window.__yg = { get G() { return G; }, update, draw, startTank, enterEnemy, dropCoin, newFish, pickPet, hurtBoss, tapDecor, DECOR, TANKS, PETS, get SAVE() { return SAVE; } };
     })();
     </script>

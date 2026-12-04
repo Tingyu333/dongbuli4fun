@@ -465,8 +465,8 @@
         else if (location.hash === '#mine') { book = 'work'; dept = 'mine'; metric = 'best'; }   // 礦坑的連結：直接看挖最深
         else if (location.hash === '#fish') { book = 'work'; dept = 'fish'; metric = 'best'; }   // 魚缸的連結：直接看養最快
         else if (location.hash === '#endless-wifi') { book = 'endless'; edept = 'wifi'; }
-        // 魚缸部（2026-12-04 使用者：打工・榜多一個魚缸部，最高分比「養最快」）：魚缸・養還沒上線，FISH_OPEN = false 的時候只有網址帶 ?fish 才看得到（主人自己試）
-        const FISH_OPEN = false || /[?&]fish\b/.test(location.search);
+        // 魚缸部（2026-12-04 使用者：打工・榜多一個魚缸部，最高分比「養最快」）
+        const FISH_OPEN = true;   // 2026-12-05 魚缸・養上線，魚缸部打開（要藏起來改回 false || /[?&]fish\b/.test(location.search)）
         if (!FISH_OPEN && dept === 'fish') dept = 'all';
         const BOOKS = {
             work: { title: '打工・榜', tag: '誰在二十七樓最勤勞，<br>牆上寫得清清楚楚。', go: [['xitou.html', '去坐洗部'], ['fangwu.html', '去房務部'], ['caiyuan.html', '去菜園部'], ['cengwang.html', '去蹭網部'], ['zaocan.html', '去早餐部'], ['huoyun.html', '去貨運部'], ['tiandian.html', '去甜點部'], ['diechao.html', '去疊巢部'], ['kuangkeng.html', '去礦坑部']].concat(FISH_OPEN ? [['yugang.html', '去魚缸部']] : []), join: '打工' },
