@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><title>明信片六款合圖</title>
+<!-- 明信片六款正面的合圖（給美術審稿看）：本機伺服器打開 tools/xiaodao/cards_sheet.html -->
+<script src="../../assets/xiaodao-door.js"></script><script src="../../assets/xiaodao-card.js"></script>
+<style>body{margin:0;padding:24px;background:#e9e4da;font-family:'Noto Sans TC',sans-serif}#g{display:grid;grid-template-columns:repeat(2,auto);gap:28px 24px;width:max-content}
+figure{margin:0;padding:12px;background:#fbf8f2;box-shadow:0 4px 14px rgba(0,0,0,.2)}canvas{display:block;image-rendering:pixelated;width:640px;height:400px}figcaption{margin-top:8px;font-size:15px;letter-spacing:.1em;color:#4a4a4a}</style></head>
+<body><div id="g"></div><script>
+XiaodaoCard.LIST.forEach(c => { const f = document.createElement('figure'), cv = XiaodaoCard.draw(document.createElement('canvas'), c.k); f.appendChild(cv); f.insertAdjacentHTML('beforeend', `<figcaption>${c.no}　${c.name}（${c.k}・160×100 放大 ${XiaodaoCard.Z} 倍）</figcaption>`); document.getElementById('g').appendChild(f); });
+</script></body></html>

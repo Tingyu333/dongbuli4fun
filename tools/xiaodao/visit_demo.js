@@ -125,7 +125,16 @@ const hostBook = { likes: 7, entries: [
   E('vh03', T(4, 22, 18), '小吳鴨', 'xiaowu', '帶了兩本書來，放在門口的木箱上。'),
   E('vh04', T(4, 16, 0), '雞塊', 'nugget', '', { like: true }),
   E('vh05', T(3, 12, 45), '店貓', 'cat', '', { erased: 1 }) ] };
+// 明信片的假資料（第三階段，給 ?preview&bookdemo 的信箱用）：6 款都有一張、有長字、有被海風吹走的、有沒寫字的
+const C = (id, at, name, avatar, design, msg) => ({ id, at, day: new Date(at + 8 * 3600e3).toISOString().slice(0, 10), name, avatar, picture: '', design, msg, vk: VK[name] || '' });
+const hostCards = [
+  C('cd01', T(5, 10, 40), '茱莉鴨', 'julie', 'julie', '你家的帳篷門口好適合睡午覺，下次帶吊床過來，順便把我的領結還我。'),
+  C('cd02', T(5, 8, 15), '小吳鴨', 'xiaowu', 'night27', '昨天在 27 樓看夜景，想到你的島，寄一張給你。'),
+  C('cd03', T(4, 20, 2), '浣熊大王', 'raccoon', 'fireworks', '（這句被海風吹走了）'),
+  C('cd04', T(4, 9, 30), '店貓', 'cat', 'boat', ''),
+  C('cd05', T(3, 6, 12), '雞塊', 'nugget', 'sunrise', '早安，日出很香，像剛炸好。'),
+  C('cd06', T(2, 17, 45), '青江菜船長', 'captain', 'temple', '上山拜拜，求你家碼頭風平浪靜。') ];
 const islands = [julie(), xiaowu()].map(d => ({ key: d.key, name: d.name, avatar: d.avatar, picture: d.picture, save: visitSave(d.save), worth: Math.round(X.worth(d.save)), isle: d.isle, book: BOOKS[d.key] }));
 const out = path.join(__dirname, '../../assets/xiaodao/visit-demo.json');
-fs.writeFileSync(out, JSON.stringify({ note: '拜訪小島的試玩假資料（tools/xiaodao/visit_demo.js 產生的），只給 ?preview 用', islands, hostBook }));
+fs.writeFileSync(out, JSON.stringify({ note: '拜訪小島的試玩假資料（tools/xiaodao/visit_demo.js 產生的），只給 ?preview 用', islands, hostBook, hostCards }));
 islands.forEach(d => console.log(d.name, '房子', X.FAC.house.levels[X.level(d.save, 'house') - 1], '地', X.island(d.save).plots.length, '身價', d.worth, '存檔', JSON.stringify(d.save).length, '字'));

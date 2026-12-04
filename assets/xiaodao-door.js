@@ -152,7 +152,7 @@
     5: [[10.85, 7.6, 3.5], [9.2, 11.2, 0], [4.2, 10.6, 0], [12.2, 6.2, 0], [6.6, 11.2, 0]],
   };
   function render(lv, opt = {}) {
-    const sp = SPEC[lv] || SPEC[3], { YW, YD } = sp, night = !!opt.night, z = Math.max(1, Math.round(opt.z || 1)), cat = false, mail = opt.mail !== false;   // 店貓 2026-11-24 起改用 guests 畫（catAt 不用了）
+    const sp = SPEC[lv] || SPEC[3], { YW, YD } = sp, night = !!opt.night, z = Math.max(1, Math.round(opt.z || 1)), cat = false, mail = opt.mail !== false, flagUp = opt.flag !== false, flagDom = opt.flag === true; let flagAt = null;   // flag：信箱的小旗子（明信片，2026-12-05）：有新信豎起來（true，沒給也是豎著＝以前的樣子），沒有新信放下來（false）   // 店貓 2026-11-24 起改用 guests 畫（catAt 不用了）
     const guests = night ? [] : (opt.guests || (opt.cat === false ? [] : ['cat'])), seats = (SEATS[lv] || []).slice();
     const OX = M + YD * TW, OY = M + sp.top, W = OX + YW * TW + M, H = OY + (YW + YD) * TH + SLAB + M;
     const cv = opt.canvas || document.createElement('canvas'); if (cv.width !== W * z || cv.height !== H * z) { cv.width = W * z; cv.height = H * z; }
@@ -224,19 +224,27 @@
       // 頂面一片一片的葉子：亮的在左上
       for (let k = 0; k < (i1 - i0) * (j1 - j0) * 40 + 10; k++) { const u = hash(k, 3), v = hash(3, k), [a, b] = iso(i0 + u * (i1 - i0), j0 + v * (j1 - j0), 7); P(a, b, u + v < .7 ? '#7fae58' : hash(k, 9) > .5 ? '#6e9a53' : '#5e8a47', 2, 1); }
       for (let k = 0; k < (i1 - i0 + j1 - j0) * 6; k++) { const t = hash(k, 13), [a, b] = iso(i0 + t * (i1 - i0), j1, 2 + hash(13, k) * 4); P(a, b, '#5e8a47'); } }
+    // 信箱側邊的朱色小旗：豎起來（一支桿子＋頂上一面旗）／放下來（橫躺、暗一點）
+    function sideFlag(si, j, z0) {
+      if (flagDom) { box(si, j + .1, si + .07, j + .17, z0, z0 + 10, '#7c5230'); flagAt = iso(si + .035, j + .135, z0 + 10); }   // 明信片：只畫桿子，旗面網頁另外疊一張（會晃、會「啪」地豎起來）
+      else if (flagUp) { box(si, j + .1, si + .07, j + .17, z0, z0 + 8, '#b33a2f'); box(si, j + .1, si + .07, j + .4, z0 + 6, z0 + 8, '#b33a2f'); }   // 以前的樣子（沒開拜訪小島）
+      else box(si, j + .1, si + .07, j + .42, z0 + 1, z0 + 2.2, '#8a3a30');
+    }
     function mailbox(i, j, style) {
       if (style === 'crate') { box(i + .2, j + .2, i + .32, j + .32, 0, 10, '#7c5230'); box(i, j, i + .6, j + .5, 10, 16, '#b08a5a'); [12, 14].forEach(zz => q([iso(i, j + .5, zz), iso(i + .6, j + .5, zz), iso(i + .6, j + .5, zz + .5), iso(i, j + .5, zz + .5)], '#8a6a48'));
         q([iso(i + .15, j + .5, 14.6), iso(i + .45, j + .5, 14.6), iso(i + .45, j + .5, 15.4), iso(i + .15, j + .5, 15.4)], '#4a3a2c');   // 投信口
-        box(i + .6, j + .1, i + .65, j + .15, 12, 20, '#7c5230'); q([iso(i + .63, j + .13, 20), iso(i + .63, j + .13, 17), iso(i + .63, j + .45, 18.5)], '#b33a2f'); }   // 朱色小旗
+        if (flagDom) { box(i + .6, j + .1, i + .66, j + .16, 12, 24, '#7c5230'); flagAt = iso(i + .63, j + .13, 24); }   // 明信片：只畫桿子，旗面網頁另外疊
+        else if (flagUp) { box(i + .6, j + .1, i + .65, j + .15, 12, 20, '#7c5230'); q([iso(i + .63, j + .13, 20), iso(i + .63, j + .13, 17), iso(i + .63, j + .45, 18.5)], '#b33a2f'); }   // 以前的樣子
+        else { box(i + .6, j + .1, i + .65, j + .15, 10, 13, '#7c5230'); q([iso(i + .63, j + .13, 12.5), iso(i + .63, j + .13, 11), iso(i + .63, j + .45, 11.2), iso(i + .63, j + .45, 12.2)], '#8a3a30'); } }   // 放下來：橫躺在箱子側邊
       else if (style === 'pillar') { box(i, j, i + .7, j + .7, 0, 15, '#a6574a', '#8a483d'); for (let zz = 2; zz < 15; zz += 2.5) q([iso(i, j + .7, zz), iso(i + .7, j + .7, zz), iso(i + .7, j + .7, zz + .4), iso(i, j + .7, zz + .4)], '#d9cfc2');
         box(i - .05, j - .05, i + .75, j + .75, 15, 17, '#a39b8e'); q([iso(i - .05, j + .75, 16.6), iso(i + .75, j + .75, 16.6), iso(i + .75, j + .75, 17), iso(i - .05, j + .75, 17)], '#c9c2b6');
-        q([iso(i + .15, j + .7, 12), iso(i + .55, j + .7, 12), iso(i + .55, j + .7, 13), iso(i + .15, j + .7, 13)], '#4a3a2c'); }   // 石頭頂蓋、投信口
+        q([iso(i + .15, j + .7, 12), iso(i + .55, j + .7, 12), iso(i + .55, j + .7, 13), iso(i + .15, j + .7, 13)], '#4a3a2c'); if (opt.flag !== undefined) sideFlag(i + .75, j + .2, 9); }   // 石頭頂蓋、投信口
       else if (style === 'wood') { box(i + .3, j + .15, i + .45, j + .3, 0, 13, '#7c5230'); box(i, j, i + .75, j + .5, 13, 19, '#a8784a'); [15, 17].forEach(zz => q([iso(i, j + .5, zz), iso(i + .75, j + .5, zz), iso(i + .75, j + .5, zz + .5), iso(i, j + .5, zz + .5)], '#8a5a36'));
         box(i - .05, j - .05, i + .8, j + .55, 19, 20.5, '#74492a'); q([iso(i + .2, j + .5, 17.8), iso(i + .55, j + .5, 17.8), iso(i + .55, j + .5, 18.6), iso(i + .2, j + .5, 18.6)], '#4a3a2c');
-        box(i + .75, j + .1, i + .82, j + .17, 16, 24, '#b33a2f'); box(i + .75, j + .1, i + .82, j + .4, 22, 24, '#b33a2f'); }   // 小木屋：木板釘的木信箱
-      else if (style === 'modern') { box(i, j, i + .5, j + .5, 0, 16, '#d6d1c7'); box(i - .05, j + .05, i + .55, j + .45, 16, 19, '#8a5a36'); box(i - .08, j - .03, i + .58, j + .53, 19, 21, '#bdb6aa'); q([iso(i + .1, j + .45, 17), iso(i + .4, j + .45, 17), iso(i + .4, j + .45, 18), iso(i + .1, j + .45, 18)], '#4a3a2c'); }   // 石頭頂蓋、投信口
+        sideFlag(i + .75, j, 16); }   // 小木屋：木板釘的木信箱
+      else if (style === 'modern') { box(i, j, i + .5, j + .5, 0, 16, '#d6d1c7'); box(i - .05, j + .05, i + .55, j + .45, 16, 19, '#8a5a36'); box(i - .08, j - .03, i + .58, j + .53, 19, 21, '#bdb6aa'); q([iso(i + .1, j + .45, 17), iso(i + .4, j + .45, 17), iso(i + .4, j + .45, 18), iso(i + .1, j + .45, 18)], '#4a3a2c'); if (opt.flag !== undefined) sideFlag(i + .5, j + .05, 11); }   // 石柱、現代款以前沒有旗子：明信片（有給 flag）才畫   // 石頭頂蓋、投信口
       else { box(i + .3, j + .15, i + .45, j + .3, 0, 13, '#7c5230'); box(i, j, i + .75, j + .5, 13, 19, '#f3efe6'); top(i, j, i + .75, j + .5, 21, '#fbf9f4'); q([iso(i, j + .5, 19), iso(i + .75, j + .5, 19), iso(i + .75, j + .5, 21), iso(i, j + .5, 21)], '#e2dccf');
-        box(i + .75, j + .1, i + .82, j + .17, 16, 24, '#b33a2f'); box(i + .75, j + .1, i + .82, j + .4, 22, 24, '#b33a2f'); }
+        sideFlag(i + .75, j, 16); }
       const zt = style === 'crate' ? 16 : style === 'pillar' ? 17 : style === 'modern' ? 21 : style === 'wood' ? 20.5 : 21;
       if (mail) { q([iso(i + .15, j + .25, zt), iso(i + .5, j + .25, zt), iso(i + .5, j + .25, zt + 4), iso(i + .15, j + .25, zt + 4)], '#f6e8c8'); const [a, b] = iso(i + .4, j + .25, zt + 3.5); P(a, b, '#b33a2f', 2, 1); }
       const [a, b] = iso(i + .35, j + .25, zt / 2); spot('mail', [a - 8, b - zt / 2 - 8, 16, zt + 10]);
@@ -553,7 +561,7 @@
     const gspots = [];
     guests.slice(0, seats.length).map((k, n) => [k, seats[n]]).sort((A, B) => (A[1][0] + A[1][1]) - (B[1][0] + B[1][1])).forEach(([k, [i, j, zz]]) => { const [a, b] = iso(i, j, zz); guest(x, k, Math.round(a * 2) / 2, Math.round(b * 2) / 2); gspots.push({ k, r: [a - 6, b - 17, 12, 18] }); });
     main.setTransform(1, 0, 0, 1, 0, 0);
-    return { canvas: cv, W, H, spots, guests: gspots.reverse(), name: sp.name, seats: seats.length };   // guests：前面的排前面（點的時候先找到）
+    return { canvas: cv, W, H, spots, flagAt, guests: gspots.reverse(), name: sp.name, seats: seats.length };   // guests：前面的排前面（點的時候先找到）
   }
 
   root.XiaodaoDoor = { render, SPEC, guest, GUEST_KEYS, GUEST_NAME, GUEST_SAY, todayGuests };

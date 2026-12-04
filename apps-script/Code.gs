@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-05b';
+var BACKEND_VERSION = '2026-12-05c';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -180,7 +180,10 @@ function route(type, input) {
     if (type === 'visitBook') return visitBook(input);       // 拜訪小島第二階段（2026-12-05）：訪客簿、蓋章、好想住（會寫的自己在裡面排隊）
     if (type === 'visitStamp') return visitStamp(input);
     if (type === 'visitLike') return visitLike(input);
-    if (type === 'visitErase') return visitErase(input);   // 拜訪小島（2026-12-05 第一階段，只能看；VISIT_OPEN 關著時只有 VISIT_TESTERS 的人叫得到）
+    if (type === 'visitErase') return visitErase(input);
+    if (type === 'cardSend') return cardSend(input);         // 拜訪小島第三階段（2026-12-05）：明信片
+    if (type === 'cardList') return cardList(input);
+    if (type === 'cardToss') return cardToss(input);   // 拜訪小島（2026-12-05 第一階段，只能看；VISIT_OPEN 關著時只有 VISIT_TESTERS 的人叫得到）
 
     if (type === 'ping') return { result: 'success', version: BACKEND_VERSION };   // 公開：只回版本
 
@@ -198,6 +201,8 @@ function route(type, input) {
       if (type === 'gaWage') return gaWage(input);
       if (type === 'gaVisitList') return gaVisitList();      // 拜訪小島的訪客簿（2026-12-05）：全站最新留言、主人可以擦
       if (type === 'gaVisitErase') return gaVisitErase(input);
+      if (type === 'gaCardList') return gaCardList();          // 明信片（2026-12-05）：全站最新、主人可以丟掉
+      if (type === 'gaCardToss') return gaCardToss(input);
       if (type === 'gaWishes') return adminWishes();        // 許願池 2026-11-21 從預約後台搬過來
       if (type === 'gaWishSet') return adminWishSet(input);
       if (type === 'gaAnnounce') return gaAnnounce();
@@ -5434,9 +5439,10 @@ function visitWrite(x) {
   else { sheet.appendRow(vals); x.row = sheet.getLastRow(); sheet.getRange(x.row, 3).setNumberFormat('@'); }
 }
 // 留言：去控制字元、換行、連續空白；最多 40 字（超過回錯誤）；像網址的整句換成「（這句被海風吹走了）」
-function visitMsg(v) {
+function visitMsg(v, max) {   // max：明信片 60 字（CARD_MSG_MAX），訪客簿 40 字
+  max = max || VISIT_MSG_MAX;
   var m = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim();
-  if (m.length > VISIT_MSG_MAX) return { error: '留言最多 ' + VISIT_MSG_MAX + ' 個字' };
+  if (m.length > max) return { error: (max === VISIT_MSG_MAX ? '留言' : '明信片') + '最多 ' + max + ' 個字' };
   if (/https?:|www\.|:\/\/|line\.me|lin\.ee|[a-z0-9-]+\.(com|net|org|tw|io|me|ly|cc|co|xyz|app|link|info|shop|top|gl|gg)\b/i.test(m)) m = VISIT_BLOWN;
   return { msg: m };
 }
@@ -5464,7 +5470,7 @@ function visitWho(lineId) {
 function visitData(host) {
   var cache = CacheService.getScriptCache(), ck = 'vbook:v1:' + host, c = cache.get(ck);
   if (c) { try { return JSON.parse(c); } catch (e) { } }
-  var today = wishDay(), rows = visitRows().filter(function (r) { return r.host === host; }), d = { list: [], likes: 0, last: 0, stamps: 0, today: {}, recent: [] }, idx = visitIndex(false);
+  var today = wishDay(), rows = visitRows().filter(function (r) { return r.host === host; }), d = { host: host, list: [], likes: 0, last: 0, stamps: 0, today: {}, recent: [] }, idx = visitIndex(false);
   rows.forEach(function (r) {
     if (r.like) d.likes++;
     if (r.stamp) { d.stamps++; d.last = Math.max(d.last, r.at); }
@@ -5478,7 +5484,7 @@ function visitData(host) {
   return d;
 }
 function visitDrop(host) { CacheService.getScriptCache().remove('vbook:v1:' + host); }
-function visitSummary(host) { var d = visitData(host); return { last: d.last, likes: d.likes, stamps: d.stamps, recent: d.recent || [] }; }
+function visitSummary(host) { var d = visitData(host), c = cardRows().filter(function (r) { return r.host === host && !r.tossed; }); return { last: d.last, likes: d.likes, stamps: d.stamps, recent: d.recent || [], cards: c.length, cardRecent: c.map(function (r) { return r.at; }).sort(function (a, b) { return b - a; }).slice(0, CARD_BOX_MAX) }; }   // cards、cardRecent：信箱裡幾張、每張的時間（第三階段：家門口小旗子、進島紙條）
 // 回給網頁的：島主看得到 id（擦掉用）、最多 50 筆；客人最多 20 筆、沒有 id，自己那筆 mine: true 排最上面。
 // 回訪（第二階段第一輪審稿）：每筆多 vk＝那位客人的島的代號（有島才給、沒島是空的）。用的就是玩家代號：有島的人的代號本來就在排行榜 leaderboard 的 island.key 公開，
 //   多給在這裡不會多洩漏什麼；沒島的人不給（他的代號不會因為來蓋章被公開）。拿得到代號也只能「去逛」，islandVisit 一樣要登入、要開放或在試玩名單。
@@ -5487,7 +5493,7 @@ function visitOut(d, owner, me, extra) {
   if (!owner) { var mi = -1; d.list.forEach(function (e, i) { if (mi < 0 && e.guest === me) mi = i; }); if (mi >= 0) list = [d.list[mi]].concat(d.list.filter(function (e, i) { return i !== mi; })).slice(0, VISIT_BOOK_GUEST); else list = list.slice(0, VISIT_BOOK_GUEST); }
   var out = { result: 'success', owner: owner, likes: d.likes, stamps: d.stamps, last: d.last, max: VISIT_MSG_MAX,
     entries: list.map(function (e) { var o = { at: e.at, day: e.day, name: e.name, avatar: e.avatar, picture: e.picture, msg: e.msg, like: e.like, vk: e.vk || '' }; if (owner) { o.id = e.id; o.erased = e.erased; } else if (e.guest === me) { o.mine = true; o.vk = ''; } return o; }) };
-  if (!owner) { var t = d.today[me] || {}; out.me = { stamped: !!t.stamp, liked: !!t.like, msg: t.msg || '' }; }
+  if (!owner) { var t = d.today[me] || {}; out.me = { stamped: !!t.stamp, liked: !!t.like, msg: t.msg || '' }; try { out.me.card = cardSentToday(d.host || '', me); } catch (e) { out.me.card = false; } }   // card：今天寄過明信片給這座島了沒（第三階段）
   Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
   return out;
 }
@@ -5576,6 +5582,101 @@ function gaVisitErase(input) {
     return null;
   });
   return out || gaVisitList();
+}
+
+// ===== 拜訪小島・第三階段：明信片（2026-12-05）=====
+// 作客的人在家門口的信箱寄一張明信片給島主：從固定的 6 款圖案挑（CARD_DESIGNS，網頁 assets/xiaodao-card.js 畫，兩邊要一樣），背面一句話（選填，最多 60 字，規則跟訪客簿一樣）。
+// 每人每天對同一座島 1 張、一天全部最多 10 張；一座島信箱最多 60 張，滿了最舊的自動丟掉（tossed 記 full）。不給獎勵、不碰錢包、不寄 email。
+// 只有島主看得到自己信箱裡的明信片（cardList），別人看不到。開關跟拜訪小島一樣（VISIT_OPEN、VISIT_TESTERS）。
+// Sheet Postcards（自動建）：A timestamp、B id（c＋12 碼）、C day、D host（島主的玩家代號）、E sender（寄件人的玩家代號）、F name、G avatar、H picture（寄的當下，暱稱優先）、
+//   I design、J msg、K tossed（host／admin／full＋時間）。只存玩家代號，不存 LINE 代號；回應不回寄件人的代號（只回 vk：寄件人有島才給，回訪用，理由見訪客簿）。
+var CARD_HEADERS = ['timestamp', 'id', 'day', 'host', 'sender', 'name', 'avatar', 'picture', 'design', 'msg', 'tossed'];
+var CARD_DESIGNS = ['night27', 'sunrise', 'boat', 'temple', 'julie', 'fireworks'];
+var CARD_MSG_MAX = 60, CARD_PER_DAY = 10, CARD_BOX_MAX = 60, CARD_ADMIN_LIST = 100;
+function cardsSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Postcards');
+  if (!sheet) { sheet = ss.insertSheet('Postcards'); sheet.appendRow(CARD_HEADERS); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function cardRows() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Postcards');   // 讀的時候沒有這張分頁就當沒有（不要為了讀去開分頁）
+  if (!sheet) return [];
+  var n = sheet.getLastRow() - 1, out = [];
+  if (n < 1) return out;
+  var t = function (v) { return v instanceof Date ? v.getTime() : (Date.parse(v) || 0); }, str = function (v) { return String(v == null ? '' : v).replace(/^'/, ''); };
+  sheet.getRange(2, 1, n, CARD_HEADERS.length).getValues().forEach(function (r, i) {
+    if (!r[1]) return;
+    out.push({ row: i + 2, at: t(r[0]), id: String(r[1]), day: str(r[2] instanceof Date ? Utilities.formatDate(r[2], 'Asia/Taipei', 'yyyy-MM-dd') : r[2]), host: str(r[3]), sender: str(r[4]),
+      name: str(r[5]), avatar: str(r[6]), picture: str(r[7]), design: str(r[8]), msg: str(r[9]), tossed: str(r[10]) });
+  });
+  return out;
+}
+function cardSetTossed(row, why) { cardsSheet().getRange(row, 11).setValue(why + ' ' + new Date().toISOString()); }
+// 今天寄給這座島的那張（作客時「你今天寄的」唯讀小窗用）：{ design, msg, day } 或 false
+function cardSentToday(host, me) { var today = wishDay(), r = cardRows().filter(function (x) { return x.day === today && x.host === host && x.sender === me; })[0]; return r ? { design: r.design, msg: r.msg, day: r.day, at: r.at } : false; }
+// 島主的信箱（新的在前，最多 60 張，丟掉的不算）
+function cardOut(host, extra) {
+  var idx = visitIndex(false);
+  var list = cardRows().filter(function (r) { return r.host === host && !r.tossed; }).sort(function (a, b) { return b.at - a.at || b.row - a.row; }).slice(0, CARD_BOX_MAX)
+    .map(function (r) { return { id: r.id, at: r.at, day: r.day, name: r.name, avatar: r.avatar, picture: r.picture, design: r.design, msg: r.msg, vk: idx[r.sender] ? r.sender : '' }; });
+  var out = { result: 'success', cards: list, max: CARD_MSG_MAX, box: CARD_BOX_MAX, to: extra && extra.to || '' };   // to：島主的名字（背面「寄給 ○○」，暱稱優先）
+  Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
+  return out;
+}
+// { type: 'cardSend', session, key, design, msg? }
+function cardSend(input) {
+  var g = visitGate(input, true); if (g.error) return g.error.own ? { result: 'error', error: '自己的島不用寄明信片啦', own: true } : g.error;
+  var design = String(input.design || '');
+  if (CARD_DESIGNS.indexOf(design) < 0) return { result: 'error', error: '沒有這款明信片' };
+  var m = visitMsg(input.msg, CARD_MSG_MAX); if (m.error) return { result: 'error', error: m.error };
+  return withLock(function () {
+    var today = wishDay(), rows = cardRows();
+    if (rows.some(function (r) { return r.day === today && r.host === g.key && r.sender === g.me; })) return { result: 'error', error: '今天已經寄過一張給這座島了，明天再寄', sentToday: true };
+    if (rows.filter(function (r) { return r.day === today && r.sender === g.me; }).length >= CARD_PER_DAY) return { result: 'error', error: '今天已經寄了 ' + CARD_PER_DAY + ' 張明信片，郵差明天再來' };
+    var who = visitWho(g.lineId), id = 'c' + Utilities.getUuid().replace(/-/g, '').slice(-12);
+    var sheet = cardsSheet();
+    sheet.appendRow([new Date(Date.now()), id, today, g.key, g.me, asText(who.name), who.avatar, who.picture, design, m.msg ? asText(m.msg) : '', '']);
+    sheet.getRange(sheet.getLastRow(), 3).setNumberFormat('@');
+    // 信箱滿了：最舊的丟掉（只算還在信箱裡的）
+    var box = cardRows().filter(function (r) { return r.host === g.key && !r.tossed; }).sort(function (a, b) { return b.at - a.at || b.row - a.row; });
+    box.slice(CARD_BOX_MAX).forEach(function (r) { cardSetTossed(r.row, 'full'); });
+    visitDrop(g.key);
+    return { result: 'success', sent: true, id: id, design: design, msg: m.msg, me: { card: { design: design, msg: m.msg, day: today, at: Date.now() } } };
+  });
+}
+// { type: 'cardList', session }：只看得到自己的信箱
+function cardList(input) {
+  var g = visitGate({ session: input.session }, false); if (g.error) return g.error;
+  if (overHourLimit('cardls:' + g.lineId, VISIT_BOOK_PER_HOUR)) return { result: 'error', error: '這小時翻太多次信箱了，休息一下' };
+  return cardOut(g.me, { to: visitWho(g.lineId).name });
+}
+// { type: 'cardToss', session, id }：島主丟掉自己信箱裡的一張
+function cardToss(input) {
+  var g = visitGate({ session: input.session }, false); if (g.error) return g.error;
+  var id = String(input.id || '');
+  return withLock(function () {
+    var r = cardRows().filter(function (x) { return x.id === id; })[0];
+    if (!r || r.tossed) return { result: 'error', error: '找不到這張明信片' };
+    if (r.host !== g.me) return { result: 'error', error: '只能丟掉自己信箱裡的明信片' };
+    cardSetTossed(r.row, 'host'); visitDrop(g.me);
+    return cardOut(g.me, { tossedId: id, to: visitWho(g.lineId).name });
+  });
+}
+function gaCardList() {
+  var names = {};
+  playersSheet().getDataRange().getValues().slice(1).forEach(function (r) { if (r[1]) names[playerKey(String(r[1]))] = String(r[12] || '').replace(/^'/, '').trim() || String(r[2] || '旅人'); });
+  var rows = cardRows().sort(function (a, b) { return b.at - a.at; }).slice(0, CARD_ADMIN_LIST);
+  return { result: 'success', open: VISIT_OPEN, list: rows.map(function (r) { return { id: r.id, at: r.at, day: r.day, hostName: names[r.host] || '（找不到）', senderName: r.name || names[r.sender] || '旅人', design: r.design, msg: r.msg, tossed: r.tossed }; }) };
+}
+function gaCardToss(input) {
+  var id = String(input.id || '');
+  var out = withLock(function () {
+    var r = cardRows().filter(function (x) { return x.id === id; })[0];
+    if (!r) return { result: 'error', error: '找不到這張明信片' };
+    if (!r.tossed) { cardSetTossed(r.row, 'admin'); visitDrop(r.host); }
+    return null;
+  });
+  return out || gaCardList();
 }
 
 // ===== 功德・山（2026-12-02，原本是海上的功德・嶼，同一天改成家後面的山上；API 名字照舊 isle*）=====

@@ -33,7 +33,8 @@
     <script src="assets/xiaodao-fx.js?v=20261203a"></script>
     <script src="assets/xiaodao-room.js?v=20261204x"></script>
     <script src="assets/xiaodao-iso.js?v=20261204y"></script>
-    <script src="assets/xiaodao-door.js?v=20261130a"></script>
+    <script src="assets/xiaodao-door.js?v=20261205b"></script>
+    <script src="assets/xiaodao-card.js?v=20261205b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
     <script src="assets/avatar.js?v=20261204a"></script>
@@ -486,6 +487,83 @@
         .dlike b { font-weight: 700; color: #f3ead8; }
         .hdot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #b33a2f; box-shadow: 0 0 0 1px #fcfaf8; z-index: 4; pointer-events: none; }   /* 島上的家：有新客人蓋章 */
         .hdot[hidden] { display: none; }
+        /* 拜訪小島第三階段（2026-12-05）：明信片——寄（挑圖、寫字、投進信箱）、島主的信箱（一張一張翻） */
+        .pcgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 10px; }
+        .pcgrid button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 4px 3px; border: 1px solid rgb(var(--wabi-sub)); border-radius: 4px; background: #fff; font-family: 'Noto Sans TC', sans-serif; font-size: 10.5px; letter-spacing: .04em; color: rgb(var(--wabi-accent)); touch-action: manipulation; }
+        html.night .pcgrid button { background: rgb(var(--wabi-bg)); }
+        .pcgrid button img { width: 100%; aspect-ratio: 8 / 5; image-rendering: pixelated; border: 2px solid #fbf8f2; box-shadow: 0 1px 2px rgba(0, 0, 0, .18); box-sizing: border-box; }
+        .pcgrid button span { display: block; }
+        .vmodal.kb .pcgrid { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0 8px; touch-action: pan-x; }   /* 鍵盤跳出來：六張縮成一排左右滑、藏卡名 */
+        .vmodal.kb .pcgrid button { flex: none; width: 84px; padding: 3px; } .vmodal.kb .pcgrid button span { display: none; }
+        .pcta { min-height: 62px; max-height: 120px; overflow-y: auto; }   /* 跟著內容長高，最多 4 行 */
+        .vcnt b.full { color: rgb(var(--wabi-accent)); font-weight: 700; }
+        .psent img { display: block; width: 100%; aspect-ratio: 8 / 5; image-rendering: pixelated; border: 6px solid #fbf8f2; box-sizing: border-box; box-shadow: 0 4px 12px rgba(0, 0, 0, .22); }
+        .psent .pmsg { margin: 12px 0 0; padding: 8px 10px; border-left: 2px solid rgb(var(--wabi-accent) / .5); font-family: 'Noto Serif TC', serif; font-size: 13.5px; line-height: 1.8; color: rgb(var(--wabi-text)); word-break: break-word; }
+        .psent .pmsg.gone { font-family: 'Noto Sans TC', sans-serif; font-size: 12px; color: rgb(var(--wabi-accent) / .8); }
+        /* 信箱的小旗子（旗面疊在家門口的圖上，桿子在圖裡）：8×6 朱色旗面＋1 像素深色描邊，每 2～3 秒輕晃；晚上多一條米白亮邊 */
+        .mflag { position: absolute; z-index: 2; pointer-events: none; transform-origin: 0 100%; animation: fsway 2.6s ease-in-out infinite; }
+        .mflag[hidden] { display: none; }
+        .mflag svg { display: block; width: 100%; height: 100%; }
+        .mflag .hl { display: none; } html.night .mflag .hl { display: inline; }
+        @keyframes fsway { 0%, 60%, 100% { transform: rotate(0deg); } 70% { transform: rotate(-7deg); } 80% { transform: rotate(4deg); } 90% { transform: rotate(-2deg); } }
+        .mflag.pop { animation: fpop .45s cubic-bezier(.3, 1.8, .5, 1), fsway 2.6s ease-in-out .45s infinite; }
+        @keyframes fpop { 0% { transform: rotate(90deg) scale(.6); } 60% { transform: rotate(-12deg) scale(1.1); } 100% { transform: rotate(0deg) scale(1); } }
+        @media (prefers-reduced-motion: reduce) { .mflag, .mflag.pop { animation: none; } }
+        .dbtns .btn.sent { display: flex; align-items: center; justify-content: center; gap: 6px; background: rgb(var(--wabi-bg)); border-color: rgb(var(--wabi-sub)); color: rgb(var(--wabi-accent)); }
+        .pmini { width: 22px; height: 16px; flex: none; color: #b33a2f; }
+        .pcgrid button.on { border-color: rgb(var(--wabi-shu)); box-shadow: 0 0 0 1px rgb(var(--wabi-shu)); color: rgb(var(--wabi-dark)); }
+        .pcnote { margin: 8px 0 0; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; line-height: 1.7; letter-spacing: .04em; color: rgb(var(--wabi-accent)); }
+        /* 一張明信片：正面圖、背面字（點了翻面）；明信片是紙本，顏色固定 */
+        .pc { position: relative; width: 100%; aspect-ratio: 160 / 102; perspective: 900px; cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+        .pc .pcin { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.4, .2, .2, 1); }
+        .pc.flip .pcin { transform: rotateY(180deg); }
+        .pc .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fbf8f2; border-radius: 3px; box-shadow: 0 6px 18px rgba(0, 0, 0, .28); overflow: hidden; }
+        .pc .front { padding: 6px; box-sizing: border-box; }
+        .pc .front img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+        .pc .back { transform: rotateY(180deg); display: grid; grid-template-columns: 1.35fr 1fr; padding: 24px 12px 10px; box-sizing: border-box; color: #4a4a4a; }
+        .pc .back .cap { position: absolute; left: 0; right: 0; top: 7px; text-align: center; font-family: 'Noto Sans TC', sans-serif; font-size: 9.5px; letter-spacing: .25em; color: #a89c8c; }
+        /* 寫字區：很淡的橫線，字壓在線上 */
+        .pc .back .msg { padding-right: 10px; border-right: 1px dashed #d9cdb4; font-family: 'Noto Serif TC', serif; font-size: 13px; line-height: 23px; letter-spacing: .03em; word-break: break-word; overflow: hidden;
+            background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 22px, #e6dfd2 22px, #e6dfd2 23px); background-clip: content-box; }
+        .pc .back .msg.gone { font-family: 'Noto Sans TC', sans-serif; font-size: 11.5px; color: #a89c8c; }
+        .pc .back .side { position: relative; padding-left: 10px; display: flex; flex-direction: column; justify-content: flex-end; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .04em; color: #6b6259; }
+        .pc .back .side p { margin: 0; padding: 4px 0 3px; border-bottom: 1px solid #e3d9c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pc .back .side b { font-weight: 500; color: #2c2c2c; }
+        .pc .back .side p.isl { color: #8a7f72; }   /* 收件欄第二條線：○○的小島 */
+        .pc .stampbox { position: absolute; right: 0; top: 0; width: 62.1px; height: 45.9px; box-sizing: border-box; padding: 2px; background: #fff; box-shadow: 0 0 0 1px #d9cdb4; outline: 2px dotted #fff; outline-offset: -1px; }
+        .pc .stampbox img { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+        /* 郵戳（第一輪審稿）：蓋在郵票左下約四分之一，上半圈「二十七樓郵局」、中間日期，2～3 條波浪蓋銷線穿過郵票；邊緣斑駁 */
+        .pmark { position: absolute; right: 0; top: 0; width: 91.8px; height: 75.6px; overflow: visible; color: #b33a2f; opacity: .9; pointer-events: none; transform: rotate(-8deg); transform-origin: 29.7px 45.9px; }   /* 圓心＝郵票左下角 */
+        .pmark g { filter: url(#vrough); }
+        /* 翻面的小圖示：卡片右下角 */
+        /* 翻面提示：收在正面右下角（內縮 8px），疊在「No.0X」上面一點、不壓到它；翻到背面就跟著正面轉走 */
+        .pflip { position: absolute; right: 8px; bottom: calc(6px + 9%); z-index: 2; display: flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px 0 5px; border-radius: 999px; background: rgba(251, 248, 242, .92); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); pointer-events: none; font-family: 'Noto Sans TC', sans-serif; font-size: 10.5px; letter-spacing: .08em; color: #6b6259; }
+        .pflip svg { width: 11px; height: 11px; flex: none; }
+        .mfirst { margin: 10px 2px 0; font-family: 'Noto Serif TC', serif; font-size: 13px; letter-spacing: .03em; color: rgb(var(--wabi-text)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mfirst.gone { font-family: 'Noto Sans TC', sans-serif; font-size: 12px; color: rgb(var(--wabi-accent) / .8); }
+        .mundo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 8px 8px 8px 14px; background: #fbf6ea; border: 1px solid #e3d9c8; box-shadow: 0 3px 10px rgba(0, 0, 0, .15); font-family: 'Noto Sans TC', sans-serif; font-size: 12.5px; letter-spacing: .08em; color: #4a4a4a; }
+        .mundo button { min-height: 36px; padding: 0 14px; border: 1px solid #4a4a4a; border-radius: 999px; background: transparent; font: inherit; color: #2c2c2c; }
+        .mfrom .just { padding: 1px 6px; border-radius: 999px; background: rgb(var(--wabi-accent) / .12); font-size: 10.5px; color: rgb(var(--wabi-accent)); white-space: nowrap; }
+        /* 島主的信箱：一張一張翻 */
+        .vmail .vbox { width: 100%; min-width: 0; max-width: 420px; box-sizing: border-box; }
+        #vmBody { min-width: 0; touch-action: pan-y; }
+        .mnav { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .08em; color: rgb(var(--wabi-accent)); }
+        .mnav button { min-width: 44px; min-height: 40px; border: 1px solid rgb(var(--wabi-sub)); border-radius: 999px; background: #fff; color: rgb(var(--wabi-dark)); font-size: 16px; touch-action: manipulation; }
+        html.night .mnav button { background: rgb(var(--wabi-bg)); }
+        .mnav button:disabled { opacity: .3; }
+        .mfrom { display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 36px; font-family: 'Noto Sans TC', sans-serif; font-size: 12.5px; letter-spacing: .04em; color: rgb(var(--wabi-dark)); }
+        .mfrom .vav { flex: none; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; background: rgb(var(--wabi-sub)); display: inline-flex; align-items: center; justify-content: center; font-family: 'Noto Serif TC', serif; font-size: 12px; padding: 0; border: 0; }
+        .mfrom .vav img { width: 100%; height: 100%; object-fit: cover; }
+        .mfrom .vname { padding: 4px 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; touch-action: manipulation; }
+        .mfrom .vname i { font-style: normal; margin-left: 3px; color: rgb(var(--wabi-accent)); }
+        .mfrom .vgo { margin-left: auto; min-height: 36px; padding: 0 0 0 10px; border: 0; background: none; color: rgb(var(--wabi-accent)); font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .08em; white-space: nowrap; }
+        .mfrom .noisl { font-size: 11px; color: rgb(var(--wabi-accent) / .7); }
+        .mtoss { display: inline-flex; align-items: center; min-height: 36px; margin-top: 4px; padding: 0 12px 0 0; border: 0; background: none; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .08em; color: rgb(var(--wabi-accent) / .8); touch-action: manipulation; }
+        .mtoss.arm { color: rgb(var(--wabi-dark)); font-weight: 700; }
+        .mempty { margin: 18px 0 6px; font-family: 'Noto Serif TC', serif; font-size: 13px; line-height: 1.9; color: rgb(var(--wabi-accent)); text-align: center; }
+        /* 投進信箱的動畫：明信片縮小、轉一下、飛進信箱口 */
+        .pcfly { position: fixed; left: 0; top: 0; z-index: 60; width: 180px; aspect-ratio: 8 / 5; padding: 4px; box-sizing: border-box; background: #fbf8f2; border-radius: 2px; box-shadow: 0 8px 20px rgba(0, 0, 0, .35); pointer-events: none; }
+        .pcfly img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
         .gart { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; max-width: 560px; margin: 0 auto; display: block; image-rendering: pixelated; pointer-events: none; }
         @media (prefers-reduced-motion: reduce) { .card, .sheet, .sheet-in { transition: none; } }
     </style>
@@ -552,8 +630,8 @@
         <div id="door" class="room" hidden>
             <div class="rbar"><span><button type="button" id="dBack">← 回島上</button></span><b id="dName"></b><span><button type="button" class="main" id="dIn">進屋</button></span></div>
             <p id="dLike" class="dlike" hidden></p>
-            <div id="dStage" class="rstage"><canvas id="dcv" aria-label="家門口"></canvas><p id="dHint" class="rhint">按下面的「進屋」進去，也可以直接點大門</p></div>
-            <div class="rpanel"><div class="dbtns" id="dBtns"><button type="button" class="btn" data-d="vbook" hidden>訪客簿<i class="rdot" hidden></i></button><button type="button" class="btn" data-d="diary">小日記</button><button type="button" class="btn main" data-d="door">進屋</button></div></div>
+            <div id="dStage" class="rstage"><canvas id="dcv" aria-label="家門口"></canvas><i id="mflag" class="mflag" hidden aria-hidden="true"><svg viewBox="0 0 10 8" shape-rendering="crispEdges"><rect width="10" height="8" fill="#5a2620"/><rect x="1" y="1" width="8" height="6" fill="#b33a2f"/><rect x="1" y="1" width="8" height="1" fill="#d65a4d"/><rect class="hl" x="1" y="1" width="8" height="1" fill="#fbf3e2"/><rect x="2" y="3" width="5" height="1" fill="#c94a3c"/></svg></i><p id="dHint" class="rhint">按下面的「進屋」進去，也可以直接點大門</p></div>
+            <div class="rpanel"><div class="dbtns" id="dBtns"><button type="button" class="btn" data-d="vbook" hidden>訪客簿<i class="rdot" hidden></i></button><button type="button" class="btn" data-d="mail" hidden>信箱</button><button type="button" class="btn" data-d="diary">小日記</button><button type="button" class="btn main" data-d="door">進屋</button></div></div>
         </div>
 
         <div id="room" class="room" hidden>
@@ -623,6 +701,29 @@
             <textarea id="vsMsg" class="vta" rows="3" maxlength="40" placeholder="留一句話（選填）" aria-label="留一句話"></textarea>
             <div class="vcnt"><span>不能放連結，像網址的會被海風吹走</span><b id="vsCnt">0／40</b></div>
             <div class="btns"><button type="button" class="btn" id="vsNo">先不要</button><button type="button" class="btn main" id="vsGo">蓋章</button></div>
+        </div>
+    </div>
+
+    <!-- 寄明信片（拜訪小島第三階段）：挑一款、寫一句話、投進信箱 -->
+    <div id="vpost" class="vmodal" hidden role="dialog" aria-label="寄明信片">
+        <div class="vbox">
+            <button type="button" class="cx" id="vpClose">關上</button>
+            <h2 id="vpTitle">寄一張明信片</h2>
+            <div id="vpForm">
+                <div id="vpGrid" class="pcgrid"></div>
+                <textarea id="vpMsg" class="vta pcta" rows="2" maxlength="60" placeholder="在背面寫幾句話，空白也寄得出去" aria-label="在背面寫幾句話"></textarea>
+                <div class="vcnt"><span>不能放連結，像網址的會被海風吹走</span><b id="vpCnt">0／60</b></div>
+                <div class="btns"><button type="button" class="btn" id="vpNo">先不要</button><button type="button" class="btn main" id="vpGo">投進信箱</button></div>
+            </div>
+            <div id="vpSent" hidden></div>
+        </div>
+    </div>
+    <!-- 島主的信箱：一張一張翻，點明信片翻面 -->
+    <div id="vmail" class="vmodal vmail" hidden role="dialog" aria-label="信箱">
+        <div class="vbox">
+            <button type="button" class="cx" id="vmClose">關上</button>
+            <h2 id="vmTitle">信箱</h2>
+            <div id="vmBody"></div>
         </div>
     </div>
 
@@ -779,19 +880,19 @@
         async function visitBoot() {
             $('gateH').textContent = '搭船串門子';
             const q = new URLSearchParams(location.search), not = q.get('not') || '', home = { t: '回我的島', go: () => { location.href = selfUrl(); } };
-            const rv = q.get('rv') === '1', rb = q.get('rb') === '1';   // 回訪（從訪客簿點過來的）；rb：從自己的訪客簿出來的，搭船回家要回到家門口打開訪客簿
+            const rv = q.get('rv') === '1', rb = q.get('rb') === '1', rm = rb ? String(q.get('rm') || '').replace(/[^\w-]/g, '').slice(0, 40) : '';   // 回訪（從訪客簿點過來的）；rb：從自己的訪客簿出來的，搭船回家要回到家門口打開訪客簿
             const random = !VISIT_Q || VISIT_Q === 'random';
             const stop = r => visitGate(r.closed ? '船還在造，碼頭還沒開。<br>造好了再來搭。'
                 : r.missing ? '找不到這座島。<br>可能是船票少了幾個字，<br>或是主人還沒上過島。'
                 : r.empty ? '附近海上還沒有別人的島。<br>過幾天再來看看。'
                 : /不認得的請求/.test(r.error || '') ? '後端還是舊版，<br>要在 Apps Script 重新部署「新版本」。' : esc(r.error || '後端沒回應'), false, home, r.closed ? 'yard' : 'dock');
             const go = r => { try { history.replaceState(null, '', selfUrl(r.key)); } catch (e) { }   // 隨機抽到的換成那座島的網址（重新整理還是同一座）
-                start({ visit: { key: r.key, name: r.name || '旅人', avatar: r.avatar || '', picture: r.picture || '', worth: r.worth || 0, demoBook: r.book, rv, rb }, save: r.save, isle: r.isle, now: r.now }); };
+                start({ visit: { key: r.key, name: r.name || '旅人', avatar: r.avatar || '', picture: r.picture || '', worth: r.worth || 0, demoBook: r.book, rv, rb, rm }, save: r.save, isle: r.isle, now: r.now }); };
             if (PREVIEW) {   // 試玩：假資料（兩座範例島），不碰後端
                 const demo = q.get('visitdemo');
-                if (demo === 'gate') { let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261205c')).json(); } catch (e) { } const h = d && d.islands && d.islands.find(x => x.key === VISIT_Q); return visitGate(VISIT_GATE(random, h && h.name), true); }
+                if (demo === 'gate') { let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261205d')).json(); } catch (e) { } const h = d && d.islands && d.islands.find(x => x.key === VISIT_Q); return visitGate(VISIT_GATE(random, h && h.name), true); }
                 if (demo === 'closed') return stop({ closed: true });
-                let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261205c')).json(); } catch (e) { }
+                let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261205d')).json(); } catch (e) { }
                 if (!d || !d.islands) return gate('讀不到試玩的範例島。', false);
                 let isl = !random && d.islands.find(x => x.key === VISIT_Q);
                 if (!isl) { const pool = d.islands.filter(x => x.key !== not); isl = pool[Math.floor(Math.random() * pool.length)] || d.islands[0]; }
@@ -859,6 +960,8 @@
             const LIVE = !!boot && !VISIT;
             let hostBook = LIVE ? boot.book || null : null;   // 拜訪小島第二階段：自己島的訪客簿摘要（家門口的紅點、好想住；islandLoad 回的 book）
             const BOOK_SEEN = 'dongbuli-xiaodao-bookseen';   // 這支手機最後一次看自己訪客簿的時間（紅點、「有 N 位客人來蓋過章」）
+            const CARD_SEEN = 'dongbuli-xiaodao-cardseen';   // 這支手機最後一次打開信箱的時間（信箱小旗子、進島紙條；明信片，第三階段）
+            function cardUnseen() { if (!hostBook || !VISIT_ON || VISIT) return 0; let seen = 0; try { seen = Number(localStorage.getItem(CARD_SEEN)) || 0; } catch (e) { } return (hostBook.cardRecent || []).filter(t => t > seen).length; }
             function bookUnseen() { if (!hostBook || !VISIT_ON || VISIT) return 0; let seen = 0; try { seen = Number(localStorage.getItem(BOOK_SEEN)) || 0; } catch (e) { } return (hostBook.recent || (hostBook.last ? [hostBook.last] : [])).filter(t => t > seen).length; }
             let myKey = LIVE ? boot.key || '' : PREVIEW ? 'preview' : '';   // 自己的玩家代號（「寄船票給朋友」的連結用；舊快取沒有，同步完就有）
             let S, money, rent = {}, shift = 0, clockOff = 0, rev = 0;   // rent：每個設施的金庫 { at, bank }；shift：試玩快轉了多久；clockOff：後端的時鐘 − 這支手機
@@ -1400,7 +1503,7 @@
             function placeTags() {
                 const off = park || roomOn;
                 {   // 島上的家：有新客人蓋章就一顆小紅點（拜訪小島第二階段審稿）
-                    const hd = $('hdot'), lv = X.level(S, 'house'), n = lv ? bookUnseen() : 0; hd.hidden = !n || off;
+                    const hd = $('hdot'), lv = X.level(S, 'house'), n = lv ? bookUnseen() + cardUnseen() : 0; hd.hidden = !n || off;
                     if (n) { const r = X.rect('house', lv); hd.style.left = ((r.x + r.w - 6 - cam.x) * cam.s) + 'px'; hd.style.top = ((r.y + 6 - cam.y) * cam.s) + 'px'; }
                 }
                 if (isleTagEl && isleLay && !isleTagEl.hidden) { isleTagEl.style.visibility = off ? 'hidden' : ''; isleTagEl.style.left = ((isleLay.x + 33 - cam.x) * cam.s) + 'px'; isleTagEl.style.top = ((isleLay.y + 16 - cam.y) * cam.s) + 'px'; }
@@ -1783,19 +1886,21 @@
                 renderDoor();
             }
             function closeDoor() { doorOn = false; $('door').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
-            function renderDoor() {
+            function renderDoor(pop) {
                 if (!doorOn) return;
                 const lv = X.level(S, 'house'), st = $('dStage').getBoundingClientRect(), info = XiaodaoDoor.SPEC[lv];
                 $('dName').textContent = X.FAC.house.levels[lv - 1];
-                const o = XiaodaoDoor.render(lv, { canvas: $('dcv'), z: 4, night: isNight(), clothes: myClothes(), mail: false, guests: XiaodaoDoor.todayGuests() });   // 白天隨機來兩三個角色，晚上回家
+                const o = XiaodaoDoor.render(lv, { canvas: $('dcv'), z: 4, night: isNight(), clothes: myClothes(), mail: VISIT_ON && !VISIT ? cardUnseen() > 0 : false, flag: VISIT_ON ? (VISIT ? guestFlag : cardUnseen() > 0) : undefined, guests: XiaodaoDoor.todayGuests() });   // 信箱：有新的明信片，小旗子豎起來、投信口露出一角信（第三階段）   // 白天隨機來兩三個角色，晚上回家
                 dspots = o.spots; dguests = o.guests || []; dscale = Math.min((st.width - 8) / o.W, (st.height - 24) / o.H);
                 $('dcv').style.width = Math.round(o.W * dscale) + 'px'; $('dcv').style.height = Math.round(o.H * dscale) + 'px';
+                placeFlag(o, pop);   // 小旗子的旗面（明信片）：有新信／作客寄出了才有
                 hostBookUI();
             }
             function doorDo(k) {
                 if (k === 'door') { roomFrom = 'door'; doorOn = false; $('door').hidden = true; openRoom(); }
                 else if (k === 'diary' && !VISIT) openDiary();   // 作客：小日記先不給看（第二階段再決定）
                 else if (k === 'vbook' && !VISIT) openVbook();   // 島主看自己的訪客簿
+                else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小日記（2026-12-01）：島上的大事自己寫進來，存檔只有代號，字在這裡寫 -----
             // 每個設施每一級各一句（2026-12-01 使用者：每個升級文案都不同）
@@ -1886,7 +1991,7 @@
                 // 點角色：說一句話（角色比門小、又坐在前面，先找）
                 const gq = dguests.find(g => px >= g.r[0] - 2 && px <= g.r[0] + g.r[2] + 2 && py >= g.r[1] - 2 && py <= g.r[1] + g.r[3] + 2);
                 if (gq) { const L = XiaodaoDoor.GUEST_SAY[gq.k]; showToast(`${XiaodaoDoor.GUEST_NAME[gq.k]}：「${L[Math.floor(Math.random() * L.length)].replace(/。$/, '')}」`); return; }
-                const hitK = (VISIT ? ['door'] : ['door', 'diary']).find(k => { const r = dspots[k]; return r && px >= r[0] - 4 && px <= r[0] + r[2] + 4 && py >= r[1] - 4 && py <= r[1] + r[3] + 4; });
+                const hitK = (VISIT ? (VISIT_ON ? ['door', 'mail'] : ['door']) : VISIT_ON ? ['door', 'diary', 'mail'] : ['door', 'diary']).find(k => { const r = dspots[k]; return r && px >= r[0] - 4 && px <= r[0] + r[2] + 4 && py >= r[1] - 4 && py <= r[1] + r[3] + 4; });
                 if (hitK) doorDo(hitK);
             });
             new ResizeObserver(() => { if (doorOn) renderDoor(); }).observe($('dStage'));
@@ -2497,7 +2602,8 @@
             if (VISIT) {
                 $('app').classList.add('visiting');
                 // 從自己的訪客簿回訪出來的：搭船回家＝回到家門口、打開訪客簿
-                const back = document.querySelector('.top .back'); back.href = VISIT.rb ? selfUrl() + (selfUrl().includes('?') ? '&' : '?') + 'home=book&just=' + encodeURIComponent(VISIT.key) : selfUrl(); back.innerHTML = '←<span class="bl">&nbsp;搭船回家</span><span class="bs">&nbsp;我的島</span>';
+                const back = document.querySelector('.top .back'); back.href = VISIT.rb ? selfUrl() + (selfUrl().includes('?') ? '&' : '?') + (VISIT.rm ? 'home=mail&card=' + encodeURIComponent(VISIT.rm) : 'home=book') + '&just=' + encodeURIComponent(VISIT.key) : selfUrl();   // 從信箱回訪的（rm）回到家門口、打開信箱停在那張
+                back.innerHTML = '←<span class="bl">&nbsp;搭船回家</span><span class="bs">&nbsp;我的島</span>';
                 const nm = Array.from(VISIT.name), ttl = document.querySelector('.top .title');   // 長名字只截名字（最多 6 個字＋…），「的小島」一定留著
                 ttl.textContent = `${nm.length > 6 ? nm.slice(0, 6).join('') + '…' : VISIT.name} 的小島`; ttl.title = `${VISIT.name} 的小島`;
                 $('money').innerHTML = '<span class="vseal">作客中</span>';
@@ -2506,11 +2612,12 @@
                 const av = VISIT.avatar && window.Avatar && Avatar.has && Avatar.has(VISIT.avatar) ? Avatar.url(VISIT.avatar) : /^https:\/\//.test(VISIT.picture || '') ? VISIT.picture : '';
                 if (av) { const im = document.createElement('img'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = av; im.onerror = () => { im.remove(); who.textContent = VISIT.name[0] || '旅'; }; who.appendChild(im); } else who.textContent = VISIT.name[0] || '旅';
                 $('tierSeal').before(who);
-                $('hint').textContent = '點兩下放大・點家可以去家門口';
+                $('hint').textContent = '點家可以去家門口・按門鈴、寄明信片';
                 // 家門口：右上角的「進屋」拿掉（留一顆看不到的佔位，房子名字才會在正中間），下面全寬「按門鈴」＋次要「搭船去下一座」；小日記第二階段再決定要不要給客人看
-                $('dIn').style.visibility = 'hidden'; $('dIn').tabIndex = -1; $('dHint').textContent = '按門鈴進屋，或直接點大門';
-                const db = $('dBtns'); db.classList.add('visit'); db.innerHTML = '<button type="button" class="btn main" data-dv="door">按門鈴</button><button type="button" class="btn" data-dv="boat">搭船去下一座</button>';
-                db.querySelector('[data-dv=door]').onclick = () => doorDo('door'); db.querySelector('[data-dv=boat]').onclick = () => boatTo(VISIT.key);
+                $('dIn').style.visibility = 'hidden'; $('dIn').tabIndex = -1; $('dHint').textContent = '按門鈴進屋・點信箱寄明信片';
+                const db = $('dBtns'); db.classList.add('visit'); db.style.gridTemplateColumns = '1fr 1fr';
+                db.innerHTML = '<button type="button" class="btn main" data-dv="door" style="grid-column:span 2">按門鈴</button><button type="button" class="btn" data-dv="post">寄明信片</button><button type="button" class="btn" data-dv="boat">搭船去下一座</button>';   // 寄明信片：第三階段
+                db.querySelector('[data-dv=door]').onclick = () => doorDo('door'); db.querySelector('[data-dv=boat]').onclick = () => boatTo(VISIT.key); db.querySelector('[data-dv=post]').onclick = () => openPost();
                 document.title = `${VISIT.name} 的小島 | 丼步喱`;
                 // 下面那一列：位置和主次固定（左邊黑色「去家門口看看」、右邊白色「搭船去下一座」），隨便搭船來的也一樣（第二輪審稿）
                 const vd = $('vtabs').querySelector('[data-v=door]'), vb = $('vtabs').querySelector('[data-v=boat]');
@@ -2575,14 +2682,15 @@
             const VMAX = 40, VBLOWN = '（這句被海風吹走了）', VDRAWER = '（這句被主人收進抽屜了）';
             let vbk = null, demo = null;   // vbk：現在打開的這座島的訪客簿
             // 跟後端 visitMsg() 一樣：去控制字元、換行，最多 40 字，像網址的整句換掉
-            function vmsgClean(v) {
+            function vmsgClean(v, max) {   // max：明信片 60 字
+                max = max || VMAX;
                 const m = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
-                if (Array.from(m).length > VMAX) return { error: `留言最多 ${VMAX} 個字` };
+                if (Array.from(m).length > max) return { error: `${max === VMAX ? '留言' : '明信片'}最多 ${max} 個字` };
                 return { msg: /https?:|www\.|:\/\/|line\.me|lin\.ee|[a-z0-9-]+\.(com|net|org|tw|io|me|ly|cc|co|xyz|app|link|info|shop|top|gl|gg)\b/i.test(m) ? VBLOWN : m };
             }
-            async function vcall(body) {
+            async function vcall(body, keepalive) {
                 if (PREVIEW) return demoCall(body);
-                let r = null; try { r = await Line.call(Object.assign({ key: VISIT ? VISIT.key : '' }, body)); } catch (e) { }
+                let r = null; try { r = await Line.call(Object.assign({ key: VISIT ? VISIT.key : '' }, body), keepalive); } catch (e) { }
                 if (!r) return { result: 'error', error: '連不到後端，等一下再試' };
                 if (r.result === 'unauthorized') return { result: 'error', error: '登入過期了，重新整理再登入一次' };
                 if (/不認得的請求/.test(r.error || '')) r.error = '後端還是舊版，要重新部署';
@@ -2599,6 +2707,10 @@
                     D.me.stamped = true; D.me.msg = m.msg; D.entries.unshift({ at: Date.now(), day: twToday(), name: '試玩的你', avatar: '', picture: '', msg: m.msg, like: D.me.liked, mine: true, vk: '' }); return out({ stamped: true }); }
                 if (b.type === 'visitLike') { if (D.me.liked) return { result: 'error', error: '已經說過好想住了' }; D.me.liked = true; D.likes++; return out({ liked: true }); }
                 if (b.type === 'visitErase') { const e = D.entries.find(x => x.id === b.id); if (e) { e.msg = ''; e.erased = 1; } return out(); }
+                // 明信片（第三階段）：試玩的信箱、寄出
+                if (b.type === 'cardSend') { if (D.me.card) return { result: 'error', error: '今天已經寄過一張給這座島了，明天再寄', sentToday: true }; const m = vmsgClean(b.msg, PC_MAX); if (m.error) return { result: 'error', error: m.error }; D.me.card = { design: b.design, msg: m.msg, day: twToday(), at: Date.now() }; return { result: 'success', sent: true, design: b.design, msg: m.msg, me: { card: D.me.card } }; }
+                if (b.type === 'cardList') return { result: 'success', cards: (D.cards || []).map(x => Object.assign({}, x)), max: PC_MAX, box: 60, to: '試玩的島主' };
+                if (b.type === 'cardToss') { D.cards = (D.cards || []).filter(x => x.id !== b.id); return { result: 'success', cards: D.cards.map(x => Object.assign({}, x)), max: PC_MAX, box: 60, tossedId: b.id, to: '試玩的島主' }; }
                 return { result: 'error', error: '不認得' };
             }
             const vday = (d, at) => { const p = String(d || '').split('-'); if (p.length === 3) return `${+p[1]}/${+p[2]}`; const t = new Date(at || 0); return `${t.getMonth() + 1}/${t.getDate()}`; };
@@ -2613,8 +2725,9 @@
                 lk.className = 'vtext' + (me.liked ? ' on' : '');
                 lk.innerHTML = me.liked ? `<i class="zseal">住</i>好想住了 <b${pop ? ' class="pop"' : ''}>${vbk.likes || 0}</b>` : `<i class="zseal">住</i>好想住 <b>${vbk.likes || 0}</b>`;
                 f.querySelector('[data-v=book]').innerHTML = `訪客簿 <b>${vbk.stamps || 0}</b>`;
+                postBtnUI();   // 明信片：今天寄過了
             }
-            function vadopt(r, pop) { if (r && r.result === 'success') { vbk = r; vfootUI(pop); if ($('sheet').classList.contains('on') && smode === 'vbook') renderSheet(); if (!VISIT) { hostBook = { last: r.last, likes: r.likes, stamps: r.stamps, recent: (r.entries || []).map(e => e.at) }; hostBookUI(); } } return r; }
+            function vadopt(r, pop) { if (r && r.result === 'success') { vbk = r; vfootUI(pop); if ($('sheet').classList.contains('on') && smode === 'vbook') renderSheet(); if (!VISIT) { hostBook = Object.assign({}, hostBook, { last: r.last, likes: r.likes, stamps: r.stamps, recent: (r.entries || []).map(e => e.at) }); hostBookUI(); } } return r; }
             async function vbookLoad() { const r = await vcall({ type: 'visitBook' }); if (r.result === 'success') vadopt(r); else if (VISIT && !r.closed) showToast(r.error || '訪客簿讀不到'); return r; }
             // 蓋章的小窗：今天還沒蓋是「蓋章」，蓋過了是「改留言」；鍵盤跳出來時（visualViewport 變矮）小窗貼著看得到的那一塊
             function openStamp() {
@@ -2663,7 +2776,7 @@
             function revisit(e) {
                 if (!e.vk) { showToast(`${e.name || '旅人'} 還沒有自己的島，船開不過去`); return; }
                 try { sessionStorage.setItem(VIA_KEY, JSON.stringify({ to: e.vk, own: !VISIT, via: VISIT ? VISIT.name : '' })); } catch (er) { }
-                location.href = selfUrl(e.vk) + '&rv=1' + (VISIT ? '' : '&rb=1');
+                location.href = selfUrl(e.vk) + '&rv=1' + (VISIT ? '' : '&rb=1') + (!VISIT && e.card ? '&rm=' + encodeURIComponent(e.card) : '');   // rm：從信箱那張明信片回訪的，回家時停在那張
             }
             let justVk = '';   // 剛回訪回來：剛去過的那一列淡淡標「剛回訪過」
             function renderVbook(body) {
@@ -2690,22 +2803,24 @@
             // 島主：家門口的「訪客簿」鈕（有新的蓋章就紅點）、標題下面一行「好想住 N」；右上角「進屋」拿掉（下面已經有一顆）
             function hostBookUI() {
                 if (VISIT || !VISIT_ON) return;
-                const b = $('dBtns').querySelector('[data-d=vbook]'); b.hidden = false; $('dBtns').style.gridTemplateColumns = '1fr 1fr 1.3fr';
+                const b = $('dBtns').querySelector('[data-d=vbook]'); b.hidden = false; $('dBtns').querySelector('[data-d=mail]').hidden = false; $('dBtns').style.gridTemplateColumns = '1fr 1fr 1fr 1.2fr';   // 訪客簿、信箱、小日記、進屋
                 $('dIn').style.visibility = 'hidden'; $('dIn').tabIndex = -1; $('dHint').textContent = '點大門也能進屋';
                 b.querySelector('.rdot').hidden = !bookUnseen();
+                const mn = cardUnseen(); $('dBtns').querySelector('[data-d=mail]').textContent = mn ? `信箱 ${mn}` : '信箱';   // 新的明信片張數（不放紅點）
                 const L = $('dLike'), n = hostBook ? hostBook.likes || 0 : 0; L.hidden = !n; L.innerHTML = `好想住 <b>${n}</b>`;
             }
             // 進自己的島：有新客人蓋章跳一張紙條（一次）
             let notified = false;
             function hostNotify() {
-                if (notified || VISIT || !VISIT_ON || !hostBook) return; const n = bookUnseen(); if (!n) return;
-                notified = true; setTimeout(function hint(k) { if (islandVisible()) showToast(`你不在的時候，有 ${n} 位客人來蓋了章・到家門口翻翻訪客簿`); else if ((k | 0) < 8) setTimeout(() => hint((k | 0) + 1), 1500); }, 4200);   // 晚一點跳（功德・山的提醒 2.5 秒先跳，不要被它蓋掉）
+                if (notified || VISIT || !VISIT_ON || !hostBook) return; const n = bookUnseen(), m = cardUnseen(); if (!n && !m) return;
+                const t = `你不在的時候，來了 ${[n ? `${n} 位客人` : '', m ? `${m} 張明信片` : ''].filter(Boolean).join('、')}・${'去門口看看'.split('').join('\u2060')}`;   // \u2060：「去門口看看」不會被拆兩行   // 客人、明信片合併在同一張；只有一種就只寫那一種
+                notified = true; setTimeout(function hint(k) { if (islandVisible()) showToast(t); else if ((k | 0) < 8) setTimeout(() => hint((k | 0) + 1), 1500); }, 4200);   // 晚一點跳（功德・山的提醒 2.5 秒先跳，不要被它蓋掉）
             }
             if (VISIT) {
                 const f = $('vfoot');
                 f.querySelector('[data-v=stamp]').onclick = openStamp; f.querySelector('[data-v=like]').onclick = doLike; f.querySelector('[data-v=book]').onclick = openVbook;
                 f.querySelector('[data-v=like]').className = 'vtext'; f.querySelector('[data-v=book]').className = 'vtext';
-                if (PREVIEW) { const d = VISIT.demoBook || {}; demo = { entries: (d.entries || []).map(x => Object.assign({}, x)), likes: d.likes || 0, me: { stamped: false, liked: false, msg: '' } }; }
+                if (PREVIEW) { const d = VISIT.demoBook || {}; demo = { entries: (d.entries || []).map(x => Object.assign({}, x)), likes: d.likes || 0, me: { stamped: false, liked: false, msg: '', card: false } }; }
                 vbookLoad();
                 if (VISIT.rv) {   // 回訪到了：從自己的訪客簿來的「換你來作客了」；從別人的訪客簿點名字來的「從○○家串門子到 △△ 的小島」
                     let via = null; try { via = JSON.parse(sessionStorage.getItem(VIA_KEY) || 'null'); sessionStorage.removeItem(VIA_KEY); } catch (e) { }
@@ -2714,16 +2829,191 @@
                 }
             } else if (VISIT_ON) {
                 hostBookUI();
-                const homeBook = new URLSearchParams(location.search).get('home') === 'book';   // 回訪完按「搭船回家」：回到家門口、打開訪客簿
-                if (homeBook) { justVk = new URLSearchParams(location.search).get('just') || ''; try { history.replaceState(null, '', selfUrl()); } catch (e) { } notified = true; setTimeout(() => { openDoor(); openVbook(); }, 500); }
+                let demoWait = null;   // 試玩：假信箱讀好了再打開
+                const hq = new URLSearchParams(location.search), home = hq.get('home');   // 回訪完按「搭船回家」：回到家門口、打開訪客簿（book）或信箱停在剛才那張（mail）
+                if (home === 'book' || home === 'mail') { justVk = hq.get('just') || ''; const card = hq.get('card') || ''; try { history.replaceState(null, '', selfUrl()); } catch (e) { } notified = true; setTimeout(async () => { if (demoWait) await demoWait; openDoor(); if (home === 'mail') openMailbox({ card }); else openVbook(); }, 500); }
                 if (PREVIEW && /[?&]bookdemo\b/.test(location.search)) {   // 試玩：假的訪客簿＋小日記多幾行訪客（?preview&bookdemo）
-                    fetch('assets/xiaodao/visit-demo.json?v=20261205c').then(r => r.json()).then(d => {
-                        const h = d.hostBook || {}; demo = { entries: (h.entries || []).map(x => Object.assign({}, x)), likes: h.likes || 0, me: {} };
+                    demoWait = fetch('assets/xiaodao/visit-demo.json?v=20261205d').then(r => r.json()).then(d => {
+                        const h = d.hostBook || {}; demo = { entries: (h.entries || []).map(x => Object.assign({}, x)), likes: h.likes || 0, me: {}, cards: (d.hostCards || []).map(x => Object.assign({}, x)) };
                         const t0 = Date.now() - 5 * 3600e3; (h.entries || []).slice().reverse().forEach((e, i) => X.diaryGuest(S, Math.max(e.at || 0, t0 + i * 600000), e.name, i));
-                        hostBook = { last: demo.entries.reduce((n, x) => Math.max(n, x.at || 0), 0), likes: demo.likes, stamps: demo.entries.length, recent: demo.entries.map(x => x.at) }; hostBookUI(); placeTags(); hostNotify();
+                        hostBook = { last: demo.entries.reduce((n, x) => Math.max(n, x.at || 0), 0), likes: demo.likes, stamps: demo.entries.length, recent: demo.entries.map(x => x.at), cards: demo.cards.length, cardRecent: demo.cards.map(x => x.at) }; hostBookUI(); placeTags(); hostNotify(); if (doorOn) renderDoor();
                     }).catch(() => { });
-                } else if (PREVIEW) hostBook = { last: 0, likes: 0, stamps: 0, recent: [] };
+                } else if (PREVIEW) hostBook = { last: 0, likes: 0, stamps: 0, recent: [], cards: 0, cardRecent: [] };
                 else hostNotify();
+            }
+
+            // ===== 拜訪小島・第三階段：明信片（2026-12-05；第一輪審稿 2026-12-05 改）=====
+            // 作客：家門口「寄明信片」（或點信箱）→ 從 6 款挑一張、背面寫幾句（最多 60 字）、投進信箱（動畫：沿弧線往信箱飛、越飛越小越轉越快，塞進信箱口，小旗子「啪」地豎起來）。每天每座島一張；寄過了那顆改「今天寄過了」，點開是唯讀的「你今天寄的」。
+            // 島主：家門口信箱有新信時小旗子豎起來（旗面是網頁疊上去的，會晃）、按鈕寫「信箱 N」；打開一張一張翻（點＝翻面、左右滑＝換張），寄件人可以點回訪；「拿去回收」按兩下、5 秒內可以復原。打開就把旗子放下。
+            const PC_MAX = 60, PC = window.XiaodaoCard;
+            let pcPick = 'night27', guestFlag = false;   // guestFlag：作客的今天寄過了，家門口的小旗子豎著
+            const pcName = k => PC ? PC.name(k) : '明信片';
+            const pcUrl = k => PC ? PC.url(k) : '';
+            // 郵戳：上半圈「二十七樓郵局」、中間日期；圓心對準郵票左下角（只蓋到郵票左下約四分之一）；三條波浪蓋銷線穿過郵票
+            let pmN = 0;
+            // 郵戳（第二輪審稿）：直徑加大約 10%，上半圈「廿七樓郵局」，字加一圈米白描邊才讀得清楚；蓋銷波浪線從郵戳往左延伸，只壓到郵票左邊約三分之一，1px、約 60% 透明度
+            const pmWave = y => { let d = `M-16 ${y}`; for (let x = -16; x < 36; x += 6) d += `q1.5 -1.4 3 0t3 0`; return d; };
+            const pcMark = d => { const id = 'pmArc' + (++pmN); return `<svg class="pmark" viewBox="0 0 68 56" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="22" cy="34" r="21.4" stroke-width="1.2"/><circle cx="22" cy="34" r="19.3" stroke-width=".45"/>
+                <path d="${pmWave(4)}${pmWave(8.2)}${pmWave(12.4)}" stroke-width=".74" stroke-opacity=".6"/><path d="M8 43h28" stroke-width=".55"/></g>
+                <path id="${id}" d="M9 34a13 13 0 0 1 26 0" fill="none"/><text font-family="Noto Sans TC, sans-serif" font-size="6.2" font-weight="500" fill="currentColor" stroke="#fbf8f2" stroke-width="1.1" stroke-opacity=".85" paint-order="stroke" letter-spacing=".8"><textPath href="#${id}" startOffset="50%" text-anchor="middle">廿七樓郵局</textPath></text>
+                <text x="22" y="40.4" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="7.6" font-weight="700" fill="currentColor" stroke="#fbf8f2" stroke-width="1.1" stroke-opacity=".85" paint-order="stroke">${esc(d)}</text></svg>`; };
+            const flipIco = '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" fill="#8e8070" aria-hidden="true"><rect x="2" y="0" width="3" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="3"/><rect x="5" y="3" width="3" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="6" width="3" height="1"/><rect x="5" y="5" width="1" height="1"/></svg>';
+            // 一張明信片（正面、背面）：to 收件人（島主名字）；背面頂端一行「明信片・二十七樓郵局」，寫字區有淡淡的橫線
+            function pcHtml(c, to, flip) {
+                const msg = c.msg === VBLOWN ? `<div class="msg gone">${VBLOWN}</div>` : c.msg ? `<div class="msg">${esc(c.msg)}</div>` : '<div class="msg gone">（背面沒有寫字，只有一個郵戳）</div>';
+                const img = pcUrl(c.design);
+                return `<div class="pc${flip ? ' flip' : ''}"><div class="pcin"><div class="face front"><img src="${img}" alt="${esc(pcName(c.design))}"><span class="pflip">${flipIco}翻面</span></div>
+                    <div class="face back"><span class="cap">明信片・二十七樓郵局</span>${msg}<div class="side"><span class="stampbox"><img src="${img}" alt=""></span>${pcMark(vday(c.day, c.at))}
+                    <p>寄給 <b>${esc(to)}</b></p><p class="isl">${esc(to === '試玩的島主' ? '試玩的小島' : to + '的小島')}</p></div></div></div></div>`;
+            }
+            // 寄明信片的小窗：今天還沒寄是挑卡＋寫字；寄過了是唯讀的「你今天寄的」
+            let vpMaxH = 0;
+            function openPost() {
+                if (!VISIT) return; hideToasts();
+                const sent = vbk && vbk.me && vbk.me.card;
+                $('vpForm').hidden = !!sent; $('vpSent').hidden = !sent;
+                if (sent) {
+                    const s = typeof sent === 'object' ? sent : {};
+                    $('vpTitle').textContent = '你今天寄的';
+                    $('vpSent').innerHTML = `<div class="psent"><p class="pcnote" style="margin:2px 0 12px">${s.design ? esc(pcName(s.design)) : ''}</p>${s.design ? `<img src="${pcUrl(s.design)}" alt="${esc(pcName(s.design))}">` : ''}
+                        <p class="pmsg${s.msg && s.msg !== VBLOWN ? '' : ' gone'}">${s.msg === VBLOWN ? VBLOWN : s.msg ? esc(s.msg) : '（背面沒有寫字，只有一個郵戳）'}</p>
+                        <p class="pcnote">郵差今天已經來收過信了，明天再寄一張給${esc(VISIT.name)}吧。</p></div>`;   // 只留右上角的「關上」（第二輪審稿）
+                } else {
+                    $('vpTitle').textContent = `寄一張明信片給${VISIT.name}`;
+                    $('vpGrid').innerHTML = (PC ? PC.LIST : []).map(c => `<button type="button" data-pc="${c.k}" class="${c.k === pcPick ? 'on' : ''}"><img src="${pcUrl(c.k)}" alt=""><span>${c.name}</span></button>`).join('');
+                    $('vpGrid').querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { pcPick = b.dataset.pc; $('vpGrid').querySelectorAll('[data-pc]').forEach(x => x.classList.toggle('on', x === b)); });
+                    $('vpMsg').placeholder = `在背面寫幾句話給${VISIT.name}，空白也寄得出去`; $('vpMsg').value = ''; pcCnt();
+                }
+                vpMaxH = 0; $('vpost').hidden = false; fitKbP();
+            }
+            // 字數；輸入框跟著內容長高（最多 4 行）；寫滿 60 字時字數變枯茶色加粗
+            function pcCnt() {
+                const ta = $('vpMsg'), n = Array.from(ta.value).length, c = $('vpCnt');
+                c.textContent = `${n}／${PC_MAX}`; c.classList.toggle('bad', n > PC_MAX); c.classList.toggle('full', n === PC_MAX);
+                ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 120) + 'px';
+            }
+            // 鍵盤跳出來（看得到的高度比最高時矮很多）：小窗貼著看得到的那一塊，六張縮成一排左右滑
+            function fitKbP() {
+                const vv = window.visualViewport, box = $('vpost'); if (box.hidden || !vv) return;
+                vpMaxH = Math.max(vpMaxH, vv.height, window.innerHeight);
+                box.style.top = vv.offsetTop + 'px'; box.style.height = vv.height + 'px'; box.classList.toggle('kb', vv.height < vpMaxH * .78);
+                const on = $('vpGrid').querySelector('.on'); if (box.classList.contains('kb') && on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
+            if (window.visualViewport) { visualViewport.addEventListener('resize', fitKbP); visualViewport.addEventListener('scroll', fitKbP); }
+            function closePost() { $('vpost').hidden = true; $('vpMsg').blur(); }
+            $('vpMsg').addEventListener('input', pcCnt); $('vpClose').onclick = closePost; $('vpNo').onclick = closePost;
+            $('vpost').addEventListener('click', e => { if (e.target === $('vpost')) closePost(); });
+            let pcBusy = false;
+            $('vpGo').onclick = async () => {
+                if (pcBusy) return; const m = vmsgClean($('vpMsg').value, PC_MAX); if (m.error) { showToast(m.error); return; }
+                pcBusy = true; $('vpGo').disabled = true;
+                const r = await vcall({ type: 'cardSend', design: pcPick, msg: m.msg }); pcBusy = false; $('vpGo').disabled = false;
+                if (r.result !== 'success') { if (r.sentToday && vbk) { vbk.me = Object.assign({}, vbk.me, { card: (r.me && r.me.card) || true }); postBtnUI(); } showToast(r.error || '寄不出去'); return; }
+                if (vbk) vbk.me = Object.assign({}, vbk.me, { card: (r.me && r.me.card) || { design: pcPick, msg: m.msg, day: twToday(), at: Date.now() } });
+                closePost(); pcFly(pcPick);
+            };
+            // 作客：家門口那顆「寄明信片」→ 寄過了改「今天寄過了」（左邊一枚小郵戳）
+            const pmini = '<svg class="pmini" viewBox="0 0 22 16" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6.6" stroke-width="1.2"/><path d="M4 8h8" stroke-width=".9"/><path d="M14 4.5q2-1.6 4 0t4 0M14 8q2-1.6 4 0t4 0M14 11.5q2-1.6 4 0t4 0" stroke-width="1"/></g></svg>';
+            function postBtnUI() {
+                if (!VISIT) return; const b = $('dBtns').querySelector('[data-dv=post]'); if (!b) return;
+                const sent = !!(vbk && vbk.me && vbk.me.card);
+                b.classList.toggle('sent', sent); b.innerHTML = sent ? `${pmini}今天寄過了` : '寄明信片';
+                if (sent && !guestFlag) { guestFlag = true; if (doorOn) renderDoor(); }
+            }
+            // 信箱上的小旗子（旗面）：疊在家門口圖上桿子頂端；pop＝「啪」地豎起來
+            function placeFlag(o, pop) {
+                const f = $('mflag'); if (!o || !o.flagAt) { f.hidden = true; return; }
+                const cb = $('dcv').getBoundingClientRect(), sb = $('dStage').getBoundingClientRect();
+                f.style.left = (cb.left - sb.left + o.flagAt[0] * dscale - .5 * dscale) + 'px'; f.style.top = (cb.top - sb.top + o.flagAt[1] * dscale - .5 * dscale) + 'px';
+                f.style.width = 10 * dscale + 'px'; f.style.height = 8 * dscale + 'px'; f.hidden = false;
+                if (pop) { f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); }
+            }
+            // 投進信箱：明信片沿弧線從畫面中間往信箱飛，越飛越小、越轉越快，最後塞進信箱口，同時小旗子豎起來（家門口沒開著就往下飛走）
+            function pcFly(k) {
+                const el = document.createElement('div'); el.className = 'pcfly'; el.innerHTML = `<img src="${pcUrl(k)}" alt="">`; document.body.appendChild(el);
+                const vw0 = window.innerWidth, vh0 = window.innerHeight, w = 180, h = 112.5, x0 = vw0 / 2, y0 = vh0 * .36;
+                let tx = vw0 / 2, ty = vh0 + 60, slot = false;
+                if (doorOn && dspots && dspots.mail) { const b = $('dcv').getBoundingClientRect(), r = dspots.mail; tx = b.left + (r[0] + r[2] / 2) * dscale; ty = b.top + (r[1] + r[3] * .3) * dscale; slot = true; }
+                const done = () => {
+                    el.remove(); showToast(`投進信箱了・等${VISIT.name}回家拆信`);
+                };
+                const flagUp = () => { guestFlag = true; postBtnUI(); if (doorOn) { renderDoor(true); const cv = $('dcv'); cv.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(2px)' }, { transform: 'translateY(0)' }], { duration: 220 }); } };
+                if (matchMedia('(prefers-reduced-motion: reduce)').matches) { flagUp(); done(); return; }
+                // 二次貝茲曲線：起點畫面中間 → 控制點往上偏 → 信箱口；角度跟 t² 走（越轉越快）、大小 1 → 0.08
+                const cx = (x0 + tx) / 2 + (tx < x0 ? -1 : 1) * vw0 * .22, cy = Math.min(y0, ty) - vh0 * .22, T = 1150, t0 = performance.now(); let popped = false;
+                el.style.transform = `translate(${x0 - w / 2}px,${y0 - h / 2}px)`; el.animate([{ opacity: 0, transform: `translate(${x0 - w / 2}px,${y0 - h / 2 + 24}px) scale(.85)` }, { opacity: 1, transform: `translate(${x0 - w / 2}px,${y0 - h / 2}px) scale(1)` }], { duration: 260, easing: 'ease-out' });
+                setTimeout(function step() {
+                    const t = Math.min(1, (performance.now() - t0 - 280) / T), e = t * t * (3 - 2 * t), u = 1 - e;
+                    if (t < 0) { requestAnimationFrame(step); return; }
+                    const px = u * u * x0 + 2 * u * e * cx + e * e * tx, py = u * u * y0 + 2 * u * e * cy + e * e * ty;
+                    const sc = 1 - .92 * e, rot = -4 + 540 * t * t, op = slot && t > .93 ? Math.max(0, 1 - (t - .93) / .07) : 1;
+                    el.style.transform = `translate(${px - w / 2}px,${py - h / 2}px) scale(${sc}) rotate(${rot}deg)`; el.style.opacity = op;
+                    if (t >= .94 && !popped) { popped = true; flagUp(); }
+                    if (t < 1) requestAnimationFrame(step); else done();
+                }, 280);
+            }
+            // 島主的信箱
+            let mbox = null, mto = '', mi = 0, mflip = false, tossArm = '', tossT = 0, mjust = '', undo = null;
+            async function openMailbox(opt) {
+                if (VISIT) return; hideToasts(); opt = opt || {};
+                try { localStorage.setItem(CARD_SEEN, String(Math.max(Date.now(), ...((hostBook && hostBook.cardRecent) || [0])))); } catch (e) { }   // 打開就把旗子放下
+                hostBookUI(); placeTags(); if (doorOn) renderDoor();
+                mi = 0; mflip = false; mbox = null; mjust = opt.card || ''; renderMail(); $('vmail').hidden = false;
+                const r = await vcall({ type: 'cardList' });
+                if (r.result !== 'success') { $('vmBody').innerHTML = `<p class="mempty">${esc(r.error || '信箱打不開')}</p>`; return; }
+                mbox = r.cards || []; mto = r.to || isleOwner(); if (hostBook) hostBook = Object.assign({}, hostBook, { cards: mbox.length, cardRecent: mbox.map(c => c.at) });
+                if (mjust) { const k = mbox.findIndex(c => c.id === mjust); if (k >= 0) mi = k; else mjust = ''; }
+                renderMail();
+            }
+            const FLIP_KEY = 'dongbuli-xiaodao-cardflip', flipTaught = () => { try { return !!localStorage.getItem(FLIP_KEY); } catch (e) { return true; } };   // 翻過一次就不再提示「點明信片翻面」
+            const mpage = d => { mi += d; mflip = false; tossArm = ''; clearTimeout(tossT); renderMail(); };
+            function renderMail() {
+                const B = $('vmBody'), n = mbox ? mbox.length : 0; $('vmTitle').textContent = mbox ? `信箱・${n} 張` : '信箱';
+                const ub = undo ? `<div class="mundo" role="status"><span>回收了</span><button type="button" data-mundo>撿回來</button></div>` : '';
+                if (!mbox) { B.innerHTML = '<p class="mempty">打開信箱中…</p>'; return; }
+                if (!n) { B.innerHTML = '<p class="mempty">信箱是空的。<br>把船票寄給朋友，請他來坐坐，順便寄張明信片。</p>' + ub; bindUndo(B); return; }
+                mi = Math.max(0, Math.min(n - 1, mi)); const c = mbox[mi], armed = tossArm === c.id, just = mjust && c.id === mjust;
+                const who = c.vk ? `<button type="button" class="vav" data-mgo aria-label="回訪">${vav(c)}</button><button type="button" class="vname" data-mgo>${esc(c.name || '旅人')}<i>›</i></button>${just ? '<span class="just">剛回訪過</span>' : ''}<button type="button" class="vgo" data-mgo><span class="lg">搭船</span>回訪 ›</button>`
+                    : `<span class="vav">${vav(c)}</span><span>${esc(c.name || '旅人')}</span><span class="noisl">還沒有島</span>`;
+                const first = c.msg === VBLOWN ? `<p class="mfirst gone">${VBLOWN}</p>` : c.msg ? `<p class="mfirst">${esc(String(c.msg).split('\n')[0])}</p>` : '<p class="mfirst gone">背面沒有寫字，只有一個郵戳</p>';
+                B.innerHTML = `<p class="pcnote" style="margin:2px 0 10px">${esc(pcName(c.design))}${flipTaught() ? '' : '・點明信片翻面'}</p>${pcHtml(c, mto || isleOwner(), mflip)}${mflip ? '' : first}
+                    <div class="mfrom">${who}</div>
+                    <button type="button" class="mtoss ${armed ? 'arm' : ''}" data-mtoss>${armed ? '真的拿去回收？' : '拿去回收'}</button>
+                    <div class="mnav"><button type="button" data-mprev ${mi ? '' : 'disabled'} aria-label="上一張">‹</button><span>第 ${mi + 1}／${n} 張</span><button type="button" data-mnext ${mi < n - 1 ? '' : 'disabled'} aria-label="下一張">›</button></div>${ub}`;
+                B.querySelector('[data-mprev]').onclick = () => mpage(-1); B.querySelector('[data-mnext]').onclick = () => mpage(1);
+                B.querySelectorAll('[data-mgo]').forEach(b => b.onclick = () => { commitToss(true); $('vmail').hidden = true; revisit({ vk: c.vk, name: c.name, card: c.id }); });
+                B.querySelector('[data-mtoss]').onclick = () => {
+                    if (tossArm !== c.id) { tossArm = c.id; clearTimeout(tossT); tossT = setTimeout(() => { tossArm = ''; if (!$('vmail').hidden) renderMail(); }, 3000); renderMail(); return; }
+                    tossArm = ''; clearTimeout(tossT); commitToss();   // 前一張還在等的先送出去
+                    undo = { card: c, at: mi, t: setTimeout(() => commitToss(), 5000) };   // 先從畫面拿掉，5 秒沒按「撿回來」才真的送出去
+                    mbox = mbox.filter(x => x.id !== c.id); mflip = false; if (mi >= mbox.length) mi = mbox.length - 1;
+                    if (hostBook) hostBook = Object.assign({}, hostBook, { cards: mbox.length, cardRecent: mbox.map(x => x.at) });
+                    renderMail();
+                };
+                bindUndo(B);
+            }
+            function bindUndo(B) { const u = B.querySelector('[data-mundo]'); if (u) u.onclick = () => { if (!undo) return; clearTimeout(undo.t); mbox.splice(Math.min(undo.at, mbox.length), 0, undo.card); mi = undo.at; mflip = false; undo = null; if (hostBook) hostBook = Object.assign({}, hostBook, { cards: mbox.length, cardRecent: mbox.map(x => x.at) }); renderMail(); }; }
+            // 真的拿去回收（5 秒到、關上信箱、離開頁面就馬上送）
+            async function commitToss(leaving) {
+                if (!undo) return; const u = undo; undo = null; clearTimeout(u.t);
+                if (!leaving && !$('vmail').hidden) renderMail();
+                const r = await vcall({ type: 'cardToss', id: u.card.id }, leaving);
+                if (r.result !== 'success') { showToast(r.error || '回收不了'); if (mbox && !mbox.some(x => x.id === u.card.id)) { mbox.splice(Math.min(u.at, mbox.length), 0, u.card); if (!$('vmail').hidden) renderMail(); } }
+            }
+            window.addEventListener('pagehide', () => commitToss(true));
+            const isleOwner = () => (window.Line && Line.profile && Line.profile.name) || (PREVIEW ? '試玩的島主' : '你');   // 明信片背面「寄給 ○○」（後端 cardList 給的 to 優先）
+            const closeMail = () => { commitToss(); $('vmail').hidden = true; tossArm = ''; clearTimeout(tossT); hostBookUI(); };
+            $('vmClose').onclick = closeMail;
+            $('vmail').addEventListener('click', e => { if (e.target === $('vmail')) closeMail(); });
+            { // 手勢：移動 <10px 算點（點在明信片上就翻面）；>40px 而且主要是左右才算滑（換張）
+                let sx = 0, sy = 0, on = false; const B = $('vmBody');
+                B.addEventListener('pointerdown', e => { if (!e.isPrimary) return; sx = e.clientX; sy = e.clientY; on = true; });
+                B.addEventListener('pointercancel', () => { on = false; });
+                B.addEventListener('pointerup', e => {
+                    if (!on || !mbox || !mbox.length) return; on = false; const dx = e.clientX - sx, dy = e.clientY - sy, pc = e.target.closest('.pc');
+                    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) { if (pc) { mflip = !mflip; pc.classList.toggle('flip', mflip); const f = B.querySelector('.mfirst'); if (f) f.hidden = mflip; if (!flipTaught()) { try { localStorage.setItem(FLIP_KEY, '1'); } catch (er) { } const t = B.querySelector('.pcnote'); if (t) t.textContent = pcName(mbox[mi].design); } } return; }
+                    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { const d = dx < 0 ? 1 : -1; if (mi + d >= 0 && mi + d < mbox.length) mpage(d); }
+                });
             }
 
             // 教學：商店、設施卡片重畫之後，再把要按的那顆框起來
