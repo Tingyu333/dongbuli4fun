@@ -281,7 +281,7 @@
         const pets = SAVE.pets.length ? SAVE.pets.map(p => PETS[p].name).join('、') : '還沒有';
         $('trial').innerHTML = PREVIEW
             ? `試玩版：不發工資、不記錄。進度存在這支手機：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><button type="button" id="resetBtn">從第一缸重新開始</button>`
-            : `工資進共用錢包：過一缸 $60,000～$160,000，四缸全過再加 $100,000；魚缸空了照玩的分鐘給出勤費。進度存在這支手機：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><span id="syncNote">${window.Line && Line.loggedIn ? '' : '用 LINE 登入才上排行榜。'}</span><a href="rank.html#fish" class="ml-1 underline underline-offset-2">看魚缸部排行榜</a><br><button type="button" id="resetBtn">從第一缸重新開始</button>`;
+            : `進度存在這支手機：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><span id="syncNote">${window.Line && Line.loggedIn ? '' : '用 LINE 登入才上排行榜。'}</span><a href="rank.html#fish" class="ml-1 underline underline-offset-2">看魚缸部排行榜</a><br><button type="button" id="resetBtn">從第一缸重新開始</button>`;
         $('resetBtn').onclick = () => { SAVE = { tank: 0, pets: [], bring: [], best: 0, run: { t: 0, lost: 0 } }; store(); $('cert').classList.add('hidden'); startTank(0); };
     }
 
