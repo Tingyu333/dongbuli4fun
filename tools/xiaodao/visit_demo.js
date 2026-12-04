@@ -101,7 +101,31 @@ function xiaowu() {
   return { key: 'demoxiaowu00', name: '小吳鴨', avatar: 'xiaowu', picture: '', save: b.S, isle: { built: 0, fairToday: false } };
 }
 
-const islands = [julie(), xiaowu()].map(d => ({ key: d.key, name: d.name, avatar: d.avatar, picture: d.picture, save: visitSave(d.save), worth: Math.round(X.worth(d.save)), isle: d.isle }));
+// 訪客簿的假資料（拜訪小島第二階段，2026-12-05）：作客時看到的、島主自己的（hostBook，給 ?preview&bookdemo 用：有長留言、被擋掉的網址、擦掉的）
+const T = (d, h, m) => Date.parse(`2026-12-${String(d).padStart(2, '0')}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00+08:00`);
+// vk：那位客人的島的代號（回訪用；有島才有，範例裡只有茱莉鴨、小吳鴨有島，其他人點了會說「島還沒蓋好」）
+const VK = { 茱莉鴨: 'demojulie000', 小吳鴨: 'demoxiaowu00' };
+const E = (id, at, name, avatar, msg, extra) => Object.assign({ id, at, day: new Date(at + 8 * 3600e3).toISOString().slice(0, 10), name, avatar, picture: '', msg, like: false, vk: VK[name] || '' }, extra || {});
+const BOOKS = {
+  demojulie000: { likes: 12, entries: [
+    E('vd01', T(5, 9, 12), '店貓', 'cat', '沙發被我睡了一個窩，不好意思。', { like: true }),
+    E('vd02', T(4, 21, 3), '雞塊', 'nugget', '展示櫃裡那把鑰匙到底開哪扇門？'),
+    E('vd06', T(4, 18, 20), '小吳鴨', 'xiaowu', '書房的書牆借我拍了一張照。'),
+    E('vd03', T(4, 15, 40), '浣熊大王', 'raccoon', '金蘿蔔借我看一下就好，真的。', { like: true }),
+    E('vd04', T(3, 11, 8), '鼴鼠', 'mole', ''),
+    E('vd05', T(2, 18, 30), '青江菜船長', 'captain', '碼頭的繩子綁得不錯，船長認證。') ] },
+  demoxiaowu00: { likes: 3, entries: [
+    E('vd13', T(5, 11, 40), '茱莉鴨', 'julie', '你家的榻榻米好好睡。'),
+    E('vd11', T(5, 8, 2), '蘋果鴨', 'appleduck', '書比我家的蘋果還多。'),
+    E('vd12', T(4, 13, 50), '坐洗部的狗', 'dog', '') ] },
+};
+const hostBook = { likes: 7, entries: [
+  E('vh01', T(5, 10, 31), '茱莉鴨', 'julie', '你家的帳篷好像比我家的別墅還舒服，今天就先借住一晚，明天再搭船回去，拜託。', { like: true }),
+  E('vh02', T(5, 9, 5), '浣熊大王', 'raccoon', '（這句被海風吹走了）'),
+  E('vh03', T(4, 22, 18), '小吳鴨', 'xiaowu', '帶了兩本書來，放在門口的木箱上。'),
+  E('vh04', T(4, 16, 0), '雞塊', 'nugget', '', { like: true }),
+  E('vh05', T(3, 12, 45), '店貓', 'cat', '', { erased: 1 }) ] };
+const islands = [julie(), xiaowu()].map(d => ({ key: d.key, name: d.name, avatar: d.avatar, picture: d.picture, save: visitSave(d.save), worth: Math.round(X.worth(d.save)), isle: d.isle, book: BOOKS[d.key] }));
 const out = path.join(__dirname, '../../assets/xiaodao/visit-demo.json');
-fs.writeFileSync(out, JSON.stringify({ note: '拜訪小島的試玩假資料（tools/xiaodao/visit_demo.js 產生的），只給 ?preview 用', islands }));
+fs.writeFileSync(out, JSON.stringify({ note: '拜訪小島的試玩假資料（tools/xiaodao/visit_demo.js 產生的），只給 ?preview 用', islands, hostBook }));
 islands.forEach(d => console.log(d.name, '房子', X.FAC.house.levels[X.level(d.save, 'house') - 1], '地', X.island(d.save).plots.length, '身價', d.worth, '存檔', JSON.stringify(d.save).length, '字'));

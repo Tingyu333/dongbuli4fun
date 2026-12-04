@@ -28,7 +28,7 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261204y"></script>
+    <script src="assets/xiaodao-rules.js?v=20261205a"></script>
     <script src="assets/xiaodao-draw.js?v=20261203j"></script>
     <script src="assets/xiaodao-fx.js?v=20261203a"></script>
     <script src="assets/xiaodao-room.js?v=20261204x"></script>
@@ -402,6 +402,90 @@
         .gate.visit a.go { color: rgb(var(--wabi-dark)); border-color: rgb(var(--wabi-dark) / .6); }
         .tstamp { display: inline-flex; align-items: center; justify-content: center; width: 50px; height: 50px; margin-bottom: 14px; border: 2.5px solid #b33a2f; border-radius: 6px; color: #b33a2f; font-family: 'Noto Serif TC', serif; font-size: 15px; line-height: 1.15; letter-spacing: .05em; text-align: center; transform: rotate(-8deg); }
         .tstamp[hidden] { display: none; }
+        /* 拜訪小島第二階段（2026-12-05）：留下足跡——蓋章、好想住、訪客簿 */
+        .vtabs { flex-direction: column; }
+        .vmain { display: flex; gap: 8px; }
+        .vfoot { display: flex; gap: 6px; }
+        .vfoot[hidden] { display: none; }
+        .vchip2 { flex: 1 1 0; min-width: 0; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 0 6px; border: 1px solid rgb(var(--wabi-sub)); border-radius: 999px; background: transparent; color: rgb(var(--wabi-dark)); font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .08em; white-space: nowrap; touch-action: manipulation; }
+        .vchip2 b { font-weight: 700; letter-spacing: .02em; }
+        .vchip2.stamp { flex: 1.25 1 0; border-color: rgb(var(--wabi-shu)); color: rgb(var(--wabi-shu)); }
+        /* 蓋過了：米白紙底、細灰框，左邊一顆實心朱色微斜的「來過」小章，字枯茶色（第一輪審稿：不要整顆實心朱色） */
+        .vchip2.stamp.done { background: rgb(var(--wabi-bg)); border-color: rgb(var(--wabi-sub)); color: rgb(var(--wabi-accent)); }
+        .vchip2.stamp.done .mseal { background: #b33a2f; border-color: #b33a2f; color: #fff; }
+        /* 好想住、訪客簿：細框白底、跟「蓋章」一樣高（第二輪審稿：看得出是按鈕，但比朱框的「蓋章」輕） */
+        .vtext { flex: 1 1 0; min-width: 0; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0 6px; border: 1px solid rgb(var(--wabi-sub)); border-radius: 999px; background: #fff; color: rgb(var(--wabi-dark)); font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .08em; white-space: nowrap; touch-action: manipulation; }
+        .vtext b { display: inline-block; font-family: 'Noto Sans TC', sans-serif; font-weight: 700; letter-spacing: .02em; }
+        html.night .vtext { background: rgb(var(--wabi-bg)); }
+        .vtext.on { background: rgb(var(--wabi-accent) / .12); }
+        .vchip2 .lg { display: inline; } @media (max-width: 380px) { .vchip2 .lg { display: none; } }   /* 375 寬「蓋過了・改留言」縮成「改留言」，小章完整留著 */
+        .vtext b.pop { animation: vpop .45s cubic-bezier(.3, 1.8, .5, 1); }
+        @keyframes vpop { 0% { transform: scale(1); } 40% { transform: scale(1.45); } 100% { transform: scale(1); } }
+        .zseal { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; box-sizing: border-box; border: 1.2px solid #b33a2f; background: transparent; color: #b33a2f; font-family: 'Noto Serif TC', serif; font-style: normal; font-size: 9.5px; line-height: 1; border-radius: 2px; transform: rotate(-6deg); }   /* 沒按：空心的小「住」章 */
+        .vtext.on .zseal { background: #b33a2f; color: #fff; }   /* 按過：實心 */
+        @media (prefers-reduced-motion: reduce) { .vtext b.pop { animation: none; } }
+        .mseal { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border: 1.5px solid currentColor; border-radius: 50%; font-family: 'Noto Serif TC', serif; font-style: normal; font-size: 8.5px; line-height: 1; letter-spacing: 0; transform: rotate(-10deg); }
+        /* 蓋章的小窗：靠上面放（鍵盤跳出來不會被擋；visualViewport 變小時跟著縮） */
+        .vmodal { position: fixed; left: 0; right: 0; top: 0; height: 100%; z-index: 45; display: flex; justify-content: center; align-items: flex-start; padding: 10vh 14px 14px; box-sizing: border-box; background: rgba(0, 0, 0, .45); overflow-y: auto; }
+        .vmodal[hidden] { display: none; }
+        .vmodal.kb { padding-top: 12px; }
+        .vbox { position: relative; width: 100%; max-width: 360px; padding: 20px 18px 16px; background: rgb(var(--wabi-bg)); border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .3); }
+        .vbox h2 { margin: 0; padding-right: 48px; font-family: 'Noto Serif TC', serif; font-weight: 500; font-size: 17px; letter-spacing: .15em; color: rgb(var(--wabi-dark)); }
+        .vbox .cx { position: absolute; right: 4px; top: 4px; min-width: 44px; min-height: 44px; border: 0; background: none; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .15em; color: rgb(var(--wabi-accent)); }
+        .vbig { display: flex; align-items: center; gap: 14px; margin: 14px 0 10px; }
+        /* 小窗裡的大章：透明底（像朱墨蓋在紙上），邊緣用 SVG 濾鏡 #vrough 弄得一點不均勻；整顆章轉角度，字是正的。
+           還沒蓋：淡淡的空心（.faint）；按「蓋章」：縮一下再彈回、變飽和朱色、隨機轉 ±6 度（--r） */
+        .bseal { --r: -8deg; position: relative; flex: none; width: 66px; height: 66px; color: #b33a2f; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Noto Serif TC', serif; font-weight: 600; font-size: 17px; line-height: 1.1; letter-spacing: .1em; transform: rotate(var(--r)); background: transparent; transition: opacity .2s, color .2s; }
+        .bseal .ring { position: absolute; inset: 0; border: 3px double currentColor; border-radius: 50%; filter: url(#vrough); }   /* 斑駁只套外圈和「來過」，日期不套 */
+        .bseal b { font-weight: inherit; filter: url(#vrough); }
+        .bseal small { font-family: 'Noto Sans TC', sans-serif; font-weight: 700; font-size: 11px; line-height: 1.1; letter-spacing: .02em; margin-top: 2px; }
+        .bseal.faint { opacity: .32; font-weight: 400; }
+        .bseal.faint .ring { border-style: dashed; border-width: 2px; }
+        html.night .bseal { color: #e06a5d; }
+        html.night .bseal.faint { opacity: .6; }   /* 夜裡還沒蓋的虛線空心章提亮 */
+        .bseal.press { animation: press .5s cubic-bezier(.3, 1.6, .5, 1); }
+        @keyframes press { 0% { transform: scale(1.12) rotate(var(--r)); opacity: .35; } 35% { transform: scale(.82) rotate(var(--r)); opacity: 1; } 70% { transform: scale(1.06) rotate(var(--r)); } 100% { transform: scale(1) rotate(var(--r)); } }
+        @media (prefers-reduced-motion: reduce) { .bseal.press { animation: none; } }
+        .vbig p { margin: 0; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; line-height: 1.7; letter-spacing: .04em; color: rgb(var(--wabi-accent)); }
+        .vta { display: block; width: 100%; box-sizing: border-box; min-height: 94px; padding: 8px 10px; border: 1px solid rgb(var(--wabi-sub)); border-radius: 4px; background: #fff; color: #2c2c2c; font-family: 'Noto Serif TC', serif; font-size: 16px; line-height: 1.6; resize: none; outline: none; -webkit-user-select: text; user-select: text; touch-action: auto; }
+        .vta:focus { border-color: rgb(var(--wabi-accent)); box-shadow: 0 0 0 1px rgb(var(--wabi-accent)); }   /* 聚焦：枯茶色框（晚上也是），不要瀏覽器的白／黑粗框 */
+        html.night .vta { background: #23272b; color: #ece6da; border-color: rgba(255, 255, 255, .18); }
+        html.night .vta:focus { border-color: #a8957d; box-shadow: 0 0 0 1px #a8957d; }
+        .vcnt { display: flex; justify-content: space-between; margin-top: 4px; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .04em; color: rgb(var(--wabi-accent)); }
+        .vcnt b { font-weight: 400; } .vcnt b.bad { color: rgb(var(--wabi-shu)); }
+        /* 訪客簿（作客、島主都用同一張，從下面滑上來的那張） */
+        .vbe { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1px solid rgb(var(--wabi-sub) / .6); }
+        .vbe .vav { flex: none; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: rgb(var(--wabi-sub)); display: flex; align-items: center; justify-content: center; font-family: 'Noto Serif TC', serif; font-size: 14px; color: rgb(var(--wabi-dark)); }
+        .vbe .vav img { width: 100%; height: 100%; object-fit: cover; }
+        .vbe .vtx { flex: 1; min-width: 0; }
+        .vbe .vnm { display: flex; align-items: center; gap: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 12.5px; letter-spacing: .04em; color: rgb(var(--wabi-dark)); }
+        .vbe .vnm span, .vbe .vnm .vname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        .vbe .vname { padding: 4px 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; text-align: left; touch-action: manipulation; }
+        .vbe .vname i { font-style: normal; margin-left: 3px; color: rgb(var(--wabi-accent)); }
+        .vbe button.vav { padding: 0; border: 0; touch-action: manipulation; }
+        /* 回訪：名字那行右邊輕的枯茶色文字「搭船回訪 ›」（沒有框，點擊範圍至少 36px 高） */
+        .vbe .vgo { flex: none; margin-left: auto; min-height: 36px; padding: 0 0 0 10px; border: 0; background: none; color: rgb(var(--wabi-accent)); font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .08em; white-space: nowrap; touch-action: manipulation; }
+        .vbe .vgo .lg { display: inline; } @media (max-width: 380px) { .vbe .vgo .lg { display: none; } }
+        .vbe .vnm { min-height: 36px; }
+        .vbe .noisl { margin: 2px 0 0; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .06em; color: rgb(var(--wabi-accent) / .7); }
+        .vbe .just { margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: rgb(var(--wabi-accent) / .12); font-family: 'Noto Sans TC', sans-serif; font-size: 10.5px; letter-spacing: .06em; color: rgb(var(--wabi-accent)); white-space: nowrap; }
+        .vbe.justv { background: rgb(var(--wabi-accent) / .05); }
+        .vbe .verase { display: inline-flex; align-items: center; min-height: 32px; margin-top: 6px; padding: 0 12px 0 0; border: 0; background: none; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .08em; color: rgb(var(--wabi-accent) / .75); touch-action: manipulation; }
+        .vbe .verase.arm { color: rgb(var(--wabi-dark)); font-weight: 700; }   /* 「真的擦掉？」墨色加粗（不要朱色） */
+        .vbe .vnm time { flex: none; font-size: 11px; color: rgb(var(--wabi-accent)); }
+        .vbe .vnm .mseal { flex: none; width: 20px; height: 20px; font-size: 8px; color: #b33a2f; }
+        .vbe .vmsg { margin: 4px 0 0; font-family: 'Noto Serif TC', serif; font-size: 13.5px; line-height: 1.7; letter-spacing: .03em; color: rgb(var(--wabi-text)); word-break: break-word; }
+        .vbe .vmsg.gone { font-family: 'Noto Sans TC', sans-serif; font-size: 12px; color: rgb(var(--wabi-accent) / .75); }   /* 被海風吹走、被主人收進抽屜：同一種淡灰小字 */
+        .vbhead { margin: 2px 0 4px; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; line-height: 1.7; letter-spacing: .04em; color: rgb(var(--wabi-accent)); }
+        .vbhead b { font-weight: 500; color: rgb(var(--wabi-dark)); }
+        /* 島主家門口：訪客簿鈕的紅點、好想住幾個 */
+        .rdot { position: absolute; top: 6px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: #d23b2c; box-shadow: 0 0 0 2px rgb(var(--wabi-bg)); }
+        .dbtns .btn { position: relative; }
+        .dlike { margin: -2px 0 4px; text-align: center; font-family: 'Noto Sans TC', sans-serif; font-size: 11.5px; letter-spacing: .12em; color: #c9b9a0; }   /* 家門口標題正下方一行純文字「好想住 7」 */
+        .dlike[hidden] { display: none; }
+        .dlike b { font-weight: 700; color: #f3ead8; }
+        .hdot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #b33a2f; box-shadow: 0 0 0 1px #fcfaf8; z-index: 4; pointer-events: none; }   /* 島上的家：有新客人蓋章 */
+        .hdot[hidden] { display: none; }
         .gart { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; max-width: 560px; margin: 0 auto; display: block; image-rendering: pixelated; pointer-events: none; }
         @media (prefers-reduced-motion: reduce) { .card, .sheet, .sheet-in { transition: none; } }
     </style>
@@ -452,6 +536,7 @@
             <button type="button" id="zoomOut" class="zoomout" hidden aria-label="縮回去看全島">－</button>
             <div id="pin" class="pin" hidden>這一塊</div>
             <div id="rtags"></div>
+            <i id="hdot" class="hdot" hidden aria-hidden="true"></i>
             <p id="syncTag" class="synctag" hidden>同步中…</p>
             <div id="tutPin" class="pin tutpin" hidden>點這裡</div>
             <div id="tut" class="tut" hidden><b id="tutN"></b><span id="tutT"></span><button type="button" id="tutSkip">略過</button></div>
@@ -466,8 +551,9 @@
         <!-- 家門口（2026-11-23）：島上點家先到這裡，點大門進屋 -->
         <div id="door" class="room" hidden>
             <div class="rbar"><span><button type="button" id="dBack">← 回島上</button></span><b id="dName"></b><span><button type="button" class="main" id="dIn">進屋</button></span></div>
+            <p id="dLike" class="dlike" hidden></p>
             <div id="dStage" class="rstage"><canvas id="dcv" aria-label="家門口"></canvas><p id="dHint" class="rhint">按下面的「進屋」進去，也可以直接點大門</p></div>
-            <div class="rpanel"><div class="dbtns" id="dBtns"><button type="button" class="btn" data-d="diary">小日記</button><button type="button" class="btn main" data-d="door">進屋</button></div></div>
+            <div class="rpanel"><div class="dbtns" id="dBtns"><button type="button" class="btn" data-d="vbook" hidden>訪客簿<i class="rdot" hidden></i></button><button type="button" class="btn" data-d="diary">小日記</button><button type="button" class="btn main" data-d="door">進屋</button></div></div>
         </div>
 
         <div id="room" class="room" hidden>
@@ -485,8 +571,16 @@
         </nav>
         <!-- 拜訪小島（2026-12-05）：作客時下面四顆換成這兩顆（一般「去家門口看看」是主鈕；「隨便搭一班船」來的反過來）。第二階段的「訪客簿」「好想住」之後放這一排 -->
         <nav id="vtabs" class="vtabs" aria-label="作客" hidden>
-            <button type="button" class="btn main" data-v="door">去家門口看看</button>
-            <button type="button" class="btn" data-v="boat">搭船去下一座</button>
+            <!-- 第二階段（2026-12-05）：留下足跡——蓋章、好想住、訪客簿 -->
+            <div id="vfoot" class="vfoot" hidden>
+                <button type="button" class="vchip2 stamp" data-v="stamp"></button>
+                <button type="button" class="vchip2" data-v="like"></button>
+                <button type="button" class="vchip2" data-v="book"></button>
+            </div>
+            <div class="vmain">
+                <button type="button" class="btn main" data-v="door">去家門口看看</button>
+                <button type="button" class="btn" data-v="boat">搭船去下一座</button>
+            </div>
         </nav>
     </div>
 
@@ -515,6 +609,20 @@
             <span class="up-seal">樓梯</span>
             <p id="stAskText"></p>
             <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn main" id="stAskBuy" style="width:100%">買下</button><button type="button" class="btn" id="stAskNo" style="width:100%">不要</button></div>
+        </div>
+    </div>
+
+    <!-- 蓋章那顆章的邊緣：一點不均勻的斑駁（像朱墨蓋在紙上） -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="vrough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2"/></filter></svg>
+    <!-- 蓋章（拜訪小島第二階段）：靠上面的小窗，鍵盤跳出來不會被擋 -->
+    <div id="vstamp" class="vmodal" hidden role="dialog" aria-label="蓋章">
+        <div class="vbox">
+            <button type="button" class="cx" id="vsClose">關上</button>
+            <h2 id="vsTitle">蓋章</h2>
+            <div class="vbig"><span class="bseal faint" id="vsSeal"><i class="ring"></i><b>來過</b><small id="vsDate"></small></span><p id="vsNote"></p></div>
+            <textarea id="vsMsg" class="vta" rows="3" maxlength="40" placeholder="留一句話（選填）" aria-label="留一句話"></textarea>
+            <div class="vcnt"><span>不能放連結，像網址的會被海風吹走</span><b id="vsCnt">0／40</b></div>
+            <div class="btns"><button type="button" class="btn" id="vsNo">先不要</button><button type="button" class="btn main" id="vsGo">蓋章</button></div>
         </div>
     </div>
 
@@ -586,12 +694,15 @@
         function selfUrl(visit, not) {
             const q = new URLSearchParams(location.search), out = [];
             if (PREVIEW) out.push('preview'); if (BETA) out.push('beta');
-            ['season', 'isle'].forEach(k => { if (PREVIEW && q.get(k) != null) out.push(k + '=' + encodeURIComponent(q.get(k))); });
+            ['season', 'isle', 'bookdemo'].forEach(k => { if (PREVIEW && q.get(k) != null) out.push(q.get(k) === '' ? k : k + '=' + encodeURIComponent(q.get(k))); });   // bookdemo：試玩的假訪客簿（回訪回來還在）
             if (visit != null) out.push('visit=' + encodeURIComponent(visit));
             if (not) out.push('not=' + encodeURIComponent(not));
             return 'xiaodao.html' + (out.length ? '?' + out.join('&') : '');
         }
-        { const t0 = window.showToast; if (typeof t0 === 'function') window.showToast = m => { document.querySelectorAll('body > .toast').forEach(e => e.remove()); t0(m); }; }   // 小島頁（2026-12-04 審稿）：新的紙條出來先把舊的收掉，不要好幾張疊成一團（共用的 theme.js 不動）
+        { const t0 = window.showToast; if (typeof t0 === 'function') window.showToast = m => { document.querySelectorAll('body > .toast').forEach(e => e.remove()); t0(m);
+            // 2026-12-05 拜訪小島審稿：紙條不要蓋到左上角「夜」鈕——放到島（或家門口、屋內那條深色標題）下面一點
+            try { const t = document.querySelector('body > .toast:last-of-type'), app = $('app'); if (t && app && !app.hidden) { const box = [$('view'), $('door'), $('room')].find(e => e && !e.hidden); if (box) t.style.top = Math.max(96, Math.round(box.getBoundingClientRect().top + 54)) + 'px'; } } catch (e) { } }; }
+        const hideToasts = () => document.querySelectorAll('body > .toast').forEach(e => e.remove());   // 打開小窗、卡片時先把紙條收掉   // 小島頁（2026-12-04 審稿）：新的紙條出來先把舊的收掉，不要好幾張疊成一團（共用的 theme.js 不動）
         if (PREVIEW) { const m = /[?&]season=(xmas|cny|duanwu|qixi|zhongqiu|halloween)\b/.exec(location.search); if (m) X.setNow(Date.parse({ cny: '2027-02-01T12:00:00+08:00', duanwu: '2027-06-01T12:00:00+08:00', qixi: '2027-08-01T20:00:00+08:00', zhongqiu: '2027-09-08T20:00:00+08:00', halloween: '2027-10-15T20:00:00+08:00' }[m[1]] || '2026-12-15T12:00:00+08:00')); }   // 試玩：網址加 &season=cny 假裝是過年、&season=duanwu 假裝是端午前（2027-06-01）、&season=qixi 假裝是七夕前（2027-08-01）、&season=zhongqiu 假裝是中秋前（2027-09-08）、&season=halloween 假裝是萬聖節的 10 月（2027-10-15）（只影響這支手機的試玩）
         const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
         const NUM = ['', '壹', '貳', '參', '肆', '伍'];
@@ -668,18 +779,19 @@
         async function visitBoot() {
             $('gateH').textContent = '搭船串門子';
             const q = new URLSearchParams(location.search), not = q.get('not') || '', home = { t: '回我的島', go: () => { location.href = selfUrl(); } };
+            const rv = q.get('rv') === '1', rb = q.get('rb') === '1';   // 回訪（從訪客簿點過來的）；rb：從自己的訪客簿出來的，搭船回家要回到家門口打開訪客簿
             const random = !VISIT_Q || VISIT_Q === 'random';
             const stop = r => visitGate(r.closed ? '船還在造，碼頭還沒開。<br>造好了再來搭。'
                 : r.missing ? '找不到這座島。<br>可能是船票少了幾個字，<br>或是主人還沒上過島。'
                 : r.empty ? '附近海上還沒有別人的島。<br>過幾天再來看看。'
                 : /不認得的請求/.test(r.error || '') ? '後端還是舊版，<br>要在 Apps Script 重新部署「新版本」。' : esc(r.error || '後端沒回應'), false, home, r.closed ? 'yard' : 'dock');
             const go = r => { try { history.replaceState(null, '', selfUrl(r.key)); } catch (e) { }   // 隨機抽到的換成那座島的網址（重新整理還是同一座）
-                start({ visit: { key: r.key, name: r.name || '旅人', avatar: r.avatar || '', picture: r.picture || '', worth: r.worth || 0 }, save: r.save, isle: r.isle, now: r.now }); };
+                start({ visit: { key: r.key, name: r.name || '旅人', avatar: r.avatar || '', picture: r.picture || '', worth: r.worth || 0, demoBook: r.book, rv, rb }, save: r.save, isle: r.isle, now: r.now }); };
             if (PREVIEW) {   // 試玩：假資料（兩座範例島），不碰後端
                 const demo = q.get('visitdemo');
-                if (demo === 'gate') { let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261205a')).json(); } catch (e) { } const h = d && d.islands && d.islands.find(x => x.key === VISIT_Q); return visitGate(VISIT_GATE(random, h && h.name), true); }
+                if (demo === 'gate') { let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261205c')).json(); } catch (e) { } const h = d && d.islands && d.islands.find(x => x.key === VISIT_Q); return visitGate(VISIT_GATE(random, h && h.name), true); }
                 if (demo === 'closed') return stop({ closed: true });
-                let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261205a')).json(); } catch (e) { }
+                let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261205c')).json(); } catch (e) { }
                 if (!d || !d.islands) return gate('讀不到試玩的範例島。', false);
                 let isl = !random && d.islands.find(x => x.key === VISIT_Q);
                 if (!isl) { const pool = d.islands.filter(x => x.key !== not); isl = pool[Math.floor(Math.random() * pool.length)] || d.islands[0]; }
@@ -745,6 +857,9 @@
             const TRIAL_KEY = 'dongbuli-xiaodao-preview3', TRIAL_MONEY = 50000000;
             const VISIT = boot && boot.visit ? boot.visit : null;   // 拜訪別人的島（2026-12-05）：唯讀，不存、不送後端、不碰錢包
             const LIVE = !!boot && !VISIT;
+            let hostBook = LIVE ? boot.book || null : null;   // 拜訪小島第二階段：自己島的訪客簿摘要（家門口的紅點、好想住；islandLoad 回的 book）
+            const BOOK_SEEN = 'dongbuli-xiaodao-bookseen';   // 這支手機最後一次看自己訪客簿的時間（紅點、「有 N 位客人來蓋過章」）
+            function bookUnseen() { if (!hostBook || !VISIT_ON || VISIT) return 0; let seen = 0; try { seen = Number(localStorage.getItem(BOOK_SEEN)) || 0; } catch (e) { } return (hostBook.recent || (hostBook.last ? [hostBook.last] : [])).filter(t => t > seen).length; }
             let myKey = LIVE ? boot.key || '' : PREVIEW ? 'preview' : '';   // 自己的玩家代號（「寄船票給朋友」的連結用；舊快取沒有，同步完就有）
             let S, money, rent = {}, shift = 0, clockOff = 0, rev = 0;   // rent：每個設施的金庫 { at, bank }；shift：試玩快轉了多久；clockOff：後端的時鐘 − 這支手機
             const nowMs = () => Date.now() + (LIVE ? clockOff : shift);
@@ -768,7 +883,7 @@
                 $('resetTrial').onclick = () => { try { localStorage.removeItem(TRIAL_KEY); localStorage.removeItem('dongbuli-xiaodao-tut'); localStorage.removeItem('dongbuli-xiaodao-seen'); } catch (e) { } tutStep = 0; tutFlags.door = tutFlags.rent = false; loadTrial(); sel = null; closeCard(); rebuild(true); refreshTags(); showToast('島回到第一天了'); };
             }
             // 上次的島存一份在這支手機（下次打開先畫這個）
-            function cacheWrite(r) { if (r.key) myKey = r.key; try { localStorage.setItem(CACHE_KEY, JSON.stringify({ who: whoAmI(), boot: { save: r.save, rev: r.rev, rent: r.rent || {}, now: r.now, wallet: r.wallet, ledger: r.ledger, key: myKey } })); } catch (e) { } }
+            function cacheWrite(r) { if (r.key) myKey = r.key; if ('book' in r) hostBook = r.book || null; try { localStorage.setItem(CACHE_KEY, JSON.stringify({ who: whoAmI(), boot: { save: r.save, rev: r.rev, rent: r.rent || {}, now: r.now, wallet: r.wallet, ledger: r.ledger, key: myKey, book: hostBook } })); } catch (e) { } }
             // 先畫了上次的島：背景跟後端要最新的
             async function bgSync() {
                 const res = await loadIsland();
@@ -779,9 +894,10 @@
                 const r = res.data;
                 clockOff = r.now - Date.now(); mirrorLedger(r); Wallet.adopt(r.wallet);
                 if (r.rev !== rev) { rev = r.rev; queue.length = 0; gachaAbort(''); adoptSave(r.save); }   // 另一支手機動過（排著的就丟掉）
+                else if (!queue.length) { const sv = X.clean(r.save); if (JSON.stringify(sv) !== JSON.stringify(S)) { if (visKey(sv) === visKey(S)) S = sv; else adoptSave(r.save); } }   // 版本一樣、內容不一樣：客人來蓋章時後端在小日記多寫一行（不加版本號）
                 adoptRent(r.rent);   // 還在同步就先收了租：排著的收租再套一次（換島的話上面已經丟掉了）
                 money = r.wallet.money - pendingCost(); cacheWrite(r);
-                synced = true; $('syncTag').hidden = true;
+                synced = true; $('syncTag').hidden = true; hostNotify(); placeTags();   // 拜訪小島：同步完有新客人蓋章就跳紙條、家上面一顆紅點
                 renderTop(); refreshUI(); refreshTags(); flush();
             }
             // 會員中心「花掉」拆出小島用的（跟公司一樣存一份在這支手機）
@@ -842,6 +958,7 @@
                 rent = r.rent || {}; clockOff = r.now - Date.now(); mirrorLedger(r); Wallet.adopt(r.wallet); money = r.wallet.money; cacheWrite(r);
                 if (r.isle) { const k0 = JSON.stringify(isleInfo); isleRead(r.isle); if (JSON.stringify(isleInfo) !== k0 && out) { isleBuild(); clampCam(); draw(); } }
                 if (force || r.rev !== rev) { rev = r.rev; adoptSave(r.save); }
+                else { const sv = X.clean(r.save); if (JSON.stringify(sv) !== JSON.stringify(S)) { if (visKey(sv) === visKey(S)) S = sv; else adoptSave(r.save); } }   // 客人蓋章寫的小日記（版本號不變）
                 renderTop(); refreshUI(); refreshTags();
             }
             if (LIVE) {
@@ -1144,6 +1261,7 @@
 
             // ----- 卡片 -----
             const card = $('card');
+            { let was = false; new MutationObserver(() => { const on = card.classList.contains('on'); if (on && !was) hideToasts(); was = on; }).observe(card, { attributes: true, attributeFilter: ['class'] }); }   // 卡片跳出來時先把紙條收掉（2026-12-05 審稿）
             function closeCard() { card.classList.remove('on'); card.classList.remove('vcard'); if (VISIT) vcardSync(); if (sel) { sel = null; } if (!zoomed()) fit(); else draw(); }
             // 作客的卡片：外面一層淡灰（點了關）、下面固定那一列先藏起來（不要兩顆黑主鈕同時出現）
             function vcardSync() { const on = card.classList.contains('on'); $('cdim').hidden = !on; if (!doorOn && !roomOn) $('vtabs').hidden = on; }
@@ -1281,6 +1399,10 @@
             }
             function placeTags() {
                 const off = park || roomOn;
+                {   // 島上的家：有新客人蓋章就一顆小紅點（拜訪小島第二階段審稿）
+                    const hd = $('hdot'), lv = X.level(S, 'house'), n = lv ? bookUnseen() : 0; hd.hidden = !n || off;
+                    if (n) { const r = X.rect('house', lv); hd.style.left = ((r.x + r.w - 6 - cam.x) * cam.s) + 'px'; hd.style.top = ((r.y + 6 - cam.y) * cam.s) + 'px'; }
+                }
                 if (isleTagEl && isleLay && !isleTagEl.hidden) { isleTagEl.style.visibility = off ? 'hidden' : ''; isleTagEl.style.left = ((isleLay.x + 33 - cam.x) * cam.s) + 'px'; isleTagEl.style.top = ((isleLay.y + 16 - cam.y) * cam.s) + 'px'; }
                 placeTut();
                 X.FAC_KEYS.forEach(k => {
@@ -1523,10 +1645,10 @@
             let smode = 'shop', stab = 'fac', vkind = 'garage', sellArm = null;
             const sheet = $('sheet');
             const TABS = { shop: [['plot', '地'], ['fac', '設施'], ['veh', '載具'], ['furn', '家具'], ['cloth', '衣服']], depot: [['veh', '載具'], ['furn', '家具'], ['cloth', '衣服'], ['coll', '藏品']],
-                gacha: [['g', '扭蛋機'], ['odds', '機率']], book: [['all', '總覽'], ['car', '車'], ['boat', '船'], ['plane', '飛機'], ['rocket', '火箭'], ['furn', '家具'], ['cloth', '衣服'], ['coll', '藏品']], hold: [['h', '裡面']] };
+                gacha: [['g', '扭蛋機'], ['odds', '機率']], vbook: [['b', '訪客簿']], book: [['all', '總覽'], ['car', '車'], ['boat', '船'], ['plane', '飛機'], ['rocket', '火箭'], ['furn', '家具'], ['cloth', '衣服'], ['coll', '藏品']], hold: [['h', '裡面']] };
             const LATER = {};
-            const SHEET_TITLE = { shop: '商店', depot: '倉庫', gacha: '扭蛋', book: '圖鑑', hold: '收納' };
-            function openSheet(mode, t) { onceHint('sheet-' + (mode || 'shop')); if (!t && (mode || 'shop') === 'shop' && tutStep < TUT.length && TUT[tutStep].st) { t = TUT[tutStep].st; if (TUT[tutStep].vk) vkind = TUT[tutStep].vk; } smode = mode || 'shop'; if (t) stab = t; else stab = (TABS[smode] || TABS.shop)[0][0]; renderSheet(); $('sheetBody').scrollTop = 0; sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); }
+            const SHEET_TITLE = { shop: '商店', depot: '倉庫', gacha: '扭蛋', book: '圖鑑', hold: '收納', vbook: '訪客簿' };
+            function openSheet(mode, t) { hideToasts(); onceHint('sheet-' + (mode || 'shop')); if (!t && (mode || 'shop') === 'shop' && tutStep < TUT.length && TUT[tutStep].st) { t = TUT[tutStep].st; if (TUT[tutStep].vk) vkind = TUT[tutStep].vk; } smode = mode || 'shop'; if (t) stab = t; else stab = (TABS[smode] || TABS.shop)[0][0]; renderSheet(); $('sheetBody').scrollTop = 0; sheet.classList.add('on'); sheet.setAttribute('aria-hidden', 'false'); }
             function closeSheet() { sheet.classList.remove('on'); sheet.setAttribute('aria-hidden', 'true'); }
             $('sheetClose').onclick = closeSheet;
             $('worthBtn').onclick = () => { if (!VISIT) openSheet('book', 'all'); };
@@ -1551,7 +1673,7 @@
             const kindChips = () => `<div class="subk">${KINDS.map(k => `<button type="button" class="stab ${vkind === k ? 'on' : ''}" data-kind="${k}">${KIND[k].n}</button>`).join('')}</div>`;
             function renderSheet() {
                 $('sheetTitle').textContent = SHEET_TITLE[smode] || '商店';
-                $('sheet').querySelector('.sheet-in').classList.remove('flash');
+                $('sheet').querySelector('.sheet-in').classList.remove('flash'); $('stabs').hidden = false;
                 if (!TABS[smode].some(([k, , l]) => k === stab && !l)) stab = TABS[smode][0][0];
                 $('stabs').innerHTML = TABS[smode].map(([k, n, l]) => `<button type="button" class="stab ${l ? 'later' : ''} ${k === stab ? 'on' : ''}" data-s="${k}">${n}</button>`).join('');
                 const body = $('sheetBody'), t = X.tierOf(S), n = X.island(S).plots.length;
@@ -1621,6 +1743,7 @@
                 if (smode === 'gacha') renderGacha(body);
                 if (smode === 'book') renderBook(body);
                 if (smode === 'hold') renderHold(body);
+                if (smode === 'vbook') renderVbook(body);
                 body.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { vkind = b.dataset.kind; renderSheet(); });
             }
             document.querySelector('.tabs').addEventListener('click', e => {
@@ -1667,10 +1790,12 @@
                 const o = XiaodaoDoor.render(lv, { canvas: $('dcv'), z: 4, night: isNight(), clothes: myClothes(), mail: false, guests: XiaodaoDoor.todayGuests() });   // 白天隨機來兩三個角色，晚上回家
                 dspots = o.spots; dguests = o.guests || []; dscale = Math.min((st.width - 8) / o.W, (st.height - 24) / o.H);
                 $('dcv').style.width = Math.round(o.W * dscale) + 'px'; $('dcv').style.height = Math.round(o.H * dscale) + 'px';
+                hostBookUI();
             }
             function doorDo(k) {
                 if (k === 'door') { roomFrom = 'door'; doorOn = false; $('door').hidden = true; openRoom(); }
                 else if (k === 'diary' && !VISIT) openDiary();   // 作客：小日記先不給看（第二階段再決定）
+                else if (k === 'vbook' && !VISIT) openVbook();   // 島主看自己的訪客簿
             }
             // ----- 小日記（2026-12-01）：島上的大事自己寫進來，存檔只有代號，字在這裡寫 -----
             // 每個設施每一級各一句（2026-12-01 使用者：每個升級文案都不同）
@@ -1713,8 +1838,13 @@
                 const i = X.VEH_KEYS.filter(q => X.VEH[q].fac === v.fac && X.VEH[q].g === v.g && X.VEH[q].price >= 50000).indexOf(k);
                 return list[Math.max(0, i) % list.length](v.name, p);
             }
+            // 有人來蓋章（2026-12-05）：每次寫法不一樣（存檔裡記第幾種），同一天第 4 位起合併成「又來了 N 位」
+            const GUEST_LINES = [n => `${n} 搭船來島上玩，臨走前回頭看了好幾次。`, n => `${n} 來串門子，在門口坐了一下才走。`, n => `門鈴響了，是 ${n}。泡了一壺茶，聊了好一陣子。`,
+                n => `${n} 來島上逛了一圈，鞋底都是沙。`, n => `${n} 在訪客簿上蓋了章，墨還沒乾。`, n => `${n} 繞到家門口，在門外探頭探腦了好一陣子。`];
             function diaryText(e) {
                 const [m, c, a, b] = e, nm = (T, k) => (T[k] || {}).name || '某樣東西';
+                if (c === 'guest') return (GUEST_LINES[(Number(b) || 0) % GUEST_LINES.length])(String(a || '旅人'));   // 拜訪小島第二階段：有人來蓋章（畫的時候整行會過 esc）
+                if (c === 'guests') { const n = Number(a) || 1; return n === 1 ? '後來又來了一位朋友。' : n <= 4 ? `今天陸續又來了 ${n} 位朋友。` : `今天陸續又來了 ${n} 位朋友，門口都被踩出一條路了。`; }
                 if (c === 'plot1') return '買下第一塊地。海岸線往外長了一點，螃蟹好像有點不爽。';
                 if (c === 'tier') { const u = unlockText(a); return `島升到「${(X.TIERS[a] || {}).name || ''}」。${u ? u + '。' : ''}${DIARY_TIER[a] || ''}`; }
                 if (c === 'build') { const f = X.FAC[a]; if (!f) return '蓋了點東西。'; return (DIARY_BUILD[a] || {})[b] || (b > 1 ? `${f.levels[b - 2]}升級成${f.levels[b - 1]}。` : `蓋了${f.levels[b - 1]}。`); }
@@ -2366,7 +2496,8 @@
             const boatTo = not => { location.href = selfUrl('random', not); };
             if (VISIT) {
                 $('app').classList.add('visiting');
-                const back = document.querySelector('.top .back'); back.href = selfUrl(); back.innerHTML = '←<span class="bl">&nbsp;搭船回家</span><span class="bs">&nbsp;我的島</span>';
+                // 從自己的訪客簿回訪出來的：搭船回家＝回到家門口、打開訪客簿
+                const back = document.querySelector('.top .back'); back.href = VISIT.rb ? selfUrl() + (selfUrl().includes('?') ? '&' : '?') + 'home=book&just=' + encodeURIComponent(VISIT.key) : selfUrl(); back.innerHTML = '←<span class="bl">&nbsp;搭船回家</span><span class="bs">&nbsp;我的島</span>';
                 const nm = Array.from(VISIT.name), ttl = document.querySelector('.top .title');   // 長名字只截名字（最多 6 個字＋…），「的小島」一定留著
                 ttl.textContent = `${nm.length > 6 ? nm.slice(0, 6).join('') + '…' : VISIT.name} 的小島`; ttl.title = `${VISIT.name} 的小島`;
                 $('money').innerHTML = '<span class="vseal">作客中</span>';
@@ -2434,6 +2565,165 @@
                     const u = 'https://line.me/R/share?text=' + encodeURIComponent(t.all);
                     if (!window.open(u, '_blank')) location.href = u;
                 };
+            }
+
+            // ===== 拜訪小島・第二階段：留下足跡（2026-12-05；第一輪審稿後加「回訪」）=====
+            // 作客：下面多一排「蓋章」（主角）、「好想住＋ N」「訪客簿 N」（矮的文字鈕）；蓋章每天一次，可以留一句話（最多 40 字，當天可以改），好想住每天一次。
+            // 島主：家門口「訪客簿」（有新的蓋章就紅點，島上的家也一顆），打開看最近 50 筆：每筆「回訪」（搭船去那位客人的島）、留言可以擦掉（章留著）；
+            //   家門口標題下面一行「好想住 N」。進自己的島時有新客人蓋章跳「有 N 位客人來蓋過章」。
+            // 不給任何獎勵、不碰錢包。正式走後端 visitBook／visitStamp／visitLike／visitErase；試玩用 assets/xiaodao/visit-demo.json 的假資料（只在記憶體）
+            const VMAX = 40, VBLOWN = '（這句被海風吹走了）', VDRAWER = '（這句被主人收進抽屜了）';
+            let vbk = null, demo = null;   // vbk：現在打開的這座島的訪客簿
+            // 跟後端 visitMsg() 一樣：去控制字元、換行，最多 40 字，像網址的整句換掉
+            function vmsgClean(v) {
+                const m = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+                if (Array.from(m).length > VMAX) return { error: `留言最多 ${VMAX} 個字` };
+                return { msg: /https?:|www\.|:\/\/|line\.me|lin\.ee|[a-z0-9-]+\.(com|net|org|tw|io|me|ly|cc|co|xyz|app|link|info|shop|top|gl|gg)\b/i.test(m) ? VBLOWN : m };
+            }
+            async function vcall(body) {
+                if (PREVIEW) return demoCall(body);
+                let r = null; try { r = await Line.call(Object.assign({ key: VISIT ? VISIT.key : '' }, body)); } catch (e) { }
+                if (!r) return { result: 'error', error: '連不到後端，等一下再試' };
+                if (r.result === 'unauthorized') return { result: 'error', error: '登入過期了，重新整理再登入一次' };
+                if (/不認得的請求/.test(r.error || '')) r.error = '後端還是舊版，要重新部署';
+                return r;
+            }
+            // 試玩：假的訪客簿（作客是範例島的、島主是 visit-demo.json 的 hostBook），只在記憶體；自己那筆排最上面
+            function demoCall(b) {
+                const D = demo || (demo = { entries: [], likes: 0, me: { stamped: false, liked: false, msg: '' } }), mine = () => D.entries.find(x => x.mine);
+                const out = extra => Object.assign({ result: 'success', owner: !VISIT, likes: D.likes, stamps: D.entries.length, last: D.entries.reduce((n, x) => Math.max(n, x.at || 0), 0), max: VMAX,
+                    entries: D.entries.slice().sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0)).slice(0, VISIT ? 20 : 50).map(x => Object.assign({}, x)), me: VISIT ? Object.assign({}, D.me) : undefined }, extra || {});
+                if (b.type === 'visitBook') return out();
+                if (b.type === 'visitStamp') { const m = vmsgClean(b.msg); if (m.error) return { result: 'error', error: m.error };
+                    if (D.me.stamped) { D.me.msg = m.msg; if (mine()) mine().msg = m.msg; return out({ edited: true }); }
+                    D.me.stamped = true; D.me.msg = m.msg; D.entries.unshift({ at: Date.now(), day: twToday(), name: '試玩的你', avatar: '', picture: '', msg: m.msg, like: D.me.liked, mine: true, vk: '' }); return out({ stamped: true }); }
+                if (b.type === 'visitLike') { if (D.me.liked) return { result: 'error', error: '已經說過好想住了' }; D.me.liked = true; D.likes++; return out({ liked: true }); }
+                if (b.type === 'visitErase') { const e = D.entries.find(x => x.id === b.id); if (e) { e.msg = ''; e.erased = 1; } return out(); }
+                return { result: 'error', error: '不認得' };
+            }
+            const vday = (d, at) => { const p = String(d || '').split('-'); if (p.length === 3) return `${+p[1]}/${+p[2]}`; const t = new Date(at || 0); return `${t.getMonth() + 1}/${t.getDate()}`; };
+            const vav = e => { const u = e.avatar && window.Avatar && Avatar.has && Avatar.has(e.avatar) ? Avatar.url(e.avatar) : /^https:\/\//.test(e.picture || '') ? e.picture : ''; return u ? `<img src="${esc(u)}" alt="" referrerpolicy="no-referrer">` : esc(Array.from(e.name || '旅')[0]); };
+            // 作客：下面那一排（蓋章是主角；好想住、訪客簿是矮的文字鈕）
+            function vfootUI(pop) {
+                if (!VISIT) return; const f = $('vfoot'); f.hidden = !vbk;
+                if (!vbk) return;
+                const me = vbk.me || {}, st = f.querySelector('[data-v=stamp]'), lk = f.querySelector('[data-v=like]');
+                st.className = 'vchip2 stamp' + (me.stamped ? ' done' : '');
+                st.innerHTML = me.stamped ? '<i class="mseal">來過</i><span><span class="lg">蓋過了・</span>改留言</span>' : '<i class="mseal">來過</i>蓋章';
+                lk.className = 'vtext' + (me.liked ? ' on' : '');
+                lk.innerHTML = me.liked ? `<i class="zseal">住</i>好想住了 <b${pop ? ' class="pop"' : ''}>${vbk.likes || 0}</b>` : `<i class="zseal">住</i>好想住 <b>${vbk.likes || 0}</b>`;
+                f.querySelector('[data-v=book]').innerHTML = `訪客簿 <b>${vbk.stamps || 0}</b>`;
+            }
+            function vadopt(r, pop) { if (r && r.result === 'success') { vbk = r; vfootUI(pop); if ($('sheet').classList.contains('on') && smode === 'vbook') renderSheet(); if (!VISIT) { hostBook = { last: r.last, likes: r.likes, stamps: r.stamps, recent: (r.entries || []).map(e => e.at) }; hostBookUI(); } } return r; }
+            async function vbookLoad() { const r = await vcall({ type: 'visitBook' }); if (r.result === 'success') vadopt(r); else if (VISIT && !r.closed) showToast(r.error || '訪客簿讀不到'); return r; }
+            // 蓋章的小窗：今天還沒蓋是「蓋章」，蓋過了是「改留言」；鍵盤跳出來時（visualViewport 變矮）小窗貼著看得到的那一塊
+            function openStamp() {
+                if (!vbk) return; hideToasts(); const me = vbk.me || {}, box = $('vstamp'), ta = $('vsMsg'), seal = $('vsSeal');
+                $('vsTitle').textContent = me.stamped ? '今天蓋過了' : `在${VISIT.name}的訪客簿蓋章`;
+                $('vsNote').textContent = me.stamped ? '今天的章蓋好了。留言可以改，不寫也可以。' : `一天能蓋一次，${VISIT.name}的小日記會記下你來過。想說什麼就寫下來，不寫也可以。`;
+                $('vsDate').textContent = vday(twToday()); $('vsGo').textContent = me.stamped ? '改留言' : '蓋章';
+                seal.classList.remove('press'); seal.classList.toggle('faint', !me.stamped);
+                ta.value = me.msg && me.msg !== VBLOWN ? me.msg : ''; cnt(); box.hidden = false; fitKb();
+            }
+            function cnt() { const n = Array.from($('vsMsg').value).length; $('vsCnt').textContent = `${n}／${VMAX}`; $('vsCnt').classList.toggle('bad', n > VMAX); }
+            function closeStamp() { $('vstamp').hidden = true; $('vsMsg').blur(); }
+            function fitKb() { const vv = window.visualViewport, box = $('vstamp'); if (box.hidden) return; if (!vv) return; box.style.top = vv.offsetTop + 'px'; box.style.height = vv.height + 'px'; box.classList.toggle('kb', vv.height < window.innerHeight * .8); }
+            if (window.visualViewport) { visualViewport.addEventListener('resize', fitKb); visualViewport.addEventListener('scroll', fitKb); }
+            $('vsMsg').addEventListener('input', cnt);
+            $('vsClose').onclick = closeStamp; $('vsNo').onclick = closeStamp;
+            $('vstamp').addEventListener('click', e => { if (e.target === $('vstamp')) closeStamp(); });
+            let vbusy = false;
+            $('vsGo').onclick = async () => {
+                if (vbusy) return; const m = vmsgClean($('vsMsg').value); if (m.error) { showToast(m.error); return; }
+                vbusy = true; $('vsGo').disabled = true; const was = !!(vbk.me && vbk.me.stamped);
+                const r = await vcall({ type: 'visitStamp', msg: m.msg }); vbusy = false; $('vsGo').disabled = false;
+                if (r.result !== 'success') { showToast(r.error || '蓋不上去'); return; }
+                vadopt(r);
+                // 章蓋下去：淡空心 → 縮一下再彈回、變飽和朱色、隨機轉 ±6 度
+                const seal = $('vsSeal'); seal.style.setProperty('--r', (-8 + (Math.random() * 12 - 6)).toFixed(1) + 'deg'); seal.classList.remove('press', 'faint'); void seal.offsetWidth; seal.classList.add('press');
+                setTimeout(() => { closeStamp(); showToast(was ? '留言改好了' : `蓋好了・${VISIT.name}的訪客簿多了你一頁`); }, 650);
+            };
+            async function doLike() {
+                if (!vbk) return; if (vbk.me && vbk.me.liked) { showToast('已經說過好想住了'); return; }
+                const r = await vcall({ type: 'visitLike' }); if (r.result !== 'success') { showToast(/說過/.test(r.error || '') ? '已經說過好想住了' : (r.error || '按不下去')); return; }
+                vadopt(r, true); showToast(`好想住・你是第 ${r.likes} 個想搬來${VISIT.name}島上的人`);
+            }
+            // 訪客簿（從下面滑上來）：作客看最近 20 筆（自己那筆在最上面）；島主看最近 50 筆，每筆「回訪」、留言下面小字「擦掉」（按一下變「真的擦掉？」，3 秒沒按、捲動、點別的地方就取消）
+            function openVbook() {
+                if (!VISIT) { try { localStorage.setItem(BOOK_SEEN, String(Math.max(Date.now(), (hostBook && hostBook.last) || 0))); } catch (e) { } hostBookUI(); placeTags(); }
+                openSheet('vbook'); vbookLoad();
+            }
+            let eraseArm = null, eraseT = 0;
+            const disarm = () => { if (!eraseArm) return; eraseArm = null; clearTimeout(eraseT); if ($('sheet').classList.contains('on') && smode === 'vbook') renderSheet(); };
+            $('sheetBody').addEventListener('scroll', disarm, { passive: true });
+            $('sheet').addEventListener('click', e => { if (eraseArm && !e.target.closest('[data-er]')) disarm(); }, true);
+            // 回訪：搭船去那位客人的島（有島的才有 vk）；從自己的訪客簿出去的帶 rb，在對方島上按「搭船回家」會回到家門口、打開訪客簿
+            // 紙條用的：從哪裡出發（存在這個分頁的 sessionStorage，不放進網址：名字不能被改網址冒充）
+            const VIA_KEY = 'dongbuli-visit-via';
+            function revisit(e) {
+                if (!e.vk) { showToast(`${e.name || '旅人'} 還沒有自己的島，船開不過去`); return; }
+                try { sessionStorage.setItem(VIA_KEY, JSON.stringify({ to: e.vk, own: !VISIT, via: VISIT ? VISIT.name : '' })); } catch (er) { }
+                location.href = selfUrl(e.vk) + '&rv=1' + (VISIT ? '' : '&rb=1');
+            }
+            let justVk = '';   // 剛回訪回來：剛去過的那一列淡淡標「剛回訪過」
+            function renderVbook(body) {
+                $('stabs').innerHTML = ''; $('stabs').hidden = true;
+                if (!vbk) { body.innerHTML = '<p class="vbhead">翻開訪客簿中…</p>'; return; }
+                const own = !VISIT, list = vbk.entries || [];
+                const head = `${own ? '你的島' : esc(VISIT.name) + '的島'}・收到 <b>${vbk.stamps || 0}</b> 個章・<b>${vbk.likes || 0}</b> 人好想住${own ? '<br>不想留著的可以擦掉，章會留著。' : ''}`;
+                body.innerHTML = `<p class="vbhead">${head}</p>` + (list.length ? list.map((e, i) => {
+                    const armed = own && eraseArm === e.id, can = !e.mine && !!e.vk, just = own && justVk && e.vk === justVk;   // 自己那一列、還沒有島的客人不能點
+                    const msg = e.msg === VBLOWN ? `<p class="vmsg gone">${VBLOWN}</p>` : e.msg ? `<p class="vmsg">${esc(e.msg)}</p>` : e.erased ? `<p class="vmsg gone">${VDRAWER}</p>` : '';
+                    const name = can ? `<button type="button" class="vname" data-go="${i}">${esc(e.name || '旅人')}<i>›</i></button>` : `<span>${esc(e.name || '旅人')}</span>`;
+                    return `<div class="vbe${just ? ' justv' : ''}">${can ? `<button type="button" class="vav" data-go="${i}" aria-label="回訪">${vav(e)}</button>` : `<span class="vav">${vav(e)}</span>`}<div class="vtx"><p class="vnm" style="margin:0"><i class="mseal">來過</i>${name}<time>${vday(e.day, e.at)}</time>${just ? '<span class="just">剛回訪過</span>' : ''}${own && can ? `<button type="button" class="vgo" data-go="${i}"><span class="lg">搭船</span>回訪 ›</button>` : ''}</p>${!e.vk && !e.mine ? '<p class="noisl">還沒有島</p>' : ''}${msg}${own && e.msg && e.msg !== VBLOWN && e.id ? `<button type="button" class="verase ${armed ? 'arm' : ''}" data-er="${esc(e.id)}">${armed ? '真的擦掉？' : '擦掉'}</button>` : ''}</div></div>`;
+                }).join('') : `<p class="vbhead" style="margin-top:14px">${own ? '還沒有人來蓋章。把船票寄給朋友，請他來坐坐。' : '還沒有人蓋章，你是第一個。'}</p>`)
+                    + (VISIT ? `<button type="button" class="btn main" id="vbStamp" style="width:100%;margin-top:14px">${vbk.me && vbk.me.stamped ? '改留言' : '蓋章'}</button>` : '');
+                body.querySelectorAll('[data-er]').forEach(b => b.onclick = async () => {
+                    const id = b.dataset.er;
+                    if (eraseArm !== id) { eraseArm = id; clearTimeout(eraseT); eraseT = setTimeout(disarm, 3000); renderSheet(); return; }
+                    eraseArm = null; clearTimeout(eraseT); const r = await vcall({ type: 'visitErase', id }); if (r.result !== 'success') { showToast(r.error || '擦不掉'); return; }
+                    vadopt(r);
+                });
+                body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => revisit(list[+b.dataset.go]));
+                const sb = $('vbStamp'); if (sb) sb.onclick = () => { closeSheet(); openStamp(); };
+            }
+            // 島主：家門口的「訪客簿」鈕（有新的蓋章就紅點）、標題下面一行「好想住 N」；右上角「進屋」拿掉（下面已經有一顆）
+            function hostBookUI() {
+                if (VISIT || !VISIT_ON) return;
+                const b = $('dBtns').querySelector('[data-d=vbook]'); b.hidden = false; $('dBtns').style.gridTemplateColumns = '1fr 1fr 1.3fr';
+                $('dIn').style.visibility = 'hidden'; $('dIn').tabIndex = -1; $('dHint').textContent = '點大門也能進屋';
+                b.querySelector('.rdot').hidden = !bookUnseen();
+                const L = $('dLike'), n = hostBook ? hostBook.likes || 0 : 0; L.hidden = !n; L.innerHTML = `好想住 <b>${n}</b>`;
+            }
+            // 進自己的島：有新客人蓋章跳一張紙條（一次）
+            let notified = false;
+            function hostNotify() {
+                if (notified || VISIT || !VISIT_ON || !hostBook) return; const n = bookUnseen(); if (!n) return;
+                notified = true; setTimeout(function hint(k) { if (islandVisible()) showToast(`你不在的時候，有 ${n} 位客人來蓋了章・到家門口翻翻訪客簿`); else if ((k | 0) < 8) setTimeout(() => hint((k | 0) + 1), 1500); }, 4200);   // 晚一點跳（功德・山的提醒 2.5 秒先跳，不要被它蓋掉）
+            }
+            if (VISIT) {
+                const f = $('vfoot');
+                f.querySelector('[data-v=stamp]').onclick = openStamp; f.querySelector('[data-v=like]').onclick = doLike; f.querySelector('[data-v=book]').onclick = openVbook;
+                f.querySelector('[data-v=like]').className = 'vtext'; f.querySelector('[data-v=book]').className = 'vtext';
+                if (PREVIEW) { const d = VISIT.demoBook || {}; demo = { entries: (d.entries || []).map(x => Object.assign({}, x)), likes: d.likes || 0, me: { stamped: false, liked: false, msg: '' } }; }
+                vbookLoad();
+                if (VISIT.rv) {   // 回訪到了：從自己的訪客簿來的「換你來作客了」；從別人的訪客簿點名字來的「從○○家串門子到 △△ 的小島」
+                    let via = null; try { via = JSON.parse(sessionStorage.getItem(VIA_KEY) || 'null'); sessionStorage.removeItem(VIA_KEY); } catch (e) { }
+                    const msg = via && via.to === VISIT.key && !via.own && via.via ? `從${via.via}家串門子到 ${VISIT.name} 的小島` : VISIT.rb || (via && via.own) ? `回訪 ${VISIT.name} 的小島・換你來作客了` : `串門子到 ${VISIT.name} 的小島`;
+                    setTimeout(() => showToast(msg), 700);
+                }
+            } else if (VISIT_ON) {
+                hostBookUI();
+                const homeBook = new URLSearchParams(location.search).get('home') === 'book';   // 回訪完按「搭船回家」：回到家門口、打開訪客簿
+                if (homeBook) { justVk = new URLSearchParams(location.search).get('just') || ''; try { history.replaceState(null, '', selfUrl()); } catch (e) { } notified = true; setTimeout(() => { openDoor(); openVbook(); }, 500); }
+                if (PREVIEW && /[?&]bookdemo\b/.test(location.search)) {   // 試玩：假的訪客簿＋小日記多幾行訪客（?preview&bookdemo）
+                    fetch('assets/xiaodao/visit-demo.json?v=20261205c').then(r => r.json()).then(d => {
+                        const h = d.hostBook || {}; demo = { entries: (h.entries || []).map(x => Object.assign({}, x)), likes: h.likes || 0, me: {} };
+                        const t0 = Date.now() - 5 * 3600e3; (h.entries || []).slice().reverse().forEach((e, i) => X.diaryGuest(S, Math.max(e.at || 0, t0 + i * 600000), e.name, i));
+                        hostBook = { last: demo.entries.reduce((n, x) => Math.max(n, x.at || 0), 0), likes: demo.likes, stamps: demo.entries.length, recent: demo.entries.map(x => x.at) }; hostBookUI(); placeTags(); hostNotify();
+                    }).catch(() => { });
+                } else if (PREVIEW) hostBook = { last: 0, likes: 0, stamps: 0, recent: [] };
+                else hostNotify();
             }
 
             // 教學：商店、設施卡片重畫之後，再把要按的那顆框起來

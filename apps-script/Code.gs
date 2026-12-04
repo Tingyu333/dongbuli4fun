@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-05a';
+var BACKEND_VERSION = '2026-12-05b';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -176,7 +176,11 @@ function route(type, input) {
     if (type === 'companyPay') return companyPay(input);
     if (type === 'islandLoad') return islandLoad(input);       // 我的小島（2026-12-01）：做事、收租自己在裡面排隊
     if (type === 'islandAct') return islandAct(input);
-    if (type === 'islandVisit') return islandVisit(input);   // 拜訪小島（2026-12-05 第一階段，只能看；VISIT_OPEN 關著時只有 VISIT_TESTERS 的人叫得到）
+    if (type === 'islandVisit') return islandVisit(input);
+    if (type === 'visitBook') return visitBook(input);       // 拜訪小島第二階段（2026-12-05）：訪客簿、蓋章、好想住（會寫的自己在裡面排隊）
+    if (type === 'visitStamp') return visitStamp(input);
+    if (type === 'visitLike') return visitLike(input);
+    if (type === 'visitErase') return visitErase(input);   // 拜訪小島（2026-12-05 第一階段，只能看；VISIT_OPEN 關著時只有 VISIT_TESTERS 的人叫得到）
 
     if (type === 'ping') return { result: 'success', version: BACKEND_VERSION };   // 公開：只回版本
 
@@ -192,6 +196,8 @@ function route(type, input) {
       if (type === 'gaLibRetire') return gaLibRetire(input);
       if (type === 'gaEcon') return gaEcon();
       if (type === 'gaWage') return gaWage(input);
+      if (type === 'gaVisitList') return gaVisitList();      // 拜訪小島的訪客簿（2026-12-05）：全站最新留言、主人可以擦
+      if (type === 'gaVisitErase') return gaVisitErase(input);
       if (type === 'gaWishes') return adminWishes();        // 許願池 2026-11-21 從預約後台搬過來
       if (type === 'gaWishSet') return adminWishSet(input);
       if (type === 'gaAnnounce') return gaAnnounce();
@@ -5221,7 +5227,8 @@ function islandLoad(input) {
   rec.meta.rent = XiaodaoRules.rentSettle(rec.meta.rent, rec.data, Date.now());   // 只是給網頁看，不寫回去
   var ir = isleRec(g.lineId);   // 功德・山（2026-12-02）：小島家後面的山坡要畫它蓋到第幾階、今天辦過廟會沒
   // key：自己的玩家代號（拜訪小島「寄船票給朋友」的連結用，2026-12-05）；不是 LINE 代號
-  return islandOut(rec, { key: playerKey(g.lineId), wallet: walletView(p), isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay(), eligible: isleEligible(p) } });   // eligible：功德位階（2026-12-02g，小島知道能不能擴建）
+  var book = null; try { book = visitAllowed(g.lineId) ? visitSummary(playerKey(g.lineId)) : null; } catch (e) { }   // 訪客簿（2026-12-05）：家門口「訪客簿」的紅點、好想住幾個；拜訪小島沒開放、不在試玩名單就不給
+  return islandOut(rec, { key: playerKey(g.lineId), book: book, wallet: walletView(p), isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay(), eligible: isleEligible(p) } });   // eligible：功德位階（2026-12-02g，小島知道能不能擴建）
 }
 
 // 做事：{ acts: [動作…], rev }。動作照 XiaodaoRules.apply 的格式；另外 { t: 'rent', k } 收某個設施的租。
@@ -5387,6 +5394,188 @@ function islandVisit(input) {
   var out = { result: 'success', now: Date.now(), mine: key === me };
   Object.keys(data).forEach(function (k) { out[k] = data[k]; });
   return out;
+}
+
+// ===== 拜訪小島・第二階段：留下足跡（2026-12-05）=====
+// 作客的人每天在同一座島可以「蓋章」一次（「來過」章），順便留一句話（選填，最多 40 字，可以當天改）；每天可以按一次「好想住」。
+// 有人第一次蓋章（那天）島主的小日記多一行（XiaodaoRules.diaryGuest：同一天前 3 位各一行，之後合併成一行「今天又來了 N 位朋友」）。
+// 不給任何獎勵、不碰錢包、不寄信。開關跟拜訪小島同一個（VISIT_OPEN、VISIT_TESTERS）。
+// Sheet Visits（自動建）：一人一天一座島一列。A timestamp、B id、C day（台灣日期）、D host（島主的玩家代號）、E guest（訪客的玩家代號）、F name、G avatar、H picture（蓋章當下的，照排行榜：暱稱優先）、
+//   I msg、J stamp（蓋了沒）、K like（好想住）、L erased（被擦掉：host／admin＋時間）、M updated。只存玩家代號，不存 LINE 代號；公開的回應也不回代號。
+var VISIT_HEADERS = ['timestamp', 'id', 'day', 'host', 'guest', 'name', 'avatar', 'picture', 'msg', 'stamp', 'like', 'erased', 'updated'];
+var VISIT_MSG_MAX = 40;            // 留言最多幾個字
+var VISIT_ISLANDS_PER_DAY = 30;    // 一個人一天最多在幾座島蓋章／按好想住
+var VISIT_GUESTS_PER_DAY = 100;    // 一座島一天最多收幾位客人（防洗版）
+var VISIT_EDITS_PER_HOUR = 30;     // 改留言每人每小時幾次
+var VISIT_BOOK_PER_HOUR = 300;     // 看訪客簿每人每小時幾次
+var VISIT_BOOK_GUEST = 20, VISIT_BOOK_HOST = 50, VISIT_ADMIN_LIST = 100;
+var VISIT_BLOWN = '（這句被海風吹走了）';   // 像網址的整句換掉（照 mailName() 的精神：不放使用者給的連結）
+
+function visitsSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Visits');
+  if (!sheet) { sheet = ss.insertSheet('Visits'); sheet.appendRow(VISIT_HEADERS); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function visitRows() {
+  var sheet = visitsSheet(), n = sheet.getLastRow() - 1, out = [];
+  if (n < 1) return out;
+  var t = function (v) { return v instanceof Date ? v.getTime() : (Date.parse(v) || 0); }, str = function (v) { return String(v == null ? '' : v).replace(/^'/, ''); };
+  sheet.getRange(2, 1, n, VISIT_HEADERS.length).getValues().forEach(function (r, i) {
+    if (!r[1]) return;
+    out.push({ row: i + 2, at: t(r[0]), id: String(r[1]), day: str(r[2] instanceof Date ? Utilities.formatDate(r[2], 'Asia/Taipei', 'yyyy-MM-dd') : r[2]), host: str(r[3]), guest: str(r[4]), name: str(r[5]), avatar: str(r[6]), picture: str(r[7]),
+      msg: str(r[8]), stamp: r[9] === true || r[9] === 'TRUE', like: r[10] === true || r[10] === 'TRUE', erased: str(r[11]), updated: t(r[12]) });
+  });
+  return out;
+}
+function visitWrite(x) {
+  var vals = [new Date(x.at), x.id, x.day, x.host, x.guest, asText(x.name), x.avatar, x.picture, x.msg ? asText(x.msg) : '', !!x.stamp, !!x.like, x.erased || '', new Date()];
+  var sheet = visitsSheet();
+  if (x.row) sheet.getRange(x.row, 1, 1, vals.length).setValues([vals]);
+  else { sheet.appendRow(vals); x.row = sheet.getLastRow(); sheet.getRange(x.row, 3).setNumberFormat('@'); }
+}
+// 留言：去控制字元、換行、連續空白；最多 40 字（超過回錯誤）；像網址的整句換成「（這句被海風吹走了）」
+function visitMsg(v) {
+  var m = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (m.length > VISIT_MSG_MAX) return { error: '留言最多 ' + VISIT_MSG_MAX + ' 個字' };
+  if (/https?:|www\.|:\/\/|line\.me|lin\.ee|[a-z0-9-]+\.(com|net|org|tw|io|me|ly|cc|co|xyz|app|link|info|shop|top|gl|gg)\b/i.test(m)) m = VISIT_BLOWN;
+  return { msg: m };
+}
+function visitAllowed(lineId) { return VISIT_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 要登入、拜訪小島開著（或在試玩名單）；host 給了就檢查是一座存在的島、不是自己的
+function visitGate(input, needHost) {
+  if (typeof XiaodaoRules === 'undefined') return { error: { result: 'error', error: '後端還沒有小島的規則（XiaodaoRules.gs）' } };
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { error: { result: 'unauthorized' } };
+  var me = playerKey(lineId);
+  if (!visitAllowed(lineId)) return { error: { result: 'error', error: '拜訪小島還沒開放', closed: true } };
+  var key = String(input.key == null ? '' : input.key).trim().toLowerCase();
+  if (!key) key = me;
+  if (!/^[0-9a-f]{12}$/.test(key)) return { error: { result: 'error', error: '這座島的代號不對', missing: true } };
+  if (needHost && key === me) return { error: { result: 'error', error: '自己的島不用蓋章啦', own: true } };
+  if (key !== me) { var idx = visitIndex(false); if (!idx[key]) idx = visitIndex(true); if (!idx[key]) return { error: { result: 'error', error: '找不到這座島', missing: true } }; }
+  return { lineId: lineId, me: me, key: key };
+}
+function visitWho(lineId) {
+  var p = findPlayer(lineId); if (!p) return { name: '旅人', avatar: '', picture: '' };
+  var pf = playerProfile(p.row);
+  return { name: (pf.nick || String(p.name || '旅人')).slice(0, 12) || '旅人', avatar: pf.avatar, picture: !pf.avatar && /^https:\/\//.test(p.picture || '') ? String(p.picture) : '' };
+}
+// 一座島的訪客簿（快取 60 秒，寫了就清）：list 有蓋章的（新的在前，最多 50），likes 好想住累計，last 最後一次蓋章，today 今天每位客人的狀態（只在後端）
+function visitData(host) {
+  var cache = CacheService.getScriptCache(), ck = 'vbook:v1:' + host, c = cache.get(ck);
+  if (c) { try { return JSON.parse(c); } catch (e) { } }
+  var today = wishDay(), rows = visitRows().filter(function (r) { return r.host === host; }), d = { list: [], likes: 0, last: 0, stamps: 0, today: {}, recent: [] }, idx = visitIndex(false);
+  rows.forEach(function (r) {
+    if (r.like) d.likes++;
+    if (r.stamp) { d.stamps++; d.last = Math.max(d.last, r.at); }
+    if (r.day === today) d.today[r.guest] = { stamp: r.stamp, like: r.like, msg: r.msg };
+  });
+  d.list = rows.filter(function (r) { return r.stamp; }).sort(function (a, b) { return b.at - a.at; }).slice(0, VISIT_BOOK_HOST)
+    .map(function (r) { return { id: r.id, at: r.at, day: r.day, name: r.name, avatar: r.avatar, picture: r.picture, msg: r.msg, like: r.like, erased: r.erased ? 1 : 0, guest: r.guest, vk: idx[r.guest] ? r.guest : '' }; });
+  d.recent = d.list.map(function (e) { return e.at; }).slice(0, 50);   // 島主進島時算「有 N 位客人來蓋過章」（比這支手機記的看過時間新的幾個）
+  var text = JSON.stringify(d);
+  if (text.length < 90000) { try { cache.put(ck, text, 60); } catch (e) { } }
+  return d;
+}
+function visitDrop(host) { CacheService.getScriptCache().remove('vbook:v1:' + host); }
+function visitSummary(host) { var d = visitData(host); return { last: d.last, likes: d.likes, stamps: d.stamps, recent: d.recent || [] }; }
+// 回給網頁的：島主看得到 id（擦掉用）、最多 50 筆；客人最多 20 筆、沒有 id，自己那筆 mine: true 排最上面。
+// 回訪（第二階段第一輪審稿）：每筆多 vk＝那位客人的島的代號（有島才給、沒島是空的）。用的就是玩家代號：有島的人的代號本來就在排行榜 leaderboard 的 island.key 公開，
+//   多給在這裡不會多洩漏什麼；沒島的人不給（他的代號不會因為來蓋章被公開）。拿得到代號也只能「去逛」，islandVisit 一樣要登入、要開放或在試玩名單。
+function visitOut(d, owner, me, extra) {
+  var list = d.list.slice(0, owner ? VISIT_BOOK_HOST : VISIT_BOOK_GUEST + 1);
+  if (!owner) { var mi = -1; d.list.forEach(function (e, i) { if (mi < 0 && e.guest === me) mi = i; }); if (mi >= 0) list = [d.list[mi]].concat(d.list.filter(function (e, i) { return i !== mi; })).slice(0, VISIT_BOOK_GUEST); else list = list.slice(0, VISIT_BOOK_GUEST); }
+  var out = { result: 'success', owner: owner, likes: d.likes, stamps: d.stamps, last: d.last, max: VISIT_MSG_MAX,
+    entries: list.map(function (e) { var o = { at: e.at, day: e.day, name: e.name, avatar: e.avatar, picture: e.picture, msg: e.msg, like: e.like, vk: e.vk || '' }; if (owner) { o.id = e.id; o.erased = e.erased; } else if (e.guest === me) { o.mine = true; o.vk = ''; } return o; }) };
+  if (!owner) { var t = d.today[me] || {}; out.me = { stamped: !!t.stamp, liked: !!t.like, msg: t.msg || '' }; }
+  Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
+  return out;
+}
+// { type: 'visitBook', session, key? }：key 空的或自己的＝島主看自己的；別人的＝作客時看那座島的
+function visitBook(input) {
+  var g = visitGate(input, false); if (g.error) return g.error;
+  if (overHourLimit('vbook:' + g.lineId, VISIT_BOOK_PER_HOUR)) return { result: 'error', error: '這小時翻太多次訪客簿了，休息一下' };
+  return visitOut(visitData(g.key), g.key === g.me, g.me);
+}
+// 找今天這位客人在這座島的那一列；沒有就看兩個上限（客人一天幾座島、島一天幾位客人）再開一列
+function visitTodayRow(rows, host, guest, today) {
+  for (var i = 0; i < rows.length; i++) if (rows[i].day === today && rows[i].host === host && rows[i].guest === guest) return rows[i];
+  return null;
+}
+function visitNewRow(rows, g, today) {
+  if (rows.filter(function (r) { return r.day === today && r.guest === g.me; }).length >= VISIT_ISLANDS_PER_DAY) return { error: { result: 'error', error: '今天已經逛了 ' + VISIT_ISLANDS_PER_DAY + ' 座島，明天再搭船' } };
+  if (rows.filter(function (r) { return r.day === today && r.host === g.key; }).length >= VISIT_GUESTS_PER_DAY) return { error: { result: 'error', error: '這座島今天客人太多了，明天再來' } };
+  var who = visitWho(g.lineId);
+  return { row: 0, at: Date.now(), id: 'v' + Utilities.getUuid().replace(/-/g, '').slice(-12), day: today, host: g.key, guest: g.me, name: who.name, avatar: who.avatar, picture: who.picture, msg: '', stamp: false, like: false, erased: '' };
+}
+// 有人那天第一次蓋章：島主的小日記多一行（不加存檔版本號，島主的手機不會跳「另一支手機動過」；下次送動作或同步時一起拿到）
+function visitDiary(hostKey, name) {
+  var hostId = visitIndex(false)[hostKey]; if (!hostId) return;
+  var rec = findSave(hostId, 'xiaodao'); if (!rec || !XiaodaoRules.diaryGuest) return;
+  rec = islandRec(hostId);
+  if (XiaodaoRules.diaryGuest(rec.data, Date.now(), name, Math.floor(Math.random() * 6))) writeIsland(hostId, rec);
+}
+// { type: 'visitStamp', session, key, msg? }：蓋章（今天第一次）或改留言（今天蓋過了）
+function visitStamp(input) {
+  var g = visitGate(input, true); if (g.error) return g.error;
+  var m = visitMsg(input.msg); if (m.error) return { result: 'error', error: m.error };
+  return withLock(function () {
+    var today = wishDay(), rows = visitRows(), r = visitTodayRow(rows, g.key, g.me, today), edited = false, first = false;
+    if (r && r.stamp) {
+      if (r.msg === m.msg) return visitOut(visitData(g.key), false, g.me, { edited: false });
+      if (overHourLimit('vmsg:' + g.lineId, VISIT_EDITS_PER_HOUR)) return { result: 'error', error: '這小時改太多次留言了，休息一下' };
+      r.msg = m.msg; r.erased = ''; edited = true;
+    } else {
+      if (!r) { r = visitNewRow(rows, g, today); if (r.error) return r.error; }
+      var who = visitWho(g.lineId); r.name = who.name; r.avatar = who.avatar; r.picture = who.picture;
+      r.stamp = true; r.msg = m.msg; r.at = Date.now(); first = true;
+    }
+    visitWrite(r);
+    if (first) { try { visitDiary(g.key, r.name); } catch (e) { console.warn('小日記寫不進去：' + e); } }
+    visitDrop(g.key);
+    return visitOut(visitData(g.key), false, g.me, { edited: edited, stamped: first });
+  });
+}
+// { type: 'visitLike', session, key }：好想住，每人每天每座島一次；數字只在那座島上顯示，不上排行榜
+function visitLike(input) {
+  var g = visitGate(input, true); if (g.error) return g.error;
+  return withLock(function () {
+    var today = wishDay(), rows = visitRows(), r = visitTodayRow(rows, g.key, g.me, today);
+    if (r && r.like) return { result: 'error', error: '今天已經說過好想住了，明天再來' };
+    if (!r) { r = visitNewRow(rows, g, today); if (r.error) return r.error; }
+    r.like = true; visitWrite(r); visitDrop(g.key);
+    return visitOut(visitData(g.key), false, g.me, { liked: true });
+  });
+}
+// { type: 'visitErase', session, id }：島主擦掉自己島上的一則留言（章留著，只清留言）
+function visitErase(input) {
+  var g = visitGate(input, false); if (g.error) return g.error;
+  var id = String(input.id || '');
+  return withLock(function () {
+    var r = visitRows().filter(function (x) { return x.id === id; })[0];
+    if (!r) return { result: 'error', error: '找不到這則留言' };
+    if (r.host !== g.me) return { result: 'error', error: '只能擦自己島上的留言' };
+    r.msg = ''; r.erased = 'host ' + new Date().toISOString(); visitWrite(r); visitDrop(r.host);
+    return visitOut(visitData(g.me), true, g.me, { erasedId: id });
+  });
+}
+// admin 後台：全站最新的留言（有字的、或被擦過的），寫島主和客人的名字；主人可以擦
+function gaVisitList() {
+  var names = {};
+  playersSheet().getDataRange().getValues().slice(1).forEach(function (r) { if (r[1]) names[playerKey(String(r[1]))] = String(r[12] || '').replace(/^'/, '').trim() || String(r[2] || '旅人'); });
+  var rows = visitRows().filter(function (r) { return r.stamp && (r.msg || r.erased); }).sort(function (a, b) { return b.at - a.at; }).slice(0, VISIT_ADMIN_LIST);
+  return { result: 'success', open: VISIT_OPEN, testers: visitTesters().length,
+    list: rows.map(function (r) { return { id: r.id, at: r.at, day: r.day, host: r.host, hostName: names[r.host] || '（找不到）', guest: r.guest, guestName: r.name || names[r.guest] || '旅人', msg: r.msg, erased: r.erased }; }) };
+}
+function gaVisitErase(input) {
+  var id = String(input.id || '');
+  var out = withLock(function () {
+    var r = visitRows().filter(function (x) { return x.id === id; })[0];
+    if (!r) return { result: 'error', error: '找不到這則留言' };
+    r.msg = ''; r.erased = 'admin ' + new Date().toISOString(); visitWrite(r); visitDrop(r.host);
+    return null;
+  });
+  return out || gaVisitList();
 }
 
 // ===== 功德・山（2026-12-02，原本是海上的功德・嶼，同一天改成家後面的山上；API 名字照舊 isle*）=====
