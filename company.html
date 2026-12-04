@@ -688,7 +688,7 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-03k';
+    const PAGE_VER = '2026-12-04a';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -1201,9 +1201,10 @@ html.th-club .card .req, html.th-gang .card .req { padding-right: 62px; } html.t
             <div class="cta"><button class="main" id="dGo" style="flex:1" ${enough ? '' : 'disabled'}>開工</button></div>`);
         if (c.tutorial) { $('sheet').scrollTop = 0; }
         $('dClose').onclick = hide;
-        $('dAuto').onclick = () => { const t = R.autoPick(c, idle()); if (!t) return toast('閒著的人不夠 ' + c.ppl + ' 位'); pickSel = t.map(s => s.id); drawDispatch(c);
+        const toGo = () => requestAnimationFrame(() => { const b = $('dGo'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'end' }); });   // 2026-12-04 使用者：按了幫我選，直接滑到開工
+        $('dAuto').onclick = () => { const t = R.autoPick(c, idle()); if (!t) return toast('閒著的人不夠 ' + c.ppl + ' 位'); pickSel = t.map(s => s.id); drawDispatch(c); toGo();
             const fit = t.filter(s => s.special && ['raccoon', 'nugget', 'xiaowu', 'captain', 'mole', 'yaya'].includes(s.key) && R.skillFits(s, c)); if (fit.length) toast(fit.map(s => R.SPECIALS[s.key].name + '的「' + R.SPECIALS[s.key].skill + '」這件用得上').join('，')); };   // 特別角色的本事用得上就說一聲
-        $('dLast').onclick = () => { const ids = S.last.ids.filter(id => idle().some(s => s.id === id)); if (ids.length < c.ppl) return toast('上次的人有的在忙'); pickSel = ids.slice(0, c.ppl); drawDispatch(c); };
+        $('dLast').onclick = () => { const ids = S.last.ids.filter(id => idle().some(s => s.id === id)); if (ids.length < c.ppl) return toast('上次的人有的在忙'); pickSel = ids.slice(0, c.ppl); drawDispatch(c); toGo(); };
         document.querySelectorAll('#sheet .staff').forEach(e => e.onclick = () => { const id = e.dataset.id, s = staffById(id); if (s.job) return; if (pickSel.includes(id)) pickSel = pickSel.filter(x => x !== id); else if (pickSel.length < c.ppl) pickSel.push(id); else { pickSel.shift(); pickSel.push(id); } drawDispatch(c); });
         $('dGo').onclick = async () => {
             if (pl.p < .5 && !await ask('還是要開工嗎？', '成功機率只有' + R.odds(pl.p) + '。做砸了客人只付一成、薪水扣一半。', { ok: '開工' })) return;
