@@ -765,5 +765,6 @@
         return cache[k];
     }
     const name = key => (LIST.find(a => a.key === key) || {}).name || '';
-    window.Avatar = { LIST, draw, url, name, appleDuck, crow, yaDuck, has: key => !!DRAW[key] };
+    // art(c, key)：只畫角色本身（不畫底色圓、不裁切），給魚缸・養包貼紙描邊用（2026-12-04）
+    window.Avatar = { LIST, draw, url, name, appleDuck, crow, yaDuck, has: key => !!DRAW[key], art: (c, key) => DRAW[key] && DRAW[key](c) };
 })();

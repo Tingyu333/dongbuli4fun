@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>魚缸・養 | 丼步喱</title>
+    <meta name="robots" content="noindex">
+    <meta name="description" content="一樓大廳的魚缸：撒飼料、撿硬幣、買新魚，小心戴潛水鏡跳下來的店貓。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="丼步喱・絆">
+    <meta property="og:title" content="魚缸・養｜丼步喱">
+    <meta property="og:description" content="一樓大廳的魚缸：撒飼料、撿硬幣、買新魚，小心戴潛水鏡跳下來的店貓。">
+    <meta property="og:image" content="https://tingyu333.github.io/dongbuli4fun/assets/og.png?v=2">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="1200">
+    <meta property="og:url" content="https://tingyu333.github.io/dongbuli4fun/yugang.html">
+    <meta name="twitter:card" content="summary">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/theme.css?v=20261116d">
+    <script src="assets/theme.js?v=20261117c"></script>
+    <script src="assets/avatar.js?v=20261204a"></script>
+    <script src="assets/yugang-draw.js?v=20261204a"></script>
+    <style>
+        /* 魚缸：一直點，不能捲動頁面、長按不能跳出系統選單 */
+        .tankwrap, .tankwrap *, .shop, .shop * { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+        [hidden] { display: none !important; }
+        .theme-toggle { display: none !important; }
+        .ink { color: rgb(var(--wabi-dark)); }
+        .sub { color: rgb(var(--wabi-accent)); }
+        .tiny { font-size: 11px; letter-spacing: .08em; }
+        .sans { font-family: 'Noto Sans TC', sans-serif; }
+        .card { background: rgb(var(--wabi-bg)); border: 1px solid rgb(var(--wabi-sub)); border-radius: 4px; }
+        .btn { font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .2em; padding: .55rem 1.2rem; border: 1px solid rgb(var(--wabi-dark)); color: rgb(var(--wabi-dark)); border-radius: 2px; }
+        .head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 10px; padding: 0 2px; }
+        .head .lv { font-family: 'Noto Sans TC', sans-serif; font-size: 10px; color: rgb(var(--wabi-accent)); letter-spacing: .25em; margin-bottom: 4px; }
+        .head .tn { font-size: 15px; letter-spacing: .2em; color: rgb(var(--wabi-dark)); line-height: 1.2; }
+        .purse { display: flex; align-items: center; gap: 6px; background: #fff; border: 1.5px solid #5b4336; border-radius: 999px; padding: 3px 12px 3px 4px; box-shadow: 0 2px 0 #5b4336; }
+        .purse canvas { width: 20px; height: 20px; }
+        .purse b { font-family: 'Noto Sans TC', sans-serif; font-weight: 500; font-size: 15px; color: #3a2a20; letter-spacing: .04em; min-width: 3.2em; text-align: right; }
+        /* 商店：六格貼紙卡（375 寬一格約 55px）*/
+        .shop { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-bottom: 10px; }
+        .slot { position: relative; background: #fffdf8; border: 1.5px solid #5b4336; border-radius: 11px; padding: 3px 0 4px;
+                display: flex; flex-direction: column; align-items: center; font-family: 'Noto Sans TC', sans-serif; box-shadow: 0 2px 0 #5b4336;
+                touch-action: manipulation; transition: transform .06s, opacity .15s; }
+        .slot:active { transform: translateY(2px); box-shadow: 0 0 0 #5b4336; }
+        .slot canvas { width: 40px; height: 32px; pointer-events: none; }
+        .slot b { font-weight: 500; font-size: 10px; color: #3a2a20; letter-spacing: .02em; line-height: 1.2; white-space: nowrap; }
+        .slot span { font-size: 10px; color: #b33a2f; font-weight: 500; letter-spacing: .02em; line-height: 1.3; white-space: nowrap; }
+        .slot.off { opacity: .45; }
+        .slot.max span { color: #8e8070; }
+        .slot.egg { background: #fff4ef; border-color: #b33a2f; box-shadow: 0 2px 0 #b33a2f; }
+        .slot .pips { position: absolute; top: -5px; right: -4px; display: flex; gap: 1px; background: #b33a2f; border-radius: 6px; padding: 2px 3px; }
+        .slot .pips i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.35); }
+        .slot .pips i.on { background: #fff; }
+        .slot .lvdot { position: absolute; top: 3px; left: 5px; font-size: 8px; color: #8e8070; letter-spacing: 0; }
+        .tankwrap { position: relative; border-radius: 16px; overflow: hidden; border: 2px solid #5b4336; box-shadow: 0 4px 0 #5b4336, 0 10px 22px rgba(40, 70, 90, .18); }
+        #cv { display: block; width: 100%; height: auto; touch-action: manipulation; }
+        .trial { border: 1px dashed rgb(var(--wabi-accent) / .7); padding: .7rem .8rem; border-radius: 3px;
+                 font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .06em; color: rgb(var(--wabi-accent)); line-height: 1.7; }
+        .trial button { text-decoration: underline; text-underline-offset: 3px; }
+    </style>
+    <link rel="stylesheet" href="assets/tailwind.css?v=20261204a">
+</head>
+
+<body
+    class="text-wabi-text font-serif leading-loose antialiased selection:bg-wabi-accent selection:text-white min-h-screen flex flex-col overflow-x-hidden">
+
+    <nav
+        class="fixed top-0 w-full px-4 py-5 md:p-8 flex justify-between items-center z-40 bg-wabi-bg/90 backdrop-blur-sm border-b border-stone-100">
+        <a href="index.html"
+            class="text-base md:text-xl font-bold tracking-[0.1em] md:tracking-widest-xl uppercase whitespace-nowrap hover:text-black transition-colors duration-300">DongBuLi</a>
+        <div class="flex gap-3 md:gap-8">
+            <a href="index.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">首頁・歸</a>
+            <a href="reviews.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">留言・絆</a>
+            <a href="about.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">關於・絆</a>
+            <a href="member.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">會員・我</a>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-md mx-auto pt-24 md:pt-32 pb-16 px-3 w-full">
+
+        <!-- 還沒開放：網址加 ?preview 才進得去（使用者 2026-12-04：先出試玩，不要上線） -->
+        <section id="gate" class="card px-5 py-8 mx-3 text-center" hidden>
+            <p class="text-sm ink tracking-widest leading-relaxed">大廳的魚缸還在注水。</p>
+            <p class="mt-2 tiny sub sans">水清了就開放，先去別的地方打工吧。</p>
+            <a href="member.html" class="btn inline-block mt-5">回會員・我</a>
+        </section>
+
+        <div id="main" hidden>
+            <div class="head">
+                <div><div class="lv" id="tankNo">第 一 缸</div><div class="tn font-light" id="tankName">魚缸・養</div></div>
+                <div class="purse"><canvas id="purseIcon" width="60" height="60"></canvas><b id="money">0</b></div>
+            </div>
+            <div class="shop" id="shop"></div>
+            <div class="tankwrap"><canvas id="cv" aria-label="魚缸"></canvas></div>
+
+            <div class="trial mt-5" id="trial"></div>
+            <p class="mt-5 text-[11px] text-stone-400 font-sans tracking-widest leading-relaxed text-center">遊戲幣只在網站裡用，不能儲值，也不能換成現金或獎品。</p>
+        </div>
+    </main>
+
+    <script>
+    (function () {
+    const $ = id => document.getElementById(id);
+    const OPEN = false;   // 還沒開放（使用者 2026-12-04：先出試玩，不要上線）；網址加 ?preview 才進得去
+    const PREVIEW = /[?&]preview\b/.test(location.search);
+    if (!OPEN && !PREVIEW) { $('gate').hidden = false; return; }
+    $('main').hidden = false;
+
+    // ---------- 規則（照「怪怪水族館」原作）----------
+    const W = 360, H = 520, SURF = 30, SAND = 448;
+    const DPR = Math.min(3, Math.max(2, window.devicePixelRatio || 2));
+    YD.setDPR(DPR);
+    // 每一缸：升級券價錢、一開始的錢、會來哪些壞人、第一次來的秒數、之後間隔、店貓血量
+    const TANKS = [
+        { no: '一', name: '試水溫', egg: 750, start: 200, enemies: ['cat'], first: 75, gap: 70, catHp: 10 },
+        { no: '二', name: '浣熊出沒', egg: 1500, start: 200, enemies: ['raccoon', 'cat'], first: 60, gap: 60, catHp: 16 },
+        { no: '三', name: '熱鬧滾滾', egg: 2500, start: 250, enemies: ['cat', 'raccoon'], first: 50, gap: 50, catHp: 24 },
+        { no: '四', name: '大魚缸', egg: 4000, start: 300, enemies: ['cat', 'raccoon'], first: 45, gap: 40, catHp: 32 },
+    ];
+    // 過一缸送一隻寵物（原作每過一缸選一隻寵物，這裡照順序給）
+    const PETS = {
+        mole: { name: '鼴鼠', desc: '在缸底走來走去，撿掉到底的硬幣' },
+        julie: { name: '茱莉鴨', desc: '浮在水面，看到魚餓了會幫忙撒一顆飼料' },
+        nugget: { name: '雞塊', desc: '店貓跳下來的時候，會游過去一起撞牠' },
+    };
+    const PET_ORDER = ['mole', 'julie', 'nugget'];
+    const COIN = { silver: 15, gold: 35, gem: 200 };
+    const FEED_COST = 5, FISH_MAX = 22;
+    const NUTRI = [0, 1, 1.6, 2.4];                    // 飼料等級 → 長大的速度
+    const GROW = [3, 8, 25];                           // 小 → 中 → 大 → 錦鯉（錦鯉要吃很久，模擬過 15 太快、兩分鐘就全缸錦鯉）
+    const GSCALE = [0.62, 0.85, 1.05];
+    const PEEKISH = 5, HUNGRY = 15, STARVE = 32;       // 幾秒沒吃：想吃、餓（變綠）、餓死
+    const P_HUNGRY = 16, P_STARVE = 45;                // 食人魚
+
+    // ---------- 存檔（試玩：只存第幾缸、寵物，存在這支手機）----------
+    const KEY = 'dongbuli-yugang-preview';
+    let SAVE = { tank: 0, pets: [], best: 0 };
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s.tank === 'number') SAVE = Object.assign(SAVE, s); } catch (e) {}
+    const qTank = /[?&]tank=(\d)/.exec(location.search);
+    if (qTank) SAVE.tank = Math.max(0, Math.min(TANKS.length - 1, +qTank[1] - 1));
+    const store = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+
+    // ---------- 畫布 ----------
+    const cv = $('cv'), c = cv.getContext('2d');
+    cv.width = W * DPR; cv.height = H * DPR; cv.style.aspectRatio = `${W} / ${H}`;
+    c.scale(DPR, DPR);
+    const BG = {}, bgOf = i => BG[i] || (BG[i] = YD.background(W, H, SURF, SAND, i));
+    let SHIM = null;
+    const SP = {};
+    const fishSprite = (k, st, hun) => {
+        const s = k === 'guppy' ? GSCALE[st] : k === 'koi' ? 1.12 : 1.0;
+        return YD.sprite(`f:${k}:${st}:${hun ? 1 : 0}`, 120 * s, 64 * s, o => (k === 'guppy' ? YD.guppy : k === 'koi' ? YD.koi : YD.piranha)(o, s, hun));
+    };
+    const coinSprite = k => YD.sprite('c:' + k, 36, 36, o => YD.coin(o, k));
+    const big = (key, fn, w, h) => SP[key] || (SP[key] = { cv: fn(), w, h });
+    { const p = $('purseIcon').getContext('2d'); p.scale(3, 3); p.translate(10, 9.4); p.scale(.62, .62); YD.coin(p, 'gold'); }
+
+    // ---------- 狀態 ----------
+    let G = null;
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+    function newFish(k, x, y, st = 0) {
+        return { k, st, grow: 0, hun: rnd(0, 3), x, y, tx: x, ty: y, vx: 0, vy: 0, dir: Math.random() < .5 ? -1 : 1, drop: rnd(9, 13), dead: 0, ph: rnd(0, 6), id: Math.random() };
+    }
+    function startTank(i) {
+        const T = TANKS[i];
+        if (SAVE.tank !== i) { SAVE.tank = i; store(); }
+        G = {
+            i, T, phase: 'title', t: 0, money: T.start, eggs: 0, foodLv: 1, foodMax: 1, swat: 1,
+            fish: [newFish('guppy', 120, 200), newFish('guppy', 230, 260)],
+            pellets: [], coins: [], fx: [], bubbles: [], enemy: null, warn: 0, warnKind: '',
+            nextEnemy: T.first, pets: SAVE.pets.slice(), mole: { x: 180, vx: 0, dir: 1 }, julie: { x: 260, dir: -1, cd: 6 }, nug: { x: 80, y: SAND - 40, cd: 0 },
+            banner: '', bannerT: 0, lost: 0,
+        };
+        $('tankNo').textContent = `第 ${T.no} 缸`; $('tankName').textContent = T.name;
+        SHIM = SHIM || YD.shimmer(W, SURF, SAND);
+        renderShop(); updateMoney(true); renderTrial();
+    }
+
+    // ---------- 商店 ----------
+    const SHOP = [
+        { k: 'guppy', name: '孔雀魚', price: () => G.fish.length >= FISH_MAX ? null : 100, buy: () => G.fish.push(newFish('guppy', rnd(60, 300), SURF + 30)), full: '滿了' },
+        { k: 'food', name: '好飼料', price: () => [0, 200, 500][G.foodLv] || null, buy: () => G.foodLv++, lv: () => G.foodLv, full: '最好' },
+        { k: 'more', name: '飼料+1', price: () => G.foodMax < 6 ? 300 : null, buy: () => G.foodMax++, lv: () => G.foodMax, full: '最多' },
+        { k: 'piranha', name: '食人魚', price: () => G.fish.length >= FISH_MAX ? null : 1000, buy: () => G.fish.push(newFish('piranha', rnd(60, 300), SURF + 40)), full: '滿了' },
+        { k: 'swat', name: '趕壞人', price: () => G.swat < 4 ? 800 : null, buy: () => G.swat++, lv: () => G.swat, full: '最強' },
+        { k: 'egg', name: '升級券', price: () => G.T.egg, buy: () => { G.eggs++; if (G.eggs >= 3) clearTank(); }, egg: true },
+    ];
+    const shopEl = $('shop');
+    shopEl.innerHTML = SHOP.map((s, i) => `<button type="button" class="slot${s.egg ? ' egg' : ''}" data-i="${i}"><i class="lvdot"></i><canvas width="${40 * DPR}" height="${32 * DPR}"></canvas><b>${s.name}</b><span></span>${s.egg ? '<div class="pips"><i></i><i></i><i></i></div>' : ''}</button>`).join('');
+    shopEl.querySelectorAll('.slot').forEach(el => { const x = el.querySelector('canvas').getContext('2d'); x.scale(DPR, DPR); YD.icon(x, SHOP[+el.dataset.i].k); });
+    shopEl.addEventListener('click', e => {
+        const el = e.target.closest('.slot'); if (!el || !G || G.phase !== 'play') return;
+        const s = SHOP[+el.dataset.i], p = s.price();
+        if (p == null) return;
+        if (G.money < p) { flash(`還差 $${(p - G.money).toLocaleString('en-US')}`); return; }
+        G.money -= p; s.buy(); updateMoney(); renderShop();
+    });
+    function renderShop() {
+        shopEl.querySelectorAll('.slot').forEach(el => {
+            const s = SHOP[+el.dataset.i], p = G ? s.price() : null;
+            el.querySelector('span').textContent = p == null ? s.full : '$' + p.toLocaleString('en-US');
+            el.classList.toggle('max', p == null);
+            el.classList.toggle('off', !G || G.phase !== 'play' || p == null || G.money < p);
+            el.querySelector('.lvdot').textContent = s.lv && G ? '·'.repeat(s.lv()) : '';
+            if (s.egg) el.querySelectorAll('.pips i').forEach((d, k) => d.classList.toggle('on', G && k < G.eggs));
+        });
+    }
+    let shownMoney = -1;
+    function updateMoney(force) { if (!G) return; if (force || G.money !== shownMoney) { shownMoney = G.money; $('money').textContent = G.money.toLocaleString('en-US'); renderShop(); } }
+    function flash(text) { if (G) { G.banner = text; G.bannerT = 1.6; } }
+    function renderTrial() {
+        const pets = SAVE.pets.length ? SAVE.pets.map(p => PETS[p].name).join('、') : '還沒有';
+        $('trial').innerHTML = `試玩版：網址加 ?preview 才進得來，不發工資、不記錄。進度存在這支手機：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><button type="button" id="resetBtn">從第一缸重新開始</button>`;
+        $('resetBtn').onclick = () => { SAVE = { tank: 0, pets: [], best: 0 }; store(); startTank(0); };
+    }
+
+    // ---------- 過關、結束 ----------
+    function clearTank() {
+        G.phase = 'clear'; G.endAt = G.t;
+        const pet = PET_ORDER[G.i];
+        G.newPet = pet && !SAVE.pets.includes(pet) ? pet : null;
+        if (G.newPet) SAVE.pets.push(G.newPet);
+        SAVE.best = Math.max(SAVE.best, G.i + 1);
+        SAVE.tank = Math.min(G.i + 1, TANKS.length - 1);
+        if (G.i === TANKS.length - 1) G.phase = 'end';
+        store(); renderShop(); renderTrial();
+    }
+    function checkOver() {
+        const alive = G.fish.filter(f => !f.dead).length;
+        if (!alive && G.money < 100 && !G.coins.length) { G.phase = 'over'; G.endAt = G.t; renderShop(); }
+    }
+
+    // ---------- 點畫面 ----------
+    function toLocal(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+    cv.addEventListener('pointerdown', e => {
+        e.preventDefault(); if (!G) return;
+        const p = toLocal(e);
+        if (G.phase === 'title') { G.phase = 'play'; renderShop(); startLoop(); return; }
+        if (G.phase === 'clear') { if (G.t - G.endAt > .6) startTank(SAVE.tank); return; }
+        if (G.phase === 'end') { if (G.t - G.endAt > .6) { SAVE.tank = 0; store(); startTank(0); } return; }
+        if (G.phase === 'over') { if (G.t - G.endAt > .6) startTank(G.i); return; }
+        if (G.phase === 'pause') { G.phase = 'play'; return; }
+        if (G.phase !== 'play') return;
+        // 1. 壞人
+        const E = G.enemy;
+        if (E && E.k === 'cat' && E.st !== 'flee' && Math.hypot(p.x - E.x, p.y - E.y) < 40) { hitCat(p); return; }
+        if (E && E.k === 'raccoon' && E.st !== 'leave' && nearLine(p, E)) { cutLine(); return; }
+        // 2. 硬幣（點到最近的一顆）
+        let best = null, bd = 26;
+        for (const k of G.coins) { const d = Math.hypot(p.x - k.x, p.y - k.y); if (d < bd) { bd = d; best = k; } }
+        if (best) { collect(best); return; }
+        // 3. 撒飼料
+        if (p.y < SURF - 4 || p.y > SAND) return;
+        if (G.pellets.length >= G.foodMax) { flash(`飼料一次最多 ${G.foodMax} 顆（商店買「飼料+1」）`); return; }
+        if (G.money < FEED_COST) { flash('錢不夠撒飼料了'); return; }
+        G.money -= FEED_COST; updateMoney();
+        G.pellets.push({ x: clamp(p.x, 12, W - 12), y: Math.max(p.y, SURF + 4), vy: 26, floor: 0, lv: G.foodLv });
+        G.fx.push({ k: 'ring', x: p.x, y: Math.max(p.y, SURF + 4), t: 0 });
+    });
+    function collect(k) {
+        G.coins.splice(G.coins.indexOf(k), 1);
+        G.money += k.v; updateMoney();
+        G.fx.push({ k: 'txt', x: k.x, y: k.y - 14, text: '+' + k.v, t: 0 });
+    }
+
+    // ---------- 壞人 ----------
+    function spawnEnemy() {
+        const T = G.T, kinds = T.enemies, kind = kinds[Math.floor(Math.random() * kinds.length)];
+        G.warn = 3; G.warnKind = kind;
+    }
+    function enterEnemy(kind) {
+        if (kind === 'cat') {
+            const x = rnd(80, 280);
+            G.enemy = { k: 'cat', x, y: -30, vx: 0, vy: 160, hp: G.T.catHp, max: G.T.catHp, st: 'dive', dir: -1, eat: 0, bub: 0, hitT: 0 };
+            flash('店貓跳下來了！點牠趕回岸上');
+        } else {
+            const live = G.fish.filter(f => !f.dead);
+            if (!live.length) return;
+            const target = live[Math.floor(Math.random() * live.length)];
+            G.enemy = { k: 'raccoon', hx: clamp(target.x, 30, W - 30), hy: SURF - 8, st: 'lower', target, fish: null, t: 0 };
+            flash('浣熊大王來釣魚！點釣線剪斷');
+        }
+    }
+    function hitCat(p) {
+        const E = G.enemy, d = Math.max(1, Math.hypot(E.x - p.x, E.y - p.y));
+        E.hp -= G.swat; E.hitT = .18;
+        E.vx += (E.x - p.x) / d * 220; E.vy += (E.y - p.y) / d * 220;
+        G.fx.push({ k: 'hit', x: p.x, y: p.y, t: 0, text: ['嘶', '喵', '走開', '嘶'][Math.floor(Math.random() * 4)] });
+        if (E.hp <= 0) catFlee();
+    }
+    function catFlee() {
+        const E = G.enemy; E.st = 'flee'; E.vy = -260; E.vx = 0;
+        // 趕走有獎：掉一顆寶石、兩枚金幣
+        dropCoin(E.x, E.y, 'gem'); dropCoin(E.x - 14, E.y + 6, 'gold'); dropCoin(E.x + 14, E.y + 6, 'gold');
+        G.fx.push({ k: 'txt', x: E.x, y: E.y - 30, text: '趕走了！', t: 0, big: 1 });
+    }
+    // 點到釣線：離「竿尖到鉤子」那段線 18px 內，或鉤子 24px 內
+    function nearLine(p, E) {
+        const ax = 214, ay = 8, bx = E.hx, by = E.hy - 16;
+        const t = clamp(((p.x - ax) * (bx - ax) + (p.y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1), 0, 1);
+        const d = Math.hypot(p.x - (ax + t * (bx - ax)), p.y - (ay + t * (by - ay)));
+        return d < 18 || Math.hypot(p.x - E.hx, p.y - E.hy) < 24;
+    }
+    function cutLine() {
+        const E = G.enemy;
+        if (E.fish) { E.fish.hooked = false; E.fish.vy = 60; E.fish.scared = 1.5; E.fish = null; }
+        E.st = 'leave'; E.t = 0;
+        G.fx.push({ k: 'txt', x: E.hx, y: E.hy - 30, text: '剪斷！', t: 0, big: 1 });
+    }
+
+    // ---------- 掉錢 ----------
+    function dropCoin(x, y, k) { G.coins.push({ k, v: COIN[k], x: clamp(x, 14, W - 14), y, vy: k === 'gem' ? 26 : 34, floor: 0, ph: rnd(0, 6) }); }
+
+    // ---------- 更新 ----------
+    function update(dt) {
+        if (G.phase !== 'play') { G.t += dt; G.fx = G.fx.filter(f => (f.t += dt) < 1.2); return; }
+        G.t += dt;
+        // 壞人什麼時候來
+        if (!G.enemy && !G.warn && G.t >= G.nextEnemy) spawnEnemy();
+        if (G.warn) { G.warn -= dt; if (G.warn <= 0) { G.warn = 0; enterEnemy(G.warnKind); G.nextEnemy = G.t + G.T.gap * rnd(.8, 1.2); } }
+        // 飼料
+        for (const p of G.pellets) { if (p.floor) p.floor += dt; else { p.y += p.vy * dt; p.x += Math.sin(G.t * 2 + p.y * .05) * 6 * dt; if (p.y >= SAND - 4) { p.y = SAND - 4; p.floor = .001; } } }
+        G.pellets = G.pellets.filter(p => p.floor < 2.5);
+        // 硬幣
+        for (const k of G.coins) { if (k.floor) k.floor += dt; else { k.y += k.vy * dt; const fl = SAND - 6 + (k.ph % 1) * 8; if (k.y >= fl) { k.y = fl; k.floor = .001; } } }
+        G.coins = G.coins.filter(k => k.floor < 6);
+        // 魚
+        for (const f of G.fish) updateFish(f, dt);
+        G.fish = G.fish.filter(f => !(f.dead && f.dead > 3));
+        // 壞人
+        if (G.enemy) updateEnemy(G.enemy, dt);
+        // 寵物
+        updatePets(dt);
+        // 泡泡
+        if (Math.random() < dt * 3) G.bubbles.push({ x: 96 + rnd(-3, 3), y: SAND, r: rnd(1.8, 3.6), ph: rnd(0, 6) });
+        for (const b of G.bubbles) { b.y -= (30 + b.r * 8) * dt; b.x += Math.sin(G.t * 3 + b.ph) * 8 * dt; }
+        G.bubbles = G.bubbles.filter(b => b.y > SURF + 2);
+        G.fx = G.fx.filter(f => (f.t += dt) < 1.2);
+        if (G.bannerT) G.bannerT = Math.max(0, G.bannerT - dt);
+        checkOver();
+    }
+    function updateFish(f, dt) {
+        if (f.dead) { f.dead += dt; f.y = Math.max(SURF + 10, f.y - 18 * dt); return; }
+        if (f.hooked) return;                                   // 被浣熊大王鉤住：跟著鉤子走
+        f.hun += dt; f.ph += dt;
+        const isP = f.k === 'piranha', s = f.k === 'guppy' ? GSCALE[f.st] : 1.1;
+        if (f.hun > (isP ? P_STARVE : STARVE)) { f.dead = .001; G.lost++; G.fx.push({ k: 'txt', x: f.x, y: f.y - 20, text: '餓死了…', t: 0, sad: 1 }); return; }
+        let speed = 26, tx = f.tx, ty = f.ty;
+        // 找吃的
+        if (!isP && f.hun > PEEKISH && G.pellets.length) {
+            let best = null, bd = 1e9; for (const p of G.pellets) { const d = Math.hypot(p.x - f.x, p.y - f.y); if (d < bd) { bd = d; best = p; } }
+            if (best) { tx = best.x; ty = best.y; speed = f.hun > HUNGRY ? 78 : 62;
+                const mx = f.x + f.dir * 13 * s;
+                if (Math.hypot(best.x - mx, best.y - f.y) < 14 * s + 6) { G.pellets.splice(G.pellets.indexOf(best), 1); eat(f, NUTRI[best.lv]); } }
+        } else if (isP && f.hun > P_HUNGRY) {
+            let best = null, bd = 1e9; for (const g of G.fish) if (g.k === 'guppy' && g.st === 0 && !g.dead && !g.hooked) { const d = dist(g, f); if (d < bd) { bd = d; best = g; } }
+            if (best) { tx = best.x; ty = best.y; speed = 70;
+                if (bd < 20) { best.dead = 99; G.fish.splice(G.fish.indexOf(best), 1); f.hun = 0; dropCoin(f.x, f.y, 'gem'); G.fx.push({ k: 'txt', x: f.x, y: f.y - 22, text: '咕嘟', t: 0 }); } }
+        }
+        if (f.scared) { f.scared -= dt; speed = 90; if (f.scared <= 0) f.scared = 0; }
+        if (tx === f.tx && ty === f.ty && Math.hypot(tx - f.x, ty - f.y) < 10) { f.tx = rnd(30, W - 30); f.ty = rnd(SURF + 40, SAND - 40); }
+        // 躲店貓
+        const E = G.enemy;
+        if (E && E.k === 'cat' && E.st === 'hunt' && Math.hypot(E.x - f.x, E.y - f.y) < 90) { const d = Math.max(1, Math.hypot(E.x - f.x, E.y - f.y)); tx = f.x + (f.x - E.x) / d * 80; ty = f.y + (f.y - E.y) / d * 80; speed = Math.max(speed, 54); }
+        const dx = tx - f.x, dy = ty - f.y, d = Math.max(1, Math.hypot(dx, dy));
+        const k = Math.min(1, dt * 3);
+        f.vx += ((dx / d) * speed - f.vx) * k; f.vy += ((dy / d) * speed * .8 - f.vy) * k;
+        f.x = clamp(f.x + f.vx * dt, 22, W - 22); f.y = clamp(f.y + f.vy * dt, SURF + 18, SAND - 22);
+        if (f.vx > 6) f.dir = 1; else if (f.vx < -6) f.dir = -1;
+        // 吐錢
+        if (!isP && (f.k === 'koi' || f.st >= 1)) {
+            f.drop -= dt;
+            if (f.drop <= 0) {
+                if (f.k === 'koi') { dropCoin(f.x, f.y + 6, Math.random() < .12 ? 'gem' : 'gold'); f.drop = rnd(7, 9); }
+                else if (f.st === 2) { dropCoin(f.x, f.y + 6, 'gold'); f.drop = rnd(10, 13); }
+                else { dropCoin(f.x, f.y + 6, 'silver'); f.drop = rnd(11, 14); }
+            }
+        }
+    }
+    function eat(f, n) {
+        f.hun = 0; if (f.k !== 'guppy') return;
+        f.grow += n;
+        if (f.st < 2 && f.grow >= GROW[f.st]) { f.st++; G.fx.push({ k: 'txt', x: f.x, y: f.y - 24, text: f.st === 1 ? '長大了' : '變大魚了', t: 0 }); }
+        else if (f.st === 2 && f.grow >= GROW[2]) { f.k = 'koi'; f.drop = 5; G.fx.push({ k: 'txt', x: f.x, y: f.y - 26, text: '變成錦鯉！', t: 0, big: 1 }); }
+    }
+    function updateEnemy(E, dt) {
+        if (E.k === 'cat') {
+            E.hitT = Math.max(0, E.hitT - dt);
+            E.bub -= dt; if (E.bub <= 0 && E.st !== 'flee') { E.bub = .5; G.bubbles.push({ x: E.x + (E.dir < 0 ? -12 : 12), y: E.y - 40, r: rnd(2, 3.4), ph: rnd(0, 6) }); }
+            if (E.st === 'dive') { E.y += E.vy * dt; E.vy *= (1 - dt * 1.2); if (E.y > 120) { E.st = 'hunt'; E.vy = 0; } }
+            else if (E.st === 'flee') { E.y += E.vy * dt; if (E.y < -80) G.enemy = null; return; }
+            else {
+                // 追最近的魚
+                let best = null, bd = 1e9; for (const f of G.fish) if (!f.dead && !f.hooked) { const d = dist(f, E); if (d < bd) { bd = d; best = f; } }
+                const sp = 52 + G.i * 6;
+                if (best) {
+                    const dx = best.x - E.x, dy = best.y - E.y, d = Math.max(1, Math.hypot(dx, dy));
+                    E.vx += ((dx / d) * sp - E.vx) * Math.min(1, dt * 2); E.vy += ((dy / d) * sp - E.vy) * Math.min(1, dt * 2);
+                    if (d < 22 && E.eat <= 0) {
+                        G.fish.splice(G.fish.indexOf(best), 1); G.lost++; E.eat = 1.2;
+                        G.fx.push({ k: 'txt', x: E.x, y: E.y - 34, text: '啊嗚！', t: 0, sad: 1 });
+                    }
+                } else { E.vx *= .95; E.vy *= .95; }
+                E.eat -= dt;
+                E.x = clamp(E.x + E.vx * dt, 40, W - 40); E.y = clamp(E.y + E.vy * dt, SURF + 40, SAND - 40);
+                if (E.vx > 8) E.dir = 1; else if (E.vx < -8) E.dir = -1;
+            }
+        } else {
+            E.t += dt;
+            if (E.st === 'lower') {
+                const T = E.target && G.fish.includes(E.target) && !E.target.dead ? E.target : null;
+                if (!T) { E.st = 'leave'; E.t = 0; return; }
+                E.hx += clamp(T.x - E.hx, -40 * dt, 40 * dt);
+                E.hy += 70 * dt;
+                if (Math.hypot(T.x - E.hx, T.y - E.hy) < 18 || E.hy > T.y + 10) {
+                    if (Math.hypot(T.x - E.hx, T.y - E.hy) < 26) { E.st = 'pull'; E.fish = T; T.hooked = true; G.fx.push({ k: 'txt', x: T.x, y: T.y - 24, text: '鉤到了！', t: 0, sad: 1 }); }
+                    else E.hy = Math.min(E.hy, T.y + 10);
+                }
+            } else if (E.st === 'pull') {
+                E.hy -= 30 * dt;
+                if (E.fish) { E.fish.x = E.hx; E.fish.y = E.hy + 14; E.fish.dir = 1; }
+                if (E.hy < SURF + 6) { if (E.fish) { G.fish.splice(G.fish.indexOf(E.fish), 1); G.lost++; } E.fish = null; E.st = 'leave'; E.t = 0; }
+            } else if (E.st === 'leave') {
+                E.hy -= 160 * dt; if (E.hy < -30) G.enemy = null;
+            }
+        }
+    }
+    function updatePets(dt) {
+        if (G.pets.includes('mole')) {
+            const M = G.mole; let best = null, bd = 1e9;
+            for (const k of G.coins) if (k.y > SAND - 40) { const d = Math.abs(k.x - M.x); if (d < bd) { bd = d; best = k; } }
+            if (best) { M.vx = clamp(best.x - M.x, -1, 1) * 48; if (Math.abs(best.x - M.x) < 14 && best.y > SAND - 30) collect(best); }
+            else M.vx *= .9;
+            M.x = clamp(M.x + M.vx * dt, 26, W - 26); if (M.vx > 3) M.dir = 1; else if (M.vx < -3) M.dir = -1;
+        }
+        if (G.pets.includes('julie')) {
+            const J = G.julie; J.x += J.dir * 16 * dt; if (J.x < 40) J.dir = 1; if (J.x > W - 40) J.dir = -1;
+            J.cd -= dt;
+            if (J.cd <= 0 && G.pellets.length < G.foodMax && G.fish.some(f => !f.dead && f.k !== 'piranha' && f.hun > HUNGRY)) {
+                J.cd = 8; G.pellets.push({ x: J.x, y: SURF + 10, vy: 26, floor: 0, lv: G.foodLv });
+                G.fx.push({ k: 'txt', x: J.x, y: SURF + 30, text: '撒一顆', t: 0 });
+            }
+        }
+        if (G.pets.includes('nugget')) {
+            const N = G.nug, E = G.enemy;
+            const tx = E && E.k === 'cat' && E.st === 'hunt' ? E.x : 60 + Math.sin(G.t * .3) * 40, ty = E && E.k === 'cat' && E.st === 'hunt' ? E.y : SAND - 40;
+            N.x += clamp(tx - N.x, -70 * dt, 70 * dt); N.y += clamp(ty - N.y, -70 * dt, 70 * dt);
+            N.cd -= dt;
+            if (E && E.k === 'cat' && E.st === 'hunt' && Math.hypot(E.x - N.x, E.y - N.y) < 40 && N.cd <= 0) {
+                N.cd = 1.5; E.hp -= 1; E.hitT = .15; G.fx.push({ k: 'hit', x: E.x - 10, y: E.y + 10, t: 0, text: '撞' }); if (E.hp <= 0) catFlee();
+            }
+        }
+    }
+
+    // ---------- 畫 ----------
+    function draw() {
+        if (!G) return;
+        c.drawImage(bgOf(G.i), 0, 0, W, H);
+        // 會動的光網
+        c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = .22;
+        c.drawImage(SHIM, Math.sin(G.t * .35) * 10, SURF + Math.cos(G.t * .27) * 5, W, SAND - SURF);
+        c.globalAlpha = .14; c.drawImage(SHIM, -Math.sin(G.t * .29) * 12 + 6, SURF + Math.sin(G.t * .31) * 4, W, SAND - SURF);
+        c.restore();
+        // 水面波紋
+        c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.1;
+        for (let r = 0; r < 2; r++) { c.beginPath(); for (let x = -6; x <= W + 6; x += 4) { const y = SURF + 7 + r * 7 + Math.sin(x / 11 + r * 1.7 + G.t * 1.2) * 1.6 + Math.sin(x / 4.1 + r - G.t) * .7; x === -6 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); }
+        for (const b of G.bubbles) YD.bubble(c, b.x, b.y, b.r);
+        for (const p of G.pellets) { c.globalAlpha = p.floor ? Math.max(0, 1 - p.floor / 2.5) : 1; YD.pellet(c, p.x, p.y, p.lv); c.globalAlpha = 1; }
+        // 寵物（在魚後面）
+        if (G.pets.includes('mole')) { const M = G.mole, s = big('mole', YD.mole, 70, 70); YD.blit(c, s, M.x, SAND - 16 + Math.abs(Math.sin(G.t * 6)) * -2 * (Math.abs(M.vx) > 5 ? 1 : 0), { flip: M.dir > 0 }); }
+        if (G.pets.includes('nugget')) { const N = G.nug, s = big('nugget', YD.nugget, 64, 64); YD.blit(c, s, N.x, N.y + Math.sin(G.t * 2) * 2); }
+        // 魚
+        for (const f of G.fish) {
+            const hun = !f.dead && f.k !== 'piranha' ? f.hun > HUNGRY : f.k === 'piranha' && f.hun > P_HUNGRY;
+            const s = fishSprite(f.k, f.st, hun);
+            const bob = f.dead ? 0 : Math.sin(f.ph * 3) * 1.6, tilt = f.dead ? 0 : clamp(f.vy / 140, -.35, .35) * f.dir;
+            YD.blit(c, s, f.x, f.y + bob, { flip: f.dir < 0, flipY: !!f.dead, rot: tilt, alpha: f.dead ? Math.max(0, 1 - f.dead / 3) : null });
+            if (hun && !f.dead && f.k !== 'piranha') { const sc = f.k === 'guppy' ? GSCALE[f.st] : 1.1; YD.hungryMark(c, f.x + f.dir * 10 * sc, f.y - 24 * sc); }
+        }
+        // 硬幣
+        for (const k of G.coins) { if (k.floor > 4.5 && Math.floor(k.floor * 8) % 2) continue; YD.blit(c, coinSprite(k.k), k.x, k.y + (k.floor ? 0 : Math.sin(G.t * 4 + k.ph) * 1.2)); }
+        // 茱莉鴨（水面）
+        if (G.pets.includes('julie')) { const J = G.julie, s = big('julie', YD.julie, 96, 84); YD.blit(c, s, J.x, SURF - 10 + Math.sin(G.t * 1.6) * 1.5, { flip: J.dir > 0 });
+            c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.6; YD.ell(c, J.x + 4, SURF + 12, 38, 5); c.stroke(); }
+        // 壞人
+        const E = G.enemy;
+        if (E && E.k === 'cat') {
+            const s = big('cat', YD.catDiver, 190, 130);
+            const wob = Math.sin(G.t * 9) * .05;
+            YD.blit(c, s, E.x + (E.hitT ? rnd(-3, 3) : 0), E.y, { flip: E.dir > 0, rot: wob });
+            if (E.st !== 'flee') {
+                const w = 70, x0 = E.x - w / 2, y0 = E.y + 44;
+                c.beginPath(); c.roundRect(x0, y0, w, 9, 4.5); c.fillStyle = '#fff'; c.fill(); c.beginPath(); c.roundRect(x0, y0, w, 9, 4.5); YD.ink(c, 1, 1.8);
+                c.beginPath(); c.roundRect(x0 + 1, y0 + 1, Math.max(0, (w - 2) * E.hp / E.max), 7, 3.5); c.fillStyle = '#e0573f'; c.fill();
+            }
+        } else if (E && E.k === 'raccoon') {
+            const head = big('raccoon', YD.raccoonHead, 100, 100);
+            YD.raccoonRig(c, head, E.hx, E.hy, E.st !== 'leave');
+        }
+        // 特效
+        for (const f of G.fx) {
+            const a = Math.max(0, 1 - f.t / 1.2);
+            if (f.k === 'ring') { c.strokeStyle = `rgba(255,255,255,${a})`; c.lineWidth = 1.6; YD.ell(c, f.x, f.y, 8 + f.t * 30, 3 + f.t * 8); c.stroke(); continue; }
+            if (f.k === 'hit') {
+                c.save(); c.globalAlpha = a; c.translate(f.x, f.y - f.t * 10);
+                c.fillStyle = '#fff'; YD.ell(c, 0, 0, 14, 11); c.fill(); YD.ink(c, 1, 1.8);
+                c.fillStyle = '#b33a2f'; c.font = `700 ${f.text.length > 1 ? 10 : 13}px 'Noto Serif TC', serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(f.text, 0, 1); c.restore(); continue;
+            }
+            c.save(); c.globalAlpha = a; c.font = `700 ${f.big ? 16 : 13}px 'Noto Sans TC', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.strokeStyle = YD.OUT; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeText(f.text, f.x, f.y - f.t * 26);
+            c.fillStyle = f.sad ? '#ffd6d0' : '#ffe48a'; c.fillText(f.text, f.x, f.y - f.t * 26); c.restore();
+        }
+        // 提示條
+        if (G.warn) pill(G.warnKind === 'cat' ? '店貓要跳下來了！' : '浣熊大王拿釣竿來了！', SURF + 12, Math.floor(G.t * 4) % 2 ? .85 : 1);
+        else if (G.bannerT) pill(G.banner, SURF + 12, Math.min(1, G.bannerT * 2));
+        // 蓋卡片
+        if (G.phase !== 'play') card();
+    }
+    function pill(text, y, a = 1) {
+        c.save(); c.globalAlpha = a; c.font = "500 12px 'Noto Sans TC', sans-serif"; const w = Math.min(W - 20, c.measureText(text).width + 28);
+        c.beginPath(); c.roundRect(W / 2 - w / 2, y, w, 24, 12); c.fillStyle = '#b33a2f'; c.fill(); c.beginPath(); c.roundRect(W / 2 - w / 2, y, w, 24, 12); YD.ink(c, 1, 2);
+        c.fillStyle = '#fffaf4'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, W / 2, y + 12.5); c.restore();
+    }
+    function card() {
+        c.fillStyle = 'rgba(252,250,248,.55)'; c.fillRect(0, 0, W, H);
+        const x = 34, y = 150, w = W - 68, h = 210;
+        c.beginPath(); c.roundRect(x, y + 4, w, h, 16); c.fillStyle = YD.OUT; c.fill();
+        c.beginPath(); c.roundRect(x, y, w, h, 16); c.fillStyle = '#fffdf8'; c.fill(); YD.ink(c, 1, 2);
+        const T = G.T, mid = W / 2;
+        const txt = (s, yy, size = 12, col = '#4a4a4a', weight = 400, font = 'Noto Sans TC') => { c.fillStyle = col; c.font = `${weight} ${size}px '${font}', sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, mid, yy); };
+        if (G.phase === 'title') {
+            txt(`第 ${T.no} 缸`, y + 30, 11, '#8e8070', 500); txt(T.name, y + 58, 22, '#2c2c2c', 300, 'Noto Serif TC');
+            txt('點水面撒飼料（一顆 $5），點硬幣撿錢', y + 96, 12);
+            txt(`買齊三張升級券（一張 $${T.egg.toLocaleString('en-US')}）就過關`, y + 118, 12);
+            txt(T.enemies.includes('raccoon') ? '店貓會下水、浣熊大王會來釣魚' : '小心戴潛水鏡跳下來的店貓', y + 140, 12, '#b33a2f');
+            txt('點一下開始', y + 180, 13, '#2c2c2c', 500);
+        } else if (G.phase === 'clear' || G.phase === 'end') {
+            txt(`第 ${T.no} 缸`, y + 30, 11, '#8e8070', 500); txt(G.phase === 'end' ? '四缸都養完了' : '養成了！', y + 60, 22, '#2c2c2c', 300, 'Noto Serif TC');
+            txt(`花了 ${Math.floor(G.t / 60)} 分 ${Math.floor(G.t % 60)} 秒，走了 ${G.lost} 條魚`, y + 96, 12);
+            if (G.newPet) { txt(`新寵物：${PETS[G.newPet].name}`, y + 124, 13, '#b33a2f', 500); txt(PETS[G.newPet].desc, y + 146, 11, '#8e8070'); }
+            else txt('試玩版不發工資', y + 128, 11, '#8e8070');
+            txt(G.phase === 'end' ? '點一下從第一缸再玩' : '點一下，下一缸', y + 182, 13, '#2c2c2c', 500);
+        } else if (G.phase === 'over') {
+            txt('魚缸空了', y + 52, 22, '#2c2c2c', 300, 'Noto Serif TC');
+            txt('魚都沒了，錢也不夠買新的', y + 96, 12);
+            txt('點一下重來這一缸', y + 160, 13, '#2c2c2c', 500);
+        } else if (G.phase === 'pause') {
+            txt('暫停', y + 70, 22, '#2c2c2c', 300, 'Noto Serif TC'); txt('點一下繼續', y + 130, 13, '#2c2c2c', 500);
+        }
+    }
+
+    // ---------- 動畫迴圈（照 CLAUDE.md：捲出畫面就停、沒在玩每秒只畫約 20 張）----------
+    let running = false, visible = true, lastNow = 0, raf = 0;
+    function frame(now) {
+        raf = 0;
+        if (!visible || document.hidden) { running = false; return; }
+        const dt = Math.min(.05, lastNow ? (now - lastNow) / 1000 : 0); lastNow = now;
+        update(dt); draw();
+        nextFrame();
+    }
+    function nextFrame() {
+        if (!visible || document.hidden) { running = false; return; }
+        if (G && G.phase === 'play') raf = requestAnimationFrame(frame);
+        else setTimeout(() => { raf = requestAnimationFrame(frame); }, 34);
+    }
+    function startLoop() { if (running) return; running = true; lastNow = 0; raf = requestAnimationFrame(frame); }
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) startLoop(); }, { threshold: 0 }).observe(cv);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (G && G.phase === 'play') G.phase = 'pause'; } else startLoop(); });
+
+    startTank(SAVE.tank);
+    startLoop();
+    if (PREVIEW) window.__yg = { get G() { return G; }, update, draw, startTank, enterEnemy, dropCoin, newFish, TANKS, get SAVE() { return SAVE; } };
+    })();
+    </script>
+</body>
+
+</html>
