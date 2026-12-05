@@ -173,7 +173,7 @@
     };
     const PET_ORDER = ['mole', 'julie', 'nugget', 'xiaowu', 'appleduck', 'yaya'];
     const BRING_MAX = 3;
-    const COIN = { silver: 15, gold: 35, gem: 200, chest: 2000, pearl: 50 };
+    const COIN = { silver: 15, gold: 35, gem: 200, chest: 3000, pearl: 50 };   // 寶箱 2000 → 3000（2026-12-05 使用者：紅龍根本不划算）
     // 工資（使用者 2026-12-04 定的：「跟礦坑差不多」，一缸真人 5～10 分鐘，一分鐘大約 $10,000；沒過缸給一點出勤費）
     // 試玩版只算給玩家看，不進錢包；上線時接 Wallet.earn
     const WAGE = [70000, 100000, 130000, 180000], ALL_CLEAR = 120000;   // 過一到四缸；四缸都過再加（2026-12-05 使用者：四缸全過湊 60 萬，原本 6/9/12/16 萬＋10 萬＝53 萬）
@@ -186,7 +186,7 @@
     const BSCALE = [0.9, 1.08, 1.25];                  // 魚媽媽（妹妹：跟孔雀魚一樣大看不出是媽媽，放大）
     const PEEKISH = 5, HUNGRY = 15, STARVE = 32;       // 幾秒沒吃：想吃、餓（變綠）、翻肚
     const P_HUNGRY = 16, P_STARVE = 45;                // 食人魚
-    const U_HUNGRY = 22, U_STARVE = 60;                // 紅龍
+    const U_HUNGRY = 22, U_STARVE = 120;               // 紅龍（餓死 60 → 120 秒：以前一分鐘沒買到食人魚就死，$5,000 白花）
     const BIRTH = [0, 24, 17];                         // 魚媽媽中、大：幾秒生一條小孔雀魚（吃飽的時候才生）
 
     // ---------- 存檔（試玩：第幾缸、有哪些寵物、帶哪幾隻，存在這支手機）----------
@@ -254,7 +254,8 @@
         more: { name: '多撒一顆', price: () => G.foodMax < 10 ? 300 : null,   // 2026-12-05 使用者：六顆太少 → 最多 10 顆
             buy: () => G.foodMax++, lv: () => G.foodMax, full: '最多' },
         piranha: { name: '食人魚', price: () => G.fish.length >= FISH_MAX ? null : 1000, buy: () => G.fish.push(newFish('piranha', rnd(60, 300), SURF + 40)), full: '滿了' },
-        arowana: { name: '紅龍', price: () => G.fish.length >= FISH_MAX ? null : 5000, buy: () => G.fish.push(newFish('arowana', rnd(80, 280), SURF + 50)), full: '滿了' },
+        arowana: { name: '紅龍', price: () => G.fish.length >= FISH_MAX ? null : 3000,   // 5000 → 3000
+            buy: () => G.fish.push(newFish('arowana', rnd(80, 280), SURF + 50)), full: '滿了' },
         swat: { name: '藍白拖', price: () => G.swat < 4 ? 800 : null, buy: () => G.swat++, lv: () => G.swat, full: '最強' },
         egg: { name: '換缸券', price: () => G.T.egg, buy: () => { G.eggs++; if (G.eggs === 2 && !G.bossDone) G.bossWarn = 3; if (G.eggs >= 3) clearTank(); }, egg: true },   // 買第二張，王就來了
     };
