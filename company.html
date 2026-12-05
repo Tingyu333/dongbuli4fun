@@ -28,7 +28,7 @@
     <script src="assets/company-office.js?v=20261125c"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/company-rules.js?v=20261204b"></script>
-    <script src="assets/company-themes.js?v=20261204c"></script>
+    <script src="assets/company-themes.js?v=20261205a"></script>
     <style>
         .fb { font-family: var(--fb), sans-serif !important; letter-spacing: 0; }
 :root { --fb: 'Noto Sans', 'Noto Sans Symbols 2', 'Noto Sans Math', 'Noto Sans Vai', 'Noto Sans Canadian Aboriginal', 'Noto Sans Kannada', 'Noto Sans Thai'; }   /* 主字型沒有的字（顏文字等）的備用字型 */
@@ -749,7 +749,7 @@ html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-04f';
+    const PAGE_VER = '2026-12-05a';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
