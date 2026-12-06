@@ -92,7 +92,7 @@ window.CompanyRules = (() => {
   const CLUB_NOM = .35, CLUB_TIP = .25, CLUB_PRIME = .3, clubPrime = t => { const h = new Date(t).getHours(); return h >= 20 || h < 2; };
   const GANG_SCOUT = .12, GANG_WRONG_PAY = .3, LOAN_BAD = .15;
   const GANG_PAY = 1.29;   // 2026-12-06 使用者：強盜也調到 66（要先踩點、會偷錯，平均淨賺本來只有 52）；案子的錢多兩成九
-  const LOAN_PAY = 1.38;   // 2026-12-06 使用者：錢莊跟酒店拉齊（先 1.35），再說「錢莊抓70」（1.42），又說「調降一點」。錢莊要先放款、又有呆帳，平均淨賺本來只有酒店的七成多；利息（案子的錢）多三成五，本金照原本的案子錢不變
+  const LOAN_PAY = 1.35;   // 2026-12-06 使用者：錢莊跟酒店拉齊（先 1.35），再說「錢莊抓70」（1.42），又說「調降一點」（1.38），再說「地下再低一些」。錢莊要先放款、又有呆帳，平均淨賺本來只有酒店的七成多；利息（案子的錢）多三成五，本金照原本的案子錢不變
   const needsScout = c => !!c && indOf(c.ind) === 'gang' && !c.tutorial && !c.scouted && !c.scoutOf;
   const scoutCase = c => ({ ...c, scoutOf: c.id, m: Math.max(.5, Math.round(c.m * GANG_SCOUT * 10) / 10), ppl: 1, req: [], tag: '' });   // 踩點：一個人、時間是一成多、沒條件
   const scoutResult = s => ({ who: s.id, bonus: Math.round(s.st[1] * 4) / 100, wrong: Math.max(.05, Math.round((.2 - s.st[2] * .03) * 100) / 100) });   // 細心 1～5 → 成功率 +4～20%；研究 1～5 → 偷錯 17～5%
