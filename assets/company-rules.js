@@ -90,13 +90,13 @@ window.CompanyRules = (() => {
   //   強盜集團：每件先派一個人踩點（很短、不賺錢），踩點的人細心越高、行動成功率越高，研究越高越不會偷錯；行動成功偶爾偷錯，錢變一筐蘿蔔（賤價三成、分紅扣一半）
   //   地下錢莊：開工先從錢櫃放款（本金＝案子的錢），做完連本帶利收回；有機會變呆帳（夥計談判越強越不會），本金收不回來，借據簿多一張催收（要談判 4 以上）
   const CLUB_NOM = .35, CLUB_TIP = .25, CLUB_PRIME = .3, clubPrime = t => { const h = new Date(t).getHours(); return h >= 20 || h < 2; };
-  const GANG_SCOUT = .12, GANG_WRONG_PAY = .3, LOAN_BAD = .15;
+  const GANG_SCOUT = .12, GANG_WRONG_PAY = .3, LOAN_BAD = .15, LOAN_BAD_MIN = .047;   /* 呆帳最少 4.7%（2026-12-06 使用者「72改70」：談判 5 的平均淨賺從 72 降到 70；原本最少 3%） */
   const GANG_PAY = 1.29;   // 2026-12-06 使用者：強盜也調到 66（要先踩點、會偷錯，平均淨賺本來只有 52）；案子的錢多兩成九
   const LOAN_PAY = 1.35;   // 2026-12-06 使用者：錢莊跟酒店拉齊（先 1.35），再說「錢莊抓70」（1.42），又說「調降一點」（1.38），再說「地下再低一些」。錢莊要先放款、又有呆帳，平均淨賺本來只有酒店的七成多；利息（案子的錢）多三成五，本金照原本的案子錢不變
   const needsScout = c => !!c && indOf(c.ind) === 'gang' && !c.tutorial && !c.scouted && !c.scoutOf;
   const scoutCase = c => ({ ...c, scoutOf: c.id, m: Math.max(.5, Math.round(c.m * GANG_SCOUT * 10) / 10), ppl: 1, req: [], tag: '' });   // 踩點：一個人、時間是一成多、沒條件
   const scoutResult = s => ({ who: s.id, bonus: Math.round(s.st[1] * 4) / 100, wrong: Math.max(.05, Math.round((.2 - s.st[2] * .03) * 100) / 100) });   // 細心 1～5 → 成功率 +4～20%；研究 1～5 → 偷錯 17～5%
-  const loanBad = team => Math.max(.03, LOAN_BAD - .025 * Math.max(0, ...team.map(s => s.st[3])));
+  const loanBad = team => Math.round(Math.max(LOAN_BAD_MIN, LOAN_BAD - .025 * Math.max(0, ...team.map(s => s.st[3]))) * 1000) / 1000;
   const dunCase = (c, now) => ({ id: 'c' + now.toString(36) + (seq++), client: c.client, title: '催收・' + c.title, seriesNo: 0, m: Math.max(3, Math.min(60, Math.round(c.m / 4))), ppl: 1, req: [[3, 4]], tag: '', gross: c.principal, posted: now, ind: c.ind, dun: true, expires: now + 240 * 60000 });
   // 每位委託人在各產業的案子（2026-12-02 使用者：案子命名請各領域專家一同發想，越豐富越好）：
   // 九位專家（設計總監、軟體專案經理、廣告公關總監、建築師、製片導演、餐飲顧問、待過韓國的經紀總監、物流主管、旅宿老闆）各寫一行，

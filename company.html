@@ -27,7 +27,7 @@
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/company-office.js?v=20261125c"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/company-rules.js?v=20261206e"></script>
+    <script src="assets/company-rules.js?v=20261206f"></script>
     <script src="assets/company-themes.js?v=20261205a"></script>
     <style>
         .fb { font-family: var(--fb), sans-serif !important; letter-spacing: 0; }
@@ -749,7 +749,7 @@ html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-06e';
+    const PAGE_VER = '2026-12-06f';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -945,7 +945,7 @@ html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-
         if (ind === 'club' && !c.tutorial) L.push(R.clubPrime(now()) ? '現在是營業時段（晚上 8 點到凌晨 2 點），開檯多三成' : '晚上 8 點到凌晨 2 點是營業時段，那時候開檯多三成（現在不是）');
         if (c.scoutOf) L.push('先踩點：派一個人去看看，很快、不賺錢。踩點的人細心越高，等一下行動越容易成功；研究越高，越不會偷錯');
         if (c.scouted) { const s = staffById(c.scouted.who); L.push('踩點過' + (s ? '（' + R.staffName(s) + '）' : '') + '：成功率 +' + Math.round(c.scouted.bonus * 100) + '%，偷錯的機會 ' + Math.round(c.scouted.wrong * 100) + '%（偷錯的話錢變一筐蘿蔔）'); }
-        if (c.principal && !c.dun) L.push('放款：開工先從錢櫃借出去 ' + R.fmt(c.principal) + '，做完連本帶利收回（利息就是案子的錢）。有機會變呆帳' + (team.length ? '（這組 ' + Math.round(R.loanBad(team) * 100) + '%）' : '') + '，談判越強越不會');
+        if (c.principal && !c.dun) L.push('放款：開工先從錢櫃借出去 ' + R.fmt(c.principal) + '，做完連本帶利收回（利息就是案子的錢）。有機會變呆帳' + (team.length ? '（這組 ' + Math.round(R.loanBad(team) * 1000) / 10 + '%）' : '') + '，談判越強越不會');
         if (c.dun) L.push('催收：把呆帳的本金要回來（靠唱歌），要有談判 4 以上的夥計');
         return L; };
     const tagLines = c => [c.tag && TAG_TEXT[c.tag], c.seriesNo ? '系列 ' + c.seriesNo + ' / 5：' + R.CLIENTS[c.client].who + '的連續委託，做完這件下一件才會來；五件都做完送紀念品' : ''].filter(Boolean);
