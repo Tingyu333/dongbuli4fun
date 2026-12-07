@@ -240,6 +240,11 @@
 - 新增 `islandSteal`、admin 的 `gaStealList`、道具效果 `exkey`、Sheet `Steals`（見上面「我的小島」）；`islandVisit` 多 `exkey`、`islandLoad` 的 `book` 多 `stolen`、`islandOut` 多 `trace`、收租擦掉 `trace`；`earned.steal`（經濟體檢的名字「前夫的外快」）。
 - **兩個檔案都要重貼**：`Code.gs` 和 `XiaodaoRules.gs`（小日記多了 `thief`，`clean()` 讓它多留兩格），再部署新版本。開關 `STEAL_OPEN` 先關著。
 
+## 2026-12-07 屏風一批（版本 `2026-12-07e`；還沒開賣）
+
+- 新增 `SCREEN_OPEN`（`false`）、`screenAllowed()`（關著時只有 `VISIT_TESTERS` 名單的人買得到）；`islandAct` 每次照名單設 `XiaodaoRules.FURN[k].closed`（`screen: 1` 的 12 款屏風），規則的 `furnInfo` 遇到 `closed` 回「還沒開賣」，已經買的照常擺。
+- **兩個檔案都要重貼**：`Code.gs` 和 `XiaodaoRules.gs`（多了 12 款屏風、`furnInfo` 的 `closed`），再部署新版本。
+
 ## 2026-12-07 度假村（版本 `2026-12-07d`；還沒開放）
 
 - 新增 `RESORT_OPEN`（`false`）、`resortAllowed()`；`islandAct` 擋沒開放時蓋度假村；`STEAL_FAC_NAME` 多 `resort`；`islandLoad` 的 `book` 多 `lastName`。

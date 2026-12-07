@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：16248b11e3（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '16248b11e3';
+// 版本：3981da68ee（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '3981da68ee';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -288,6 +288,20 @@ var XIAODAO_RULES_VER = '16248b11e3';
     pic7: { name: '霓虹燈招牌「丼」', cat: '掛畫', furn2: 5, tier: '高級', note: '掛北牆・晚上發光', w: 2, h: 0, kind: 'pic', price: 6800, colors: [{ n: '粉紅', sw: '#ff5c94' },{ n: '青', sw: '#5ce8ff' }] },
     music2: { name: '吉他架', cat: '樂器', furn2: 5, tier: '平價', note: '架上一把木吉他', w: 1, h: 1, kind: 'one', price: 1800, colors: [{ n: '原木', sw: '#d8a85e' },{ n: '日落色', sw: '#c8682a' }] },
     music3: { name: '爵士鼓', cat: '樂器', furn2: 5, tier: '高級', note: '大鼓、小鼓、通鼓、銅鈸・鼓椅', w: 2, h: 2, kind: 'four', price: 14000, colors: [{ n: '紅', sw: '#b8322a' },{ n: '黑', sw: '#5a5650' },{ n: '白珍珠', sw: '#ece7dc' }] },
+    // 2026-12-07 屏風一批（Evan：跟一般家具一樣全年都賣，商店新開「屏風」分類；季節的梅花屏風、彩雲屏風留在季節限定）：screen: 1，還沒開賣
+    //   開賣的開關：網頁 xiaodao.html 的 SCREEN_ON、後端 Code.gs 的 SCREEN_OPEN；沒開賣時網頁和後端都設 FURN[k].closed（furnInfo 回「還沒開賣」）。四個方向都能轉、可以放房間中間當隔間（背面也畫）
+    scr1: { name: '和紙格子屏風', cat: '屏風', screen: 1, tier: '平價', note: '三扇・晚上後面有燈會透光', w: 2, h: 1, kind: 'four', price: 3200, colors: [{ n: '原木', sw: '#c9a072' }] },
+    scr2: { name: '竹簾屏風', cat: '屏風', screen: 1, tier: '平價', note: '細竹條串起來・有一點透', w: 2, h: 1, kind: 'four', price: 2400, colors: [{ n: '枯竹', sw: '#d6bf8a' },{ n: '焦糖竹', sw: '#b8834a' }] },
+    scr3: { name: '布簾屏風', cat: '屏風', screen: 1, tier: '平價', note: '鐵管架掛一塊布簾，像試衣間借來的', w: 2, h: 1, kind: 'four', price: 1800, colors: [{ n: '米白', sw: '#ece4d0' },{ n: '條紋', sw: '#7d9cbd' },{ n: '碎花', sw: '#e3a3b1' }] },
+    scr4: { name: '北歐木條屏風', cat: '屏風', screen: 1, tier: '高級', note: '直立的木條，擋了等於沒擋', w: 2, h: 1, kind: 'four', price: 6500, colors: [{ n: '淺橡木', sw: '#d8b98a' }] },
+    scr5: { name: '植栽屏風', cat: '屏風', screen: 1, tier: '高級', note: '木格柵爬滿藤蔓・架上一格格小盆栽', w: 2, h: 1, kind: 'four', price: 9800, colors: [{ n: '原木', sw: '#b07f50' }] },
+    scr6: { name: '中式雕花屏風', cat: '屏風', screen: 1, tier: '高級', note: '四扇，上半鏤空窗花', w: 3, h: 1, kind: 'four', price: 28000, colors: [{ n: '紫檀', sw: '#66382e' }] },
+    scr7: { name: '絆字書法屏風', cat: '屏風', screen: 1, tier: '高級', note: '白底大墨字・一顆朱印', w: 2, h: 1, kind: 'four', price: 18000, colors: [{ n: '墨框', sw: '#3a332c' },{ n: '原木框', sw: '#a8784a' }] },
+    scr8: { name: '27 樓夜景屏風', cat: '屏風', screen: 1, tier: '豪華', note: '把 27 樓的夜景搬回島上，晚上窗戶會亮', w: 3, h: 1, kind: 'four', price: 45000, colors: [{ n: '原色', sw: '#2f4166' }] },
+    scr9: { name: '金箔屏風', cat: '屏風', screen: 1, tier: '豪華', note: '金底上一道流水，太亮了，晚上關燈還在反光', w: 3, h: 1, kind: 'four', price: 120000, colors: [{ n: '原色', sw: '#d4a83c' }] },
+    scr10: { name: '霧面玻璃屏風', cat: '屏風', screen: 1, tier: '豪華', note: '黑鐵框，看得到人影，看不到在幹嘛', w: 2, h: 1, kind: 'four', price: 38000, colors: [{ n: '原色', sw: '#3a3530' }] },
+    scr11: { name: '前夫止步屏風', cat: '屏風', screen: 1, tier: '平價', note: '大大寫著前夫止步，前夫照樣有鑰匙', w: 2, h: 1, kind: 'four', price: 1999, colors: [{ n: '原色', sw: '#f4eee0' }] },
+    scr12: { name: '換衣屏風', cat: '屏風', screen: 1, tier: '高級', note: '上面搭著你衣櫃裡的衣服，像有人剛換好', w: 2, h: 1, kind: 'four', price: 5800, colors: [{ n: '胡桃木', sw: '#8a5a36' },{ n: '淺木', sw: '#c9a072' }] },
     // 2026-12-03 聖誕系列 21 件（使用者：完整系列、湊 20 件，審稿後加一款 4×3 大地毯；12 月整個月賣、明年 12 月再回來；買到的永遠留著）：season: 'xmas'，商店「聖誕」分頁只有 12 月看得到，買的時候照台灣日期檢查（seasonOpen）
     xmas1: { name: '大聖誕樹', cat: '聖誕', season: 'xmas', tier: '高級', note: '晚上彩燈會亮', w: 2, h: 2, kind: 'one', price: 12000, colors: [{ n: '綠・彩燈', sw: '#4f7a3e' },{ n: '綠・暖白燈', sw: '#5e8a46' },{ n: '白・金', sw: '#efe9df' }] },
     xmas2: { name: '桌上小聖誕樹', cat: '聖誕', season: 'xmas', tier: '平價', note: '小圓桌上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '綠', sw: '#5e8a46' },{ n: '白', sw: '#efe9df' }] },
@@ -907,6 +921,7 @@ var XIAODAO_RULES_VER = '16248b11e3';
   const stairHouse = s => floorsOf(s).some(fl => fl.rooms.some(r => r.block && r.block.length));
   function furnInfo(s, k) {
     const f = FURN[k]; if (!f) return { ok: false, why: '沒有這件' };
+    if (f.closed) return { ok: false, price: f.price, closed: true, why: '還沒開賣' };   // 還沒開賣的批次（屏風，2026-12-07）：網頁、後端照開關設 closed；已經買了的照常擺
     if (f.season && !seasonOpen(f.season, null, f)) return { ok: false, price: f.price, why: f.zodiac != null ? `${ZODIAC[f.zodiac]}年的新春才賣` : `${SEASONS[f.season].name}家具只在${SEASONS[f.season].when}賣` };
     if (f.tier === '豪華' && level(s, 'house') < FURN_LUX_HOUSE) return { ok: false, price: f.price, why: `豪華家具要先有「${FAC.house.levels[FURN_LUX_HOUSE - 1]}」` };
     if (furnCount(s) >= FURN_MAX) return { ok: false, price: f.price, why: `家具最多 ${FURN_MAX} 件` };
