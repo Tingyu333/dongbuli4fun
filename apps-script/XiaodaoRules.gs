@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：6e9c9d6a84（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '6e9c9d6a84';
+// 版本：1c238e4655（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '1c238e4655';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -717,7 +717,7 @@ var XIAODAO_RULES_VER = '6e9c9d6a84';
       if (i.key === 'diary') {   // 小日記（2026-12-01）：只留看得懂的那幾種、最新的 DIARY_MAX 條
         if (items.some(t => t.key === 'diary')) return;
         const arg = v => typeof v === 'number' ? (isFinite(v) ? Math.round(v) : 0) : String(v).slice(0, 24);
-        const e = (Array.isArray(i.e) ? i.e : []).filter(x => Array.isArray(x) && Number.isInteger(x[0]) && DIARY_CODES.includes(x[1])).slice(-DIARY_MAX).map(x => [x[0], x[1]].concat(x.slice(2, 4).map(arg)));
+        const e = (Array.isArray(i.e) ? i.e : []).filter(x => Array.isArray(x) && Number.isInteger(x[0]) && DIARY_CODES.includes(x[1])).slice(-DIARY_MAX).map(x => [x[0], x[1]].concat(x.slice(2, x[1] === 'thief' ? 6 : 4).map(arg)));   // thief（前夫的備份鑰匙）多兩格：第幾種寫法、今天第幾次
         const f = [...new Set((Array.isArray(i.f) ? i.f : []).filter(x => typeof x === 'string' && /^[a-z0-9_:]{1,24}$/.test(x)))].slice(0, 300);
         items.push({ id: 'diary', key: 'diary', e, f }); return;
       }
@@ -952,7 +952,7 @@ var XIAODAO_RULES_VER = '6e9c9d6a84';
   // 島上的大事自己寫進存檔：items 裡一筆 { id: 'diary', key: 'diary', e: [[分鐘, 代號, 參數…], …], f: [寫過的「第一次」] }
   // 存檔只放代號，字是畫面照代號寫（之後改文案不用動存檔）。只記第一次和大事，最多留 DIARY_MAX 條（舊的先丟）。
   const DIARY_MAX = 60;
-  const DIARY_CODES = ['plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章
+  const DIARY_CODES = ['plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests', 'thief'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章；thief：前夫的備份鑰匙（2026-12-07）
   function diaryOf(s) { let d = s.items.find(t => t.key === 'diary'); if (!d) { d = { id: 'diary', key: 'diary', e: [], f: [] }; s.items.push(d); } if (!Array.isArray(d.e)) d.e = []; if (!Array.isArray(d.f)) d.f = []; return d; }
   // 有朋友來蓋章（拜訪小島第二階段，2026-12-05，後端 visitStamp 叫）：同一天前 3 位各寫一行 ['guest', 名字, 第幾種寫法]，
   // 第 4 位起合併成同一天一行 ['guests', 又來了幾位]（拿掉舊的那行、放到最新），不洗版。同一天同一個名字只記一次（後端也只在那天第一次蓋章時叫）
@@ -962,6 +962,16 @@ var XIAODAO_RULES_VER = '6e9c9d6a84';
     if (today.some(x => x[1] === 'guest' && x[2] === nm)) return false;
     if (today.filter(x => x[1] === 'guest').length < 3) d.e.push([m, 'guest', nm, Math.max(0, Math.floor(Number(v) || 0)) % 6]);
     else { const g = today.find(x => x[1] === 'guests'), n = g ? (Number(g[2]) || 0) + 1 : 1; if (g) d.e.splice(d.e.indexOf(g), 1); d.e.push([m, 'guests', n]); }
+    if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX);
+    return true;
+  }
+  // 前夫用備份鑰匙摸走租金（2026-12-07，後端 islandSteal 叫）：['thief', 設施, 金額, 第幾種寫法, 今天第幾次]；同一天合併成一行（金額加總、次數加一、移到最新）
+  function diaryThief(s, now, k, amount, v) {
+    const d = diaryOf(s), m = Math.floor((now || Date.now()) / 60000), day = x => Math.floor((x + 480) / 1440);
+    const a = Math.max(0, Math.floor(Number(amount) || 0)); if (!a) return false;
+    const old = d.e.find(x => x[1] === 'thief' && day(x[0]) === day(m));
+    if (old) { d.e.splice(d.e.indexOf(old), 1); d.e.push([m, 'thief', String(k || ''), (Number(old[3]) || 0) + a, Number(old[4]) || 0, (Number(old[5]) || 1) + 1]); }
+    else d.e.push([m, 'thief', String(k || ''), a, Math.max(0, Math.floor(Number(v) || 0)) % 4, 1]);
     if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX);
     return true;
   }
@@ -1237,7 +1247,7 @@ var XIAODAO_RULES_VER = '6e9c9d6a84';
   }
   const worth = s => worthParts(s).total;
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis

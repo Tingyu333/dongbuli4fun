@@ -183,7 +183,8 @@ function route(type, input) {
     if (type === 'visitErase') return visitErase(input);
     if (type === 'cardSend') return cardSend(input);         // 拜訪小島第三階段（2026-12-05）：明信片
     if (type === 'cardList') return cardList(input);
-    if (type === 'cardToss') return cardToss(input);   // 拜訪小島（2026-12-05 第一階段，只能看；VISIT_OPEN 關著時只有 VISIT_TESTERS 的人叫得到）
+    if (type === 'cardToss') return cardToss(input);
+    if (type === 'islandSteal') return islandSteal(input);   // 前夫的備份鑰匙（2026-12-07；STEAL_OPEN 關著時只有 VISIT_TESTERS 的人叫得到）   // 拜訪小島（2026-12-05 第一階段，只能看；VISIT_OPEN 關著時只有 VISIT_TESTERS 的人叫得到）
 
     if (type === 'ping') return { result: 'success', version: BACKEND_VERSION };   // 公開：只回版本
 
@@ -201,6 +202,7 @@ function route(type, input) {
       if (type === 'gaWage') return gaWage(input);
       if (type === 'gaVisitList') return gaVisitList();      // 拜訪小島的訪客簿（2026-12-05）：全站最新留言、主人可以擦
       if (type === 'gaVisitErase') return gaVisitErase(input);
+      if (type === 'gaStealList') return gaStealList();        // 前夫紀錄（2026-12-07）：真名只在 admin 後台
       if (type === 'gaCardList') return gaCardList();          // 明信片（2026-12-05）：全站最新、主人可以丟掉
       if (type === 'gaCardToss') return gaCardToss(input);
       if (type === 'gaWishes') return adminWishes();        // 許願池 2026-11-21 從預約後台搬過來
@@ -4595,7 +4597,9 @@ var PERK_TYPES = {
   shiplamp: { name: '探照燈', desc: '貨運・航的船廠出現「探照燈」（$1）：夜航船頭燈照得又遠又寬', live: true },
   // 2026-11-27：公司・開的兩種專屬道具（給「得志的浣熊大王」）
   kingcave: { name: '大王的山洞', desc: '公司・開的公司名字分對內、對外：公司裡面寫對內的（預設「大王的山洞」，可以免費改），排行榜和名片寫對外的', live: true },
-  kingcard: { name: '大王的名片', desc: '公司・開的應徵每天可以遞一次大王的名片：來一批優質求職者（一定有一位特別人選、其他人能力比較好）', live: true }
+  kingcard: { name: '大王的名片', desc: '公司・開的應徵每天可以遞一次大王的名片：來一批優質求職者（一定有一位特別人選、其他人能力比較好）', live: true },
+  // 2026-12-07：前夫的備份鑰匙。有就能一直用（使用者：「有道具就能一直開」，不會用掉）；拜訪別人的小島時在家門口用，規則見下面「前夫的備份鑰匙」那一段
+  exkey: { name: '前夫的備份鑰匙', desc: '拜訪別人的小島時，在家門口用備份鑰匙摸走島主還沒收的租金 $2,000～$5,000（不會用掉；同一座島一天一次）', live: true }
 };
 var PERK_HEADERS = ['timestamp', 'id', 'line_id', 'perk', 'note', 'expires', 'revoked_at', 'key'];
 var LIB_HEADERS = ['created', 'id', 'name', 'effect', 'line', 'retired_at', 'updated'];
@@ -4819,7 +4823,11 @@ function perksFor(lineId) {
     try { cache.put('perks:v1', JSON.stringify(map), 600); } catch (e) { }
   }
   var now = Date.now();
-  return (map[lineId] || []).filter(function (x) { return PERK_TYPES[x.perk] && PERK_TYPES[x.perk].live && (!x.expires || x.expires > now); });
+  var stealOk = null;
+  return (map[lineId] || []).filter(function (x) {
+    if (x.perk === 'exkey') { if (stealOk === null) stealOk = stealAllowed(lineId); if (!stealOk) return false; }   // 前夫的備份鑰匙：沒開放、不在試玩名單就先不給（網頁才不會跳「口袋裡多了一把」）
+    return PERK_TYPES[x.perk] && PERK_TYPES[x.perk].live && (!x.expires || x.expires > now);
+  });
 }
 
 function gaPerkRevoke(input) {
@@ -4860,7 +4868,7 @@ function gaEcon() {
   };
 }
 var ECON_NAMES = { xitou: '坐洗・泡', clean: '房務・淨', farm: '菜園・拔', wifi: '蹭・網', zaocan: '早餐・煎', ship: '貨運・航', dessert: '甜點・轉', stack: '疊・巢', mine: '礦坑・挖', fish: '魚缸・養',
-  scratch: '刮刮樂', bonus: '紅包', caishen: '財神燈', insure: '保險', wish: '許願池', company: '公司・開', island: '小島收租', fair: '功德山廟會' };
+  scratch: '刮刮樂', bonus: '紅包', caishen: '財神燈', insure: '保險', wish: '許願池', company: '公司・開', island: '小島收租', fair: '功德山廟會', steal: '前夫的外快' };
 
 // 真人工資：照紀錄分頁算（跟 econReport 一樣，但只回傳、不寫「對帳」分頁）。{ days?: 30 }
 function gaWage(input) {
@@ -5212,7 +5220,7 @@ function writeIsland(lineId, rec) {
 
 function islandOut(rec, extra) {
   var out = { result: 'success', save: rec.data, rev: rec.rev, now: Date.now(), rent: rec.meta.rent || {}, rulesVer: typeof XIAODAO_RULES_VER === 'undefined' ? '' : XIAODAO_RULES_VER,
-    ledger: { paid: rec.meta.paid || 0, rentGot: rec.meta.rentGot || 0 } };
+    ledger: { paid: rec.meta.paid || 0, rentGot: rec.meta.rentGot || 0 }, trace: rec.meta.trace || {} };   // trace：被前夫摸過的設施（{ 設施: 時間 }），收一次那個設施的租就擦掉
   Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
   return out;
 }
@@ -5232,7 +5240,8 @@ function islandLoad(input) {
   rec.meta.rent = XiaodaoRules.rentSettle(rec.meta.rent, rec.data, Date.now());   // 只是給網頁看，不寫回去
   var ir = isleRec(g.lineId);   // 功德・山（2026-12-02）：小島家後面的山坡要畫它蓋到第幾階、今天辦過廟會沒
   // key：自己的玩家代號（拜訪小島「寄船票給朋友」的連結用，2026-12-05）；不是 LINE 代號
-  var book = null; try { book = visitAllowed(g.lineId) ? visitSummary(playerKey(g.lineId)) : null; } catch (e) { }   // 訪客簿（2026-12-05）：家門口「訪客簿」的紅點、好想住幾個；拜訪小島沒開放、不在試玩名單就不給
+  var book = null; try { book = visitAllowed(g.lineId) ? visitSummary(playerKey(g.lineId)) : null; } catch (e) { }
+  if (book) { try { book.stolen = stealSummary(playerKey(g.lineId)); } catch (e) { } }   // 前夫的備份鑰匙（2026-12-07）：最近被摸走的（時間、金額、設施），沒有是誰   // 訪客簿（2026-12-05）：家門口「訪客簿」的紅點、好想住幾個；拜訪小島沒開放、不在試玩名單就不給
   return islandOut(rec, { key: playerKey(g.lineId), book: book, wallet: walletView(p), isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay(), eligible: isleEligible(p) } });   // eligible：功德位階（2026-12-02g，小島知道能不能擴建）
 }
 
@@ -5260,6 +5269,7 @@ function islandAct(input) {
         if (!R.level(rec.data, String(a.k || ''))) { stop = i; err = '還沒蓋這個設施'; break; }
         var c = R.rentCollect(m.rent, rec.data, String(a.k), now);
         m.rent = c.rent;
+        if (m.trace && m.trace[String(a.k)]) delete m.trace[String(a.k)];   // 收租順便把前夫的腳印擦掉
         if (c.amount > 0) { p.money = Math.min(WALLET_MAX, p.money + c.amount); got += c.amount; m.rentGot = (m.rentGot || 0) + c.amount; }
         results.push({ ok: true, t: 'rent', k: String(a.k), amount: c.amount });
         continue;
@@ -5398,6 +5408,7 @@ function islandVisit(input) {
   }
   var out = { result: 'success', now: Date.now(), mine: key === me };
   Object.keys(data).forEach(function (k) { out[k] = data[k]; });
+  if (key !== me && stealAllowed(lineId)) { try { out.exkey = !!stealKey(lineId); if (out.exkey) out.steal = stealState(me, key); } catch (e) { out.exkey = false; } }   // steal：這座島今天還能不能偷（ok／again 今天來過了／busy 這座島今天太多前夫了）   // 自己有沒有前夫的備份鑰匙（只給本人；不開放、不在名單就不給）
   return out;
 }
 
@@ -5677,6 +5688,104 @@ function gaCardToss(input) {
     return null;
   });
   return out || gaCardList();
+}
+
+// ===== 前夫的備份鑰匙（2026-12-07，使用者要的「讓前夫偷他拜訪的小島收益，不會太多就幾千，主要有趣」）=====
+// 道具：PERK_TYPES.exkey（只能由 admin 後台發、可以收回，跟其他專屬道具一樣「有／沒有」；商店不賣）。**不會用掉**（使用者 2026-12-07：「有道具就能一直開」）。
+//   有沒有放在 islandVisit 回的 exkey（只給本人）。
+// 作客時在家門口「用備份鑰匙」：後端先把島主每個設施的金庫照時間補到現在（跟 rentCollect 一樣的 rentSettle），挑最多的那個，
+//   偷 min(金庫, 隨機 $2,000～$5,000)；金庫都不到 $1,000 → 白跑一趟（不記、不算今天那一次）。
+// 上限：同一人同一座島一天一次；同一座島一天最多被偷 STEAL_HOST_DAY 次（第 4 次擋下、不消耗）。不能偷自己的島。島主沒辦法防（只能勤收租）。
+// 錢進小偷錢包，記 earned.steal（會員中心「前夫的外快」），不算打工・榜、不算身價；島主那筆從金庫扣（不寫 rentGot），金庫上留腳印（meta.trace）到下次收那個設施的租。
+// 身分：島主那邊一律是「前夫」。Steals 分頁存小偷的玩家代號（給 admin 看真名），任何公開回應、島主的回應、小日記都不放小偷的名字或代號。
+// Sheet Steals（自動建）：A timestamp、B id、C day（台灣日期）、D host（島主的玩家代號）、E thief（小偷的玩家代號）、F fac（設施）、G amount、H perk（用的是哪一筆 Perks 的鑰匙）
+var STEAL_OPEN = false;            // 還沒開放（使用者 2026-12-07：先做第一版給審稿）。關著的時候只有 VISIT_TESTERS 名單裡的人用得到；admin 發鑰匙不受開關限制
+var STEAL_HEADERS = ['timestamp', 'id', 'day', 'host', 'thief', 'fac', 'amount', 'perk'];
+var STEAL_MIN = 2000, STEAL_MAX = 5000, STEAL_FLOOR = 1000;   // 偷 $2,000～$5,000（不超過金庫）；金庫最多的那個不到 $1,000 就白跑一趟
+var STEAL_HOST_DAY = 3;            // 同一座島一天最多被偷幾次
+var STEAL_PER_HOUR = 30;           // 每人每小時最多按幾次
+var STEAL_FAC_NAME = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台' };   // 「從車庫的金庫摸到」用的
+var STEAL_RECENT = 20;             // 島主進島時回最近幾筆（只有時間、金額、設施）
+
+function stealSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Steals');
+  if (!sheet) { sheet = ss.insertSheet('Steals'); sheet.appendRow(STEAL_HEADERS); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function stealRows() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Steals'), out = [];
+  if (!sheet) return out;
+  var n = sheet.getLastRow() - 1; if (n < 1) return out;
+  var t = function (v) { return v instanceof Date ? v.getTime() : (Date.parse(v) || 0); }, str = function (v) { return String(v == null ? '' : v).replace(/^'/, ''); };
+  sheet.getRange(2, 1, n, STEAL_HEADERS.length).getValues().forEach(function (r, i) {
+    if (!r[1]) return;
+    out.push({ row: i + 2, at: t(r[0]), id: String(r[1]), day: str(r[2] instanceof Date ? Utilities.formatDate(r[2], 'Asia/Taipei', 'yyyy-MM-dd') : r[2]), host: str(r[3]), thief: str(r[4]), fac: str(r[5]), amount: Number(r[6]) || 0, perk: str(r[7]) });
+  });
+  return out;
+}
+function stealState(me, hostKey) {
+  var today = wishDay(), rows = stealRows().filter(function (r) { return r.day === today && r.host === hostKey; });
+  return rows.some(function (r) { return r.thief === me; }) ? 'again' : rows.length >= STEAL_HOST_DAY ? 'busy' : 'ok';
+}
+function stealAllowed(lineId) { return STEAL_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 這個人有沒有備份鑰匙（Perks 裡效果是 exkey、沒收回、沒過期的那一筆；沒有回 null）
+function stealKey(lineId) {
+  if (!SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Perks')) return null;
+  var lib = readLib(false);
+  return readPerks().filter(function (x) { return x.active && x.lineId === lineId && perkInfo(x.perk, lib).effect === 'exkey'; })[0] || null;
+}
+// 島主進島時：最近被偷的（時間、金額、設施），網頁拿來跳「前夫來過」的紙條；沒有小偷是誰
+function stealSummary(hostKey) {
+  return stealRows().filter(function (r) { return r.host === hostKey; }).sort(function (a, b) { return b.at - a.at; }).slice(0, STEAL_RECENT)
+    .map(function (r) { return { at: r.at, amount: r.amount, k: r.fac }; });
+}
+
+// { type: 'islandSteal', session, key }：用備份鑰匙偷 key 那座島（鑰匙不會用掉）
+function islandSteal(input) {
+  var g = visitGate(input, true);
+  if (g.error) { if (g.error.own) return { result: 'error', error: '自己的島不用偷啦，直接收租就好', own: true }; return g.error; }
+  if (!stealAllowed(g.lineId)) return { result: 'error', error: '備份鑰匙還沒開放', closed: true };
+  if (overHourLimit('steal:' + g.lineId, STEAL_PER_HOUR)) return { result: 'error', error: '這小時鑰匙轉太多次了，休息一下' };
+  var hostId = visitIndex(false)[g.key]; if (!hostId) return { result: 'error', error: '找不到這座島', missing: true };
+  return withLock(function () {
+    var key = stealKey(g.lineId);
+    if (!key) return { result: 'error', error: '你身上沒有備份鑰匙', nokey: true };
+    var today = wishDay(), rows = stealRows().filter(function (r) { return r.day === today && r.host === g.key; });
+    if (rows.some(function (r) { return r.thief === g.me; })) return { result: 'error', error: '今天已經摸進這座島一次了，明天再來', again: true };
+    if (rows.length >= STEAL_HOST_DAY) return { result: 'error', error: '這座島今天被前夫光顧太多次了', busy: true };
+    var R = XiaodaoRules, rec = islandRec(hostId), m = rec.meta, now = Date.now();
+    if (!rec.row) return { result: 'error', error: '找不到這座島', missing: true };
+    m.rent = R.rentSettle(m.rent, rec.data, now);   // 跟收租一樣：先照時間把金庫補到現在
+    var best = '', bank = 0;
+    Object.keys(m.rent).forEach(function (k) { if (!R.level(rec.data, k)) return; var b = Number(m.rent[k].bank) || 0; if (b > bank) { bank = b; best = k; } });
+    if (!best || bank < STEAL_FLOOR) return { result: 'success', empty: true, amount: 0 };   // 白跑一趟：不記、不算今天那一次
+    var amount = Math.min(Math.floor(bank), STEAL_MIN + Math.floor(Math.random() * (STEAL_MAX - STEAL_MIN + 1)));
+    var p = findPlayer(g.lineId); if (!p) return { result: 'unauthorized' };
+    // 島主：金庫扣掉、留腳印、小日記一行（不加存檔版本號，跟訪客簿的小日記一樣）
+    m.rent[best].bank = Math.max(0, (Number(m.rent[best].bank) || 0) - amount);
+    m.trace = m.trace || {}; var tr0 = m.trace[best]; m.trace[best] = { at: now, amt: (tr0 && typeof tr0 === 'object' ? Number(tr0.amt) || 0 : 0) + amount };   // 腳印：點了寫「從○○摸走 $X」（收那個設施的租就擦掉）
+    m.stolen = (m.stolen || 0) + amount;
+    if (R.diaryThief) R.diaryThief(rec.data, now, best, amount, Math.floor(Math.random() * 4));
+    writeIsland(hostId, rec);
+    // 小偷：錢進錢包（earned.steal，不算打工・榜、不算身價）
+    p.money = Math.min(WALLET_MAX, p.money + amount);
+    p.earned = addEarned(p.earned, { steal: { times: 1, total: amount, best: amount } });
+    writeWallet(p);
+    stealSheet().appendRow([new Date(now), 's' + Utilities.getUuid().replace(/-/g, '').slice(-12), today, g.key, g.me, best, amount, key.id]);
+    stealSheet().getRange(stealSheet().getLastRow(), 3).setNumberFormat('@');
+    return { result: 'success', amount: amount, k: best, fac: STEAL_FAC_NAME[best] || '', wallet: walletView(p) };
+  });
+}
+
+// admin：前夫紀錄（真名只在這裡）。最新 100 筆＋每個人偷了多少、每座島被偷多少
+function gaStealList() {
+  var rows = stealRows().sort(function (a, b) { return b.at - a.at; }), names = {};
+  gaPlayerRows().forEach(function (p) { names[p.key] = p.name; });
+  var by = {}, total = 0;
+  rows.forEach(function (r) { var t = by[r.thief] || (by[r.thief] = { key: r.thief, name: names[r.thief] || '（找不到這個玩家）', times: 0, total: 0 }); t.times++; t.total += r.amount; total += r.amount; });
+  return { result: 'success', total: total, times: rows.length,
+    thieves: Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.total - a.total; }),
+    list: rows.slice(0, VISIT_ADMIN_LIST).map(function (r) { return { id: r.id, at: r.at, day: r.day, thiefKey: r.thief, thiefName: names[r.thief] || '（找不到這個玩家）', hostKey: r.host, hostName: names[r.host] || '（找不到這座島的主人）', k: r.fac, fac: STEAL_FAC_NAME[r.fac] || r.fac, amount: r.amount }; }) };
 }
 
 // ===== 功德・山（2026-12-02，原本是海上的功德・嶼，同一天改成家後面的山上；API 名字照舊 isle*）=====

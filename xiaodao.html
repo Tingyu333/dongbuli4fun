@@ -28,12 +28,12 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261205a"></script>
+    <script src="assets/xiaodao-rules.js?v=20261207b"></script>
     <script src="assets/xiaodao-draw.js?v=20261203j"></script>
     <script src="assets/xiaodao-fx.js?v=20261203a"></script>
     <script src="assets/xiaodao-room.js?v=20261204x"></script>
     <script src="assets/xiaodao-iso.js?v=20261204y"></script>
-    <script src="assets/xiaodao-door.js?v=20261205b"></script>
+    <script src="assets/xiaodao-door.js?v=20261207b"></script>
     <script src="assets/xiaodao-card.js?v=20261205b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -346,7 +346,7 @@
         @keyframes tgo { 50% { outline-color: rgba(179, 58, 47, .2); } }   /* 只讓框閃，字不要跟著變淡（新手：看起來像不能按） */
         .tutdone .tutkey { margin: 10px 0 0; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; line-height: 1.8; letter-spacing: .04em; color: #6b6259; } .tutdone .msg { border-left-color: #b33a2f; } .tutdone ol { margin: 10px 0 0; padding-left: 1.4em; font-size: 12.5px; line-height: 2; letter-spacing: .04em; }
         /* 提示紙條：長的字換行，不要超出螢幕（新手試玩 2026-12-01：倉庫、扭蛋的說明左右被切掉） */
-        .toast { white-space: normal; max-width: calc(100vw - 48px); width: max-content; text-align: center; line-height: 1.7; }
+        .toast { white-space: normal; box-sizing: border-box; max-width: calc(100vw - 32px); width: max-content; text-align: center; line-height: 1.7; }
         .tab.tut-glow { position: relative; }
         .tab.tut-glow::after { content: ''; position: absolute; inset: 2px 6px; border: 2px solid #b33a2f; border-radius: 6px; animation: tg 1.2s ease-in-out infinite; pointer-events: none; }
         @keyframes tg { 50% { opacity: .25; } }
@@ -545,6 +545,52 @@
         .mundo button { min-height: 36px; padding: 0 14px; border: 1px solid #4a4a4a; border-radius: 999px; background: transparent; font: inherit; color: #2c2c2c; }
         .mfrom .just { padding: 1px 6px; border-radius: 999px; background: rgb(var(--wabi-accent) / .12); font-size: 10.5px; color: rgb(var(--wabi-accent)); white-space: nowrap; }
         /* 島主的信箱：一張一張翻 */
+        /* 前夫的備份鑰匙（2026-12-07；第一輪審稿改） */
+        .rbar { display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; }   /* 標題固定置中，不被右邊的鑰匙鈕擠歪 */
+        .rbar > span:first-child { justify-self: start; } .rbar > span:last-child { justify-self: end; }
+        .rbar b { min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+        .rbar button.key { display: inline-flex; align-items: center; gap: 6px; border-style: dashed; border-color: rgb(var(--wabi-accent)); padding: 0 10px 0 8px; white-space: nowrap; }
+        .rbar button.key svg { width: 28px; height: 14px; flex: none; }
+        .rbar button.key.off { border-style: solid; border-color: rgba(239, 228, 207, .2); color: rgba(239, 228, 207, .45); }
+        .rbar button.key.off svg { opacity: .35; }
+        .rbar button.key .kl { display: inline; } @media (max-width: 380px) { .rbar button.key .kl { display: none; } .rbar button.key { padding: 0 8px 0 6px; gap: 4px; } }
+        .vtkey { display: flex; justify-content: center; margin: 16px 0 6px; } .vtkey svg { width: 72px; height: 36px; }
+        .vttext { margin: 8px 0 0; font-family: 'Noto Serif TC', serif; font-size: 14px; line-height: 1.9; color: rgb(var(--wabi-text)); }
+        .kw { display: inline; } @media (max-width: 380px) { .kw { display: none; } }
+        /* 島上「去家門口看看」右上角的小鑰匙記號（有鑰匙、這座島今天還能偷） */
+        #vtabs .kmark { display: inline-block; width: 22px; height: 11px; margin-left: 8px; vertical-align: -1px; pointer-events: none; }
+        #vtabs .kmark svg { display: block; width: 100%; height: 100%; }
+
+        /* 偷的時候：四周最暗、中間一圈手電筒的光跟著腳印走；腳印畫在家門口圖上面那張畫布（#dsteps） */
+        #dsteps { position: absolute; z-index: 1; pointer-events: none; image-rendering: pixelated; }
+        .stealfx { position: fixed; inset: 0; z-index: 70; opacity: 0; transition: opacity .3s; background: rgba(6, 8, 16, .93); }
+        .stealfx[hidden] { display: none; }
+        .stealfx.on { opacity: 1; }
+        .sfwalk { position: absolute; left: 0; right: 0; top: 66%; margin: 0; text-align: center; font-family: 'Noto Serif TC', serif; font-size: 18px; letter-spacing: .4em; color: #efe4cf; }
+        .sfres { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding: 0 24px; text-align: center; }
+        .sfres[hidden] { display: none; }
+        .sfres .sk { display: block; font-family: 'Noto Sans TC', sans-serif; font-size: 13px; letter-spacing: .4em; color: rgb(var(--wabi-accent)); }
+        html.night .sfres .sk { color: #b3a48f; }
+        .sfres .sa { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-weight: 700; font-size: 34px; letter-spacing: .04em; color: #fcfaf8; animation: sfpop .4s cubic-bezier(.3, 1.5, .5, 1); }
+        .sfres .sa svg { width: 30px; height: 30px; flex: none; }
+        .sfres .sg { display: block; font-family: 'Noto Serif TC', serif; font-size: 19px; letter-spacing: .15em; color: #fcfaf8; animation: sfpop .4s cubic-bezier(.3, 1.5, .5, 1); }
+        .sfres .ss { display: block; margin-top: 12px; font-family: 'Noto Sans TC', sans-serif; font-size: 12.5px; letter-spacing: .1em; line-height: 1.9; color: rgba(239, 228, 207, .75); }
+        .sfres .sfout { margin-top: 22px; min-width: 140px; min-height: 44px; border: 1px solid rgba(252, 250, 248, .85); border-radius: 3px; background: transparent; color: #fcfaf8; font-family: 'Noto Sans TC', sans-serif; font-size: 14px; letter-spacing: .3em; }
+        @keyframes sfpop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: none; opacity: 1; } }
+        .toast .tb { display: block; font-size: 15px; letter-spacing: .12em; } .toast .ts { display: block; margin-top: 3px; font-size: 12px; opacity: .75; }
+        .toast .tn { font-family: 'Noto Sans TC', sans-serif; }
+        /* 島主：前夫的腳印（第二輪審稿）：每一步「腳掌 2×3＋空 1 格＋腳跟 2×2」（一格＝島上 2 像素，跟著鏡頭縮放），左右腳錯開、每步間隔 7 格，
+           從浪花線沿海灘走到被偷的設施門口；濕沙的深褐色、不透明度 70%，前兩步帶水漬（再深一階）；只畫在買了的陸地上。門口一枚小金幣會閃 */
+        .thief { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; }
+        .thief[hidden] { display: none; }
+        .thief i { position: absolute; box-sizing: border-box; padding: 0; margin: 0; border: 0; opacity: .7; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 6' shape-rendering='crispEdges'%3E%3Cpath fill='%236b4a2e' d='M0 0h2v3H0zM0 4h2v2H0z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; image-rendering: pixelated; }
+        .thief i.wet { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2 6' shape-rendering='crispEdges'%3E%3Cpath fill='%234a3220' d='M0 0h2v3H0zM0 4h2v2H0z'/%3E%3C/svg%3E"); }
+        .thief i.tflip { transform: scaleY(-1); }   /* 不能叫 .up（升級小窗的 class）；往下走腳尖朝下、往左右走轉 90 度 */
+        .thief i.tl { transform: rotate(-90deg); } .thief i.tr { transform: rotate(90deg); }
+        .thief i.coin { width: 10px; height: 10px; margin: -5px 0 0 -5px; opacity: 1; animation: tblink 2.6s ease-in-out infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 5' shape-rendering='crispEdges'%3E%3Cpath fill='%235a4220' d='M1 0h3v1H1zM0 1h1v3H0zM4 1h1v3H4zM1 4h3v1H1z'/%3E%3Cpath fill='%23d9b25a' d='M1 1h3v3H1z'/%3E%3Cpath fill='%23fff2c0' d='M1 1h1v1H1z'/%3E%3C/svg%3E"); }
+        .thief b { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; cursor: pointer; }
+        @keyframes tblink { 0%, 60%, 100% { opacity: 1; filter: none; } 80% { opacity: .75; filter: brightness(1.35); } }
+        @media (prefers-reduced-motion: reduce) { .thief i.coin { animation: none; } }
         .vmail .vbox { width: 100%; min-width: 0; max-width: 420px; box-sizing: border-box; }
         #vmBody { min-width: 0; touch-action: pan-y; }
         .mnav { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .08em; color: rgb(var(--wabi-accent)); }
@@ -630,7 +676,7 @@
         <div id="door" class="room" hidden>
             <div class="rbar"><span><button type="button" id="dBack">← 回島上</button></span><b id="dName"></b><span><button type="button" class="main" id="dIn">進屋</button></span></div>
             <p id="dLike" class="dlike" hidden></p>
-            <div id="dStage" class="rstage"><canvas id="dcv" aria-label="家門口"></canvas><i id="mflag" class="mflag" hidden aria-hidden="true"><svg viewBox="0 0 10 8" shape-rendering="crispEdges"><rect width="10" height="8" fill="#5a2620"/><rect x="1" y="1" width="8" height="6" fill="#b33a2f"/><rect x="1" y="1" width="8" height="1" fill="#d65a4d"/><rect class="hl" x="1" y="1" width="8" height="1" fill="#fbf3e2"/><rect x="2" y="3" width="5" height="1" fill="#c94a3c"/></svg></i><p id="dHint" class="rhint">按下面的「進屋」進去，也可以直接點大門</p></div>
+            <div id="dStage" class="rstage"><canvas id="dcv" aria-label="家門口"></canvas><canvas id="dsteps" aria-hidden="true"></canvas><i id="mflag" class="mflag" hidden aria-hidden="true"><svg viewBox="0 0 10 8" shape-rendering="crispEdges"><rect width="10" height="8" fill="#5a2620"/><rect x="1" y="1" width="8" height="6" fill="#b33a2f"/><rect x="1" y="1" width="8" height="1" fill="#d65a4d"/><rect class="hl" x="1" y="1" width="8" height="1" fill="#fbf3e2"/><rect x="2" y="3" width="5" height="1" fill="#c94a3c"/></svg></i><p id="dHint" class="rhint">按下面的「進屋」進去，也可以直接點大門</p></div>
             <div class="rpanel"><div class="dbtns" id="dBtns"><button type="button" class="btn" data-d="vbook" hidden>訪客簿<i class="rdot" hidden></i></button><button type="button" class="btn" data-d="mail" hidden>信箱</button><button type="button" class="btn" data-d="diary">小日記</button><button type="button" class="btn main" data-d="door">進屋</button></div></div>
         </div>
 
@@ -719,6 +765,18 @@
         </div>
     </div>
     <!-- 島主的信箱：一張一張翻，點明信片翻面 -->
+    <!-- 前夫的備份鑰匙（2026-12-07）：確認窗、偷的動畫 -->
+    <div id="vsteal" class="vmodal" hidden role="dialog" aria-label="用備份鑰匙">
+        <div class="vbox">
+            <button type="button" class="cx" id="vtClose">關上</button>
+            <h2>真的要偷嗎？</h2>
+            <div class="vtkey" id="vtKey" aria-hidden="true"></div>
+            <p id="vtText" class="vttext"></p>
+            <p class="pcnote">鑰匙不會用掉。同一座島一天只能進去一次；金庫不到 $1,000 不好意思拿，這次不算。</p>
+            <div class="btns"><button type="button" class="btn" id="vtNo">算了，當<span class="kw">個</span>好人</button><button type="button" class="btn main" id="vtGo">躡手躡腳進去</button></div>
+        </div>
+    </div>
+    <div id="stealfx" class="stealfx" hidden aria-live="polite"><p class="sfwalk">躡手躡腳…</p><div class="sfres" hidden></div></div>
     <div id="vmail" class="vmodal vmail" hidden role="dialog" aria-label="信箱">
         <div class="vbox">
             <button type="button" class="cx" id="vmClose">關上</button>
@@ -790,6 +848,9 @@
         //   ?beta：接後端（後端關著的時候只有指令碼屬性 VISIT_TESTERS 裡的人叫得到，其他人看到「還沒開放」）
         const VISIT_OPEN = true;   // 2026-12-07 10:51 使用者說「上線」；要下架三個一起改回 false（rank.html、Code.gs）
         const VISIT_ON = VISIT_OPEN || PREVIEW || BETA;
+        const STEAL_OPEN = false;   // 前夫的備份鑰匙（2026-12-07）：還沒開放；要開放跟後端 Code.gs 的 STEAL_OPEN 一起改 true。關著的時候 ?preview（假資料）、?beta（後端試玩名單 VISIT_TESTERS）才看得到
+        const STEAL_ON = STEAL_OPEN || PREVIEW || BETA;
+        const STEAL_Q = location.search;   // 試玩用的 ?stealempty（金庫空的）、?nokey（沒鑰匙）：作客時網址會被換掉，先記下來
         const VISIT_Q = VISIT_ON ? new URLSearchParams(location.search).get('visit') : null;   // 網址 ?visit=玩家代號（random 或空的＝搭船隨便逛）
         // 這一頁的網址（帶著試玩、beta、試玩的季節）：visit 給了就是去那座島，not 是換一座時不要又抽到的那座
         function selfUrl(visit, not) {
@@ -887,7 +948,7 @@
                 : r.empty ? '附近海上還沒有別人的島。<br>過幾天再來看看。'
                 : /不認得的請求/.test(r.error || '') ? '後端還是舊版，<br>要在 Apps Script 重新部署「新版本」。' : esc(r.error || '後端沒回應'), false, home, r.closed ? 'yard' : 'dock');
             const go = r => { try { history.replaceState(null, '', selfUrl(r.key)); } catch (e) { }   // 隨機抽到的換成那座島的網址（重新整理還是同一座）
-                start({ visit: { key: r.key, name: r.name || '旅人', avatar: r.avatar || '', picture: r.picture || '', worth: r.worth || 0, demoBook: r.book, rv, rb, rm }, save: r.save, isle: r.isle, now: r.now }); };
+                start({ visit: { key: r.key, name: r.name || '旅人', avatar: r.avatar || '', picture: r.picture || '', worth: r.worth || 0, demoBook: r.book, rv, rb, rm, exkey: PREVIEW ? !/[?&]nokey\b/.test(STEAL_Q) : !!r.exkey, steal: PREVIEW ? (/[?&]stealbusy\b/.test(STEAL_Q) ? 'busy' : 'ok') : r.steal || 'ok' }, save: r.save, isle: r.isle, now: r.now }); };
             if (PREVIEW) {   // 試玩：假資料（兩座範例島），不碰後端
                 const demo = q.get('visitdemo');
                 if (demo === 'gate') { let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261205d')).json(); } catch (e) { } const h = d && d.islands && d.islands.find(x => x.key === VISIT_Q); return visitGate(VISIT_GATE(random, h && h.name), true); }
@@ -960,11 +1021,200 @@
             const LIVE = !!boot && !VISIT;
             let hostBook = LIVE ? boot.book || null : null;   // 拜訪小島第二階段：自己島的訪客簿摘要（家門口的紅點、好想住；islandLoad 回的 book）
             const BOOK_SEEN = 'dongbuli-xiaodao-bookseen';   // 這支手機最後一次看自己訪客簿的時間（紅點、「有 N 位客人來蓋過章」）
+            // ===== 前夫的備份鑰匙（2026-12-07；第一輪審稿改）=====
+            // 作客：有鑰匙（islandVisit 回的 exkey，只給本人；steal＝這座島今天 ok／again 來過了／busy 太多前夫了）家門口右上角「備份鑰匙」→ 確認窗 →
+            //   畫面四周暗下來、一圈手電筒的光跟著腳印從院子前緣沿石板路走到大門，門開一條黑縫，暗下來 →「摸到 $X」或「白跑一趟」＋「溜出去」。
+            //   今天來過了／這座島今天太多前夫了：按鈕直接變灰，按了只跳紙條，不開確認窗、不播動畫。
+            // 後端 islandSteal 挑金庫最多的設施偷 min(金庫, $2,000～$5,000)；鑰匙不會用掉，同一座島一天一次。錢進錢包（earned.steal）。島主那邊只看得到「前夫」。
+            // 島主：進島兩張紙條（先前夫、再客人和明信片）、小日記一行（同一天合併）、被摸過的設施從海邊走過去一排腳印、門口一枚小金幣（收一次那個設施的租就擦掉）。
+            const STEAL_SEEN = 'dongbuli-xiaodao-stealseen', EXKEY_TOLD = 'dongbuli-exkey-told';
+            const STEAL_FAC = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台' };
+            const stealUnseen = () => { if (!hostBook || VISIT || !hostBook.stolen) return []; let seen = 0; try { seen = Number(localStorage.getItem(STEAL_SEEN)) || 0; } catch (e) { } return hostBook.stolen.filter(x => x.at > seen); };
+            // 像素小圖（一格一個字、自動補 1 像素深色描邊）：鑰匙、錢袋
+            function pixSvg(rows, pal, edge) {
+                const h = rows.length + 2, w = rows[0].length + 2, g = Array.from({ length: h }, () => Array(w).fill(''));
+                rows.forEach((r, y) => Array.from(r).forEach((c, x) => { if (c !== '.') g[y + 1][x + 1] = c; }));
+                if (edge) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!g[y][x] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const c = (g[y + b] || [])[x + a]; return c && c !== 'o'; })) g[y][x] = 'o';
+                let out = ''; g.forEach((r, y) => r.forEach((c, x) => { if (c) out += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c === 'o' ? edge : pal[c]}"/>`; }));
+                return `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" aria-hidden="true">${out}</svg>`;
+            }
+            const KEY_SVG = pixSvg(['.bbbb...........', 'bwhbbb..........', 'bh..bbbhhhhhhhhb', 'bd..bddddddddddd', 'dddddd...dd.dd..', '.dddd....d..dd..'], { b: '#c89a46', h: '#efd48a', d: '#8d6a2c', w: '#fffbe6' }, '#2c241e');
+            const BAG_SVG = pixSvg(['.h....h.', '.hh..hh.', '..hhhh..', '..rrrr..', '.bbbbbb.', 'blbbbbbb', 'bbbccbbb', 'bbbccbbb', 'bbbbbbdb', '.bbbbdd.'], { b: '#b08a5a', l: '#d2b082', h: '#c9a674', r: '#3a2818', c: '#f3e6b8', d: '#8a6a40' }, '#2c241e');   // 袋口兩撮布、一圈深色綁繩、袋身中間一枚淺色小金幣
+            $('vtKey').innerHTML = KEY_SVG;
+            // 紙條：大字一行＋小字一行；數字一律 font-sans
+            const tnum = h => h.replace(/(\$?\d[\d,]*)/g, '<span class="tn">$1</span>');
+            function toastH(big, small) { showToast(big); const t = [...document.querySelectorAll('.toast')].pop(); if (t) t.innerHTML = small === undefined ? tnum(esc(big)) : `<span class="tb">${tnum(esc(big))}</span><span class="ts">${tnum(esc(small))}</span>`; }
+            // 拿到鑰匙之後第一次進小島（或會員中心）：跳一次紙條
+            function exkeyNotice(has) {
+                if (!STEAL_ON || !has) return; try { if (localStorage.getItem(EXKEY_TOLD)) return; localStorage.setItem(EXKEY_TOLD, '1'); } catch (e) { return; }
+                setTimeout(() => showToast('口袋裡多了一把前夫的備份鑰匙・去朋友家門口試試'), 1200);
+            }
+            // 家門口右上角那格（作客時原本空著）
+            function keyBtnUI() {
+                if (!VISIT || !STEAL_ON) return; const b = $('dIn'), st = VISIT.steal || 'ok';
+                const vd = $('vtabs').querySelector('[data-v=door]'), km = vd.querySelector('.kmark');
+                if (VISIT.exkey && st === 'ok') { if (!km) vd.insertAdjacentHTML('beforeend', `<span class="kmark" aria-label="有備份鑰匙">${KEY_SVG}</span>`); } else if (km) km.remove();   // 島上「去家門口看看」右上角的小鑰匙
+                if (!VISIT.exkey) { b.style.visibility = 'hidden'; b.tabIndex = -1; b.className = 'main'; return; }
+                b.style.visibility = ''; b.tabIndex = 0;
+                b.className = 'key' + (st === 'ok' ? '' : ' off');
+                b.innerHTML = KEY_SVG + `<span>${st === 'ok' ? '<span class="kl">備份</span>鑰匙' : st === 'again' ? '今天摸過了' : '太多前夫了'}</span>`;
+                b.setAttribute('aria-label', st === 'ok' ? '用前夫的備份鑰匙' : st === 'again' ? '今天摸過了' : '這座島今天太多前夫了');
+                b.onclick = openSteal;
+            }
+            function openSteal() {
+                if (!VISIT || !VISIT.exkey) return; hideToasts();
+                if (VISIT.steal === 'again') { toastH('今天摸過了', '再來會被認出來的・明天吧'); return; }
+                if (VISIT.steal === 'busy') { toastH('這座島今天太多前夫了', '換一座島，或明天再來'); return; }
+                $('vtText').textContent = `你從口袋掏出前夫的備份鑰匙。${VISIT.name}不在家，還沒收的租金就放在金庫裡。良心在旁邊咳了兩聲。放心，${VISIT.name}只會知道是「前夫」幹的。`;
+                $('vsteal').hidden = false;
+            }
+            const closeSteal = () => { $('vsteal').hidden = true; };
+            $('vtClose').onclick = closeSteal; $('vtNo').onclick = closeSteal;
+            $('vsteal').addEventListener('click', e => { if (e.target === $('vsteal')) closeSteal(); });
+            // 家門口的腳印畫布：跟家門口的圖一樣大、一樣放大
+            let dwalk = null;
+            function placeSteps(o) {
+                const c = $('dsteps'); dwalk = o && o.walk ? o : null; if (!dwalk) { c.hidden = true; return; }
+                if (c.width !== o.W || c.height !== o.H) { c.width = o.W; c.height = o.H; }
+                const cb = $('dcv').getBoundingClientRect(), sb = $('dStage').getBoundingClientRect();
+                c.style.left = (cb.left - sb.left) + 'px'; c.style.top = (cb.top - sb.top) + 'px'; c.style.width = cb.width + 'px'; c.style.height = cb.height + 'px'; c.hidden = false;
+            }
+            // 一個腳印：斜成等角地面的角度（往右上走），深墨色＋1 像素米白亮邊
+            const STEP = ['..xx', '.xxx', 'xxx.', 'xx..'];
+            function drawStep(x0, y0) {
+                const c = $('dsteps').getContext('2d'), X0 = Math.round(x0) - 2, Y0 = Math.round(y0) - 2, on = (x, y) => (STEP[y] || '')[x] === 'x';
+                c.fillStyle = '#f6efdf';
+                for (let y = -1; y <= 4; y++) for (let x = -1; x <= 4; x++) if (!on(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => on(x + a, y + b))) c.fillRect(X0 + x, Y0 + y, 1, 1);
+                c.fillStyle = '#1c1612'; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if (on(x, y)) c.fillRect(X0 + x, Y0 + y, 1, 1);
+            }
+            // 門開一條縫：畫在門板靠右那一邊，上窄下寬的細楔形（順著門板的斜度）；門板往內轉一點，縫左邊露出一條門的側邊。
+            //   白天縫裡深墨色；晚上縫裡透出暖黃光，地上拖一小片光
+            function doorCrack(d) {
+                if (!d) return; const c = $('dsteps').getContext('2d'), night = isNight();
+                const L = (t, z) => [d.bl[0] + (d.tl[0] - d.bl[0]) * z + (d.br[0] - d.bl[0] + (d.tr[0] - d.tl[0] - d.br[0] + d.bl[0]) * z) * t, d.bl[1] + (d.tl[1] - d.bl[1]) * z + (d.br[1] - d.bl[1] + (d.tr[1] - d.tl[1] - d.br[1] + d.bl[1]) * z) * t];
+                const wpx = Math.max(4, Math.hypot(d.br[0] - d.bl[0], d.br[1] - d.bl[1])), k = 1 / wpx;   // 門寬幾個像素 → 1 像素是 t 的多少
+                const poly = (pts, col) => { c.fillStyle = col; c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fill(); };
+                const t0 = 1 - .1, top = 2 * k, bot = 3 * k;   // 縫在門板右邊十分之一的地方：上面 2 像素寬、下面 3 像素
+                poly([L(t0 - 1 * k - top, .96), L(t0 - top, .96), L(t0 - bot, 0), L(t0 - 1 * k - bot, 0)], night ? '#e9c98a' : '#d2b089');   // 門往內轉露出的側邊
+                poly([L(t0 - top, .96), L(t0, .96), L(t0, 0), L(t0 - bot, 0)], night ? '#ffd98a' : '#120c08');
+                if (night) { const [gx, gy] = L(t0 - bot / 2, 0); const g = c.createRadialGradient(gx, gy + 2, 0, gx, gy + 2, 9); g.addColorStop(0, 'rgba(255,214,130,.65)'); g.addColorStop(1, 'rgba(255,214,130,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(gx + 2, gy + 3, 9, 3.5, 0, 0, Math.PI * 2); c.fill(); }
+            }
+            let stealBusy = false;
+            $('vtGo').onclick = async () => {
+                if (stealBusy) return; stealBusy = true; closeSteal();
+                const fx = $('stealfx'), res = fx.querySelector('.sfres'), walkTxt = fx.querySelector('.sfwalk'), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const call = vcall({ type: 'islandSteal' });
+                res.hidden = true; res.innerHTML = ''; walkTxt.hidden = false; fx.style.background = ''; fx.hidden = false; void fx.offsetWidth; fx.classList.add('on');
+                const ctx = $('dsteps').getContext('2d'); ctx.clearRect(0, 0, 9999, 9999);
+                const w = dwalk && dwalk.walk, T = 1900;
+                if (w && !reduce) {
+                    // 手電筒：一圈光跟著腳印走（四周最暗）
+                    const cb = $('dcv').getBoundingClientRect(), sx = p => cb.left + p[0] * dscale, sy = p => cb.top + p[1] * dscale;
+                    const [ax, ay] = w.from, [bx, by] = w.to, len = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / len, uy = (by - ay) / len, N = 7;
+                    const t0 = performance.now(); let drawn = 0, cracked = false;
+                    await new Promise(done => {
+                        (function tick() {
+                            const ms = performance.now() - t0, k = Math.min(1, Math.max(0, (ms - 200) / 1300));
+                            const lx = ax + (bx - ax) * k, ly = ay + (by - ay) * k, r = Math.max(46, 15 * dscale);
+                            fx.style.background = `radial-gradient(circle at ${sx([lx])}px ${sy([0, ly])}px, rgba(6,8,16,0) 0, rgba(6,8,16,0) ${r}px, rgba(6,8,16,.6) ${r * 1.8}px, rgba(6,8,16,.94) ${r * 3.2}px)`;
+                            while (drawn < N && ms > 250 + drawn * 200) { const t = (drawn + .6) / (N + .2), side = drawn % 2 ? 1 : -1; drawStep(ax + (bx - ax) * t - uy * side * 1.8, ay + (by - ay) * t + ux * side * 1.8); drawn++; }
+                            if (!cracked && ms > 1600) { cracked = true; doorCrack(w.door); }   // 門開一條縫
+                            if (ms < T) requestAnimationFrame(tick); else done();
+                        })();
+                    });
+                } else await new Promise(ok => setTimeout(ok, reduce ? 300 : T));
+                const r = await call; stealBusy = false;
+                fx.style.background = ''; walkTxt.hidden = true;   // 暗下來
+                let html;
+                if (r.result === 'success' && r.empty) html = `<span class="sg">金庫空空的，前夫白跑一趟</span><span class="ss">金庫不到 ${fmt(1000)}，摸了也不好意思</span>`;
+                else if (r.result === 'success') {
+                    if (r.wallet) Wallet.adopt(r.wallet); VISIT.steal = 'again';
+                    const fac = r.fac || STEAL_FAC[r.k] || '金庫';
+                    html = `<span class="sk">摸到</span><span class="sa">${BAG_SVG}${fmt(r.amount)}</span><span class="ss">${r.k === 'house' ? '從家裡的抽屜摸出來的' : `順路繞到${esc(fac)}，從錢箱摸出來的`}<br>鑰匙放回口袋，明天還能再來</span>`;
+                } else {
+                    if (r.again) VISIT.steal = 'again'; if (r.busy) VISIT.steal = 'busy'; if (r.nokey) VISIT.exkey = false;
+                    html = `<span class="sg">${esc(r.again ? '今天摸過了' : r.busy ? '這座島今天太多前夫了' : r.error || '鑰匙卡住了')}</span><span class="ss">${r.again ? '再來會被認出來的・明天吧' : r.busy ? '換一座島，或明天再來' : r.nokey ? '口袋裡的鑰匙不見了' : '鑰匙放回口袋'}</span>`;
+                }
+                res.innerHTML = html + '<button type="button" class="sfout">溜出去</button>'; res.hidden = false;
+                keyBtnUI();
+                let closed = false;
+                const out = () => { if (closed) return; closed = true; clearTimeout(t4); fx.onclick = null; fx.classList.remove('on'); setTimeout(() => { fx.hidden = true; ctx.clearRect(0, 0, 9999, 9999); }, 320); };
+                const t4 = setTimeout(out, 4000); fx.onclick = out;   // 點畫面任何地方、或 4 秒自己收；回到家門口
+            };
+            // 島主的小日記：前夫來過（同一天合併成一行）；不寫時間、不寫只有某一級房子才有的東西
+            const THIEF_LINES = {
+                house: [a => `前夫用備份鑰匙溜進家裡，從收租的抽屜摸走了 ${a}，走的時候還把拖鞋排整齊。`, a => `門鎖沒壞，收租的錢盒卻少了 ${a}。會這樣進來的，只有前夫。`],
+                garage: [a => `前夫用備份鑰匙開了車庫，摸走了 ${a}，走的時候還順手關了燈。`, a => `代客停車的錢箱少了 ${a}。車一台都沒少，只少了錢，是前夫。`],
+                dock: [a => `前夫趁沒人的時候摸進碼頭，從遊艇出租的錢箱拿走了 ${a}，順便把纜繩重打了一個結。`, a => `碼頭的錢箱少了 ${a}。海鷗都看到了，可是牠們不會作證。`],
+                airfield: [a => `前夫溜進停機坪，摸走了觀光飛行的 ${a}，還在登機證背面畫了一個笑臉。`, a => `觀光飛行的收入少了 ${a}。風向袋被人轉了一圈，很像前夫的手法。`],
+                launchpad: [a => `前夫爬上發射台，從太空旅遊的金庫摸走了 ${a}。倒數的按鈕他沒敢碰。`, a => `太空旅遊的金庫少了 ${a}。地上一排腳印，從發射台一路走到海邊。`],
+            };
+            function diaryThiefText(k, total, v, n) {
+                const a = fmt(Number(total) || 0);
+                if ((Number(n) || 1) > 1) return `前夫今天來了 ${n} 次，前前後後摸走了 ${a}。門鎖真的該換了。`;
+                const L = THIEF_LINES[k] || [x => `前夫用備份鑰匙進來過，摸走了 ${x}。`]; return L[(Number(v) || 0) % L.length](a);
+            }
+            // 島主：被摸過的設施（trace：{ 設施: { at, amt } }，後端 islandLoad／islandAct 回的；收一次那個設施的租就擦掉）
+            function adoptTrace(t) {
+                trace = Object.assign({}, t && typeof t === 'object' ? t : {});
+                (typeof queue !== 'undefined' ? queue : []).forEach(b => { if (b.a && b.a.t === 'rent') delete trace[b.a.k]; });
+                placeTraces();
+            }
+            // 腳印：從浪花線沿海灘走到設施門口。只走在買了的陸地上（海、沒買的地都不畫）；方向挑「走出去碰到海、又最近的」那邊
+            const traceEls = {}, traceWay = {}, FU = 1;   // FU：腳印一格＝島上幾個像素
+            const owned = (x, y) => { const W = X.world(), q = W.id[Math.floor(y / X.C) * X.GW + Math.floor(x / X.C)]; return q >= 0 && X.island(S).plots.includes(q); };
+            const seaAt = (x, y) => { const W = X.world(), gx = Math.floor(x / X.C), gy = Math.floor(y / X.C); if (gx < 0 || gy < 0 || gx >= X.GW) return true; const q = W.id[gy * X.GW + gx]; return !(q >= 0); };
+            function traceRoute(k, lv) {
+                const r = X.rect(k, lv), key = k + lv + ':' + X.island(S).plots.length;
+                if (traceWay[key]) return traceWay[key];
+                let door = [r.x + r.w / 2, r.y + r.h - 2];   // 設施圖的下緣正中間（門口前面的地上）
+                if (!owned(door[0], door[1])) {   // 門口在海上（碼頭）：往回找最近的陸地
+                    let near = null; for (let d = 2; d < 120 && !near; d += 2) for (let a = 0; a < 16 && !near; a++) { const x = door[0] + Math.cos(a * Math.PI / 8) * d, y = door[1] + Math.sin(a * Math.PI / 8) * d; if (owned(x, y)) near = [x, y]; }
+                    if (near) door = near;
+                }
+                let best = null; const blocks = X.FAC_KEYS.filter(q => X.level(S, q)).map(q => X.rect(q, X.level(S, q)));
+                for (let a = 0; a < 48; a++) {
+                    const dx = Math.cos(a * Math.PI / 24), dy = Math.sin(a * Math.PI / 24); let d = 0;
+                    const land = (x, y) => owned(x, y) && !X.inSea(x, y) && !X.inSea(x + dx * 8, y + dy * 8 + 4);   // 離水邊留一點（浪花那一圈不踩）
+                    while (d < 400 && land(door[0] + dx * (d + 1), door[1] + dy * (d + 1))) d++;
+                    let hit = false; for (let t = 8; t < d && !hit; t += 4) hit = blocks.some(q => door[0] + dx * t > q.x && door[0] + dx * t < q.x + q.w && door[1] + dy * t > q.y && door[1] + dy * t < q.y + q.h * .88);   // 不從設施的圖上踩過去
+                    if (hit) continue;
+                    const sea = seaAt(door[0] + dx * (d + 3), door[1] + dy * (d + 3)), st = 7 * FU, sc = (sea ? 0 : 1000) + (d < st * 3 + 6 ? 600 : d < st * 5 + 6 ? 300 : d > st * 18 ? 200 : 0) + d;   // 走出去是海的優先；走不下五步、三步的往後排
+                    if (!best || sc < best.sc) best = { sc, d, dir: [dx, dy], sea };
+                }
+                if (!best) best = { d: 30, dir: [0, 1], sea: true };
+                return (traceWay[key] = { door, best });
+            }
+            function placeTraces() {
+                if (VISIT) return; const off = park || roomOn;
+                X.FAC_KEYS.forEach(k => {
+                    const lv = X.level(S, k), tr = trace && trace[k], on = !!tr && lv; let el = traceEls[k];
+                    if (!on) { if (el) el.hidden = true; return; }
+                    const w = traceRoute(k, lv), b = w.best, n = Math.max(2, Math.min(18, Math.round((b.d - 8) / (7 * FU)))), gap = Math.max(6 * FU, Math.min(8 * FU, (b.d - 8) / n));   // 從浪花線一路走到門口：步數照距離算，每步 6～8 格
+                    if (!el || el.dataset.n !== String(n)) {
+                        if (el) el.remove();
+                        el = traceEls[k] = document.createElement('div'); el.className = 'thief'; el.dataset.n = n; el.innerHTML = '<i></i>'.repeat(n) + '<i class="coin"></i><b></b>';
+                        el.onclick = e => { e.stopPropagation(); const t = trace[k], amt = t && typeof t === 'object' ? Number(t.amt) || 0 : 0; toastH(`前夫來過這裡・摸走了 ${amt ? fmt(amt) : '一些錢'}`, '收一次這裡的租，腳印就擦乾淨了'); };
+                        $('rtags').appendChild(el);
+                    }
+                    el.hidden = false; el.style.visibility = off ? 'hidden' : '';
+                    const s2 = cam.s, px = (x, y) => [(x - cam.x) * s2, (y - cam.y) * s2], [dx, dy] = b.dir, nx = -dy, ny = dx;
+                    const turn = Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx > 0 ? ' tl' : ' tr') : (dy > 0 ? '' : ' tflip');   // 往門口走的方向是 (-dx, -dy)：腳尖朝那邊
+                    const kids = el.children, fw = 2 * FU * s2, fh = 6 * FU * s2;
+                    for (let i = 0; i < n; i++) {   // i = 0 在浪花線
+                        const d = b.d - 3 - i * gap, side = i % 2 ? 1 : -1, x = w.door[0] + dx * d + nx * side * 1.5 * FU, y = w.door[1] + dy * d + ny * side * 1.5 * FU, c = kids[i];
+                        const ok = owned(x, y) && !X.inSea(x, y) && d > 4; c.hidden = !ok; if (!ok) continue;
+                        const [sx, sy] = px(x, y); c.className = (i < 2 && b.sea ? 'wet' : '') + turn;
+                        c.style.width = fw + 'px'; c.style.height = fh + 'px'; c.style.left = (sx - fw / 2) + 'px'; c.style.top = (sy - fh / 2) + 'px';
+                    }
+                    const [cx, cy] = px(w.door[0], w.door[1]); kids[n].style.left = cx + 'px'; kids[n].style.top = cy + 'px'; kids[n + 1].style.left = cx + 'px'; kids[n + 1].style.top = cy + 'px';
+                });
+            }
             const CARD_SEEN = 'dongbuli-xiaodao-cardseen';   // 這支手機最後一次打開信箱的時間（信箱小旗子、進島紙條；明信片，第三階段）
             function cardUnseen() { if (!hostBook || !VISIT_ON || VISIT) return 0; let seen = 0; try { seen = Number(localStorage.getItem(CARD_SEEN)) || 0; } catch (e) { } return (hostBook.cardRecent || []).filter(t => t > seen).length; }
             function bookUnseen() { if (!hostBook || !VISIT_ON || VISIT) return 0; let seen = 0; try { seen = Number(localStorage.getItem(BOOK_SEEN)) || 0; } catch (e) { } return (hostBook.recent || (hostBook.last ? [hostBook.last] : [])).filter(t => t > seen).length; }
             let myKey = LIVE ? boot.key || '' : PREVIEW ? 'preview' : '';   // 自己的玩家代號（「寄船票給朋友」的連結用；舊快取沒有，同步完就有）
-            let S, money, rent = {}, shift = 0, clockOff = 0, rev = 0;   // rent：每個設施的金庫 { at, bank }；shift：試玩快轉了多久；clockOff：後端的時鐘 − 這支手機
+            let S, money, rent = {}, trace = {}, shift = 0, clockOff = 0, rev = 0;   // trace：被前夫摸過的設施（前夫的備份鑰匙，2026-12-07）   // rent：每個設施的金庫 { at, bank }；shift：試玩快轉了多久；clockOff：後端的時鐘 − 這支手機
             const nowMs = () => Date.now() + (LIVE ? clockOff : shift);
             function loadTrial() {
                 let d = null; try { d = JSON.parse(localStorage.getItem(TRIAL_KEY)); } catch (e) { }
@@ -986,7 +1236,7 @@
                 $('resetTrial').onclick = () => { try { localStorage.removeItem(TRIAL_KEY); localStorage.removeItem('dongbuli-xiaodao-tut'); localStorage.removeItem('dongbuli-xiaodao-seen'); } catch (e) { } tutStep = 0; tutFlags.door = tutFlags.rent = false; loadTrial(); sel = null; closeCard(); rebuild(true); refreshTags(); showToast('島回到第一天了'); };
             }
             // 上次的島存一份在這支手機（下次打開先畫這個）
-            function cacheWrite(r) { if (r.key) myKey = r.key; if ('book' in r) hostBook = r.book || null; try { localStorage.setItem(CACHE_KEY, JSON.stringify({ who: whoAmI(), boot: { save: r.save, rev: r.rev, rent: r.rent || {}, now: r.now, wallet: r.wallet, ledger: r.ledger, key: myKey, book: hostBook } })); } catch (e) { } }
+            function cacheWrite(r) { if (r.trace) setTimeout(() => adoptTrace(r.trace), 0); if (r.key) myKey = r.key; if ('book' in r) hostBook = r.book || null; try { localStorage.setItem(CACHE_KEY, JSON.stringify({ who: whoAmI(), boot: { save: r.save, rev: r.rev, rent: r.rent || {}, now: r.now, wallet: r.wallet, ledger: r.ledger, key: myKey, book: hostBook } })); } catch (e) { } }
             // 先畫了上次的島：背景跟後端要最新的
             async function bgSync() {
                 const res = await loadIsland();
@@ -1507,7 +1757,7 @@
                     if (n) { const r = X.rect('house', lv); hd.style.left = ((r.x + r.w - 6 - cam.x) * cam.s) + 'px'; hd.style.top = ((r.y + 6 - cam.y) * cam.s) + 'px'; }
                 }
                 if (isleTagEl && isleLay && !isleTagEl.hidden) { isleTagEl.style.visibility = off ? 'hidden' : ''; isleTagEl.style.left = ((isleLay.x + 33 - cam.x) * cam.s) + 'px'; isleTagEl.style.top = ((isleLay.y + 16 - cam.y) * cam.s) + 'px'; }
-                placeTut();
+                placeTut(); placeTraces();
                 X.FAC_KEYS.forEach(k => {
                     const el = tagEls[k]; if (!el) return;
                     const lv = X.level(S, k); if (!lv) { el.hidden = true; return; }
@@ -1530,6 +1780,7 @@
                 const now = nowMs(), v = X.rentView(rent, S, k, now), c = X.rentCollect(rent, S, k, now);
                 if (c.amount < 1) { showToast('金庫還是空的'); return; }
                 rent = c.rent; money += c.amount; save(); tutFlags.rent = true; tutCheck();
+                if (trace[k]) { delete trace[k]; placeTraces(); }   // 收租順便把前夫的腳印擦掉
                 if (LIVE) push({ t: 'rent', k }, -c.amount);   // 後端用它的時鐘算，差一點點以後端的為準
                 coinsFrom(k); refreshTags(); renderTop(); refreshUI();
                 const lv = X.level(S, k), nm = X.RENT_NAME[k];
@@ -1894,6 +2145,7 @@
                 dspots = o.spots; dguests = o.guests || []; dscale = Math.min((st.width - 8) / o.W, (st.height - 24) / o.H);
                 $('dcv').style.width = Math.round(o.W * dscale) + 'px'; $('dcv').style.height = Math.round(o.H * dscale) + 'px';
                 placeFlag(o, pop);   // 小旗子的旗面（明信片）：有新信／作客寄出了才有
+                placeSteps(o);   // 前夫的備份鑰匙：腳印畫布
                 hostBookUI();
             }
             function doorDo(k) {
@@ -1948,6 +2200,7 @@
                 n => `${n} 來島上逛了一圈，鞋底都是沙。`, n => `${n} 在訪客簿上蓋了章，墨還沒乾。`, n => `${n} 繞到家門口，在門外探頭探腦了好一陣子。`];
             function diaryText(e) {
                 const [m, c, a, b] = e, nm = (T, k) => (T[k] || {}).name || '某樣東西';
+                if (c === 'thief') return diaryThiefText(a, b, e[4], e[5]);   // 前夫的備份鑰匙（2026-12-07）
                 if (c === 'guest') return (GUEST_LINES[(Number(b) || 0) % GUEST_LINES.length])(String(a || '旅人'));   // 拜訪小島第二階段：有人來蓋章（畫的時候整行會過 esc）
                 if (c === 'guests') { const n = Number(a) || 1; return n === 1 ? '後來又來了一位朋友。' : n <= 4 ? `今天陸續又來了 ${n} 位朋友。` : `今天陸續又來了 ${n} 位朋友，門口都被踩出一條路了。`; }
                 if (c === 'plot1') return '買下第一塊地。海岸線往外長了一點，螃蟹好像有點不爽。';
@@ -2615,6 +2868,7 @@
                 $('hint').textContent = '點家可以去家門口・按門鈴、寄明信片';
                 // 家門口：右上角的「進屋」拿掉（留一顆看不到的佔位，房子名字才會在正中間），下面全寬「按門鈴」＋次要「搭船去下一座」；小日記第二階段再決定要不要給客人看
                 $('dIn').style.visibility = 'hidden'; $('dIn').tabIndex = -1; $('dHint').textContent = '按門鈴進屋・點信箱寄明信片';
+                setTimeout(() => { keyBtnUI(); exkeyNotice(VISIT.exkey); }, 0);   // 有前夫的備份鑰匙：右上角那格變「備份鑰匙」、島上那顆多一個小鑰匙；第一次拿到跳紙條
                 const db = $('dBtns'); db.classList.add('visit'); db.style.gridTemplateColumns = '1fr 1fr';
                 db.innerHTML = '<button type="button" class="btn main" data-dv="door" style="grid-column:span 2">按門鈴</button><button type="button" class="btn" data-dv="post">寄明信片</button><button type="button" class="btn" data-dv="boat">搭船去下一座</button>';   // 寄明信片：第三階段
                 db.querySelector('[data-dv=door]').onclick = () => doorDo('door'); db.querySelector('[data-dv=boat]').onclick = () => boatTo(VISIT.key); db.querySelector('[data-dv=post]').onclick = () => openPost();
@@ -2709,6 +2963,13 @@
                 if (b.type === 'visitErase') { const e = D.entries.find(x => x.id === b.id); if (e) { e.msg = ''; e.erased = 1; } return out(); }
                 // 明信片（第三階段）：試玩的信箱、寄出
                 if (b.type === 'cardSend') { if (D.me.card) return { result: 'error', error: '今天已經寄過一張給這座島了，明天再寄', sentToday: true }; const m = vmsgClean(b.msg, PC_MAX); if (m.error) return { result: 'error', error: m.error }; D.me.card = { design: b.design, msg: m.msg, day: twToday(), at: Date.now() }; return { result: 'success', sent: true, design: b.design, msg: m.msg, me: { card: D.me.card } }; }
+                // 前夫的備份鑰匙（2026-12-07）：試玩的金庫（?stealempty＝金庫空的、白跑一趟）
+                if (b.type === 'islandSteal') {
+                    if (/[?&]stealempty\b/.test(STEAL_Q)) return { result: 'success', empty: true, amount: 0 };
+                    if (D.me.stole) return { result: 'error', error: '今天已經摸進這座島一次了，明天再來', again: true };
+                    D.me.stole = true; const amt = 2000 + Math.floor(Math.random() * 3001), k = ['house', 'garage', 'dock'][Math.floor(Math.random() * 3)];
+                    return { result: 'success', amount: amt, k, fac: STEAL_FAC[k] };
+                }
                 if (b.type === 'cardList') return { result: 'success', cards: (D.cards || []).map(x => Object.assign({}, x)), max: PC_MAX, box: 60, to: '試玩的島主' };
                 if (b.type === 'cardToss') { D.cards = (D.cards || []).filter(x => x.id !== b.id); return { result: 'success', cards: D.cards.map(x => Object.assign({}, x)), max: PC_MAX, box: 60, tossedId: b.id, to: '試玩的島主' }; }
                 return { result: 'error', error: '不認得' };
@@ -2812,9 +3073,17 @@
             // 進自己的島：有新客人蓋章跳一張紙條（一次）
             let notified = false;
             function hostNotify() {
-                if (notified || VISIT || !VISIT_ON || !hostBook) return; const n = bookUnseen(), m = cardUnseen(); if (!n && !m) return;
-                const t = `你不在的時候，來了 ${[n ? `${n} 位客人` : '', m ? `${m} 張明信片` : ''].filter(Boolean).join('、')}・${'去門口看看'.split('').join('\u2060')}`;   // \u2060：「去門口看看」不會被拆兩行   // 客人、明信片合併在同一張；只有一種就只寫那一種
-                notified = true; setTimeout(function hint(k) { if (islandVisible()) showToast(t); else if ((k | 0) < 8) setTimeout(() => hint((k | 0) + 1), 1500); }, 4200);   // 晚一點跳（功德・山的提醒 2.5 秒先跳，不要被它蓋掉）
+                if (notified || VISIT || !VISIT_ON || !hostBook) return; const n = bookUnseen(), m = cardUnseen(), st = stealUnseen(); if (!n && !m && !st.length) return;
+                const who = [n ? `${n} 位客人` : '', m ? `${m} 張明信片` : ''].filter(Boolean).join('、'), go = '・' + '去門口看看'.split('').join('\u2060');   // \u2060：「去門口看看」不會被拆兩行
+                const taken = st.reduce((t, x) => t + (Number(x.amount) || 0), 0);
+                // 前夫的備份鑰匙（2026-12-07）：先一張前夫，再一張客人和明信片
+                const msgs = st.length ? [`你不在的時候，前夫用備份鑰匙摸走了 ${fmt(taken)}。丼步喱人壽說這個不理賠。`].concat(who ? [`還來了 ${who}${go}`] : []) : [`你不在的時候，來了 ${who}${go}`];
+                notified = true; setTimeout(function hint(k) {
+                    if (islandVisible()) {
+                        msgs.forEach((t, i) => setTimeout(() => toastH(t), i * 3200));
+                        if (st.length) { try { localStorage.setItem(STEAL_SEEN, String(Math.max(...st.map(x => x.at)))); } catch (e) { } }
+                    } else if ((k | 0) < 8) setTimeout(() => hint((k | 0) + 1), 1500);
+                }, 4200);   // 晚一點跳（功德・山的提醒 2.5 秒先跳，不要被它蓋掉）
             }
             if (VISIT) {
                 const f = $('vfoot');
@@ -2829,6 +3098,7 @@
                 }
             } else if (VISIT_ON) {
                 hostBookUI();
+                if (LIVE) exkeyNotice(Wallet.perk('exkey'));   // 前夫的備份鑰匙：第一次拿到，在自己的島上也跳一次紙條
                 let demoWait = null;   // 試玩：假信箱讀好了再打開
                 const hq = new URLSearchParams(location.search), home = hq.get('home');   // 回訪完按「搭船回家」：回到家門口、打開訪客簿（book）或信箱停在剛才那張（mail）
                 if (home === 'book' || home === 'mail') { justVk = hq.get('just') || ''; const card = hq.get('card') || ''; try { history.replaceState(null, '', selfUrl()); } catch (e) { } notified = true; setTimeout(async () => { if (demoWait) await demoWait; openDoor(); if (home === 'mail') openMailbox({ card }); else openVbook(); }, 500); }
@@ -2836,7 +3106,11 @@
                     demoWait = fetch('assets/xiaodao/visit-demo.json?v=20261205d').then(r => r.json()).then(d => {
                         const h = d.hostBook || {}; demo = { entries: (h.entries || []).map(x => Object.assign({}, x)), likes: h.likes || 0, me: {}, cards: (d.hostCards || []).map(x => Object.assign({}, x)) };
                         const t0 = Date.now() - 5 * 3600e3; (h.entries || []).slice().reverse().forEach((e, i) => X.diaryGuest(S, Math.max(e.at || 0, t0 + i * 600000), e.name, i));
-                        hostBook = { last: demo.entries.reduce((n, x) => Math.max(n, x.at || 0), 0), likes: demo.likes, stamps: demo.entries.length, recent: demo.entries.map(x => x.at), cards: demo.cards.length, cardRecent: demo.cards.map(x => x.at) }; hostBookUI(); placeTags(); hostNotify(); if (doorOn) renderDoor();
+                        const ft = X.FAC_KEYS.filter(k => X.level(S, k)), fk = ft.includes('garage') ? 'garage' : ft[0] || 'house', st0 = Date.now() - 2.5 * 3600e3;   // 前夫的備份鑰匙（2026-12-07）：試玩的「前夫來過」
+                        const stolen = /[?&]nothief\b/.test(location.search) ? [] : [{ at: st0, amount: 2300, k: fk }];
+                        if (!X.diary(S).some(e => e[1] === 'thief')) stolen.forEach(x => X.diaryThief(S, x.at, x.k, x.amount, 0));   // 試玩重新整理不要一直疊
+                        if (stolen.length) adoptTrace({ [fk]: { at: st0, amt: 2300 } });
+                        hostBook = { last: demo.entries.reduce((n, x) => Math.max(n, x.at || 0), 0), likes: demo.likes, stamps: demo.entries.length, recent: demo.entries.map(x => x.at), cards: demo.cards.length, cardRecent: demo.cards.map(x => x.at), stolen }; hostBookUI(); placeTags(); hostNotify(); if (doorOn) renderDoor();
                     }).catch(() => { });
                 } else if (PREVIEW) hostBook = { last: 0, likes: 0, stamps: 0, recent: [], cards: 0, cardRecent: [] };
                 else hostNotify();

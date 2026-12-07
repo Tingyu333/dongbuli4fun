@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
-    <script src="assets/xiaodao-door.js?v=20261205b" defer></script>
+    <script src="assets/xiaodao-door.js?v=20261207b" defer></script>
     <script src="assets/xiaodao-card.js?v=20261205b" defer></script>
     <style>
         body { -webkit-tap-highlight-color: transparent; }
@@ -309,13 +309,15 @@
             <!-- 訪客簿（拜訪小島第二階段，2026-12-05）：全站最新的留言，亂寫的擦掉（章留著） -->
             <div id="tab-visit" class="mt-5" hidden>
                 <p id="visitDesc" class="text-[11px] font-sans tracking-wider text-stone-400 leading-relaxed">拜訪小島的訪客簿：客人在別人島上蓋章時留的話，全站最新 100 則。亂寫的按「擦掉」（按兩下），只清掉那句話，章和好想住留著。像網址的話後端已經換成「（這句被海風吹走了）」。</p>
-                <div id="visitTabs" class="mt-3 flex flex-wrap gap-2" role="group" aria-label="訪客簿或明信片">
+                <div id="visitTabs" class="mt-3 flex flex-wrap gap-2" role="group" aria-label="訪客簿、明信片或前夫紀錄">
                     <button type="button" class="wtab" data-vtab="book" aria-pressed="true">訪客簿</button>
                     <button type="button" class="wtab" data-vtab="card" aria-pressed="false">明信片</button>
+                    <button type="button" class="wtab" data-vtab="steal" aria-pressed="false">前夫</button>
                 </div>
                 <p id="visitState" class="mt-3 text-[11px] font-sans tracking-wider text-stone-400"></p>
                 <div id="visitList" class="mt-3 flex flex-col gap-3"></div>
                 <div id="cardList" class="mt-3 flex flex-col gap-3" hidden></div>
+                <div id="stealList" class="mt-3 flex flex-col gap-3" hidden></div>
             </div>
 
             <div id="tab-wish" class="mt-5" hidden>
@@ -467,7 +469,8 @@
             $('gPerk').innerHTML = items.map(t => `<option value="${esc(t.id)}">${esc(t.name)}${t.name !== t.effectName ? `（${esc(t.effectName)}）` : ''}${t.live ? '' : '・效果還沒做'}</option>`).join('') || '<option value="">道具庫是空的</option>';
             if (perk && items.some(x => x.id === perk)) $('gPerk').value = perk;
             const t = items.find(x => x.id === $('gPerk').value);
-            $('gPerkDesc').textContent = t ? t.effectDesc + (t.line ? `。附一句：${t.line}` : '') : '';
+            $('gPerkDesc').textContent = t ? t.effectDesc + (t.line ? `。附一句：${t.line}` : '') + (t.effect === 'exkey' ? '。期限一律永久，要拿回來就收回。' : '') : '';
+            lockDays();
             const act = data.perks.filter(x => x.active), old = data.perks.filter(x => !x.active);
             $('perkActive').innerHTML = act.map(x => `
                 <div class="card flex items-start gap-3">
@@ -481,7 +484,8 @@
             $('perkOld').innerHTML = old.slice(0, 50).map(x => `
                 <p class="text-[12px] font-sans tracking-wide text-stone-400"><span class="chip is-off mr-2">${esc(x.perkName)}</span>${esc(x.who)}・${day(x.at)} 發・${x.revokedAt ? day(x.revokedAt) + ' 收回' : day(x.expires) + ' 過期'}${x.note ? '・' + esc(x.note) : ''}</p>`).join('') || '<p class="text-xs font-sans tracking-widest text-stone-400">還沒有。</p>';
         }
-        $('gPerk').addEventListener('change', renderPerks);
+        function lockDays() { const t = libItems().find(x => x.id === $('gPerk').value), ex = !!(t && t.effect === 'exkey'); if (ex) $('gDays').value = '0'; $('gDays').disabled = ex; $('gDays').title = ex ? '前夫的備份鑰匙一律永久（要拿回來就收回）' : ''; }   // 前夫的備份鑰匙：期限鎖成永久（2026-12-07）
+        $('gPerk').addEventListener('change', () => { renderPerks(); lockDays(); });
         $('grantBtn').addEventListener('click', async () => {
             const key = $('gWho').value; if (!key) { showToast('先選要給誰'); return; }
             const p = data.players.find(x => x.key === key), t = libItems().find(x => x.id === $('gPerk').value);
@@ -873,13 +877,44 @@
         let vArm = null, vtab = 'book', cards = null, cArm = null;
         const CARD_NAMES = { night27: '二十七樓的夜', sunrise: '海上的日出', boat: '碼頭的小船', temple: '山上的廟', julie: '茱莉鴨的午覺', fireworks: '島上的煙火' };   // 跟 assets/xiaodao-card.js 一樣（那支沒載到時用）
         const cardThumb = k => { try { return window.XiaodaoCard ? XiaodaoCard.url(k) : ''; } catch (e) { return ''; } };
-        const VISIT_DESC = { book: $('visitDesc').textContent, card: '拜訪小島的明信片：客人寄到別人島上信箱的明信片（正面圖＋背面一句話），全站最新 100 張。只有島主自己看得到；亂寫的按「丟掉」（按兩下），整張從島主的信箱拿掉。像網址的話後端已經換成「（這句被海風吹走了）」。' };   // 最上面的說明跟著子分頁換
+        const VISIT_DESC = { book: $('visitDesc').textContent, card: '拜訪小島的明信片：客人寄到別人島上信箱的明信片（正面圖＋背面一句話），全站最新 100 張。只有島主自己看得到；亂寫的按「丟掉」（按兩下），整張從島主的信箱拿掉。像網址的話後端已經換成「（這句被海風吹走了）」。',
+            steal: '前夫的備份鑰匙：有鑰匙的人去別人島上作客時，可以從島主還沒收的租金摸走 $2,000～$5,000（鑰匙不會用掉，同一座島一天一次，一座島一天最多被偷 3 次）。島主那邊只看得到「前夫」，真的是誰只有這裡看得到。鑰匙在「道具」分頁發、收回。' };   // 最上面的說明跟著子分頁換
         $('visitTabs').addEventListener('click', e => {
             const b = e.target.closest('[data-vtab]'); if (!b) return; vtab = b.dataset.vtab;
             $('visitTabs').querySelectorAll('[data-vtab]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-            $('visitList').hidden = vtab !== 'book'; $('cardList').hidden = vtab !== 'card'; $('visitDesc').textContent = VISIT_DESC[vtab];
-            if (vtab === 'card') { if (!cards) loadCards(); else renderCards(); } else if (visits) renderVisits();
+            $('visitList').hidden = vtab !== 'book'; $('cardList').hidden = vtab !== 'card'; $('stealList').hidden = vtab !== 'steal'; $('visitDesc').textContent = VISIT_DESC[vtab];
+            if (vtab === 'card') { if (!cards) loadCards(); else renderCards(); } else if (vtab === 'steal') loadSteals(); else if (visits) renderVisits();
         });
+        // 前夫紀錄（2026-12-07，後端 gaStealList）：真名只在這裡
+        let steals = null, kArm = null;
+        // 手上有鑰匙的人（道具資料 data.perks 裡效果是 exkey、還有效的）：右邊「收回」按兩下
+        function keyHolders() {
+            const L = (data && data.perks || []).filter(x => x.active && x.effect === 'exkey');
+            return `<div class="card"><h3 class="text-sm tracking-[0.3em] text-wabi-dark">手上有鑰匙的人</h3>${L.map(x => { const armed = kArm && kArm.id === x.id && Date.now() - kArm.t < 3000; return `<div class="mt-2 flex items-center justify-between gap-3 text-sm"><span class="min-w-0 truncate text-wabi-dark">${esc(x.who)}<span class="text-[11px] font-sans text-stone-400">・${esc(x.key)}・${day(x.at)} 發</span></span><button type="button" class="btn btn-line shrink-0" style="min-height:36px;padding:0 .8rem;font-size:12px;letter-spacing:.1em${armed ? ';border-color:rgb(var(--wabi-dark));color:rgb(var(--wabi-dark));font-weight:700' : ''}" data-krevoke="${esc(x.id)}">${armed ? '真的收回？' : '收回'}</button></div>`; }).join('') || '<p class="mt-2 text-xs font-sans tracking-widest text-stone-400">還沒有人有。去「道具」分頁發。</p>'}</div>`;
+        }
+        $('stealList').addEventListener('click', async e => {
+            const b = e.target.closest('[data-krevoke]'); if (!b) return; const id = b.dataset.krevoke;
+            if (!(kArm && kArm.id === id && Date.now() - kArm.t < 3000)) { kArm = { id, t: Date.now() }; renderSteals(); setTimeout(() => { if (kArm && kArm.id === id) { kArm = null; if (steals) renderSteals(); } }, 3000); return; }   // 沒按 3 秒自動變回
+            kArm = null; b.disabled = true;
+            try { data = await call({ type: 'gaPerkRevoke', id }); render(); if (steals) renderSteals(); showToast('鑰匙收回來了'); } catch (err) { showToast(err.message); b.disabled = false; }
+        });
+        async function loadSteals() {
+            $('visitState').textContent = '翻前夫的紀錄中……'; $('stealList').innerHTML = '';
+            try { steals = await call({ type: 'gaStealList' }); renderSteals(); }
+            catch (e) { steals = null; $('visitState').textContent = /舊版/.test(e.message) ? '後端還是舊版：部署新版本（2026-12-07b 以後）才看得到前夫紀錄' : e.message; }
+        }
+        function renderSteals() {
+            const L = steals.list || [], T = steals.thieves || [];
+            $('visitState').textContent = `總共摸了 ${steals.times || 0} 次・${fmt(steals.total)}（最新 ${L.length} 筆）`;
+            $('stealList').innerHTML = keyHolders() + (T.length ? `<div class="card"><h3 class="text-sm tracking-[0.3em] text-wabi-dark">誰是前夫</h3>${T.map(t => `<div class="mt-2 flex items-center justify-between gap-3 text-sm"><span class="min-w-0 truncate text-wabi-dark">${esc(t.name)}<span class="text-[11px] font-sans text-stone-400">・${esc(t.key)}</span></span><span class="shrink-0 font-sans text-[12px] text-stone-500">${t.times} 次・${fmt(t.total)}</span></div>`).join('')}</div>` : '')
+                + (L.map(x => `<article class="card">
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="text-sm text-wabi-dark min-w-0 truncate">${esc(x.thiefName)}<span class="text-[11px] font-sans text-stone-400"> 摸了 </span>${esc(x.hostName)}<span class="text-[11px] font-sans text-stone-400"> 的島</span></p>
+                        <b class="shrink-0 font-sans text-sm text-wabi-dark">${fmt(x.amount)}</b>
+                    </div>
+                    <p class="mt-1 text-[11px] font-sans tracking-wider text-stone-400">${esc(x.fac)}的金庫・${day(x.at)} ${new Date(x.at).toTimeString().slice(0, 5)}・小偷代號 ${esc(x.thiefKey)}</p>
+                </article>`).join('') || '<p class="py-10 text-center text-xs font-sans tracking-widest text-stone-400">還沒有人用過備份鑰匙</p>');
+        }
         async function loadCards() {
             $('visitState').textContent = '翻信箱中……'; $('cardList').innerHTML = '';
             try { cards = await call({ type: 'gaCardList' }); renderCards(); }

@@ -152,7 +152,7 @@
     5: [[10.85, 7.6, 3.5], [9.2, 11.2, 0], [4.2, 10.6, 0], [12.2, 6.2, 0], [6.6, 11.2, 0]],
   };
   function render(lv, opt = {}) {
-    const sp = SPEC[lv] || SPEC[3], { YW, YD } = sp, night = !!opt.night, z = Math.max(1, Math.round(opt.z || 1)), cat = false, mail = opt.mail !== false, flagUp = opt.flag !== false, flagDom = opt.flag === true; let flagAt = null;   // flag：信箱的小旗子（明信片，2026-12-05）：有新信豎起來（true，沒給也是豎著＝以前的樣子），沒有新信放下來（false）   // 店貓 2026-11-24 起改用 guests 畫（catAt 不用了）
+    const sp = SPEC[lv] || SPEC[3], { YW, YD } = sp, night = !!opt.night, z = Math.max(1, Math.round(opt.z || 1)), cat = false, mail = opt.mail !== false, flagUp = opt.flag !== false, flagDom = opt.flag === true; let flagAt = null, doorFoot = null;   // flag：信箱的小旗子（明信片，2026-12-05）：有新信豎起來（true，沒給也是豎著＝以前的樣子），沒有新信放下來（false）   // 店貓 2026-11-24 起改用 guests 畫（catAt 不用了）
     const guests = night ? [] : (opt.guests || (opt.cat === false ? [] : ['cat'])), seats = (SEATS[lv] || []).slice();
     const OX = M + YD * TW, OY = M + sp.top, W = OX + YW * TW + M, H = OY + (YW + YD) * TH + SLAB + M;
     const cv = opt.canvas || document.createElement('canvas'); if (cv.width !== W * z || cv.height !== H * z) { cv.width = W * z; cv.height = H * z; }
@@ -278,6 +278,7 @@
       if (glassTop) rect(at, a0 + .3, a1 - .3, h * .62, h * .82, night ? '#ffd98a' : '#bfe0ea');
       const [ka, kb] = at(a1 - .12, h * .46); P(ka, kb, '#d4a83c', 1, 2);
       const [c0, c1] = at((a0 + a1) / 2, h / 2); spot('door', [c0 - 10, c1 - h / 2 - 4, 20, h + 6]);
+      doorFoot = { foot: at((a0 + a1) / 2, 0), top: at((a0 + a1) / 2, h), w: Math.abs(at(a1, 0)[0] - at(a0, 0)[0]), bl: at(a0, 0), br: at(a1, 0), tl: at(a0, h), tr: at(a1, h) };   // 門板四個角（門開一條縫用）   // 前夫的備份鑰匙：腳印走到門口、門開一條縫
     }
     function wallLamp(at, a, zz) { rect(at, a - .15, a + .15, zz - 2, zz + 2, '#4a4f53'); rect(at, a - .1, a + .1, zz - 1.5, zz + 1.5, night ? '#fff4d6' : '#f1e3c0'); if (night) { const [p, r] = at(a, zz); emit.push(() => { glow(p, r, 28, '255,196,110', .5); glow(p, r, 6, '255,240,200', .8); }); lit.push(['lamp', p, r]); } }
     // 牆的紋路：木板（橫線）、圓木、灰泥
@@ -359,6 +360,7 @@
       q([iso(XC, Y0 - .1, RH + 1), iso(XC, Y1 + .3, RH + 1), iso(XC, Y1 + .3, RH), iso(XC, Y0 - .1, RH)], '#8a6a48');
       rope(Y1 + .2, X1 + 1, Y1 + .5);   // 前面的營繩拉到右前方（原本經過營火，看起來像一條煙）
       const [d0, d1] = iso(XC, Y1 + .2, 7); spot('door', [d0 - 10, d1 - 9, 20, 18]);
+      doorFoot = { foot: iso(XC, Y1 + .25, 0), top: iso(XC, Y1 + .25, 12), w: 8, bl: iso(XC - .45, Y1 + .25, 0), br: iso(XC + .45, Y1 + .25, 0), tl: iso(XC - .08, Y1 + .25, 11), tr: iso(XC + .08, Y1 + .25, 11) };
       if (night) emit.push(() => { glow(d0, d1, 30, '255,200,130', .4); glow(d0, d1 - 12, 34, '255,200,130', .12); });
       // 營火（2026-11-27：原本一根直條像蠟燭）：大小不一的石頭圈、兩根交叉的柴、三顆寬的火（中間黃、兩邊橘、最外紅、上面尖）
       const FI = 5.4, FJ = 6, [fa, fb] = iso(FI, FJ);
@@ -561,7 +563,10 @@
     const gspots = [];
     guests.slice(0, seats.length).map((k, n) => [k, seats[n]]).sort((A, B) => (A[1][0] + A[1][1]) - (B[1][0] + B[1][1])).forEach(([k, [i, j, zz]]) => { const [a, b] = iso(i, j, zz); guest(x, k, Math.round(a * 2) / 2, Math.round(b * 2) / 2); gspots.push({ k, r: [a - 6, b - 17, 12, 18] }); });
     main.setTransform(1, 0, 0, 1, 0, 0);
-    return { canvas: cv, W, H, spots, flagAt, guests: gspots.reverse(), name: sp.name, seats: seats.length };   // guests：前面的排前面（點的時候先找到）
+    // walk：前夫的備份鑰匙的腳印路線（1 倍座標）：從院子前緣沿著 j 方向（石板路的方向）走到門口；door：門口地上那一點、門頂、門寬
+    let walk = null;
+    if (doorFoot) { const [fx, fy] = doorFoot.foot, jd = ((fy - OY) / TH - (fx - OX) / TW) / 2, t = Math.max(1.5, YD - jd - .35); walk = { from: [fx - TW * t, fy + TH * t], to: [fx, fy], top: doorFoot.top, w: doorFoot.w, door: { bl: doorFoot.bl, br: doorFoot.br, tl: doorFoot.tl, tr: doorFoot.tr } }; }
+    return { canvas: cv, W, H, spots, flagAt, walk, guests: gspots.reverse(), name: sp.name, seats: seats.length };   // guests：前面的排前面（點的時候先找到）
   }
 
   root.XiaodaoDoor = { render, SPEC, guest, GUEST_KEYS, GUEST_NAME, GUEST_SAY, todayGuests };
