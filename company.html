@@ -27,7 +27,7 @@
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/company-office.js?v=20261125c"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/company-rules.js?v=20261207a"></script>
+    <script src="assets/company-rules.js?v=20261207b"></script>
     <script src="assets/company-themes.js?v=20261207a"></script>
     <style>
         .fb { font-family: var(--fb), sans-serif !important; letter-spacing: 0; }
@@ -749,7 +749,7 @@ html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-07a';
+    const PAGE_VER = '2026-12-07b';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -923,7 +923,7 @@ html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-
     ['pigeon', 'sparrow', 'squirrel', 'hamster', 'rabbit', 'hedgehog', 'frog', 'turtle'].forEach(k => [1, 2, 3].forEach(c => ANCHOR[k + '-c' + c] = ANCHOR[k]));   // 一般員工的淺色、花色、深色（docs/plans/company/colors.py 算的）
     let spritesLeft = Object.keys(ANCHOR).length;
     Object.keys(ANCHOR).forEach(k => { const im = new Image(); im.onload = () => { makeParts(k); if (--spritesLeft === 0) drawScene(); }; im.src = 'assets/company/' + k + '.png?v=20261125b'; SP[k] = im; });
-    R.api.previewOn = PREVIEW;   // 還沒上線的特別人選（SPECIALS 有 preview 的，現在是伊藤開晴）只有試玩版應徵得到
+    R.api.previewOn = PREVIEW;   // 還沒上線的特別人選（SPECIALS 有 preview 的；現在沒有）只有試玩版應徵得到
     const spriteKey = s => s.special || !s.color ? s.key : s.key + '-c' + s.color;
     const jobHtml = c => `<div class="ava job k-${R.kindOf(c.title)}"><canvas width="16" height="16" data-job="${R.kindOf(c.title)}"></canvas></div>`;   // 委託的小圖：案子是哪一類（卡片、海報、網站…），不放角色
     const avaHtml = (key, cls = 'ava') => `<div class="${cls}"><img class="px" src="assets/company/${key}.png?v=20261125b" alt=""></div>`;
