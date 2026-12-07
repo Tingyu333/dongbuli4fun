@@ -114,7 +114,9 @@
     Object.keys(out.sites).forEach(k => { const lv = X.level(s, k), LL = X.FAC[k].lights && X.FAC[k].lights[lv - 1], r = out.sites[k]; if (!LL) return;
       x.globalCompositeOperation = 'lighter'; LL.forEach(([a, b2, t]) => { if (t === 'F') glow(x, r.x + a, r.y + b2, 30, WARM, .18); else { const c = LCOL[t]; if (c) glow2(x, r.x + a + 1, r.y + b2 + 1, c[2], c[0], c[3]); } });
       x.globalCompositeOperation = 'source-over'; LL.forEach(([a, b2, t]) => { const c = LCOL[t]; if (c && c[1]) { x.fillStyle = c[1]; x.fillRect(r.x + a, r.y + b2, c[4], c[5]); } }); });
-    Object.keys(out.sites).forEach(k => { const im = D.IMG[k + X.level(s, k)], r = out.sites[k]; if (!im) return; const L = lightsOf(im, !!(X.FAC[k].lights && X.FAC[k].lights[X.level(s, k) - 1]));
+    Object.keys(out.sites).forEach(k => { const im = D.IMG[k + X.level(s, k)], r = out.sites[k]; if (!im) return;
+      if (k === 'resort') { const ov = D.IMG['resort' + X.level(s, k) + 'n']; if (ov) x.drawImage(ov, r.x, r.y); return; }   // 度假村：設計圖晚上的那一層直接疊（窗、燈籠、倒影、暖簾、泳池、風呂），不用猜顏色
+      const L = lightsOf(im, !!(X.FAC[k].lights && X.FAC[k].lights[X.level(s, k) - 1]));
       x.globalCompositeOperation = 'lighter'; L.glows.forEach(([a, b2, rr, t]) => glow2(x, r.x + a, r.y + b2, rr, t === 'c' ? COOL : WARM, t === 'c' ? .2 : .36));
       x.globalCompositeOperation = 'source-over'; x.drawImage(L.mask, r.x, r.y); });
     // 路燈（燈柱白天就畫在圖裡了，xiaodao-draw.js 的 lampPost）：燈頭點亮＋光暈；家門口那盞多一塊暖暖的地面光（原本是屋頂中間一團光）
@@ -244,6 +246,7 @@
         W.spark.forEach(([a, b2, ph, sp]) => { const v = Math.pow(Math.max(0, Math.sin(now / 1000 * sp * .5 + ph)), 14); if (v < .05) return; x.fillStyle = night ? `rgba(200,215,255,${v * .7})` : `rgba(255,255,255,${v})`; x.fillRect(a, b2, 2, 1); });
       }
       fxs.parked.forEach(v => { if (fxs.hide.has(v.id)) return; const V = vparts(v.img); x.drawImage(night ? V.nimg : v.img, v.x, v.y); });
+      paintResort(x, now, night);
       // 會動的
       for (let i = fxs.actors.length - 1; i >= 0; i--) { const a = fxs.actors[i]; if (a.kind === 'rocket' ? drawRocket(x, a, dt, night) : drawActor(x, a, dt, night)) { fxs.actors.splice(i, 1); fxs.hide.delete(a.v.id); } }
       // 煙
@@ -261,6 +264,54 @@
       // 夜裡：飛機翼尖、火箭頂端的紅燈一閃一閃
       if (night) { const on = Math.floor(now / 700) % 2 === 0; if (on) fxs.parked.forEach(v => { if (fxs.hide.has(v.id)) return; if (isRocket(v.key)) { x.fillStyle = '#ff5a4a'; x.fillRect(v.x + X.VEH[v.key].ax, v.y + 1, 1, 1); } else if (v.f === 'airfield' && !isHeli(v.key)) { x.fillStyle = '#ff5a4a'; x.fillRect(v.x + 1, v.y + v.img.height * .3, 1, 1); x.fillStyle = '#5aff8a'; x.fillRect(v.x + v.img.width - 3, v.y + v.img.height * .3, 1, 1); } }); }
     };
+    // ---------- 度假村的小客人、風呂的蒸氣（2026-12-07）----------
+    // 位置是設計圖記的（X.FAC.resort.guests／steam）：游泳的上下浮、站著的走兩步、衝浪的來回滑；晚上只剩泡風呂的。
+    // 作客、或島主有最近來過的客人：沙灘上多一個躺著的（opt.visitor 是名字，純好看；點了跳紙條，見 xiaodao.html）
+    // 第二輪審稿：換到空的沙地（不貼石燈籠）；[x, y, 'h' 橫躺／'v' 直躺]，x、y 是身體中間
+    const VSPOT = [[84, 47, 'h'], [93, 33, 'h'], [29, 46, 'v'], [114, 62, 'h'], [46, 62, 'h']];
+    const GCOL = ['#e8873a', '#3fb0c9', '#b33a2f', '#f1d36b', '#6f9a45', '#c9a0dc', '#e8873a', '#3fb0c9'];
+    const vname = () => typeof opt.visitor === 'function' ? opt.visitor() : opt.visitor;   // 名字可以是函式（島主的最近客人是後來才讀到的）
+    fxs.visitorAt = () => { const lv = X.level(s, 'resort'), r = out.sites.resort; if (!vname() || !lv || !r) return null; const [a, b2] = VSPOT[lv - 1]; return [r.x + a, r.y + b2]; };
+    // 睡著的客人：底下一條毛巾、頭上一個像素「Z」慢慢往上飄（看得出是睡著）
+    const ZPIX = ['####', '..#.', '.#..', '####'];
+    function sleeper(x, a, b2, dir, night, t) {
+      const dim = c => night ? nightCol(c) : c, R1 = (u, v, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(u), Math.round(v), w, h); };
+      const tw = dim('#3fb0c9'), ts = dim('#f3ead2'), skin = dim('#e9b98f'), hair = dim('#3a2a20'), shirt = dim('#c94f3d');
+      let hx, hy;
+      if (dir === 'v') { R1(a - 2 + 1, b2 - 5 + 1, 5, 11, 'rgba(30,40,30,.18)'); R1(a - 2, b2 - 5, 5, 11, tw); R1(a - 2, b2 - 5, 1, 11, ts); R1(a + 2, b2 - 5, 1, 11, ts);
+        R1(a - 1, b2 - 4, 2, 2, skin); R1(a - 1, b2 - 4, 2, 1, hair); R1(a - 1, b2 - 2, 2, 4, shirt); R1(a - 1, b2 + 2, 1, 3, skin); R1(a, b2 + 2, 1, 3, skin); hx = a - 1; hy = b2 - 4; }
+      else { R1(a - 5 + 1, b2 - 2 + 1, 11, 5, 'rgba(30,40,30,.18)'); R1(a - 5, b2 - 2, 11, 5, tw); R1(a - 5, b2 - 2, 11, 1, ts); R1(a - 5, b2 + 2, 11, 1, ts);
+        R1(a - 4, b2 - 1, 2, 2, skin); R1(a - 4, b2 - 1, 1, 2, hair); R1(a - 2, b2 - 1, 4, 2, shirt); R1(a + 2, b2 - 1, 3, 1, skin); R1(a + 2, b2, 3, 1, skin); hx = a - 4; hy = b2 - 1; }
+      const ph = (t * .6) % 1, zx = hx - 1 + Math.round(ph * 2), zy = hy - 7 - Math.round(ph * 3), al = ph < .75 ? 1 : (1 - ph) / .25;
+      ZPIX.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '#') return; x.fillStyle = `rgba(44,44,44,${(.55 * al).toFixed(2)})`; x.fillRect(zx + i + 1, zy + j + 1, 1, 1); x.fillStyle = `rgba(252,250,248,${al.toFixed(2)})`; x.fillRect(zx + i, zy + j, 1, 1); }));
+    }
+    function person(x, a, b2, kind, col, night, t) {
+      const dim = c => night ? nightCol(c) : c, skin = dim('#e9b98f'), hair = dim('#3a2a20'), P1 = (u, v, c) => { x.fillStyle = c; x.fillRect(Math.round(u), Math.round(v), 1, 1); }, R1 = (u, v, w, h, c) => { x.fillStyle = c; x.fillRect(Math.round(u), Math.round(v), w, h); };
+      if (kind === 'swim') { const ring = night ? 'rgba(200,215,255,.5)' : 'rgba(227,246,246,.95)'; P1(a - 2, b2, ring); P1(a + 2, b2, ring); P1(a - 1, b2 + 1, ring); P1(a + 1, b2 + 1, ring); R1(a - 1, b2 - 1, 2, 2, skin); P1(a - 1, b2 - 2, hair); P1(a, b2 - 2, hair); return; }
+      if (kind === 'lie') { R1(a, b2, 2, 2, skin); P1(a, b2, hair); R1(a, b2 + 2, 2, 3, dim(col)); R1(a, b2 + 5, 2, 2, skin); return; }
+      if (kind === 'surf') { R1(a - 3, b2 + 3, 11, 3, 'rgba(20,40,50,.25)'); R1(a - 4, b2 + 1, 9, 3, dim('#f3d36b')); P1(a - 5, b2 + 2, dim('#f3d36b')); P1(a + 5, b2 + 2, dim('#f3d36b')); R1(a - 3, b2 + 2, 7, 1, dim('#e8873a'));
+        const sp = 'rgba(244,252,250,.85)'; P1(a - 6 - (t % 2), b2 + 3, sp); P1(a - 7, b2 + 1 + (t % 2), sp); }
+      R1(a + 1, b2 + 1, 3, 4, 'rgba(30,40,30,.24)'); R1(a, b2 - 2, 2, 2, skin); P1(a, b2 - 2, hair); P1(a + 1, b2 - 2, hair); R1(a, b2, 2, 2, dim(col)); P1(a - 1, b2, skin); P1(a + 2, b2, skin); P1(a, b2 + 2, skin); P1(a + 1, b2 + 2, skin);
+    }
+    const nightCol = c => { const n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b2 = n & 255; return `rgb(${Math.round(r * .353 + 2)},${Math.round(g * .415 + 2)},${Math.round(b2 * .6 + 7)})`; };   // 跟 nightify 差不多的顏色
+    function paintResort(x, now, night) {
+      const lv = X.level(s, 'resort'), r = out.sites.resort; if (!lv || !r) return;
+      const F = X.FAC.resort, G = (F.guests || [])[lv - 1] || [], ST = (F.steam || [])[lv - 1] || [], t = now / 1000;
+      G.forEach(([a, b2, kind], i) => {
+        const hot = ST.some(([u, v]) => Math.hypot(u - a, v - b2) < 14);   // 泡風呂的
+        if (night && !hot) return;   // 晚上其他客人都回房間了
+        let u = a, v = b2;
+        if (kind === 'swim') { v += Math.round(Math.sin(t * 2.2 + i) * .6); if (!hot) u += Math.round(Math.sin(t * .35 + i * 1.7) * 3); }
+        else if (kind === 'stand') u += Math.round(Math.sin(t * .4 + i * 2) * 4);
+        else if (kind === 'surf') u += Math.round(Math.sin(t * .25 + i) * 18);
+        person(x, r.x + u, r.y + v, kind, GCOL[i % GCOL.length], night, Math.floor(t * 4));
+      });
+      const va = fxs.visitorAt(); if (va && (!night || lv >= 3)) sleeper(x, va[0], va[1], VSPOT[lv - 1][2], night, t);
+      // 蒸氣：一縷縷往上飄、越上越淡（白天白、晚上被燈籠照成暖色）
+      ST.forEach(([a, b2], k) => { for (let i = 0; i < 14; i++) { const ph = (t * 3 + k * 4.7) % 14, j = (i + ph) % 14, u = r.x + a + Math.round(Math.sin(j * .6 + k * 2 + t * .8) * 1.6), v = r.y + b2 - j; const al = (1 - j / 14) * (night ? .4 : .75), c = night ? '255,222,180' : '255,255,255';
+        if (!night) { x.fillStyle = `rgba(110,120,130,${(al * .3).toFixed(2)})`; x.fillRect(u + 2, v, 1, 1); }
+        x.fillStyle = `rgba(${c},${al.toFixed(2)})`; x.fillRect(u, v, 1, 1); x.fillStyle = `rgba(${c},${(al * .7).toFixed(2)})`; x.fillRect(u + 1, v, 1, 1); } });
+    }
     function drawActor(x, a, dt, night) {
       a.left -= dt; a.t += dt * a.dir;
       if (a.left <= 0) { a.step++; if (a.step >= a.plan.length) return true; a.dir = a.plan[a.step][0]; a.left = a.plan[a.step][1]; a.t = a.dir < 0 ? a.tr.T : a.dir === 0 ? a.t : 0; if (a.dir < 0) { a.ang += Math.PI; a.last = null; } }

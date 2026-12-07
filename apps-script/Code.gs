@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-07c';
+var BACKEND_VERSION = '2026-12-07d';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5185,6 +5185,10 @@ function setCompanyFounder() {
 var ISLAND_OPS_PER_HOUR = 1500;   // 一個玩家每小時最多幾次（擺家具會一直送）
 var ISLAND_ACTS_MAX = 40;         // 一次最多送幾個動作
 var ISLAND_SAVE_MAX = 45000;      // 存檔最多幾個字（Sheet 一格最多五萬字）
+// 度假村（2026-12-07，第六個設施，規則在 XiaodaoRules.gs 的 FAC.resort）：還沒開放。關著的時候只有指令碼屬性 VISIT_TESTERS 名單的人蓋得了（拜訪小島的試玩名單）；
+//   開放時改 true、重新部署，網頁 xiaodao.html 的 RESORT_OPEN 一起改。蓋好的照常收租、算身價、前夫偷得到
+var RESORT_OPEN = false;
+function resortAllowed(lineId) { return RESORT_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 
 function islandGuard(input) {
   if (typeof XiaodaoRules === 'undefined') return { error: { result: 'error', error: '後端還沒有小島的規則（XiaodaoRules.gs）' } };
@@ -5260,6 +5264,7 @@ function islandAct(input) {
     var p = findPlayer(g.lineId);
     if (!p) return { result: 'unauthorized' };
     if (rev !== rec.rev) { m.rent = R.rentSettle(m.rent, rec.data, now); return islandOut(rec, { result: 'conflict', wallet: walletView(p) }); }
+    if (R.FAC.resort) R.FAC.resort.closed = !resortAllowed(g.lineId);   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
     var results = [], stop = -1, err = '', got = 0, spentNow = 0;
     for (var i = 0; i < acts.length; i++) {
       var a = acts[i];
@@ -5274,6 +5279,7 @@ function islandAct(input) {
         results.push({ ok: true, t: 'rent', k: String(a.k), amount: c.amount });
         continue;
       }
+      if (a.t === 'build' && String(a.k || '') === 'resort' && !resortAllowed(g.lineId)) { stop = i; err = '度假村還沒開放'; break; }
       var r = R.apply(rec.data, a, p.money, Math.random);
       if (!r.ok) { stop = i; err = r.err || '做不到'; break; }
       var cost = Math.round(Number(r.cost) || 0);
@@ -5495,7 +5501,7 @@ function visitData(host) {
   return d;
 }
 function visitDrop(host) { CacheService.getScriptCache().remove('vbook:v1:' + host); }
-function visitSummary(host) { var d = visitData(host), c = cardRows().filter(function (r) { return r.host === host && !r.tossed; }); return { last: d.last, likes: d.likes, stamps: d.stamps, recent: d.recent || [], cards: c.length, cardRecent: c.map(function (r) { return r.at; }).sort(function (a, b) { return b - a; }).slice(0, CARD_BOX_MAX) }; }   // cards、cardRecent：信箱裡幾張、每張的時間（第三階段：家門口小旗子、進島紙條）
+function visitSummary(host) { var d = visitData(host), c = cardRows().filter(function (r) { return r.host === host && !r.tossed; }); return { last: d.last, lastName: d.list.length ? String(d.list[0].name || '') : '', likes: d.likes, stamps: d.stamps, recent: d.recent || [], cards: c.length, cardRecent: c.map(function (r) { return r.at; }).sort(function (a, b) { return b - a; }).slice(0, CARD_BOX_MAX) }; }   // cards、cardRecent：信箱裡幾張、每張的時間（第三階段：家門口小旗子、進島紙條）
 // 回給網頁的：島主看得到 id（擦掉用）、最多 50 筆；客人最多 20 筆、沒有 id，自己那筆 mine: true 排最上面。
 // 回訪（第二階段第一輪審稿）：每筆多 vk＝那位客人的島的代號（有島才給、沒島是空的）。用的就是玩家代號：有島的人的代號本來就在排行榜 leaderboard 的 island.key 公開，
 //   多給在這裡不會多洩漏什麼；沒島的人不給（他的代號不會因為來蓋章被公開）。拿得到代號也只能「去逛」，islandVisit 一樣要登入、要開放或在試玩名單。
@@ -5704,7 +5710,7 @@ var STEAL_HEADERS = ['timestamp', 'id', 'day', 'host', 'thief', 'fac', 'amount',
 var STEAL_MIN = 2000, STEAL_MAX = 5000, STEAL_FLOOR = 1000;   // 偷 $2,000～$5,000（不超過金庫）；金庫最多的那個不到 $1,000 就白跑一趟
 var STEAL_HOST_DAY = 3;            // 同一座島一天最多被偷幾次
 var STEAL_PER_HOUR = 30;           // 每人每小時最多按幾次
-var STEAL_FAC_NAME = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台' };   // 「從車庫的金庫摸到」用的
+var STEAL_FAC_NAME = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台', resort: '度假村' };   // 「從車庫的金庫摸到」用的
 var STEAL_RECENT = 20;             // 島主進島時回最近幾筆（只有時間、金額、設施）
 
 function stealSheet() {

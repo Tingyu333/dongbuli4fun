@@ -336,6 +336,15 @@
   // 路燈（白天也畫；夜裡 xiaodao-fx.js 只把燈頭點亮、加光暈）：柱子 2×3、燈頭 2×2、右下影子
   function lampPost(B, a, b) { a = Math.round(a); b = Math.round(b); B.R(a + 2, b - 1, 2, 2, K.shadow); B.R(a, b - 3, 2, 3, K.lampPost); B.P(a, b - 3, '#9a8e82'); B.R(a - 1, b - 6, 4, 1, '#8e8070'); B.R(a, b - 5, 2, 2, K.lampHead); B.P(a + 1, b - 4, '#cfc6b6'); }   // 燈柱灰一點、上面一片燈罩（第二輪：深色燈柱在手機上像一排螞蟻）
   // 工地記號（2026-11-26：取代畫面上的白色虛線框）：四角木樁（樁頂綁朱色布條）、樁跟樁之間在自己的陸地上拉麻繩、地上零星的土點
+  // 工地的範圍：度假村圍到第伍階那麼大（一開始就看得到最後有多大）；其他設施是第一階
+  const siteRect = k => X.rect(k, X.FAC[k].site === 'max' ? X.FAC[k].levels.length : 1);
+  // 度假村的工地伸進海裡那段：沿著框插幾根木樁，水面一圈淺色波紋（不拉繩子）
+  function waterStakes(B, r) {
+    const top = r.y + 4, L = r.x + 2, Rr = r.x + r.w - 4, mid = Math.round((top + r.shoreS) / 2), pts = [[L, top], [Rr, top], [L, mid], [Rr, mid]];
+    for (let u = L + 34; u < Rr - 20; u += 34) pts.push([u, top]);
+    pts.forEach(([a, b]) => { B.R(a - 1, b + 1, 4, 1, '#e3f3f1'); B.P(a - 2, b + 2, '#cfe9e8'); B.P(a + 3, b + 2, '#cfe9e8'); B.R(a + 1, b + 1, 2, 1, 'rgba(20,40,50,.3)');
+      B.R(a, b - 4, 2, 5, K.stake); B.R(a, b - 4, 1, 5, K.stakeHi); B.R(a, b, 2, 1, K.stakeLo); });
+  }
   function siteMarks(B, T, r) {
     const W = B.W, bottom = r.shore != null ? r.shore : r.y + r.h, landAt = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < B.H && T.F[y * W + x] >= .53; };
     for (let y = r.y + 2; y < bottom - 2; y++) for (let x = r.x + 2; x < r.x + r.w - 2; x++) if (landAt(x, y) && (hash(x + 7, y) > .955 || (vnoise(x, y, 7, 31) > .62 && hash(y, x + 7) > .55))) B.P(x, y, hash(x, y + 1) > .5 ? K.dirtSpeck : '#b9a273');   // 整好的地：一片片土色
@@ -353,13 +362,14 @@
     let best = null, bd = 1e9; for (let y = r.y + 6; y < bottom - 6; y += 2) for (let x = r.x + 6; x < r.x + r.w - 6; x += 2) if (landAt(x, y) && landAt(x + 11, y + 6)) { const dd = Math.hypot(x - (r.x + r.w / 2), y - (r.y + (bottom - r.y) / 2)); if (dd < bd) { bd = dd; best = [x, y]; } }
     if (best) { const [a, b] = best; B.R(a + 3, b + 3, 10, 6, K.shadow); B.R(a + 4, b + 6, 2, 5, K.stakeLo); B.R(a + 4, b + 6, 1, 5, K.stake);   // 第三輪：大一點（10×6）、淺木色板子配深色字，手機上一眼看得到
       B.R(a, b, 10, 6, K.stakeLo); B.R(a + 1, b + 1, 8, 4, '#d9b98a'); B.R(a + 1, b + 1, 8, 1, '#ecd5ae'); B.R(a + 2, b + 2, 5, 1, '#5e3c22'); B.R(a + 2, b + 4, 3, 1, '#5e3c22'); B.R(a + 7, b + 3, 1, 2, K.cloth); }
+    return best;   // 木牌的位置（度假村湊齊條件時，網頁在這裡蓋一個「可蓋」的章）
   }
 
   // ---------- 設施的圖 ----------
   const IMG = {}; let loading = null;
   function load(base = 'assets/xiaodao/', ver = '') {
     if (loading) return loading;
-    const list = []; X.FAC_KEYS.forEach(k => X.FAC[k].levels.forEach((n, i) => list.push(k + (i + 1))));
+    const list = []; X.FAC_KEYS.forEach(k => X.FAC[k].levels.forEach((n, i) => { list.push(k + (i + 1)); if (k === 'resort') list.push(k + (i + 1) + 'n'); }));   // 度假村：晚上疊的那一層（resort<級>n.png）
     (X.VEH_KEYS || []).forEach(k => list.push('v/' + k));   // 車、船（第二批）
     loading = Promise.all(list.map(n => new Promise(ok => { const im = new Image(); im.onload = () => { IMG[n] = im; ok(); }; im.onerror = () => ok(); im.src = base + n + '.png' + (ver ? '?v=' + ver : ''); })));
     return loading;
@@ -372,11 +382,13 @@
     const B = new Buf(WW, HH), occ = new Uint8Array(WW * HH);
     const fill = (x0, y0, x1, y1) => { for (let v = Math.max(0, y0 | 0); v < Math.min(HH, y1); v++) for (let u = Math.max(0, x0 | 0); u < Math.min(WW, x1); u++) occ[v * WW + u] = 1; };
     const built = X.FAC_KEYS.filter(k => X.level(s, k)), sites = {};
-    built.forEach(k => { const r = X.rect(k, X.level(s, k)); sites[k] = r; fill(r.x - 8 - (k === 'house' && X.level(s, k) === 3 ? 14 : 0), r.y - 8,   // 平房左邊留給曬衣繩
+    built.forEach(k => { const r = X.rect(k, X.level(s, k)); sites[k] = r;
+      if (k === 'resort') { fill(r.x, r.shoreS, r.x + r.w, r.y + r.h); return; }   // 度假村：只整平圖底下那塊（沙地外面原本的樹留著，當一圈綠籬）
+      fill(r.x - 8 - (k === 'house' && X.level(s, k) === 3 ? 14 : 0), r.y - 8,   // 平房左邊留給曬衣繩
        r.x + r.w + 8, (r.shore != null ? r.shore : r.y + r.h) + 8); });
     const tier = X.tierOf(s);
     // 還沒蓋、島的等級已經可以蓋的工地：先整平、不長樹（空地）
-    X.FAC_KEYS.forEach(k => { if (X.level(s, k) || !(X.TIERS[tier].cap[k] >= 1)) return; const r = X.rect(k, 1); fill(r.x - 4, r.y - 4, r.x + r.w + 4, (r.shore != null ? r.shore : r.y + r.h) + 4); });
+    X.FAC_KEYS.forEach(k => { if (X.level(s, k) || X.FAC[k].closed || !(X.TIERS[tier].cap[k] >= 1)) return; const r = siteRect(k); fill(r.x - 4, (r.shoreS != null ? r.shoreS : r.y) - 4, r.x + r.w + 4, (r.shore != null ? r.shore : r.y + r.h) + 4); });
     const road = paths(s, land).map(p => ({ k: p.k, segs: p.segs, dots: roadDots(p) })), rr = tier >= 2 ? 3.5 : 2.4, brs = bridgesOf(s);
     brs.forEach(b => lineDots([b.x1, b.y1], [b.x2, b.y2]).forEach(([a, c]) => fill(a - 5, c - 5, a + 6, c + 6)));
     road.forEach(p => p.dots.forEach(([a, b]) => fill(a - rr - 3, b - rr - 3, a + rr + 4, b + rr + 4)));
@@ -409,7 +421,10 @@
     if (opt.locks !== false) { const done = new Set(); buyable.forEach(p => { const g = Wd.lots.of[p]; if (g) { if (done.has(g)) return; done.add(g); } const [cx, cy] = lockAt(s, p); lockIcon(M, Math.round(cx), Math.round(cy)); }); }
     const trees = forest(B, T, occ, seed);
     // 工地記號：還沒蓋、可以蓋（或只差地）的設施——跟畫面上原本的白框同一個條件
-    X.FAC_KEYS.forEach(k => { if (X.level(s, k)) return; const i = X.facInfo(s, k); if (i.needTier != null && i.why && !i.miss && !i.ok) return; siteMarks(B, T, X.rect(k, 1)); });
+    const signs = {};
+    X.FAC_KEYS.forEach(k => { if (X.level(s, k)) return; const i = X.facInfo(s, k); if (i.closed || (i.needTier != null && i.why && !i.miss && !i.ok)) return; const r0 = siteRect(k);
+      signs[k] = siteMarks(B, T, r0.shoreS != null ? Object.assign({}, r0, { y: r0.shoreS, h: r0.y + r0.h - r0.shoreS }) : r0);   // 度假村的工地只圍陸地那段
+      if (r0.shoreS != null) waterStakes(B, r0); });
     // 陸上的路照舊畫（橋那段也畫，只畫在陸地上，路才接得到橋頭）；再畫橋、圓環
     road.forEach(p => trail(B, p.dots.filter(([a, b]) => T.F[Math.round(b) * WW + Math.round(a)] >= .5), rr, tier >= 2 ? 'stone' : 'dirt'));
     brs.forEach(b => trail(B, lineDots([b.x1, b.y1], [b.x2, b.y2]).filter(([a, c]) => T.F[Math.round(c) * WW + Math.round(a)] >= .5), rr, tier >= 2 ? 'stone' : 'dirt'));
@@ -456,7 +471,7 @@
         if (V.ax != null) x.drawImage(v, Math.round(sl.x + sl.w / 2 - V.ax), Math.round(sl.y + sl.h - V.ay));   // 火箭：地面點對齊位子的底部中間
         else x.drawImage(v, Math.round(sl.x + (sl.w - v.width) / 2 + 1), Math.round(sl.y + (sl.h - v.height) / 2 + 1)); });
     });
-    return { canvas: cv, marks: mk, lamps, trees, buyable, sites, paths: road, bridges: brs, W: WW, H: HH, F: T.F, xbulbs };
+    return { canvas: cv, marks: mk, lamps, trees, buyable, sites, signs, paths: road, bridges: brs, W: WW, H: HH, F: T.F, xbulbs };
   }
   // 聖誕節（2026-12-03 聖誕系列：12 月家自動掛燈）：沿著房子圖最上面那一圈（屋頂的輪廓）掛一串彩色小燈泡，門口左邊一棵小聖誕樹
   // 每一階家的屋頂輪廓（家的圖裡的座標，2026-12-03 量的；原本照圖的外框抓，前簷、別墅中段會斷掉）：燈沿著這一圈掛

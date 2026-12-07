@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>家園：度假村的五個階段</title>
+<!-- 家園・築的設計圖（2026-12-07）：小島第六個設施「度假村」一路升級的五個樣子。正上方、精緻像素風（規矩見 README.md），
+     高的東西（燈籠、衝浪板、晾的毛巾、蒸氣）立起來畫，影子往右下。上面是內灣的海、下面是南島的沙灘（跟碼頭相反：陸地在下）。
+     風格混搭（使用者定的）：前兩階南洋、第三階出現和風、最高階兩種都有。還不是遊戲本身，之後照 dump_empty.js 的做法匯出成 assets/xiaodao/resort<級>.png。 -->
+<style>
+  :root { --bg: #fcfaf8; --text: #4a4a4a; --dark: #2c2c2c; --accent: #8e8070; --sub: #dcdcdc; --shu: #b33a2f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Noto Sans TC', 'PingFang TC', sans-serif; }
+  main { max-width: 390px; margin: 0 auto; padding: 22px 16px 28px; }
+  h1 { font-family: 'Noto Serif TC', serif; font-weight: 300; font-size: 22px; letter-spacing: .3em; color: var(--dark); margin: 0; text-align: center; }
+  .sub { text-align: center; font-size: 11px; letter-spacing: .12em; color: var(--accent); margin: 6px 0 10px; line-height: 1.7; }
+  .card { border: 1px solid var(--sub); border-radius: 4px; padding: 12px; background: #fff; margin-top: 12px; }
+  .h { display: flex; align-items: baseline; gap: 8px; }
+  .no { font-size: 12px; color: var(--shu); border: 1px solid var(--shu); padding: 0 5px; line-height: 1.5; font-family: 'Noto Serif TC', serif; }
+  .name { font-family: 'Noto Serif TC', serif; font-size: 16px; letter-spacing: .2em; color: var(--dark); }
+  .tag { margin-left: auto; font-size: 10px; letter-spacing: .1em; color: var(--accent); }
+  canvas { display: block; width: 100%; border-radius: 3px; margin-top: 10px; image-rendering: pixelated; image-rendering: crisp-edges; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 11.5px; letter-spacing: .04em; line-height: 1.6; }
+  dt { color: var(--accent); } dd { margin: 0; }
+  .arrow { text-align: center; color: var(--accent); font-size: 12px; letter-spacing: .3em; margin-top: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>度假村・五個階段</h1>
+  <p class="sub">家園・築的設計圖（正上方、精緻像素；上面是內灣、下面是南島的沙灘）<br>每一階白天、晚上各一張；數字照使用者定的</p>
+  <div id="cards"></div>
+</main>
+<script>
+// ===== 小工具（跟 dock-stages.html 同一套：硬邊、整數座標）=====
+const TAU = Math.PI * 2;
+const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+function P(x, a, b, col) { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), 1, 1); }
+function R(x, a, b, w, h, col) { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), Math.round(w), Math.round(h)); }
+function circ(x, cx, cy, r, col) { for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r + r * .6) P(x, cx + xx, cy + yy, col); }
+function ell(x, cx, cy, rx, ry, col) { for (let yy = -ry; yy <= ry; yy++) for (let xx = -rx; xx <= rx; xx++) if ((xx * xx) / (rx * rx + .5) + (yy * yy) / (ry * ry + .5) <= 1) P(x, cx + xx, cy + yy, col); }
+function poly(x, pts, col) {
+  const ys = pts.map(p => p[1]), xs = pts.map(p => p[0]);
+  const y0 = Math.floor(Math.min(...ys)), y1 = Math.ceil(Math.max(...ys)), x0 = Math.floor(Math.min(...xs)), x1 = Math.ceil(Math.max(...xs));
+  x.fillStyle = col;
+  for (let y = y0; y <= y1; y++) for (let X = x0; X <= x1; X++) {
+    const px = X + .5, py = y + .5; let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside; }
+    if (inside) x.fillRect(X, y, 1, 1);
+  }
+}
+// 色票：島的地形色（README「地形色票」）＋海用網站上的土耳其藍（2026-11-24）
+const K = {
+  g1: '#97ad6f', g2: '#86a061', g3: '#a6bb7c', g4: '#738d51', sand: '#e6d3a3', sand2: '#d8c18b', sand3: '#efe0b8', wet: '#cdb57f',
+  deep: '#2b93b8', sea: '#3fb0c9', sea2: '#5ec8d6', shallow: '#9ee6dc', foam: '#f4fcfa',
+  wood: '#9a6a40', wood2: '#7c5230', wood3: '#b07f50', post: '#5e3c22', dkwood: '#5e3c22', dkwood2: '#74492a', dkwood3: '#8a5a34',
+  white: '#f3f1ec', white2: '#dedad1', win: '#f6cd72', shoji: '#efe4cf', shoji2: '#d9c9aa',
+  pool: '#5fb3c4', poolHi: '#9fdce4', poolLo: '#3f93a6',
+  shu: '#b33a2f', shuLo: '#8f2c23',
+  shadow: 'rgba(30,40,30,.24)', wshadow: 'rgba(20,40,50,.28)'
+};
+// 茅草（南洋）、瓦（和風）的色階
+const THATCH = { hi: '#e2c27c', mid: '#cfa860', lo: '#b38c48', line: '#97733a', ridge: '#7c5c2c' };
+const KAWARA = { hi: '#7f8995', mid: '#69737f', lo: '#565f6b', line: '#474f5a', ridge: '#353b44' };
+// ----- 地面：上面海（內灣，水平、浪點很少，跟島上的內灣一樣）、下面草地；匯出時都不畫（島自己畫） -----
+function bgSea(x, W, sh, seed) {
+  for (let b = 0; b < sh + 4; b++) for (let a = 0; a < W; a++) {
+    const t = sh - b + Math.round(Math.sin((a + seed) / 11)), n = hash(a + seed, b), dith = lim => t < lim || (t < lim + 3 && (a + b) % 2 === 0);
+    let c = t < 2 ? K.foam : dith(6) ? K.shallow : dith(16) ? K.sea2 : dith(34) ? K.sea : K.deep;
+    if (t >= 4 && n > .997) c = K.foam;
+    P(x, a, b, c);
+  }
+}
+function bgLand(x, W, H, sh, seed) {
+  for (let b = sh; b < H; b++) for (let a = 0; a < W; a++) { const t = b - sh, n = hash(a + seed, b); let c = n > .9 ? K.g3 : n > .74 ? K.g2 : n < .05 ? K.g4 : K.g1; if (t < 5 + Math.round(Math.sin(a / 7) * 2)) c = n > .8 ? K.sand2 : K.sand; P(x, a, b, c); }
+  // 島上原本的樹（樣張用；匯出時不畫，島自己長）
+  for (let k = 0; k < 40; k++) { const a = Math.floor(hash(k, seed) * W), b = sh + 8 + Math.floor(hash(seed, k) * (H - sh - 8)); bgTree(x, a, b, 3 + Math.floor(hash(k, k) * 3)); }
+}
+function bgTree(x, a, b, r) { for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r) P(x, a + xx + 2, b + yy + 2, K.shadow); circ(x, a, b, r, '#4a6634'); circ(x, a - 1, b - 1, r - 1, '#5d7c43'); P(x, a - Math.ceil(r / 2), b - Math.ceil(r / 2), '#9cb96f'); }
+// 沙地：只鋪在建築、泳池、步道底下（SAND 是 [x, y, w, h, 外擴幾顆]），外緣不規則；靠海那條沙帶往兩邊淡出；
+//   草沙交界 2～3 顆混色，沙上零星草叢、小沙丘。沒鋪到的地方是透明的（島上原本的草和樹留著當綠籬）
+let SAND = [];
+let SW = 0, SH2 = 0;   // 這張圖的寬高（沙地靠近圖的左右下緣要淡掉，放到島上才不會切出直線）
+function sandAt(a, b, sh, wob) {
+  let v = 0;
+  SAND.forEach(([x0, y0, w, h, m]) => { const dx = Math.max(x0 - a, 0, a - (x0 + w - 1)), dy = Math.max(y0 - b, 0, b - (y0 + h - 1)), d = Math.hypot(dx, dy); v = Math.max(v, 1 - d / m); });
+  // 岸邊沙帶：沙地範圍左右再淡出一段
+  const xs = SAND.map(z => [z[0] - z[4] - 14, z[0] + z[2] + z[4] + 14]), x0 = Math.min(...xs.map(z => z[0])), x1 = Math.max(...xs.map(z => z[1]));
+  const fx = Math.min(1, Math.max(0, Math.min(a - x0, x1 - a) / 14)), fy = 1 - (b - sh) / (6 + Math.sin(a / 6) * 2);
+  v = Math.max(v, Math.min(fx, fy));
+  v += Math.sin(a / 9 + b / 7) * .12 + Math.sin(a / 4.3 - b / 5.1) * .07;   // 低頻的起伏：外緣彎彎曲曲
+  const edge = Math.min(1, a / 10, (SW - 1 - a) / 10, (SH2 - 1 - b) / 9);   // 靠近圖的邊緣淡掉
+  return Math.min(v, edge * 1.4) + wob;
+}
+function beach(x, W, H, sh, seed) {
+  SW = W; SH2 = H;
+  for (let b = sh; b < H; b++) for (let a = 0; a < W; a++) {
+    const wob = (hash(a * 3 + seed, b * 5) - .5) * .3 + Math.sin(a / 5 + b / 4) * .06, v = sandAt(a, b, sh, wob);
+    if (v < .32) continue;
+    const n = hash(a + seed, b + 7); let c = n > .86 ? K.sand2 : n < .08 ? K.sand3 : K.sand;
+    if (v < .48) c = (a + b) % 2 ? K.g2 : (n > .5 ? K.g1 : K.sand2);   // 草沙交界混色
+    else if (v < .56 && (a * 7 + b) % 3 === 0) c = K.g3;
+    if (b - sh < 2) c = (a + b) % 3 ? K.wet : K.sand2; else if (b - sh < 3 && (a + b) % 2) c = K.wet;
+    P(x, a, b, c);
+  }
+  // 沙上的草叢、小沙丘（固定亂數）
+  for (let k = 0; k < W * (H - sh) / 260; k++) { const a = Math.floor(hash(k, seed + 3) * W), b = sh + 6 + Math.floor(hash(seed + 3, k) * (H - sh - 8)); const v = sandAt(a, b, sh, 0); if (v < .7) continue;
+    if (k % 2) { P(x, a, b, K.g4); P(x, a + 1, b - 1, K.g2); P(x, a + 2, b, K.g4); P(x, a + 1, b, '#6d8749'); } else { R(x, a, b, 4, 1, K.sand3); R(x, a + 1, b + 1, 4, 1, K.sand2); } }
+  for (let a = 0; a < W; a++) if (sandAt(a, sh + 1, sh, 0) > .5 && hash(a, seed) > .3) P(x, a, sh - 1, K.foam);   // 浪花
+}
+
+// ----- 地面：上面海（內灣，水平）、下面沙灘（度假村自己的沙灘，邊緣跟草地混色）；匯出時只畫沙灘 -----
+const lit = [], warmKeep = [];   // lit：晚上會亮的（窗、燈籠）[x, y, w, h]；warmKeep：晚上被門口的燈照著、保留顏色的（暖簾）；lamp() 記燈的位置
+let LAMPS = [], GUESTS = [], STEAM = [];
+function lamp(x, a, b, kind) { a = Math.round(a); b = Math.round(b); LAMPS.push([a, b, kind || 'w']); if (window.__rec) window.__rec.push({ cv: x.canvas.id, fn: 'light', at: [a, b], kind: kind || 'w' }); }
+function shadowR(x, a, b, w, h, d = 2, water) { R(x, a + d, b + d, w, h, water ? K.wshadow : K.shadow); }
+// 躺椅：白色框、靠背那頭（上）抬起來比較亮、上面一條毛巾
+function lounger(x, a, b, towel) {
+  shadowR(x, a, b, 5, 12, 2);
+  R(x, a, b, 5, 12, '#c9c4b9'); R(x, a + 1, b + 1, 3, 10, K.white); R(x, a + 1, b + 1, 3, 4, '#ffffff');
+  for (let j = 6; j < 11; j += 2) R(x, a + 1, b + j, 3, 1, K.white2);
+  if (towel) { R(x, a + 1, b + 5, 3, 5, towel); R(x, a + 1, b + 7, 3, 1, '#ffffff'); }
+  R(x, a, b + 11, 1, 1, '#9c968b'); R(x, a + 4, b + 11, 1, 1, '#9c968b');
+}
+// 陽傘：八片相間的布、中間尖頂、影子落在右下；c1、c2 兩色
+function umbrella(x, a, b, r, c1, c2, c3) {
+  for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r) P(x, a + xx + 4, b + yy + 4, K.shadow);
+  for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) {
+    const d = xx * xx + yy * yy; if (d > r * r + r * .4) continue;
+    const ang = Math.atan2(yy, xx) + TAU, seg = Math.floor(ang / (TAU / 8)) % 2;
+    let c = seg ? c1 : c2; if (xx + yy < -r * .6 && d < r * r * .7) c = seg ? (c3 || '#ffffff') : '#ffffff';   // 左上亮
+    if (d > (r - 1) * (r - 1) && xx + yy > 0) c = 'rgba(0,0,0,.18)';
+    P(x, a + xx, b + yy, c);
+  }
+  R(x, a - 1, b - 1, 2, 2, '#efe4cf'); P(x, a - 1, b - 1, '#ffffff');
+}
+// 椰子樹（跟島上同一種：六片葉子，尾巴往下垂）；keep：算設施的一部分（匯出時照畫）
+function palm(x, a, b, keep) {
+  for (let k = 0; k < 6; k++) { const t = k / 6 * TAU + .3; for (let s = 2; s < 12; s++) { const u = a + Math.cos(t) * s, v = b + Math.sin(t) * s + (s > 7 ? (s - 7) * .6 : 0); P(x, u + 3, v + 3, K.shadow); } }
+  for (let k = 0; k < 6; k++) { const t = k / 6 * TAU + .3, nx = -Math.sin(t), ny = Math.cos(t); for (let s = 2; s < 12; s++) { const u = a + Math.cos(t) * s, v = b + Math.sin(t) * s + (s > 7 ? (s - 7) * .6 : 0); const wdt = s < 4 ? 1 : s < 9 ? 2 : 1; for (let q = -wdt; q <= wdt; q++) P(x, u + nx * q, v + ny * q, q === wdt ? '#3d5f2c' : (q === -wdt ? '#8fb35a' : '#6f9a45')); } }
+  circ(x, a, b, 2, '#7a5a3a'); P(x, a - 1, b - 1, '#a07a50'); P(x, a + 1, b + 1, '#5e4228');
+  [[2, 1], [-1, 2], [1, -2]].forEach(([u, v]) => { P(x, a + u, b + v, '#6b5232'); });   // 椰子
+}
+// 和風的小松（一層一層的雲狀樹冠）
+function pine(x, a, b, keep) {
+  [[0, 0, 5], [-4, 3, 4], [4, 4, 4], [0, -4, 3]].forEach(([u, v, r]) => { for (let yy = -r; yy <= r; yy++) for (let xx = -r - 1; xx <= r + 1; xx++) if (xx * xx / ((r + 1) * (r + 1)) + yy * yy / (r * r) <= 1) P(x, a + u + xx + 3, b + v + yy + 3, K.shadow); });
+  [[0, 0, 5], [-4, 3, 4], [4, 4, 4], [0, -4, 3]].forEach(([u, v, r]) => { ell(x, a + u, b + v, r + 1, r, '#2f5a3a'); ell(x, a + u - 1, b + v - 1, r, r - 1, '#3f7048'); for (let i = -r; i < r; i += 2) P(x, a + u + i, b + v - r + 2, '#5b8a5a'); });
+}
+// 茅草屋頂（四面坡，草一束一束：直的短線）
+function thatchRoof(x, a, b, w, h, sh = 4) {
+  poly(x, [[a + sh, b + sh], [a + w + sh, b + sh], [a + w + sh, b + h + sh], [a + sh, b + h + sh]], K.shadow);
+  const T = THATCH, inset = Math.min(h / 2, w / 2), ry = b + h / 2, rl = a + Math.min(inset, w / 2 - 1), rr = a + w - Math.min(inset, w / 2 - 1);
+  poly(x, [[a, b], [a + w, b], [rr, ry], [rl, ry]], T.hi); poly(x, [[a, b + h], [a + w, b + h], [rr, ry], [rl, ry]], T.lo);
+  poly(x, [[a, b], [rl, ry], [a, b + h]], T.mid); poly(x, [[a + w, b], [rr, ry], [a + w, b + h]], T.lo);
+  for (let yy = b + 1; yy < b + h - 1; yy++) for (let xx = a + 1; xx < a + w - 1; xx++) if (hash(xx * 3, yy) > .78 && (xx + (yy >> 1)) % 3 === 0) { const px = x.getImageData(xx, yy, 1, 1).data; if (px[3]) P(x, xx, yy, T.line); }
+  for (let xx = a; xx < a + w; xx += 2) { P(x, xx, b + h - 1, T.line); P(x, xx + 1, b + h, 'rgba(124,92,44,.8)'); }   // 簷口垂下來的草尾
+  R(x, rl, ry - 1, rr - rl, 2, T.ridge);
+  const diag = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) P(x, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, T.ridge); };
+  diag(a, b, rl, ry); diag(a, b + h, rl, ry); diag(a + w - 1, b, rr, ry); diag(a + w - 1, b + h, rr, ry);
+}
+// 和風瓦屋頂（入母屋風：四面坡＋上面一小段山牆、瓦一排一排、屋脊兩頭鬼瓦）
+// 和風瓦屋頂（入母屋風）：四面坡分明暗（朝左上的兩面亮、朝右下的兩面暗）、瓦紋隔幾格斷開、屋脊 2 顆亮線＋兩頭鬼瓦、簷口 1 顆深色線、山牆小三角；
+//   投影往右下拉長（sh：兩層樓 8、一層 5）
+const KW = { top: '#8c96a2', left: '#7a8490', right: '#5d6672', bot: '#535b66', line: 'rgba(40,46,56,.55)', ridge: '#a9b2bc', ridge2: '#8a939e', oni: '#2c3138', eave: '#2a2f37' };
+let ROOFS = [];
+function kawaraRoof(x, a, b, w, h, opts = {}) {
+  const sh = opts.sh ?? 5; ROOFS.push([a, b, w + 1, h + 1]);
+  if (!opts.noShadow) poly(x, [[a + 1, b + h], [a + w, b + 1], [a + w + sh, b + 1 + sh], [a + w + sh, b + h + sh], [a + 1 + sh, b + h + sh]], opts.upper ? 'rgba(20,24,30,.32)' : K.shadow);
+  const ry = b + Math.round(h / 2), inset = Math.min(Math.round(h * .45), Math.round(w * .32)), rl = a + inset, rr = a + w - inset;   // 方的小屋頂屋脊也要有一段，鬼瓦才不會擠成一團黑點
+  poly(x, [[a, b], [a + w, b], [rr, ry], [rl, ry]], KW.top); poly(x, [[a, b + h], [a + w, b + h], [rr, ry], [rl, ry]], KW.bot);
+  poly(x, [[a, b], [rl, ry], [a, b + h]], KW.left); poly(x, [[a + w, b], [rr, ry], [a + w, b + h]], KW.right);
+  // 瓦紋：每 2 顆一條橫線（隔幾格斷開）、直縫錯開而且不規則
+  for (let yy = b + 2; yy < b + h - 1; yy += 2) for (let xx = a + 1; xx < a + w - 1; xx++) { if (hash(xx >> 2, yy * 7 + a) > .82) continue; const px = x.getImageData(xx, yy, 1, 1).data; if (px[3]) P(x, xx, yy, KW.line); }
+  for (let yy = b + 1; yy < b + h - 1; yy += 2) for (let xx = a + 2 + ((yy >> 1) % 2) * 2; xx < a + w - 1; xx += 4 + (hash(xx, yy) > .7 ? 1 : 0)) { const px = x.getImageData(xx, yy, 1, 1).data; if (px[3]) P(x, xx, yy, KW.line); }
+  // 斜脊
+  const diag = (x0, y0, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) P(x, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, c); };
+  diag(a, b, rl, ry, KW.ridge2); diag(a, b + h - 1, rl, ry, KW.oni); diag(a + w - 1, b, rr, ry, KW.ridge2); diag(a + w - 1, b + h - 1, rr, ry, KW.oni);
+  // 山牆（屋脊兩頭往外一小塊三角）
+  const gw = Math.max(2, Math.round(h * .14));
+  poly(x, [[rl + 1, ry - gw], [rl + 1, ry + gw + 1], [rl - gw, ry]], '#e6ddca'); R(x, rl, ry - gw, 1, gw * 2 + 1, K.dkwood);
+  poly(x, [[rr - 1, ry - gw], [rr - 1, ry + gw + 1], [rr + gw, ry]], '#bcb19d'); R(x, rr - 1, ry - gw, 1, gw * 2 + 1, K.dkwood);
+  // 屋脊：2 顆亮線（上亮下暗）、兩頭鬼瓦翹起來
+  R(x, rl, ry - 1, rr - rl, 1, KW.ridge); R(x, rl, ry, rr - rl, 1, KW.ridge2); R(x, rl, ry + 1, rr - rl, 1, '#3d434c');
+  if (w >= 16) { R(x, rl - 2, ry - 2, 3, 4, KW.oni); R(x, rr - 1, ry - 2, 3, 4, KW.oni); P(x, rl - 2, ry - 2, '#7d8692'); P(x, rr - 1, ry - 2, '#6d7682'); }   // 小屋頂（涼亭）不放鬼瓦，不然擠成黑點
+  // 簷口：下緣、右緣 1 顆深色線；上緣、左緣淡淡亮邊
+  R(x, a, b + h, w + 1, 1, KW.eave); R(x, a + w, b, 1, h + 1, KW.eave); R(x, a, b, w, 1, '#a0a9b4'); R(x, a, b, 1, h, '#929ba6');
+}
+// 唐破風門廊（正門的接待）：弧形的小屋頂從主樓往前伸，下面兩根柱子、暖簾
+function karahafu(x, a, b, w, depth) {
+  R(x, a + 3, b + 3, w, depth + 4, K.shadow);
+  for (let j = 0; j < depth; j++) for (let i = 0; i < w; i++) { const u = (i - w / 2) / (w / 2), edge = depth - 3 + Math.round((1 - u * u) * 3); if (j > edge) continue; P(x, a + i, b + j, i < w / 2 ? KW.top : KW.right); if (j === edge) P(x, a + i, b + j, KW.eave); else if (j % 2 === 0 && hash(i >> 1, j) < .8) P(x, a + i, b + j, KW.line); }
+  for (let i = 0; i < w; i++) { const u = (i - w / 2) / (w / 2), edge = depth - 3 + Math.round((1 - u * u) * 3); P(x, a + i, b + edge - 1, '#a9b2bc'); }   // 弧形的破風板（白木）
+  R(x, a + w / 2 - 1, b + depth - 1, 2, 2, '#d9b25a');   // 中間的懸魚（金）
+  ROOFS.push([a, b, w, depth]);
+}
+// 緣側（臨海的木平台）：木板直鋪、外緣一排小燈（從對岸看得到）
+function engawa(x, a, b, w, h, lamps) {
+  R(x, a + 2, b + 2, w, h, K.shadow);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) P(x, a + i, b + j, i % 3 === 2 ? '#8a5a34' : j === 0 ? '#c99668' : '#a87648');
+  R(x, a, b, w, 1, '#d6a878');
+  if (lamps) for (let i = 4; i < w - 2; i += 10) { R(x, a + i, b, 2, 1, K.win); lit.push([a + i, b, 2, 1]); lamp(x, a + i, b, 'w'); }
+}
+// 踏石路：從 (x0, y0) 到 (x1, y1) 一顆一顆鋪（同一種石頭，主樓、風呂、泳池、棧橋都用這個串起來）
+function stonePath(x, x0, y0, x1, y1, gap = 4) {
+  const n = Math.max(1, Math.round(Math.hypot(x1 - x0, y1 - y0) / gap));
+  for (let i = 0; i <= n; i++) { const u = Math.round(x0 + (x1 - x0) * i / n + (i % 2 ? .6 : -.6)), v = Math.round(y0 + (y1 - y0) * i / n); P(x, u + 1, v + 2, K.shadow); P(x, u + 2, v + 2, K.shadow); R(x, u - 1, v, 3, 2, '#c9c2b5'); P(x, u - 1, v, '#ddd7cc'); P(x, u + 1, v + 1, '#a39b8e'); }
+}
+// 低矮的步道燈（立起來，一顆高 3）
+function pathLight(x, a, b) { R(x, a + 1, b + 1, 2, 1, K.shadow); R(x, a, b - 2, 1, 3, '#5e4a36'); R(x, a - 1, b - 3, 3, 1, K.win); lit.push([a - 1, b - 3, 3, 1]); lamp(x, a, b - 3, 'p'); }
+// 小庭石
+function gardenRock(x, a, b) { R(x, a + 1, b + 1, 4, 3, K.shadow); R(x, a, b, 4, 3, '#958d80'); R(x, a, b, 3, 1, '#b4ac9f'); P(x, a + 3, b + 2, '#7d766b'); for (let i = -2; i < 6; i += 2) P(x, a + i, b + 4, '#e9dfc4'); }
+// 和傘：靛藍傘面、1 顆淺色放射傘骨、傘頂小圓環、傘緣小波浪
+function wagasa(x, a, b, r) {
+  for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r) P(x, a + xx + 4, b + yy + 4, K.shadow);
+  for (let yy = -r - 1; yy <= r + 1; yy++) for (let xx = -r - 1; xx <= r + 1; xx++) {
+    const d = Math.hypot(xx, yy), ang = Math.atan2(yy, xx), wave = r + (Math.cos(ang * 12) > 0 ? .4 : -.4);
+    if (d > wave) continue;
+    let c = xx + yy < 0 ? '#4a6890' : '#34507a'; if (d > wave - 1) c = '#2a3f60';
+    if (Math.abs(((ang + TAU) % (TAU / 12)) - TAU / 24) < .09 && d > 1.5) c = '#c9d4e4';   // 傘骨
+    P(x, a + xx, b + yy, c);
+  }
+  circ(x, a, b, 1, '#efe4cf'); P(x, a, b, '#34507a');
+}
+// 紅毛氈長椅（暗紅，不是朱色）
+function bench(x, a, b, w) { R(x, a + 2, b + 2, w, 3, K.shadow); R(x, a, b, w, 3, '#8a3a34'); R(x, a, b, w, 1, '#a24a42'); R(x, a, b + 3, 1, 1, K.dkwood); R(x, a + w - 1, b + 3, 1, 1, K.dkwood); }
+// 旗子（立起來畫）
+function flag(x, a, b, col) { for (let i = 0; i < 12; i++) P(x, a + 1 + Math.round(i * .6), b + 1 - Math.round(i * .3), K.shadow); R(x, a, b - 13, 1, 14, '#d9d2c4'); R(x, a + 1, b - 13, 7, 4, col); R(x, a + 1, b - 13, 7, 1, '#ffffff'); P(x, a + 7, b - 10, 'rgba(0,0,0,0)'); R(x, a + 2, b - 11, 4, 1, '#f3ead2'); }
+// 有頂的走廊（從主樓接到風呂）：細長的瓦頂、下面一排柱子
+function corridor(x, a, b, w) { R(x, a + 2, b + 3, w, 5, K.shadow); R(x, a, b, w, 4, KW.top); R(x, a, b + 2, w, 2, KW.bot); R(x, a, b, w, 1, '#a0a9b4'); R(x, a, b + 4, w, 1, KW.eave); for (let i = 1; i < w; i += 4) P(x, a + i, b + 1, KW.line); for (let i = 2; i < w; i += 6) R(x, a + i, b + 5, 1, 2, K.dkwood); ROOFS.push([a, b, w, 5]); }
+const KIZUNA = (() => {
+  const ito = ['..#..', '.#...', '#..#.', '.##..', '.#..#', '#####', '..#..', '#.#.#', '..#..', '..#..'];                       // 糸
+  const han = ['.#...#.', '..#.#..', '...#...', '.#####.', '...#...', '...#...', '#######', '...#...', '...#...', '...#...'];   // 半
+  return ito.map((r, j) => r + '.' + han[j]);
+})();
+// 暖簾：朱色兩片、上面一根木桿、白字「絆」；底下兩片微微錯開
+function noren(x, a, b) {
+  const W = 17, H = 13; warmKeep.push([a - 1, b - 1, W + 2, H + 2]);
+  R(x, a - 1, b - 1, W + 2, 1, K.dkwood); P(x, a - 1, b - 1, K.dkwood3);
+  R(x, a, b, W, H, K.shu); R(x, a, b, W, 1, '#cf5a46'); R(x, a, b + H - 1, W, 1, K.shuLo);
+  R(x, a + 7, b + 1, 1, H - 1, K.shuLo);   // 中間的開口
+  KIZUNA.forEach((row, j) => Array.from(row).forEach((c, i) => { if (c === '#') P(x, a + 2 + i, b + 2 + j, '#fbf3e6'); }));
+  P(x, a + 1, b + H, K.shuLo); P(x, a + W - 2, b + H, K.shuLo);
+}
+// 和風的正面（屋頂下面露出來的那一面牆）：木柱、障子、晚上亮
+function wafuFront(x, a, b, w, h, doorAt) {
+  R(x, a, b, w, h, K.dkwood2); R(x, a, b + h - 1, w, 1, K.dkwood);
+  for (let xx = a + 2; xx < a + w - 2; xx += 7) {
+    if (doorAt != null && xx + 6 > doorAt - 1 && xx < doorAt + 18) continue;
+    R(x, xx, b + 2, 5, h - 4, K.shoji); for (let j = b + 3; j < b + h - 2; j += 2) R(x, xx, j, 5, 1, K.shoji2); R(x, xx + 2, b + 2, 1, h - 4, K.shoji2);
+    lit.push([xx, b + 2, 5, h - 4]);
+  }
+  for (let xx = a; xx < a + w; xx += 7) R(x, xx, b, 1, h, K.dkwood);
+  R(x, a, b, w, 1, '#3f2a18');
+}
+// 石燈籠（立起來畫）：台座、竿、火袋（晚上亮）、笠
+function toro(x, a, b) {
+  for (let i = 0; i < 9; i++) P(x, a + 2 + Math.round(i * .6), b + 1 - Math.round(i * .3), K.shadow);
+  R(x, a - 2, b - 1, 5, 2, '#8b8377'); R(x, a - 1, b - 5, 3, 4, '#a39b8e'); P(x, a - 1, b - 5, '#bdb6aa');
+  R(x, a - 2, b - 8, 5, 3, '#8b8377'); R(x, a - 1, b - 7, 3, 1, K.win); lit.push([a - 1, b - 7, 3, 1]);
+  R(x, a - 3, b - 10, 7, 2, '#9a9286'); R(x, a - 3, b - 10, 7, 1, '#bdb6aa'); P(x, a, b - 11, '#8b8377');
+  lamp(x, a, b - 7, 'w');
+}
+// 掛在柱子上的小燈籠（紅白，立起來畫）
+function chochin(x, a, b) { R(x, a, b - 6, 1, 6, K.dkwood); R(x, a - 1, b - 9, 3, 4, '#f3e4c8'); R(x, a - 1, b - 9, 3, 1, '#3f2a18'); R(x, a - 1, b - 6, 3, 1, '#3f2a18'); lit.push([a - 1, b - 8, 3, 2]); lamp(x, a, b - 7, 'w'); }
+// 木棧橋（直的）：木板橫鋪、兩邊木樁；water 表示影子落在水上
+function boardwalk(x, a, b, w, h, vertical = true) {
+  R(x, a + 2, b + 3, w, h, K.wshadow);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = vertical ? j : i; let c = k % 3 === 2 ? K.wood2 : k % 3 === 0 ? K.wood3 : K.wood; if (hash(a + i, b + j) > .96) c = K.wood2; P(x, a + i, b + j, c); }
+  if (vertical) for (let j = 2; j < h; j += 8) { R(x, a - 1, b + j, 1, 2, K.post); R(x, a + w, b + j, 1, 2, K.post); }
+  else for (let i = 2; i < w; i += 8) { R(x, a + i, b - 1, 2, 1, K.post); R(x, a + i, b + h, 2, 1, K.post); }
+}
+function boardLamp(x, a, b) { R(x, a + 1, b + 1, 1, 3, K.wshadow); R(x, a, b - 3, 1, 4, '#5e4a36'); R(x, a - 1, b - 5, 3, 2, K.win); P(x, a - 1, b - 5, '#fff4c0'); lit.push([a - 1, b - 5, 3, 2]); lamp(x, a, b - 4, 'w'); }
+// 水上屋：茅草屋頂（四面坡）、前面一小片木平台、腳柱、往水裡的小梯子
+function coconutStall(x, a, b) {
+  thatchRoof(x, a, b, 18, 12, 3);
+  R(x, a + 1, b + 12, 16, 4, K.wood); R(x, a + 1, b + 12, 16, 1, K.wood3); R(x, a + 1, b + 15, 16, 1, K.wood2);
+  [[3, 13], [6, 13], [9, 13], [12, 13]].forEach(([u, v], i) => { R(x, a + u, b + v, 2, 2, i % 2 ? '#7a9a3a' : '#6b5232'); P(x, a + u, b + v, i % 2 ? '#a6c45a' : '#9a7a50'); });
+  R(x, a + 14, b + 13, 2, 2, K.win); lit.push([a + 14, b + 13, 2, 2]); lamp(x, a + 14, b + 13, 'w');   // 小燈
+  shadowR(x, a + 1, b + 16, 16, 1, 1);
+}
+// 衝浪板：立在牆邊（立起來畫）或平放在沙上
+function boardUp(x, a, b, col, stripe) { R(x, a + 1, b + 1, 3, 12, K.shadow); R(x, a, b, 3, 12, col); P(x, a, b, '#ffffff'); P(x, a + 2, b, 'rgba(0,0,0,0)'); R(x, a + 1, b + 2, 1, 8, stripe); P(x, a, b + 11, 'rgba(0,0,0,.2)'); P(x, a + 2, b + 11, 'rgba(0,0,0,.2)'); }
+function boardFlat(x, a, b, col, stripe, len = 12) { R(x, a + 2, b + 2, len, 3, K.shadow); R(x, a + 1, b, len - 2, 3, col); P(x, a, b + 1, col); P(x, a + len - 1, b + 1, col); R(x, a + 2, b + 1, len - 4, 1, stripe); }
+// 晾毛巾：兩根竿子、一條繩、掛三條毛巾（立起來畫）
+function towelLine(x, a, b, w, cols) {
+  R(x, a, b - 8, 1, 9, K.dkwood); R(x, a + w, b - 8, 1, 9, K.dkwood); for (let i = 0; i <= w; i++) P(x, a + i, b - 8 + Math.round(Math.sin(i / w * Math.PI) * 1.2), '#d9cba5');
+  cols.forEach((c, i) => { const u = a + 3 + i * Math.floor((w - 4) / cols.length), v = b - 7 + Math.round(Math.sin((u - a) / w * Math.PI) * 1.2); R(x, u + 2, v + 2, 4, 5, K.shadow); R(x, u, v, 4, 5, c); R(x, u, v + 3, 4, 1, '#ffffff'); });
+}
+// 火把（南洋，立起來畫）：竹竿＋火；晚上亮
+function tiki(x, a, b) { for (let i = 0; i < 8; i++) P(x, a + 1 + Math.round(i * .6), b + 1 - Math.round(i * .3), K.shadow); R(x, a, b - 8, 1, 9, '#8a6a3a'); P(x, a, b - 5, '#5e4a2a'); R(x, a - 1, b - 10, 3, 2, '#5e4a2a'); R(x, a, b - 12, 1, 2, '#f2a03a'); P(x, a, b - 13, K.win); lit.push([a, b - 12, 1, 2]); lamp(x, a, b - 12, 'w'); }
+// 救生圈、浮球
+function floatRing(x, a, b) { for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) { const d = i * i + j * j; if (d > 10 || d < 3) continue; P(x, a + i, b + j, (i >= 0) === (j >= 0) ? '#f3f1ec' : '#e8873a'); } }
+// 小客人（白天會動；記位置之後給網頁動）：頭＋泳衣；kind：lie 躺著、stand 站著、swim 在水裡（頭＋一圈水紋）、surf 站在衝浪板上
+let NOLIVE = false;   // 匯出給島上用的圖：小客人、蒸氣不畫（島上由 xiaodao-fx.js 畫成會動的），位置照樣記下來
+function guest(x, a, b, kind, col) {
+  GUESTS.push([Math.round(a), Math.round(b), kind, col || '']); if (window.__rec) window.__rec.push({ cv: x.canvas.id, fn: 'guest', at: [Math.round(a), Math.round(b)], kind });
+  if (NOLIVE) return;
+  const skin = '#e9b98f';
+  if (kind === 'swim') { P(x, a - 2, b, '#e3f6f6'); P(x, a + 2, b, '#e3f6f6'); P(x, a - 1, b + 1, '#e3f6f6'); P(x, a + 1, b + 1, '#e3f6f6'); R(x, a - 1, b - 1, 2, 2, skin); P(x, a - 1, b - 2, '#3a2a20'); P(x, a, b - 2, '#3a2a20'); return; }
+  if (kind === 'lie') { R(x, a, b, 2, 2, skin); P(x, a, b, '#3a2a20'); R(x, a, b + 2, 2, 3, col); R(x, a, b + 5, 2, 2, skin); return; }
+  if (kind === 'surf') { boardFlat(x, a - 5, b + 1, '#f3d36b', '#e8873a', 11); }
+  R(x, a + 1, b + 1, 3, 4, K.shadow); R(x, a, b - 2, 2, 2, skin); P(x, a, b - 2, '#3a2a20'); P(x, a + 1, b - 2, '#3a2a20'); R(x, a, b, 2, 2, col); P(x, a - 1, b, skin); P(x, a + 2, b, skin); R(x, a, b + 2, 1, 1, skin); R(x, a + 1, b + 2, 1, 1, skin);
+}
+// 泳池（沙灘上圓角的池子）
+// 茅草屋頂（水上屋用）：dir 0 直紋、1 橫紋、2 斜紋（每間方向不同）
+function thatch2(x, a, b, w, h, dir, sh = 3) {
+  poly(x, [[a + sh, b + sh], [a + w + sh, b + sh], [a + w + sh, b + h + sh], [a + sh, b + h + sh]], K.wshadow);
+  const T = THATCH, ry = b + h / 2, rl = a + Math.min(h / 2, w / 2 - 1), rr = a + w - Math.min(h / 2, w / 2 - 1);
+  poly(x, [[a, b], [a + w, b], [rr, ry], [rl, ry]], T.hi); poly(x, [[a, b + h], [a + w, b + h], [rr, ry], [rl, ry]], T.lo);
+  poly(x, [[a, b], [rl, ry], [a, b + h]], T.mid); poly(x, [[a + w, b], [rr, ry], [a + w, b + h]], T.lo);
+  for (let yy = b + 1; yy < b + h - 1; yy++) for (let xx = a + 1; xx < a + w - 1; xx++) {
+    const k = dir === 0 ? xx * 3 + (yy >> 2) : dir === 1 ? yy * 3 + (xx >> 2) : xx + yy;
+    if (k % 4 === 0 && hash(xx, yy * 3) > .55) { const px = x.getImageData(xx, yy, 1, 1).data; if (px[3]) P(x, xx, yy, 'rgba(120,88,40,.55)'); }
+  }
+  for (let xx = a; xx < a + w; xx += 2) P(x, xx, b + h - 1, T.line);
+  R(x, rl, ry - 1, rr - rl, 2, T.ridge); R(x, rl, ry - 1, rr - rl, 1, '#a8864a');
+  R(x, a, b + h, w, 1, '#6b5228');
+}
+// 水上屋：入口朝棧橋（南）、露台和下水梯朝開闊水面（北）；腳柱、門口燈、底下暖黃倒影
+function waterHut2(x, a, b, w, h, dir) {
+  R(x, a + 3, b - 3, w, h + 7, K.wshadow);
+  R(x, a - 3, b - 5, w + 6, 5, '#c29266'); for (let i = 0; i < w + 6; i += 2) R(x, a - 3 + i, b - 5, 1, 5, '#a87a50'); R(x, a - 3, b - 5, w + 6, 1, '#d6aa7c'); R(x, a - 3, b - 1, w + 6, 1, '#8a6240');   // 北邊的露台（寬、淺色木頭；下水梯拿掉了，遠看像煙囪）
+  for (let i = 1; i < w; i += 5) R(x, a + i, b + h + 1, 1, 2, K.post);
+  thatch2(x, a, b, w, h, dir);
+  R(x, a + w / 2 - 2, b + h - 1, 4, 2, K.dkwood); lit.push([a + w / 2 - 2, b + h - 1, 4, 2]);   // 門（朝南、朝棧橋）
+  lamp(x, a + w / 2, b + h + 2, 'h');
+}
+// 弧形主棧橋：兩端往北彎（x0～x1，中間最南 yMid、兩端 yEnd），木板直的（橫過棧橋）
+function arcBoardwalk(x, x0, x1, yEnd, yMid, wd = 5) {
+  const cx = (x0 + x1) / 2, half = (x1 - x0) / 2, f = a => yEnd + (yMid - yEnd) * Math.sqrt(Math.max(0, 1 - Math.pow((a - cx) / half, 2)));
+  for (let a = x0; a <= x1; a++) { const y = Math.round(f(a)), py = Math.round(f(Math.max(x0, a - 1))); R(x, a + 2, Math.min(y, py) + 3, 1, Math.abs(y - py) + wd, K.wshadow); }
+  for (let a = x0; a <= x1; a++) { const y = Math.round(f(a)), py = Math.round(f(Math.max(x0, a - 1))), y0 = Math.min(y, py); for (let j = y0; j < Math.max(y, py) + wd; j++) { let c = a % 3 === 2 ? K.wood2 : a % 3 === 0 ? K.wood3 : K.wood; if (hash(a, j) > .96) c = K.wood2; P(x, a, j, c); } P(x, a, y0, K.wood3); }
+  return f;
+}
+// 沙灘泳池：四周鋪石板（躺椅放鋪面上）、靠海那邊（北）是無邊際池（沒有池邊、水溢出一條）
+let POOLS = [], ONSEN = [];
+function infinityPool(x, a, b, w, h, deck) {
+  const [da, db, dw, dh] = deck;
+  R(x, da + 2, db + 2, dw, dh, K.shadow);
+  for (let j = 0; j < dh; j++) for (let i = 0; i < dw; i++) { const seam = i % 6 === 5 || j % 5 === 4; P(x, da + i, db + j, seam ? '#a99f90' : ((i / 6 | 0) + (j / 5 | 0)) % 2 ? '#c9bfae' : '#d2c8b7'); }   // 暖色的米灰石板、1 顆縫
+  R(x, da, db, dw, 1, '#ddd4c4'); R(x, da, db + dh - 1, dw, 1, '#a99f90'); R(x, da + dw - 1, db, 1, dh, '#a99f90');
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) P(x, a + i, b + j, i === 0 || j === h - 1 ? K.poolLo : K.pool);
+  R(x, a, b - 1, w, 1, '#7fd3df'); R(x, a, b - 2, w, 1, 'rgba(95,179,196,.55)');   // 無邊際：水面直接溢出去
+  for (let k = 0; k < 6; k++) { const u = a + 3 + Math.floor(hash(k, a) * (w - 8)), v = b + 2 + Math.floor(hash(a, k) * (h - 4)); R(x, u, v, 3, 1, K.poolHi); }
+  R(x, a + w - 4, b + h, 1, 2, '#9aa0a4'); R(x, a + w - 2, b + h, 1, 2, '#9aa0a4');   // 扶梯（南邊）
+  POOLS.push([a, b - 2, w, h + 2]);
+}
+// 露天風呂：在沙地上；石頭圍邊、乳白的溫泉水；東西南三面竹籬（北面留著看海，東邊留一個口接走廊）；小涼亭蓋住西半邊
+function rotenburo2(x, a, b, w, h) {
+  for (let j = -2; j < h + 2; j++) for (let i = -2; i < w + 2; i++) { const u = (i - w / 2 + .5) / (w / 2 + 2), v = (j - h / 2 + .5) / (h / 2 + 2); if (u * u + v * v > 1.02) continue; const n = hash(a + i, b + j); P(x, a + i, b + j, n > .5 ? '#9a9286' : '#8b8377'); if (n > .9) P(x, a + i, b + j, '#b4ac9f'); }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const u = (i - w / 2 + .5) / (w / 2 - .5), v = (j - h / 2 + .5) / (h / 2 - .5); if (u * u + v * v > .82) continue; P(x, a + i, b + j, v < -.45 ? '#d4ece6' : hash(i, j) > .92 ? '#e6f4f0' : '#b6ddd4'); }
+  ONSEN.push([a, b, w, h]);
+  // 竹籬（立起來畫）：西、南、東（東邊中間留口）
+  const fence = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) { const u = Math.round(x0 + (x1 - x0) * i / n), v = Math.round(y0 + (y1 - y0) * i / n); R(x, u, v - 4, 1, 5, i % 3 === 0 ? '#7e8c48' : i % 3 === 1 ? '#a8b56a' : '#94a25a'); P(x, u, v - 4, '#c7d08a'); P(x, u + 1, v + 1, K.shadow); } };
+  fence(a - 3, b - 1, a - 3, b + h + 3); fence(a - 3, b + h + 3, a + w + 2, b + h + 3); fence(a + w + 2, b - 1, a + w + 2, b + 3); fence(a + w + 2, b + 9, a + w + 2, b + h + 3);
+}
+// 小涼亭：四根柱、一片小瓦頂（蓋住風呂的半邊）
+function azumaya(x, a, b, w, h) { R(x, a + 3, b + 3, w, h, 'rgba(20,24,30,.25)'); kawaraRoof(x, a, b, w, h, { sh: 3, noShadow: true }); }
+// 蒸氣：2～3 縷細細的往上飄（晚上淡一點、帶燈籠的暖色）
+function steam(x, night) { if (NOLIVE) return;   // 每一縷 2 顆寬、往上彎彎地飄、越上越淡（白天白、晚上被燈籠照成暖色 40%）
+  STEAM.forEach(([a, b], k) => { for (let i = 0; i < 14; i++) { const u = a + Math.round(Math.sin(i * .6 + k * 2) * 1.6), v = b - i; const al = (1 - i / 14) * (night ? .4 : .9), c = night ? '255,222,180' : '255,255,255';
+    if (!night) P(x, u + 2, v, `rgba(110,120,130,${(al * .3).toFixed(2)})`);   // 白天右邊一顆淡淡的陰影，白煙在淺色的地上才看得到
+    P(x, u, v, `rgba(${c},${al.toFixed(2)})`); P(x, u + 1, v, `rgba(${c},${(al * .7).toFixed(2)})`); if (i > 3 && i < 11) P(x, u - 1, v, `rgba(${c},${(al * .35).toFixed(2)})`); } });
+}
+// 屋簷下的提燈（米白、上下一圈深色，掛著）
+function hangLantern(x, a, b) { R(x, a + 1, b + 1, 3, 3, K.shadow); R(x, a, b, 3, 4, '#f3e4c8'); R(x, a, b, 3, 1, '#3f2a18'); R(x, a, b + 3, 3, 1, '#3f2a18'); P(x, a + 1, b + 1, K.shu); lit.push([a, b + 1, 3, 2]); lamp(x, a + 1, b + 2, 'w'); }
+
+// ===== 五個階段 =====
+// 每一階：寬、高、海岸線在第幾列（上面是內灣、下面是南島），島上照「海岸線對齊、陸地在下」放（新的 mode，見 resort/resort.md）
+const STAGES = [
+  { no: '壹', name: '海灘陽傘', tag: '南洋', w: 134, h: 62, sh: 18, price: '$800,000', rent: '$9,000', drew: '三把陽傘、六張躺椅、通往水邊的木板步道、椰子攤、一面旗子、火把、椰子樹；海裡一個游泳圈' },
+  { no: '貳', name: '衝浪小屋', tag: '南洋', w: 122, h: 62, sh: 20, price: '$1,500,000', rent: '$15,000', drew: '茅草頂木屋、三塊衝浪板靠牆、晾毛巾、陽傘躺椅、火把、短木棧；海上有人在衝浪' },
+  { no: '參', name: '民宿・絆', tag: '和風出現', w: 150, h: 78, sh: 22, price: '$3,000,000', rent: '$24,000', drew: '和風木造兩層小樓（瓦屋頂、鬼瓦）、朱色暖簾上一個「絆」、石燈籠、踏腳石、小松；海邊留一把陽傘和椰子樹' },
+  { no: '肆', name: '水上屋', tag: '往海裡伸', w: 180, h: 107, sh: 49, price: '$5,000,000', rent: '$36,000', drew: '民宿北面加臨海的緣側（一排燈）、踏石路接到 T 字棧橋、三間水上屋；屋簷下一排提燈、門口一對石燈籠和小庭石' },
+  { no: '伍', name: '絆・度假村', tag: '最後一階', w: 200, h: 118, sh: 58, price: '$9,000,000', rent: '$52,000', drew: '本館＋別館、唐破風門廊和暖簾「絆」、臨海緣側；有頂走廊接到海邊的露天風呂（竹籬、小涼亭、蒸氣）；弧形棧橋接五間水上屋（中間是套房）；無邊際泳池、沙灘酒吧（椰子攤）、和傘和紅毛氈長椅；踏石路和步道燈串起來' },
+];
+function drawStage(x, i) {
+  const S = STAGES[i], { w: W, h: H, sh } = S, L = sh;   // L：陸地從第幾列開始
+  if (i === 0) {
+    SAND = [[6, L, 66, 38, 6], [56, L - 2, 12, 34, 4], [80, L + 4, 42, 30, 6]]; beach(x, W, H, sh, 11);
+    floatRing(x, 30, 8); guest(x, 46, 10, 'swim');
+    boardwalk(x, 60, L - 4, 5, 32);   // 通往水邊的木板步道
+    palm(x, 10, L + 30, true); palm(x, 124, L + 34, true);
+    lounger(x, 14, L + 13, '#3fb0c9'); lounger(x, 21, L + 13, '#f1d36b'); umbrella(x, 21, L + 13, 8, '#2f8fa8', '#f3ead2', '#8fd0dc'); guest(x, 15, L + 15, 'lie', '#e8873a');
+    lounger(x, 36, L + 21, '#e8873a'); lounger(x, 43, L + 21, '#3fb0c9'); umbrella(x, 43, L + 21, 8, '#d9a03a', '#f3ead2', '#f0cf7a');
+    lounger(x, 72, L + 12, '#f1d36b'); lounger(x, 79, L + 12, '#3fb0c9'); umbrella(x, 79, L + 11, 8, '#2f8fa8', '#f3ead2', '#8fd0dc'); guest(x, 80, L + 14, 'lie', '#3fb0c9');
+    coconutStall(x, 92, L + 8); guest(x, 98, L + 28, 'stand', '#3fb0c9');
+    flag(x, 116, L + 20, '#2f8fa8'); tiki(x, 52, L + 12); tiki(x, 68, L + 28);
+  }
+  if (i === 1) {
+    SAND = [[6, L + 2, 36, 26, 6], [40, L + 2, 58, 32, 5], [84, L, 12, 8, 4], [90, L + 22, 24, 14, 5]]; beach(x, W, H, sh, 12);
+    guest(x, 30, 9, 'surf', '#2f8fa8'); floatRing(x, 100, 7);
+    boardwalk(x, 86, 2, 6, sh + 4);
+    palm(x, 112, L + 30, true); palm(x, 8, L + 6, true);
+    lounger(x, 14, L + 16, '#e8873a'); lounger(x, 21, L + 16, '#3fb0c9'); umbrella(x, 20, L + 15, 9, '#2f8fa8', '#f3ead2', '#8fd0dc');
+    thatchRoof(x, 44, L + 4, 34, 20, 4);
+    R(x, 45, L + 24, 32, 7, K.wood); for (let k = 45; k < 77; k += 2) R(x, k, L + 24, 1, 7, K.wood2); R(x, 45, L + 24, 32, 1, '#5e3c22');
+    R(x, 58, L + 26, 6, 5, K.dkwood); R(x, 48, L + 26, 6, 3, '#8fc6d0'); R(x, 68, L + 26, 6, 3, '#8fc6d0'); lit.push([58, L + 26, 6, 5], [48, L + 26, 6, 3], [68, L + 26, 6, 3]);
+    boardUp(x, 79, L + 18, '#e8873a', '#f3ead2'); boardUp(x, 83, L + 19, '#3fb0c9', '#ffffff'); boardUp(x, 87, L + 18, '#f3d36b', '#b33a2f');
+    towelLine(x, 92, L + 34, 18, ['#e8873a', '#3fb0c9', '#f3ead2']);
+    chochin(x, 44, L + 30); guest(x, 66, L + 37, 'stand', '#e8873a'); guest(x, 15, L + 18, 'lie', '#3fb0c9'); tiki(x, 32, L + 12); tiki(x, 98, L + 10);
+  }
+  if (i === 2) {
+    SAND = [[30, L + 2, 74, 54, 6], [108, L, 36, 30, 6]]; beach(x, W, H, sh, 13);
+    boardwalk(x, 112, 4, 6, sh + 2); guest(x, 98, 8, 'swim');
+    palm(x, 138, L + 40, true); umbrella(x, 124, L + 14, 8, '#2f8fa8', '#f3ead2', '#8fd0dc'); lounger(x, 118, L + 15, '#f1d36b'); lounger(x, 125, L + 15, '#3fb0c9');
+    pine(x, 16, L + 26, true);
+    kawaraRoof(x, 34, L + 6, 64, 30, { sh: 8 }); kawaraRoof(x, 46, L + 10, 40, 18, { sh: 4, upper: true });
+    wafuFront(x, 35, L + 36, 62, 9, 57); noren(x, 58, L + 36);
+    toro(x, 50, L + 54); toro(x, 84, L + 54); stonePath(x, 66, L + 51, 66, L + 55, 3);
+    guest(x, 120, L + 18, 'lie', '#e8873a'); guest(x, 104, L + 40, 'stand', '#b33a2f');
+  }
+  if (i === 3) {
+    SAND = [[18, L, 72, 58, 6], [86, L, 46, 12, 5], [136, L + 6, 30, 22, 6]]; beach(x, W, H, sh, 14);
+    boardwalk(x, 122, 25, 6, sh - 23); boardwalk(x, 88, 25, 84, 5, false);   // 第二輪：整片水上的東西往下挪 3 列，不要頂到圖的上緣
+    [[90, 4, 0], [118, 2, 1], [150, 4, 2]].forEach(([u, v, d]) => waterHut2(x, u, v + 8, 16, 12, d));
+    [96, 144, 168].forEach(u => boardLamp(x, u, 30)); boardLamp(x, 129, 41);
+    guest(x, 70, 17, 'swim'); guest(x, 112, 23, 'stand', '#3fb0c9');
+    pine(x, 8, L + 30, true); palm(x, 168, L + 36, true);
+    umbrella(x, 150, L + 16, 8, '#2f8fa8', '#f3ead2', '#8fd0dc'); lounger(x, 144, L + 17, '#f1d36b'); lounger(x, 151, L + 17, '#3fb0c9');
+    // 主樓不換：北面（臨海）加緣側和一排燈，踏石路接到棧橋，沿路小燈
+    engawa(x, 22, L + 3, 64, 5, true);
+    stonePath(x, 88, L + 5, 124, L + 2, 4); pathLight(x, 98, L + 9); pathLight(x, 114, L + 7);
+    kawaraRoof(x, 22, L + 8, 64, 32, { sh: 8 }); kawaraRoof(x, 34, L + 12, 40, 20, { sh: 4, upper: true });
+    wafuFront(x, 23, L + 40, 62, 9, 45); noren(x, 46, L + 40);
+    [27, 35, 67, 75].forEach(u => hangLantern(x, u, L + 41));   // 屋簷下一排提燈
+    toro(x, 38, L + 57); toro(x, 72, L + 57); gardenRock(x, 28, L + 52); gardenRock(x, 80, L + 52);
+    guest(x, 145, L + 19, 'lie', '#e8873a');
+  }
+  if (i === 4) {
+    SAND = [[4, L + 2, 34, 28, 6], [36, L + 2, 90, 50, 5], [126, L + 4, 64, 44, 6]]; beach(x, W, H, sh, 15);
+    // 水上：弧形主棧橋（兩端往北彎），五間水上屋各有一小段私人棧橋；中間那間是套房
+    const f = arcBoardwalk(x, 44, 166, 30, 44);
+    boardwalk(x, 103, 48, 6, L - 44);   // 棧橋根部（接到沙灘上的緣側）
+    [[52, 16, 12, 0], [77, 16, 12, 2], [105, 22, 16, 1], [133, 16, 12, 2], [158, 16, 12, 0]].forEach(([cx, w, h, d]) => {
+      const y = Math.round(f(cx)), top = y - 4 - h; boardwalk(x, cx - 2, top + h, 4, 5);   // 私人棧橋
+      waterHut2(x, cx - w / 2, top, w, h, d);
+    });
+    [64, 90, 120, 146].forEach(u => boardLamp(x, u, Math.round(f(u)) + 2)); boardLamp(x, 110, 54);
+    guest(x, 28, 22, 'swim'); guest(x, 92, 44, 'stand', '#e8873a');
+    // 本館＋別館（L 形）、臨海緣側、唐破風門廊
+    engawa(x, 60, L + 3, 62, 5, true);
+    kawaraRoof(x, 38, L + 12, 24, 24, { sh: 5 });                 // 別館（一層）
+    kawaraRoof(x, 60, L + 7, 62, 28, { sh: 8 });                  // 本館
+    kawaraRoof(x, 72, L + 11, 38, 16, { sh: 4, upper: true });     // 本館二樓
+    wafuFront(x, 39, L + 36, 22, 8, null); wafuFront(x, 61, L + 35, 60, 9, 82);
+    karahafu(x, 80, L + 32, 22, 8); noren(x, 82, L + 41);
+    toro(x, 74, L + 59); toro(x, 110, L + 59); gardenRock(x, 64, L + 50); gardenRock(x, 114, L + 50);
+    // 海邊的露天風呂（在沙地上）、小涼亭、有頂的走廊從別館西側接過去
+    rotenburo2(x, 6, L + 10, 24, 15); azumaya(x, 3, L + 8, 9, 8); corridor(x, 30, L + 17, 9);
+    STEAM.push([15, L + 13], [20, L + 17], [25, L + 13]); chochin(x, 4, L + 27); chochin(x, 31, L + 10);
+    guest(x, 21, L + 15, 'swim'); guest(x, 24, L + 20, 'swim');
+    // 無邊際泳池（鋪面上放躺椅）、沙灘酒吧（壹的椰子攤留下來）、陽傘、和傘＋紅毛氈長椅
+    infinityPool(x, 133, L + 9, 36, 14, [128, L + 5, 46, 32]);
+    guest(x, 145, L + 15, 'swim'); guest(x, 158, L + 13, 'swim');
+    lounger(x, 132, L + 25, '#3fb0c9'); lounger(x, 139, L + 25, '#f1d36b'); lounger(x, 160, L + 25, '#e8873a'); guest(x, 133, L + 27, 'lie', '#e8873a');
+    umbrella(x, 152, L + 26, 6, '#2f8fa8', '#f3ead2', '#8fd0dc');
+    coconutStall(x, 179, L + 10); guest(x, 186, L + 30, 'stand', '#3fb0c9');
+    umbrella(x, 186, L + 4, 5, '#d9a03a', '#f3ead2', '#f0cf7a');
+    bench(x, 174, L + 48, 10); wagasa(x, 182, L + 44, 7);
+    palm(x, 124, L + 52, true); palm(x, 196, L + 50, true); palm(x, 30, L + 50, true);
+    // 踏石路（同一種石頭）＋步道燈：本館東邊到泳池、門口到酒吧、別館到門口
+    stonePath(x, 122, L + 22, 128, L + 22, 3); stonePath(x, 102, L + 56, 150, L + 44, 4); stonePath(x, 150, L + 44, 178, L + 30, 4); stonePath(x, 44, L + 50, 72, L + 56, 4);
+    [[126, L + 52], [160, L + 46], [50, L + 54]].forEach(([u, v]) => pathLight(x, u, v));
+    steam(x, false);
+  }
+}
+// 一張圖：bg 要不要畫海和草地（匯出、放到島上的時候不畫）、night 晚上
+function render(cv, i, opt = {}) {
+  const S = STAGES[i], x = cv.getContext('2d'); x.imageSmoothingEnabled = false;
+  cv.width = S.w; cv.height = S.h; x.clearRect(0, 0, S.w, S.h); lit.length = 0; warmKeep.length = 0; LAMPS = []; GUESTS = []; STEAM = []; ROOFS = []; POOLS = []; ONSEN = []; SAND = [];
+  NOLIVE = !!opt.noLive;
+  if (opt.bg) { bgLand(x, S.w, S.h, S.sh, i); bgSea(x, S.w, S.sh, i * 7); }
+  drawStage(x, i);
+  if (opt.night) nightOf(cv, x, S, opt.bg);
+  NOLIVE = false;
+  return { lamps: LAMPS.slice(), guests: GUESTS.slice(), lit: lit.slice(), steam: STEAM.map(([a, b]) => [Math.round(a), Math.round(b)]) };
+}
+// 晚上（照 xiaodao-fx.js 的 nightify：multiply 一層藍、再一層深藍）；瓦屋頂再降飽和往灰藍（不要寶藍）；泳池水底燈整池青綠；
+//   窗、燈籠點亮，燈有光暈，燈在海上的往下拖幾段暖色倒影；暖簾被門口的燈照著，顏色留著
+function nightOf(cv, x, S, bg) {
+  const keep = document.createElement('canvas'); keep.width = S.w; keep.height = S.h; keep.getContext('2d').drawImage(cv, 0, 0);
+  x.globalCompositeOperation = 'multiply'; x.fillStyle = '#5a6a9a'; x.fillRect(0, 0, S.w, S.h);
+  x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(14,20,52,.18)'; x.fillRect(0, 0, S.w, S.h);
+  if (!bg) { x.globalCompositeOperation = 'destination-in'; x.drawImage(keep, 0, 0); x.globalCompositeOperation = 'source-over'; }
+  ROOFS.forEach(([a, b, w, h]) => { if (w < 1 || h < 1) return; const d = x.getImageData(a, b, w, h), o = d.data; for (let k = 0; k < o.length; k += 4) { if (!o[k + 3]) continue; const g = (o[k] * .3 + o[k + 1] * .59 + o[k + 2] * .11); o[k] = Math.min(255, (g * .78 + o[k] * .22) * 1.18); o[k + 1] = Math.min(255, (g * .8 + o[k + 1] * .2) * 1.18); o[k + 2] = Math.min(255, (g * .9 + o[k + 2] * .1) * 1.22); } x.putImageData(d, a, b); });
+  const glow = (a, b, r, al, col = '255,204,120') => { const g = x.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, `rgba(${col},${al})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); };
+  // 泳池：低飽和的藍綠、亮度壓低；池邊一圈水底燈比較亮、往中間漸暗；水面一兩條米白波紋（不要搶過暖簾和暖黃燈）
+  POOLS.forEach(p => { if (!p) return; const [a, b, w, h] = p; const d = keep.getContext('2d').getImageData(a, b, w, h).data;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = (j * w + i) * 4; if (!(d[k + 2] > d[k] + 30)) continue; const e = Math.min(i, j, w - 1 - i, h - 1 - j), t = Math.min(1, e / 4);
+      const r = Math.round(58 - 22 * t), g = Math.round(122 - 40 * t), bl = Math.round(128 - 36 * t); P(x, a + i, b + j, `rgb(${r},${g},${bl})`); }
+    [[Math.round(h * .35), .3, .45], [Math.round(h * .65), .55, .72]].forEach(([jj, u0, u1]) => R(x, a + Math.round(w * u0), b + jj, Math.round(w * (u1 - u0)), 1, 'rgba(236,228,208,.55)')); });
+  x.globalCompositeOperation = 'lighter';
+  LAMPS.forEach(([a, b, k]) => { const r = k === 'p' ? 5 : 9; glow(a + .5, b + .5, r, k === 'p' ? .25 : .3); glow(a + .5, b + .5, 3, .45); });
+  x.globalCompositeOperation = 'source-over';
+  // 倒影：燈在海上（或海岸線上）的，往下拖幾段長短不一的暖色橫線（內灣的水很平，倒影長）
+  LAMPS.forEach(([a, b], k) => { if (b > S.sh + 1) return; for (let j = 2; j < 18; j += 2) { if (b + j >= S.sh - 1) break; const len = 1 + Math.floor(hash(a + j, k) * 3), off = Math.round((hash(k, j) - .5) * 2); x.fillStyle = `rgba(255,214,140,${(.55 - j * .028).toFixed(2)})`; x.fillRect(a + off - (len >> 1), b + j, len, 1); } });
+  // 風呂的水面：暖色（燈籠照著），跟青綠的泳池分開
+  // 第二輪（接進遊戲審稿）：照白天的輪廓壓暗——石圈灰藍（亮點石頭留著）、水面暗暖色（邊一圈更暗、北邊一條燈籠映出來的暖光、幾顆淡淡的波光），不再是一整團褐色
+  ONSEN.forEach(([a, b, w, h]) => { const a0 = a - 2, b0 = b - 2, W = w + 4, H = h + 4, d = keep.getContext('2d').getImageData(a0, b0, W, H).data;
+    const at = (i, j) => (j * W + i) * 4, hot = (i, j) => { if (i < 0 || j < 0 || i >= W || j >= H) return false; const k = at(i, j); return d[k + 3] && d[k + 1] > 200 && d[k + 2] > 190; };
+    const rock = { '154,146,134': '#5c6474', '139,131,119': '#4f5766', '180,172,159': '#7a8394' };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = at(i, j); if (!d[k + 3]) continue; const c = rock[d[k] + ',' + d[k + 1] + ',' + d[k + 2]]; if (c) P(x, a0 + i, b0 + j, c); }
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { if (!hot(i, j)) continue; const k = at(i, j), edge = !hot(i - 1, j) || !hot(i + 1, j) || !hot(i, j - 1) || !hot(i, j + 1);
+      const spark = d[k] > 220, top = d[k] > 200 && !spark;   // 白天北邊那條淺色、水面的亮點
+      P(x, a0 + i, b0 + j, edge ? '#3a3438' : top ? '#8a6e58' : spark ? '#7c6656' : '#5e4e46'); }
+    [[.42, .3, .55], [.68, .45, .75]].forEach(([v, u0, u1]) => { const jj = Math.round(h * v); for (let i = Math.round(w * u0); i < Math.round(w * u1); i++) if (hot(i + 2, jj + 2)) P(x, a + i, b + jj, 'rgba(255,206,140,.38)'); }); });   // 燈籠映在水面上的兩條暖色波紋
+  warmKeep.forEach(([a, b, w, h]) => { x.drawImage(keep, a, b, w, h, a, b, w, h); x.fillStyle = 'rgba(60,30,20,.22)'; x.fillRect(a, b, w, h); });
+  lit.forEach(([a, b, w, h]) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) P(x, a + i, b + j, (i + j) % 3 ? '#ffd98a' : '#ffe9b0'); });
+  x.globalCompositeOperation = 'lighter'; lit.forEach(([a, b, w, h]) => { if (w >= 4) glow(a + w / 2, b + h + 2, 6, .18); }); x.globalCompositeOperation = 'source-over';
+  if (STEAM.length) steam(x, true);
+}
+// ----- 頁面 -----
+const box = document.getElementById('cards');
+STAGES.forEach((S, i) => {
+  const sec = document.createElement('section'); sec.className = 'card';
+  sec.innerHTML = `<div class="h"><span class="no">${S.no}</span><span class="name">${S.name}</span><span class="tag">${S.tag}</span></div>
+    <canvas id="r${i + 1}"></canvas><canvas id="n${i + 1}"></canvas>
+    <dl><dt>價錢</dt><dd>${S.price}</dd><dt>租金</dt><dd>每小時 ${S.rent}</dd><dt>大小</dt><dd>${S.w} × ${S.h} 顆（海岸線在第 ${S.sh} 列）</dd><dt>畫了</dt><dd>${S.drew}</dd></dl>`;
+  box.appendChild(sec);
+  if (i < STAGES.length - 1) { const a = document.createElement('p'); a.className = 'arrow'; a.textContent = '↓ 升級'; box.appendChild(a); }
+  render(document.getElementById('r' + (i + 1)), i, { bg: !window.__EXPORT });
+  render(document.getElementById('n' + (i + 1)), i, { bg: !window.__EXPORT, night: true });
+});
+window.RESORT = { STAGES, render };
+</script>
+</body>
+</html>

@@ -28,9 +28,9 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261207b"></script>
-    <script src="assets/xiaodao-draw.js?v=20261203j"></script>
-    <script src="assets/xiaodao-fx.js?v=20261203a"></script>
+    <script src="assets/xiaodao-rules.js?v=20261207s"></script>
+    <script src="assets/xiaodao-draw.js?v=20261207s"></script>
+    <script src="assets/xiaodao-fx.js?v=20261207s"></script>
     <script src="assets/xiaodao-room.js?v=20261204x"></script>
     <script src="assets/xiaodao-iso.js?v=20261204y"></script>
     <script src="assets/xiaodao-door.js?v=20261207b"></script>
@@ -248,6 +248,16 @@
         .dots i.on { background: rgb(var(--wabi-shu)); border-color: rgb(var(--wabi-shu)); }
         .buy { flex: none; min-width: 84px; min-height: 44px; padding: 0 8px; border: 1px solid rgb(var(--wabi-dark)); background: rgb(var(--wabi-dark)); color: rgb(var(--wabi-bg)); font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .08em; line-height: 1.35; border-radius: 3px; touch-action: manipulation; }
         .buy:disabled { background: transparent; color: rgb(var(--wabi-accent)); border-color: rgb(var(--wabi-sub)); }
+        .buy.go { background: transparent; color: rgb(var(--wabi-accent)); border-color: rgb(var(--wabi-sub)); }   /* 條件不夠：點了回地圖看那個設施的卡片（第二輪審稿） */
+        /* 度假村（2026-12-07）：卡片上一次列出三個條件；升級鈕窄螢幕固定兩行；工地木牌上「可蓋」的章 */
+        .cklist { margin: 8px 0 0; padding: 0; list-style: none; font-family: 'Noto Sans TC', sans-serif; font-size: 12.5px; letter-spacing: .05em; line-height: 1.9; color: rgb(var(--wabi-text)); }
+        .cklist i { font-style: normal; display: inline-block; width: 1.4em; color: rgb(var(--wabi-shu)); }
+        .cklist li.no { color: rgb(var(--wabi-accent)); } .cklist li.no i { color: rgb(var(--wabi-accent)); }
+        .btn .b2 { white-space: nowrap; }
+        @media (max-width: 420px) { .btn.two { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.35; padding: 6px 4px; letter-spacing: .1em; } .btn.two .b2 { font-size: 11.5px; letter-spacing: .06em; opacity: .85; } }
+        .sitetag { position: absolute; transform: translate(-50%, -100%); z-index: 4; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: rb 2.2s ease-in-out infinite; }
+        .sitetag[hidden] { display: none; }
+        .sitetag b { display: block; padding: 3px 5px 2px; border: 1.5px solid #b33a2f; border-radius: 3px; background: rgba(252, 250, 248, .92); color: #b33a2f; font-family: 'Noto Serif TC', serif; font-size: 11px; font-weight: 600; letter-spacing: .12em; transform: rotate(-6deg); box-shadow: 0 2px 6px rgba(0, 0, 0, .25); }
         .thumb.v { background: #c4beb3; }
         .thumb.v.sea, .vchip .vimg.sea { background: #5ec8d6; }
         .thumb.v.air, .vchip .vimg.air { background: #5a5d60; }
@@ -851,6 +861,11 @@
         const STEAL_OPEN = true;    // 前夫的備份鑰匙：2026-12-07 15:44 使用者說「上線」；要下架跟後端 Code.gs 的 STEAL_OPEN 一起改 false。
         const STEAL_ON = STEAL_OPEN || PREVIEW || BETA;
         const STEAL_Q = location.search;   // 試玩用的 ?stealempty（金庫空的）、?nokey（沒鑰匙）：作客時網址會被換掉，先記下來
+        // 度假村（2026-12-07，第六個設施）：還沒開放；要開放跟後端 Code.gs 的 RESORT_OPEN 一起改 true。關著的時候 ?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人蓋）才看得到；
+        //   沒開放時規則把它當「還沒開放」（closed）：沒蓋的人看不到工地、商店、卡片；存檔裡已經蓋了的（等級 > 0）照樣畫、照樣算身價、能收租升級（第二輪審稿）
+        const RESORT_OPEN = false;
+        const RESORT_ON = RESORT_OPEN || PREVIEW || BETA;
+        if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
         const VISIT_Q = VISIT_ON ? new URLSearchParams(location.search).get('visit') : null;   // 網址 ?visit=玩家代號（random 或空的＝搭船隨便逛）
         // 這一頁的網址（帶著試玩、beta、試玩的季節）：visit 給了就是去那座島，not 是換一座時不要又抽到的那座
         function selfUrl(visit, not) {
@@ -1028,7 +1043,7 @@
             // 後端 islandSteal 挑金庫最多的設施偷 min(金庫, $2,000～$5,000)；鑰匙不會用掉，同一座島一天一次。錢進錢包（earned.steal）。島主那邊只看得到「前夫」。
             // 島主：進島兩張紙條（先前夫、再客人和明信片）、小日記一行（同一天合併）、被摸過的設施從海邊走過去一排腳印、門口一枚小金幣（收一次那個設施的租就擦掉）。
             const STEAL_SEEN = 'dongbuli-xiaodao-stealseen', EXKEY_TOLD = 'dongbuli-exkey-told';
-            const STEAL_FAC = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台' };
+            const STEAL_FAC = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台', resort: '度假村' };
             const stealUnseen = () => { if (!hostBook || VISIT || !hostBook.stolen) return []; let seen = 0; try { seen = Number(localStorage.getItem(STEAL_SEEN)) || 0; } catch (e) { } return hostBook.stolen.filter(x => x.at > seen); };
             // 像素小圖（一格一個字、自動補 1 像素深色描邊）：鑰匙、錢袋
             function pixSvg(rows, pal, edge) {
@@ -1148,6 +1163,7 @@
                 dock: [a => `前夫趁沒人的時候摸進碼頭，從遊艇出租的錢箱拿走了 ${a}，順便把纜繩重打了一個結。`, a => `碼頭的錢箱少了 ${a}。海鷗都看到了，可是牠們不會作證。`],
                 airfield: [a => `前夫溜進停機坪，摸走了觀光飛行的 ${a}，還在登機證背面畫了一個笑臉。`, a => `觀光飛行的收入少了 ${a}。風向袋被人轉了一圈，很像前夫的手法。`],
                 launchpad: [a => `前夫爬上發射台，從太空旅遊的金庫摸走了 ${a}。倒數的按鈕他沒敢碰。`, a => `太空旅遊的金庫少了 ${a}。地上一排腳印，從發射台一路走到海邊。`],
+                resort: [a => `前夫混在客人裡進了度假村，從櫃檯的錢箱摸走了 ${a}，走之前還在躺椅上躺了一下。`, a => `度假村的錢箱少了 ${a}。櫃檯說有位客人沒登記就走了，是前夫。`],
             };
             function diaryThiefText(k, total, v, n) {
                 const a = fmt(Number(total) || 0);
@@ -1161,8 +1177,20 @@
                 placeTraces();
             }
             // 腳印：從浪花線沿海灘走到設施門口。只走在買了的陸地上（海、沒買的地都不畫）；方向挑「走出去碰到海、又最近的」那邊
+            const RESORT_DOOR = [[100, 46], [61, 54], [67, 74], [55, 105], [91, 114]];   // 度假村每一階的門口（圖裡的座標）：椰子攤、衝浪小屋門口、「絆」的暖簾下面
             const traceEls = {}, traceWay = {}, FU = 1;   // FU：腳印一格＝島上幾個像素
             const owned = (x, y) => { const W = X.world(), q = W.id[Math.floor(y / X.C) * X.GW + Math.floor(x / X.C)]; return q >= 0 && X.island(S).plots.includes(q); };
+            // 度假村（第二輪審稿）：腳印從南邊的海岸線直直走上來到門口的小金幣（不從旁邊的草地橫著進來）。
+            //   「絆」門口前面的沙灘只有幾顆像素深：照畫出來的陸地（out.F）從門口往南找浪花線，步子小一點（5 顆）；走不到兩步就從淺水裡走上來（濕的腳印）
+            const landF = (x, y) => (out && out.F && x >= 0 && y >= 0 && x < out.W && y < out.H) ? out.F[Math.round(y) * out.W + Math.round(x)] : 0;
+            function resortSteps(lv) {
+                const key = 'resort' + lv; if (traceWay[key]) return traceWay[key];
+                const r = X.rect('resort', lv), d0 = RESORT_DOOR[lv - 1], door = [Math.round(r.x + d0[0]), Math.round(r.y + d0[1])];
+                let shore = door[1] + 2; while (shore < door[1] + 60 && landF(door[0], shore + 1) >= .3) shore++;   // 浪花線（陸地到這裡為止）
+                const steps = [], end = Math.max(shore + 1, door[1] + 13);   // 至少兩步：不夠就從淺水裡走上來
+                for (let y = end; y >= door[1] + 4 && steps.length < 12; y -= 5) steps.push({ x: door[0], y, dx: 0, dy: 1 });
+                return (traceWay[key] = { door, steps });
+            }
             const seaAt = (x, y) => { const W = X.world(), gx = Math.floor(x / X.C), gy = Math.floor(y / X.C); if (gx < 0 || gy < 0 || gx >= X.GW) return true; const q = W.id[gy * X.GW + gx]; return !(q >= 0); };
             function traceRoute(k, lv) {
                 const r = X.rect(k, lv), key = k + lv + ':' + X.island(S).plots.length;
@@ -1175,7 +1203,7 @@
                 let best = null; const blocks = X.FAC_KEYS.filter(q => X.level(S, q)).map(q => X.rect(q, X.level(S, q)));
                 for (let a = 0; a < 48; a++) {
                     const dx = Math.cos(a * Math.PI / 24), dy = Math.sin(a * Math.PI / 24); let d = 0;
-                    const land = (x, y) => owned(x, y) && !X.inSea(x, y) && !X.inSea(x + dx * 8, y + dy * 8 + 4);   // 離水邊留一點（浪花那一圈不踩）
+                    const land = (x, y) => owned(x, y) && !X.inSea(x, y) && !X.inSea(x + dx * 8, y + dy * 8 + 4);   // 離水邊留一點（浪花那一圈不踩）；度假村南邊的沙灘不是地塊，照畫出來的陸地走
                     while (d < 400 && land(door[0] + dx * (d + 1), door[1] + dy * (d + 1))) d++;
                     let hit = false; for (let t = 8; t < d && !hit; t += 4) hit = blocks.some(q => door[0] + dx * t > q.x && door[0] + dx * t < q.x + q.w && door[1] + dy * t > q.y && door[1] + dy * t < q.y + q.h * .88);   // 不從設施的圖上踩過去
                     if (hit) continue;
@@ -1190,7 +1218,7 @@
                 X.FAC_KEYS.forEach(k => {
                     const lv = X.level(S, k), tr = trace && trace[k], on = !!tr && lv; let el = traceEls[k];
                     if (!on) { if (el) el.hidden = true; return; }
-                    const w = traceRoute(k, lv), b = w.best, n = Math.max(2, Math.min(18, Math.round((b.d - 8) / (7 * FU)))), gap = Math.max(6 * FU, Math.min(8 * FU, (b.d - 8) / n));   // 從浪花線一路走到門口：步數照距離算，每步 6～8 格
+                    const rs = k === 'resort', rw = rs ? resortSteps(lv) : null, w = rs ? rw : traceRoute(k, lv), b = w.best || { d: 0, dir: [0, 1], sea: true }, n = rs ? Math.max(1, rw.steps.length) : Math.max(2, Math.min(18, Math.round((b.d - 8) / (7 * FU)))), gap = Math.max(6 * FU, Math.min(8 * FU, (b.d - 8) / n));   // 從浪花線一路走到門口：步數照距離算，每步 6～8 格（度假村照找出來的路）
                     if (!el || el.dataset.n !== String(n)) {
                         if (el) el.remove();
                         el = traceEls[k] = document.createElement('div'); el.className = 'thief'; el.dataset.n = n; el.innerHTML = '<i></i>'.repeat(n) + '<i class="coin"></i><b></b>';
@@ -1202,7 +1230,14 @@
                     const turn = Math.abs(dx) > Math.abs(dy) * 1.2 ? (dx > 0 ? ' tl' : ' tr') : (dy > 0 ? '' : ' tflip');   // 往門口走的方向是 (-dx, -dy)：腳尖朝那邊
                     const kids = el.children, fw = 2 * FU * s2, fh = 6 * FU * s2;
                     for (let i = 0; i < n; i++) {   // i = 0 在浪花線
-                        const d = b.d - 3 - i * gap, side = i % 2 ? 1 : -1, x = w.door[0] + dx * d + nx * side * 1.5 * FU, y = w.door[1] + dy * d + ny * side * 1.5 * FU, c = kids[i];
+                        const c = kids[i], side = i % 2 ? 1 : -1;
+                        if (rs) {   // 度假村：沿著找到的路，左右腳錯開
+                            const st = rw.steps[i]; if (!st) { c.hidden = true; continue; } c.hidden = false;
+                            const L = Math.hypot(st.dx, st.dy) || 1, ux = st.dx / L, uy = st.dy / L, x = st.x - uy * side * 1.5 * FU, y = st.y + ux * side * 1.5 * FU, [sx, sy] = px(x, y);
+                            c.className = (i < 2 ? 'wet' : '') + (Math.abs(ux) > Math.abs(uy) * 1.2 ? (ux > 0 ? ' tl' : ' tr') : (uy > 0 ? '' : ' tflip'));
+                            c.style.width = fw + 'px'; c.style.height = fh + 'px'; c.style.left = (sx - fw / 2) + 'px'; c.style.top = (sy - fh / 2) + 'px'; continue;
+                        }
+                        const d = b.d - 3 - i * gap, x = w.door[0] + dx * d + nx * side * 1.5 * FU, y = w.door[1] + dy * d + ny * side * 1.5 * FU;
                         const ok = owned(x, y) && !X.inSea(x, y) && d > 4; c.hidden = !ok; if (!ok) continue;
                         const [sx, sy] = px(x, y); c.className = (i < 2 && b.sea ? 'wet' : '') + turn;
                         c.style.width = fw + 'px'; c.style.height = fh + 'px'; c.style.left = (sx - fw / 2) + 'px'; c.style.top = (sy - fh / 2) + 'px';
@@ -1339,6 +1374,7 @@
             let world = null, out = null, vw = 0, vh = 0, dpr = 1;
             const cam = { x: 0, y: 0, s: 1, base: 1 };
             let sel = null;   // { t: 'plot', p } | { t: 'fac', k }
+            let sitetagEl = null, sitetagOn = false, sitetagAt = null;   // 度假村工地木牌上的「可蓋」（placeSiteTag）
             function size() {
                 const r = view.getBoundingClientRect(); dpr = Math.min(3, window.devicePixelRatio || 1);
                 const w = Math.round(r.width), h = Math.round(r.height);
@@ -1372,7 +1408,20 @@
             function refocus() {
                 if (!sel || !card.classList.contains('on')) return;
                 if (sel.t === 'plot') focus(...X.lotCenter(sel.p));
-                else { const r = X.rect(sel.k, Math.max(1, X.level(S, sel.k))); focus(r.x + r.w / 2, r.y + r.h / 2); }
+                else focusFac(sel.k);
+            }
+            // 設施卡片打開時：整個虛線框要在卡片上面；度假村放大時比畫面寬，就縮到剛好塞進寬度（第二輪審稿）
+            function focusFac(k) {
+                requestAnimationFrame(() => {
+                    const r = siteR(k), pad = 8;
+                    if (k === 'resort' && zoomed() && (r.w + pad * 2) * cam.s > vw) { const cx = r.x + r.w / 2; cam.s = Math.max(cam.base, vw / (r.w + pad * 2)); cam.x = cx - vw / 2 / cam.s; }
+                    const fw = (r.w + pad * 2) * cam.s, L = (r.x - pad - cam.x) * cam.s;
+                    if (fw <= vw && (L < 0 || L + fw > vw)) cam.x = r.x + r.w / 2 - vw / 2 / cam.s;
+                    const ch = card.classList.contains('on') ? card.offsetHeight + 20 : 0, avail = vh - ch - 8, fh = (r.h + pad * 2) * cam.s, top = (r.y - pad - cam.y) * cam.s;
+                    if (top < 0 || top + fh > avail) cam.y = fh <= avail ? r.y + r.h / 2 - avail / 2 / cam.s : r.y - pad;
+                    const keepY = cam.y; clampCam(); if (ch) cam.y = keepY;   // 卡片開著：島的邊邊拖不出去的限制先放掉，框才推得到卡片上面（關卡片時會擺回來）
+                    draw();
+                });
             }
             const zoomed = () => cam.s > cam.base * 1.05;
 
@@ -1444,10 +1493,12 @@
                 draw();
             }
 
+            // 度假村多出來那位躺在沙灘上的客人（純好看）：作客的人看到自己；島主看到最近來蓋章的那位（沒有就不畫）
+            function resortVisitor() { if (VISIT) return (window.Line && Line.profile && Line.profile.name) || (PREVIEW ? '試玩的你' : '你'); return (hostBook && hostBook.lastName) || ''; }
             function rebuild(refit) {
                 out = D.render(S, { canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail(), xmas: seasonShow('xmas'), cny: seasonShow('cny'), duanwu: seasonShow('duanwu'), qixi: seasonShow('qixi'), zhongqiu: seasonShow('zhongqiu'), halloween: seasonShow('halloween') });
                 isleBuild();
-                fx = XiaodaoFX.make(S, out, { waves: !calm });
+                fx = XiaodaoFX.make(S, out, { waves: !calm, visitor: resortVisitor });
                 seaPat = { day: null, night: null }; marksN = null;
                 $('loading').hidden = true;
                 renderTop();
@@ -1496,14 +1547,21 @@
                 let pinAt = null;
                 if (sel && sel.t === 'plot') { tint(X.plotInfo(S, sel.p).plots || [sel.p], 'rgba(255,255,255,.32)'); pinAt = D.lockAt(S, sel.p); }
                 if (sel && sel.t === 'fac') {
-                    const lv = X.level(S, sel.k), r = X.rect(sel.k, Math.max(1, lv)), info = VISIT ? {} : X.facInfo(S, sel.k);   // 作客：不畫「升級要用的地」（紅色）
-                    if (info.miss) tint(info.miss, 'rgba(179,58,47,.28)');
+                    const lv = X.level(S, sel.k), r = siteR(sel.k), info = VISIT ? {} : X.facInfo(S, sel.k);   // 作客：不畫「升級要用的地」（紅色）
+                    const rmiss = !VISIT && sel.k === 'resort' && !lv ? resortChecks()[2].miss : null;   // 度假村還沒蓋：碼頭不夠時也把缺的南岸的地標紅
+                    if (info.miss || (rmiss && rmiss.length)) tint(info.miss || rmiss, 'rgba(179,58,47,.28)');
                     ctx.lineWidth = 2 / cam.s; ctx.setLineDash([5 / cam.s, 3 / cam.s]); ctx.strokeStyle = '#fff';
-                    ctx.strokeRect(r.x - 2, r.y - 2, r.w + 4, r.h + 4); ctx.setLineDash([]);
+                    if (r.shoreS != null && !lv) {   // 度假村的工地：陸地那段白色虛線，伸進海裡那段淡一點、短一點
+                        const x0 = r.x - 2, x1 = r.x + r.w + 2, y0 = r.y - 2, ys = r.shoreS, y1 = r.y + r.h + 2;
+                        ctx.beginPath(); ctx.moveTo(x0, ys); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1); ctx.lineTo(x1, ys); ctx.stroke();
+                        ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.4 / cam.s; ctx.setLineDash([3 / cam.s, 4 / cam.s]);
+                        ctx.beginPath(); ctx.moveTo(x0, ys); ctx.lineTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, ys); ctx.stroke();
+                    } else ctx.strokeRect(r.x - 2, r.y - 2, r.w + 4, r.h + 4);
+                    ctx.setLineDash([]);
                     // 空的車位／泊位／機位：點設施時才畫白色虛線框（2026-11-26：圖裡不再畫，平常太搶眼又斷斷續續）
                     if (lv && X.FAC[sel.k].slots) { ctx.lineWidth = 1.2 / cam.s; ctx.setLineDash([3 / cam.s, 2 / cam.s]); ctx.strokeStyle = 'rgba(243,241,236,.9)';
                         X.slotsOf(S, sel.k).forEach(sl => { if (!sl.v) ctx.strokeRect(sl.x + .5, sl.y + .5, sl.w - 1, sl.h - 1); }); ctx.setLineDash([]); }
-                    if (info.miss && info.next) { const r2 = X.rect(sel.k, info.next); ctx.strokeStyle = 'rgba(179,58,47,.9)'; ctx.setLineDash([3 / cam.s, 3 / cam.s]); ctx.strokeRect(r2.x, r2.y, r2.w, r2.h); ctx.setLineDash([]); }
+                    if (info.miss && info.next && !(r.shoreS != null && !lv)) { const r2 = X.rect(sel.k, info.next); ctx.strokeStyle = 'rgba(179,58,47,.9)'; ctx.setLineDash([3 / cam.s, 3 / cam.s]); ctx.strokeRect(r2.x, r2.y, r2.w, r2.h); ctx.setLineDash([]); }
                 }
                 // 換車／看船：每一格框起來（選到的朱色；要停的那台停不進去的格子紅色虛線）
                 if (park) {
@@ -1558,7 +1616,7 @@
             $('dn').onclick = () => { const t = document.querySelector('.theme-toggle'); if (t) t.click(); else document.documentElement.classList.toggle('night'); };
             new MutationObserver(() => { dnLabel(); draw(); if (typeof roomOn !== 'undefined' && roomOn) renderRoom(); if (typeof doorOn !== 'undefined' && doorOn) renderDoor(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
             dnLabel();
-            if (PREVIEW || BETA) window.__xiaodao = { act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
+            if (PREVIEW || BETA) window.__xiaodao = { traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
             // 設施卡片的「出去一趟」
             const TRIP = { garage: '開一台出去兜風', dock: '開一艘出海繞一圈', airfield: '飛一架起來', launchpad: '發射' };
             const TRIP_V = { garage: '看它開出去兜一圈', dock: '看它出海繞一圈', airfield: '看它飛一圈', launchpad: '看它發射' };   // 作客：主人的車船，看看就好
@@ -1584,7 +1642,7 @@
                 if (pinch) { if (pts.size < 2) pinch = null; drag = null; return; }
                 if (!drag) return; const d = drag; drag = null; if (d.moved) return;
                 const p = pos(e), now = performance.now();
-                if (!park && now - lastTap.t < 320 && Math.hypot(p[0] - lastTap.x, p[1] - lastTap.y) < 30) { lastTap.t = 0; zoomAt(zoomed() ? cam.base : cam.base * 2.2, p[0], p[1]); return; }
+                if (!park && now - lastTap.t < 320 && Math.hypot(p[0] - lastTap.x, p[1] - lastTap.y) < 30) { lastTap.t = 0; const zin = !zoomed(); zoomAt(zin ? cam.base * 2.2 : cam.base, p[0], p[1]); if (zin && sel && sel.t === 'fac' && card.classList.contains('on')) focusFac(sel.k); return; }   // 點兩下放大：選著設施就把整個框放進畫面（度假村太寬就縮到剛好塞進寬度）
                 lastTap = { t: now, x: p[0], y: p[1] };
                 tapAt(cam.x + p[0] / cam.s, cam.y + p[1] / cam.s);
             };
@@ -1600,9 +1658,11 @@
                     park.slot = sl ? sl.i : null; openParkCard(); draw(); return;
                 }
                 if (isleLay) { const h = isleLay.hit; if (wx >= h.x && wx < h.x + h.w && wy >= h.y && wy < h.y + h.h) { openIsle(); return; } }   // 功德・山
+                { const va = fx && fx.visitorAt && fx.visitorAt(); if (va && Math.hypot(wx - va[0], wy - va[1]) < Math.max(6, 22 / cam.s)) { showToast(VISIT ? '你在沙灘上躺了一下，差點不想搭船回家' : `${resortVisitor()} 在沙灘上睡著了，說不想搭船回去`); return; } }   // 度假村沙灘上那位客人（點的範圍跟著縮放，手指至少 22px）
+                if (!VISIT && sitetagOn && sitetagAt && Math.hypot(wx - sitetagAt[0], wy - sitetagAt[1]) < Math.max(5, 18 / cam.s)) { sel = { t: 'fac', k: 'resort' }; openFac('resort'); draw(); focusFac('resort'); return; }
                 // 設施（蓋好的、或可以蓋的工地）
-                const hit = X.FAC_KEYS.slice().reverse().find(k => { const lv = X.level(S, k); if (!lv && !siteVisible(k)) return false; const r = X.rect(k, Math.max(1, lv)); return wx >= r.x && wx < r.x + r.w && wy >= r.y && wy < (r.shore != null && !lv ? r.shore : r.y + r.h); });
-                if (hit && !(VISIT && !X.level(S, hit))) { sel = { t: 'fac', k: hit }; openFac(hit); draw(); const r = X.rect(hit, Math.max(1, X.level(S, hit))); focus(r.x + r.w / 2, r.y + r.h / 2); return; }   // 作客：只有蓋好的設施點得到
+                const hit = X.FAC_KEYS.slice().reverse().find(k => { const lv = X.level(S, k); if (!lv && !siteVisible(k)) return false; const r = siteR(k); return wx >= r.x && wx < r.x + r.w && wy >= r.y && wy < (r.shore != null && !lv ? r.shore : r.y + r.h); });
+                if (hit && !(VISIT && !X.level(S, hit))) { sel = { t: 'fac', k: hit }; openFac(hit); draw(); focusFac(hit); return; }   // 作客：只有蓋好的設施點得到
                 if (VISIT) { closeCard(); return; }   // 作客：地不能買
                 const cx = Math.floor(wx / X.C), cy = Math.floor(wy / X.C);
                 const p = cx >= 0 && cy >= 0 && cx < X.GW && cy < X.GH ? X.world().id[cy * X.GW + cx] : -1;
@@ -1610,6 +1670,8 @@
                 if (p >= 0 && X.island(S).plots.includes(p)) { closeCard(); return; }
                 closeCard();
             }
+            // 工地的範圍：度假村還沒蓋時照第伍階那麼大（規則的 site: 'max'）；蓋了就是現在那一階
+            const siteR = k => { const lv = X.level(S, k), f = X.FAC[k]; return X.rect(k, lv || (f.site === 'max' ? f.levels.length : 1)); };
             const siteVisible = k => { if (VISIT) return false; const i = X.facInfo(S, k); return !X.level(S, k) && (i.ok || !!i.miss || i.price != null && i.needTier == null); };
 
             // ----- 卡片 -----
@@ -1625,7 +1687,7 @@
             $('cdim').onclick = () => closeCard();
             function unlockText(ti) {
                 const t = X.TIERS[ti], prev = X.TIERS[ti - 1] || { cap: {} }, out2 = [];
-                X.FAC_KEYS.forEach(k => { const a = prev.cap[k] || 0, b = t.cap[k] || 0; if (b > a) out2.push(a ? `${X.FAC[k].name}到「${X.FAC[k].levels[b - 1]}」` : `可以蓋${X.FAC[k].name}`); });
+                X.FAC_KEYS.forEach(k => { const a = prev.cap[k] || 0, b = t.cap[k] || 0; if (X.FAC[k].closed && !X.level(S, k)) return; if (b > a) out2.push(a ? `${X.FAC[k].name}到「${X.FAC[k].levels[b - 1]}」` : `可以蓋${X.FAC[k].name}`); });
                 return out2.join('、');
             }
             function openPlot(p) {
@@ -1655,7 +1717,7 @@
                 const lv = X.level(S, k), f = X.FAC[k], i = X.facInfo(S, k);
                 let note = '', btn = '';
                 if (i.max) note = '已經蓋到最高了。';
-                else if (i.ok) btn = `<button type="button" class="btn main" data-a="build" ${money < i.price ? 'disabled' : ''}>${money < i.price ? '錢包不夠' : (lv ? '升級' : '蓋') + `：${i.name} ${fmt(i.price)}`}</button>`;
+                else if (i.ok) btn = `<button type="button" class="btn main two" data-a="build" ${money < i.price ? 'disabled' : ''}>${money < i.price ? '錢包不夠' : `<span>${lv ? '升級' : '蓋'}：${i.name}</span> <span class="b2">${fmt(i.price)}</span>`}</button>`;   // 窄螢幕固定兩行（第二輪審稿：375 寬「升級：絆・度假村 $9,000,000」擠成一團）
                 else if (i.miss) {   // 工地的地還沒買齊：卡片上直接買（不用在地圖上瞄準那一小塊）
                     const q = i.miss.find(p => X.plotInfo(S, p).ok), pi = q != null ? X.plotInfo(S, q) : null;
                     // 新手試玩：剛蓋好，卡片就寫「工地還差 1 塊地」，以為蓋失敗 → 蓋好的寫成「下一階要更大的地」，「工地」兩個字不用了
@@ -1665,10 +1727,17 @@
                     card.dataset.lot = q != null ? q : '';
                 }
                 else { note = whyText(i, lv) + '。'; btn = `<button type="button" class="btn main" disabled>${lv ? '升級' : '蓋'}：${i.name} ${fmt(i.price)}</button>`; }
+                let ck = '';
+                if (k === 'resort' && !lv) {   // 度假村（2026-12-07）：三個條件一次列出來（● 夠了、○ 還沒），按鈕換成下一步要去哪
+                    const cs = resortChecks(), bad = cs[1].ok ? cs.find(c => !c.ok) : cs[1];   // 島的等級不夠，碼頭也升不到遊艇碼頭：先引導去買地
+                    note = '蓋在內灣南岸的海邊，從幾把陽傘開始，一路開成有溫泉的度假村。';
+                    ck = `<ul class="cklist">${cs.map(c => `<li class="${c.ok ? '' : 'no'}"><i>${c.ok ? '●' : '○'}</i>${c.txt}</li>`).join('')}</ul>`;
+                    if (bad) btn = `<button type="button" class="btn main" data-a="next" data-go="${bad.go}">${bad.go === 'dock' ? '去碼頭看看' : '去買地'}</button>`;
+                }
                 const sl = lv && f.slots ? X.slotsOf(S, k) : null;
                 card.innerHTML = `<h2>${lv ? f.levels[lv - 1] : f.name + '・空地'}${lv ? `<span class="seal lvseal">${NUM[lv]}</span>` : ''}</h2>
                     <p class="line">${f.name}・${facLine(k)}</p>
-                    ${note ? `<p class="note">${note}</p>` : ''}
+                    ${note ? `<p class="note">${note}</p>` : ''}${ck}
                     <div class="rbox" data-k="${k}">${rentLines(k, i)}</div>
                     ${k === 'house' && lv ? `<button type="button" class="btn" data-a="in" style="width:100%;margin-top:12px">回家・${X.floorsOf(S).reduce((n, f) => n + f.rooms.length, 0)} 間・擺了 ${S.items.filter(t => X.FURN[t.key] && t.in !== 'depot').length} 件家具</button>` : ''}
                     ${sl && TRIP[k] && fx && fx.can(k) ? `<button type="button" class="btn" data-a="trip" style="width:100%;margin-top:12px">${TRIP[k]}</button>` : ''}
@@ -1682,12 +1751,30 @@
                 const tb = card.querySelector('[data-a=trip]'); if (tb) tb.onclick = () => goTrip(k);
                 const b = card.querySelector('[data-a=build]'); if (b) b.onclick = () => act({ t: 'build', k });
                 const lb = card.querySelector('[data-a=lot]'); if (lb) lb.onclick = () => act({ t: 'plot', p: +card.dataset.lot, f: k });
+                const nb = card.querySelector('[data-a=next]'); if (nb) nb.onclick = () => goNext(nb.dataset.go);
+            }
+            // 度假村的三個條件：碼頭蓋到遊艇碼頭、島到「參」、南岸的地（壹階要的那幾塊）
+            function resortChecks() {
+                const f = X.FAC.resort, D = X.FAC.dock, dn = f.needs.dock, dl = X.level(S, 'dock'), t = X.tierOf(S), ti = X.TIERS.findIndex(x => (x.cap.resort || 0) >= 1);
+                const left = Math.max(0, X.TIERS[ti].n - X.island(S).plots.length), own = new Set(X.island(S).plots), miss = X.needPlots('resort', 1).plots.filter(p => !own.has(p));
+                return [
+                    { ok: dl >= dn, go: 'dock', txt: `碼頭：${D.levels[dn - 1]}${dl >= dn ? '' : `（現在：${dl ? D.levels[dl - 1] : '還沒蓋'}）`}` },
+                    { ok: t >= ti, go: 'tier', txt: `島：${X.TIERS[ti].name}${t >= ti ? '' : `（現在：${X.TIERS[t].name}，再買 ${left} 塊地）`}` },
+                    { ok: !miss.length, go: 'lot', miss, txt: miss.length ? `南岸的地：還差 ${miss.length} 塊（地圖上紅色的）` : '南岸的地' },
+                ];
+            }
+            // 卡片上「下一步」：去碼頭（鏡頭移過去、開碼頭的卡片）、去買地（買得到就開那塊地的卡片，買不到開商店的「地」）
+            function goNext(go) {
+                if (go === 'dock') { closeCard(); sel = { t: 'fac', k: 'dock' }; openFac('dock'); draw(); focusFac('dock'); return; }
+                const q = go === 'lot' ? resortChecks()[2].miss.find(p => X.plotInfo(S, p).ok) : null;
+                if (q != null) { closeCard(); sel = { t: 'plot', p: q }; openPlot(q); draw(); focus(...X.lotCenter(q)); return; }
+                closeCard(); openSheet('shop', 'plot');
             }
             // 作客：設施卡片只寫是什麼、停了哪些；家可以去家門口，車庫碼頭可以叫一台出去（只是動畫）。不寫金庫、租金、升級
             function visitFac(k) {
                 const lv = X.level(S, k), f = X.FAC[k], sl = f.slots ? X.slotsOf(S, k) : null, vs = sl ? sl.filter(q => q.v).map(q => X.VEH[q.v].name) : [];
                 const rooms = X.floorsOf(S).reduce((n, fl) => n + fl.rooms.length, 0), nf = S.items.filter(t => X.FURN[t.key] && /^room:/.test(t.in)).length;
-                const note = k === 'house' ? `${rooms} 間・擺了 ${nf} 件家具` : sl ? (vs.length ? `${k === 'launchpad' ? '立著' : '停著'}：${vs.slice(0, 4).join('、')}${vs.length > 4 ? ` 等 ${vs.length} ${KIND[k].u}` : ''}` : `還沒有${KIND[k].n}`) : '';
+                const note = k === 'resort' ? '海邊的度假村。客人在沙灘上曬太陽，水上屋一間一間亮著燈。' : k === 'house' ? `${rooms} 間・擺了 ${nf} 件家具` : sl ? (vs.length ? `${k === 'launchpad' ? '立著' : '停著'}：${vs.slice(0, 4).join('、')}${vs.length > 4 ? ` 等 ${vs.length} ${KIND[k].u}` : ''}` : `還沒有${KIND[k].n}`) : '';
                 const trip = sl && TRIP_V[k] && fx && fx.can(k);
                 vcardOpen(`<h2>${f.levels[lv - 1]}<span class="seal lvseal">${NUM[lv]}</span></h2>
                     <p class="line">${f.name}・${facLine(k)}</p>
@@ -1750,8 +1837,18 @@
                 isleTagEl.innerHTML = `<span class="pp"><span class="sl">廟</span>功德・山<em>${todo}</em></span><span class="str"></span>`;
                 placeTags();
             }
+            // 度假村的工地：三個條件都夠了，木牌上蓋一個朱色的「可蓋」（輕輕晃；點了開卡片）
+            function placeSiteTag(off) {
+                const sg = out && out.signs && out.signs.resort;
+                sitetagOn = !VISIT && !!sg && !X.level(S, 'resort') && X.facInfo(S, 'resort').ok; sitetagAt = sg ? [sg[0] + 5, sg[1] + 2] : null;
+                if (!sitetagOn) { if (sitetagEl) sitetagEl.hidden = true; return; }
+                if (!sitetagEl) { sitetagEl = document.createElement('div'); sitetagEl.className = 'sitetag'; sitetagEl.innerHTML = '<b>可蓋</b>'; sitetagEl.onclick = e => { e.stopPropagation(); sel = { t: 'fac', k: 'resort' }; openFac('resort'); draw(); focusFac('resort'); }; $('rtags').appendChild(sitetagEl); }
+                sitetagEl.hidden = false; sitetagEl.style.visibility = off || (sel && sel.k === 'resort') ? 'hidden' : '';
+                sitetagEl.style.left = ((sitetagAt[0] - cam.x) * cam.s) + 'px'; sitetagEl.style.top = ((sitetagAt[1] - 1 - cam.y) * cam.s) + 'px';
+            }
             function placeTags() {
                 const off = park || roomOn;
+                placeSiteTag(off);
                 {   // 島上的家：有新客人蓋章就一顆小紅點（拜訪小島第二階段審稿）
                     const hd = $('hdot'), lv = X.level(S, 'house'), n = lv ? bookUnseen() + cardUnseen() : 0; hd.hidden = !n || off;
                     if (n) { const r = X.rect('house', lv); hd.style.left = ((r.x + r.w - 6 - cam.x) * cam.s) + 'px'; hd.style.top = ((r.y + 6 - cam.y) * cam.s) + 'px'; }
@@ -1773,6 +1870,7 @@
                 dock: [['開出去十分鐘就暈船了，<br>但夕陽值得。', '吐了一次的旅人'], ['船長說他其實是青江菜，我信了。', '好騙的旅人'], ['海很藍，藍到我忘了回訊息。', '失聯一下午的旅人']],
                 airfield: [['第一次坐小飛機，<br>從上面看，島像一片葉子。', '坐了十五分鐘的旅人'], ['駕駛一直講冷笑話，風景很好。', '笑不太出來的旅人'], ['降落的時候我抓著隔壁的手，<br>隔壁是陌生人。', '交到朋友的旅人']],
                 launchpad: [['從上面看地球，<br>二十七樓的燈還亮著。', '回到地面的旅人'], ['無重力的時候，<br>我的頭髮終於有型了。', '剛洗完頭的旅人'], ['太空很安靜，<br>安靜到聽得見自己在想早餐。', '餓了的旅人']],
+                resort: [['躺椅曬得熱熱的，<br>醒來的時候太陽已經換邊了。', '曬成兩種顏色的旅人'], ['暖簾上那個字，<br>看了一整個下午。', '想家的旅人'], ['在水上屋睡一晚，<br>整夜都聽得到內灣在呼吸。', '不想退房的旅人']],
             };
             const dur = h => { const m = Math.round(h * 60); return m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分`; };
             function collectRent(k, fromTag) {
@@ -2032,15 +2130,18 @@
                 $('stabs').innerHTML = TABS[smode].map(([k, n, l]) => `<button type="button" class="stab ${l ? 'later' : ''} ${k === stab ? 'on' : ''}" data-s="${k}">${n}</button>`).join('');
                 const body = $('sheetBody'), t = X.tierOf(S), n = X.island(S).plots.length;
                 if (smode === 'shop' && stab === 'fac') {
-                    body.innerHTML = X.FAC_KEYS.map(k => {
+                    // 第二輪審稿（度假村）：大標題固定設施的名字、小字「第參階・民宿・絆」；能蓋、能升級的排前面，「最高了」排最後
+                    const rank = k => { const i = X.facInfo(S, k); return i.ok ? 0 : i.max ? 2 : 1; };
+                    body.innerHTML = X.FAC_KEYS.filter(k => !(X.FAC[k].closed && !X.level(S, k))).map((k, n) => [k, n]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([k]) => {
                         const f = X.FAC[k], lv = X.level(S, k), i = X.facInfo(S, k), showLv = lv || 1;
-                        const can = i.ok && money >= i.price;
+                        const can = i.ok && money >= i.price, go = !i.ok && !i.max;   // 條件不夠：按了回地圖、開那個設施的卡片（卡片上寫差什麼、下一步去哪）
                         const label = i.max ? '最高了' : !i.ok ? (i.needTier != null ? `島「${X.TIERS[i.needTier].name}」` : i.miss ? `差 ${i.miss.length} 塊地` : '還不能蓋') : money < i.price ? '錢包不夠' : `${lv ? '升級' : '蓋'}<br>${fmt(i.price)}`;
-                        return `<div class="row"><div class="thumb ${k === 'dock' ? 'sea' : ''}"><img src="assets/xiaodao/${k}${showLv}.png" alt=""></div>
-                            <div class="info"><p class="nm">${lv ? f.levels[lv - 1] : f.name}</p><p class="sm">${facLine(k)}</p><p class="sm">${i.max ? '' : `下一階：${i.name} ${fmt(i.price)}${!i.ok ? '・' + whyText(i, lv) : ''}`}</p></div>
-                            <button type="button" class="buy" data-k="${k}" ${can ? '' : 'disabled'}>${label}</button></div>`;
+                        const dots = `<span class="dots">${f.levels.map((n, j) => `<i class="${j < lv ? 'on' : ''}"></i>`).join('')}</span>`;
+                        return `<div class="row"><div class="thumb ${k === 'dock' || k === 'resort' ? 'sea' : ''}"><img src="assets/xiaodao/${k}${showLv}.png" alt=""></div>
+                            <div class="info"><p class="nm">${f.name}</p><p class="sm">${dots} ${lv ? `第${NUM[lv]}階・${f.levels[lv - 1]}` : '還沒蓋'}</p><p class="sm">${i.max ? '已經蓋到最高了' : `下一階：${i.name} ${fmt(i.price)}${!i.ok ? '・' + whyText(i, lv) : ''}`}</p></div>
+                            <button type="button" class="buy ${go ? 'go' : ''}" data-k="${k}" ${can || go ? '' : 'disabled'}>${label}</button></div>`;
                     }).join('') + LEGAL;
-                    body.querySelectorAll('.buy[data-k]').forEach(b => b.onclick = () => { act({ t: 'build', k: b.dataset.k }); });
+                    body.querySelectorAll('.buy[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; if (b.classList.contains('go')) { closeSheet(); sel = { t: 'fac', k }; openFac(k); draw(); focusFac(k); return; } act({ t: 'build', k }); });
                 } else if (smode === 'shop' && stab === 'plot') {
                     const nextP = X.plotPrice(X.island(S).bought + 1);
                     // 2026-12-02 使用者：「這邊字太多，閱讀不友善」→ 只留三件事：下一塊多少錢、離下一級還差幾塊（進度條）、下一級解鎖什麼；全部等級收進「看全部等級」
@@ -2162,6 +2263,7 @@
                 dock: { 1: '蓋了小木台。站在上面看海，覺得自己很有錢（其實沒有）。', 2: '小木台往海裡伸出去，變成木棧橋。走到盡頭坐下，腳剛好碰不到水。', 3: '蓋成漁港碼頭，多了繫船柱和一排漁網。海鷗開始固定來報到。', 4: '升成遊艇碼頭，浮橋一格一格排好。鄰居經過都放慢腳步，假裝沒在看。', 5: '整片海灣圍起來，成了私人港灣。浪到這裡也安靜了，大概是被氣場嚇到。' },
                 airfield: { 1: '整出一片草地起降場。草剪得很平，海鳥比飛機先來降落。', 2: '草地鋪成水泥、漆上大大的 H，升成直升機坪。從天上看，島終於有個簽名了。', 3: '蓋了小機場，跑道拉長、多一座小塔台。塔台裡只有我，自己跟自己說可以降落。', 4: '升成私人機場，跑道邊的燈一盞一盞亮起來。晚上看，像一條掛進海裡的項鍊。', 5: '航空站落成。有候機室、有廣播，雖然廣播只會喊我的名字。' },
                 launchpad: { 1: '小發射架立起來了。鄰居問是不是要去月球，我說先去 28 樓看看。', 2: '發射架長高成發射塔。爬到頂端看出去，27 樓變得好小。', 3: '太空港完工。島上最貴的一塊地，現在通往天上。' },
+                resort: { 1: '海邊插了幾把陽傘。椰子攤的老闆說，第一杯算你的。', 2: '衝浪小屋開張了。衝浪板還靠在牆上，第一個客人已經抱著板子衝進海裡。', 3: '27 樓的絆在海邊開了分店。暖簾掛上去的時候，風剛好停了。', 4: '棧橋伸進內灣，接了三間水上屋。從家裡的窗戶看得到。', 5: '絆・度假村開幕了。風呂冒著熱氣，水上屋沿著棧橋彎成一道弧，老闆自己也想來住一晚。' },   // 度假村（2026-12-07，resort.md 定的五句）
             };
             const DIARY_TIER = { 1: '地圖變大，口袋變小。', 2: '從碼頭走回家，要走好一陣子了。', 3: '從海上看回來，已經認得出是自己的島。', 4: '最高了。站在島的最高處，想起一開始只有一頂帳篷。' };
             const DIARY_VEH1 = {
@@ -2204,6 +2306,7 @@
                 if (c === 'guest') return (GUEST_LINES[(Number(b) || 0) % GUEST_LINES.length])(String(a || '旅人'));   // 拜訪小島第二階段：有人來蓋章（畫的時候整行會過 esc）
                 if (c === 'guests') { const n = Number(a) || 1; return n === 1 ? '後來又來了一位朋友。' : n <= 4 ? `今天陸續又來了 ${n} 位朋友。` : `今天陸續又來了 ${n} 位朋友，門口都被踩出一條路了。`; }
                 if (c === 'plot1') return '買下第一塊地。海岸線往外長了一點，螃蟹好像有點不爽。';
+                if (c === 'resortok') return '內灣南岸的空地，可以插陽傘了。';   // 度假村的條件第一次湊齊（2026-12-07）
                 if (c === 'tier') { const u = unlockText(a); return `島升到「${(X.TIERS[a] || {}).name || ''}」。${u ? u + '。' : ''}${DIARY_TIER[a] || ''}`; }
                 if (c === 'build') { const f = X.FAC[a]; if (!f) return '蓋了點東西。'; return (DIARY_BUILD[a] || {})[b] || (b > 1 ? `${f.levels[b - 2]}升級成${f.levels[b - 1]}。` : `蓋了${f.levels[b - 1]}。`); }
                 if (c === 'veh1') { const v = X.VEH[a]; return v && DIARY_VEH1[v.fac] ? DIARY_VEH1[v.fac](v.name) : '買了第一台交通工具。'; }
@@ -3110,7 +3213,7 @@
                         const stolen = /[?&]nothief\b/.test(location.search) ? [] : [{ at: st0, amount: 2300, k: fk }];
                         if (!X.diary(S).some(e => e[1] === 'thief')) stolen.forEach(x => X.diaryThief(S, x.at, x.k, x.amount, 0));   // 試玩重新整理不要一直疊
                         if (stolen.length) adoptTrace({ [fk]: { at: st0, amt: 2300 } });
-                        hostBook = { last: demo.entries.reduce((n, x) => Math.max(n, x.at || 0), 0), likes: demo.likes, stamps: demo.entries.length, recent: demo.entries.map(x => x.at), cards: demo.cards.length, cardRecent: demo.cards.map(x => x.at), stolen }; hostBookUI(); placeTags(); hostNotify(); if (doorOn) renderDoor();
+                        hostBook = { last: demo.entries.reduce((n, x) => Math.max(n, x.at || 0), 0), lastName: (demo.entries.slice().sort((p, q) => (q.at || 0) - (p.at || 0))[0] || {}).name || '', likes: demo.likes, stamps: demo.entries.length, recent: demo.entries.map(x => x.at), cards: demo.cards.length, cardRecent: demo.cards.map(x => x.at), stolen }; hostBookUI(); placeTags(); hostNotify(); if (doorOn) renderDoor();
                     }).catch(() => { });
                 } else if (PREVIEW) hostBook = { last: 0, likes: 0, stamps: 0, recent: [], cards: 0, cardRecent: [] };
                 else hostNotify();

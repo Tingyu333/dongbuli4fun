@@ -63,8 +63,20 @@
       // 夜裡的燈（設計圖 lamp() 記的，圖裡座標＋種類：e 跑道邊燈、g 綠、r 紅、b 會閃的紅燈、w 暖燈、F 探照燈照的地方）
       lights: [[[51,20,'b'],[14,66,'w'],[35,28,'w'],[83,28,'w'],[65,56,'F']],[[10,0,'b'],[116,0,'b'],[43,0,'b'],[64,70,'w'],[110,72,'w'],[86,84,'F']],[[20,49,'w'],[103,0,'b'],[162,79,'g'],[188,79,'g'],[175,67,'g'],[175,91,'g'],[114,92,'w'],[162,94,'w'],[140,108,'F']]],
     },
+    // 度假村（2026-12-07，第六個設施）：內灣南岸，沙灘那一側在南島上、水上屋和棧橋往北伸進內灣（海岸線 y = 620 對齊，陸地在下：mode 'shoreS'）
+    // 圖從設計圖 docs/plans/jiayuan/resort-stages.html 畫（node tools/xiaodao/dump_resort.js），晚上另外疊 resort<級>n.png；
+    // guests：小客人的位置 [x, y, 種類]（swim 游泳、lie 躺著、stand 站著、surf 衝浪），steam：風呂蒸氣的位置（xiaodao-fx.js 畫成會動的）
+    // noLot：工地不併成一塊（地塊 61、62、63 照舊一塊一塊買，加了度假村之後別人的島買地的方式不變）；site: 'max'：還沒蓋的工地框照第伍階那麼大
+    resort: {
+      name: '度假村', mode: 'shoreS', ax: 380, ay: 620, door: 'b', needs: { dock: 4 }, noLot: true, site: 'max',
+      levels: ['海灘陽傘', '衝浪小屋', '民宿・絆', '水上屋', '絆・度假村'],
+      prices: [800000, 1500000, 3000000, 5000000, 9000000],
+      sprites: [[134,62,18], [122,62,20], [150,78,22], [180,107,49], [200,118,58]],
+      guests: [[[46,10,"swim"],[15,33,"lie"],[80,32,"lie"],[98,46,"stand"]],[[30,9,"surf"],[66,57,"stand"],[15,38,"lie"]],[[98,8,"swim"],[120,40,"lie"],[104,62,"stand"]],[[70,17,"swim"],[112,23,"stand"],[145,68,"lie"]],[[28,22,"swim"],[92,44,"stand"],[21,73,"swim"],[24,78,"swim"],[145,73,"swim"],[158,71,"swim"],[133,85,"lie"],[186,88,"stand"]]],
+      steam: [[],[],[],[],[[15,71],[20,75],[25,71]]],
+    },
   };
-  const FAC_KEYS = ['house', 'garage', 'dock', 'airfield', 'launchpad'];
+  const FAC_KEYS = ['house', 'garage', 'dock', 'airfield', 'launchpad', 'resort'];
 
   // 車、船（第二批）：從 vehicles.html、boats.html 畫出來的圖 assets/xiaodao/v/<key>.png；cls 是幾級（停得進同級以上的位子，買之前車庫／碼頭要蓋到同一級）
   const VEH = {
@@ -523,11 +535,11 @@
 
   // 島的等級：地塊（含一開始送的）幾塊升一階；2026-11-26 地塊大一倍後：送 9 塊、全部設施蓋到最高剛好要 23 塊（原本送 13、要 42），cap 是每種設施最高到幾級（0＝還不能蓋）
   const TIERS = [
-    { name: '壹', n: 0,  cap: { house: 2, garage: 2, dock: 2, airfield: 0, launchpad: 0 } },
-    { name: '貳', n: 11, cap: { house: 3, garage: 3, dock: 3, airfield: 2, launchpad: 0 } },
-    { name: '參', n: 14, cap: { house: 4, garage: 4, dock: 4, airfield: 3, launchpad: 0 } },
-    { name: '肆', n: 18, cap: { house: 5, garage: 5, dock: 5, airfield: 4, launchpad: 0 } },
-    { name: '伍', n: 23, cap: { house: 5, garage: 5, dock: 5, airfield: 5, launchpad: 3 } },
+    { name: '壹', n: 0,  cap: { house: 2, garage: 2, dock: 2, airfield: 0, launchpad: 0, resort: 0 } },
+    { name: '貳', n: 11, cap: { house: 3, garage: 3, dock: 3, airfield: 2, launchpad: 0, resort: 0 } },
+    { name: '參', n: 14, cap: { house: 4, garage: 4, dock: 4, airfield: 3, launchpad: 0, resort: 5 } },
+    { name: '肆', n: 18, cap: { house: 5, garage: 5, dock: 5, airfield: 4, launchpad: 0, resort: 5 } },
+    { name: '伍', n: 23, cap: { house: 5, garage: 5, dock: 5, airfield: 5, launchpad: 3, resort: 5 } },
   ];
   // 第 n 塊買的地（不算送的）：$2,000 × 1.1ⁿ，取到百位（第 1 塊 $2,200、第 10 塊約 $5,200、第 20 塊約 $1.35 萬、第 27 塊（到伍）約 $2.6 萬，買到伍加起來約 27 萬）
   // 2026-11-21 使用者說「土地太貴了」，從 $1,500 × 1.2ⁿ（買到伍約 123 萬、最後一塊 $20 萬）降成這個
@@ -616,12 +628,13 @@
     if (f.mode === 'br') { const gap = sh != null ? sh - h : 2; return { x: f.ax - w, y: f.ay - gap - h, w, h }; }
     if (f.mode === 'bl') return { x: f.ax, y: f.ay - h, w, h };
     if (f.mode === 'bc') return { x: Math.round(f.ax - w / 2), y: f.ay - h, w, h };
+    if (f.mode === 'shoreS') return { x: Math.round(f.ax - w / 2), y: f.ay - sh, w, h, shoreS: f.ay };   // 度假村：海岸線對齊、陸地在下（海在上）
     return { x: Math.round(f.ax - w / 2), y: f.ay - sh, w, h, shore: f.ay };   // shore：海岸線對齊
   }
   // 這一級要先有哪幾塊地（格子中心在圖裡的那幾格；碼頭只算岸上那段）
   function needPlots(key, lv) {
     const W = world(), r = rect(key, lv), out = new Set(), bad = [];
-    const y1 = r.shore != null ? r.shore : r.y + r.h, y0 = r.shore != null ? Math.min(r.y, r.shore - C) : r.y + 3;   // 碼頭：岸邊那一排格子一定要是陸地
+    const y1 = r.shore != null ? r.shore : r.y + r.h, y0 = r.shore != null ? Math.min(r.y, r.shore - C) : r.shoreS != null ? r.shoreS : r.y + 3;   // 碼頭：岸邊那一排格子一定要是陸地；度假村只算海岸線以下（陸地那段）
     for (let y = Math.floor(y0 / C); y < Math.ceil(y1 / C); y++) for (let x = Math.floor(r.x / C); x < Math.ceil((r.x + r.w) / C); x++) {
       const cx = (x + .5) * C, cy = (y + .5) * C;
       if (cx < r.x + 3 || cx > r.x + r.w - 3 || cy < y0 || cy > y1 - 1) continue;
@@ -634,7 +647,7 @@
   // 只是畫面上、點的時候當一塊：價錢、島的等級還是照裡面有幾塊算（一次買 n 塊 = 第 b+1～b+n 塊的價錢加起來），存檔也還是一塊一塊記。
   function makeLots() {
     const W = WORLD, of = new Array(W.P).fill(null), list = [], start = new Set(W.start);
-    FAC_KEYS.forEach(k => { const seen = new Set(); FAC[k].levels.forEach((_, l) => {
+    FAC_KEYS.forEach(k => { if (FAC[k].noLot) return; const seen = new Set(); FAC[k].levels.forEach((_, l) => {
       const ps = needPlots(k, l + 1).plots, inc = new Set(ps.filter(p => !seen.has(p) && !start.has(p) && !W.border[p] && !of[p])); ps.forEach(p => seen.add(p));
       inc.forEach(p => { if (of[p]) return; const g = [p], q = [p]; of[p] = g; while (q.length) { const c = q.pop(); W.nbLand[c].forEach(d => { if (inc.has(d) && !of[d]) { of[d] = g; g.push(d); q.push(d); } }); }
         g.sort((a, b) => a - b); if (g.length > 1) { g.k = k; g.lv = l + 1; list.push(g); } else of[p] = null; });
@@ -786,6 +799,7 @@
     const f = FAC[k]; if (!f) return { ok: false, why: '沒有這種設施' };
     const lv = level(s, k), max = f.levels.length;
     if (lv >= max) return { ok: false, lv, max: true, why: '已經是最高級了' };
+    if (f.closed && !lv) return { ok: false, lv, closed: true, why: `${f.name}還沒開放` };   // 還沒開放的設施（度假村：網頁沒開放時、後端不在試玩名單時設 closed）；已經蓋了的照常升級
     const nl = lv + 1, t = tierOf(s), cap = TIERS[t].cap[k] || 0, price = f.prices[nl - 1];
     const out = { lv, next: nl, name: f.levels[nl - 1], price };
     if (nl > cap) {
@@ -948,7 +962,7 @@
   // 島上的大事自己寫進存檔：items 裡一筆 { id: 'diary', key: 'diary', e: [[分鐘, 代號, 參數…], …], f: [寫過的「第一次」] }
   // 存檔只放代號，字是畫面照代號寫（之後改文案不用動存檔）。只記第一次和大事，最多留 DIARY_MAX 條（舊的先丟）。
   const DIARY_MAX = 60;
-  const DIARY_CODES = ['plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests', 'thief'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章；thief：前夫的備份鑰匙（2026-12-07）
+  const DIARY_CODES = ['plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests', 'thief', 'resortok'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章；thief：前夫的備份鑰匙（2026-12-07）
   function diaryOf(s) { let d = s.items.find(t => t.key === 'diary'); if (!d) { d = { id: 'diary', key: 'diary', e: [], f: [] }; s.items.push(d); } if (!Array.isArray(d.e)) d.e = []; if (!Array.isArray(d.f)) d.f = []; return d; }
   // 有朋友來蓋章（拜訪小島第二階段，2026-12-05，後端 visitStamp 叫）：同一天前 3 位各寫一行 ['guest', 名字, 第幾種寫法]，
   // 第 4 位起合併成同一天一行 ['guests', 又來了幾位]（拿掉舊的那行、放到最新），不洗版。同一天同一個名字只記一次（後端也只在那天第一次蓋章時叫）
@@ -991,6 +1005,8 @@
     else if (t === 'buyc') diaryAdd(s, now, 'cloth1', ['cloth1', k]);
     else if ((t === 'deco' || t === 'stair') && r.cost > 0) diaryAdd(s, now, 'deco1', ['deco1']);
     else if (t === 'casein') diaryAdd(s, now, 'case1', ['case1', k]);
+    // 度假村（2026-12-07）：碼頭、島的等級、南岸的地第一次湊齊（還沒蓋）就寫一行，只寫一次
+    if (FAC.resort && !FAC.resort.closed && !level(s, 'resort') && facInfo(s, 'resort').ok) diaryAdd(s, now, 'resortok', ['resortok']);
   }
   // 收租寫日記：第一次、單次滿 1 萬、滿 10 萬（rentCollect 會直接改 s，前端和後端的存檔都跟著寫）
   function diaryRent(s, k, amount, now) {
@@ -1197,8 +1213,8 @@
   // 收租（2026-12-01，企劃 docs/plans/jiayuan/rent.md）：蓋好的設施每小時自己有收入，各自存在自己的金庫，最多存 RENT_CAP_H 小時。
   // 每小時 ＝ 設施這一級的 RENT ＋ 停在這個設施位子上的車船飛機買價的萬分之 1.5（停在寄放處的、free 的（熱氣球、飛艇、火箭）不算）。
   // rent 是 { 設施: { at: 上次結算的毫秒, bank: 金庫裡的錢（可以有小數） } }；網頁試玩存在這支手機、正式存在後端（後端的時鐘）
-  const RENT = { house: [240, 600, 1350, 2700, 4500], garage: [120, 360, 750, 1500, 2850], dock: [120, 360, 900, 1950, 3600], airfield: [900, 2100, 3900, 6600, 9000], launchpad: [6000, 10500, 15000] };
-  const RENT_NAME = { house: '民宿房租', garage: '代客停車', dock: '遊艇出租', airfield: '觀光飛行', launchpad: '太空旅遊' };
+  const RENT = { house: [240, 600, 1350, 2700, 4500], garage: [120, 360, 750, 1500, 2850], dock: [120, 360, 900, 1950, 3600], airfield: [900, 2100, 3900, 6600, 9000], launchpad: [6000, 10500, 15000], resort: [9000, 15000, 24000, 36000, 52000] };
+  const RENT_NAME = { house: '民宿房租', garage: '代客停車', dock: '遊艇出租', airfield: '觀光飛行', launchpad: '太空旅遊', resort: '度假村' };
   const RENT_VEH = 0.00015, RENT_CAP_H = 12, RENT_TAG_H = 1;
   function rentRate(s, k, lv) {   // 每小時多少；lv 給了就算「蓋到那一級」的（升級卡片用，車船照現在停的）
     const L = lv == null ? level(s, k) : lv; if (!L) return { base: 0, veh: 0, total: 0 };
