@@ -395,6 +395,22 @@ window.CompanyRules = (() => {
     if (ind === 'loan' && !opt.easy) { c.principal = Math.max(100, Math.round(gross / 10) * 10); c.gross = Math.round(gross * LOAN_PAY); }   // 放款的本金＝原本的案子錢；利息多三成五（LOAN_PAY）
     return c;
   }
+  // 拉長工期（2026-12-07 使用者：大樓升滿了想接 8～12 小時的案子，選「接案時自己選工期」）：派人時把案子改成 8 或 12 小時
+  // 錢照長案子重算（每分鐘的錢跟本來就是那麼長的案子一樣，有九折、八五折），人數、條件不變；特好賺、急件、系列大案、教學、催收、踩點不能拉
+  const STRETCH_TO = [480, 720];
+  const stretchOpts = (c, stage) => {
+    if (!c || c.tutorial || c.easy || c.dun || c.scoutOf || ['super', 'rush', 'big'].includes(c.tag)) return [];
+    const m0 = c.stretched || c.m; if (!DURS.some(d => d.m === m0)) return [];
+    return STRETCH_TO.filter(m => m > m0 && m <= STAGES[stage].maxDur);
+  };
+  function stretch(c, m) {
+    const m0 = c.stretched || c.m, base = c.stretched ? c.base0 : c;
+    if (m === m0) return base;
+    const d0 = DURS.find(d => d.m === m0), d = DURS.find(x => x.m === m), f = (d.k * d.m) / (d0.k * d0.m);
+    const out = { ...base, m, gross: Math.round(base.gross * f), stretched: m0, base0: base };
+    if (base.principal) out.principal = Math.max(100, Math.round(base.principal * f / 10) * 10);
+    return out;
+  }
   // 教學案：雞塊、3 秒、一定成功
   const tutorialCase = now => ({ id: 'tut', client: 'nugget', title: '「不要沾醬」識別標誌', seriesNo: 0, m: .05, ppl: 1, req: [], tag: '', gross: 70, posted: now, expires: now + 864e5, tutorial: true });
 
@@ -516,5 +532,5 @@ window.CompanyRules = (() => {
   const incidentCost = (stage, k) => Math.round(STAGES[stage].base * 60 * 3 * k * 10) / 10 > 0 ? Math.max(100, Math.round(STAGES[stage].base * 60 * 3 * k / 10) * 10) : 100;
 
   return { api, STAGES, DURS, STATS, SPECIALS, SPECIES, COLORS, CLIENTS, INCIDENTS, EQUIP, EQUIP_BOOST, SALARY, BOARD_EVERY, BOARD_MAX, SUPER_LIFE, FREE_REFRESH, MAX_LV,
-    KINDS, kindOf, INDUSTRIES, IND_KEYS, indOf, jobsOf, isGray, GRAY_PAY, RAID, RAID_WHY, CLUB_TIP, CLUB_PRIME, clubPrime, needsScout, scoutCase, scoutResult, loanBad, dunCase, GANG_WRONG_PAY, GANG_PAY, LOAN_PAY, pick, fmt, dur, clock, odds, staffName, shares, expNeed, skillFits, expect, MAST_PAY, MAST_SPEED, mastOf, top, fixMast, newStaff, applicants, vipApplicants, hireFee, listFee, newCase, tutorialCase, plan, autoPick, start, settle, gainExp, trainPrice, overtimePrice, incidentCost };
+    KINDS, kindOf, INDUSTRIES, IND_KEYS, indOf, jobsOf, isGray, GRAY_PAY, RAID, RAID_WHY, CLUB_TIP, CLUB_PRIME, clubPrime, needsScout, scoutCase, scoutResult, loanBad, dunCase, GANG_WRONG_PAY, GANG_PAY, LOAN_PAY, stretchOpts, stretch, pick, fmt, dur, clock, odds, staffName, shares, expNeed, skillFits, expect, MAST_PAY, MAST_SPEED, mastOf, top, fixMast, newStaff, applicants, vipApplicants, hireFee, listFee, newCase, tutorialCase, plan, autoPick, start, settle, gainExp, trainPrice, overtimePrice, incidentCost };
 })();

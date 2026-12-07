@@ -27,7 +27,7 @@
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/company-office.js?v=20261125c"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/company-rules.js?v=20261207b"></script>
+    <script src="assets/company-rules.js?v=20261207c"></script>
     <script src="assets/company-themes.js?v=20261207a"></script>
     <style>
         .fb { font-family: var(--fb), sans-serif !important; letter-spacing: 0; }
@@ -742,14 +742,15 @@ html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-
     const R = CompanyRules, $ = id => document.getElementById(id);
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const OPEN = true;                                   // 2026-11-26 正式開放（關掉改 false：沒帶 ?preview／?live 的人看到「鐵捲門還在修」）
-    const PREVIEW = /[?&]preview\b/.test(location.search);                         // 試玩：試玩錢包、存在這支手機、不碰後端
+    const PREVIEW = /[?&]preview\b/.test(location.search);
+    const STRETCH_OPEN = false;   // 拉長工期（派人時選 8／12 小時）：2026-12-07 先試玩，使用者說上線再改 true                         // 試玩：試玩錢包、存在這支手機、不碰後端
     const LIVE = !PREVIEW && (OPEN || /[?&]live\b/.test(location.search));        // 正式：真的錢包、存檔在後端（開放前用 ?live 試）
     if (!LIVE && !PREVIEW) { $('gate').hidden = false; return; }
 
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-07b';
+    const PAGE_VER = '2026-12-07c';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -1259,13 +1260,21 @@ html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-
         if (c.tutorial || S.coach === 8) pickSel = [];   // 教學教「幫我派」，先不要幫他勾上次的人
         drawDispatch(c);
     }
+    function durRow(c) {   // 工期：原本的、8 小時、12 小時（拉長的錢照長案子算）
+        const opts = (STRETCH_OPEN || PREVIEW) ? R.stretchOpts(c, S.stage) : [];
+        if (!opts.length) return '';
+        const m0 = c.stretched || c.m, all = [m0].concat(opts);
+        return `<div class="kv" style="margin-top:8px"><span>工期・要出門、要睡覺，可以接長一點</span></div>
+              <div class="cta" id="dDur" style="margin-top:4px">${all.map(m => `<button class="num${m === c.m ? ' main' : ''}" data-m="${m}" style="flex:1">${R.dur(m)}</button>`).join('')}</div>`;
+    }
     function drawDispatch(c) {
         const free = idle(), team = pickSel.map(staffById).filter(Boolean), pl = R.plan(c, team);
         const enough = team.length === c.ppl;
         const cl = R.CLIENTS[c.client];
         show(`<div class="hd2"><h2>派誰去</h2><button class="x" id="dClose">關</button></div>
             <div class="case glass" style="margin:0"><h3>〈${esc(c.title)}〉</h3><div class="who num">${esc(cl.who)}・${c.tutorial ? '3 秒' : R.dur(c.m)}・${R.fmt(c.gross)}・${c.ppl} 人${c.seriesNo ? '・系列 ' + c.seriesNo + ' / 5' : ''}</div>
-              ${tagLines(c).concat(grayLines(c, team)).map(t => `<div class="kv" style="margin-top:6px;line-height:1.6"><span>${esc(t)}</span></div>`).join('')}
+              ${durRow(c)}
+            ${tagLines(c).concat(grayLines(c, team)).map(t => `<div class="kv" style="margin-top:6px;line-height:1.6"><span>${esc(t)}</span></div>`).join('')}
               ${c.req.length ? '<div class="need" style="display:block">' + c.req.map((q, k) => { const w = pl.who[k]; return `<div class="req2"><span>${reqText(q)}</span><span class="r2" style="color:${w ? '#2f7d90' : '#b33a2f'}">${w ? '合（' + esc(R.staffName(w)) + ' ' + w.st[q[0]] + '）' : team.length ? '缺 ' + pl.short[k] : '還沒選人'}</span>${w ? '<span class="ok">✓</span>' : '<span class="bad2">!</span>'}</div>`; }).join('') + '</div>' : ''}</div>
             <div class="cta"><button class="main" id="dAuto" style="flex:1">幫我派</button><button id="dLast" ${S.last && S.last.ppl === c.ppl ? '' : 'disabled'}>照上次的組合</button></div>
             <div class="panel glass" style="margin-top:10px">${S.staff.map(s => { const on = pickSel.includes(s.id), busy = !!s.job; const j = busy ? S.jobs.find(x => x.id === s.job) : null;
@@ -1274,6 +1283,7 @@ html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-
             <div class="cta"><button class="main" id="dGo" style="flex:1" ${enough ? '' : 'disabled'}>開工</button></div>`);
         if (c.tutorial) { $('sheet').scrollTop = 0; }
         $('dClose').onclick = hide;
+        document.querySelectorAll('#dDur button').forEach(b => b.onclick = () => { const m = +b.dataset.m; if (m === c.m) return; drawDispatch(R.stretch(c, m)); });
         const toGo = () => requestAnimationFrame(() => { const b = $('dGo'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'end' }); });   // 2026-12-04 使用者：按了幫我選，直接滑到開工
         $('dAuto').onclick = () => { const t = R.autoPick(c, idle()); if (!t) return toast('閒著的人不夠 ' + c.ppl + ' 位'); pickSel = t.map(s => s.id); drawDispatch(c); toGo();
             const fit = t.filter(s => s.special && ['raccoon', 'nugget', 'xiaowu', 'captain', 'mole', 'yaya'].includes(s.key) && R.skillFits(s, c)); if (fit.length) toast(fit.map(s => R.SPECIALS[s.key].name + '的「' + R.SPECIALS[s.key].skill + '」這件用得上').join('，')); };   // 特別角色的本事用得上就說一聲
@@ -1282,7 +1292,7 @@ html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-
         $('dGo').onclick = async () => {
             if (pl.p < .5 && !await ask('還是要開工嗎？', '成功機率只有' + R.odds(pl.p) + '。做砸了客人只付一成、薪水扣一半。', { ok: '開工' })) return;
             if (c.principal && !c.dun) { if (S.acct < c.principal) return toast('錢櫃不夠放款（要 ' + R.fmt(c.principal) + '）'); S.acct -= c.principal; }   // 錢莊：開工先放款
-            const j = R.start(c, team, now());
+            const j = R.start(c.base0 ? (({ base0, ...rest }) => rest)(c) : c, team, now());   // 拉長工期的案子：原本那份不用存
             if (c.scoutOf) j.orig = S.board.find(x => x.id === c.id);
             if (c.tutorial) { j.ok = true; j.great = false; j.napped = false; j.tip = false; j.end = now() + 3000; }
             team.forEach(s => s.job = j.id);
