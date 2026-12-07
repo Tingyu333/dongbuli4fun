@@ -474,7 +474,7 @@
         // 魚缸部（2026-12-04 使用者：打工・榜多一個魚缸部，最高分比「養最快」）
         const FISH_OPEN = true;   // 2026-12-05 魚缸・養上線，魚缸部打開（要藏起來改回 false || /[?&]fish\b/.test(location.search)）
         // 拜訪小島（2026-12-05 第一階段）：身價・榜每個人旁邊「去逛逛」。還沒開放，只有 rank.html?preview 才出現（連到 xiaodao.html?visit=玩家代號&beta，後端只讓試玩名單 VISIT_TESTERS 的人進去）；開放時 VISIT_OPEN 改 true
-        const VISIT_OPEN = false, VISIT_ON = VISIT_OPEN || /[?&]preview\b/.test(location.search);
+        const VISIT_OPEN = true, VISIT_ON = VISIT_OPEN || /[?&]preview\b/.test(location.search);
         const visitHref = k => `xiaodao.html?visit=${encodeURIComponent(k)}${VISIT_OPEN ? '' : '&beta'}`;
         if (!FISH_OPEN && dept === 'fish') dept = 'all';
         const BOOKS = {

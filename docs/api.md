@@ -210,18 +210,18 @@
 - `leaderboard` 每個人多 `fish`：`{ n, money（讀 earned.fish）, best（最快的秒數）, ms: 0, fast: { len, lost } | null, deep, clears }`。只有 `fish` 有紀錄的人也會上榜。
 - 魚缸・養還沒上線，現在不會有紀錄；網頁 `rank.html` 的魚缸部也還藏著（`FISH_OPEN = false`，網址帶 `?fish` 才看得到）。
 
-## 2026-12-05 拜訪小島・第一階段（版本 `2026-12-05a`，還沒開放）
+## 2026-12-05 拜訪小島・第一階段（版本 `2026-12-05a`；2026-12-07 開放）
 
 - 新增 `islandVisit`（見上面「我的小島」的「拜訪小島」）、`VISIT_OPEN`（`false`）、指令碼屬性 `VISIT_TESTERS`。
 - `islandLoad` 多回 `key`；`leaderboard` 的 `island` 多 `key`，排行榜快取 `board:v18`。
 - 只改 `Code.gs`，`XiaodaoRules.gs` 不用重貼。
 
-## 2026-12-05 拜訪小島・第二階段：留下足跡（版本 `2026-12-05b`，還沒開放）
+## 2026-12-05 拜訪小島・第二階段：留下足跡（版本 `2026-12-05b`；2026-12-07 開放）
 
 - 新增 `visitBook`、`visitStamp`、`visitLike`、`visitErase`、admin 的 `gaVisitList`、`gaVisitErase`，Sheet `Visits`（見上面「我的小島」）。`islandLoad` 多回 `book`。
 - **兩個檔案都要重貼**：`Code.gs` 和 `XiaodaoRules.gs`（小日記多了 `guest`、`guests` 兩種），再部署新版本。
 
-## 2026-12-05 拜訪小島・第三階段：明信片（版本 `2026-12-05c`，還沒開放）
+## 2026-12-05 拜訪小島・第三階段：明信片（版本 `2026-12-05c`；2026-12-07 開放）
 
 - 新增 `cardSend`、`cardList`、`cardToss`、admin 的 `gaCardList`、`gaCardToss`，Sheet `Postcards`（見上面「我的小島」）。`visitMsg()` 多一個字數上限參數；`visitBook` 的 `me` 多 `card`、`islandLoad` 的 `book` 多 `cards`、`cardRecent`。
 - 只改 `Code.gs`，`XiaodaoRules.gs` 不用重貼。

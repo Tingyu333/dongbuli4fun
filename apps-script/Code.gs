@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-05c';
+var BACKEND_VERSION = '2026-12-07a';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5305,7 +5305,7 @@ function islandBoard() {
 // 不回：LINE 代號、錢包、帳本、金庫、收租數字、佈置存檔（layout）、小日記（第二階段再決定）、倉庫裡的東西。名字照排行榜（暱稱優先）。
 // 逛別人的島沒有任何獎勵、不碰錢包。每座島快取 60 秒（VISIT_CACHE_SEC）；每人每小時最多 VISIT_PER_HOUR 次。
 // 第二階段（訪客簿、好想住）、第三階段（明信片）之後接在這裡：回傳的 key 就是那座島的代號，訪客簿用它記。
-var VISIT_OPEN = false;      // 還沒開放（使用者 2026-12-05：做完不開放）。關著的時候只有指令碼屬性 VISIT_TESTERS（逗號分隔的玩家代號）裡的人叫得到；開放時改 true、重新部署
+var VISIT_OPEN = true;       // 2026-12-07 10:51 使用者說「上線」。以前：      // 還沒開放（使用者 2026-12-05：做完不開放）。關著的時候只有指令碼屬性 VISIT_TESTERS（逗號分隔的玩家代號）裡的人叫得到；開放時改 true、重新部署
 var VISIT_PER_HOUR = 120;    // 一個人每小時最多逛幾次（換一座也算一次）
 var VISIT_CACHE_SEC = 60;    // 每座島的快取（剛改過的島最多 60 秒後才看得到）
 var VISIT_INDEX_SEC = 600;   // 「玩家代號 → 誰」的對照表快取（只在後端，不回給網頁）
