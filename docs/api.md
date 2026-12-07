@@ -242,8 +242,8 @@
 
 ## 2026-12-07 屏風一批（版本 `2026-12-07e`；還沒開賣）
 
-- 新增 `SCREEN_OPEN`（`false`）、`screenAllowed()`（關著時只有 `VISIT_TESTERS` 名單的人買得到）；`islandAct` 每次照名單設 `XiaodaoRules.FURN[k].closed`（`screen: 1` 的 12 款屏風），規則的 `furnInfo` 遇到 `closed` 回「還沒開賣」，已經買的照常擺。
-- **兩個檔案都要重貼**：`Code.gs` 和 `XiaodaoRules.gs`（多了 12 款屏風、`furnInfo` 的 `closed`），再部署新版本。
+- 新增 `SCREEN_OPEN`（`false`）、`screenAllowed()`（關著時只有 `VISIT_TESTERS` 名單的人買得到）；`islandAct` 每次照名單設 `XiaodaoRules.FURN[k].closed`（`screen: 1` 的屏風，2026-12-07 定稿 11 款），規則的 `furnInfo` 遇到 `closed` 回「還沒開賣」，已經買的照常擺。
+- **兩個檔案都要重貼**：`Code.gs` 和 `XiaodaoRules.gs`（多了 11 款屏風（後來拿掉絆字書法、前夫止步、換衣三款，加黑漆螺鈿、刺繡花鳥座屏）、`furnInfo` 的 `closed`），再部署新版本。
 
 ## 2026-12-07 度假村（版本 `2026-12-07d`；還沒開放）
 

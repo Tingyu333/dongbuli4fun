@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：3981da68ee（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '3981da68ee';
+// 版本：1aaff3bc27（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '1aaff3bc27';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -296,12 +296,11 @@ var XIAODAO_RULES_VER = '3981da68ee';
     scr4: { name: '北歐木條屏風', cat: '屏風', screen: 1, tier: '高級', note: '直立的木條，擋了等於沒擋', w: 2, h: 1, kind: 'four', price: 6500, colors: [{ n: '淺橡木', sw: '#d8b98a' }] },
     scr5: { name: '植栽屏風', cat: '屏風', screen: 1, tier: '高級', note: '木格柵爬滿藤蔓・架上一格格小盆栽', w: 2, h: 1, kind: 'four', price: 9800, colors: [{ n: '原木', sw: '#b07f50' }] },
     scr6: { name: '中式雕花屏風', cat: '屏風', screen: 1, tier: '高級', note: '四扇，上半鏤空窗花', w: 3, h: 1, kind: 'four', price: 28000, colors: [{ n: '紫檀', sw: '#66382e' }] },
-    scr7: { name: '絆字書法屏風', cat: '屏風', screen: 1, tier: '高級', note: '白底大墨字・一顆朱印', w: 2, h: 1, kind: 'four', price: 18000, colors: [{ n: '墨框', sw: '#3a332c' },{ n: '原木框', sw: '#a8784a' }] },
     scr8: { name: '27 樓夜景屏風', cat: '屏風', screen: 1, tier: '豪華', note: '把 27 樓的夜景搬回島上，晚上窗戶會亮', w: 3, h: 1, kind: 'four', price: 45000, colors: [{ n: '原色', sw: '#2f4166' }] },
     scr9: { name: '金箔屏風', cat: '屏風', screen: 1, tier: '豪華', note: '金底上一道流水，太亮了，晚上關燈還在反光', w: 3, h: 1, kind: 'four', price: 120000, colors: [{ n: '原色', sw: '#d4a83c' }] },
     scr10: { name: '霧面玻璃屏風', cat: '屏風', screen: 1, tier: '豪華', note: '黑鐵框，看得到人影，看不到在幹嘛', w: 2, h: 1, kind: 'four', price: 38000, colors: [{ n: '原色', sw: '#3a3530' }] },
-    scr11: { name: '前夫止步屏風', cat: '屏風', screen: 1, tier: '平價', note: '大大寫著前夫止步，前夫照樣有鑰匙', w: 2, h: 1, kind: 'four', price: 1999, colors: [{ n: '原色', sw: '#f4eee0' }] },
-    scr12: { name: '換衣屏風', cat: '屏風', screen: 1, tier: '高級', note: '上面搭著你衣櫃裡的衣服，像有人剛換好', w: 2, h: 1, kind: 'four', price: 5800, colors: [{ n: '胡桃木', sw: '#8a5a36' },{ n: '淺木', sw: '#c9a072' }] },
+    scr13: { name: '黑漆螺鈿屏風', cat: '屏風', screen: 1, tier: '豪華', note: '黑漆上嵌著貝殼片，晚上會閃一閃', w: 3, h: 1, kind: 'four', price: 98000, colors: [{ n: '原色', sw: '#3a3430' }] },
+    scr14: { name: '刺繡花鳥座屏', cat: '屏風', screen: 1, tier: '高級', note: '絹布上繡著牡丹和小鳥，一針一針繡出來的', w: 2, h: 1, kind: 'four', price: 36000, colors: [{ n: '原色', sw: '#7a3a2a' }] },
     // 2026-12-03 聖誕系列 21 件（使用者：完整系列、湊 20 件，審稿後加一款 4×3 大地毯；12 月整個月賣、明年 12 月再回來；買到的永遠留著）：season: 'xmas'，商店「聖誕」分頁只有 12 月看得到，買的時候照台灣日期檢查（seasonOpen）
     xmas1: { name: '大聖誕樹', cat: '聖誕', season: 'xmas', tier: '高級', note: '晚上彩燈會亮', w: 2, h: 2, kind: 'one', price: 12000, colors: [{ n: '綠・彩燈', sw: '#4f7a3e' },{ n: '綠・暖白燈', sw: '#5e8a46' },{ n: '白・金', sw: '#efe9df' }] },
     xmas2: { name: '桌上小聖誕樹', cat: '聖誕', season: 'xmas', tier: '平價', note: '小圓桌上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '綠', sw: '#5e8a46' },{ n: '白', sw: '#efe9df' }] },
