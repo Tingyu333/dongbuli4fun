@@ -1140,6 +1140,7 @@
     startLoop();
     if (REAL) setTimeout(() => uploadRounds().then(r => { if (!r.ok || r.saved) showSync(r); }), 1500);   // 上次沒送成功的補送
     if (PREVIEW) window.__yg = { get G() { return G; }, update, draw, startTank, enterEnemy, dropCoin, newFish, pickPet, hurtBoss, tapDecor, DECOR, TANKS, PETS, get SAVE() { return SAVE; } };
+    else window.__yg = { get G() { return G; } };   // 2026-12-07 使用者：寫輔助腳本用（只給讀狀態；以前要在 DevTools 下條件中斷點，畫面會卡）
     })();
     </script>
 </body>

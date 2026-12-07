@@ -79,7 +79,7 @@
 - 雅鴨：在右下石頭上，每 25 秒幫一條小的孔雀魚或魚媽媽洗頭（冒泡泡），直接長大一階。
 
 ## 試玩存檔
-`localStorage` 的 `dongbuli-yugang-preview`：`{ tank, pets, bring, best, run }`（第幾缸、有哪些寵物、帶哪三隻、這一輪過缸加起來的秒數和送走幾條）。缸裡的進度不存（照原作）。頁面下面「從第一缸重新開始」清掉。`?preview&tank=3` 直接玩第三缸。`window.__yg` 給測試用。
+`localStorage` 的 `dongbuli-yugang-preview`：`{ tank, pets, bring, best, run }`（第幾缸、有哪些寵物、帶哪三隻、這一輪過缸加起來的秒數和送走幾條）。缸裡的進度不存（照原作）。頁面下面「從第一缸重新開始」清掉。`?preview&tank=3` 直接玩第三缸。`window.__yg` 給測試用（試玩版有全部的函式；正式版 2026-12-07 起也有 `window.__yg.G`，只給讀狀態，使用者寫輔助腳本用：以前要在 DevTools 下條件中斷點拿 `G`，使用者說畫面會卡）。
 
 ## 上線（2026-12-05 01:25，使用者說「上線」）
 - `OPEN = true`；`?preview` 照舊是試玩（不進錢包、不記錄、存檔分開 `dongbuli-yugang-preview`），正式存檔 `dongbuli-yugang`。頁面多載 `assets/line.js`、`assets/wallet.js`。不用登入也能玩（錢包先存手機，登入才同步、才上榜），跟礦坑一樣。
