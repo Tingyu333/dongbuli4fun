@@ -234,7 +234,7 @@
 - 新增 `cardSend`、`cardList`、`cardToss`、admin 的 `gaCardList`、`gaCardToss`，Sheet `Postcards`（見上面「我的小島」）。`visitMsg()` 多一個字數上限參數；`visitBook` 的 `me` 多 `card`、`islandLoad` 的 `book` 多 `cards`、`cardRecent`。
 - 只改 `Code.gs`，`XiaodaoRules.gs` 不用重貼。
 
-## 2026-12-07 前夫的備份鑰匙（版本 `2026-12-07b`，還沒開放）
+## 2026-12-07 前夫的備份鑰匙（版本 `2026-12-07b`；2026-12-07 15:44 開放，版本 `2026-12-07c`）
 
 - 新增 `islandSteal`、admin 的 `gaStealList`、道具效果 `exkey`、Sheet `Steals`（見上面「我的小島」）；`islandVisit` 多 `exkey`、`islandLoad` 的 `book` 多 `stolen`、`islandOut` 多 `trace`、收租擦掉 `trace`；`earned.steal`（經濟體檢的名字「前夫的外快」）。
 - **兩個檔案都要重貼**：`Code.gs` 和 `XiaodaoRules.gs`（小日記多了 `thief`，`clean()` 讓它多留兩格），再部署新版本。開關 `STEAL_OPEN` 先關著。

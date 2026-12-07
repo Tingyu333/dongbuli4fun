@@ -848,7 +848,7 @@
         //   ?beta：接後端（後端關著的時候只有指令碼屬性 VISIT_TESTERS 裡的人叫得到，其他人看到「還沒開放」）
         const VISIT_OPEN = true;   // 2026-12-07 10:51 使用者說「上線」；要下架三個一起改回 false（rank.html、Code.gs）
         const VISIT_ON = VISIT_OPEN || PREVIEW || BETA;
-        const STEAL_OPEN = false;   // 前夫的備份鑰匙（2026-12-07）：還沒開放；要開放跟後端 Code.gs 的 STEAL_OPEN 一起改 true。關著的時候 ?preview（假資料）、?beta（後端試玩名單 VISIT_TESTERS）才看得到
+        const STEAL_OPEN = true;    // 前夫的備份鑰匙：2026-12-07 15:44 使用者說「上線」；要下架跟後端 Code.gs 的 STEAL_OPEN 一起改 false。
         const STEAL_ON = STEAL_OPEN || PREVIEW || BETA;
         const STEAL_Q = location.search;   // 試玩用的 ?stealempty（金庫空的）、?nokey（沒鑰匙）：作客時網址會被換掉，先記下來
         const VISIT_Q = VISIT_ON ? new URLSearchParams(location.search).get('visit') : null;   // 網址 ?visit=玩家代號（random 或空的＝搭船隨便逛）

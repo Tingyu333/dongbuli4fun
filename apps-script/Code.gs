@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-07b';
+var BACKEND_VERSION = '2026-12-07c';
 
 var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5699,7 +5699,7 @@ function gaCardToss(input) {
 // 錢進小偷錢包，記 earned.steal（會員中心「前夫的外快」），不算打工・榜、不算身價；島主那筆從金庫扣（不寫 rentGot），金庫上留腳印（meta.trace）到下次收那個設施的租。
 // 身分：島主那邊一律是「前夫」。Steals 分頁存小偷的玩家代號（給 admin 看真名），任何公開回應、島主的回應、小日記都不放小偷的名字或代號。
 // Sheet Steals（自動建）：A timestamp、B id、C day（台灣日期）、D host（島主的玩家代號）、E thief（小偷的玩家代號）、F fac（設施）、G amount、H perk（用的是哪一筆 Perks 的鑰匙）
-var STEAL_OPEN = false;            // 還沒開放（使用者 2026-12-07：先做第一版給審稿）。關著的時候只有 VISIT_TESTERS 名單裡的人用得到；admin 發鑰匙不受開關限制
+var STEAL_OPEN = true;             // 2026-12-07 15:44 使用者說「上線」（要下架跟 xiaodao.html 的 STEAL_OPEN 一起改 false）。以前：關著的時候只有 VISIT_TESTERS 名單裡的人用得到；admin 發鑰匙不受開關限制
 var STEAL_HEADERS = ['timestamp', 'id', 'day', 'host', 'thief', 'fac', 'amount', 'perk'];
 var STEAL_MIN = 2000, STEAL_MAX = 5000, STEAL_FLOOR = 1000;   // 偷 $2,000～$5,000（不超過金庫）；金庫最多的那個不到 $1,000 就白跑一趟
 var STEAL_HOST_DAY = 3;            // 同一座島一天最多被偷幾次
