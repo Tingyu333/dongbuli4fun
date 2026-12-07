@@ -27,7 +27,7 @@
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/company-office.js?v=20261125c"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/company-rules.js?v=20261207c"></script>
+    <script src="assets/company-rules.js?v=20261207e"></script>
     <script src="assets/company-themes.js?v=20261207a"></script>
     <style>
         .fb { font-family: var(--fb), sans-serif !important; letter-spacing: 0; }
@@ -743,6 +743,7 @@ html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const OPEN = true;                                   // 2026-11-26 正式開放（關掉改 false：沒帶 ?preview／?live 的人看到「鐵捲門還在修」）
     const PREVIEW = /[?&]preview\b/.test(location.search);
+    const TEAR_OPEN = false;   // 撕掉案子（不想接的從委託板拿掉，3 分鐘內補新的）：2026-12-07 先試玩，使用者說上線再改 true
     const STRETCH_OPEN = true;   // 拉長工期（派人時選 8／12 小時）：2026-12-07 15:55 使用者說「上線」
     const LIVE = !PREVIEW && (OPEN || /[?&]live\b/.test(location.search));        // 正式：真的錢包、存檔在後端（開放前用 ?live 試）
     if (!LIVE && !PREVIEW) { $('gate').hidden = false; return; }
@@ -750,7 +751,7 @@ html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-
     // ---------- 頁面版本：手機拿到舊的公司頁就自己重新載入（2026-11-26 使用者：手機快取了舊頁面，請的員工重整就不見） ----------
     // 改了這一頁要把 PAGE_VER 和 assets/company-ver.txt 一起換新（同一個字串）。
     // 重新載入前先把存檔送出去；送不出去的也留在這支手機（dongbuli-company-live），重新打開會接著用，不會丟東西。
-    const PAGE_VER = '2026-12-07d';
+    const PAGE_VER = '2026-12-07e';
     async function freshPage() {   // 回 true：要重新載入了
         let v = '';
         try { v = (await fetch('assets/company-ver.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '')).trim(); } catch (e) { }
@@ -1280,10 +1281,15 @@ html.th-logi .hd2 .x { width: 32px; height: 32px; padding: 0 !important; border-
             <div class="panel glass" style="margin-top:10px">${S.staff.map(s => { const on = pickSel.includes(s.id), busy = !!s.job; const j = busy ? S.jobs.find(x => x.id === s.job) : null;
                 return `<div class="staff${busy ? ' busy' : ''}" data-id="${s.id}">${avaHtml(spriteKey(s))}<div><div class="nm">${esc(R.staffName(s))}<small>Lv.${s.lv}${s.trial ? '・試用期' : ''}</small></div>${statsHtml(s)}<div class="say">${busy ? '在做〈' + esc(j ? j.c.title : '') + '〉・' + R.clock(j ? (j.end - now()) / 1000 : 0) + ' 後回來' : esc(s.special ? R.SPECIALS[s.key].skill + '：' + R.SPECIALS[s.key].skillText : s.say)}</div></div><div class="chk${on ? ' on' : ''}">${on ? '✓' : ''}</div></div>`; }).join('') || '<div class="empty">還沒有員工</div>'}</div>
             <div class="est glass num" style="margin-top:10px"><span>${enough ? '預計 <b>' + (c.tutorial ? '3 秒' : R.dur(Math.max(1, Math.round(pl.m)))) + '</b>' + (pl.napper ? '（茱莉鴨可能睡一下）' : '') : '要選 ' + c.ppl + ' 人（選了 ' + team.length + '）'}</span><span>成功機率 <b>${enough ? R.odds(pl.p) : '—'}</b></span></div>
-            <div class="cta"><button class="main" id="dGo" style="flex:1" ${enough ? '' : 'disabled'}>開工</button></div>`);
+            <div class="cta">${(TEAR_OPEN || PREVIEW) && !c.tutorial && !c.easy ? '<button id="dTear">撕掉這件</button>' : ''}<button class="main" id="dGo" style="flex:1" ${enough ? '' : 'disabled'}>開工</button></div>`);
         if (c.tutorial) { $('sheet').scrollTop = 0; }
         $('dClose').onclick = hide;
-        document.querySelectorAll('#dDur button').forEach(b => b.onclick = () => { const m = +b.dataset.m; if (m === c.m) return; drawDispatch(R.stretch(c, m)); });
+        if ($('dTear')) $('dTear').onclick = async () => {   // 撕掉：不想接的拿掉，委託板空出一格，3 分鐘內補新的
+            const id = c.scoutOf || c.id;
+            if (!await ask('撕掉這件？', '〈' + esc(c.title) + '〉撕掉就沒了' + (c.dun ? '（催收也不收了，本金收不回來）' : c.scouted ? '（踩點白踩了）' : '') + '。委託板空出一格，3 分鐘內會補新的。', { ok: '撕掉' })) return;
+            S.board = S.board.filter(x => x.id !== id); save(); hide(); render(); toast('撕掉了');
+        };
+        document.querySelectorAll('#dDur button').forEach(b => b.onclick = () => { const m = +b.dataset.m; if (m === c.m) return; const nc = R.stretch(c, m, S.stage); pickSel = pickSel.slice(0, nc.ppl); drawDispatch(nc); });   // 人數變了：多選的拿掉，少的要再挑（或按幫我派）
         const toGo = () => requestAnimationFrame(() => { const b = $('dGo'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'end' }); });   // 2026-12-04 使用者：按了幫我選，直接滑到開工
         $('dAuto').onclick = () => { const t = R.autoPick(c, idle()); if (!t) return toast('閒著的人不夠 ' + c.ppl + ' 位'); pickSel = t.map(s => s.id); drawDispatch(c); toGo();
             const fit = t.filter(s => s.special && ['raccoon', 'nugget', 'xiaowu', 'captain', 'mole', 'yaya'].includes(s.key) && R.skillFits(s, c)); if (fit.length) toast(fit.map(s => R.SPECIALS[s.key].name + '的「' + R.SPECIALS[s.key].skill + '」這件用得上').join('，')); };   // 特別角色的本事用得上就說一聲

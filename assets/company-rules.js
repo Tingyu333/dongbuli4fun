@@ -396,18 +396,20 @@ window.CompanyRules = (() => {
     return c;
   }
   // 拉長工期（2026-12-07 使用者：大樓升滿了想接 8～12 小時的案子，選「接案時自己選工期」）：派人時把案子改成 8 或 12 小時
-  // 錢照長案子重算（每分鐘的錢跟本來就是那麼長的案子一樣，有九折、八五折），人數、條件不變；特好賺、急件、系列大案、教學、催收、踩點不能拉
+  // 錢照長案子重算（每分鐘的錢跟本來就是那麼長的案子一樣，有九折、八五折），條件不變；特好賺、急件、系列大案、教學、催收、踩點不能拉
+  // 2026-12-07 使用者：「拉到12小時 還是沒有直接是12小時的錢一樣」→ 人數也照長案子：8、12 小時至少 3 人（本來就是 8 小時以上的案子是 3～4 人），錢跟著人數算
   const STRETCH_TO = [480, 720];
   const stretchOpts = (c, stage) => {
     if (!c || c.tutorial || c.easy || c.dun || c.scoutOf || ['super', 'rush', 'big'].includes(c.tag)) return [];
     const m0 = c.stretched || c.m; if (!DURS.some(d => d.m === m0)) return [];
     return STRETCH_TO.filter(m => m > m0 && m <= STAGES[stage].maxDur);
   };
-  function stretch(c, m) {
+  function stretch(c, m, stage = 4) {
     const m0 = c.stretched || c.m, base = c.stretched ? c.base0 : c;
     if (m === m0) return base;
-    const d0 = DURS.find(d => d.m === m0), d = DURS.find(x => x.m === m), f = (d.k * d.m) / (d0.k * d0.m);
-    const out = { ...base, m, gross: Math.round(base.gross * f), stretched: m0, base0: base };
+    const ppl = m >= 480 ? Math.max(base.ppl, Math.min(3, STAGES[stage].seats)) : base.ppl;
+    const d0 = DURS.find(d => d.m === m0), d = DURS.find(x => x.m === m), f = (d.k * d.m * ppl) / (d0.k * d0.m * base.ppl);
+    const out = { ...base, m, ppl, gross: Math.round(base.gross * f), stretched: m0, base0: base };
     if (base.principal) out.principal = Math.max(100, Math.round(base.principal * f / 10) * 10);
     return out;
   }
