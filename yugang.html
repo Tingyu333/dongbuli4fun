@@ -179,7 +179,7 @@
     const WAGE = [70000, 100000, 130000, 180000], ALL_CLEAR = 120000;   // 過一到四缸；四缸都過再加（2026-12-05 使用者：四缸全過湊 60 萬，原本 6/9/12/16 萬＋10 萬＝53 萬）
     const FAIL_PER_MIN = 2000, FAIL_CAP = 20000;                        // 沒過缸：照玩了幾分鐘給，最多 $20,000
     const wageText = n => '$' + n.toLocaleString('en-US');
-    const FEED_COST = 5, FISH_MAX = 24;
+    const FEED_COST = 5, FISH_MAX = 30;   // 2026-12-07 使用者：24 → 30（「大家手機都很強吧」）
     const NUTRI = [0, 1, 1.6, 2.4];                    // 飼料等級 → 長大的速度
     const GROW = [3, 8, 25];                           // 小 → 中 → 大 → 招財錦鯉（錦鯉要吃很久，模擬過 15 太快、兩分鐘就全缸錦鯉）
     const GSCALE = [0.62, 0.85, 1.05];
