@@ -14,8 +14,9 @@
         { key: 'nugget', name: '雞塊' },
         { key: 'xiaowu', name: '小吳鴨' },
         { key: 'yaya', name: '雅鴨' },
+        { key: 'ito', name: '伊藤開晴' },
     ];
-    const BG = { julie: '#dbe8f5', appleduck: '#eef2fb', raccoon: '#ece4d6', captain: '#e3f0dc', cat: '#f6e6cf', dog: '#f3ead9', mole: '#e8ddcd', nugget: '#fbefd2', xiaowu: '#e4e7ef', yaya: '#efe6f7' };
+    const BG = { julie: '#dbe8f5', appleduck: '#eef2fb', raccoon: '#ece4d6', captain: '#e3f0dc', cat: '#f6e6cf', dog: '#f3ead9', mole: '#e8ddcd', nugget: '#fbefd2', xiaowu: '#e4e7ef', yaya: '#efe6f7', ito: '#f6e7c4' };
 
     const ellipse = (c, x, y, rx, ry, rot = 0) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, TAU); };
     const dot = (c, x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
@@ -41,6 +42,7 @@
         appleduck(c) { appleDuck(c, 3, 10, 0.74); },
         xiaowu(c) { crow(c, 12, 22, 0.9, { face: 'normal' }); },
         yaya(c) { yaDuck(c, 0, 24, 0.95, { face: 'normal' }); },   // 頭像拉近：頭、蝴蝶結、愛心燈頭佔滿圓框（小尺寸才認得出來）
+        ito(c) { itoRich(c, -6, 25, 1.02, { face: 'smug' }); },   // 伊藤開晴（中頭獎以後的土撥鼠）：頭像拉近到臉、頭巾和黑卡
         // 浣熊大王（2026-11-20 精緻化）：灰色漸層頭、兩頰毛、黑眼罩、亮晶晶的眼睛、得意的嘴角、金皇冠（三顆寶石）、紅披風白毛領
         raccoon(c) {
             c.lineJoin = 'round'; c.lineCap = 'round';
@@ -742,6 +744,244 @@
       c.restore();
     }
 
+    // 伊藤開晴・中頭獎以後（2026-12-06 使用者要的富裕土撥鼠，12-07 定名伊藤開晴）：白頭巾＋黑頭箍、白長袍、鑲金邊的斗篷、金錶、金戒指、黑卡。
+    // 正面，中心約 (0,0)：頭箍頂 -50、腳底 +52、黑卡在右上 x≈30～50。
+    // o: { face: 'smug'|'rain'|'cool'|'huh' }
+    function itoRich(c, x, y, s, o = {}) {
+      const face = o.face || 'smug';
+      const LINE = '#4a3426', FUR = '#b88456', FUR_D = '#8d5f3a', MUZ = '#ecd3ad', GOLD = '#e0b23a', CAPE = '#3b2a24';
+      c.save(); c.translate(x, y); c.scale(s, s);
+      c.lineJoin = 'round'; c.lineCap = 'round';
+
+      // 地上的影子
+      const sh = c.createRadialGradient(2, 51, 2, 2, 51, 40); sh.addColorStop(0, 'rgba(80,55,30,.22)'); sh.addColorStop(1, 'rgba(80,55,30,0)');
+      c.fillStyle = sh; ellipse(c, 2, 51, 40, 6); c.fill();
+
+      // 腳（從長袍下面露出來）
+      c.fillStyle = FUR_D; c.strokeStyle = LINE; c.lineWidth = 1.8;
+      ellipse(c, -9, 49.5, 7, 3.6); c.fill(); c.stroke();
+      ellipse(c, 9, 49.5, 7, 3.6); c.fill(); c.stroke();
+
+      // 長袍（白，圓滾滾）
+      const robe = () => {
+        c.beginPath(); c.moveTo(-17, 3);
+        c.bezierCurveTo(-29, 9, -31, 33, -27, 48); c.lineTo(27, 48);
+        c.bezierCurveTo(31, 33, 29, 9, 17, 3); c.closePath();
+      };
+      c.strokeStyle = LINE; c.lineWidth = 4.4; robe(); c.stroke();
+      const gr = c.createLinearGradient(-20, 2, 18, 48); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.6, '#f6f3ee'); gr.addColorStop(1, '#e2dbd0');
+      c.fillStyle = gr; robe(); c.fill();
+      // 長袍前襟和兩顆金扣
+      c.strokeStyle = 'rgba(74,52,38,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, 6); c.lineTo(0, 22); c.stroke();
+      c.fillStyle = GOLD; c.strokeStyle = 'rgba(120,80,20,.8)'; c.lineWidth = 0.8;
+      [[0, 11], [0, 17]].forEach(([bx, by]) => { ellipse(c, bx, by, 1.5, 1.5); c.fill(); c.stroke(); });
+
+      // 斗篷（兩片，裡面那條邊鑲金）
+      [-1, 1].forEach(sd => {
+        c.beginPath(); c.moveTo(sd * 15, 3);
+        c.bezierCurveTo(sd * 27, 8, sd * 31, 32, sd * 28, 48.5);
+        c.lineTo(sd * 14, 48.5);
+        c.bezierCurveTo(sd * 13, 34, sd * 11, 18, sd * 8, 5); c.closePath();
+        const gc = c.createLinearGradient(sd * 8, 0, sd * 30, 48); gc.addColorStop(0, '#5a4033'); gc.addColorStop(1, CAPE);
+        c.fillStyle = gc; c.fill(); c.strokeStyle = LINE; c.lineWidth = 1.8; c.stroke();
+        // 金邊
+        c.strokeStyle = GOLD; c.lineWidth = 2.6;
+        c.beginPath(); c.moveTo(sd * 8.6, 6); c.bezierCurveTo(sd * 11.6, 18, sd * 13.6, 34, sd * 14.6, 48); c.stroke();
+        c.strokeStyle = 'rgba(255,240,190,.8)'; c.lineWidth = 0.9;
+        c.beginPath(); c.moveTo(sd * 8.2, 7); c.bezierCurveTo(sd * 11.2, 18, sd * 13.2, 34, sd * 14.2, 47); c.stroke();
+      });
+
+      // 手
+      const arm = (x1, y1, x2, y2) => {
+        c.strokeStyle = LINE; c.lineWidth = 12; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+        c.strokeStyle = '#4e382d'; c.lineWidth = 8.4; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      };
+      const paw = (px, py, rings) => {
+        const gp = c.createRadialGradient(px - 2, py - 2, 0.5, px, py, 6.5); gp.addColorStop(0, '#d3a273'); gp.addColorStop(1, FUR_D);
+        c.fillStyle = gp; c.strokeStyle = LINE; c.lineWidth = 1.8; ellipse(c, px, py, 5.6, 5.2); c.fill(); c.stroke();
+        if (rings) {
+          c.strokeStyle = GOLD; c.lineWidth = 1.8;
+          c.beginPath(); c.moveTo(px - 3.6, py + 1); c.lineTo(px - 1.2, py + 2.6); c.moveTo(px - 0.6, py + 2.4); c.lineTo(px + 1.8, py + 3.4); c.stroke();
+          c.fillStyle = '#e64a4a'; dot(c, px - 2.3, py + 1.6, 1);
+        }
+      };
+      const cuff = (x1, y1, x2, y2) => { // 袖口金邊
+        const k = 0.82, cx = x1 + (x2 - x1) * k, cy = y1 + (y2 - y1) * k;
+        c.strokeStyle = GOLD; c.lineWidth = 2.4;
+        const ang = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
+        c.beginPath(); c.moveTo(cx + Math.cos(ang) * 5, cy + Math.sin(ang) * 5); c.lineTo(cx - Math.cos(ang) * 5, cy - Math.sin(ang) * 5); c.stroke();
+      };
+      // 左手：插腰（撒錢的時候也舉起來）
+      if (face !== 'rain') {
+        arm(-19, 11, -29, 29); cuff(-19, 11, -29, 29);
+        // 刮刮樂：上面一條紅，下面銀色刮層刮開一角露出「中」
+        c.save(); c.translate(-35, 24); c.rotate(-0.28);
+        c.fillStyle = '#fff6df'; c.strokeStyle = LINE; c.lineWidth = 1.2; rrect(c, -6.5, -9, 13, 17, 1.4); c.fill(); c.stroke();
+        c.fillStyle = '#c0392b'; c.fillRect(-5.8, -8.3, 11.6, 3.4);
+        c.fillStyle = '#c4c5cf'; rrect(c, -5, -3.6, 10, 9.6, 1); c.fill();
+        c.fillStyle = '#fff6df'; c.beginPath(); c.moveTo(-4.6, -3.2); c.lineTo(1.6, -3.2); c.lineTo(-0.6, 0); c.lineTo(1, 1.6); c.lineTo(-4.6, 3.2); c.closePath(); c.fill();
+        c.fillStyle = '#c0392b'; c.font = '700 4.6px "Noto Sans TC", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('中', -2.4, 0);
+        c.restore();
+        paw(-30, 31, true);
+      }
+
+      // 頭（圓圓的臉頰）
+      const head = () => { c.beginPath(); c.ellipse(0, -12, 21, 19.5, 0, 0, TAU); };
+      c.strokeStyle = LINE; c.lineWidth = 4.2; head(); c.stroke();
+      const gh = c.createRadialGradient(-7, -20, 3, 0, -12, 24); gh.addColorStop(0, '#d9a878'); gh.addColorStop(0.65, FUR); gh.addColorStop(1, FUR_D);
+      c.fillStyle = gh; head(); c.fill();
+      // 嘴邊淺色
+      const gmz = c.createRadialGradient(0, -6, 1, 0, -5, 13); gmz.addColorStop(0, '#f6e4c6'); gmz.addColorStop(1, MUZ);
+      c.fillStyle = gmz; ellipse(c, 0, -4.5, 12.5, 9.5); c.fill();
+
+      // 頭巾：一整塊白布，從頭頂順著臉兩邊垂到肩膀，中間露出臉；額頭那條邊中間微微往下尖
+      const gw = c.createLinearGradient(-30, -48, 26, 16); gw.addColorStop(0, '#ffffff'); gw.addColorStop(0.6, '#f5f2ed'); gw.addColorStop(1, '#ddd5c9');
+      const scarf = () => {
+        c.beginPath(); c.moveTo(0, -21.5);
+        c.quadraticCurveTo(-10, -25.5, -18.5, -21);
+        c.bezierCurveTo(-21.5, -14, -21.5, -2, -17.5, 6); c.lineTo(-16, 11);
+        c.quadraticCurveTo(-23.5, 16.5, -31, 13);
+        c.bezierCurveTo(-33, 0, -30, -10, -28.5, -22);
+        c.bezierCurveTo(-27.5, -38, -15, -48, 0, -48);
+        c.bezierCurveTo(15, -48, 27.5, -38, 28.5, -22);
+        c.bezierCurveTo(30, -10, 33, 0, 31, 13);
+        c.quadraticCurveTo(23.5, 16.5, 16, 11); c.lineTo(17.5, 6);
+        c.bezierCurveTo(21.5, -2, 21.5, -14, 18.5, -21);
+        c.quadraticCurveTo(10, -25.5, 0, -21.5); c.closePath();
+      };
+      c.fillStyle = gw; scarf(); c.fill();
+      c.strokeStyle = LINE; c.lineWidth = 2.4; scarf(); c.stroke();
+      // 布的摺痕
+      c.strokeStyle = 'rgba(74,52,38,.2)'; c.lineWidth = 1.1;
+      c.beginPath();
+      c.moveTo(-24, -22); c.bezierCurveTo(-25.5, -10, -27, 0, -25.5, 12);
+      c.moveTo(24, -22); c.bezierCurveTo(25.5, -10, 27, 0, 25.5, 12);
+      c.moveTo(-1.5, -24); c.quadraticCurveTo(-4, -36, -12, -44);
+      c.moveTo(1.5, -24); c.quadraticCurveTo(4, -36, 12, -44);
+      c.stroke();
+      // 額頭那條邊的一點厚度
+      c.strokeStyle = 'rgba(74,52,38,.25)'; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(-17, -22.6); c.quadraticCurveTo(-9, -26.6, 0, -23.4); c.quadraticCurveTo(9, -26.6, 17, -22.6); c.stroke();
+
+      // 眼睛
+      const eyes = [[-8.5, -14.5], [8.5, -14.5]];
+      if (face === 'cool') {
+        // 金框墨鏡
+        c.fillStyle = '#1f1d24'; c.strokeStyle = GOLD; c.lineWidth = 1.6;
+        eyes.forEach(([ex, ey]) => { c.beginPath(); c.ellipse(ex, ey + 0.5, 6.6, 4.8, 0, 0, TAU); c.fill(); c.stroke(); });
+        c.beginPath(); c.moveTo(-2, -15); c.quadraticCurveTo(0, -16.4, 2, -15); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.1;
+        eyes.forEach(([ex, ey]) => { c.beginPath(); c.moveTo(ex - 3.6, ey - 1); c.lineTo(ex - 1.2, ey - 3); c.stroke(); });
+      } else {
+        eyes.forEach(([ex, ey], i) => {
+          const sd = i === 0 ? -1 : 1;
+          if (face === 'rain') {
+            c.strokeStyle = '#2b1d16'; c.lineWidth = 2.2;
+            c.beginPath(); c.arc(ex, ey + 1.6, 3.4, Math.PI * 1.12, Math.PI * 1.88); c.stroke();
+          } else if (face === 'huh') {
+            c.fillStyle = '#2b1d16'; dot(c, ex, ey, 2.4);
+            c.fillStyle = '#ffffff'; dot(c, ex - 0.7, ey - 0.8, 0.8);
+          } else { // 瞇眼、很滿足
+            c.fillStyle = '#2b1d16'; c.beginPath(); c.ellipse(ex, ey - 0.4, 2.9, 2.5, 0, 0, Math.PI); c.closePath(); c.fill();
+            c.strokeStyle = '#2b1d16'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(ex - 3.6, ey - 0.4); c.lineTo(ex + 3.6, ey - 0.4); c.stroke();
+            c.fillStyle = '#ffffff'; dot(c, ex - 0.6 * sd, ey + 0.4, 0.6);
+          }
+        });
+      }
+
+      // 腮紅（臉頰很肉）
+      [[-14, -5], [14, -5]].forEach(([cx, cy]) => {
+        const gc = c.createRadialGradient(cx, cy, 0.5, cx, cy, 6); gc.addColorStop(0, 'rgba(232,120,100,.5)'); gc.addColorStop(1, 'rgba(232,120,100,0)');
+        c.fillStyle = gc; ellipse(c, cx, cy, 6.5, 4.2); c.fill();
+      });
+      // 鬍鬚點點
+      c.fillStyle = 'rgba(90,60,40,.55)';
+      [[-6, -5], [-8.5, -3.5], [-6.5, -2], [6, -5], [8.5, -3.5], [6.5, -2]].forEach(([wx, wy]) => dot(c, wx, wy, 0.7));
+
+      // 鼻子
+      const gn = c.createRadialGradient(-0.8, -10.6, 0.3, 0, -9.6, 3.6); gn.addColorStop(0, '#7a5546'); gn.addColorStop(1, '#3a2620');
+      c.fillStyle = gn; c.beginPath(); c.moveTo(-3.4, -10.8); c.quadraticCurveTo(0, -12.6, 3.4, -10.8); c.quadraticCurveTo(2, -7.4, 0, -7.2); c.quadraticCurveTo(-2, -7.4, -3.4, -10.8); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.7)'; dot(c, -1, -10.6, 0.7);
+
+      // 嘴和大門牙
+      c.strokeStyle = LINE; c.lineWidth = 1.3;
+      if (face === 'rain') { // 張嘴大笑
+        c.fillStyle = '#7a2a2a'; c.beginPath(); c.moveTo(-6, -4.6); c.quadraticCurveTo(0, -3.4, 6, -4.6); c.quadraticCurveTo(5, 4, 0, 4.4); c.quadraticCurveTo(-5, 4, -6, -4.6); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = '#e4717a'; ellipse(c, 0, 2.2, 3.2, 1.6); c.fill();
+      } else if (face === 'huh') {
+        c.beginPath(); c.moveTo(-4.2, -3.6); c.lineTo(4.2, -3.6); c.stroke();
+      } else if (face === 'cool') { // 嘴角一邊翹
+        c.beginPath(); c.moveTo(-4.4, -4.4); c.quadraticCurveTo(0, -2.6, 3, -3.8); c.quadraticCurveTo(4.6, -4.6, 5.4, -6.2); c.stroke();
+      } else { // ω
+        c.beginPath(); c.moveTo(-5.4, -5.2); c.quadraticCurveTo(-2.7, -2.2, 0, -5); c.quadraticCurveTo(2.7, -2.2, 5.4, -5.2); c.stroke();
+      }
+      // 兩顆大門牙（撒錢張嘴時在上排）
+      const ty = face === 'rain' ? -4.2 : -4.6;
+      c.fillStyle = '#fffdf6'; c.strokeStyle = LINE; c.lineWidth = 1.1;
+      rrect(c, -3, ty, 2.9, 5.2, 0.8); c.fill(); c.stroke();
+      rrect(c, 0.1, ty, 2.9, 5.2, 0.8); c.fill(); c.stroke();
+
+      // 黑色頭箍：兩圈繞在頭上（只看得到前面半圈）
+      [[-30.5, 23, 5], [-35, 21.2, 4.4]].forEach(([ay, rx, ry]) => {
+        c.strokeStyle = LINE; c.lineWidth = 4.6; c.beginPath(); c.ellipse(0, ay, rx, ry, 0, 0.06, Math.PI - 0.06); c.stroke();
+        c.strokeStyle = '#1d1b22'; c.lineWidth = 3; c.beginPath(); c.ellipse(0, ay, rx, ry, 0, 0.06, Math.PI - 0.06); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 0.9; c.beginPath(); c.ellipse(0, ay - 0.9, rx, ry, 0, Math.PI * 0.62, Math.PI * 0.85); c.stroke();
+      });
+
+      // 撒錢：左手也舉起來（畫在頭巾前面）
+      if (face === 'rain') { arm(-19, 11, -33, -3); cuff(-19, 11, -33, -3); paw(-34, -5, true); }
+
+      // 右手：舉黑卡（撒錢時改成抓一把鈔票）
+      arm(19, 11, 31, -3); cuff(19, 11, 31, -3);
+      // 金錶
+      c.fillStyle = GOLD; c.strokeStyle = '#8a6418'; c.lineWidth = 1;
+      c.save(); c.translate(29.2, -0.4); c.rotate(-0.86);
+      rrect(c, -3, -5.2, 6, 10.4, 1.4); c.fill(); c.stroke();
+      c.fillStyle = '#fff8e0'; ellipse(c, 0, 0, 2.4, 2.4); c.fill(); c.stroke();
+      c.restore();
+      if (face === 'rain') {
+        // 鈔票扇開＋飛出去的鈔票、金幣
+        const note = (nx, ny, rot) => {
+          c.save(); c.translate(nx, ny); c.rotate(rot);
+          c.fillStyle = '#cfe6b8'; c.strokeStyle = '#5d7d45'; c.lineWidth = 1.1;
+          rrect(c, -7.5, -4, 15, 8, 1.2); c.fill(); c.stroke();
+          c.strokeStyle = 'rgba(93,125,69,.6)'; c.lineWidth = 0.8; rrect(c, -6, -2.6, 12, 5.2, 0.8); c.stroke();
+          c.fillStyle = '#8fb874'; ellipse(c, 0, 0, 1.8, 1.8); c.fill();
+          c.restore();
+        };
+        note(36, -13, -0.9); note(39, -11, -0.5); note(40, -7, -0.1);
+        note(-44, -30, 0.5); note(46, -36, -0.4); note(-38, 14, -0.3); note(44, 16, 0.6);
+        const coin = (cx, cy, r) => {
+          c.fillStyle = GOLD; c.strokeStyle = '#8a6418'; c.lineWidth = 1; ellipse(c, cx, cy, r, r); c.fill(); c.stroke();
+          c.strokeStyle = 'rgba(255,245,200,.9)'; c.lineWidth = 0.8; c.beginPath(); c.arc(cx, cy, r * 0.6, Math.PI * 1.1, Math.PI * 1.6); c.stroke();
+        };
+        coin(-30, -42, 3.2); coin(30, -48, 3); coin(-46, -8, 2.6); coin(50, -20, 2.8); coin(-26, 40, 2.6);
+      } else {
+        // 黑卡
+        c.save(); c.translate(38, -12); c.rotate(-0.35);
+        const gk = c.createLinearGradient(-8, -5, 8, 5); gk.addColorStop(0, '#3a3742'); gk.addColorStop(1, '#141218');
+        c.fillStyle = gk; c.strokeStyle = LINE; c.lineWidth = 1.4; rrect(c, -8.5, -5.5, 17, 11, 1.8); c.fill(); c.stroke();
+        c.fillStyle = GOLD; rrect(c, -6, -2.6, 4, 3.2, 0.6); c.fill();
+        c.strokeStyle = 'rgba(224,178,58,.7)'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(-6, 3); c.lineTo(5, 3); c.stroke();
+        c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 1; c.beginPath(); c.moveTo(1, -4.6); c.lineTo(6.5, -4.6); c.stroke();
+        c.restore();
+        // 閃光
+        c.fillStyle = '#ffe58a';
+        [[47, -22, 3.4], [30, -24, 2.2]].forEach(([sx, sy, r]) => {
+          c.beginPath(); c.moveTo(sx, sy - r); c.quadraticCurveTo(sx, sy, sx + r, sy); c.quadraticCurveTo(sx, sy, sx, sy + r);
+          c.quadraticCurveTo(sx, sy, sx - r, sy); c.quadraticCurveTo(sx, sy, sx, sy - r); c.fill();
+        });
+      }
+      paw(31, -4, false);
+
+      // 聽到打折：頭旁邊一個問號
+      if (face === 'huh') {
+        c.fillStyle = '#8a6418'; c.font = '700 15px "Noto Sans TC", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillText('？', -32, -36);
+      }
+      c.restore();
+    }
+
     function draw(c, key, cx, cy, r) {
         if (!DRAW[key]) return;
         c.save(); c.translate(cx, cy);
@@ -766,5 +1006,5 @@
     }
     const name = key => (LIST.find(a => a.key === key) || {}).name || '';
     // art(c, key)：只畫角色本身（不畫底色圓、不裁切），給魚缸・養包貼紙描邊用（2026-12-04）
-    window.Avatar = { LIST, draw, url, name, appleDuck, crow, yaDuck, has: key => !!DRAW[key], art: (c, key) => DRAW[key] && DRAW[key](c) };
+    window.Avatar = { LIST, draw, url, name, appleDuck, crow, yaDuck, itoRich, has: key => !!DRAW[key], art: (c, key) => DRAW[key] && DRAW[key](c) };
 })();

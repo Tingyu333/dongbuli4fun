@@ -734,7 +734,7 @@
 
   // 員工換裝：酒店是少爺的黑領結（金色結）。位置是每隻角色圖上脖子的地方（圖的像素座標）
   const NECK = { pigeon: [13, 17], sparrow: [16, 21], squirrel: [14, 25], hamster: [17, 24], rabbit: [16, 27], hedgehog: [13, 25], frog: [17, 17], turtle: [8, 13], apple: [14, 31], raccoon: [22, 34],
-    captain: [17, 47], cat: [27, 22], dog: [21, 35], mole: [17, 27], xiaowu: [21, 32], nugget: [27, 26], julie: [32, 19], 'julie-sleep': [26, 33], yaya: [19, 29] };
+    captain: [17, 47], cat: [27, 22], dog: [21, 35], mole: [17, 27], xiaowu: [21, 32], nugget: [27, 26], julie: [32, 19], 'julie-sleep': [26, 33], yaya: [19, 29], ito: [25, 29] };
   function outfit(x, key, ox, oy, ind) {
     const n = NECK[key.replace(/-c\d$/, '')]; if (!n) return; const cx = ox + n[0], cy = oy + n[1];
     if (ind === 'logi') {   // 物流：反光背心（兩條橘色肩帶＋一條銀色反光條）

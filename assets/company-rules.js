@@ -18,6 +18,7 @@ window.CompanyRules = (() => {
   const FAIL_PAY = .1;        // 做砸了客人只付一成、薪水扣一半
   const BOARD_EVERY = 3;      // 幾分鐘貼一張新的
   const BOARD_MAX = 4;        // 委託板最多幾張（打廣告多一張）
+  const ITO_WIN = .4;          // 伊藤開晴刮中：那件多拿四成
   const SUPER_LIFE = 10;      // 特好賺 10 分鐘沒接就撤
   const FREE_REFRESH = 180;   // 應徵每 3 小時免費換一批
 
@@ -34,6 +35,8 @@ window.CompanyRules = (() => {
     dog: { name: '坐洗部的狗', st: [4, 5, 2, 3], skill: '泡泡加量', skillText: '同一組的人做砸的機率少一成', lv10: 'Lv10：同組做砸的機率少兩成', say: ['「大家做得很好，泡泡加量！」', '「洗完頭再想，想法會比較乾淨。」'] },
     mole: { name: '鼴鼠', st: [2, 4, 5, 3], skill: '挖到寶', skillText: '委託人系列做得比較快（一件算兩件）', lv10: 'Lv10：系列一件算三件', say: ['「挖到了！是一個錯字。」', '「帽子我還在找。」'] },
     // 雅鴨（2026-12-03 使用者新角色）：坐洗部的老闆娘，舉著紫色愛心應援燈；本事是幫隊友應援。preview：只有試玩版應徵得到（使用者說上線才拿掉）
+    // 伊藤開晴（2026-12-07 使用者新角色）：刮刮樂刮中頭獎以後的土撥鼠，白頭巾、斗篷、高舉黑卡；本事是刮刮樂。preview：只有試玩版應徵得到（使用者說上線才拿掉）
+    ito: { name: '伊藤開晴', preview: true, st: [3, 2, 4, 5], skill: '下一張會中', skillText: '結案時兩成五機會刮中，那件多拿四成', lv10: 'Lv10：刮中的機會變三成五', say: ['「這間我包了。」', '「找零？不用找。」', '「下一張感覺會中。」'] },
     yaya: { name: '雅鴨', st: [4, 4, 2, 5], skill: '應援燈', skillText: '同一組每多一位隊友，整組快 5%（最多 15%）', lv10: 'Lv10：每位隊友快 8%（最多 24%）', say: ['「我很冷靜。」', '「應援燈幫你們亮著，加油。」', '「洗完頭再上台，會比較有自信。」'] },
   };
   // 八種一般員工：名字、個性一句話
@@ -337,7 +340,7 @@ window.CompanyRules = (() => {
   // 大王的名片（專屬道具 kingcard，2026-11-27）：一批「看了大王的名片來的」優質應徵者：第一位一定是還沒請過的特別人選（都請過了就算了），
   // 另外兩位一般員工能力多 3 點（加起來 12～14，平常 9～11）
   function vipApplicants(stage, hiredSpecials, r = Math.random) {
-    const out = [], left = Object.keys(SPECIALS).filter(k => !hiredSpecials.includes(k));
+    const out = [], left = Object.keys(SPECIALS).filter(k => !hiredSpecials.includes(k) && (!SPECIALS[k].preview || api.previewOn));   // 還沒上線的特別人選，名片也叫不來
     if (left.length) out.push(newStaff(pick(left, r), true, r));
     while (out.length < 3) { const s = newStaff(pick(Object.keys(SPECIES), r), false, r); let add = 3; while (add > 0 && s.st.some(v => v < 5)) { const i = Math.floor(r() * 4); if (s.st[i] < 5) { s.st[i]++; add--; } } out.push(s); }
     out.forEach(s => { s.vip = true; }); return out;
@@ -432,6 +435,7 @@ window.CompanyRules = (() => {
     if (has('raccoon') && c.tag === 'big') mods += top(team, 'raccoon') ? .3 : .15;
     if (has('cat')) mods += top(team, 'cat') ? .2 : .1;
     if (has('apple')) mods += (top(team, 'apple') ? .5 : .3) * .1;
+    if (has('ito')) mods += (top(team, 'ito') ? .35 : .25) * ITO_WIN;   // 伊藤的刮刮樂
     const mt = mastOf(team); if (mt) mods += mt * MAST_PAY;
     if (c.nom && team.some(s => s.id === c.nom)) mods += CLUB_TIP;   // 酒店：指名的人去，幫我派會優先派他
     if (c.principal && !c.dun) mods -= loanBad(team);   // 錢莊：呆帳的機會（談判強的人比較好）
@@ -465,7 +469,7 @@ window.CompanyRules = (() => {
     if (ind === 'club') extra.prime = clubPrime(now);
     if (c.scouted && ok) extra.wrong = r() < c.scouted.wrong;
     if (c.principal && !c.dun) { extra.lent = c.principal; extra.bad = ok && !raid && r() < loanBad(team); }
-    return { ...extra, raid, raidWhy: raid ? pick(RAID_WHY[indOf(c.ind)] || RAID_WHY.any, r) : '', id: 'j' + now.toString(36) + (seq++), c, team: team.map(s => s.id), start: now, end: now + m * 60000, ok, great: ok && !c.scoutOf && r() < (team.some(s => s.special && s.key === 'julie') ? .6 : .3), napped, p: pl.p, tip: team.some(s => s.special && s.key === 'apple') && r() < (top(team, 'apple') ? .5 : .3), bonus: 0 };
+    return { ...extra, raid, raidWhy: raid ? pick(RAID_WHY[indOf(c.ind)] || RAID_WHY.any, r) : '', id: 'j' + now.toString(36) + (seq++), c, team: team.map(s => s.id), start: now, end: now + m * 60000, ok, great: ok && !c.scoutOf && r() < (team.some(s => s.special && s.key === 'julie') ? .6 : .3), napped, p: pl.p, tip: team.some(s => s.special && s.key === 'apple') && r() < (top(team, 'apple') ? .5 : .3), ito: team.some(s => s.special && s.key === 'ito') && r() < (top(team, 'ito') ? .35 : .25), bonus: 0 };
   }
   // 結案單
   function settle(job, team, ctx = {}) {
@@ -480,6 +484,7 @@ window.CompanyRules = (() => {
       if (has('cat')) mods.push(['招財（店貓）', top(team, 'cat') ? .2 : .1]);
       const mt = mastOf(team); if (mt) mods.push(['熟練 ' + mt + ' 點', mt * MAST_PAY]);
       if (job.tip) mods.push(['客人給小費（蘋果鴨）', .1]);
+      if (job.ito) mods.push(['刮中了（伊藤開晴）', ITO_WIN]);
       if (job.bonus) mods.push([job.betWon ? '突發狀況・賭贏了' : '突發狀況', job.bonus]);
       if (ctx.souvenir) mods.push(['紀念品（老客戶）', .05]);
       if (ctx.equip) mods.push(['設備', ctx.equip * EQUIP_BOOST]);
