@@ -817,7 +817,7 @@
             $('bonusList').innerHTML = bonuses.map(bonusCard).join('');
         }
         // ===== 後端・況（2026-12-01 從預約後台搬來） =====
-        const BACKEND_EXPECT = '2026-12-08g';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
+        const BACKEND_EXPECT = '2026-12-08h';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
         const CRON_NAME = { cronNews: '20:58 晚報', cronSport: '00:00 運動派彩', cronBackup: '03:00 備份', cronMonthly: '每月 1 號 04:00 清舊注單、舊登入' };
         async function loadHealth() {
             const box = $('health');
@@ -840,6 +840,7 @@
                 </ul>
                 <p class="mt-3">試算表用了 ${pct}%（${Number(r.cells).toLocaleString()} 格，上限 ${Number(r.cellLimit).toLocaleString()}）・今天寄信：給自己 ${r.mails.owner}/${r.mails.ownerMax}、給旅人 ${r.mails.guest}/${r.mails.guestMax}</p>
                 ${trafficHtml(r.traffic)}
+                ${costHtml(r.cost)}
                 <details class="mt-2"><summary class="cursor-pointer text-stone-400">每張分頁幾列</summary>
                     <p class="mt-2 text-stone-400">${(r.sheets || []).map(s => `${esc(s.name)} ${s.rows}`).join('・')}</p></details>`;
         }
@@ -850,6 +851,8 @@
             zaocanLog: '早餐紀錄', mineLog: '礦坑紀錄', stackLog: '疊巢紀錄', washLog: '坐洗紀錄', cleanLog: '房務紀錄', farmLog: '菜園紀錄', wifiLog: '蹭網紀錄', shipLog: '貨運紀錄', dessertLog: '甜點紀錄', gongdeLog: '功德',
             companyLoad: '公司讀檔', companySave: '公司存檔', companyPay: '公司收款', islandLoad: '小島讀檔', islandAct: '小島動作', gaIslandLog: '小島帳本',
             stockQuote: '股市報價', stockTrade: '股市交易', stockMine: '股市持股', coinQuote: '紀念幣報價', coinTrade: '紀念幣交易', coinMine: '紀念幣持有',
+            fishLog: '魚缸紀錄', jubaoDraw: '刮聚寶盆', jubaoStatus: '聚寶盆查票', gaHealth: '後端・況', gaPlayers: 'admin 玩家列表',
+            'cron:cronBoard': '排行榜排程（每 5 分鐘）', 'cron:cronNews': '晚報排程', 'cron:cronSport': '運動派彩排程', 'cron:cronBackup': '備份排程', 'cron:cronMonthly': '每月清理排程',
             sportQuote: '運動押注盤口', sportBet: '運動押注', sportMine: '運動押注紀錄', policyList: '保險', wishList: '許願池', wishAdd: '許願', wishVote: '許願投票', bonusClaim: '領紅包',
         };
         function trafficHtml(tr) {
@@ -870,6 +873,41 @@
                     <ul class="mt-1 space-y-1">${tr.days.map(d => `<li style="display:grid;grid-template-columns:3.2rem 1fr 4.5rem;gap:.5rem;align-items:center"><span>${md(d.day)}</span><span style="display:block;height:8px;width:${Math.max(d.total ? 1 : 0, Math.round(d.total / max7 * 100))}%;background:rgb(var(--wabi-accent) / .55)"></span><span style="text-align:right">${d.total.toLocaleString()}</span></li>`).join('')}</ul>
                     <details class="mt-2"><summary class="cursor-pointer text-stone-400">今天每一種請求幾次</summary>
                         <p class="mt-2 text-stone-400">${top.map(([k, n]) => `${esc(TYPE_NAME[k] || k)} ${n}`).join('・') || '還沒有'}</p></details>
+                </div>`;
+        }
+
+        // 讀取量（2026-12-08）：每種請求讀了試算表幾列、花幾毫秒，評估要不要搬到有資料庫的後端用
+        const D1_FREE_ROWS = 5000000;   // Cloudflare D1 免費版一天能讀的列數
+        function costHtml(co) {
+            if (!co || !co.days) return '<p class="mt-3 text-stone-400">讀取量：後端還沒有這個功能，部署新版本後開始算。</p>';
+            const d0 = co.days[0], n = x => Math.round(x).toLocaleString(), md = s => `${Number(s.slice(4, 6))}/${Number(s.slice(6, 8))}`;
+            const name = k => esc(TYPE_NAME[k] || k);
+            const ts = Object.entries(d0.types).map(([k, a]) => ({ k, n: a[0], r: a[1], c: a[2], ms: a[3], mx: a[4] }));
+            const byRows = [...ts].sort((a, b) => b.r - a.r), bySlow = ts.filter(t => t.n).sort((a, b) => b.ms / b.n - a.ms / a.n);
+            const pct = r => Math.round(r / D1_FREE_ROWS * 1000) / 10;
+            const max7 = Math.max(1, ...co.days.map(d => d.rows)), maxH = Math.max(1, ...d0.hours), nowH = new Date().getHours();
+            const bar = (v, m, h) => `<span style="display:inline-block;vertical-align:bottom;width:100%;height:${Math.max(v ? 2 : 0, Math.round(v / m * h))}px;background:rgb(var(--wabi-accent) / .55)"></span>`;
+            const row = t => `<li class="py-1" style="border-bottom:1px dashed rgb(var(--wabi-sub))">
+                <div class="flex justify-between gap-2"><span class="text-wabi-dark">${name(t.k)}</span><span>${n(t.r)} 列</span></div>
+                <div class="text-stone-400" style="font-size:11px">叫了 ${n(t.n)} 次・每次讀 ${n(t.r / t.n)} 列（讀 ${(t.c / t.n).toFixed(1)} 次表）・平均 ${n(t.ms / t.n)} 毫秒・最慢 ${n(t.mx)} 毫秒</div></li>`;
+            const labels = Object.entries(d0.labels || {}).sort((a, b) => b[1] - a[1]);
+            return `
+                <div class="mt-4 pt-3" style="border-top:1px solid rgb(var(--wabi-sub))">
+                    <p class="text-wabi-dark">讀取・量・今天到現在讀了試算表 ${n(d0.rows)} 列（大概，每 5 分鐘更新）</p>
+                    <p class="mt-1">搬到 Cloudflare D1 的話，免費版一天能讀 ${n(D1_FREE_ROWS)} 列：今天用掉約 <span class="${pct(d0.rows) >= 50 ? 'text-wabi-shu' : 'text-wabi-dark'}">${pct(d0.rows)}%</span>（照現在「整張表讀進來」的寫法估的，改用索引會少很多）</p>
+                    <p class="mt-3 text-stone-400">今天每小時讀幾列</p>
+                    <div style="display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:44px">${d0.hours.map((v, i) => `<div title="${i} 點 ${v}" style="opacity:${i > nowH ? .25 : 1}">${bar(v, maxH, 40)}</div>`).join('')}</div>
+                    <div style="display:grid;grid-template-columns:repeat(24,1fr);font-size:9px" class="text-stone-400">${d0.hours.map((v, i) => `<span>${i % 6 ? '' : i}</span>`).join('')}</div>
+                    <p class="mt-3 text-stone-400">最近 7 天（佔 D1 免費額度幾 %）</p>
+                    <ul class="mt-1 space-y-1">${co.days.map(d => `<li style="display:grid;grid-template-columns:2.6rem 1fr 8.4rem;gap:.4rem;align-items:center"><span>${md(d.day)}</span><span style="display:block;height:8px;width:${Math.max(d.rows ? 1 : 0, Math.round(d.rows / max7 * 100))}%;background:rgb(var(--wabi-accent) / .55)"></span><span style="text-align:right">${n(d.rows)}・${pct(d.rows)}%</span></li>`).join('')}</ul>
+                    <p class="mt-3 text-stone-400">今天讀最多的請求</p>
+                    <ul class="mt-1">${byRows.slice(0, 8).map(row).join('') || '<li>還沒有</li>'}</ul>
+                    <p class="mt-3 text-stone-400">今天最慢的請求（平均）</p>
+                    <ul class="mt-1">${bySlow.slice(0, 5).map(row).join('') || '<li>還沒有</li>'}</ul>
+                    <details class="mt-2"><summary class="cursor-pointer text-stone-400">全部請求</summary><ul class="mt-1">${byRows.map(row).join('')}</ul></details>
+                    <details class="mt-2"><summary class="cursor-pointer text-stone-400">今天讀最多的函式</summary>
+                        <p class="mt-2 text-stone-400">${labels.map(([k, v]) => `<code>${esc(k)}</code> ${n(v)}`).join('・') || '還沒有'}</p></details>
+                    <p class="mt-2 text-stone-400" style="font-size:11px">毫秒只算後端程式本身，不含 Google 開機和轉址，手機上實際等的會更久。讀單格（getValue）的不算。</p>
                 </div>`;
         }
 

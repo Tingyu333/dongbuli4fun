@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-08g';
+var BACKEND_VERSION = '2026-12-08h';
 
 var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -111,8 +111,10 @@ function doPost(e) {
     var input = JSON.parse(e.postData.contents);
     var type = input.type || 'booking'; // 預設為 booking (相容舊版)
     countHit(type);
-    if (LOCKED_TYPES[type]) return json(withLock(function () { return route(type, input); }));
-    return json(route(type, input));
+    costStart();
+    var out = LOCKED_TYPES[type] ? withLock(function () { return route(type, input); }) : route(type, input);
+    costEnd(type);
+    return json(out);
   } catch (err) {
     return json({ result: 'error', error: err.toString() });
   }
@@ -237,14 +239,20 @@ function route(type, input) {
 
 // doGet 用於獲取資料 (訂房狀況 + 留言列表)
 function doGet(e) {
-  countHit('GET:' + (e.parameter.action || 'bookings'));
-  if (e.parameter.action === 'getReviews') return json(readReviews());
-  if (e.parameter.action === 'getTicket') return json(getTicket(e.parameter.id));
-
-  // 公開的訂房列表只給日期和狀態（首頁月曆用），電話、Email 要從後台拿
-  return json(readBookings(bookingsSheet()).map(function (b) {
-    return { check_in: b.check_in, check_out: b.check_out, status: b.status };
-  }));
+  var kind = 'GET:' + (e.parameter.action || 'bookings');
+  countHit(kind);
+  costStart();
+  var out;
+  if (e.parameter.action === 'getReviews') out = readReviews();
+  else if (e.parameter.action === 'getTicket') out = getTicket(e.parameter.id);
+  else {
+    // 公開的訂房列表只給日期和狀態（首頁月曆用），電話、Email 要從後台拿
+    out = readBookings(bookingsSheet()).map(function (b) {
+      return { check_in: b.check_in, check_out: b.check_out, status: b.status };
+    });
+  }
+  costEnd(kind);
+  return json(out);
 }
 
 // --- 後台 ---
@@ -333,6 +341,103 @@ function trafficSummary() {
   return { days: days, at: now.toISOString() };
 }
 
+// ===== 讀取量（2026-12-08，使用者要先埋點，評估要不要搬到有資料庫的後端）=====
+// 每個讀表的地方寫成 xxx.getValues()._rc('函式名')：記這次請求讀了幾次表、共幾列、哪個函式讀的。
+// 新寫的讀表也要接 ._rc('函式名')，不然不會算進去；getValue() 讀單格的不算。
+// doPost、doGet、cronBoard、cronRun 進來 costStart()、出去 costEnd(種類)：在 CacheService 每小時、每種一筆
+//   cost:yyyyMMddHH:種類 = { n 次數, r 列數, c 讀表次數, ms 總毫秒, mx 最慢, L: { 函式: 列數 } }，種類清單 costT:yyyyMMddHH（最多 120 種），2 小時後消失。
+// cronBoard 每 5 分鐘 flushCost()：過完的小時整個加進 PropertiesService 的 RC:yyyyMMdd = { t: { 種類: [次數, 列數, 讀表次數, 總毫秒, 最慢] }, h: [24 小時列數], L: { 函式: 列數 }, f: [已加過的小時] }，留 8 天。
+// 這個小時（和還沒加過的上一小時）在 costSummary 從快取現算。不是原子操作，同一種請求同時進來會少算一點，看趨勢和比例夠用。
+// 毫秒只算後端程式本身，不含 Google 開機和轉址，手機上實際等的會更久。
+var COST = null, COST_TTL = 7200, COST_MAX_TYPES = 120, COST_MAX_LABELS = 80;
+try {
+  if (!Array.prototype._rc) Object.defineProperty(Array.prototype, '_rc', {
+    enumerable: false, configurable: true, writable: true,
+    value: function (label) {
+      if (COST) { COST.c++; COST.r += this.length; COST.L[label] = (COST.L[label] || 0) + this.length; }
+      return this;
+    }
+  });
+} catch (e) { }
+function costStart() { COST = { t: Date.now(), r: 0, c: 0, L: {} }; }
+function costEnd(type) {
+  var m = COST; COST = null;
+  if (!m) return;
+  try {
+    type = String(type || '').replace(/[^\w:]/g, '').slice(0, 40) || 'unknown';
+    var ms = Date.now() - m.t, c = CacheService.getScriptCache(), h = trafficHour(), k = 'cost:' + h + ':' + type, tk = 'costT:' + h;
+    var got = c.getAll([k, tk]), cur = null;
+    try { cur = JSON.parse(got[k] || 'null'); } catch (e) { }
+    var put = {};
+    if (!cur) {
+      var list = got[tk] ? String(got[tk]).split(',') : [];
+      if (list.indexOf(type) < 0) {
+        if (list.length >= COST_MAX_TYPES) { type = 'other'; k = 'cost:' + h + ':other'; try { cur = JSON.parse(c.get(k) || 'null'); } catch (e) { } }
+        if (list.indexOf(type) < 0) { list.push(type); put[tk] = list.join(','); }
+      }
+    }
+    cur = cur || { n: 0, r: 0, c: 0, ms: 0, mx: 0, L: {} };
+    cur.n++; cur.r += m.r; cur.c += m.c; cur.ms += ms; if (ms > cur.mx) cur.mx = ms;
+    Object.keys(m.L).forEach(function (l) { cur.L[l] = (cur.L[l] || 0) + m.L[l]; });
+    put[k] = JSON.stringify(cur);
+    c.putAll(put, COST_TTL);
+  } catch (e) { }
+}
+function costHour(c, h) {
+  var ts = String(c.get('costT:' + h) || '').split(',').filter(String), out = {};
+  if (!ts.length) return out;
+  var got = c.getAll(ts.map(function (t) { return 'cost:' + h + ':' + t; }));
+  ts.forEach(function (t) { try { var v = JSON.parse(got['cost:' + h + ':' + t] || 'null'); if (v) out[t] = v; } catch (e) { } });
+  return out;
+}
+function costAdd(rec, hr, hour) {
+  Object.keys(hour).forEach(function (t) {
+    var v = hour[t], a = rec.t[t] || [0, 0, 0, 0, 0];
+    a[0] += v.n; a[1] += v.r; a[2] += v.c; a[3] += v.ms; a[4] = Math.max(a[4], v.mx);
+    rec.t[t] = a; rec.h[hr] = (rec.h[hr] || 0) + v.r;
+    Object.keys(v.L || {}).forEach(function (l) { rec.L[l] = (rec.L[l] || 0) + v.L[l]; });
+  });
+}
+function costTrim(rec) {   // 一個屬性最多 9KB：函式只留讀最多的 COST_MAX_LABELS 個
+  var ls = Object.keys(rec.L).sort(function (a, b) { return rec.L[b] - rec.L[a]; });
+  if (ls.length > COST_MAX_LABELS) { var keep = {}; ls.slice(0, COST_MAX_LABELS).forEach(function (l) { keep[l] = rec.L[l]; }); rec.L = keep; }
+  return rec;
+}
+function flushCost() {
+  var c = CacheService.getScriptCache(), props = PropertiesService.getScriptProperties(), now = Date.now();
+  [2, 1].forEach(function (back) {   // 前兩個小時（已經過完的）各加一次
+    var h = trafficHour(new Date(now - back * 3600000)), day = h.slice(0, 8), hr = Number(h.slice(8));
+    var pk = 'RC:' + day, rec = null;
+    try { rec = JSON.parse(props.getProperty(pk) || 'null'); } catch (e) { }
+    rec = rec || { t: {}, h: [], L: {}, f: [] };
+    if (rec.f.indexOf(hr) >= 0) return;
+    var hour = costHour(c, h);
+    costAdd(rec, hr, hour);
+    rec.f.push(hr);
+    props.setProperty(pk, JSON.stringify(costTrim(rec)));
+  });
+  var keep = {};
+  for (var i = 0; i < TRAFFIC_DAYS; i++) keep['RC:' + Utilities.formatDate(new Date(now - i * 86400000), 'Asia/Taipei', 'yyyyMMdd')] = 1;
+  props.getKeys().forEach(function (k) { if (k.indexOf('RC:') === 0 && !keep[k]) props.deleteProperty(k); });
+}
+function costSummary() {
+  var props = PropertiesService.getScriptProperties(), c = CacheService.getScriptCache(), now = Date.now(), days = [];
+  for (var i = 0; i < 7; i++) {
+    var d = Utilities.formatDate(new Date(now - i * 86400000), 'Asia/Taipei', 'yyyyMMdd'), rec = null;
+    try { rec = JSON.parse(props.getProperty('RC:' + d) || 'null'); } catch (e) { }
+    rec = rec || { t: {}, h: [], L: {}, f: [] };
+    if (i === 0) [1, 0].forEach(function (back) {   // 還沒收進來的小時從快取現算
+      var h = trafficHour(new Date(now - back * 3600000));
+      if (h.slice(0, 8) !== d || rec.f.indexOf(Number(h.slice(8))) >= 0) return;
+      costAdd(rec, Number(h.slice(8)), costHour(c, h));
+    });
+    var rows = 0; Object.keys(rec.t).forEach(function (t) { rows += rec.t[t][1]; });
+    var hours = []; for (var j = 0; j < 24; j++) hours.push(rec.h[j] || 0);
+    days.push({ day: d, rows: rows, types: rec.t, hours: hours, labels: rec.L });
+  }
+  return { days: days, at: new Date(now).toISOString() };
+}
+
 function adminHealth() {
   var props = PropertiesService.getScriptProperties(), ss = SpreadsheetApp.getActiveSpreadsheet(), total = 0, sheets = [];
   ss.getSheets().forEach(function (sh) { total += sh.getMaxRows() * sh.getMaxColumns(); sheets.push({ name: sh.getName(), rows: Math.max(0, sh.getLastRow() - 1) }); });
@@ -346,7 +451,9 @@ function adminHealth() {
   var mails = ['owner', 'guest'].map(function (k) { var v = String(props.getProperty('mailCount-' + k) || '').split('|'); return v[0] === today ? Number(v[1]) || 0 : 0; });
   var traffic = null;
   try { flushTraffic(); traffic = trafficSummary(); } catch (e) { }
-  return { result: 'success', version: BACKEND_VERSION, crons: crons, triggers: triggers, sheets: sheets, cells: total, cellLimit: CELL_LIMIT, traffic: traffic,
+  var cost = null;
+  try { flushCost(); cost = costSummary(); } catch (e) { }
+  return { result: 'success', version: BACKEND_VERSION, crons: crons, triggers: triggers, sheets: sheets, cells: total, cellLimit: CELL_LIMIT, traffic: traffic, cost: cost,
     mails: { owner: mails[0], guest: mails[1], ownerMax: MAIL_LIMITS.owner, guestMax: MAIL_LIMITS.guest } };
 }
 
@@ -543,7 +650,7 @@ function hasConflict(bookings, checkIn, checkOut, ignoreId) {
 }
 
 function readBookings(sheet) {
-  var rows = sheet.getDataRange().getValues();
+  var rows = sheet.getDataRange().getValues()._rc('readBookings');
   var data = [];
 
   // 從第 2 行開始讀 (跳過標題)
@@ -786,7 +893,7 @@ function seatsOf(b, tickets) {
 }
 
 function readTickets() {
-  var rows = ticketsSheet().getDataRange().getValues();
+  var rows = ticketsSheet().getDataRange().getValues()._rc('readTickets');
   var data = [];
   for (var i = 1; i < rows.length; i++) {
     if (!rows[i][1]) continue;
@@ -867,7 +974,7 @@ function readReviews() {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Reviews');
   if (!sheet) return [];
 
-  var rows = sheet.getDataRange().getValues();
+  var rows = sheet.getDataRange().getValues()._rc('readReviews');
   var data = [];
   for (var i = 1; i < rows.length; i++) {
     var row = rows[i];
@@ -908,7 +1015,7 @@ function bonusClaimsSheet() {
 }
 
 function readBonuses() {
-  var rows = bonusSheet().getDataRange().getValues();
+  var rows = bonusSheet().getDataRange().getValues()._rc('readBonuses');
   var data = [];
   for (var i = 1; i < rows.length; i++) {
     if (!rows[i][1]) continue;
@@ -924,7 +1031,7 @@ function readBonuses() {
 }
 
 function readBonusClaims() {
-  var rows = bonusClaimsSheet().getDataRange().getValues();
+  var rows = bonusClaimsSheet().getDataRange().getValues()._rc('readBonusClaims');
   var data = [];
   for (var i = 1; i < rows.length; i++) {
     if (rows[i][1]) data.push({ code: String(rows[i][1]), device: String(rows[i][2]) });
@@ -1044,7 +1151,7 @@ function jubaoGiftSheet() {
 function jubaoGiftLeft() {   // { line_id: 還沒刮的張數 }
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('JubaoGifts'), left = {};
   if (!sheet || sheet.getLastRow() < 2) return left;
-  sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues().forEach(function (r) { var id = String(r[1] || ''); if (id) left[id] = (left[id] || 0) + (Number(r[2]) || 0); });
+  sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues()._rc('jubaoGiftLeft').forEach(function (r) { var id = String(r[1] || ''); if (id) left[id] = (left[id] || 0) + (Number(r[2]) || 0); });
   return left;
 }
 // admin：{ type: 'gaJubaoGift', token, keys: [玩家代號…] 或 all: true, n（每人幾張 1～10）, note } → gaPlayers() ＋ gifted（送了幾個人）
@@ -1071,7 +1178,7 @@ function jubaoDoneToday(lineId) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Jubao');
   if (!sheet || sheet.getLastRow() < 2) return null;
   var today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd'), last = sheet.getLastRow();
-  var from = Math.max(2, last - 499), cols = Math.min(5, sheet.getLastColumn()), rows = sheet.getRange(from, 1, last - from + 1, cols).getValues();   // 只看最近 500 筆就夠
+  var from = Math.max(2, last - 499), cols = Math.min(5, sheet.getLastColumn()), rows = sheet.getRange(from, 1, last - from + 1, cols).getValues()._rc('jubaoDoneToday');   // 只看最近 500 筆就夠
   for (var i = rows.length - 1; i >= 0; i--) {
     if (String(rows[i][4] || '') === 'gift') continue;
     var d = rows[i][1] instanceof Date ? Utilities.formatDate(rows[i][1], 'Asia/Taipei', 'yyyy-MM-dd') : String(rows[i][1]);
@@ -1162,7 +1269,7 @@ function cleanGongde(g, allowNegative) {
 }
 
 function findPlayer(lineId) {
-  var rows = playersSheet().getDataRange().getValues();
+  var rows = playersSheet().getDataRange().getValues()._rc('findPlayer');
   for (var i = 1; i < rows.length; i++) {
     if (String(rows[i][1]) !== lineId) continue;
     var earned = {}, gongde = {}, shop = {};
@@ -1223,7 +1330,7 @@ function sessionsSheet() {
 function findSessionRow(sheet, session) {
   var n = sheet.getLastRow() - 1;
   if (n < 1) return 0;
-  var ids = sheet.getRange(2, 2, n, 1).getValues();
+  var ids = sheet.getRange(2, 2, n, 1).getValues()._rc('findSessionRow');
   for (var i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === session) return i + 2;  // 新的在下面，從下面找
   return 0;
 }
@@ -1261,7 +1368,7 @@ function dropSession(session) {
 function migrateSessions() {
   var props = PropertiesService.getScriptProperties(), all = props.getProperties(), sheet = sessionsSheet();
   var have = {}, n = sheet.getLastRow() - 1;
-  if (n > 0) sheet.getRange(2, 2, n, 1).getValues().forEach(function (r) { have[String(r[0])] = true; });
+  if (n > 0) sheet.getRange(2, 2, n, 1).getValues()._rc('migrateSessions').forEach(function (r) { have[String(r[0])] = true; });
   var rows = [], keys = Object.keys(all).filter(function (k) { return k.indexOf('sess:') === 0; }), bytes = 0;
   Object.keys(all).forEach(function (k) { bytes += k.length + String(all[k]).length; });
   keys.forEach(function (k) {
@@ -1382,7 +1489,7 @@ function lineLogin(input) {
 var AVATAR_KEYS = ['julie', 'appleduck', 'raccoon', 'captain', 'cat', 'dog', 'mole', 'nugget', 'xiaowu', 'yaya', 'ito'];
 var PROFILE_OPS_PER_HOUR = 60;
 function playerProfile(row) {
-  var v = playersSheet().getRange(row, 13, 1, 2).getValues()[0];
+  var v = playersSheet().getRange(row, 13, 1, 2).getValues()._rc('playerProfile')[0];
   var nick = String(v[0] || '').replace(/^'/, '').trim().slice(0, 12), avatar = String(v[1] || '');
   return { nick: nick, avatar: AVATAR_KEYS.indexOf(avatar) >= 0 ? avatar : '' };
 }
@@ -1398,7 +1505,7 @@ function profileSet(input) {
   if (!p) return { result: 'unauthorized' };
   var sheet = playersSheet();
   if (input.nick !== undefined || input.avatar !== undefined) {
-    var head = sheet.getRange(1, 13, 1, 2).getValues()[0];
+    var head = sheet.getRange(1, 13, 1, 2).getValues()._rc('profileSet')[0];
     if (!head[0] || !head[1]) sheet.getRange(1, 13, 1, 2).setValues([['nick', 'avatar']]);
   }
   if (input.nick !== undefined) {
@@ -1720,7 +1827,7 @@ function boardStateSheet() {
 }
 // epoch：archiveLogs() 每搬一次加一。算榜算到一半剛好有人封存，存回去之前看 epoch 變了就不存（不然列數會對不上）
 function boardStateRow() {
-  var sheet = boardStateSheet(), w = Math.max(sheet.getLastColumn(), 1), rows = sheet.getRange(1, 1, 2, w).getValues(), m = {};
+  var sheet = boardStateSheet(), w = Math.max(sheet.getLastColumn(), 1), rows = sheet.getRange(1, 1, 2, w).getValues()._rc('boardStateRow'), m = {};
   rows[0].forEach(function (h, i) { if (h) m[String(h)] = rows[1][i]; });
   return m;
 }
@@ -1758,7 +1865,7 @@ function boardScan(st, name) {
   var last = sheet.getLastRow();
   if (last < cur.row) cur.row = last;  // 有人直接在 Sheet 刪了列：記下的成績留著，從現在最後一列接著讀
   if (last > cur.row) {
-    sheet.getRange(cur.row + 1, 1, last - cur.row, src.cols).getValues().forEach(function (r) { src.merge(cur.best, r); });
+    sheet.getRange(cur.row + 1, 1, last - cur.row, src.cols).getValues()._rc('boardScan').forEach(function (r) { src.merge(cur.best, r); });
     cur.row = last;
   }
   st[name] = cur;
@@ -1792,13 +1899,13 @@ function archiveLogs(days) {
       var sheet = ss.getSheetByName(name);
       if (!sheet || sheet.getLastRow() < 2) return;
       // 紀錄是照時間往下加的：從第 2 列往下數，數到第一列不夠舊的
-      var times = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues(), k = 0;
+      var times = sheet.getRange(2, 1, sheet.getLastRow() - 1, 1).getValues()._rc('archiveLogs'), k = 0;
       while (k < times.length && Object.prototype.toString.call(times[k][0]) === '[object Date]' && times[k][0].getTime() < cutoff) k++;
       if (!k) return;
-      var cols = sheet.getLastColumn(), rows = sheet.getRange(2, 1, k, cols).getValues();
+      var cols = sheet.getLastColumn(), rows = sheet.getRange(2, 1, k, cols).getValues()._rc('archiveLogs');
       if (!archive) archive = SpreadsheetApp.create('丼步喱紀錄封存 ' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd'));
       var dest = archive.insertSheet(name);
-      dest.getRange(1, 1, 1, cols).setValues(sheet.getRange(1, 1, 1, cols).getValues());
+      dest.getRange(1, 1, 1, cols).setValues(sheet.getRange(1, 1, 1, cols).getValues()._rc('archiveLogs'));
       dest.getRange(2, 1, k, cols).setValues(rows);
       sheet.deleteRows(2, k);
       if (st[name]) st[name].row = Math.max(1, st[name].row - k);
@@ -1817,7 +1924,7 @@ function buildBoard() {
   var st = loadBoardState();
   var washBest = boardScan(st, 'Washes'), cleanBest = boardScan(st, 'Cleans'), wifis = boardScan(st, 'Wifis'), served = boardScan(st, 'Zaocans'), ships = boardScan(st, 'Ships'), desserts = boardScan(st, 'Desserts'), stacks = boardScan(st, 'Stacks'), mines = boardScan(st, 'Mines'), fishes = boardScan(st, 'Fishes');
   try { saveBoardState(st); } catch (e) { console.warn('Board 分頁存不進去：' + e); }
-  var rows = playersSheet().getDataRange().getValues(), out = [], cos = companyBoard(), isl = islandBoard();
+  var rows = playersSheet().getDataRange().getValues()._rc('buildBoard'), out = [], cos = companyBoard(), isl = islandBoard();
   for (var i = 1; i < rows.length; i++) {
     var id = String(rows[i][1] || '');
     if (!id) continue;
@@ -1908,7 +2015,7 @@ function policiesSheet() {
 }
 
 function policyRows(lineId) {
-  var rows = policiesSheet().getDataRange().getValues(), out = [];
+  var rows = policiesSheet().getDataRange().getValues()._rc('policyRows'), out = [];
   for (var i = 1; i < rows.length; i++) {
     if (String(rows[i][2]) !== lineId) continue;
     out.push({
@@ -2254,7 +2361,7 @@ function stockRows(n) {
   var sheet = pricesSheet(), last = sheet.getLastRow();
   if (last < 2) return [];
   var from = Math.max(2, last - n + 1);
-  return sheet.getRange(from, 1, last - from + 1, 2 + STOCKS.length).getValues().map(function (r) {
+  return sheet.getRange(from, 1, last - from + 1, 2 + STOCKS.length).getValues()._rc('stockRows').map(function (r) {
     var p = {};
     STOCKS.forEach(function (s, i) { p[s.code] = Number(r[2 + i]); });
     return { idx: Number(r[0]), p: p };
@@ -2264,14 +2371,14 @@ function stockRows(n) {
 // 新加的股票（妖股）：Prices 已經有的那幾百列，這幾檔的欄是空的。從第一列的起始價照規則一格一格補上（要在排隊裡叫）
 function stockBackfill(seed, sheet) {
   var want = ['slot', 'time'].concat(STOCKS.map(function (s) { return s.code + ' ' + s.name; }));
-  var head = sheet.getRange(1, 1, 1, want.length).getValues()[0];
+  var head = sheet.getRange(1, 1, 1, want.length).getValues()._rc('stockBackfill')[0];
   var missing = [];
   STOCKS.forEach(function (s, i) { if (String(head[2 + i] || '').indexOf(s.code) !== 0) missing.push(i); });
   if (!missing.length) return 0;
   sheet.getRange(1, 1, 1, want.length).setValues([want]);
   var last = sheet.getLastRow();
   if (last < 2) return missing.length;
-  var idxs = sheet.getRange(2, 1, last - 1, 1).getValues().map(function (r) { return Number(r[0]); });
+  var idxs = sheet.getRange(2, 1, last - 1, 1).getValues()._rc('stockBackfill').map(function (r) { return Number(r[0]); });
   missing.forEach(function (i) {
     var s = STOCKS[i], price = s.base, prev = s.base, dday = -1, drift = 0, out = [];
     idxs.forEach(function (idx, k) {
@@ -2432,7 +2539,7 @@ function gaFundEnd() {
 function stockNewsLines() {
   var sheet = newsLinesSheet(), last = sheet.getLastRow();
   if (last < 2) return [];
-  return sheet.getRange(2, 1, last - 1, 6).getValues().map(function (r) {
+  return sheet.getRange(2, 1, last - 1, 6).getValues()._rc('stockNewsLines').map(function (r) {
     return { code: String(r[0]).trim(), dir: String(r[2]).trim(), kind: String(r[3]).trim(), text: String(r[4]).trim(), on: String(r[5]).trim() };
   }).filter(function (x) { return x.text && x.on !== '0'; });
 }
@@ -2440,7 +2547,7 @@ function stockPick(seed, list, key) { return list.length ? list[Math.min(list.le
 
 // { day: [第一則, 第二則] }：同一天幾則就幾列，照列的順序
 function stockReadNews() {
-  var rows = newsSheet().getDataRange().getValues(), out = {};
+  var rows = newsSheet().getDataRange().getValues()._rc('stockReadNews'), out = {};
   for (var i = 1; i < rows.length; i++) {
     var day = Number(rows[i][0]);
     if (!isFinite(day) || day <= 0) continue;
@@ -2600,7 +2707,7 @@ function stockRemoveShares(st, code, n, proceeds) {
 function stockSettleOrders(made) {
   var sheet = playersSheet(), last = sheet.getLastRow();
   if (last < 2) return;
-  var cells = sheet.getRange(2, 12, last - 1, 1).getValues(), ids = sheet.getRange(2, 2, last - 1, 1).getValues();
+  var cells = sheet.getRange(2, 12, last - 1, 1).getValues()._rc('stockSettleOrders'), ids = sheet.getRange(2, 2, last - 1, 1).getValues()._rc('stockSettleOrders');
   for (var i = 0; i < cells.length; i++) {
     if (!cells[i][0] || String(cells[i][0]).indexOf('"side"') < 0) continue;
     var st = stockParse(cells[i][0]);
@@ -2887,7 +2994,7 @@ function sportCached(name, fresh, read) {
 function sportReadMatches(fresh) { return sportCached('m', fresh, sportReadMatchesSheet); }
 function sportReadBets(fresh) { return sportCached('b', fresh, sportReadBetsSheet); }
 function sportReadMatchesSheet() {
-  var rows = sportMatchesSheet().getDataRange().getValues(), out = [];
+  var rows = sportMatchesSheet().getDataRange().getValues()._rc('sportReadMatchesSheet'), out = [];
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i];
     if (!r[0]) continue;
@@ -2958,7 +3065,7 @@ function sportOutcome(m, now) {
   return null;
 }
 function sportReadBetsSheet() {
-  var rows = sportBetsSheet().getDataRange().getValues(), out = [];
+  var rows = sportBetsSheet().getDataRange().getValues()._rc('sportReadBetsSheet'), out = [];
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i];
     if (!r[1]) continue;
@@ -3921,15 +4028,20 @@ function cronSchedule(fn) {
 function cronRun(fn, work) {
   try { cronSchedule(fn); } catch (e) { console.warn(fn + ' 排明天失敗：' + e); }
   var msg = 'OK';
+  costStart();
   try { var r = work(); if (r && r.result === 'error') msg = r.error; else if (r && r.msg) msg = r.msg; }
   catch (e) { msg = '失敗：' + (e && e.message || e); console.warn(fn + ' ' + msg); }
+  costEnd('cron:' + fn);
   PropertiesService.getScriptProperties().setProperty('cronLast:' + fn, Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm') + ' ' + String(msg).slice(0, 120));
 }
 
 function cronBoard() {
   try { flushTraffic(); } catch (e) { console.warn('流量統計寫不進去：' + e); }
+  try { flushCost(); } catch (e) { console.warn('讀取量統計寫不進去：' + e); }
+  costStart();
   var board = buildBoard();
   boardCachePut(board);
+  costEnd('cron:cronBoard');
   // 看門狗：每日排程該跑卻超過 15 分鐘沒跑（觸發器不見了），補排
   var props = PropertiesService.getScriptProperties(), now = Date.now();
   Object.keys(CRON_DAILY).forEach(function (fn) {
@@ -3978,7 +4090,7 @@ function archiveBets(days) {
   days = typeof days === 'number' && days > 0 ? days : BETS_KEEP_DAYS;
   var cutoff = Date.now() - days * 864e5;
   var r = withLock(function () {
-    var sheet = sportBetsSheet(), rows = sheet.getDataRange().getValues(), move = [], rowNos = [];
+    var sheet = sportBetsSheet(), rows = sheet.getDataRange().getValues()._rc('archiveBets'), move = [], rowNos = [];
     for (var i = 1; i < rows.length; i++) {
       var st = String(rows[i][7] || 'open'), settled = isDate(rows[i][9]) ? rows[i][9].getTime() : 0;
       if (st !== 'open' && settled && settled < cutoff) { move.push(rows[i]); rowNos.push(i + 1); }
@@ -3999,7 +4111,7 @@ function pruneSessions(days) {
   days = typeof days === 'number' && days > 0 ? days : SESSIONS_KEEP_DAYS;
   var cutoff = Date.now() - days * 864e5, sheet = sessionsSheet(), n = sheet.getLastRow() - 1;
   if (n < 1) return 0;
-  var rows = sheet.getRange(2, 1, n, 4).getValues(), del = [];
+  var rows = sheet.getRange(2, 1, n, 4).getValues()._rc('pruneSessions'), del = [];
   rows.forEach(function (r, i) {
     var used = isDate(r[3]) ? r[3].getTime() : isDate(r[0]) ? r[0].getTime() : 0;
     if (used && used < cutoff) del.push(i + 2);
@@ -4071,7 +4183,7 @@ function econCompute(days) {
   ECON_SOURCES.forEach(function (src) {
     var sheet = ss.getSheetByName(src.sheet);
     if (!sheet || sheet.getLastRow() < 2) return;
-    var rows = sheet.getDataRange().getValues(), head = rows[0].map(String), col = function (n) { return head.indexOf(n); };
+    var rows = sheet.getDataRange().getValues()._rc('econCompute'), head = rows[0].map(String), col = function (n) { return head.indexOf(n); };
     var cTotal = col('total'), cDur = col(src.dur), cMs = col('ms'), cShop = col('shop'), cMode = col('mode'), cLine = col('line_id'), cDev = col('device'), cAt = col('at');
     var groups = {};
     for (var i = 1; i < rows.length; i++) {
@@ -4130,7 +4242,7 @@ function wishesSheet() {
 }
 
 function readWishes() {
-  var rows = wishesSheet().getDataRange().getValues(), out = [];
+  var rows = wishesSheet().getDataRange().getValues()._rc('readWishes'), out = [];
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i];
     if (!r[1]) continue;
@@ -4152,7 +4264,7 @@ function readWishes() {
 
 // line_id → 顯示的名字、頭像（暱稱、指定頭像優先，跟排行榜一樣）
 function wishPeople() {
-  var rows = playersSheet().getDataRange().getValues(), map = {};
+  var rows = playersSheet().getDataRange().getValues()._rc('wishPeople'), map = {};
   for (var i = 1; i < rows.length; i++) {
     var nick = String(rows[i][12] || '').replace(/^'/, '').trim().slice(0, 12), av = String(rows[i][13] || '');
     map[String(rows[i][1])] = { name: nick || String(rows[i][2] || '') || '旅人', picture: String(rows[i][3] || ''), avatar: AVATAR_KEYS.indexOf(av) >= 0 ? av : '' };
@@ -4731,7 +4843,7 @@ function perksSheet() {
 }
 
 function readPerks() {
-  var rows = perksSheet().getDataRange().getValues(), now = Date.now(), out = [];
+  var rows = perksSheet().getDataRange().getValues()._rc('readPerks'), now = Date.now(), out = [];
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i];
     if (!r[1]) continue;
@@ -4767,7 +4879,7 @@ function readLib(create) {
     Object.keys(PERK_TYPES).forEach(function (k) { out[k] = { row: 0, id: k, name: PERK_TYPES[k].name, effect: k, line: '', retiredAt: 0, created: 0 }; });
     return out;
   }
-  var rows = sheet.getDataRange().getValues(), t = function (v) { return v instanceof Date ? v.getTime() : (v ? Date.parse(v) || 0 : 0); };
+  var rows = sheet.getDataRange().getValues()._rc('readLib'), t = function (v) { return v instanceof Date ? v.getTime() : (v ? Date.parse(v) || 0 : 0); };
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i], id = String(r[1] || '');
     if (!id) continue;
@@ -4796,7 +4908,7 @@ function perkInfo(perk, lib) {
 
 // 玩家：暱稱、頭像、錢、賺、花、店面、功德、最近同步；外加他身上的道具
 function gaPlayerRows() {
-  var rows = playersSheet().getDataRange().getValues(), out = [];
+  var rows = playersSheet().getDataRange().getValues()._rc('gaPlayerRows'), out = [];
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i], lineId = String(r[1] || '');
     if (!lineId) continue;
@@ -5034,10 +5146,10 @@ function savesSheet() {
 function findSave(lineId, game) {
   var sheet = savesSheet(), n = sheet.getLastRow() - 1;
   if (n < 1) return null;
-  var keys = sheet.getRange(2, 2, n, 2).getValues();
+  var keys = sheet.getRange(2, 2, n, 2).getValues()._rc('findSave');
   for (var i = 0; i < keys.length; i++) {
     if (String(keys[i][0]) !== lineId || String(keys[i][1]) !== game) continue;
-    var row = i + 2, v = sheet.getRange(row, 1, 1, SAVES_W).getValues()[0], data = null, meta = {};   // 一次讀整列（存檔可能拆到 K～Z）
+    var row = i + 2, v = sheet.getRange(row, 1, 1, SAVES_W).getValues()._rc('findSave')[0], data = null, meta = {};   // 一次讀整列（存檔可能拆到 K～Z）
     try { data = JSON.parse(saveJoin(v) || 'null'); } catch (e) { }
     try { meta = JSON.parse(v[6] || '{}') || {}; } catch (e) { }
     return { row: row, rev: Number(v[3]) || 0, data: data, meta: meta, created: v[0] };
@@ -5252,7 +5364,7 @@ function companyBoard() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Saves'), out = {};
   if (!sheet || sheet.getLastRow() < 2) return out;
   var founder = PropertiesService.getScriptProperties().getProperty('COMPANY_FOUNDER') || '';
-  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 10).getValues(), now = Date.now();
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 10).getValues()._rc('companyBoard'), now = Date.now();
   rows.forEach(function (r) {
     var id = String(r[1] || '');
     if (!id || String(r[2]) !== 'company' || !String(r[7] || '').trim()) return;
@@ -5498,7 +5610,7 @@ function gaIslandLog(input) {
     var last = sheet.getLastRow(), first = Math.max(2, last - ISLAND_LOG_SCAN + 1);
     more = first > 2;
     if (last >= first) {
-      var vals = sheet.getRange(first, 1, last - first + 1, ISLAND_LOG_HEADERS.length).getValues(); scanned = vals.length;
+      var vals = sheet.getRange(first, 1, last - first + 1, ISLAND_LOG_HEADERS.length).getValues()._rc('gaIslandLog'); scanned = vals.length;
       for (var i = vals.length - 1; i >= 0 && out.length < limit; i--) {
         var v = vals[i], who = String(v[1] == null ? '' : v[1]).replace(/^'/, '').toLowerCase();
         if (!who || (key && who !== key)) continue;
@@ -5517,7 +5629,7 @@ function gaIslandLog(input) {
 function islandBoard() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Saves'), out = {};
   if (!sheet || sheet.getLastRow() < 2) return out;
-  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 10).getValues();
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 10).getValues()._rc('islandBoard');
   rows.forEach(function (r) {
     var id = String(r[1] || '');
     if (!id || String(r[2]) !== 'xiaodao') return;
@@ -5548,7 +5660,7 @@ function visitIndex(force) {
   var cache = CacheService.getScriptCache(), ck = 'visit:idx:v1';
   if (!force) { var c = cache.get(ck); if (c) { try { return JSON.parse(c); } catch (e) { } } }
   var sheet = savesSheet(), n = sheet.getLastRow() - 1, map = {};
-  if (n >= 1) sheet.getRange(2, 2, n, 2).getValues().forEach(function (r) { var id = String(r[0] || ''); if (id && String(r[1]) === 'xiaodao') map[playerKey(id)] = id; });
+  if (n >= 1) sheet.getRange(2, 2, n, 2).getValues()._rc('visitIndex').forEach(function (r) { var id = String(r[0] || ''); if (id && String(r[1]) === 'xiaodao') map[playerKey(id)] = id; });
   var text = JSON.stringify(map);
   if (text.length < 90000) { try { cache.put(ck, text, VISIT_INDEX_SEC); } catch (e) { } }
   return map;
@@ -5657,7 +5769,7 @@ function visitRows() {
   var sheet = visitsSheet(), n = sheet.getLastRow() - 1, out = [];
   if (n < 1) return out;
   var t = function (v) { return v instanceof Date ? v.getTime() : (Date.parse(v) || 0); }, str = function (v) { return String(v == null ? '' : v).replace(/^'/, ''); };
-  sheet.getRange(2, 1, n, VISIT_HEADERS.length).getValues().forEach(function (r, i) {
+  sheet.getRange(2, 1, n, VISIT_HEADERS.length).getValues()._rc('visitRows').forEach(function (r, i) {
     if (!r[1]) return;
     out.push({ row: i + 2, at: t(r[0]), id: String(r[1]), day: str(r[2] instanceof Date ? Utilities.formatDate(r[2], 'Asia/Taipei', 'yyyy-MM-dd') : r[2]), host: str(r[3]), guest: str(r[4]), name: str(r[5]), avatar: str(r[6]), picture: str(r[7]),
       msg: str(r[8]), stamp: r[9] === true || r[9] === 'TRUE', like: r[10] === true || r[10] === 'TRUE', erased: str(r[11]), updated: t(r[12]) });
@@ -5800,7 +5912,7 @@ function visitErase(input) {
 // admin 後台：全站最新的留言（有字的、或被擦過的），寫島主和客人的名字；主人可以擦
 function gaVisitList() {
   var names = {};
-  playersSheet().getDataRange().getValues().slice(1).forEach(function (r) { if (r[1]) names[playerKey(String(r[1]))] = String(r[12] || '').replace(/^'/, '').trim() || String(r[2] || '旅人'); });
+  playersSheet().getDataRange().getValues()._rc('gaVisitList').slice(1).forEach(function (r) { if (r[1]) names[playerKey(String(r[1]))] = String(r[12] || '').replace(/^'/, '').trim() || String(r[2] || '旅人'); });
   var rows = visitRows().filter(function (r) { return r.stamp && (r.msg || r.erased); }).sort(function (a, b) { return b.at - a.at; }).slice(0, VISIT_ADMIN_LIST);
   return { result: 'success', open: VISIT_OPEN, testers: visitTesters().length,
     list: rows.map(function (r) { return { id: r.id, at: r.at, day: r.day, host: r.host, hostName: names[r.host] || '（找不到）', guest: r.guest, guestName: r.name || names[r.guest] || '旅人', msg: r.msg, erased: r.erased }; }) };
@@ -5836,7 +5948,7 @@ function cardRows() {
   var n = sheet.getLastRow() - 1, out = [];
   if (n < 1) return out;
   var t = function (v) { return v instanceof Date ? v.getTime() : (Date.parse(v) || 0); }, str = function (v) { return String(v == null ? '' : v).replace(/^'/, ''); };
-  sheet.getRange(2, 1, n, CARD_HEADERS.length).getValues().forEach(function (r, i) {
+  sheet.getRange(2, 1, n, CARD_HEADERS.length).getValues()._rc('cardRows').forEach(function (r, i) {
     if (!r[1]) return;
     out.push({ row: i + 2, at: t(r[0]), id: String(r[1]), day: str(r[2] instanceof Date ? Utilities.formatDate(r[2], 'Asia/Taipei', 'yyyy-MM-dd') : r[2]), host: str(r[3]), sender: str(r[4]),
       name: str(r[5]), avatar: str(r[6]), picture: str(r[7]), design: str(r[8]), msg: str(r[9]), tossed: str(r[10]) });
@@ -5896,7 +6008,7 @@ function cardToss(input) {
 }
 function gaCardList() {
   var names = {};
-  playersSheet().getDataRange().getValues().slice(1).forEach(function (r) { if (r[1]) names[playerKey(String(r[1]))] = String(r[12] || '').replace(/^'/, '').trim() || String(r[2] || '旅人'); });
+  playersSheet().getDataRange().getValues()._rc('gaCardList').slice(1).forEach(function (r) { if (r[1]) names[playerKey(String(r[1]))] = String(r[12] || '').replace(/^'/, '').trim() || String(r[2] || '旅人'); });
   var rows = cardRows().sort(function (a, b) { return b.at - a.at; }).slice(0, CARD_ADMIN_LIST);
   return { result: 'success', open: VISIT_OPEN, list: rows.map(function (r) { return { id: r.id, at: r.at, day: r.day, hostName: names[r.host] || '（找不到）', senderName: r.name || names[r.sender] || '旅人', design: r.design, msg: r.msg, tossed: r.tossed }; }) };
 }
@@ -5938,7 +6050,7 @@ function stealRows() {
   if (!sheet) return out;
   var n = sheet.getLastRow() - 1; if (n < 1) return out;
   var t = function (v) { return v instanceof Date ? v.getTime() : (Date.parse(v) || 0); }, str = function (v) { return String(v == null ? '' : v).replace(/^'/, ''); };
-  sheet.getRange(2, 1, n, STEAL_HEADERS.length).getValues().forEach(function (r, i) {
+  sheet.getRange(2, 1, n, STEAL_HEADERS.length).getValues()._rc('stealRows').forEach(function (r, i) {
     if (!r[1]) return;
     out.push({ row: i + 2, at: t(r[0]), id: String(r[1]), day: str(r[2] instanceof Date ? Utilities.formatDate(r[2], 'Asia/Taipei', 'yyyy-MM-dd') : r[2]), host: str(r[3]), thief: str(r[4]), fac: str(r[5]), amount: Number(r[6]) || 0, perk: str(r[7]) });
   });
