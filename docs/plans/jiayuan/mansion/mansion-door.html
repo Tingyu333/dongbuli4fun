@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>家門口：陸、柒</title>
+<!-- 家往上加五階的樣張（2026-12-07）：家門口（斜看的院子＋整棟房子）。door-mansion.js 是遊戲的 xiaodao-door.js 加上陸、柒的畫法（只給樣張用）。2026-12-07 審稿第一輪：主屋改成跟島上同一個樣子（低棟在西、高棟在東、三樓內縮）、東面玻璃電梯井、庭園重畫。 -->
+<style>
+  body { margin: 0; background: #fcfaf8; color: #4a4a4a; font-family: 'Noto Sans TC', sans-serif; }
+  main { max-width: 420px; margin: 0 auto; padding: 16px 8px 28px; }
+  h2 { font-family: 'Noto Serif TC', serif; font-weight: 400; font-size: 15px; letter-spacing: .2em; margin: 18px 4px 6px; }
+  canvas { display: block; width: 100%; image-rendering: pixelated; border-radius: 3px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<main id="m"></main>
+<script src="door-mansion.js"></script>
+<script>
+const CL = [{ t: 'towel', c: '#5fc6d6' }, { t: 'top', c: '#f3efe6' }, { t: 'bottom', c: '#7d9cbd' }];
+[[5, '伍 海景別墅（現在）'], [6, '陸 三層豪宅'], [7, '柒 山海莊園']].forEach(([lv, n]) => [false, true].forEach(night => {
+  const h = document.createElement('h2'); h.textContent = n + (night ? '・晚上' : '・白天'); document.getElementById('m').appendChild(h);
+  const cv = document.createElement('canvas'); cv.id = 'd' + lv + (night ? 'n' : ''); document.getElementById('m').appendChild(cv);
+  XiaodaoDoorMansion.render(lv, { canvas: cv, z: 2, night, clothes: CL, guests: night ? [] : ['julie', 'cat', 'raccoon'] });
+}));
+</script>
+</body>
+</html>

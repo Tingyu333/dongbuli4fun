@@ -28,12 +28,12 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261207u"></script>
-    <script src="assets/xiaodao-draw.js?v=20261207s"></script>
+    <script src="assets/xiaodao-rules.js?v=20261208p"></script>
+    <script src="assets/xiaodao-draw.js?v=20261208p"></script>
     <script src="assets/xiaodao-fx.js?v=20261207s"></script>
-    <script src="assets/xiaodao-room.js?v=20261204x"></script>
-    <script src="assets/xiaodao-iso.js?v=20261207u"></script>
-    <script src="assets/xiaodao-door.js?v=20261207b"></script>
+    <script src="assets/xiaodao-room.js?v=20261208p"></script>
+    <script src="assets/xiaodao-iso.js?v=20261208p"></script>
+    <script src="assets/xiaodao-door.js?v=20261208p"></script>
     <script src="assets/xiaodao-card.js?v=20261205b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -321,6 +321,7 @@
         .coin { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #e9c13f; box-shadow: inset -1px -1px 0 #b8902a, 0 0 4px rgba(255, 220, 120, .9); z-index: 30; pointer-events: none; }
         .rdim { position: absolute; inset: 0; background: rgba(20, 24, 30, .35); z-index: 25; }
         .rnote { position: absolute; left: 22px; right: 22px; bottom: 14px; max-width: 380px; margin: 0 auto; transform: rotate(-1deg); background: #fbf6ea; padding: 18px 18px 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); z-index: 26; font-family: 'Noto Sans TC', sans-serif; color: #2c2c2c; }
+        #rFloors .rnew { display: inline-block; margin-left: 4px; padding: 0 3px; border: 1px solid #b33a2f; border-radius: 2px; color: #b33a2f; font-style: normal; font-family: 'Noto Serif TC', serif; font-size: 10px; line-height: 1.3; vertical-align: 1px; }   /* 陸、柒的新房間（2026-12-08） */
         .rnote h3 { margin: 0; font-family: 'Noto Serif TC', serif; font-weight: 400; letter-spacing: .3em; font-size: 16px; }
         .rnote .amt { font-size: 24px; color: #b33a2f; margin: 6px 0 8px; letter-spacing: .02em; }
         .rnote table { width: 100%; font-size: 11.5px; border-collapse: collapse; letter-spacing: .05em; }
@@ -740,7 +741,7 @@
 
     <div id="stAsk" class="up" hidden>
         <div class="up-in">
-            <span class="up-seal">樓梯</span>
+            <span class="up-seal" id="stAskSeal">樓梯</span>
             <p id="stAskText"></p>
             <div style="display:flex;flex-direction:column;gap:8px"><button type="button" class="btn main" id="stAskBuy" style="width:100%">買下</button><button type="button" class="btn" id="stAskNo" style="width:100%">不要</button></div>
         </div>
@@ -799,6 +800,7 @@
         <div class="up-in">
             <span id="upSeal" class="up-seal">島 貳</span>
             <p id="upText"></p>
+            <button type="button" class="btn" id="upGo" style="width:100%;margin-bottom:8px" hidden>去看看</button>
             <button type="button" class="btn main" id="upOk" style="width:100%">好</button>
         </div>
     </div>
@@ -869,6 +871,12 @@
         const RESORT_OPEN = false;
         const RESORT_ON = RESORT_OPEN || PREVIEW || BETA;
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
+        // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：還沒開放；要開放跟後端 Code.gs 的 MANSION_OPEN 一起改 true。
+        //   關著的時候 ?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人升）才看得到；沒開放時規則設 FAC.house.closedFrom = 6：
+        //   還沒蓋到陸的人看到的家跟以前一樣（最高伍、升島的說明不寫陸柒）；已經是陸的照常升柒
+        const MANSION_OPEN = false;
+        const MANSION_ON = MANSION_OPEN || PREVIEW || BETA;
+        if (!MANSION_ON) X.FAC.house.closedFrom = 6;
         const VISIT_Q = VISIT_ON ? new URLSearchParams(location.search).get('visit') : null;   // 網址 ?visit=玩家代號（random 或空的＝搭船隨便逛）
         // 這一頁的網址（帶著試玩、beta、試玩的季節）：visit 給了就是去那座島，not 是換一座時不要又抽到的那座
         function selfUrl(visit, not) {
@@ -885,7 +893,7 @@
         const hideToasts = () => document.querySelectorAll('body > .toast').forEach(e => e.remove());   // 打開小窗、卡片時先把紙條收掉   // 小島頁（2026-12-04 審稿）：新的紙條出來先把舊的收掉，不要好幾張疊成一團（共用的 theme.js 不動）
         if (PREVIEW) { const m = /[?&]season=(xmas|cny|duanwu|qixi|zhongqiu|halloween)\b/.exec(location.search); if (m) X.setNow(Date.parse({ cny: '2027-02-01T12:00:00+08:00', duanwu: '2027-06-01T12:00:00+08:00', qixi: '2027-08-01T20:00:00+08:00', zhongqiu: '2027-09-08T20:00:00+08:00', halloween: '2027-10-15T20:00:00+08:00' }[m[1]] || '2026-12-15T12:00:00+08:00')); }   // 試玩：網址加 &season=cny 假裝是過年、&season=duanwu 假裝是端午前（2027-06-01）、&season=qixi 假裝是七夕前（2027-08-01）、&season=zhongqiu 假裝是中秋前（2027-09-08）、&season=halloween 假裝是萬聖節的 10 月（2027-10-15）（只影響這支手機的試玩）
         const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
-        const NUM = ['', '壹', '貳', '參', '肆', '伍'];
+        const NUM = ['', '壹', '貳', '參', '肆', '伍', '陸', '柒'];
         const short = n => n >= 1e8 ? (n / 1e8).toFixed(n >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + ' 億' : n >= 1e4 ? Math.floor(n / 1e4).toLocaleString('en-US') + ' 萬' : '$' + Math.round(n).toLocaleString('en-US');
         const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
         if (!OPEN && !PREVIEW && !BETA) { $('teaser').hidden = false; }
@@ -1418,10 +1426,13 @@
                 requestAnimationFrame(() => {
                     const r = siteR(k), pad = 8;
                     if (k === 'resort' && zoomed() && (r.w + pad * 2) * cam.s > vw) { const cx = r.x + r.w / 2; cam.s = Math.max(cam.base, vw / (r.w + pad * 2)); cam.x = cx - vw / 2 / cam.s; }
+                    const mid = k === 'house', ch = card.classList.contains('on') ? card.offsetHeight + 20 : 0, TOPR = mid ? 96 : 0, availW = mid ? vw - 104 : vw, avail = vh - ch - 8 - TOPR;
+                    // 家：一律擺在畫面中間、上面讓開右上角的小地圖和「－」；放太大塞不下就縮到剛好（第一段審稿：三層豪宅的頂樓泳池被蓋住）
+                    if (mid) cam.s = Math.max(cam.base, Math.min(cam.s, availW / (r.w + pad * 2), avail / (r.h + pad * 2)));   // 右邊讓開「－」那一排
                     const fw = (r.w + pad * 2) * cam.s, L = (r.x - pad - cam.x) * cam.s;
-                    if (fw <= vw && (L < 0 || L + fw > vw)) cam.x = r.x + r.w / 2 - vw / 2 / cam.s;
-                    const ch = card.classList.contains('on') ? card.offsetHeight + 20 : 0, avail = vh - ch - 8, fh = (r.h + pad * 2) * cam.s, top = (r.y - pad - cam.y) * cam.s;
-                    if (top < 0 || top + fh > avail) cam.y = fh <= avail ? r.y + r.h / 2 - avail / 2 / cam.s : r.y - pad;
+                    if (mid || fw <= vw && (L < 0 || L + fw > vw)) cam.x = r.x + r.w / 2 - vw / 2 / cam.s;
+                    const fh = (r.h + pad * 2) * cam.s, top = (r.y - pad - cam.y) * cam.s - TOPR;
+                    if (mid || top < 0 || top + fh > avail) cam.y = fh <= avail ? r.y + r.h / 2 - (TOPR + avail / 2) / cam.s : r.y - pad - TOPR / cam.s;
                     const keepY = cam.y; clampCam(); if (ch) cam.y = keepY;   // 卡片開著：島的邊邊拖不出去的限制先放掉，框才推得到卡片上面（關卡片時會擺回來）
                     draw();
                 });
@@ -1619,7 +1630,7 @@
             $('dn').onclick = () => { const t = document.querySelector('.theme-toggle'); if (t) t.click(); else document.documentElement.classList.toggle('night'); };
             new MutationObserver(() => { dnLabel(); draw(); if (typeof roomOn !== 'undefined' && roomOn) renderRoom(); if (typeof doorOn !== 'undefined' && doorOn) renderDoor(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
             dnLabel();
-            if (PREVIEW || BETA) window.__xiaodao = { traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
+            if (PREVIEW || BETA) window.__xiaodao = { traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
             // 設施卡片的「出去一趟」
             const TRIP = { garage: '開一台出去兜風', dock: '開一艘出海繞一圈', airfield: '飛一架起來', launchpad: '發射' };
             const TRIP_V = { garage: '看它開出去兜一圈', dock: '看它出海繞一圈', airfield: '看它飛一圈', launchpad: '看它發射' };   // 作客：主人的車船，看看就好
@@ -1690,7 +1701,8 @@
             $('cdim').onclick = () => closeCard();
             function unlockText(ti) {
                 const t = X.TIERS[ti], prev = X.TIERS[ti - 1] || { cap: {} }, out2 = [];
-                X.FAC_KEYS.forEach(k => { const a = prev.cap[k] || 0, b = t.cap[k] || 0; if (X.FAC[k].closed && !X.level(S, k)) return; if (b > a) out2.push(a ? `${X.FAC[k].name}到「${X.FAC[k].levels[b - 1]}」` : `可以蓋${X.FAC[k].name}`); });
+                X.FAC_KEYS.forEach(k => { const cf = X.FAC[k].closedFrom && X.level(S, k) < X.FAC[k].closedFrom ? X.FAC[k].closedFrom - 1 : 99, a = Math.min(prev.cap[k] || 0, cf), b = Math.min(t.cap[k] || 0, cf); if (X.FAC[k].closed && !X.level(S, k)) return;   // closedFrom：家的陸、柒還沒開放（2026-12-08），升島的說明不寫
+                    if (b > a) out2.push(a ? `${X.FAC[k].name}到「${X.FAC[k].levels[b - 1]}」` : `可以蓋${X.FAC[k].name}`); });
                 return out2.join('、');
             }
             function openPlot(p) {
@@ -1705,9 +1717,11 @@
                 card.querySelector('[data-a=no]').onclick = closeCard;
                 card.querySelector('[data-a=buy]').onclick = () => act({ t: 'plot', p });
             }
+            // 這個設施現在看得到最高幾階（家的陸、柒沒開放時是 5）
+            const facMax = k => { const f = X.FAC[k]; return f.closedFrom && X.level(S, k) < f.closedFrom ? f.closedFrom - 1 : f.levels.length; };
             function facLine(k) {
                 const lv = X.level(S, k), f = X.FAC[k];
-                return `<span class="dots">${f.levels.map((n, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span> ${lv ? `第 ${NUM[lv]} 階` : '還沒蓋'}・最高 ${f.levels.length} 階`;
+                return `<span class="dots">${f.levels.slice(0, facMax(k)).map((n, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span> ${lv ? `第 ${NUM[lv]} 階` : '還沒蓋'}・最高 ${facMax(k)} 階`;
             }
             // 規則檔的 why 是給「蓋」寫的；畫面上照情況改說法（新手看不懂「工地還差 1 塊地」、「島升到貳」不知道要做什麼）
             function whyText(i, lv) {
@@ -2038,6 +2052,7 @@
                 else if (a.t === 'sellf') showToast(`${FU.name}賣掉了・拿回 ${fmt(-r.cost)}`);
                 else if (a.t === 'stow') showToast('收回倉庫了');
                 else if (a.t === 'deco') showToast(r.cost ? `買了・花 ${fmt(r.cost)}，之後每一間都能用` : '換好了');
+                else if (a.t === 'lift') showToast(r.gift ? `${X.LIFTS[a.i].n}電梯・送你的，每一層一起換了` : r.cost ? `買了${X.LIFTS[a.i].n}電梯・花 ${fmt(r.cost)}，每一層一起換` : '電梯換好了・每一層一起');
                 else if (a.t === 'stair') { const sn = X.STAIRS[a.i].n; showToast(r.cost ? `買了${sn}${/[梯階]$/.test(sn) ? '' : '樓梯'}・花 ${fmt(r.cost)}，一樓和二樓一起換` : '樓梯換好了・一樓和二樓一起'); }
                 else if (a.t === 'laysave') showToast(`存好了・${r.n} 件`); else if (a.t === 'laydel') showToast('刪掉了'); else if (a.t === 'layname') showToast('改好名字了');
                 else if (a.t === 'layload') { const cnt = {}; r.miss.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; }); const ms = Object.keys(cnt).map(k => X.FURN[k].name + (cnt[k] > 1 ? '×' + cnt[k] : ''));
@@ -2050,16 +2065,26 @@
                 else if (a.t === 'gacha') { lastGot = r.got; playGacha(r.got); }
                 if (['buyc', 'sellc'].includes(a.t) && X.level(S, 'house') === 3) { rebuild(false); return r; }   // 平房的曬衣繩會換
                 if (a.t === 'build' && r.stowed) showToast(`${X.FAC.house.levels[r.lv - 1]}・蓋好了（房間變了，${r.stowed} 件家具先收回倉庫）`);
-                if (['buyf', 'sellf', 'place', 'move', 'gmove', 'stow', 'deco', 'stair', 'laysave', 'laydel', 'layname', 'layload', 'buyc', 'sellc', 'wrin', 'wrout', 'casein', 'caseout', 'gacha'].includes(a.t)) { renderTop(); refreshUI(); if (roomOn) renderRoom(); return r; }
+                if (['buyf', 'sellf', 'place', 'move', 'gmove', 'stow', 'deco', 'stair', 'lift', 'laysave', 'laydel', 'layname', 'layload', 'buyc', 'sellc', 'wrin', 'wrout', 'casein', 'caseout', 'gacha'].includes(a.t)) { renderTop(); refreshUI(); if (roomOn) renderRoom(); return r; }
                 rebuild(false);
+                $('upGo').hidden = true;
+                if (a.t === 'build' && a.k === 'house' && HOUSE_UP[r.lv]) {   // 陸、柒蓋好（2026-12-08）：跳一張小紙條；第一次進屋直接開第一間新房間（三樓・海景套房／庭園・和風庭園），紙條上「去看看」直接進屋
+                    newRoomGo = HOUSE_NEW[r.lv];
+                    $('upSeal').textContent = '家 ' + NUM[r.lv]; $('upText').innerHTML = HOUSE_UP[r.lv]; $('upGo').hidden = false; $('up').hidden = false;
+                }
                 if (r.tierUp) {
                     $('upSeal').textContent = '島 ' + X.TIERS[r.tierUp].name;
                     $('upText').innerHTML = `島升到「${X.TIERS[r.tierUp].name}」了。<br>${unlockText(r.tierUp)}。`;
                     $('up').hidden = false; fit();
                 }
+                if (a.t === 'build' && a.k === 'house') requestAnimationFrame(() => { cam.s = Math.max(cam.s, cam.base * 2.2); focusFac('house'); });   // 剛蓋好家：鏡頭放大、把家擺在畫面中間（第一段審稿：原本頂樓泳池被右上角的小地圖和「－」蓋住）
                 return r;
             }
             $('upOk').onclick = () => { $('up').hidden = true; };
+            $('upGo').onclick = () => { $('up').hidden = true; if (doorOn) { doorOn = false; $('door').hidden = true; } roomFrom = null; openRoom('view'); };   // 從小紙條進屋：左上角是「← 回島上」
+            let newRoomGo = null;   // 剛升到陸、柒：下次進屋先開哪一間 [層, 間]
+            const HOUSE_NEW = { 6: [2, 0], 7: [4, 0] };
+            const HOUSE_UP = { 6: '蓋好「三層豪宅」了。<br>家裡有電梯了。只有三層樓，按下去還是覺得自己很有錢。<br><small>屋裡多了三樓（海景套房、衣帽間、主浴）和頂樓的露台。</small>', 7: '「山海莊園」完工了。<br>庭園好了，錦鯉已經先搬進來了。<br><small>屋裡多了「庭園」一層：和風庭園、茶室。</small>' };
 
             // ----- 換車／看船（點位子 → 下面挑一台；從倉庫按「停進去」會先選好那台，點位子就停） -----
             // 四種載具：停哪、怎麼叫（第三批多了飛機、火箭）
@@ -2139,7 +2164,7 @@
                         const f = X.FAC[k], lv = X.level(S, k), i = X.facInfo(S, k), showLv = lv || 1;
                         const can = i.ok && money >= i.price, go = !i.ok && !i.max;   // 條件不夠：按了回地圖、開那個設施的卡片（卡片上寫差什麼、下一步去哪）
                         const label = i.max ? '最高了' : !i.ok ? (i.needTier != null ? `島「${X.TIERS[i.needTier].name}」` : i.miss ? `差 ${i.miss.length} 塊地` : '還不能蓋') : money < i.price ? '錢包不夠' : `${lv ? '升級' : '蓋'}<br>${fmt(i.price)}`;
-                        const dots = `<span class="dots">${f.levels.map((n, j) => `<i class="${j < lv ? 'on' : ''}"></i>`).join('')}</span>`;
+                        const dots = `<span class="dots">${f.levels.slice(0, facMax(k)).map((n, j) => `<i class="${j < lv ? 'on' : ''}"></i>`).join('')}</span>`;
                         return `<div class="row"><div class="thumb ${k === 'dock' || k === 'resort' ? 'sea' : ''}"><img src="assets/xiaodao/${k}${showLv}.png" alt=""></div>
                             <div class="info"><p class="nm">${f.name}</p><p class="sm">${dots} ${lv ? `第${NUM[lv]}階・${f.levels[lv - 1]}` : '還沒蓋'}</p><p class="sm">${i.max ? '已經蓋到最高了' : `下一階：${i.name} ${fmt(i.price)}${!i.ok ? '・' + whyText(i, lv) : ''}`}</p></div>
                             <button type="button" class="buy ${go ? 'go' : ''}" data-k="${k}" ${can || go ? '' : 'disabled'}>${label}</button></div>`;
@@ -2216,14 +2241,24 @@
             const RM = XiaodaoRoom, RI = XiaodaoIso, rcv = $('rcv');
             // 斜看（2026-11-23，預設）：一次看一間（rri 是這層第幾間）；平面圖：舊的正上方、一層一張。存在這台手機
             let rview = 'iso', rri = 0, rio = null; try { if (localStorage.getItem('dongbuli-xiaodao-rview') === 'flat') rview = 'flat'; } catch (e) { }
-            let stTry = null;   // 樓梯試穿中的那款（2026-12-04，還沒買，只畫不存）
+            let tabScroll = false, stTry = null;   // 樓梯試穿中的那款（2026-12-04，還沒買，只畫不存）；陸以上是電梯外觀（2026-12-08）
+            // 陸、柒的新房間（2026-12-08）：第一次出現時分頁旁邊一個朱色「新」，看過就消失（存在這支手機）
+            const NEW_ROOMS = ['suite', 'closet', 'bath', 'roof', 'garden', 'tea'];
+            let roomSeenSet = null; try { roomSeenSet = new Set(JSON.parse(localStorage.getItem('dongbuli-xiaodao-roomseen') || '[]')); } catch (e) { roomSeenSet = new Set(); }
+            const roomNew = id => !VISIT && NEW_ROOMS.includes(id) && !roomSeenSet.has(id);
+            function roomSeen(id) { if (!roomNew(id)) return; roomSeenSet.add(id); try { localStorage.setItem('dongbuli-xiaodao-roomseen', JSON.stringify([...roomSeenSet])); } catch (e) { } }
+            // 樓梯樣式／電梯外觀（陸以上）用同一套試穿：LIFTH() 是電梯
+            const LIFTH = () => !!(X.liftHouse && X.liftHouse(S));
+            const stList = () => LIFTH() ? X.LIFTS : X.STAIRS, stNowOf = () => LIFTH() ? X.liftOf(S) : X.stairOf(S), stHas = i => LIFTH() ? X.hasLift(S, i) : X.hasStair(S, i), stAct = i => ({ t: LIFTH() ? 'lift' : 'stair', i });
+            const stCost = i => !stHas(i) && LIFTH() && X.liftGiftLeft(S) ? 0 : stList()[i].p;   // 買過樓梯樣式的人：第一款電梯外觀免費
             // 試穿中按「完成」（第二輪審稿：默默換回去會以為買了或壞掉）：先問要不要買下；錢不夠「買下」按不了
             function stairAsk(done) {
-                const i = stTry, x = X.STAIRS[i], cur = X.STAIRS[X.stairOf(S)].n, can = money >= x.p;
-                $('stAskText').innerHTML = `${x.n}還沒買，要買下 ${fmt(x.p)} 嗎？`;
-                $('stAskBuy').disabled = !can; $('stAskBuy').textContent = can ? '買下' : '錢包不夠'; $('stAskNo').textContent = `不要，換回${cur}`;
-                $('stAskBuy').onclick = () => { $('stAsk').hidden = true; stTry = null; if (act({ t: 'stair', i })) done(); else { stTry = i; renderRoom(); } };
+                const i = stTry, x = stList()[i], cur = stList()[stNowOf()].n, cost = stCost(i), can = money >= cost;
+                $('stAskText').innerHTML = cost ? `${x.n}還沒買，要買下 ${fmt(cost)} 嗎？` : `${x.n}可以免費領（買過樓梯樣式）。只能領一款，其他要用買的。要領這款嗎？`;
+                $('stAskBuy').disabled = !can; $('stAskBuy').textContent = !can ? '錢包不夠' : cost ? '買下' : '領'; $('stAskNo').textContent = `不要，換回${cur}`;
+                $('stAskBuy').onclick = () => { $('stAsk').hidden = true; stTry = null; if (act(stAct(i))) done(); else { stTry = i; renderRoom(); } };
                 $('stAskNo').onclick = () => { $('stAsk').hidden = true; stTry = null; done(); showToast(`沒買${x.n}・換回${cur}了`); };
+                $('stAskSeal').textContent = LIFTH() ? '電梯' : '樓梯';   // 陸以上的印章寫「電梯」
                 $('stAsk').hidden = false;
             }
             let roomOn = false, rfl = 0, rmode = 'view', pm = null, gm = null, rdeco = null, rscale = 1, rscale0 = 1, rzoom = 1, rpan = [0, 0], RZ = 1, rlay = null, fcat = '床', fcol = {}, roomLoaded = null;
@@ -2261,7 +2296,7 @@
             // ----- 小日記（2026-12-01）：島上的大事自己寫進來，存檔只有代號，字在這裡寫 -----
             // 每個設施每一級各一句（2026-12-01 使用者：每個升級文案都不同）
             const DIARY_BUILD = {
-                house: { 2: '帳篷收起來，住進木屋。下雨天終於不用聽帆布啪啪響。', 3: '搬進紅瓦平房，有門廊了。這本日記從此有桌子放。', 4: '蓋成兩層洋房。多了一層樓，也多了每天爬樓梯。', 5: '住進海景別墅。早上被海浪吵醒，這大概就是有錢人的煩惱。' },
+                house: { 6: '海景別墅往上加蓋了一層，頂樓多了一座泳池。電梯門打開的時候，海風先進來。', 7: '主屋旁邊多了一座和風庭園。錦鯉在池子裡繞圈，好像這裡本來就是牠們的。', 2: '帳篷收起來，住進木屋。下雨天終於不用聽帆布啪啪響。', 3: '搬進紅瓦平房，有門廊了。這本日記從此有桌子放。', 4: '蓋成兩層洋房。多了一層樓，也多了每天爬樓梯。', 5: '住進海景別墅。早上被海浪吵醒，這大概就是有錢人的煩惱。' },
                 garage: { 1: '蓋了腳踏車棚。車還沒買，先停自己的拖鞋。', 2: '腳踏車棚加了屋頂，升成車棚。下雨天車子不用再陪我淋雨。', 3: '車棚圍起牆、裝了鐵捲門，變成單車庫。第一次按遙控器，門慢到我以為壞了。', 4: '擴建成雙車庫，旁邊多一間工作坊。買了一整面牆的扳手，目前只會用一支。', 5: '車庫改成展示車廊，地板亮到照得出人影。車子住得比我還體面。' },
                 dock: { 1: '蓋了小木台。站在上面看海，覺得自己很有錢（其實沒有）。', 2: '小木台往海裡伸出去，變成木棧橋。走到盡頭坐下，腳剛好碰不到水。', 3: '蓋成漁港碼頭，多了繫船柱和一排漁網。海鷗開始固定來報到。', 4: '升成遊艇碼頭，浮橋一格一格排好。鄰居經過都放慢腳步，假裝沒在看。', 5: '整片海灣圍起來，成了私人港灣。浪到這裡也安靜了，大概是被氣場嚇到。' },
                 airfield: { 1: '整出一片草地起降場。草剪得很平，海鳥比飛機先來降落。', 2: '草地鋪成水泥、漆上大大的 H，升成直升機坪。從天上看，島終於有個簽名了。', 3: '蓋了小機場，跑道拉長、多一座小塔台。塔台裡只有我，自己跟自己說可以降落。', 4: '升成私人機場，跑道邊的燈一盞一盞亮起來。晚上看，像一條掛進海裡的項鍊。', 5: '航空站落成。有候機室、有廣播，雖然廣播只會喊我的名字。' },
@@ -2361,6 +2396,7 @@
                 rzoom = 1; rpan = [0, 0];
                 closeCard(); closeSheet(); if (park) exitPark(); if (mode) roomFrom = null;
                 roomOn = true; $('view').hidden = true; setTabs(false); $('room').hidden = false;
+                if (newRoomGo && mode !== 'place' && X.floorsOf(S)[newRoomGo[0]]) { [rfl, rri] = newRoomGo; tabScroll = true; } newRoomGo = null;
                 rfl = Math.min(rfl, X.floorsOf(S).length - 1); rmode = 'view'; pm = null; rdeco = null;
                 if (mode === 'place') startPlace(pick);
                 roomLoaded.then(() => renderRoom());
@@ -2374,10 +2410,12 @@
                 if (rview === 'iso') {   // 斜看：每一間一顆鈕
                     rri = Math.min(rri, fls[rfl].rooms.length - 1);
                     const all = []; fls.forEach((f, fi) => f.rooms.forEach((r, ri) => all.push([fi, ri, (fls.length > 1 ? f.n + '・' : '') + r.name])));
-                    $('rFloors').innerHTML = all.length > 1 ? all.map(([fi, ri, n]) => `<button type="button" class="${fi === rfl && ri === rri ? 'on' : ''}" data-fl="${fi}" data-ri="${ri}">${n}</button>`).join('') : `<span>${all[0][2]}</span>`;
-                } else $('rFloors').innerHTML = fls.length > 1 ? fls.map((f, i) => `<button type="button" class="${i === rfl ? 'on' : ''}" data-fl="${i}">${f.n}・${f.rooms.map(r => r.name).join('、')}</button>`).join('') : `<span>${fls[0].rooms.map(r => r.name).join('、')}</span>`;
+                    roomSeen(fls[rfl].rooms[rri].id);
+                    $('rFloors').innerHTML = all.length > 1 ? all.map(([fi, ri, n]) => `<button type="button" class="${fi === rfl && ri === rri ? 'on' : ''}" data-fl="${fi}" data-ri="${ri}">${n}${roomNew(fls[fi].rooms[ri].id) ? '<i class="rnew">新</i>' : ''}</button>`).join('') : `<span>${all[0][2]}</span>`;
+                } else { fls[rfl].rooms.forEach(r => roomSeen(r.id)); $('rFloors').innerHTML = fls.length > 1 ? fls.map((f, i) => `<button type="button" class="${i === rfl ? 'on' : ''}" data-fl="${i}">${f.n}・${f.rooms.map(r => r.name).join('、')}${f.rooms.some(r => roomNew(r.id)) ? '<i class="rnew">新</i>' : ''}</button>`).join('') : `<span>${fls[0].rooms.map(r => r.name).join('、')}</span>`; }
                 { const rf = $('rFloors'); rf.classList.remove('over'); rf.classList.toggle('over', rf.scrollWidth > rf.clientWidth + 1); }   // 放不下：右邊留白＋淡出，看得出能滑
                 { const on = $('rFloors').querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+                if (tabScroll) { tabScroll = false; const tb = $('rFloors'), on = tb.querySelector('.on'); if (on) tb.scrollLeft = Math.max(0, on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2); }   // 分頁列捲到現在這間（剛升級直接開新房間時，「新」字才看得到）
                 $('rFloors').querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { rfl = +b.dataset.fl; rri = +(b.dataset.ri || 0); if (pm) { pm.ghost = null; if (pm.move) pm.move = null; } if (gm) { gm.ids = []; gm.prev = null; gm.drag = null; } if (rmode === 'deco' || rmode === 'lay') rdeco = X.floorsOf(S)[rfl].rooms[rview === 'iso' ? rri : 0].id; else rdeco = null; renderRoom(); });
                 // 上面左右：看的時候「← 回島上」；擺放、地板壁紙的時候「取消／完成」
                 if (rmode === 'view') { $('rLeft').innerHTML = `<button type="button" id="rBack">${roomFrom === 'door' ? '← 出門' : '← 回島上'}</button>`; $('rRight').innerHTML = VISIT ? `<button type="button" style="visibility:hidden" tabindex="-1" aria-hidden="true">${roomFrom === 'door' ? '← 出門' : '← 回島上'}</button>` : `<button type="button" id="rShop">買家具</button>`; $('rBack').onclick = closeRoom; if (!VISIT) $('rShop').onclick = () => openSheet('shop', 'furn'); }
@@ -2387,12 +2425,14 @@
                 // 畫的時候放大 RZ 倍（一格 10 顆 × RZ），手指放大看展示櫃裡的藏品才清楚；圖最寬約 2400 顆
                 let o;
                 if (rview === 'iso') { const rid = fls[rfl].rooms[rri].id, info = RI.roomInfo(S, rfl, rid); RZ = Math.max(2, Math.min(6, Math.floor(2000 / info.W)));
-                    o = rio = RI.render(S, rfl, rid, { canvas: rcv, z: RZ, night: isNight(), ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, sel: rmode === 'group' && gm ? gm.ids : null, group: rmode === 'group' && gm && gm.prev ? gm.prev : null, stair: stTry != null ? stTry : undefined, see: STAIR_ON && (rmode === 'place' || rmode === 'group') }); }
+                    o = rio = RI.render(S, rfl, rid, { canvas: rcv, z: RZ, night: isNight(), ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, sel: rmode === 'group' && gm ? gm.ids : null, group: rmode === 'group' && gm && gm.prev ? gm.prev : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined, see: STAIR_ON && (rmode === 'place' || rmode === 'group') }); }
                 else { const L0 = RM.layout(S, rfl); RZ = Math.max(2, Math.min(6, Math.floor(2400 / L0.W))); rio = null;
-                    o = RM.render(S, rfl, { canvas: rcv, z: RZ, night: isNight(), ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, stair: stTry != null ? stTry : undefined }); }
+                    o = RM.render(S, rfl, { canvas: rcv, z: RZ, night: isNight(), ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined }); }
                 rlay = o.layout; $('rzView').textContent = rview === 'iso' ? '平' : '斜';
+                { const lt = rmode === 'deco' && stTry != null && LIFTH(); $('rStage').querySelector('.rzoom').style.visibility = lt ? 'hidden' : ''; $('rStage').style.marginTop = lt ? '10px' : ''; }   // 試穿電梯（放大到電梯那一角）時，「＋／－／平」先藏起來，不要疊在圖上
                 const st = $('rStage').getBoundingClientRect();
                 rscale0 = Math.min((st.width - 16) / rlay.W, (st.height - 28) / rlay.H);
+                if (rio) { const big = fls[rfl].rooms.map(q => RI.roomInfo(S, rfl, q.id)).filter(Boolean); if (big.length > 1) rscale0 = Math.min(rscale0, 1.3 * Math.min(...big.map(q => Math.min((st.width - 16) / q.W, (st.height - 28) / q.H)))); }   // 2026-12-08：小房間（衣帽間、主浴、茶室）最多放到同一層最大那間的 1.3 倍（第一段審稿：原本跟最大那間一樣，手機上太小）
                 // 地板壁紙：選到的房間框起來
                 if (rdeco && rview === 'flat') { const r = rlay.rooms.find(q => q.id === rdeco); if (r) { const x = rcv.getContext('2d'); x.setTransform(RZ, 0, 0, RZ, 0, 0); x.strokeStyle = '#b33a2f'; x.lineWidth = 2; x.strokeRect(r.x0 - 3, 1, r.w * RM.T + 6, RM.TOP + r.h * RM.T + 2); x.setTransform(1, 0, 0, 1, 0, 0); } }
                 applyRZ();
@@ -2444,21 +2484,21 @@
                     const st = X.styleOf(S, rdeco), r = rlay.rooms.find(q => q.id === rdeco);
                     const dHint = rview === 'iso' ? `改「${r ? r.name : ''}」：上面點別間可以換` : `改「${r ? r.name : ''}」：點別間房間可以換`;
                     rHint(STAIR_ON ? '' : dHint);   // 2026-12-04 樓梯審稿：這行字壓在房間圖上，開了樓梯樣式以後改寫在下面的面板
-                    const sw = (kind, list) => list.map((x, i) => { const own = kind === 'floor' ? X.hasFloor(S, i, rdeco) : X.hasPaper(S, i), on = (kind === 'floor' ? st.floor : st.paper) === i; if (x.season && !own && !on && !seasonShow(x.season)) return ''; if (x.furn2 && !FURN2_ON && !own && !on) return '';   // 季節限定：沒買過的只有那個月出現   // 這間的預設地板不用買；第 0 種壁紙在帳篷、小木屋叫帆布、圓木牆
+                    const sw = (kind, list) => list.map((x, i) => { const own = kind === 'floor' ? X.hasFloor(S, i, rdeco) : X.hasPaper(S, i, rdeco), on = (kind === 'floor' ? st.floor : st.paper) === i; if (x.season && !own && !on && !seasonShow(x.season)) return ''; if (x.furn2 && !FURN2_ON && !own && !on) return '';   // 季節限定：沒買過的只有那個月出現   // 這間的預設地板不用買；第 0 種壁紙在帳篷、小木屋叫帆布、圓木牆
                         return `<button type="button" class="${on ? 'on' : ''}" data-${kind}="${i}"><img src="${RM.swatch(kind, i, 40, 30, X.level(S, 'house'))}" alt="">${kind === 'paper' ? X.paperName(S, i) : X.floorName(S, i)}<i>${on ? '用著' : own ? '有了' : fmt(x.p)}</i></button>`; }).join('');
                     // 樓梯樣式（2026-12-04，STAIR_ON）：只在有樓梯的那間（一樓客廳、二樓臥室）出現，整棟一起換
-                    const rr = X.roomOf(S, rdeco), stH = STAIR_ON && rr && rr.block && rr.block.length, stNow = X.stairOf(S);
+                    const rr = X.roomOf(S, rdeco), LH = LIFTH(), stH = STAIR_ON && rr && (rr.block || []).some(b => LH ? b[4] === 'lift' : !b[4]), stNow = stNowOf(), gift = LH && X.liftGiftLeft(S);   // 陸以上：電梯外觀（2026-12-08）
                     // 2026-12-04 第一輪審稿（點一下就扣六萬六太可怕）：還沒買的款「先試穿」——房間先換成那款（stTry，不扣錢），那張卡片出現「買下」才扣；已經有的照舊點了就換（免費）
-                    const ssw = stH ? X.STAIRS.map((x, i) => { const own = X.hasStair(S, i), img = `<img src="${RI.stairThumb(i).url}" alt="">`;
-                        if (stTry === i) return `<div class="try on">${img}${x.n}<button type="button" data-sbuy="${i}">買下 ${fmt(x.p)}</button></div>`;
-                        return `<button type="button" class="${stTry == null && stNow === i ? 'on' : ''}" data-stair="${i}">${img}${x.n}<i>${stNow === i ? '用著' : own ? '有了' : fmt(x.p)}</i></button>`; }).join('') : '';
-                    const dnote = STAIR_ON ? `<p class="dnote">${dHint}。按「取消」會全部還原，這次花的錢會退回來。${!stH && X.stairHouse(S) ? '<br>樓梯在一樓客廳或二樓臥室換。' : ''}</p>` : '';
-                    P.innerHTML = dnote + `<p class="swl">地板</p><div class="sw">${sw('floor', X.FLOORS)}</div><p class="swl">壁紙</p><div class="sw">${sw('paper', X.PAPERS)}</div>` + (stH ? `<p class="swl">樓梯<span class="swn">${stTry != null ? `試穿中・按「買下」才扣錢` : '一樓樓梯和二樓樓梯口一起換・沒買過的先試穿'}</span></p><div class="sw st">${ssw}</div>` : '');
+                    const ssw = stH ? stList().map((x, i) => { const own = stHas(i), img = `<img src="${(LH ? RI.liftThumb(i) : RI.stairThumb(i)).url}" alt="">`, cost = stCost(i);
+                        if (stTry === i) return `<div class="try on">${img}${x.n}<button type="button" data-sbuy="${i}">${cost ? `買下 ${fmt(cost)}` : '免費領'}</button></div>`;
+                        return `<button type="button" class="${stTry == null && stNow === i ? 'on' : ''}" data-stair="${i}">${img}${x.n}<i>${stNow === i ? '用著' : own ? '有了' : cost ? fmt(cost) : '任選一款'}</i></button>`; }).join('') : '';
+                    const dnote = STAIR_ON ? `<p class="dnote">${dHint}。按「取消」會全部還原，這次花的錢會退回來。${!stH && (X.stairHouse(S) || LH) ? (LH ? '<br>電梯在一樓客廳、二樓主臥、三樓海景套房或頂樓換。' : '<br>樓梯在一樓客廳或二樓臥室換。') : ''}</p>` : '';
+                    P.innerHTML = dnote + `<p class="swl">地板</p><div class="sw">${sw('floor', X.FLOORS)}</div><p class="swl">壁紙</p><div class="sw">${sw('paper', X.PAPERS)}</div>` + (stH ? `<p class="swl">${LH ? '電梯' : '樓梯'}<span class="swn">${stTry != null ? (stCost(stTry) ? '試穿中・按「買下」才算數' : '只能免費挑一款・按「免費領」才算數') : LH ? (gift ? '每一層一起換・買過樓梯樣式，可以免費挑一款' : '每一層一起換・沒買過的先試穿') : '一樓樓梯和二樓樓梯口一起換・沒買過的先試穿'}</span></p><div class="sw st">${ssw}</div>` : '');
                     { const sr = P.querySelector('.sw.st'), on = sr && sr.querySelector('.on'); if (on) sr.scrollLeft = Math.max(0, on.getBoundingClientRect().left - sr.getBoundingClientRect().left - (sr.clientWidth - on.offsetWidth) / 2); }   // 打開時捲到用著（或試穿中）的那款
                     P.querySelectorAll('[data-stair]').forEach(b => b.onclick = () => { const i = +b.dataset.stair;
-                        if (X.hasStair(S, i)) { stTry = null; if (i !== stNow) act({ t: 'stair', i }); else renderRoom(); return; }
-                        stTry = i; renderRoom(); });
-                    P.querySelectorAll('[data-sbuy]').forEach(b => b.onclick = () => { const i = +b.dataset.sbuy; stTry = null; if (!act({ t: 'stair', i })) { stTry = i; renderRoom(); } });
+                        if (stHas(i)) { stTry = null; if (i !== stNow) act(stAct(i)); else renderRoom(); return; }
+                        stTry = i; renderRoom(); if (LIFTH()) liftZoom(); });
+                    P.querySelectorAll('[data-sbuy]').forEach(b => b.onclick = () => { const i = +b.dataset.sbuy; stTry = null; if (!act(stAct(i))) { stTry = i; renderRoom(); } });
                     P.querySelectorAll('[data-floor]').forEach(b => b.onclick = () => act({ t: 'deco', room: rdeco, floor: +b.dataset.floor }));
                     P.querySelectorAll('[data-paper]').forEach(b => b.onclick = () => act({ t: 'deco', room: rdeco, paper: +b.dataset.paper }));
                 } else if (rmode === 'lay') {   // 佈置存檔（2026-12-03）：這間五格，存現在的、換成那一套、改名、刪掉
@@ -2500,10 +2540,18 @@
             // 取消：回到進這個模式之前（擺放、換地板壁紙都可以整個還原；花掉的錢也退回）
             function snap() { rsnap = { s: JSON.stringify(S), money, q: queue.length }; }
             let rsnap = null;
-            function cancelMode() { if (rsnap) { S = X.clean(JSON.parse(rsnap.s)); money = rsnap.money; queue.length = Math.min(queue.length, rsnap.q || 0); save(); renderTop(); refreshUI(); } const tried = stTry != null ? X.STAIRS[stTry].n : ''; rmode = 'view'; pm = null; rdeco = null; rsnap = null; renderRoom(); showToast(tried ? `都還原了・沒買${tried}` : '都還原了'); }   // 正式：這段時間排著沒送的也一起丟掉
+            function cancelMode() { if (rsnap) { S = X.clean(JSON.parse(rsnap.s)); money = rsnap.money; queue.length = Math.min(queue.length, rsnap.q || 0); save(); renderTop(); refreshUI(); } const tried = stTry != null ? stList()[stTry].n : ''; rmode = 'view'; pm = null; rdeco = null; rsnap = null; renderRoom(); showToast(tried ? `都還原了・沒買${tried}` : '都還原了'); }   // 正式：這段時間排著沒送的也一起丟掉
             function startPlace(pick) { rmode = 'place'; rsnap = { s: JSON.stringify(S), money, q: queue.length }; pm = { k: pick ? pick.k : null, c: pick ? pick.c : 0, rot: 0, ghost: null, move: null }; }
             // 放大縮小：rscale0 是剛好塞進畫面的大小，rzoom 1～6 倍，rpan 是拖過去多少（畫面的 px，從正中間算）
             const RZMAX = 6;
+            // 試穿電梯外觀（第一段審稿）：手機上面板開著時房間圖很小，放大到電梯那一角
+            function liftZoom() {
+                if (!rio || !rlay) return; const room = fls0()[rfl] && fls0()[rfl].rooms[rri], b = room && (room.block || []).find(q => q[4] === 'lift'); if (!b) return;
+                const info = RI.roomInfo(S, rfl, room.id), ci = b[0] + b[2] / 2, cj = b[1] + 1.5, pt = [info.OX + (ci - cj) * RI.TW, info.OY + (ci + cj) * RI.TH - 18];
+                const st = $('rStage').getBoundingClientRect(), z = Math.max(1, Math.min(RZMAX, (st.height - 30) / (100 * rscale0)));
+                rzoom = Math.max(rzoom, z); rscale = rscale0 * rzoom; rpan = [-(pt[0] - rlay.W / 2) * rscale, -(pt[1] - rlay.H / 2) * rscale + 10]; applyRZ();   // 往下讓 10px，不要頂到分頁列
+            }
+            const fls0 = () => X.floorsOf(S);
             function applyRZ() {
                 if (!rlay) return; rscale = rscale0 * rzoom;
                 const st = $('rStage').getBoundingClientRect(), cw = rlay.W * rscale, ch = rlay.H * rscale;
@@ -2541,6 +2589,8 @@
                 stage.addEventListener('wheel', e => { e.preventDefault(); zoomRoom(rzoom * Math.pow(1.0015, -e.deltaY), e.clientX, e.clientY); }, { passive: false });
             }
             let rmoved = false;
+            // 房子附的東西（陸、柒的電梯、泳池、錦鯉池、枯山水、床之間、地爐，2026-12-08）：點了跳「房子附的，不能搬」
+            function fixtureTap(at) { const room = at && at.r && X.roomOf(S, at.r.id), b = room && X.blockAt && at.y >= 0 && X.blockAt(room, at.x, at.y); if (!b || !b[4]) return false; showToast(b[4] === 'lift' ? '電梯・房子附的，不能搬（外觀在「地板壁紙」換）' : `${X.BLOCK_NAME[b[4]]}・房子附的，不能搬`); return true; }
             // 點房間：哪一間、哪一格（北牆那條是 y = -1，給掛畫）
             function cellAt(e) {
                 const b = rcv.getBoundingClientRect(), px = (e.clientX - b.left) / rscale, py = (e.clientY - b.top) / rscale;
@@ -2583,9 +2633,10 @@
                 if (rmode === 'deco' || rmode === 'lay') { rdeco = at.r.id; renderRoom(); return; }
                 const bb = rcv.getBoundingClientRect(), hid = rio ? rio.hit((e.clientX - bb.left) / rscale, (e.clientY - bb.top) / rscale) : null, hitT = hid ? S.items.find(q => q.id === hid) : null;
                 if (rmode === 'group') { groupTap(hitT); return; }
-                if (rmode === 'view') { const t = rio ? hitT : furnAt(at.r, at.x, at.y); if (t && X.HOLD[t.key]) openHold(t.id); else if (t) showToast(`${X.FURN[t.key].name}・${X.FURN[t.key].colors[t.c].n}`); return; }
+                if (rmode === 'view') { const t = rio ? hitT : furnAt(at.r, at.x, at.y); if (t && X.HOLD[t.key]) openHold(t.id); else if (t) showToast(`${X.FURN[t.key].name}・${X.FURN[t.key].colors[t.c].n}`); else fixtureTap(at); return; }
                 // 擺放：點到擺好的家具 → 拿起來移動；不然把選好的那件放在這格
                 const t = (!pm.k || pm.move) ? (rio ? hitT : furnAt(at.r, at.x, at.y)) : null;
+                if (!t && !pm.k && fixtureTap(at)) return;
                 if (t && t.id !== pm.move) { pm = { snap: pm.snap, k: t.key, c: t.c, rot: t.rot, move: t.id, ghost: { room: at.r.id, x: t.at[0], y: t.at[1], rot: t.rot } }; checkGhost(); renderRoom(); checkGhost(); return; }
                 if (!pm.k) { rHint('先點下面一件家具'); return; }
                 if (X.FURN[pm.k].kind !== 'pic' && at.y === -1) at.y = 0;
@@ -3006,7 +3057,7 @@
             }
             // 寄船票給朋友：船票就是 LIFF 連結（在 LINE 裡點開會自動登入、直接到這座島），只帶島的代號；朋友沒登入時蓋板用代號去排行榜找名字
             //   兩顆鈕：「複製連結」（成功跳「複製好了」，失敗才把網址印出來讓人長按複製）、「傳到 LINE」（LIFF 裡能用 shareTargetPicker 就用，不然開 LINE 的分享網址）
-            const HOUSE_UNIT = ['', '頂', '間', '棟', '棟', '棟'];
+            const HOUSE_UNIT = ['', '頂', '間', '棟', '棟', '棟', '棟', '座'];
             function ticket() {
                 const path = PREVIEW ? `xiaodao.html?preview&visit=${myKey}` : `xiaodao.html?visit=${myKey}${VISIT_OPEN ? '' : '&beta'}`;   // 只帶島的代號（第二輪審稿：不帶名字，網址短、也不能改名冒充）   // 還沒開放：朋友也要在試玩名單、走 ?beta
                 const url = PREVIEW ? new URL(path, location.href).href : Line.liffUrl(path);

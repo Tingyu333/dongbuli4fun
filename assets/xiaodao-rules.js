@@ -24,9 +24,15 @@
   const FAC = {
     house: {
       name: '家', mode: 'br', ax: 380, ay: COAST, door: 'r',
-      levels: ['帳篷', '木屋', '紅瓦平房', '兩層洋房', '海景別墅'],
-      prices: [0, 8000, 40000, 150000, 300000],
-      sprites: [[133,87], [133,92], [142,96], [182,106], [184,94,93]],
+      levels: ['帳篷', '木屋', '紅瓦平房', '兩層洋房', '海景別墅', '三層豪宅', '山海莊園'],
+      prices: [0, 8000, 40000, 150000, 300000, 800000, 3000000],
+      sprites: [[133,87], [133,92], [142,96], [182,106], [184,94,93], [200,104,103], [290,104,103]],
+      // 陸、柒（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：圖 104 顆高（不壓到家後面功德・山的小山，最下面 y 373）；
+      // 晚上的燈照名單亮（壹～伍沒有名單，照舊自動猜；圖是 tools/xiaodao/dump_mansion.js 從設計圖匯出的，名單一起印出來）
+      // closedFrom：還沒開放的時候網頁、後端設成 6（還沒蓋到陸的人看到「已經是最高級了」、不能蓋；已經是陸的照常升柒）
+      lights: [null, null, null, null, null,
+        [[117,22,'e'],[128,22,'e'],[138,22,'e'],[148,34,'w'],[102,5,'e'],[102,48,'e'],[112,5,'e'],[112,48,'e'],[122,5,'e'],[122,48,'e'],[132,5,'e'],[132,48,'e'],[142,5,'e'],[142,48,'e'],[152,5,'e'],[152,48,'e'],[162,5,'e'],[162,48,'e'],[99,18,'e'],[164,18,'e'],[99,28,'e'],[164,28,'e'],[99,38,'e'],[164,38,'e'],[27,74,'w'],[14,88,'e'],[36,88,'e'],[58,88,'e'],[80,88,'e'],[102,88,'e'],[124,88,'e'],[146,88,'e'],[168,88,'e'],[60,32,'F'],[132,30,'F']],
+        [[78,40,'w'],[84,40,'w'],[90,40,'w'],[64,40,'e'],[46,55,'w'],[55,68,'w'],[103,44,'w'],[45,34,'w'],[207,22,'e'],[218,22,'e'],[228,22,'e'],[238,34,'w'],[192,5,'e'],[192,48,'e'],[202,5,'e'],[202,48,'e'],[212,5,'e'],[212,48,'e'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[189,18,'e'],[254,18,'e'],[189,28,'e'],[254,28,'e'],[189,38,'e'],[254,38,'e'],[117,74,'w'],[104,88,'e'],[126,88,'e'],[148,88,'e'],[170,88,'e'],[192,88,'e'],[214,88,'e'],[236,88,'e'],[258,88,'e'],[150,32,'F'],[222,30,'F'],[30,57,'e'],[16,52,'F'],[76,72,'F']]],
     },
     garage: {
       name: '車庫', mode: 'bl', ax: 550, ay: 440, door: 'b',
@@ -462,7 +468,7 @@
   const zodiacOf = y => (y - 2020 + 1200) % 12;   // 2020 鼠 → 0；2027 羊 → 7
   const seasonOpen = (k, now, f) => { if (!k || !SEASONS[k]) return true; if (k === 'cny') { const y = cnyYear(now); return !!y && (f == null || f.zodiac == null || zodiacOf(y) === f.zodiac); } if (SEASONS[k].lunar) return !!lunarYear(k, now); return twMonth(now) === SEASONS[k].month; };
   // 地板、壁紙：木地板、米色條紋送的，其他買一次就每一間都能用
-  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }, { n: '燒杉木地板', p: 4000, season: 'halloween' }, { n: '南瓜格子磚', p: 3000, season: 'halloween' }, { n: '浴室防滑磚', p: 3500, furn2: 1 }, { n: '水泥粉光', p: 3000, furn2: 5 }, { n: '黑白棋盤磁磚', p: 3500, furn2: 5 }, { n: '地毯式', p: 4000, furn2: 5 }];
+  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }, { n: '燒杉木地板', p: 4000, season: 'halloween' }, { n: '南瓜格子磚', p: 3000, season: 'halloween' }, { n: '浴室防滑磚', p: 3500, furn2: 1 }, { n: '水泥粉光', p: 3000, furn2: 5 }, { n: '黑白棋盤磁磚', p: 3500, furn2: 5 }, { n: '地毯式', p: 4000, furn2: 5 }, { n: '苔庭', p: 6000, mansion: 1 }];
   // 樓梯樣式（2026-12-04）：整棟一起換（一樓樓梯、二樓樓梯口同一款），跟壁紙地板一樣買一次永久有；存在 deco 的 stairs（買過的）、stair（現在用的），沒有就是 0 原木
   const STAIRS = [{ n: '原木', p: 0 }, { n: '古早磨石子', p: 6800 }, { n: '和風檜木', p: 12000 }, { n: '鋼琴鍵', p: 18000 }, { n: '鐵件懸浮', p: 22000 }, { n: '書牆', p: 26000 }, { n: '黑鐵旋轉', p: 28000 }, { n: '溜滑梯', p: 36000 }, { n: '大理石', p: 48000 }, { n: '浣熊大王城堡石階', p: 66000 }];
   const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }, { n: '青海波', p: 3000, season: 'duanwu' }, { n: '竹林', p: 3000, season: 'duanwu' }, { n: '銀河', p: 3500, season: 'qixi' }, { n: '藕粉雲紋', p: 3000, season: 'qixi' }, { n: '桂花', p: 3000, season: 'zhongqiu' }, { n: '秋夜', p: 3500, season: 'zhongqiu' }, { n: '紫夜蝙蝠', p: 3500, season: 'halloween' }, { n: '障子紅葉', p: 4000, season: 'halloween' }, { n: '白磁磚', p: 3000, furn2: 1 }, { n: '清水模', p: 3500, furn2: 5 }, { n: '木格柵', p: 4000, furn2: 5 }, { n: '黑板漆', p: 3000, furn2: 5 }];
@@ -478,6 +484,25 @@
     [{ n: '一樓', rooms: [{ id: 'main', name: '客廳', w: 13, h: 12, block: [[9, 6, 2, 4]] }, { id: 'kitchen', name: '廚房', w: 8, h: 12 }, { id: 'dining', name: '餐廳', w: 9, h: 12 }] },
      { n: '二樓', rooms: [{ id: 'bed', name: '主臥', w: 12, h: 12, block: [[9, 6, 2, 4]] }, { id: 'study', name: '書房', w: 9, h: 12 }, { id: 'guest', name: '客房', w: 9, h: 12 }] }],
   ];
+  // 陸、柒（2026-12-08）：伍的六間 id、大小、樓梯格都不變（升上去不會收家具），樓梯格換成電梯（block 第五個是種類）。
+  // 房子附的東西（block 的種類）：lift 電梯（後面 2×2 電梯、前面 2×2 門口石板）、pool 頂樓泳池、koi 錦鯉池、kare 枯山水、toko 床之間、ro 地爐。
+  //   pool、koi 那幾格只能放浮在水上的家具（FURN 的 float）；其他的都不能擺。
+  // 房間旗子：open 露天（矮女兒牆、後面天空和海）、moss 庭園（四周矮竹籬）、seaWin 北牆整面落地海景窗、noWin 沒有窗、wa 茶室（障子、躙口、八疊）、eDoor 東牆開門（茶道口）
+  { const LIFT = [9, 6, 2, 4, 'lift'], F1 = { n: '一樓', rooms: [{ id: 'main', name: '客廳', w: 13, h: 12, block: [LIFT] }, { id: 'kitchen', name: '廚房', w: 8, h: 12 }, { id: 'dining', name: '餐廳', w: 9, h: 12 }] },
+      F2 = { n: '二樓', rooms: [{ id: 'bed', name: '主臥', w: 12, h: 12, block: [LIFT] }, { id: 'study', name: '書房', w: 9, h: 12 }, { id: 'guest', name: '客房', w: 9, h: 12 }] },
+      F3 = { n: '三樓', rooms: [{ id: 'suite', name: '海景套房', w: 12, h: 12, seaWin: 1, block: [LIFT] }, { id: 'closet', name: '衣帽間', w: 7, h: 6, noWin: 1 }, { id: 'bath', name: '主浴', w: 7, h: 6 }] },
+      RF = { n: '頂樓', rooms: [{ id: 'roof', name: '露台', w: 13, h: 12, open: 1, block: [LIFT, [1, 1, 9, 4, 'pool']] }] },
+      GD = { n: '庭園', rooms: [{ id: 'garden', name: '和風庭園', w: 13, h: 12, open: 1, moss: 1, block: [[1, 5, 5, 4, 'koi'], [8, 7, 5, 5, 'kare']] },
+        { id: 'tea', name: '茶室', w: 8, h: 8, wa: 1, noWin: 1, eDoor: 1, block: [[0, 0, 4, 1, 'toko'], [4, 4, 2, 2, 'ro']] }] };
+    ROOMS.push([F1, F2, F3, RF], [F1, F2, F3, RF, GD]); }
+  // 茶室的榻榻米（第一段審稿）：八疊、祝儀敷き（四個角不會碰在同一點），每疊 2 × 4 格，[x, y, 寬, 深]。
+  //   東牆茶道口（門在 y 3.4～4.6）正前方一張直的 [6, 2, 2, 4] 是主人坐的「點前畳」；地爐 [4, 4, 2, 2] 整個落在 [2, 4, 4, 2] 這張（炉畳）裡，跟門中間隔著點前畳兩格。
+  //   點前畳固定以後，符合祝儀敷き的鋪法只剩這一種。斜看（xiaodao-iso.js）、平面圖（xiaodao-room.js）都照這份畫。
+  const TATAMI = [[6, 2, 2, 4], [0, 0, 4, 2], [4, 0, 4, 2], [0, 2, 2, 4], [2, 2, 4, 2], [2, 4, 4, 2], [0, 6, 4, 2], [4, 6, 4, 2]];
+  // 兩間相鄰的門開在共用那一段牆的中間（矮的那間深度的一半）；沒有隔壁就是自己深度的一半。屋內斜看、平面圖、掛畫擋門都用這個
+  const doorMid = (r, nb) => Math.floor(Math.min(r.h, nb ? nb.h : r.h) / 2);
+  const BLOCK_NAME = { lift: '電梯', pool: '泳池', koi: '錦鯉池', kare: '枯山水', toko: '床之間', ro: '地爐' };   // 點了跳「房子附的，不能搬」用；沒有種類的是樓梯
+  const blockAt = (room, x, y) => (room && room.block || []).find(([bx, by, bw, bh]) => x >= bx && x < bx + bw && y >= by && y < by + bh) || null;
   // ---------- 衣服、藏品（第五批） ----------
   // 衣服：clothes.html 的 20 款（tools/xiaodao/dump_items.js → assets/xiaodao/clothes.png，colors[].d 是圖裡的位置）。一模一樣的（同款同色）疊在同一格記數量
   const CLOTH = {
@@ -552,7 +577,7 @@
     { name: '貳', n: 11, cap: { house: 3, garage: 3, dock: 3, airfield: 2, launchpad: 0, resort: 0 } },
     { name: '參', n: 14, cap: { house: 4, garage: 4, dock: 4, airfield: 3, launchpad: 0, resort: 5 } },
     { name: '肆', n: 18, cap: { house: 5, garage: 5, dock: 5, airfield: 4, launchpad: 0, resort: 5 } },
-    { name: '伍', n: 23, cap: { house: 5, garage: 5, dock: 5, airfield: 5, launchpad: 3, resort: 5 } },
+    { name: '伍', n: 23, cap: { house: 7, garage: 5, dock: 5, airfield: 5, launchpad: 3, resort: 5 } },
   ];
   // 第 n 塊買的地（不算送的）：$2,000 × 1.1ⁿ，取到百位（第 1 塊 $2,200、第 10 塊約 $5,200、第 20 塊約 $1.35 萬、第 27 塊（到伍）約 $2.6 萬，買到伍加起來約 27 萬）
   // 2026-11-21 使用者說「土地太貴了」，從 $1,500 × 1.2ⁿ（買到伍約 123 萬、最後一塊 $20 萬）降成這個
@@ -745,6 +770,8 @@
       }
       if (i.key === 'deco') { const ok = (a, n) => (Array.isArray(a) ? a : []).filter(x => Number.isInteger(x) && x >= 0 && x < n); if (!items.some(t => t.key === 'deco')) { const d = { id: 'deco', key: 'deco', floors: [...new Set(ok(i.floors, FLOORS.length))], papers: [...new Set(ok(i.papers, PAPERS.length))] }, sb = [...new Set(ok(i.stairs, STAIRS.length))].filter(x => STAIRS[x].p);
           if (sb.length) d.stairs = sb; if (Number.isInteger(i.stair) && i.stair > 0 && sb.includes(i.stair)) d.stair = i.stair;   // 樓梯樣式（2026-12-04）：沒買過的不能用，舊存檔沒有欄位就是原木
+          const lb = [...new Set(ok(i.lifts, LIFTS.length))].filter(x => LIFTS[x].p); if (lb.length) d.lifts = lb; if (Number.isInteger(i.lift) && i.lift > 0 && lb.includes(i.lift)) d.lift = i.lift;   // 電梯外觀（2026-12-08，陸以上）
+          if (Number.isInteger(i.liftGift) && LIFTS[i.liftGift] && lb.includes(i.liftGift)) d.liftGift = i.liftGift;   // 買過樓梯樣式送的那一款
           items.push(d); } return; }
       items.push(i);   // 之後的東西（衣服、藏品…）原樣留著
     });
@@ -812,7 +839,8 @@
     const f = FAC[k]; if (!f) return { ok: false, why: '沒有這種設施' };
     const lv = level(s, k), max = f.levels.length;
     if (lv >= max) return { ok: false, lv, max: true, why: '已經是最高級了' };
-    if (f.closed && !lv) return { ok: false, lv, closed: true, why: `${f.name}還沒開放` };   // 還沒開放的設施（度假村：網頁沒開放時、後端不在試玩名單時設 closed）；已經蓋了的照常升級
+    if (f.closed && !lv) return { ok: false, lv, closed: true, why: `${f.name}還沒開放` };
+    if (f.closedFrom && lv < f.closedFrom && lv + 1 >= f.closedFrom) return { ok: false, lv, max: true, closed: true, why: '已經是最高級了' };   // 家的陸、柒還沒開放（2026-12-08）：看起來跟以前一樣是最高級   // 還沒開放的設施（度假村：網頁沒開放時、後端不在試玩名單時設 closed）；已經蓋了的照常升級
     const nl = lv + 1, t = tierOf(s), cap = TIERS[t].cap[k] || 0, price = f.prices[nl - 1];
     const out = { lv, next: nl, name: f.levels[nl - 1], price };
     if (nl > cap) {
@@ -855,12 +883,13 @@
     x = Math.floor(Number(x)); y = Math.floor(Number(y)); rot = Math.floor(Number(rot) || 0) & 3;
     if (!Number.isFinite(x) || !Number.isFinite(y)) return { ok: false, why: '位子不對' };
     const others = placedIn(s, rid).filter(t => t.id !== ignoreId);
+    if (f.kind === 'pic' && room.open) return { ok: false, why: '露天的地方沒有牆可以掛' };
     if (f.kind === 'pic') {   // 掛畫：北牆 at = [x, -1]（rot 0）、西牆 at = [-1, y]（rot 3，2026-12-04 加的；以前的存檔都是北牆）；同一面牆的不能疊
       const west = x === -1 && y >= 0;
       if (!west && y !== -1) return { ok: false, why: '掛畫要掛在牆上' };
       const p = west ? y : x, len = west ? room.h : room.w;
       if (p < 0 || p + f.w > len) return { ok: false, why: '牆不夠寬' };
-      if (west && roomIdx(s, rid) > 0) { const mid = Math.floor(room.h / 2); if (y <= mid && y + f.w >= mid) return { ok: false, why: '這裡是門' }; }   // 不是第一間的西牆中間有門（1.2 格寬，跟屋內斜看的畫法一樣）
+      if (west && roomIdx(s, rid) > 0) { const fl = floorsOf(s).find(q => q.rooms.some(r2 => r2.id === rid)), mid = doorMid(room, fl.rooms[fl.rooms.findIndex(r2 => r2.id === rid) - 1]); if (y <= mid && y + f.w >= mid) return { ok: false, why: '這裡是門' }; }   // 不是第一間的西牆中間有門（1.2 格寬，跟屋內斜看的畫法一樣）
       if (others.some(t => layerOf(t.key) === 'pic' && picWest(t) === west && p < picAt(t) + FURN[t.key].w && picAt(t) < p + f.w)) return { ok: false, why: '這裡已經掛了一幅' };
       return { ok: true, rot: west ? 3 : 0 };
     }
@@ -869,7 +898,10 @@
     if (f.kind === 'wall' && !f.free) { const rs = wallRots(room, k, x, y); if (!rs.length) { const [w, h] = fpOf(k, rot); if (x < 0 || y < 0 || x + w > room.w || y + h > room.h) return { ok: false, why: '超出房間了' }; return { ok: false, why: `${f.name}要貼著牆` }; } if (!rs.includes(rot)) rot = rs[0]; }
     const [w, h] = fpOf(k, rot);
     if (x < 0 || y < 0 || x + w > room.w || y + h > room.h) return { ok: false, why: '超出房間了' };
-    if ((room.block || []).some(([bx, by, bw, bh]) => x < bx + bw && bx < x + w && y < by + bh && by < y + h)) return { ok: false, why: '這裡是樓梯' };
+    { const bk = (room.block || []).filter(([bx, by, bw, bh]) => x < bx + bw && bx < x + w && y < by + bh && by < y + h);
+      for (const b of bk) { const wet = b[4] === 'pool' || b[4] === 'koi';
+        if (wet && f.float) { if (x < b[0] || y < b[1] || x + w > b[0] + b[2] || y + h > b[1] + b[3]) return { ok: false, why: `要整個放在${BLOCK_NAME[b[4]]}裡` }; continue; }   // 浮在水上的：整件都在水裡才行
+        return { ok: false, why: wet ? `${BLOCK_NAME[b[4]]}只能放浮在水上的東西` : b[4] ? `這裡是${BLOCK_NAME[b[4]]}（房子附的）` : '這裡是樓梯' }; } }
     const L = layerOf(k);
     const hit = others.find(t => { if (layerOf(t.key) !== L) return false; const [tw, th] = fpOf(t.key, t.rot); return x < t.at[0] + tw && t.at[0] < x + w && y < t.at[1] + th && t.at[1] < y + h; });
     if (hit) return { ok: false, why: `這裡有${FURN[hit.key].name}了` };
@@ -903,17 +935,24 @@
   const furnCount = s => s.items.reduce((n, t) => n + (FURN[t.key] ? (t.in === 'depot' ? t.qty : 1) : 0), 0);
   const deco = s => s.items.find(t => t.key === 'deco') || { floors: [], papers: [] };
   // 沒換過的房間用的預設（2026-11-27 審稿，使用者同意）：廚房格子磁磚、臥室淺色木，其他木地板；壁紙都是第 0 種
-  const styleDefault = (s, rid) => ({ floor: rid === 'kitchen' ? 3 : rid === 'bed' ? 0 : STYLE0.floor, paper: STYLE0.paper });
+  const STYLE_NEW = { suite: [12, 19], closet: [12, 0], bath: [18, 18], roof: [2, 0], garden: [22, 0], tea: [5, 4] };   // 陸、柒的新房間（2026-12-08）：海景套房人字拼＋清水模、衣帽間人字拼、主浴防滑磚＋白磁磚、頂樓深色木、庭園苔庭、茶室榻榻米＋和紙
+  const styleDefault = (s, rid) => STYLE_NEW[rid] ? { floor: STYLE_NEW[rid][0], paper: STYLE_NEW[rid][1] } : ({ floor: rid === 'kitchen' ? 3 : rid === 'bed' ? 0 : STYLE0.floor, paper: STYLE0.paper });
   const styleOf = (s, rid) => { const t = s.items.find(q => q.key === 'style' && q.room === rid); return t ? { floor: t.floor, paper: t.paper } : styleDefault(s, rid); };
   // 第 0 種壁紙在帳篷裡畫成帆布、小木屋畫成圓木牆（跟外面一樣），名字跟著換
   const floorName = (s, i) => i === 1 && level(s, 'house') === 1 ? '帆布地墊' : FLOORS[i] ? FLOORS[i].n : '';   // 帳篷裡第 1 種地板畫成帆布地墊
   const paperName = (s, i) => i === 0 && level(s, 'house') === 1 ? '帆布' : i === 0 && level(s, 'house') === 2 ? '圓木牆' : PAPERS[i] ? PAPERS[i].n : '';
   const hasFloor = (s, i, rid) => FLOORS[i] && (!FLOORS[i].p || deco(s).floors.includes(i) || (rid != null && styleDefault(s, rid).floor === i));   // 這間的預設不用買
-  const hasPaper = (s, i) => PAPERS[i] && (!PAPERS[i].p || deco(s).papers.includes(i));
+  const hasPaper = (s, i, rid) => PAPERS[i] && (!PAPERS[i].p || deco(s).papers.includes(i) || (rid != null && styleDefault(s, rid).paper === i));   // 這間的預設不用買（2026-12-08：主浴的白磁磚、茶室的和紙）
   // 樓梯樣式（2026-12-04）：整棟一起；只有房間裡有樓梯（block）的家才用得到
   const hasStair = (s, i) => !!STAIRS[i] && (!STAIRS[i].p || (deco(s).stairs || []).includes(i));
   const stairOf = s => { const i = deco(s).stair; return Number.isInteger(i) && hasStair(s, i) ? i : 0; };
-  const stairHouse = s => floorsOf(s).some(fl => fl.rooms.some(r => r.block && r.block.length));
+  const stairHouse = s => floorsOf(s).some(fl => fl.rooms.some(r => (r.block || []).some(b => !b[4])));   // 有樓梯（沒有種類的 block）的家
+  // 電梯外觀（2026-12-08，陸、柒）：樓梯換成電梯，樓梯樣式那一頁改成電梯外觀。不鏽鋼送的；買過任何一款樓梯樣式的人送一款（自己挑，deco.liftGift 記送的是哪款）
+  const LIFTS = [{ n: '不鏽鋼', p: 0 }, { n: '木紋', p: 18000 }, { n: '金色', p: 48000 }];
+  const liftHouse = s => floorsOf(s).some(fl => fl.rooms.some(r => (r.block || []).some(b => b[4] === 'lift')));
+  const hasLift = (s, i) => !!LIFTS[i] && (!LIFTS[i].p || (deco(s).lifts || []).includes(i));
+  const liftGiftLeft = s => (deco(s).stairs || []).some(i => STAIRS[i] && STAIRS[i].p > 0) && !Number.isInteger(deco(s).liftGift);
+  const liftOf = s => { const i = deco(s).lift; return Number.isInteger(i) && hasLift(s, i) ? i : 0; };
   function furnInfo(s, k) {
     const f = FURN[k]; if (!f) return { ok: false, why: '沒有這件' };
     if (f.closed) return { ok: false, price: f.price, closed: true, why: '還沒開賣' };   // 還沒開賣的批次（屏風，2026-12-07）：網頁、後端照開關設 closed；已經買了的照常擺
@@ -1017,7 +1056,7 @@
     else if (t === 'buyf') diaryAdd(s, now, 'furn1', ['furn1', k]);
     else if (t === 'place') diaryAdd(s, now, 'place1', ['place1', k]);
     else if (t === 'buyc') diaryAdd(s, now, 'cloth1', ['cloth1', k]);
-    else if ((t === 'deco' || t === 'stair') && r.cost > 0) diaryAdd(s, now, 'deco1', ['deco1']);
+    else if ((t === 'deco' || t === 'stair' || t === 'lift') && r.cost > 0) diaryAdd(s, now, 'deco1', ['deco1']);
     else if (t === 'casein') diaryAdd(s, now, 'case1', ['case1', k]);
     // 度假村（2026-12-07）：碼頭、島的等級、南岸的地第一次湊齊（還沒蓋）就寫一行，只寫一次
     if (FAC.resort && !FAC.resort.closed && !level(s, 'resort') && facInfo(s, 'resort').ok) diaryAdd(s, now, 'resortok', ['resortok']);
@@ -1193,14 +1232,14 @@
       let sty = s.items.find(t => t.key === 'style' && t.room === rid); if (!sty) { sty = Object.assign({ id: 'style-' + rid, key: 'style', room: rid }, styleDefault(s, rid)); s.items.push(sty); }
       const noDeco = [];
       if (hasFloor(s, L.floor, rid)) sty.floor = L.floor; else noDeco.push(FLOORS[L.floor].n);
-      if (hasPaper(s, L.paper)) sty.paper = L.paper; else noDeco.push(PAPERS[L.paper].n);
+      if (hasPaper(s, L.paper, rid)) sty.paper = L.paper; else noDeco.push(PAPERS[L.paper].n);
       return { ok: true, cost: 0, state: s, put, miss, stowed: pool.length, noDeco };
     }
     if (act.t === 'deco') {   // 換地板或壁紙（還沒有的順便買，之後每一間都能用）
       const rid = String(act.room || ''); if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' };
       const isF = act.floor != null, i = Math.floor(Number(isF ? act.floor : act.paper)), list = isF ? FLOORS : PAPERS;
       if (!list[i]) return { ok: false, err: '沒有這種' };
-      const owned = isF ? hasFloor(s, i, rid) : hasPaper(s, i), cost = owned ? 0 : list[i].p;
+      const owned = isF ? hasFloor(s, i, rid) : hasPaper(s, i, rid), cost = owned ? 0 : list[i].p;
       if (!owned && list[i].season && !seasonOpen(list[i].season)) return { ok: false, err: `${SEASONS[list[i].season].name}限定，${SEASONS[list[i].season].when}才買得到` };
       if (!(money >= cost)) return { ok: false, err: '錢包不夠' };
       if (!owned) { let d = s.items.find(t => t.key === 'deco'); if (!d) { d = { id: 'deco', key: 'deco', floors: [], papers: [] }; s.items.push(d); } (isF ? d.floors : d.papers).push(i); }
@@ -1208,7 +1247,7 @@
       st[isF ? 'floor' : 'paper'] = i; return { ok: true, cost, state: s };
     }
     if (act.t === 'stair') {   // 換樓梯樣式（2026-12-04）：{ t: 'stair', i }；還沒有的順便買，整棟一起換（一樓樓梯、二樓樓梯口）
-      if (!stairHouse(s)) return { ok: false, err: `要先有「${FAC.house.levels[3]}」才有樓梯` };
+      if (!stairHouse(s)) return { ok: false, err: liftHouse(s) ? '這一階的家是電梯，換電梯外觀' : `要先有「${FAC.house.levels[3]}」才有樓梯` };
       const i = Math.floor(Number(act.i)); if (!STAIRS[i]) return { ok: false, err: '沒有這種' };
       const owned = hasStair(s, i), cost = owned ? 0 : STAIRS[i].p;
       if (!(money >= cost)) return { ok: false, err: '錢包不夠' };
@@ -1216,6 +1255,17 @@
       if (!owned) d.stairs = (d.stairs || []).concat(i);
       if (i) d.stair = i; else delete d.stair;
       return { ok: true, cost, state: s };
+    }
+    if (act.t === 'lift') {   // 換電梯外觀（2026-12-08）：{ t: 'lift', i }；還沒有的順便買，整棟一起換；買過樓梯樣式的人第一款免費
+      if (!liftHouse(s)) return { ok: false, err: `要先有「${FAC.house.levels[5]}」才有電梯` };
+      const i = Math.floor(Number(act.i)); if (!LIFTS[i]) return { ok: false, err: '沒有這種' };
+      const owned = hasLift(s, i), gift = !owned && liftGiftLeft(s), cost = owned || gift ? 0 : LIFTS[i].p;
+      if (!(money >= cost)) return { ok: false, err: '錢包不夠' };
+      let d = s.items.find(t => t.key === 'deco'); if (!d) { d = { id: 'deco', key: 'deco', floors: [], papers: [] }; s.items.push(d); }
+      if (!owned) d.lifts = (d.lifts || []).concat(i);
+      if (gift) d.liftGift = i;
+      if (i) d.lift = i; else delete d.lift;
+      return { ok: true, cost, state: s, gift };
     }
     if (act.t === 'sell') {
       const k = String(act.k || ''), v = vehOf(s, k); if (!v) return { ok: false, err: '你沒有這台' };
@@ -1227,7 +1277,7 @@
   // 收租（2026-12-01，企劃 docs/plans/jiayuan/rent.md）：蓋好的設施每小時自己有收入，各自存在自己的金庫，最多存 RENT_CAP_H 小時。
   // 每小時 ＝ 設施這一級的 RENT ＋ 停在這個設施位子上的車船飛機買價的萬分之 1.5（停在寄放處的、free 的（熱氣球、飛艇、火箭）不算）。
   // rent 是 { 設施: { at: 上次結算的毫秒, bank: 金庫裡的錢（可以有小數） } }；網頁試玩存在這支手機、正式存在後端（後端的時鐘）
-  const RENT = { house: [240, 600, 1350, 2700, 4500], garage: [120, 360, 750, 1500, 2850], dock: [120, 360, 900, 1950, 3600], airfield: [900, 2100, 3900, 6600, 9000], launchpad: [6000, 10500, 15000], resort: [9000, 15000, 24000, 36000, 52000] };
+  const RENT = { house: [240, 600, 1350, 2700, 4500, 9000, 15000], garage: [120, 360, 750, 1500, 2850], dock: [120, 360, 900, 1950, 3600], airfield: [900, 2100, 3900, 6600, 9000], launchpad: [6000, 10500, 15000], resort: [9000, 15000, 24000, 36000, 52000] };
   const RENT_NAME = { house: '民宿房租', garage: '代客停車', dock: '遊艇出租', airfield: '觀光飛行', launchpad: '太空旅遊', resort: '度假村' };
   const RENT_VEH = 0.00015, RENT_CAP_H = 12, RENT_TAG_H = 1;
   function rentRate(s, k, lv) {   // 每小時多少；lv 給了就算「蓋到那一級」的（升級卡片用，車船照現在停的）
@@ -1273,7 +1323,7 @@
   }
   const worth = s => worthParts(s).total;
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis
