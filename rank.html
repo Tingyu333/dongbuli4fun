@@ -649,7 +649,7 @@
             const g = w.gongde || {}, sh = w.shop || {}, sp = { total: 0, shop: 0, donate: 0, lamp: 0, scratch: 0, won: 0, ...(me.spend || {}) };
             sp.total = Math.max(sp.total, num(w.spent)); sp.shop = Math.max(sp.shop, num(sh.spent));
             sp.donate = Math.max(sp.donate, num(g.donated)); sp.lamp = Math.max(sp.lamp, num(g.lit));
-            sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp);
+            sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - (sp.company || 0) - (sp.island || 0));   // 2026-12-08 使用者：花錢・榜刮刮樂怪怪的——自己那一列用手機的錢包重算時，以前沒扣公司、小島，花在公司和小島的錢全算成刮刮樂（後端算的有扣）
             sp.won = Math.max(sp.won, num((earned.scratch || {}).total) + num((earned.caishen || {}).total));
             me.spend = sp;
             return add ? list.concat([me]) : list.map(p => p.me ? me : p);
