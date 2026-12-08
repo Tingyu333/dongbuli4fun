@@ -275,3 +275,7 @@
 - Sheet `JubaoGifts`（自動建）：A `timestamp`、B `line_id`、C `n`（送 +N、刮掉一張 -1）、D `note`、E `key`。剩幾張＝同一個 line_id 的 C 加總。
 - `jubaoStatus`（公開，要 `session`）：`{ gifts, done, date }`，刮刮樂打開、登入時問一次。
 - `jubaoDraw` 多 `gift: true`：刮送的那張（還有剩才行，回 `gifts` 剩幾張）；沒帶就是每天那張（要道具、今天沒刮）。`Jubao` 分頁多 E 欄 `kind`（`gift` 是送的；查「今天刮過沒」不算送的）。
+
+## 2026-12-08 屏風開賣（版本 `2026-12-08d`）
+
+- `SCREEN_OPEN` 改 `true`（2026-12-08 15:57 使用者說「上線」）：11 款屏風所有人都買得到。網頁 `xiaodao.html` 的 `SCREEN_ON` 一起改 `true`。要下架兩個一起關，關著時又變成只有 `VISIT_TESTERS` 名單的人買得到。

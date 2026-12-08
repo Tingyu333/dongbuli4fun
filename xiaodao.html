@@ -852,8 +852,8 @@
         const fnote = f => WALL2_ON ? f.note.replace('掛北牆', '掛牆') : f.note;   // 西牆開了以後，商店的說明不寫「北」
         const furnShow = f => (FURN2_ON || !f.furn2) && (SCREEN_ON || !f.screen) && seasonShow(f.season, f);   // 商店看得到哪些家具（季節限定看檔期、一般家具擴充看 FURN2_ON）
         const BETA = /[?&]beta\b/.test(location.search);   // 開放前用真的錢包、LINE 帳號試（接好後端，2026-12-01）；開放之後不用加
-        // 屏風一批（2026-12-07）：還沒開賣；?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人買）看得到。開賣時跟後端 Code.gs 的 SCREEN_OPEN 一起改 true
-        const SCREEN_ON = PREVIEW || BETA;
+        // 屏風一批（2026-12-07）：2026-12-08 開賣。開賣前只有 ?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人買）看得到；要下架跟後端 Code.gs 的 SCREEN_OPEN 一起關
+        const SCREEN_ON = true;   // 2026-12-08 15:57 使用者說「上線」；要下架改回 PREVIEW || BETA（跟 Code.gs 的 SCREEN_OPEN 一起關）
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
         if (!SCREEN_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].screen) X.FURN[k].closed = 1; });   // 規則的 furnInfo 回「還沒開賣」
         // 拜訪小島（2026-12-05 第一階段：去別人的島逛逛，只能看）：還沒開放（使用者：做完不開放）。開放時把 VISIT_OPEN 改 true（後端 Code.gs 的 VISIT_OPEN 也要開）
