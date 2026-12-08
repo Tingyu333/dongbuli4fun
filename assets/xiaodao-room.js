@@ -51,10 +51,25 @@
   const STAIR_PL = [null, ['#cfc8b8', '#e0dace', '#a8a092', '#3f6b55'], ['#e2c892', '#f4e3ba', '#c8a46a', '#c9a46c'], ['#f4f1ea', '#ffffff', '#cfcac0', '#3a383e'], ['#c9a072', '#e3c18f', '#4a4a4e', '#a8c8d4'], ['#c9a072', '#e0bc8c', '#a07a50', '#3d4246'], null, ['#d9b27a', '#f6e2b8', '#c49a5e', '#7c5230'], ['#f1eee8', '#fbfaf6', '#d6d1c7', '#c9a13c'], ['#aba595', '#c0bba9', '#8f897c', '#8f897c']];
   const PL_BOOKS = ['#a8483a', '#5f80a8', '#7d9a8c', '#d4a83c', '#ece7dc', '#34476e', '#c9a98a', '#6e5a8a'];
   // 陸、柒（2026-12-08）房子附的東西（block 的第五個是種類）：正上方的簡單畫法；lift 的 sty 是電梯外觀（0 不鏽鋼、1 木紋、2 金色）
-  const LIFT_PL = [['#c3c8c9', '#e1e5e6', '#8e9396'], ['#a8784a', '#c99a66', '#6e4528'], ['#d4a83c', '#f2d27a', '#9a7a2a']];
+  const LIFT_PL = [['#c3c8c9', '#e1e5e6', '#8e9396'], ['#a8784a', '#c99a66', '#6e4528'], ['#d4a83c', '#f2d27a', '#9a7a2a'],
+    ['#26282c', '#4a4f56', '#0c0d0f'], ['#ece8e0', '#f6f2ea', '#b8913a'], ['#cfe6ec', '#ffffff', '#6f787d'], ['#5e3c22', '#f6f0e0', '#4e3220'], ['#7d888e', '#c3ccd0', '#4a5358'], ['#f4f6f8', '#ffffff', '#9aa3a8'], ['#5e584c', '#a39a86', '#3d3a33'], ['#f4f4f0', '#ffffff', '#c9c9c2'], ['#7a1f2b', '#d4b05a', '#5e1620'], ['#4e3220', '#8a5a36', '#3d2a1a']];   // 第 3～12 款（2026-12-08）;
   function fixture(B, kind, a, b, w, h, sty) {
-    if (kind === 'lift') { const P2 = LIFT_PL[sty] || LIFT_PL[0], hh = Math.round(h / 2);
-      B.R(a, b, w, hh, P2[0]); B.R(a, b, w, 1, P2[1]); B.R(a, b, 1, hh, P2[1]); B.R(a + w - 1, b, 1, hh, P2[2]); B.R(a, b + hh - 2, w, 2, P2[2]); B.R(a + Math.floor(w / 2), b + hh - 4, 1, 3, '#2f3336'); if (sty === 2) { B.R(a + 3, b + 2, 2, hh - 5, '#f6e08a'); B.R(a + Math.floor(w / 2) + 3, b + 2, 2, hh - 5, '#f6e08a'); B.R(a + w - 1, b, 1, hh, '#9a7a2a'); }   // 金色：亮金反光、深金邊
+    if (kind === 'lift') {   // 電梯（從正上方看）：頂全棟一樣是銀灰色（第一輪審稿：電梯井和電梯廂全棟只有一個），每一層換的是門和門框＝靠門口那一條（下緣）的顏色和花樣
+      const P2 = LIFT_PL[sty] || LIFT_PL[0], hh = Math.round(h / 2), y0 = b + hh - 5, cx = a + Math.floor(w / 2), m = (x, y, c, ww = 1, hh2 = 1) => B.R(x, y, ww, hh2, c);
+      B.R(a, b, w, hh, '#c3c8c9'); B.R(a, b, w, 1, '#e1e5e6'); B.R(a, b, 1, hh, '#e1e5e6'); B.R(a + w - 1, b, 1, hh, '#8e9396'); m(a + 3, b + 3, '#b2b8ba', w - 6, 1);
+      B.R(a, y0, w, 5, P2[0]); B.R(a, y0, w, 1, P2[1]); B.R(a, y0 + 4, w, 1, P2[2]); B.R(a, y0, 2, 5, P2[2]); B.R(a + w - 2, y0, 2, 5, P2[2]);
+      if (![5, 7, 9].includes(sty)) m(cx, y0 + 1, sty === 3 || sty === 11 ? '#3a0c12' : '#2f3336', 1, 3);   // 門縫
+      if (sty === 2) { m(a + 4, y0 + 1, '#f6e08a', 2, 3); m(cx + 3, y0 + 1, '#f6e08a', 2, 3); }
+      if (sty === 3) { m(a + 3, y0 + 2, '#4a4f56', w - 6, 1); }
+      if (sty === 4) { m(a + 3, y0 + 1, '#ebe8e2', w - 6, 3); m(a + 2, y0 + 1, '#c9a04a', 1, 3); m(a + w - 3, y0 + 1, '#c9a04a', 1, 3); m(a + 5, y0 + 2, '#cbc4b6', 3, 1); }
+      if (sty === 5) { m(a + 2, y0 + 1, '#cdbf9f', w - 4, 3); m(a + 3, y0 + 2, '#9aa3a8', w - 6, 1); m(cx - 3, b + 4, '#3d4246', 1, hh - 10); m(cx, b + 4, '#3d4246', 1, hh - 10); m(cx + 3, b + 4, '#3d4246', 1, hh - 10); }
+      if (sty === 6) { m(a + 2, y0 + 1, '#fbf8ef', w - 4, 3); for (let x = a + 4; x < a + w - 2; x += 3) m(x, y0 + 1, '#6e4f34', 1, 3); }
+      if (sty === 7) { m(a + 2, y0 + 1, '#8a969c', w - 4, 3); m(cx - 1, y0 + 1, '#c9a04a', 3, 3); m(cx, y0 + 2, '#9ed0e0'); for (let x = a + 3; x < a + w - 2; x += 3) m(x, y0, '#3d4246'); }
+      if (sty === 8) { m(a + 3, y0 + 1, '#dfe4e8', w - 6, 3); for (let k = 0; k < 4; k++) m(a + 4 + k * 3, y0 + 1, k % 2 ? '#3f8fd0' : '#5fb4f0', 2, 1); m(cx - 1, b + hh / 2 - 2, '#e8ecef', 3, 3); }
+      if (sty === 9) { m(a + 2, y0 + 1, '#4a3a28', w - 4, 3); for (let x = 0; x < w - 4; x++) { m(a + 2 + x, y0 + 1 + (x % 3), '#3d4a42'); m(a + 2 + x, y0 + 3 - (x % 3), '#3d4a42'); } }
+      if (sty === 10) { m(a + 2, y0 + 1, '#fbfbf8', w - 4, 3); [['#e0442e', 4], ['#4fb6e0', 7], ['#f6e27a', 12], ['#5fc66a', 15]].forEach(([c, x]) => { if (x < w - 2) m(a + x, y0 + 2, c); }); }
+      if (sty === 11) { m(a + 2, y0 + 1, '#7a1f2b', w - 4, 3); for (let x = a + 3; x < a + w - 2; x += 2) m(x, y0 + 1, '#9a2c3a', 1, 3); m(cx - 2, y0, '#d4b05a', 5, 1); m(cx - 2, b + 2, '#d4b05a', 5, 2); m(cx - 2, b + 1, '#f6d77a'); m(cx, b + 1, '#f6d77a'); m(cx + 2, b + 1, '#f6d77a'); }
+      if (sty === 12) { const BK = ['#d0503a', '#3f7fd0', '#3faa7a', '#f0c24a', '#f4efe4', '#7a4fb0', '#e07a3a']; for (let x = a + 2, k = 0; x < a + w - 2; x += 2, k++) m(x, y0 + 1, BK[k % BK.length], 2, 3); }
       B.R(a + 2, b + hh + 1, w - 4, h - hh - 2, '#8b8377'); B.R(a + 3, b + hh + 2, w - 6, h - hh - 4, '#cfc9be'); return; }
     if (kind === 'pool' || kind === 'koi') { const wet = kind === 'pool' ? ['#4fb6c8', '#8fd8e2', '#2f7d8c', '#f3efe6'] : ['#4a7c78', '#6a9a92', '#2f5a56', '#8b8377'];
       B.R(a, b, w, h, wet[3]); B.R(a + 2, b + 2, w - 4, h - 4, wet[0]); B.R(a + 2, b + 2, w - 4, 2, wet[2]); B.R(a + 2, b + 2, 2, h - 4, wet[2]);
@@ -198,7 +213,7 @@
       const pics = X.placedIn(s, r.id).filter(t => X.FURN[t.key].kind === 'pic' && !(X.picWest && X.picWest(t))).map(t => [t.at[0], t.at[0] + X.FURN[t.key].w]);
       { const n = Math.max(1, Math.floor((r.w + 2) / 6)), gap = (r.w - 2 * n) / (n + 1);   // 窗平均分佈（跟斜看一樣）
         if (X.level(s, 'house') > 1 && !r.open && !r.noWin && !r.seaWin) for (let k = 0; k < n; k++) { const c = gap + k * (2 + gap); if (!pics.some(([a, b]) => c < b + 0.5 && a < c + 2.5)) windowN(B, Math.round(r.x0 + c * T + 2), 2 * T - 4, night); } }
-      (r.block || []).forEach(([bx, by, bw, bh, kind]) => kind ? fixture(B, kind, r.x0 + bx * T, TOP + by * T, bw * T, bh * T, opt.lift != null ? opt.lift : X.liftOf ? X.liftOf(s) : 0) : stairs(B, r.x0 + bx * T, TOP + by * T, bw * T, bh * T, opt.stair != null ? opt.stair : X.stairOf ? X.stairOf(s) : 0));
+      (r.block || []).forEach(([bx, by, bw, bh, kind]) => kind ? fixture(B, kind, r.x0 + bx * T, TOP + by * T, bw * T, bh * T, opt.lift != null ? opt.lift : X.liftOf ? X.liftOf(s, fi) : 0) : stairs(B, r.x0 + bx * T, TOP + by * T, bw * T, bh * T, opt.stair != null ? opt.stair : X.stairOf ? X.stairOf(s) : 0));
     });
     // 牆：左右外牆、房間之間（中間留門）、下面（一樓客廳留大門）
     vWall(B, 0, 0, L.H - (fi === 0 ? 6 : 0)); vWall(B, L.W - 4, 0, L.H - (fi === 0 ? 6 : 0));

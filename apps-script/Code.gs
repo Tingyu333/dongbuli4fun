@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-08e';
+var BACKEND_VERSION = '2026-12-08f';
 
 var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5369,6 +5369,7 @@ function islandAct(input) {
     if (rev !== rec.rev) { m.rent = R.rentSettle(m.rent, rec.data, now); return islandOut(rec, { result: 'conflict', wallet: walletView(p) }); }
     if (R.FAC.resort) R.FAC.resort.closed = !resortAllowed(g.lineId);
     R.FAC.house.closedFrom = mansionAllowed(g.lineId) ? 0 : 6;   // 家的陸、柒還沒開放（2026-12-08）
+    R.LIFTS.closed = !mansionAllowed(g.lineId);   // 電梯外觀後面十款（2026-12-08）跟陸、柒一起開
     { var scrShut = !screenAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].screen) R.FURN[k].closed = scrShut; }); }   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
     var results = [], stop = -1, err = '', got = 0, spentNow = 0, logs = [];   // logs：小島帳本（2026-12-08）這次要記的列，最後一次寫進 IslandLog
     for (var i = 0; i < acts.length; i++) {
@@ -5449,7 +5450,7 @@ function islandLogLine(before, after, a, r, cost, wallet) {
     var isF = a.floor != null, li = Math.floor(Number(isF ? a.floor : a.paper)), list = isF ? R.FLOORS : R.PAPERS;
     cat = '地板壁紙'; item = (isF ? '地板' : '壁紙') + '「' + (list[li] ? list[li].n : li) + '」';
   } else if (a.t === 'stair') { var si = Math.floor(Number(a.i)); cat = '樓梯'; item = '樓梯「' + (R.STAIRS[si] ? R.STAIRS[si].n : si) + '」'; }
-  else if (a.t === 'lift') { var li = Math.floor(Number(a.i)); cat = '樓梯'; item = '電梯外觀「' + (R.LIFTS && R.LIFTS[li] ? R.LIFTS[li].n : li) + '」'; }   // 陸以上（2026-12-08）
+  else if (a.t === 'lift') { var li = Math.floor(Number(a.i)); cat = '樓梯'; item = '換電梯外觀：買「' + (R.LIFTS && R.LIFTS[li] ? R.LIFTS[li].n : li) + '」'; }   // 陸以上（2026-12-08）；換款不花錢不記，只有買新款（cost > 0）才記
   else if (a.t === 'sell') { cat = '賣出'; item = '賣掉 ' + (R.VEH[k] ? R.VEH[k].name : k) + '（車船飛機）'; }
   else if (a.t === 'sellf') { cat = '賣出'; item = '賣掉 ' + (R.FURN[k] ? R.FURN[k].name : k) + colorOf(R.FURN[k]) + '（家具）'; }
   else if (a.t === 'sellc') { cat = '賣出'; item = '賣掉 ' + (R.CLOTH[k] ? R.CLOTH[k].name : k) + colorOf(R.CLOTH[k]) + '（衣服）'; }
@@ -5558,7 +5559,10 @@ function visitSave(save) {
     if (R.FURN[t.key]) { if (String(t.in || '').indexOf('room:') === 0) out.push(t); return; }
     if (R.CLOTH[t.key]) { out.push(t); return; }
     if (R.COLL[t.key]) { if (String(t.in || '').indexOf('case:') === 0) out.push(t); return; }
-    if (t.key === 'deco') { var d = { id: 'deco', key: 'deco', floors: [], papers: [] }; if (t.stair) { d.stairs = [t.stair]; d.stair = t.stair; } out.push(d); return; }   // 只留現在用的樓梯（買過哪些不用給）
+    if (t.key === 'deco') { var d = { id: 'deco', key: 'deco', floors: [], papers: [] }; if (t.stair) { d.stairs = [t.stair]; d.stair = t.stair; }   // 只留現在用的樓梯（買過哪些不用給）
+      var used = {}; if (t.lift) used[t.lift] = 1; if (t.liftFl) Object.keys(t.liftFl).forEach(function (k) { used[t.liftFl[k]] = 1; });   // 電梯外觀（2026-12-08，每一層各自選）：只給現在用著的那幾款和每一層用哪款
+      var ul = Object.keys(used).map(Number).filter(function (v) { return v > 0; }); if (ul.length) d.lifts = ul; if (t.lift) d.lift = t.lift; if (t.liftFl) d.liftFl = t.liftFl;
+      out.push(d); return; }
     // layout（佈置存檔）、diary（小日記）、gstat（扭過幾次）、倉庫裡的東西：不給
   });
   return { v: 1, items: out };

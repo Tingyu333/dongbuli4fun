@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：adf6bcd3bf（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'adf6bcd3bf';
+// 版本：532f1ecd22（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '532f1ecd22';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -776,6 +776,7 @@ var XIAODAO_RULES_VER = 'adf6bcd3bf';
           if (sb.length) d.stairs = sb; if (Number.isInteger(i.stair) && i.stair > 0 && sb.includes(i.stair)) d.stair = i.stair;   // 樓梯樣式（2026-12-04）：沒買過的不能用，舊存檔沒有欄位就是原木
           const lb = [...new Set(ok(i.lifts, LIFTS.length))].filter(x => LIFTS[x].p); if (lb.length) d.lifts = lb; if (Number.isInteger(i.lift) && i.lift > 0 && lb.includes(i.lift)) d.lift = i.lift;   // 電梯外觀（2026-12-08，陸以上）
           if (Number.isInteger(i.liftGift) && LIFTS[i.liftGift] && lb.includes(i.liftGift)) d.liftGift = i.liftGift;   // 買過樓梯樣式送的那一款
+          if (i.liftFl && typeof i.liftFl === 'object' && !Array.isArray(i.liftFl)) { const m = {}; Object.keys(i.liftFl).forEach(k => { const v = i.liftFl[k]; if (/^[0-9]$/.test(k) && Number.isInteger(v) && v >= 0 && LIFTS[v] && (!LIFTS[v].p || lb.includes(v))) m[k] = v; }); if (Object.keys(m).length) d.liftFl = m; }   // 每一層自己選的電梯外觀
           items.push(d); } return; }
       items.push(i);   // 之後的東西（衣服、藏品…）原樣留著
     });
@@ -952,11 +953,29 @@ var XIAODAO_RULES_VER = 'adf6bcd3bf';
   const stairOf = s => { const i = deco(s).stair; return Number.isInteger(i) && hasStair(s, i) ? i : 0; };
   const stairHouse = s => floorsOf(s).some(fl => fl.rooms.some(r => (r.block || []).some(b => !b[4])));   // 有樓梯（沒有種類的 block）的家
   // 電梯外觀（2026-12-08，陸、柒）：樓梯換成電梯，樓梯樣式那一頁改成電梯外觀。不鏽鋼送的；買過任何一款樓梯樣式的人送一款（自己挑，deco.liftGift 記送的是哪款）
-  const LIFTS = [{ n: '不鏽鋼', p: 0 }, { n: '木紋', p: 18000 }, { n: '金色', p: 48000 }];
+  // 2026-12-08 再加十款（第 3～12 款，使用者說全做）；d 是一句說明（電梯外觀那一頁試穿時顯示）
+  const LIFTS = [
+    { n: '不鏽鋼', p: 0, d: '房子附的那一款。看起來像醫院的電梯，但是是你家的。' },
+    { n: '木紋', p: 18000, d: '其實是貼皮。敲起來的聲音會出賣它。' },
+    { n: '金色', p: 48000, d: '門一開，連鏡子裡的自己都比較貴。' },
+    { n: '黑鏡面', p: 36000, d: '等電梯的時候會不小心整理頭髮，大家都一樣。' },
+    { n: '白大理石', p: 68000, d: '白到發亮。掉一根頭髮，全家都看得到。' },
+    { n: '全玻璃觀景', p: 88000, d: '看得到纜繩和配重塊。怕高的客人請走樓梯，可是沒有樓梯。' },
+    { n: '和風格子門', p: 28000, d: '看起來要用拉的，其實會自己開。每次都忍不住伸手。配榻榻米、和紙壁紙最搭。' },
+    { n: '船艙門', p: 32000, d: '青江菜船長說，電梯也是一種船，只是往上開。' },
+    { n: '太空艙', p: 120000, d: '指示燈一直閃，其實只是要去三樓。' },
+    { n: '老公寓鐵柵門', p: 12000, d: '豪宅裝最老的電梯，拉鐵門的聲音很有安全感。' },
+    { n: '冰箱門', p: 15000, d: '有人說這台電梯像冰箱，那就乾脆是冰箱。打開沒有飲料。' },
+    { n: '浣熊大王御用', p: 150000, d: '按下去會聽到一聲「平身」。' },
+    { n: '小吳鴨書櫃門', p: 42000, d: '書都是精裝的，小吳鴨疊的，不要抽。' },
+  ];
+  const LIFT_BASE = 3;   // 前三款跟陸、柒一起；後面十款也跟著陸、柒的開關（沒開放時網頁只列前三款、後端擋）
   const liftHouse = s => floorsOf(s).some(fl => fl.rooms.some(r => (r.block || []).some(b => b[4] === 'lift')));
   const hasLift = (s, i) => !!LIFTS[i] && (!LIFTS[i].p || (deco(s).lifts || []).includes(i));
   const liftGiftLeft = s => (deco(s).stairs || []).some(i => STAIRS[i] && STAIRS[i].p > 0) && !Number.isInteger(deco(s).liftGift);
-  const liftOf = s => { const i = deco(s).lift; return Number.isInteger(i) && hasLift(s, i) ? i : 0; };
+  // 每一層各自選（2026-12-08 使用者：「電梯每一層都可以各自選樣式」）：deco.lift 是整棟預設，deco.liftFl { 第幾層: 款 } 是那一層自己選的；
+  //   沒設定的層用整棟預設；舊存檔只有 deco.lift，就是每一層都用那一款。買過（擁有）的每一層都能用，換款不花錢
+  const liftOf = (s, fi) => { const d = deco(s), f = d.liftFl && fi != null ? d.liftFl[fi] : undefined; if (Number.isInteger(f) && hasLift(s, f)) return f; const i = d.lift; return Number.isInteger(i) && hasLift(s, i) ? i : 0; };
   function furnInfo(s, k) {
     const f = FURN[k]; if (!f) return { ok: false, why: '沒有這件' };
     if (f.closed) return { ok: false, price: f.price, closed: true, why: '還沒開賣' };   // 還沒開賣的批次（屏風，2026-12-07）：網頁、後端照開關設 closed；已經買了的照常擺
@@ -1260,16 +1279,20 @@ var XIAODAO_RULES_VER = 'adf6bcd3bf';
       if (i) d.stair = i; else delete d.stair;
       return { ok: true, cost, state: s };
     }
-    if (act.t === 'lift') {   // 換電梯外觀（2026-12-08）：{ t: 'lift', i }；還沒有的順便買，整棟一起換；買過樓梯樣式的人第一款免費
+    if (act.t === 'lift') {   // 換電梯外觀（2026-12-08）：{ t: 'lift', i, fl }；fl 是第幾層（只換那一層），沒有 fl 就是每一層都換成這款（整棟預設、清掉各層自己選的）
+      //   還沒有的順便買（買了就是擁有，每一層都能用）；買過樓梯樣式的人第一款免費；換成已經有的不花錢
       if (!liftHouse(s)) return { ok: false, err: `要先有「${FAC.house.levels[5]}」才有電梯` };
       const i = Math.floor(Number(act.i)); if (!LIFTS[i]) return { ok: false, err: '沒有這種' };
+      if (i >= LIFT_BASE && LIFTS.closed) return { ok: false, err: '這款電梯外觀還沒開放' };
+      const fl = act.fl == null ? null : Math.floor(Number(act.fl)); if (fl != null && !(fl >= 0 && floorsOf(s)[fl] && floorsOf(s)[fl].rooms.some(r => (r.block || []).some(b => b[4] === 'lift')))) return { ok: false, err: '這一層沒有電梯' };
       const owned = hasLift(s, i), gift = !owned && liftGiftLeft(s), cost = owned || gift ? 0 : LIFTS[i].p;
       if (!(money >= cost)) return { ok: false, err: '錢包不夠' };
       let d = s.items.find(t => t.key === 'deco'); if (!d) { d = { id: 'deco', key: 'deco', floors: [], papers: [] }; s.items.push(d); }
       if (!owned) d.lifts = (d.lifts || []).concat(i);
       if (gift) d.liftGift = i;
-      if (i) d.lift = i; else delete d.lift;
-      return { ok: true, cost, state: s, gift };
+      if (fl == null) { if (i) d.lift = i; else delete d.lift; delete d.liftFl; }
+      else { d.liftFl = Object.assign({}, d.liftFl); if (i === (Number.isInteger(d.lift) ? d.lift : 0)) delete d.liftFl[fl]; else d.liftFl[fl] = i; if (!Object.keys(d.liftFl).length) delete d.liftFl; }
+      return { ok: true, cost, state: s, gift, fl };
     }
     if (act.t === 'sell') {
       const k = String(act.k || ''), v = vehOf(s, k); if (!v) return { ok: false, err: '你沒有這台' };
@@ -1327,7 +1350,7 @@ var XIAODAO_RULES_VER = 'adf6bcd3bf';
   }
   const worth = s => worthParts(s).total;
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis
