@@ -436,7 +436,7 @@
     halloween20: { name: '座敷童子人偶', cat: '萬聖', season: 'halloween', tier: '平價', note: '住在家裡、會帶來好運的小孩妖怪', w: 1, h: 1, kind: 'one', price: 1500, colors: [{ n: '紅', sw: '#b33a2f' }] },
     halloween21: { name: '百物語燭台', cat: '萬聖', season: 'halloween', tier: '平價', note: '講一百個鬼故事、每講一個吹熄一根・晚上會亮', w: 1, h: 1, kind: 'one', price: 1800, colors: [{ n: '原色', sw: '#5e3c22' }] },
   };
-  const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 300;
+  const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 600;   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
   // 新春（2026-12-03 使用者：除夕前兩週到元宵，每年照農曆自動開賣）：大年初一的日期一年一年寫（台灣日期），賣「初一前 15 天」到「初一後 14 天（元宵）」；表用完要往後補
   const CNY = { 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2031: '01-23', 2032: '02-11', 2033: '01-31', 2034: '02-19', 2035: '02-08', 2036: '01-28', 2037: '02-15' };

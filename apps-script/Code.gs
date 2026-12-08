@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-08f';
+var BACKEND_VERSION = '2026-12-08g';
 
 var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -4998,6 +4998,26 @@ var COMPANY_START_BANK = 5000;    // 新公司一開始的額度（教學案 $70
 // 灰色產業（2026-12-03 上線）：案子多三成，酒店再加營業時段三成、指名小費兩成五，速度上限放寬一點，正常玩不會被擋
 var COMPANY_GRAY = { gang: 1, loan: 1, club: 1, host: 1 }, COMPANY_GRAY_K = 1.6;
 
+// 存檔拆格（2026-12-08，小島家具上限 300 → 600）：一格最多五萬字，而且備份匯出成 .xlsx 時一格超過 32,767 字會被截斷，
+//   所以存檔超過 SAVE_CHUNK 字就切段：第一段放 F 欄、其他段依序放 K～Z（SAVE_EXTRA_COL 起 SAVE_EXTRA_N 欄，公司・開、功德・山都沒用到）；
+//   切段的每一格前後各加一個「~」（Sheet 才不會把「=…」「123」當公式、數字，也不會吃掉開頭結尾的空白），沒切段的照舊是原本的 JSON。
+//   讀（saveJoin）：F 欄開頭是「~」就把 F、K、L…接起來；寫（saveSplit）：一定寫滿 F 和 K～Z，用不到的寫空字串（存檔變小以後才不會接到舊的尾巴）。讀寫都是一次整列
+var SAVE_CHUNK = 32000, SAVE_EXTRA_COL = 11, SAVE_EXTRA_N = 16, SAVES_W = SAVE_EXTRA_COL + SAVE_EXTRA_N - 1;   // SAVES_W：一列讀寫到第幾欄（Z = 26）
+function saveSplit(text) {
+  var cells = []; for (var i = 0; i <= SAVE_EXTRA_N; i++) cells.push('');
+  if (text.length <= SAVE_CHUNK) { cells[0] = text; return cells; }
+  var n = Math.ceil(text.length / SAVE_CHUNK); if (n > SAVE_EXTRA_N + 1) throw new Error('存檔太大了（' + text.length + ' 字）');
+  for (var k = 0; k < n; k++) cells[k] = '~' + text.slice(k * SAVE_CHUNK, (k + 1) * SAVE_CHUNK) + '~';
+  return cells;   // [F, K, L, …, Z]
+}
+function saveJoin(v) {   // v：整列（至少 SAVES_W 欄）
+  var f = v[5] == null ? '' : String(v[5]);
+  if (f.charAt(0) !== '~') return f;
+  var out = f.slice(1, -1);
+  for (var i = SAVE_EXTRA_COL - 1; i < SAVES_W; i++) { var c = v[i] == null ? '' : String(v[i]); if (!c) break; out += c.slice(1, -1); }
+  return out;
+}
+
 function savesSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('Saves');
@@ -5007,6 +5027,7 @@ function savesSheet() {
     sheet.setFrozenRows(1);
     sheet.getRange(1, 2, 1000, 1).setNumberFormat('@');
   }
+  if (sheet.getMaxColumns() < SAVES_W) sheet.insertColumnsAfter(sheet.getMaxColumns(), SAVES_W - sheet.getMaxColumns());   // 拆格要用到 Z 欄
   return sheet;
 }
 
@@ -5016,8 +5037,8 @@ function findSave(lineId, game) {
   var keys = sheet.getRange(2, 2, n, 2).getValues();
   for (var i = 0; i < keys.length; i++) {
     if (String(keys[i][0]) !== lineId || String(keys[i][1]) !== game) continue;
-    var row = i + 2, v = sheet.getRange(row, 1, 1, 10).getValues()[0], data = null, meta = {};
-    try { data = JSON.parse(v[5] || 'null'); } catch (e) { }
+    var row = i + 2, v = sheet.getRange(row, 1, 1, SAVES_W).getValues()[0], data = null, meta = {};   // 一次讀整列（存檔可能拆到 K～Z）
+    try { data = JSON.parse(saveJoin(v) || 'null'); } catch (e) { }
     try { meta = JSON.parse(v[6] || '{}') || {}; } catch (e) { }
     return { row: row, rev: Number(v[3]) || 0, data: data, meta: meta, created: v[0] };
   }
@@ -5279,7 +5300,7 @@ function setCompanyFounder() {
 // 收租：每個設施各自的金庫，最多存 12 小時；每次動作、讀存檔之前先照「動作前」的設施和停的車結算到現在（後端的時鐘）。
 var ISLAND_OPS_PER_HOUR = 1500;   // 一個玩家每小時最多幾次（擺家具會一直送）
 var ISLAND_ACTS_MAX = 40;         // 一次最多送幾個動作
-var ISLAND_SAVE_MAX = 45000;      // 存檔最多幾個字（Sheet 一格最多五萬字）
+var ISLAND_SAVE_MAX = SAVE_CHUNK * (SAVE_EXTRA_N + 1);   // 存檔最多幾個字：拆成 F＋K～Z 十七格，每格 32,000 字，約 54 萬字（2026-12-08 以前一格 45,000；家具上限 600 件＋每間 5 格佈置存滿實測約 22 萬字）
 // 度假村（2026-12-07，第六個設施，規則在 XiaodaoRules.gs 的 FAC.resort）：還沒開放。關著的時候只有指令碼屬性 VISIT_TESTERS 名單的人蓋得了（拜訪小島的試玩名單）；
 //   開放時改 true、重新部署，網頁 xiaodao.html 的 RESORT_OPEN 一起改。蓋好的照常收租、算身價、前夫偷得到
 var RESORT_OPEN = false;
@@ -5320,8 +5341,8 @@ function writeIsland(lineId, rec) {
   var text = JSON.stringify(s);
   if (text.length > ISLAND_SAVE_MAX) throw new Error('小島的存檔太大了（' + text.length + ' 字）');
   var sheet = savesSheet(), now = new Date(), made = m.created ? new Date(m.created) : (rec.created || now);
-  var vals = [made, lineId, 'xiaodao', rec.rev, now, text, JSON.stringify(m), '', m.tier, Math.round(m.worth)];
-  if (rec.row) sheet.getRange(rec.row, 1, 1, 10).setValues([vals]);
+  var cells = saveSplit(text), vals = [made, lineId, 'xiaodao', rec.rev, now, cells[0], JSON.stringify(m), '', m.tier, Math.round(m.worth)].concat(cells.slice(1));   // 拆格：F＋K～Z 一次寫整列，用不到的寫空字串
+  if (rec.row) sheet.getRange(rec.row, 1, 1, SAVES_W).setValues([vals]);
   else { sheet.appendRow(vals); rec.row = sheet.getLastRow(); sheet.getRange(rec.row, 2).setNumberFormat('@'); }
 }
 
@@ -5536,7 +5557,7 @@ function visitIndex(force) {
 // 快取一筆最多 100KB：大的切段存（跟排行榜一樣），少一段就當沒快取
 function visitCachePut(key, obj) {
   var s = JSON.stringify(obj), parts = Math.ceil(s.length / 30000), m = {}, ck = 'visit:isl:' + key;
-  if (parts > 4) return;   // 太大就不快取（存檔最多 45,000 字，正常到不了）
+  if (parts > 8) return;   // 太大就不快取（一段 30,000 字，中文最多約 90KB，守住一筆 100KB；拜訪的存檔不含佈置存檔，600 件家具也到不了 8 段）
   for (var i = 0; i < parts; i++) m[ck + ':' + i] = s.slice(i * 30000, (i + 1) * 30000);
   m[ck] = String(parts);
   try { CacheService.getScriptCache().putAll(m, VISIT_CACHE_SEC); } catch (e) { console.warn('小島存不進快取：' + e); }
