@@ -155,6 +155,23 @@
                         <button id="grantBtn" type="button" class="btn btn-dark w-full">發出去</button>
                     </div>
                 </div>
+                <!-- 送聚寶盆（2026-12-08，使用者：用後台發票價 10 萬的刮刮樂，勾選玩家發放）：一次性的，送幾張刮幾張，不用有道具、不佔每天那張 -->
+                <div class="card mt-5">
+                    <h3 class="text-sm tracking-[0.3em] text-wabi-dark">送聚寶盆</h3>
+                    <p class="mt-1 text-[11px] font-sans tracking-wider text-stone-400 leading-relaxed">送一張票價 $100,000 的聚寶盆刮刮樂（跟道具那張一樣的獎金表），送幾張就能刮幾張，刮完就沒了。對方打開刮刮樂會看到「主人送的聚寶盆」。</p>
+                    <div class="mt-4 space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between text-[11px] font-sans tracking-[0.2em] text-stone-500"><span>給誰（可以勾很多個）</span>
+                                <span class="flex gap-3"><button type="button" class="underline" id="jgAll">全選</button><button type="button" class="underline" id="jgNone">清掉</button></span></div>
+                            <div id="jgWho" class="mt-2 overflow-y-auto space-y-1 border border-stone-200 p-2" style="max-height:16rem"></div>
+                        </div>
+                        <label class="block text-[11px] font-sans tracking-[0.2em] text-stone-500">每人幾張
+                            <select id="jgN" class="field mt-1"><option value="1" selected>1 張</option><option value="2">2 張</option><option value="3">3 張</option><option value="5">5 張</option><option value="10">10 張</option></select></label>
+                        <label class="block text-[11px] font-sans tracking-[0.2em] text-stone-500">備註（只有後台看得到）
+                            <input id="jgNote" class="field mt-1" maxlength="60" placeholder="例如：聖誕節"></label>
+                        <button id="jgBtn" type="button" class="btn btn-dark w-full">送出去</button>
+                    </div>
+                </div>
                 <h3 class="mt-8 text-sm tracking-[0.3em] text-wabi-dark">還有效的</h3>
                 <div id="perkActive" class="mt-3 space-y-3"></div>
                 <h3 class="mt-8 text-sm tracking-[0.3em] text-wabi-dark">收回、過期的</h3>
@@ -505,6 +522,28 @@
             $('perkOld').innerHTML = old.slice(0, 50).map(x => `
                 <p class="text-[12px] font-sans tracking-wide text-stone-400"><span class="chip is-off mr-2">${esc(x.perkName)}</span>${esc(x.who)}・${day(x.at)} 發・${x.revokedAt ? day(x.revokedAt) + ' 收回' : day(x.expires) + ' 過期'}${x.note ? '・' + esc(x.note) : ''}</p>`).join('') || '<p class="text-xs font-sans tracking-widest text-stone-400">還沒有。</p>';
         }
+        // 送聚寶盆：勾選清單（勾了什麼重畫也留著）
+        const jgPicked = new Set();
+        function renderJubaoGift() {
+            if (!data) return;
+            const list = data.players.slice().sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+            $('jgWho').innerHTML = list.map(p => `<label class="flex items-center gap-2 text-[13px] font-sans py-1"><input type="checkbox" data-jg="${esc(p.key)}" ${jgPicked.has(p.key) ? 'checked' : ''}><span class="flex-1 min-w-0 truncate">${esc(p.name)}</span>${p.jubaoGifts ? `<span class="chip">還有 ${p.jubaoGifts} 張</span>` : ''}</label>`).join('') || '<p class="text-xs text-stone-400">還沒有玩家。</p>';
+            $('jgBtn').textContent = jgPicked.size ? `送給 ${jgPicked.size} 個人` : '送出去';
+        }
+        $('jgWho').addEventListener('change', e => { const c = e.target.closest('[data-jg]'); if (!c) return; c.checked ? jgPicked.add(c.dataset.jg) : jgPicked.delete(c.dataset.jg); renderJubaoGift(); });
+        $('jgAll').addEventListener('click', () => { data && data.players.forEach(p => jgPicked.add(p.key)); renderJubaoGift(); });
+        $('jgNone').addEventListener('click', () => { jgPicked.clear(); renderJubaoGift(); });
+        $('jgBtn').addEventListener('click', async () => {
+            if (!jgPicked.size) { showToast('先勾要送給誰'); return; }
+            const n = Number($('jgN').value), all = data.players.length === jgPicked.size;
+            if (!confirm(`送 ${all ? '全部' : ''}${jgPicked.size} 個人、每人 ${n} 張聚寶盆？`)) return;
+            $('jgBtn').disabled = true;
+            try {
+                data = await call({ type: 'gaJubaoGift', keys: [...jgPicked], n, note: $('jgNote').value });
+                showToast(`送給 ${data.gifted} 個人了`); jgPicked.clear(); $('jgNote').value = ''; render();
+            } catch (err) { showToast(/不認得|unknown/i.test(err.message) ? '後端還沒部署新版本（2026-12-08c）' : err.message); }
+            $('jgBtn').disabled = false;
+        });
         function lockDays() { const t = libItems().find(x => x.id === $('gPerk').value), ex = !!(t && t.effect === 'exkey'); if (ex) $('gDays').value = '0'; $('gDays').disabled = ex; $('gDays').title = ex ? '前夫的備份鑰匙一律永久（要拿回來就收回）' : ''; }   // 前夫的備份鑰匙：期限鎖成永久（2026-12-07）
         $('gPerk').addEventListener('change', () => { renderPerks(); lockDays(); });
         $('grantBtn').addEventListener('click', async () => {
@@ -652,7 +691,7 @@
         });
 
         // ===== 載入 =====
-        function render() { renderPlayers(); renderPerks(); renderLib(); }
+        function render() { renderPlayers(); renderPerks(); renderJubaoGift(); renderLib(); }
         async function loadPlayers() {
             $('state').textContent = '讀玩家中……';
             try { data = await call({ type: 'gaPlayers' }); $('state').textContent = ''; render(); }
@@ -778,7 +817,7 @@
             $('bonusList').innerHTML = bonuses.map(bonusCard).join('');
         }
         // ===== 後端・況（2026-12-01 從預約後台搬來） =====
-        const BACKEND_EXPECT = '2026-12-08b';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
+        const BACKEND_EXPECT = '2026-12-08c';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
         const CRON_NAME = { cronNews: '20:58 晚報', cronSport: '00:00 運動派彩', cronBackup: '03:00 備份', cronMonthly: '每月 1 號 04:00 清舊注單、舊登入' };
         async function loadHealth() {
             const box = $('health');

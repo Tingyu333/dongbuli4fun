@@ -75,9 +75,9 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-08b';
+var BACKEND_VERSION = '2026-12-08c';
 
-var LOCKED_TYPES = { jubaoDraw: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
+var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
 function withLock(fn) {
   var lock = LockService.getScriptLock();
@@ -128,6 +128,7 @@ function route(type, input) {
     if (type === 'adminLogin') return adminLogin(input);
     if (type === 'bonusClaim') return bonusClaim(input);
     if (type === 'jubaoDraw') return jubaoDraw(input);
+    if (type === 'jubaoStatus') return jubaoStatus(input);
     if (type === 'lineLogin') return lineLogin(input);
     if (type === 'lineLogout') return lineLogout(input);
     if (type === 'profile') return profileSet(input);
@@ -195,6 +196,7 @@ function route(type, input) {
       if (!isGameAdmin(input.token)) return { result: 'unauthorized' };
       if (type === 'gaPlayers') return gaPlayers();
       if (type === 'gaPerkGrant') return gaPerkGrant(input);
+      if (type === 'gaJubaoGift') return gaJubaoGift(input);   // 送聚寶盆（2026-12-08）
       if (type === 'gaFounderSet') return gaFounderSet(input);   // 公司・開的創始執行長（2026-11-26）
       if (type === 'gaPerkRevoke') return gaPerkRevoke(input);
       if (type === 'gaLibSave') return gaLibSave(input);
@@ -1019,10 +1021,11 @@ function bonusClaim(input) {
 // 刮刮樂本身是純前端，但這張是白拿的，開獎放後端：一個帳號一天（台灣時間）一張，錢直接加進帳號（earned.jubao），網頁照開出來的獎金畫票面讓人刮。
 // 獎金表：回收率 88%（跟其他刮刮樂差不多），中獎率約 64%；表要跟 scratch.html 的 GAMES.jubao.table 一樣（網頁的獎金表、機率顯示用那份）。
 var JUBAO_TABLE = [[30000000, 0.0005], [5000000, 0.002], [1000000, 0.01], [500000, 0.02], [200000, 0.06], [100000, 0.15], [50000, 0.2], [30000, 0.2]];
-var JUBAO_HEADERS = ['timestamp', 'date', 'line_id', 'prize'];
+var JUBAO_HEADERS = ['timestamp', 'date', 'line_id', 'prize', 'kind'];   // kind：空的是每天那張、gift 是主人送的那張
 function jubaoSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Jubao');
   if (!sheet) { sheet = ss.insertSheet('Jubao'); sheet.appendRow(JUBAO_HEADERS); sheet.setFrozenRows(1); }
+  else if (sheet.getLastColumn() < JUBAO_HEADERS.length) sheet.getRange(1, 1, 1, JUBAO_HEADERS.length).setValues([JUBAO_HEADERS]);
   return sheet;
 }
 function jubaoRoll() {
@@ -1030,19 +1033,65 @@ function jubaoRoll() {
   for (var i = 0; i < JUBAO_TABLE.length; i++) { if (r < JUBAO_TABLE[i][1]) return JUBAO_TABLE[i][0]; r -= JUBAO_TABLE[i][1]; }
   return 0;
 }
-// 網頁：{ type: 'jubaoDraw', session } → success { prize, date, wallet } ／ done { prize, date }（今天刮過了）／ error
+// --- 主人送聚寶盆（2026-12-08，使用者：「用後台發票價 10 萬的刮刮樂，勾選玩家發放」；選了「就用聚寶盆那張」）---
+// 一次性的：送幾張就能刮幾張，不佔「每天一張」、不用有聚寶盆道具。Sheet JubaoGifts：A timestamp、B line_id、C n（送 +N、刮掉 -1）、D note、E key
+var JUBAO_GIFT_HEADERS = ['timestamp', 'line_id', 'n', 'note', 'key'];
+function jubaoGiftSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('JubaoGifts');
+  if (!sheet) { sheet = ss.insertSheet('JubaoGifts'); sheet.appendRow(JUBAO_GIFT_HEADERS); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function jubaoGiftLeft() {   // { line_id: 還沒刮的張數 }
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('JubaoGifts'), left = {};
+  if (!sheet || sheet.getLastRow() < 2) return left;
+  sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues().forEach(function (r) { var id = String(r[1] || ''); if (id) left[id] = (left[id] || 0) + (Number(r[2]) || 0); });
+  return left;
+}
+// admin：{ type: 'gaJubaoGift', token, keys: [玩家代號…] 或 all: true, n（每人幾張 1～10）, note } → gaPlayers() ＋ gifted（送了幾個人）
+function gaJubaoGift(input) {
+  var n = Math.floor(Number(input.n) || 0);
+  if (n < 1 || n > 10) return { result: 'error', error: '每人送 1～10 張' };
+  var keys = Array.isArray(input.keys) ? input.keys.map(String) : [], all = input.all === true;
+  var who = gaPlayerRows().filter(function (p) { return all || keys.indexOf(p.key) >= 0; });
+  if (!who.length) return { result: 'error', error: '沒有選到人' };
+  var note = String(input.note || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 60), now = new Date();
+  var rows = who.map(function (p) { return [now, p.lineId, n, note ? asText(note) : '', p.key]; });
+  var sheet = jubaoGiftSheet();
+  sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+  var out = gaPlayers(); out.gifted = who.length; return out;
+}
+// 網頁（刮刮樂打開時、登入了才問）：{ type: 'jubaoStatus', session } → { gifts（主人送的還剩幾張）, done（今天那張刮過了沒，有道具才有意義）, date }
+function jubaoStatus(input) {
+  var lineId = input.session ? sessionUser(input.session) : null;
+  if (!lineId) return { result: 'unauthorized' };
+  return { result: 'success', gifts: Math.max(0, jubaoGiftLeft()[lineId] || 0), done: jubaoDoneToday(lineId) !== null, date: Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd') };
+}
+// 今天（台灣時間）每天那張刮了多少；沒刮回 null（主人送的那幾張不算）
+function jubaoDoneToday(lineId) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Jubao');
+  if (!sheet || sheet.getLastRow() < 2) return null;
+  var today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd'), last = sheet.getLastRow();
+  var from = Math.max(2, last - 499), cols = Math.min(5, sheet.getLastColumn()), rows = sheet.getRange(from, 1, last - from + 1, cols).getValues();   // 只看最近 500 筆就夠
+  for (var i = rows.length - 1; i >= 0; i--) {
+    if (String(rows[i][4] || '') === 'gift') continue;
+    var d = rows[i][1] instanceof Date ? Utilities.formatDate(rows[i][1], 'Asia/Taipei', 'yyyy-MM-dd') : String(rows[i][1]);
+    if (d === today && String(rows[i][2]) === lineId) return Number(rows[i][3]) || 0;
+  }
+  return null;
+}
+// 網頁：{ type: 'jubaoDraw', session, gift? } → success { prize, date, wallet, gifts } ／ done { prize, date }（今天刮過了）／ error
+// gift: true 是刮主人送的那張（要還有剩），不然是每天那張（要有聚寶盆道具、今天還沒刮）
 function jubaoDraw(input) {
   var lineId = input.session ? sessionUser(input.session) : null;
   if (!lineId) return { result: 'unauthorized' };
-  if (!perksFor(lineId).some(function (x) { return x.perk === 'jubao'; })) return { result: 'error', error: '沒有聚寶盆' };
-  var today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
-  var sheet = jubaoSheet(), last = sheet.getLastRow();
-  if (last > 1) {
-    var from = Math.max(2, last - 499), rows = sheet.getRange(from, 1, last - from + 1, 4).getValues();   // 只看最近 500 筆就夠（一天最多幾個人）
-    for (var i = rows.length - 1; i >= 0; i--) {
-      var d = rows[i][1] instanceof Date ? Utilities.formatDate(rows[i][1], 'Asia/Taipei', 'yyyy-MM-dd') : String(rows[i][1]);
-      if (d === today && String(rows[i][2]) === lineId) return { result: 'done', prize: Number(rows[i][3]) || 0, date: today };
-    }
+  var gift = input.gift === true, today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd'), left = 0;
+  if (gift) {
+    left = jubaoGiftLeft()[lineId] || 0;
+    if (left <= 0) return { result: 'error', error: '主人送的聚寶盆刮完了' };
+  } else {
+    if (!perksFor(lineId).some(function (x) { return x.perk === 'jubao'; })) return { result: 'error', error: '沒有聚寶盆' };
+    var done = jubaoDoneToday(lineId);
+    if (done !== null) return { result: 'done', prize: done, date: today };
   }
   var p = findPlayer(lineId);
   if (!p) return { result: 'error', error: '找不到這個帳號的錢包，先去會員中心登入一次' };
@@ -1050,8 +1099,9 @@ function jubaoDraw(input) {
   p.money = Math.min(WALLET_MAX, p.money + prize);
   p.earned = addEarned(p.earned, { jubao: { times: 1, total: prize, best: prize } });
   writeWallet(p);
-  sheet.appendRow([new Date(), "'" + today, lineId, prize]);
-  return { result: 'success', prize: prize, date: today, wallet: walletView(p) };
+  jubaoSheet().appendRow([new Date(), "'" + today, lineId, prize, gift ? 'gift' : '']);
+  if (gift) jubaoGiftSheet().appendRow([new Date(), lineId, -1, '刮掉一張', '']);
+  return { result: 'success', prize: prize, date: today, wallet: walletView(p), gifts: gift ? left - 1 : undefined };
 }
 
 // --- LINE 登入、小遊戲錢包 ---
@@ -4777,6 +4827,7 @@ function gaPerkView(x, names, lib) {
 function gaPlayers() {
   var players = gaPlayerRows(), perks = readPerks(), lib = readLib(true), names = {}, founder = PropertiesService.getScriptProperties().getProperty('COMPANY_FOUNDER') || '';
   players.forEach(function (p) { names[p.lineId] = p.name; });
+  var gifts = jubaoGiftLeft();   // 主人送的聚寶盆還剩幾張（2026-12-08）
   var active = {}, count = {};
   perks.forEach(function (x) {
     var c = count[x.perk] || (count[x.perk] = { active: 0, total: 0 }); c.total++;
@@ -4785,7 +4836,7 @@ function gaPlayers() {
   var effects = Object.keys(PERK_TYPES).map(function (k) { return { key: k, name: PERK_TYPES[k].name, desc: PERK_TYPES[k].desc, live: !!PERK_TYPES[k].live }; });
   return {
     result: 'success', now: Date.now(),
-    players: players.map(function (p) { var o = {}; Object.keys(p).forEach(function (k) { if (k !== 'lineId') o[k] = p[k]; }); o.perks = active[p.lineId] || []; o.founder = !!founder && p.lineId === founder; return o; }),
+    players: players.map(function (p) { var o = {}; Object.keys(p).forEach(function (k) { if (k !== 'lineId') o[k] = p[k]; }); o.perks = active[p.lineId] || []; o.founder = !!founder && p.lineId === founder; o.jubaoGifts = Math.max(0, gifts[p.lineId] || 0); return o; }),
     perks: perks.slice().reverse().map(function (x) { return gaPerkView(x, names, lib); }),
     lib: Object.keys(lib).map(function (id) {
       var x = lib[id], t = PERK_TYPES[x.effect] || { name: '（沒有這種效果）', desc: '', live: false }, c = count[id] || { active: 0, total: 0 };

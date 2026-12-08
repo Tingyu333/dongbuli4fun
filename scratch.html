@@ -2138,33 +2138,49 @@
         const JB_KEY = 'dongbuli-jubao-day';   // 這支手機記「今天刮過了」，只是不用每次問後端；真正一天一張是後端管
         const twDay = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
         const jbDone = () => { try { return localStorage.getItem(JB_KEY) === twDay(); } catch (e) { return false; } };
+        let jbGifts = 0;   // 主人送的聚寶盆還剩幾張（2026-12-08，後端 jubaoStatus）
+        async function jubaoCheck() {
+            if (!Line.loggedIn) return;
+            let r = null;
+            try { r = await Line.call({ type: 'jubaoStatus' }); } catch (e) { return; }
+            if (!r || r.result !== 'success') return;   // 後端舊版沒有這個：就當沒送
+            jbGifts = Math.max(0, Number(r.gifts) || 0);
+            try { if (r.done) localStorage.setItem(JB_KEY, r.date); else if (localStorage.getItem(JB_KEY) === r.date) localStorage.removeItem(JB_KEY); } catch (e) { }
+            if (!$('shelf').classList.contains('hidden')) renderShelf();
+        }
         function jubaoCover() {
-            if (!Wallet.perk('jubao') || !Line.loggedIn) return '';
-            const g = GAMES.jubao, done = jbDone();
-            return `
+            if (!Line.loggedIn) return '';
+            const g = GAMES.jubao, done = jbDone(), daily = Wallet.perk('jubao');
+            const row = (title, sub, btn) => `
                 <div class="cover col-span-2 p-3 flex items-center gap-3" style="--c1:${g.c1};--c2:${g.c2};--hi:${g.hi}">
                     <div class="relative z-[1] flex-1 min-w-0">
-                        <div class="cover-name">聚寶盆 <span class="text-[11px] font-bold opacity-90">專屬</span></div>
-                        <div class="text-[11px] font-bold opacity-90 leading-snug">每天免費一張・頭獎 <b style="color:var(--hi)">${wan(g.jackpot)}元</b></div>
+                        <div class="cover-name">${title}</div>
+                        <div class="text-[11px] font-bold opacity-90 leading-snug">${sub}</div>
                         <button type="button" class="cover-odds" data-odds="jubao">中獎率 <b>${pct(odds(g).win)}</b><span>獎金表</span></button>
                     </div>
-                    <button type="button" class="buy !flex-none w-24" data-jubao ${done ? 'disabled' : ''}>${done ? '明天再來' : '免費刮'}</button>
+                    ${btn}
                 </div>`;
+            return (jbGifts > 0 ? row(`聚寶盆 <span class="text-[11px] font-bold opacity-90">主人送的 ×${jbGifts}</span>`, `送你的，刮完就沒了・頭獎 <b style="color:var(--hi)">${wan(g.jackpot)}元</b>`,
+                    `<button type="button" class="buy !flex-none w-24" data-jubao="gift">刮一張</button>`) : '')
+                + (daily ? row('聚寶盆 <span class="text-[11px] font-bold opacity-90">專屬</span>', `每天免費一張・頭獎 <b style="color:var(--hi)">${wan(g.jackpot)}元</b>`,
+                    `<button type="button" class="buy !flex-none w-24" data-jubao="daily" ${done ? 'disabled' : ''}>${done ? '明天再來' : '免費刮'}</button>`) : '');
         }
         let jbBusy = false;
         async function drawJubao(btn) {
             if (jbBusy) return;
             jbBusy = true; btn.disabled = true; btn.textContent = '開獎中……';
             let r = null;
-            try { r = await Line.call({ type: 'jubaoDraw' }); } catch (e) { r = { result: 'error', error: '連不到後端' }; }
+            const gift = btn.dataset.jubao === 'gift';
+            try { r = await Line.call({ type: 'jubaoDraw', gift }); } catch (e) { r = { result: 'error', error: '連不到後端' }; }
             jbBusy = false;
             if (r && r.result === 'success') {
-                try { localStorage.setItem(JB_KEY, r.date); } catch (e) { }
+                if (gift) jbGifts = r.gifts != null ? Math.max(0, r.gifts) : Math.max(0, jbGifts - 1);
+                else try { localStorage.setItem(JB_KEY, r.date); } catch (e) { }
                 redeem(true);
                 if (S.current && !S.current.redeemed) S.queue.unshift(S.current);
                 const g = GAMES.jubao;
                 S.serial++;
-                S.current = { type: 'jubao', serial: S.serial, code: `聚-${r.date.replace(/-/g, '')}-${randint(1000, 9999)}`, settled: false, redeemed: false, jubao: true, wallet: r.wallet, ...g.gen(r.prize) };
+                S.current = { type: 'jubao', serial: S.serial, code: `${gift ? '贈' : '聚'}-${r.date.replace(/-/g, '')}-${randint(1000, 9999)}`, settled: false, redeemed: false, jubao: true, wallet: r.wallet, ...g.gen(r.prize) };
                 jbHold = true;
                 save(); sfx.buy(); openTicket();
                 return;
@@ -2338,7 +2354,9 @@
             if (e.target.closest('[data-login]')) { unlockAudio(); Line.login(); }
             if (e.target.closest('[data-logout]') && confirm('登出以後，這支手機會換回登入前的錢包。帳號裡的錢不會不見，下次登入就回來。')) Line.logout();
         });
+        setTimeout(jubaoCheck, 600);
         Wallet.on((type, d) => {
+            if (type === 'login') jubaoCheck();
             if (type === 'server') syncMoney();
             if (type === 'perks' && !$('shelf').classList.contains('hidden')) renderShelf();   // 主人剛發了聚寶盆
             if (type === 'login') {

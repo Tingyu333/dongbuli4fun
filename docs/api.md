@@ -267,3 +267,11 @@
 
 - 新增 Sheet `IslandLog`（自動建）、`islandLogLine()`、`islandLogWrite()`、admin 的 `gaIslandLog`（見上面「我的小島」）；`islandAct` 多記帳本（錢包、存檔的算法沒變）。
 - 只改 `Code.gs`，`XiaodaoRules.gs` 不用重貼。不用開關，部署就生效。
+
+## 2026-12-08 主人送聚寶盆（版本 `2026-12-08c`）
+
+- 使用者：「用後台發票價 10 萬的刮刮樂，每人一張或勾選玩家發放」；選了「勾選玩家直接送」「就用聚寶盆那張」。一次性的：送幾張刮幾張，不用有聚寶盆道具、不佔每天那張。
+- `gaJubaoGift`（admin，`LOCKED_TYPES`）：`{ token, keys: [玩家代號…] 或 all: true, n（每人 1～10 張）, note }` → `gaPlayers()` 再加 `gifted`（送了幾個人）。`gaPlayers` 每個玩家多 `jubaoGifts`（還剩幾張）。
+- Sheet `JubaoGifts`（自動建）：A `timestamp`、B `line_id`、C `n`（送 +N、刮掉一張 -1）、D `note`、E `key`。剩幾張＝同一個 line_id 的 C 加總。
+- `jubaoStatus`（公開，要 `session`）：`{ gifts, done, date }`，刮刮樂打開、登入時問一次。
+- `jubaoDraw` 多 `gift: true`：刮送的那張（還有剩才行，回 `gifts` 剩幾張）；沒帶就是每天那張（要道具、今天沒刮）。`Jubao` 分頁多 E 欄 `kind`（`gift` 是送的；查「今天刮過沒」不算送的）。
