@@ -1178,6 +1178,43 @@
                 },
             },
 
+            // 聚寶盆（2026-12-08，使用者：「想做一個道具叫聚寶盆，持有道具可以天天刮價值 10 萬的刮刮樂」，選了「票價 10 萬、有輸有贏」、新做一張專屬票）。
+            // 專屬道具 jubao，每天免費一張；開獎在後端（jubaoDraw），這裡照開出來的獎金 T 畫票面。不在架上賣（special），獎金表要跟後端 JUBAO_TABLE 一樣（回收率 88%）
+            jubao: {
+                name: '聚寶盆', price: 100000, jackpot: 30000000, special: true, c1: '#e3a51c', c2: '#8f1d12', hi: '#fff4b8',
+                desc: '每天一張，三個一樣就中',
+                table: [[30000000, 0.0005], [5000000, 0.002], [1000000, 0.01], [500000, 0.02], [200000, 0.06], [100000, 0.15], [50000, 0.2], [30000, 0.2]],
+                amounts: [30000, 50000, 100000, 200000, 500000, 1000000, 5000000, 30000000],
+                gen(T = 0) {
+                    const cells = [], count = {};
+                    const add = v => { cells.push(v); count[v] = (count[v] || 0) + 1; };
+                    if (T) for (let i = 0; i < 3; i++) add(T);
+                    if (T !== 30000000 && Math.random() < 0.45) { add(30000000); add(30000000); }   // 頭獎常常只差一個
+                    while (cells.length < 9) {
+                        const v = pick(this.amounts);
+                        if (v === T || (count[v] || 0) >= 2) continue;
+                        add(v);
+                    }
+                    return { T, cells: shuffle(cells) };
+                },
+                score(t) {
+                    const count = {};
+                    t.cells.forEach(v => { count[v] = (count[v] || 0) + 1; });
+                    return Object.keys(count).filter(v => count[v] >= 3).reduce((s, v) => s + Number(v), 0);
+                },
+                html(t) {
+                    const win = this.score(t);
+                    return `
+                    <div class="tk-panel">
+                        <div class="tk-label">刮開 9 枚元寶 <small>三個相同金額即得該金額</small></div>
+                        <div class="zone g grid-cols-3" data-zone>
+                            ${t.cells.map(v => `<div class="c h-[4.4rem]" data-cell ${v === win ? 'data-win' : ''}><span class="c-amt !text-[1.05rem]">${wan(v)}</span><span class="c-cap">${capital(v)}</span></div>`).join('')}
+                        </div>
+                    </div>
+                    <p class="tk-rule">刮開全部 9 格，出現 3 個相同金額，即得該金額。獎金已自動存入帳號。</p>`;
+                },
+            },
+
             same3: {
                 name: '三個一樣', price: 200, jackpot: 2000000, c1: '#ffb020', c2: '#d9480f', hi: '#fff3c4',
                 desc: '三個一樣的金額就中',
@@ -2055,8 +2092,8 @@
                 <div class="odds-head" style="--c1:${g.c1};--c2:${g.c2};--hi:${g.hi}">
                     <span class="cover-name">${g.name}</span><span class="cover-price">${fmt(g.price)}</span>
                 </div>
-                <div class="p-4">${blessHTML(g)}${body}
-                    <p class="mt-4 text-[11px] text-stone-400 leading-relaxed">每一張在買的時候就照這張表抽好了（神明加持也是那時候決定），刮的順序、刮多快都不會改變結果。</p>
+                <div class="p-4">${g.special ? '' : blessHTML(g)}${body}
+                    <p class="mt-4 text-[11px] text-stone-400 leading-relaxed">${g.special ? '聚寶盆專屬，每天免費一張（票價以 $100,000 計）。按下即開獎，獎金直接入帳；不適用神明加持、財神燈。' : '每一張在買的時候就照這張表抽好了（神明加持也是那時候決定），刮的順序、刮多快都不會改變結果。'}</p>
                 </div>`;
             $('odds').classList.remove('hidden');
             requestAnimationFrame(() => $('odds').classList.add('on'));
@@ -2075,7 +2112,7 @@
         function renderShelf() {
             $('pending').classList.toggle('hidden', !S.queue.length);
             $('pending').innerHTML = S.queue.length ? `<button type="button" class="act is-main w-full" data-resume>還有 ${S.queue.length} 張沒刮，繼續刮</button>` : '';
-            $('covers').innerHTML = Object.entries(GAMES).sort((a, b) => a[1].price - b[1].price).map(([key, g]) => `
+            $('covers').innerHTML = jubaoCover() + Object.entries(GAMES).filter(([, g]) => !g.special).sort((a, b) => a[1].price - b[1].price).map(([key, g]) => `
                 <div class="cover p-2.5 flex flex-col" style="--c1:${g.c1};--c2:${g.c2};--hi:${g.hi}">
                     <div class="relative z-[1] cover-name">${g.name}</div>
                     <div class="relative z-[1] text-[10px] font-bold opacity-90 leading-snug min-h-[1.9rem]">${g.desc}</div>
@@ -2097,7 +2134,51 @@
             renderStats();
         }
 
+        // ===== 聚寶盆：有道具的人每天一張（後端開獎、錢直接進帳號） =====
+        const JB_KEY = 'dongbuli-jubao-day';   // 這支手機記「今天刮過了」，只是不用每次問後端；真正一天一張是後端管
+        const twDay = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+        const jbDone = () => { try { return localStorage.getItem(JB_KEY) === twDay(); } catch (e) { return false; } };
+        function jubaoCover() {
+            if (!Wallet.perk('jubao') || !Line.loggedIn) return '';
+            const g = GAMES.jubao, done = jbDone();
+            return `
+                <div class="cover col-span-2 p-3 flex items-center gap-3" style="--c1:${g.c1};--c2:${g.c2};--hi:${g.hi}">
+                    <div class="relative z-[1] flex-1 min-w-0">
+                        <div class="cover-name">聚寶盆 <span class="text-[11px] font-bold opacity-90">專屬</span></div>
+                        <div class="text-[11px] font-bold opacity-90 leading-snug">每天免費一張・頭獎 <b style="color:var(--hi)">${wan(g.jackpot)}元</b></div>
+                        <button type="button" class="cover-odds" data-odds="jubao">中獎率 <b>${pct(odds(g).win)}</b><span>獎金表</span></button>
+                    </div>
+                    <button type="button" class="buy !flex-none w-24" data-jubao ${done ? 'disabled' : ''}>${done ? '明天再來' : '免費刮'}</button>
+                </div>`;
+        }
+        let jbBusy = false;
+        async function drawJubao(btn) {
+            if (jbBusy) return;
+            jbBusy = true; btn.disabled = true; btn.textContent = '開獎中……';
+            let r = null;
+            try { r = await Line.call({ type: 'jubaoDraw' }); } catch (e) { r = { result: 'error', error: '連不到後端' }; }
+            jbBusy = false;
+            if (r && r.result === 'success') {
+                try { localStorage.setItem(JB_KEY, r.date); } catch (e) { }
+                redeem(true);
+                if (S.current && !S.current.redeemed) S.queue.unshift(S.current);
+                const g = GAMES.jubao;
+                S.serial++;
+                S.current = { type: 'jubao', serial: S.serial, code: `聚-${r.date.replace(/-/g, '')}-${randint(1000, 9999)}`, settled: false, redeemed: false, jubao: true, wallet: r.wallet, ...g.gen(r.prize) };
+                jbHold = true;
+                save(); sfx.buy(); openTicket();
+                return;
+            }
+            if (r && r.result === 'done') { try { localStorage.setItem(JB_KEY, r.date); } catch (e) { } showToast(`今天已刮過（${r.prize ? '中 ' + fmt(r.prize) : '沒中'}），明天再來`); }
+            else if (r && r.result === 'unauthorized') showToast('登入過期了，再登入一次');
+            else showToast((r && r.error) || '聚寶盆打不開，等一下再試');
+            renderShelf();
+        }
+        let jbHold = false;   // 聚寶盆刮完以前，錢包先不顯示已經加進去的獎金（不然還沒刮就知道中多少）
+
         $('covers').addEventListener('click', e => {
+            const jb = e.target.closest('[data-jubao]');
+            if (jb && !jb.disabled) { unlockAudio(); drawJubao(jb); return; }
             const btn = e.target.closest('[data-buy]');
             if (!btn || btn.disabled) return;
             unlockAudio();
@@ -2224,6 +2305,7 @@
 
         // 從別頁回來（例如剛洗完頭領了工資）：錢包重新讀一次
         function syncMoney() {
+            if (jbHold) return;
             const now = Wallet.money;
             if (now === S.money) return;
             const diff = now - S.money;
@@ -2258,6 +2340,7 @@
         });
         Wallet.on((type, d) => {
             if (type === 'server') syncMoney();
+            if (type === 'perks' && !$('shelf').classList.contains('hidden')) renderShelf();   // 主人剛發了聚寶盆
             if (type === 'login') {
                 renderAcct();
                 refreshMoney();
@@ -2332,7 +2415,7 @@
                     <div class="tk-head">
                         <div>
                             <div class="tk-name">${g.name}</div>
-                            <div class="tk-jackpot">${g.jackpotText ? `<b>${g.jackpotText}</b>` : `頭獎 <b>${wan(g.jackpot)}</b>`}</div>
+                            <div class="tk-jackpot">${g.jackpotText ? `<b>${g.jackpotText}</b>` : `頭獎 <b>${wan(g.jackpot)}${g.special ? '元' : ''}</b>`}</div>
                         </div>
                         <div class="tk-price">${fmt(g.price)}</div>
                     </div>
@@ -2416,6 +2499,17 @@
             const t = S.current;
             if (!t || !t.settled || t.redeemed) return;
             t.redeemed = true;
+            if (t.jubao) {   // 聚寶盆：錢後端加好了（開獎那一刻），這裡把錢包換成後端的、放動畫；不算進「刮了幾張、回收率」
+                if (t.wallet) Wallet.adopt(t.wallet);   // jbHold 還是 true：不要讓錢包同步先跳「錢包多了」
+                jbHold = false;
+                if (t.total) {
+                    S.bigs = [{ date: new Date().toLocaleDateString('zh-TW'), name: '聚寶盆', amt: t.total }, ...S.bigs].slice(0, 30);
+                    setMoney(Wallet.money, t.total, 'jubao', true);
+                    if (!silent) { sfx.cash(); if (t.total >= 500000) bigWin(t.total); }
+                } else { S.money = Wallet.money; setMoney(S.money, 0); }
+                save(); renderStats();
+                return;
+            }
             S.count++;
             if (t.total) {
                 S.won += t.total;
@@ -2437,6 +2531,7 @@
             const t = S.current, g = GAMES[t.type];
             const list = [];
             if (S.queue.length) list.push({ label: `下一張（還有 ${S.queue.length} 張）`, cls: 'is-main', onClick: next });
+            else if (g.special) { }   // 聚寶盆一天一張，沒有「再買一張」
             else list.push({ label: S.money >= g.price ? `再買一張 ${fmt(g.price)}` : '錢不夠了', cls: 'is-main', disabled: S.money < g.price, onClick: () => buy(t.type, 1) });
             list.push({ label: '回彩券行', onClick: backToShelf });
             list.push({ label: shareLabel(), onClick: btn => shareTicket(t, btn) });

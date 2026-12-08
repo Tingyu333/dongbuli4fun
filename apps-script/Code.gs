@@ -75,9 +75,9 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-07e';
+var BACKEND_VERSION = '2026-12-08a';
 
-var LOCKED_TYPES = { booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
+var LOCKED_TYPES = { jubaoDraw: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
 function withLock(fn) {
   var lock = LockService.getScriptLock();
@@ -127,6 +127,7 @@ function route(type, input) {
     if (type === 'unclaim') return unclaimTicket(input);
     if (type === 'adminLogin') return adminLogin(input);
     if (type === 'bonusClaim') return bonusClaim(input);
+    if (type === 'jubaoDraw') return jubaoDraw(input);
     if (type === 'lineLogin') return lineLogin(input);
     if (type === 'lineLogout') return lineLogout(input);
     if (type === 'profile') return profileSet(input);
@@ -1011,6 +1012,45 @@ function bonusClaim(input) {
     out.credited = true; out.wallet = walletView(p);
   }
   return out;
+}
+
+// --- 聚寶盆（2026-12-08）：有道具的人每天免費刮一張票價 $100,000 的刮刮樂 ---
+// 刮刮樂本身是純前端，但這張是白拿的，開獎放後端：一個帳號一天（台灣時間）一張，錢直接加進帳號（earned.jubao），網頁照開出來的獎金畫票面讓人刮。
+// 獎金表：回收率 88%（跟其他刮刮樂差不多），中獎率約 64%；表要跟 scratch.html 的 GAMES.jubao.table 一樣（網頁的獎金表、機率顯示用那份）。
+var JUBAO_TABLE = [[30000000, 0.0005], [5000000, 0.002], [1000000, 0.01], [500000, 0.02], [200000, 0.06], [100000, 0.15], [50000, 0.2], [30000, 0.2]];
+var JUBAO_HEADERS = ['timestamp', 'date', 'line_id', 'prize'];
+function jubaoSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Jubao');
+  if (!sheet) { sheet = ss.insertSheet('Jubao'); sheet.appendRow(JUBAO_HEADERS); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function jubaoRoll() {
+  var r = Math.random();
+  for (var i = 0; i < JUBAO_TABLE.length; i++) { if (r < JUBAO_TABLE[i][1]) return JUBAO_TABLE[i][0]; r -= JUBAO_TABLE[i][1]; }
+  return 0;
+}
+// 網頁：{ type: 'jubaoDraw', session } → success { prize, date, wallet } ／ done { prize, date }（今天刮過了）／ error
+function jubaoDraw(input) {
+  var lineId = input.session ? sessionUser(input.session) : null;
+  if (!lineId) return { result: 'unauthorized' };
+  if (!perksFor(lineId).some(function (x) { return x.perk === 'jubao'; })) return { result: 'error', error: '沒有聚寶盆' };
+  var today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+  var sheet = jubaoSheet(), last = sheet.getLastRow();
+  if (last > 1) {
+    var from = Math.max(2, last - 499), rows = sheet.getRange(from, 1, last - from + 1, 4).getValues();   // 只看最近 500 筆就夠（一天最多幾個人）
+    for (var i = rows.length - 1; i >= 0; i--) {
+      var d = rows[i][1] instanceof Date ? Utilities.formatDate(rows[i][1], 'Asia/Taipei', 'yyyy-MM-dd') : String(rows[i][1]);
+      if (d === today && String(rows[i][2]) === lineId) return { result: 'done', prize: Number(rows[i][3]) || 0, date: today };
+    }
+  }
+  var p = findPlayer(lineId);
+  if (!p) return { result: 'error', error: '找不到這個帳號的錢包，先去會員中心登入一次' };
+  var prize = jubaoRoll();
+  p.money = Math.min(WALLET_MAX, p.money + prize);
+  p.earned = addEarned(p.earned, { jubao: { times: 1, total: prize, best: prize } });
+  writeWallet(p);
+  sheet.appendRow([new Date(), "'" + today, lineId, prize]);
+  return { result: 'success', prize: prize, date: today, wallet: walletView(p) };
 }
 
 // --- LINE 登入、小遊戲錢包 ---
@@ -4599,6 +4639,9 @@ var PERK_TYPES = {
   kingcave: { name: '大王的山洞', desc: '公司・開的公司名字分對內、對外：公司裡面寫對內的（預設「大王的山洞」，可以免費改），排行榜和名片寫對外的', live: true },
   kingcard: { name: '大王的名片', desc: '公司・開的應徵每天可以遞一次大王的名片：來一批優質求職者（一定有一位特別人選、其他人能力比較好）', live: true },
   // 2026-12-07：前夫的備份鑰匙。有就能一直用（使用者：「有道具就能一直開」，不會用掉）；拜訪別人的小島時在家門口用，規則見下面「前夫的備份鑰匙」那一段
+  // 2026-12-08：聚寶盆。有就每天可以免費刮一張「票價 10 萬」的聚寶盆刮刮樂（使用者：「持有道具可以天天刮價值 10 萬的刮刮樂」，選了「票價 10 萬、有輸有贏」）。
+  // 開獎在後端（jubaoDraw），一天一張（台灣時間），錢直接加進帳號；網頁只負責刮開
+  jubao: { name: '聚寶盆', desc: '刮刮樂每天可以免費刮一張票價 $100,000 的「聚寶盆」（有輸有贏，頭獎 $3,000 萬）', live: true },
   exkey: { name: '前夫的備份鑰匙', desc: '拜訪別人的小島時，在家門口用備份鑰匙摸走島主還沒收的租金 $2,000～$5,000（不會用掉；同一座島一天一次）', live: true }
 };
 var PERK_HEADERS = ['timestamp', 'id', 'line_id', 'perk', 'note', 'expires', 'revoked_at', 'key'];
@@ -4868,7 +4911,7 @@ function gaEcon() {
   };
 }
 var ECON_NAMES = { xitou: '坐洗・泡', clean: '房務・淨', farm: '菜園・拔', wifi: '蹭・網', zaocan: '早餐・煎', ship: '貨運・航', dessert: '甜點・轉', stack: '疊・巢', mine: '礦坑・挖', fish: '魚缸・養',
-  scratch: '刮刮樂', bonus: '紅包', caishen: '財神燈', insure: '保險', wish: '許願池', company: '公司・開', island: '小島收租', fair: '功德山廟會', steal: '前夫的外快' };
+  scratch: '刮刮樂', bonus: '紅包', caishen: '財神燈', insure: '保險', wish: '許願池', company: '公司・開', island: '小島收租', fair: '功德山廟會', steal: '前夫的外快', jubao: '聚寶盆' };
 
 // 真人工資：照紀錄分頁算（跟 econReport 一樣，但只回傳、不寫「對帳」分頁）。{ days?: 30 }
 function gaWage(input) {

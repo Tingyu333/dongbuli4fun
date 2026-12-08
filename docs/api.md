@@ -249,3 +249,10 @@
 
 - 新增 `RESORT_OPEN`（`false`）、`resortAllowed()`；`islandAct` 擋沒開放時蓋度假村；`STEAL_FAC_NAME` 多 `resort`；`islandLoad` 的 `book` 多 `lastName`。
 - **兩個檔案都要重貼**：`Code.gs` 和 `XiaodaoRules.gs`（多了 `FAC.resort`、`RENT.resort`；第二輪審稿又加了 `closed`、`site: 'max'`、小日記 `resortok`），再部署新版本。
+
+## 2026-12-08 聚寶盆（版本 `2026-12-08a`）
+
+- 道具效果 `PERK_TYPES.jubao`「聚寶盆」：刮刮樂每天可以免費刮一張票價 $100,000 的聚寶盆。admin 後台道具庫用這個效果建道具、發給人（跟其他道具一樣有期限、可收回，不會用掉）。
+- `jubaoDraw`（`LOCKED_TYPES`，排隊）：`{ type: 'jubaoDraw', session }` → 沒登入 `unauthorized`；沒道具 `error`；今天（台灣時間）刮過了 `{ result: 'done', prize, date }`；不然後端照 `JUBAO_TABLE` 開獎、錢直接加進帳號（`earned.jubao`，沒中也記一次 `times`），回 `{ result: 'success', prize, date, wallet }`。
+- Sheet `Jubao`（自動建）：A `timestamp`、B `date`（台灣日期文字）、C `line_id`、D `prize`。查今天刮過沒只看最後 500 筆。
+- `JUBAO_TABLE` 要跟 `scratch.html` 的 `GAMES.jubao.table` 一樣：回收率 88%、中獎率 64.25%、頭獎 $3,000 萬（0.05%）。`ECON_NAMES.jubao`＝「聚寶盆」。

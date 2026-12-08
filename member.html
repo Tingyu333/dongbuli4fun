@@ -376,8 +376,10 @@
             island: e => `收了 ${e.times} 次租，${fmt(e.total)}`,
             fair: e => `辦了 ${e.times} 場廟會，${fmt(e.total)}`,
             steal: e => `摸了 ${e.times} 次・共 ${fmt(e.total)}${e.times >= 2 ? `・最大一筆 ${fmt(e.best)}` : ''}`,
+            fish: e => `養了 ${e.times} 缸，賺 ${fmt(e.total)}（最多一缸 ${fmt(e.best)}）`,
+            jubao: e => `刮了 ${e.times} 天聚寶盆，${fmt(e.total)}（最大一筆 ${fmt(e.best)}）`,
         };
-        const LABELS = { xitou: '坐洗部', clean: '房務部', scratch: '彩券行', bonus: '主人紅包', caishen: '財神燈', insure: '丼步喱人壽', farm: '菜園部', wifi: '蹭網部', zaocan: '早餐店', ship: '長蘿貨運', dessert: '甜點店', stack: '疊巢部', mine: '礦坑部', fish: '魚缸部', wish: '許願池', company: '公司', island: '小島收租', fair: '功德山廟會', steal: '前夫的外快' };   // steal：前夫的備份鑰匙（2026-12-07）
+        const LABELS = { xitou: '坐洗部', clean: '房務部', scratch: '彩券行', bonus: '主人紅包', caishen: '財神燈', insure: '丼步喱人壽', farm: '菜園部', wifi: '蹭網部', zaocan: '早餐店', ship: '長蘿貨運', dessert: '甜點店', stack: '疊巢部', mine: '礦坑部', fish: '魚缸部', wish: '許願池', company: '公司', island: '小島收租', fair: '功德山廟會', steal: '前夫的外快', jubao: '聚寶盆' };   // steal：前夫的備份鑰匙（2026-12-07）
 
         function renderWho() {
             const box = $('who');
