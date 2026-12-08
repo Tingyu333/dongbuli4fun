@@ -20,9 +20,9 @@
     <style>
         body { -webkit-tap-highlight-color: transparent; }
         .sans { font-family: 'Noto Sans TC', sans-serif; }
-        .tabs { display: flex; border-bottom: 1px solid rgb(var(--wabi-sub)); }
+        .tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid rgb(var(--wabi-sub)); }   /* 2026-12-08：十個分頁排兩行（一行五個），手機上三個字的分頁原本會疊在一起 */
         .tabs button {
-            flex: 1; min-width: 0; min-height: 46px; font-family: 'Noto Sans TC', sans-serif; font-size: 13px; letter-spacing: 0.06em; white-space: nowrap;
+            flex: 1 0 20%; min-width: 0; min-height: 46px; font-family: 'Noto Sans TC', sans-serif; font-size: 13px; letter-spacing: 0.06em; white-space: nowrap;
             color: rgb(var(--wabi-accent)); border-bottom: 2px solid transparent; margin-bottom: -1px; touch-action: manipulation;
         }
         .tabs button[aria-pressed="true"] { color: rgb(var(--wabi-dark)); border-bottom-color: rgb(var(--wabi-shu)); }
@@ -111,6 +111,7 @@
                 <button type="button" data-tab="bonus" aria-pressed="false">紅包</button>
                 <button type="button" data-tab="fund" aria-pressed="false">國安</button>
                 <button type="button" data-tab="visit" aria-pressed="false">訪客</button>
+                <button type="button" data-tab="ilog" aria-pressed="false" aria-label="小島帳本">帳本</button>
             </div>
             <p id="state" class="mt-6 text-xs font-sans tracking-widest text-stone-400 text-center"></p>
 
@@ -320,6 +321,20 @@
                 <div id="stealList" class="mt-3 flex flex-col gap-3" hidden></div>
             </div>
 
+            <!-- 小島帳本（2026-12-08）：玩家在小島花的每一筆（後端 gaIslandLog，Sheet IslandLog） -->
+            <div id="tab-ilog" class="mt-5" hidden>
+                <h3 class="text-sm tracking-[0.3em] text-wabi-dark">小島帳本</h3>
+                <p class="mt-2 text-[11px] font-sans tracking-wider text-stone-400 leading-relaxed">玩家在小島花的每一筆：買地、蓋設施、車船飛機、家具、衣服、扭蛋、地板壁紙、樓梯。賣出另外記（拿回來的錢）。收租、前夫偷的不算。2026-12-08 部署這一版以後才開始記，以前的查不到。玩家看不到這裡。</p>
+                <form id="ilForm" class="mt-3 grid grid-cols-[1fr_auto] gap-3 items-end">
+                    <input id="ilQ" class="field" placeholder="找暱稱、LINE 名字或玩家代號（空白＝全站）" aria-label="找玩家" autocomplete="off">
+                    <button id="ilGo" type="submit" class="btn btn-dark">查</button>
+                </form>
+                <p id="ilState" class="mt-3 text-[11px] font-sans tracking-wider text-stone-400"></p>
+                <div id="ilPick" class="mt-3 flex flex-wrap gap-2" hidden></div>
+                <div id="ilSum" class="mt-3" hidden></div>
+                <div id="ilList" class="mt-3 space-y-2"></div>
+            </div>
+
             <div id="tab-wish" class="mt-5" hidden>
                 <p class="text-[11px] font-sans tracking-wider text-stone-400 leading-relaxed">旅人在許願・池許的願。狀態和回覆會貼在願望牆上；亂寫的按「藏起來」，願望牆就看不到（獎金不會收回）。</p>
                 <div id="wishTabs" class="mt-3 flex flex-wrap gap-2" role="group" aria-label="篩選">
@@ -357,7 +372,7 @@
         };
         const day = t => { if (!t) return ''; const d = new Date(t); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`; };
         let token = null; try { token = localStorage.getItem(TOKEN_KEY); } catch (e) { }
-        let data = null, econ = null, wishes = null, ann = null, bonuses = null, fund = null, visits = null, tab = 'players';
+        let data = null, econ = null, wishes = null, ann = null, bonuses = null, fund = null, visits = null, ilog = null, tab = 'players';
 
         async function call(body) {
             let res;
@@ -373,7 +388,7 @@
         // ===== 登入 =====
         function showLogin(msg) { $('loginView').hidden = false; $('appView').hidden = true; $('logoutBtn').hidden = true; $('loginMsg').textContent = msg || ''; setTimeout(() => $('pw').focus(), 50); }
         function showApp() { $('loginView').hidden = true; $('appView').hidden = false; $('logoutBtn').hidden = false; }
-        function logout(msg) { token = null; try { localStorage.removeItem(TOKEN_KEY); } catch (e) { } data = econ = wishes = ann = bonuses = fund = visits = cards = null; showLogin(msg); }
+        function logout(msg) { token = null; try { localStorage.removeItem(TOKEN_KEY); } catch (e) { } data = econ = wishes = ann = bonuses = fund = visits = cards = ilog = null; showLogin(msg); }
         $('logoutBtn').addEventListener('click', () => logout(''));
         $('loginForm').addEventListener('submit', async e => {
             e.preventDefault();
@@ -393,7 +408,8 @@
         function setTab(t) {
             tab = t;
             document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
-            ['players', 'perks', 'lib', 'econ', 'wish', 'ann', 'bonus', 'fund', 'visit'].forEach(k => $('tab-' + k).hidden = k !== t);
+            ['players', 'perks', 'lib', 'econ', 'wish', 'ann', 'bonus', 'fund', 'visit', 'ilog'].forEach(k => $('tab-' + k).hidden = k !== t);
+            if (t === 'ilog' && !ilog) loadIlog('');
             if (t === 'visit' && !visits) loadVisits();
             if (t === 'fund' && !fund) loadFund();
             if (t === 'ann' && !ann) loadAnn();
@@ -428,7 +444,10 @@
                             <p class="text-[11px] font-sans tracking-wider text-stone-400">上線 ${ago(p.updated)}・加入 ${day(p.created)}</p>
                             <p class="text-[11px] font-sans tracking-wider text-stone-400">玩家代號 <span style="-webkit-user-select:all;user-select:all;color:rgb(var(--wabi-dark))">${esc(p.key)}</span></p>
                         </div>
-                        <button type="button" class="btn btn-line" style="min-height:36px;padding:0 .7rem;font-size:12px;letter-spacing:.1em" data-give="${esc(p.key)}">發道具</button>
+                        <div class="flex flex-col gap-2 shrink-0">
+                            <button type="button" class="btn btn-line" style="min-height:36px;padding:0 .7rem;font-size:12px;letter-spacing:.1em" data-give="${esc(p.key)}">發道具</button>
+                            <button type="button" class="btn btn-line" style="min-height:36px;padding:0 .7rem;font-size:12px;letter-spacing:.1em" data-ilog="${esc(p.key)}">小島帳本</button>
+                        </div>
                     </div>
                     ${p.perks.length || p.founder ? `<div class="mt-2 flex flex-wrap gap-1">${p.founder ? '<span class="chip">創始執行長</span>' : ''}${p.perks.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div>` : ''}
                     <div class="kv">
@@ -455,6 +474,8 @@
                 catch (err) { showToast(err.message); f.disabled = false; }
                 return;
             }
+            const il = e.target.closest('[data-ilog]');
+            if (il) { setTab('ilog'); $('ilQ').value = il.dataset.ilog; loadIlog(il.dataset.ilog); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }   // 小島帳本：跳過去、選好這個人
             const b = e.target.closest('[data-give]'); if (!b) return;
             setTab('perks'); $('gWho').value = b.dataset.give; window.scrollTo({ top: 0, behavior: 'smooth' });
         });
@@ -757,7 +778,7 @@
             $('bonusList').innerHTML = bonuses.map(bonusCard).join('');
         }
         // ===== 後端・況（2026-12-01 從預約後台搬來） =====
-        const BACKEND_EXPECT = '2026-12-08a';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
+        const BACKEND_EXPECT = '2026-12-08b';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
         const CRON_NAME = { cronNews: '20:58 晚報', cronSport: '00:00 運動派彩', cronBackup: '03:00 備份', cronMonthly: '每月 1 號 04:00 清舊注單、舊登入' };
         async function loadHealth() {
             const box = $('health');
@@ -788,7 +809,7 @@
             walletSync: '錢包同步', profile: '會員資料', leaderboard: '排行榜', ping: '看版本', lineLogin: 'LINE 登入', lineLogout: 'LINE 登出', announce: '公告',
             'GET:bookings': '首頁月曆', 'GET:getReviews': '留言板', 'GET:getTicket': '入住券', booking: '訂房', review: '留言', lookup: '查預約', claim: '領入住券',
             zaocanLog: '早餐紀錄', mineLog: '礦坑紀錄', stackLog: '疊巢紀錄', washLog: '坐洗紀錄', cleanLog: '房務紀錄', farmLog: '菜園紀錄', wifiLog: '蹭網紀錄', shipLog: '貨運紀錄', dessertLog: '甜點紀錄', gongdeLog: '功德',
-            companyLoad: '公司讀檔', companySave: '公司存檔', companyPay: '公司收款', islandLoad: '小島讀檔', islandAct: '小島動作',
+            companyLoad: '公司讀檔', companySave: '公司存檔', companyPay: '公司收款', islandLoad: '小島讀檔', islandAct: '小島動作', gaIslandLog: '小島帳本',
             stockQuote: '股市報價', stockTrade: '股市交易', stockMine: '股市持股', coinQuote: '紀念幣報價', coinTrade: '紀念幣交易', coinMine: '紀念幣持有',
             sportQuote: '運動押注盤口', sportBet: '運動押注', sportMine: '運動押注紀錄', policyList: '保險', wishList: '許願池', wishAdd: '許願', wishVote: '許願投票', bonusClaim: '領紅包',
         };
@@ -947,6 +968,67 @@
             cArm = null; b.disabled = true;
             try { cards = await call({ type: 'gaCardToss', id }); renderCards(); showToast('丟掉了'); } catch (err) { showToast(err.message || '丟不掉'); renderCards(); }
         });
+        // ===== 小島帳本（2026-12-08；後端 gaIslandLog）=====
+        const hm = t => { if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+        const IL_CATS = ['買地', '蓋設施', '車船飛機', '家具', '衣服', '扭蛋', '地板壁紙', '樓梯', '其他', '賣出'];
+        let ilWho = '';
+        // 輸入的字 → 玩家代號：空白是全站；12 碼代號直接用；名字找到一個就用那個，好幾個讓你選
+        function ilFind(q) {
+            q = q.trim(); if (!q) return { key: '' };
+            if (/^[0-9a-f]{12}$/i.test(q)) return { key: q.toLowerCase() };
+            const list = (data ? data.players : []).filter(p => (p.name + ' ' + p.lineName + ' ' + p.key).toLowerCase().includes(q.toLowerCase()));
+            return list.length === 1 ? { key: list[0].key } : { list };
+        }
+        async function loadIlog(key) {
+            $('ilPick').hidden = true; ilWho = key || '';
+            const who = key && data ? data.players.find(p => p.key === key) : null;
+            $('ilState').textContent = '讀帳本中……'; $('ilSum').hidden = true; $('ilList').innerHTML = '';
+            try { ilog = await call({ type: 'gaIslandLog', key: key || '', limit: 200 }); }
+            catch (err) { $('ilState').textContent = /不認得的請求|舊版/.test(err.message) ? `後端還是舊版：部署新版本（${BACKEND_EXPECT}）才看得到小島帳本` : err.message; ilog = null; return; }
+            renderIlog(who);
+        }
+        function renderIlog(who) {
+            const r = ilog; if (!r) return;
+            const name = r.key ? (who ? who.name : r.list[0] ? r.list[0].name : '這個玩家') : '全站';
+            $('ilState').textContent = r.count ? `${name}・最新 ${r.count} 筆（${day(r.from)}～${day(r.to)}）${r.more ? '・更早的沒列出來' : ''}` : `${name}・還沒有紀錄（部署這一版以後才開始記）`;
+            if (!r.count) return;
+            const cats = IL_CATS.filter(c => r.sum[c]).concat(Object.keys(r.sum).filter(c => !IL_CATS.includes(c)));
+            $('ilSum').hidden = false;
+            $('ilSum').innerHTML = `<div class="card">
+                    <div class="kv" style="margin-top:0">
+                        <div><span>花掉</span><b>${fmt(r.spent)}</b></div>
+                        <div><span>賣出拿回</span><b>${fmt(r.sold)}</b></div>
+                        <div><span>淨花</span><b>${fmt(r.spent - r.sold)}</b></div>
+                    </div>
+                    <div class="kv">${cats.map(c => `<div><span>${esc(c)}・${r.sum[c].n} 筆</span><b>${c === '賣出' ? '+' : ''}${fmt(r.sum[c].amount)}</b></div>`).join('')}</div>
+                </div>`;
+            $('ilList').innerHTML = r.list.map(x => `
+                <div class="card" style="padding:.7rem .85rem">
+                    <div class="flex items-start gap-3">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-[11px] font-sans tracking-wider text-stone-400">${hm(x.at)}・${r.key ? '' : `<button type="button" class="underline underline-offset-4" data-ilwho="${esc(x.key)}">${esc(x.name || '旅人')}</button>・`}<span class="${x.cat === '賣出' ? 'text-wabi-shu' : ''}">${esc(x.cat)}</span></p>
+                            <p class="mt-1 text-sm text-wabi-dark break-words leading-snug">${esc(x.item)}${x.qty > 1 && x.cat !== '買地' && x.cat !== '扭蛋' ? ` ×${x.qty}` : ''}</p>
+                        </div>
+                        <div class="shrink-0 text-right font-sans">
+                            <p class="text-sm ${x.cat === '賣出' ? 'text-wabi-shu' : 'text-wabi-dark'}" style="font-variant-numeric:tabular-nums">${x.cat === '賣出' ? '+' : '−'}${fmt(x.amount)}</p>
+                            <p class="text-[11px] tracking-wider text-stone-400" style="font-variant-numeric:tabular-nums">餘 ${short(x.wallet)}</p>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+        $('ilForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const f = ilFind($('ilQ').value);
+            if (f.list) {
+                if (!f.list.length) { $('ilPick').hidden = true; $('ilState').textContent = '找不到這個玩家（也可以貼 12 碼的玩家代號）'; return; }
+                $('ilPick').hidden = false; $('ilState').textContent = `找到 ${f.list.length} 個，選一個：`; $('ilSum').hidden = true; $('ilList').innerHTML = '';
+                $('ilPick').innerHTML = f.list.slice(0, 30).map(p => `<button type="button" class="wtab" data-ilwho="${esc(p.key)}">${esc(p.name)}${p.nick && p.lineName && p.nick !== p.lineName ? `（${esc(p.lineName)}）` : ''}</button>`).join('');
+                return;
+            }
+            loadIlog(f.key);
+        });
+        document.addEventListener('click', e => { const b = e.target.closest('[data-ilwho]'); if (!b) return; const p = data && data.players.find(x => x.key === b.dataset.ilwho); $('ilQ').value = p ? p.name : b.dataset.ilwho; loadIlog(b.dataset.ilwho); });
+
         async function loadVisits() {
             $('visitState').textContent = '翻訪客簿中……'; $('visitList').innerHTML = '';
             try { visits = await call({ type: 'gaVisitList' }); renderVisits(); }

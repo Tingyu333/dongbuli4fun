@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-08a';
+var BACKEND_VERSION = '2026-12-08b';
 
 var LOCKED_TYPES = { jubaoDraw: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -203,7 +203,8 @@ function route(type, input) {
       if (type === 'gaWage') return gaWage(input);
       if (type === 'gaVisitList') return gaVisitList();      // 拜訪小島的訪客簿（2026-12-05）：全站最新留言、主人可以擦
       if (type === 'gaVisitErase') return gaVisitErase(input);
-      if (type === 'gaStealList') return gaStealList();        // 前夫紀錄（2026-12-07）：真名只在 admin 後台
+      if (type === 'gaStealList') return gaStealList();
+      if (type === 'gaIslandLog') return gaIslandLog(input);   // 小島帳本（2026-12-08）：玩家在小島的花費明細        // 前夫紀錄（2026-12-07）：真名只在 admin 後台
       if (type === 'gaCardList') return gaCardList();          // 明信片（2026-12-05）：全站最新、主人可以丟掉
       if (type === 'gaCardToss') return gaCardToss(input);
       if (type === 'gaWishes') return adminWishes();        // 許願池 2026-11-21 從預約後台搬過來
@@ -5312,7 +5313,7 @@ function islandAct(input) {
     if (rev !== rec.rev) { m.rent = R.rentSettle(m.rent, rec.data, now); return islandOut(rec, { result: 'conflict', wallet: walletView(p) }); }
     if (R.FAC.resort) R.FAC.resort.closed = !resortAllowed(g.lineId);
     { var scrShut = !screenAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].screen) R.FURN[k].closed = scrShut; }); }   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
-    var results = [], stop = -1, err = '', got = 0, spentNow = 0;
+    var results = [], stop = -1, err = '', got = 0, spentNow = 0, logs = [];   // logs：小島帳本（2026-12-08）這次要記的列，最後一次寫進 IslandLog
     for (var i = 0; i < acts.length; i++) {
       var a = acts[i];
       if (!a || typeof a !== 'object' || typeof a.t !== 'string') { stop = i; err = '看不懂要做什麼'; break; }
@@ -5332,6 +5333,7 @@ function islandAct(input) {
       var cost = Math.round(Number(r.cost) || 0);
       if (cost > 0) { p.money -= cost; p.spent += cost; spentNow += cost; m.paid = (m.paid || 0) + cost; }
       else if (cost < 0) p.money = Math.min(WALLET_MAX, p.money - cost);   // 賣掉：拿回買價的一半（不算賺）
+      if (cost !== 0) { try { logs.push(islandLogLine(rec.data, r.state, a, r, cost, p.money)); } catch (e) { console.warn('小島帳本這一筆寫不出來：' + e); } }   // 花錢或賣出拿回錢的才記（收租、前夫偷的不記）
       rec.data = r.state;
       var keep = { ok: true, t: a.t, cost: cost };
       ['got', 'lv', 'built', 'parked', 'bumped', 'stowed', 'into', 'tierUp'].forEach(function (k) { if (r[k] !== undefined) keep[k] = r[k]; });
@@ -5343,9 +5345,91 @@ function islandAct(input) {
       rec.rev = (rec.rev || 0) + 1;
       writeWallet(p);
       writeIsland(g.lineId, rec);
+      if (logs.length) { try { islandLogWrite(g.lineId, p, logs, now); } catch (e) { console.warn('小島帳本寫不進去：' + e); } }   // 帳本寫不進去也不影響這次的動作
     }
     return islandOut(rec, { wallet: walletView(p), results: results, stop: stop, err: err });
   });
+}
+
+// ===== 小島帳本（2026-12-08，使用者要看「玩家在小島的花費明細」，只在 admin 後台看）=====
+// islandAct 每個花錢（cost > 0）或賣出拿回錢（cost < 0）的動作記一列；收租、前夫偷的不記。一次 islandAct 的所有列最後用一次 setValues 寫進去。
+// 部署這一版以前的花費查不回來（以前只記總數 Saves 帳本的 paid）。
+// Sheet IslandLog（自動建）：A timestamp、B player（玩家代號 playerKey，不存 LINE 代號）、C name（當下的暱稱或 LINE 名字）、D cat（類別）、E item（品項，中文）、F qty、G amount（正數；類別「賣出」是拿回來的）、H wallet（這一筆做完的錢包餘額）
+var ISLAND_LOG_HEADERS = ['timestamp', 'player', 'name', 'cat', 'item', 'qty', 'amount', 'wallet'];
+var ISLAND_LOG_SCAN = 5000;   // gaIslandLog 最多往回讀幾列（表很大的時候只讀最後面）
+var ISLAND_LOG_CATS = ['買地', '蓋設施', '車船飛機', '家具', '衣服', '扭蛋', '地板壁紙', '樓梯', '其他', '賣出'];
+var ISLAND_LV_NAME = ['壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖', '拾'];
+
+function islandLogSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('IslandLog');
+  if (!sheet) { sheet = ss.insertSheet('IslandLog'); sheet.appendRow(ISLAND_LOG_HEADERS); sheet.setFrozenRows(1); }
+  return sheet;
+}
+// 一個動作 → { cat, item, qty, amount, wallet }。before／after 是動作前後的存檔；cost 照 XiaodaoRules.apply（賣出是負的）；wallet 是做完的錢包
+function islandLogLine(before, after, a, r, cost, wallet) {
+  var R = XiaodaoRules, k = String(a.k || ''), c = Math.floor(Number(a.c) || 0), cat = '其他', item = String(a.t || ''), qty = 1;
+  var colorOf = function (def) { var col = def && def.colors && def.colors[c]; return col && col.n ? '（' + col.n + '）' : ''; };
+  if (a.t === 'plot') {
+    var had = {}; R.island(before).plots.forEach(function (q) { had[q] = 1; });
+    var got = R.island(after).plots.filter(function (q) { return !had[q]; });
+    cat = '買地'; qty = got.length || 1;
+    item = '地 ' + (got.length ? got.map(function (q) { return '#' + q; }).join('、') : '#' + Math.floor(Number(a.p)));
+    if (got.length > 1) item += '（一次 ' + got.length + ' 塊）';
+    if (r.tierUp) item += '・島升到「' + (R.TIERS[r.tierUp] ? R.TIERS[r.tierUp].name : r.tierUp) + '」';
+  } else if (a.t === 'build') {
+    var f = R.FAC[k], lv = Number(r.lv) || R.level(after, k);
+    cat = '蓋設施'; item = (f ? f.name : k) + ' → ' + (f && f.levels[lv - 1] ? f.levels[lv - 1] : '') + '（第' + (ISLAND_LV_NAME[lv - 1] || lv) + '階）';
+  } else if (a.t === 'buyv') { cat = '車船飛機'; item = R.VEH[k] ? R.VEH[k].name : k; }
+  else if (a.t === 'buyf') { cat = '家具'; item = (R.FURN[k] ? R.FURN[k].name : k) + colorOf(R.FURN[k]); }
+  else if (a.t === 'buyc') { cat = '衣服'; item = (R.CLOTH[k] ? R.CLOTH[k].name : k) + colorOf(R.CLOTH[k]); }
+  else if (a.t === 'gacha') {
+    qty = a.n === 10 ? 10 : 1; cat = '扭蛋';
+    var names = (r.got || []).map(function (x) { return R.COLL[x.k] ? R.COLL[x.k].name || R.COLL[x.k].n || x.k : x.k; });
+    item = (qty === 10 ? '扭蛋十連' : '扭蛋一次') + (names.length ? '：' + names.join('、') : '');
+    if (item.length > 120) item = item.slice(0, 118) + '⋯';
+  } else if (a.t === 'deco') {
+    var isF = a.floor != null, li = Math.floor(Number(isF ? a.floor : a.paper)), list = isF ? R.FLOORS : R.PAPERS;
+    cat = '地板壁紙'; item = (isF ? '地板' : '壁紙') + '「' + (list[li] ? list[li].n : li) + '」';
+  } else if (a.t === 'stair') { var si = Math.floor(Number(a.i)); cat = '樓梯'; item = '樓梯「' + (R.STAIRS[si] ? R.STAIRS[si].n : si) + '」'; }
+  else if (a.t === 'sell') { cat = '賣出'; item = '賣掉 ' + (R.VEH[k] ? R.VEH[k].name : k) + '（車船飛機）'; }
+  else if (a.t === 'sellf') { cat = '賣出'; item = '賣掉 ' + (R.FURN[k] ? R.FURN[k].name : k) + colorOf(R.FURN[k]) + '（家具）'; }
+  else if (a.t === 'sellc') { cat = '賣出'; item = '賣掉 ' + (R.CLOTH[k] ? R.CLOTH[k].name : k) + colorOf(R.CLOTH[k]) + '（衣服）'; }
+  if (cost < 0 && cat !== '賣出') { cat = '賣出'; item = '拿回：' + item; }
+  return { cat: cat, item: item, qty: qty, amount: Math.abs(Math.round(cost)), wallet: Math.round(Number(wallet) || 0) };
+}
+// 一次寫完（不要一列一列 appendRow）
+function islandLogWrite(lineId, p, logs, now) {
+  var pf = null; try { pf = playerProfile(p.row); } catch (e) { }
+  var name = String((pf && pf.nick) || p.name || '旅人').slice(0, 20), key = playerKey(lineId), sheet = islandLogSheet(), at = new Date(now || Date.now());
+  var rows = logs.map(function (x) { return [at, key, name, x.cat, x.item, x.qty, x.amount, x.wallet]; });
+  var start = sheet.getLastRow() + 1;
+  sheet.getRange(start, 1, rows.length, ISLAND_LOG_HEADERS.length).setValues(rows);
+  sheet.getRange(start, 2, rows.length, 1).setNumberFormat('@');   // 玩家代號是十六進位，不要被當成數字
+}
+// admin：{ type: 'gaIslandLog', token, key?（玩家代號，空的就是全站）, limit?（預設 200、最多 1000）}
+// 回最新在前的明細＋這幾筆裡各類別的加總、總花費、總賣出（拿回來的）。只讀表最後面 ISLAND_LOG_SCAN 列。
+function gaIslandLog(input) {
+  var key = String(input.key == null ? '' : input.key).trim().toLowerCase();
+  if (key && !/^[0-9a-f]{12}$/.test(key)) return { result: 'error', error: '玩家代號不對（12 碼）' };
+  var limit = Math.floor(Number(input.limit) || 200); limit = Math.max(1, Math.min(1000, limit));
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('IslandLog'), out = [], scanned = 0, more = false;
+  if (sheet) {
+    var last = sheet.getLastRow(), first = Math.max(2, last - ISLAND_LOG_SCAN + 1);
+    more = first > 2;
+    if (last >= first) {
+      var vals = sheet.getRange(first, 1, last - first + 1, ISLAND_LOG_HEADERS.length).getValues(); scanned = vals.length;
+      for (var i = vals.length - 1; i >= 0 && out.length < limit; i--) {
+        var v = vals[i], who = String(v[1] == null ? '' : v[1]).replace(/^'/, '').toLowerCase();
+        if (!who || (key && who !== key)) continue;
+        out.push({ at: v[0] instanceof Date ? v[0].getTime() : (Date.parse(v[0]) || 0), key: who, name: String(v[2] || ''), cat: String(v[3] || ''), item: String(v[4] || ''), qty: Number(v[5]) || 0, amount: Number(v[6]) || 0, wallet: Number(v[7]) || 0 });
+      }
+      if (out.length >= limit) more = true;
+    }
+  }
+  var sum = {}, spent = 0, sold = 0;
+  out.forEach(function (x) { var s2 = sum[x.cat] || (sum[x.cat] = { n: 0, amount: 0 }); s2.n++; s2.amount += x.amount; if (x.cat === '賣出') sold += x.amount; else spent += x.amount; });
+  return { result: 'success', key: key, list: out, sum: sum, cats: ISLAND_LOG_CATS, spent: spent, sold: sold, count: out.length, limit: limit, scanned: scanned, more: more,
+    from: out.length ? out[out.length - 1].at : 0, to: out.length ? out[0].at : 0 };
 }
 
 // 身價・榜（2026-12-01）：Saves 裡每座島的身價（J 欄）、島第幾級、幾塊地、家蓋到哪；paid 是用錢包買小島東西花的（花錢・榜拆開用）
