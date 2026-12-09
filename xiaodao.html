@@ -28,12 +28,12 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261208v"></script>
-    <script src="assets/xiaodao-draw.js?v=20261208u"></script>
+    <script src="assets/xiaodao-rules.js?v=20261209c"></script>
+    <script src="assets/xiaodao-draw.js?v=20261209a"></script>
     <script src="assets/xiaodao-fx.js?v=20261207s"></script>
-    <script src="assets/xiaodao-room.js?v=20261208u"></script>
-    <script src="assets/xiaodao-iso.js?v=20261208u"></script>
-    <script src="assets/xiaodao-door.js?v=20261208u"></script>
+    <script src="assets/xiaodao-room.js?v=20261209c"></script>
+    <script src="assets/xiaodao-iso.js?v=20261209c"></script>
+    <script src="assets/xiaodao-door.js?v=20261209a"></script>
     <script src="assets/xiaodao-card.js?v=20261205b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -179,7 +179,8 @@
         .cdots button { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); padding: 0; touch-action: manipulation; }
         .cdots button.on { box-shadow: 0 0 0 2px rgb(var(--wabi-bg)), 0 0 0 3px rgb(var(--wabi-shu)); }
         .thumb.f { background: #efe9de; }
-        .thumb.f img { max-width: 60px; max-height: 48px; }
+        .thumb.f { width: 74px; height: 62px; }   /* 2026-12-09 陸的家具第一輪審稿：商店小圖太小（躺椅只剩一根斜條），家具的格子放大一點 */
+        .thumb.f img { max-width: 70px; max-height: 58px; }
         /* 衣服、藏品、扭蛋、圖鑑（第五批） */
         .thumb.c { background: #e9e1d2; }
         .thumb.c img, .grid4 img, .tray img.ci { image-rendering: pixelated; }
@@ -858,7 +859,7 @@
         const GROUP_ON = true;   // 2026-12-04 19:15 使用者說「可以上線」（後端已更新）；要下架改回 PREVIEW
         //   // 擺放的「多選」：一次搬一整組家具（2026-12-04 開始做）：還沒上線，只有試玩看得到；使用者說「上線」才改成 true
         const fnote = f => WALL2_ON ? f.note.replace('掛北牆', '掛牆') : f.note;   // 西牆開了以後，商店的說明不寫「北」
-        const furnShow = f => (FURN2_ON || !f.furn2) && (SCREEN_ON || !f.screen) && seasonShow(f.season, f);   // 商店看得到哪些家具（季節限定看檔期、一般家具擴充看 FURN2_ON）
+        const furnShow = f => (FURN2_ON || !f.furn2) && (SCREEN_ON || !f.screen) && !((f.m6 || f.m7) && f.closed) && seasonShow(f.season, f);   // 商店看得到哪些家具（季節限定看檔期、一般家具擴充看 FURN2_ON）
         const BETA = /[?&]beta\b/.test(location.search);   // 開放前用真的錢包、LINE 帳號試（接好後端，2026-12-01）；開放之後不用加
         // 屏風一批（2026-12-07）：2026-12-08 開賣。開賣前只有 ?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人買）看得到；要下架跟後端 Code.gs 的 SCREEN_OPEN 一起關
         const SCREEN_ON = true;   // 2026-12-08 15:57 使用者說「上線」；要下架改回 PREVIEW || BETA（跟 Code.gs 的 SCREEN_OPEN 一起關）
@@ -877,12 +878,11 @@
         const RESORT_OPEN = false;
         const RESORT_ON = RESORT_OPEN || PREVIEW || BETA;
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
-        // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：還沒開放；要開放跟後端 Code.gs 的 MANSION_OPEN 一起改 true。
-        //   關著的時候 ?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人升）才看得到；沒開放時規則設 FAC.house.closedFrom = 6：
-        //   還沒蓋到陸的人看到的家跟以前一樣（最高伍、升島的說明不寫陸柒）；已經是陸的照常升柒
-        const MANSION_OPEN = false;
-        const MANSION_ON = MANSION_OPEN || PREVIEW || BETA;
-        if (!MANSION_ON) { X.FAC.house.closedFrom = 6; X.LIFTS.closed = true; }   // 電梯外觀後面十款也跟著（2026-12-08）
+        // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
+        //   5：陸、柒都關；6：陸開、柒關；7：都開。後端 Code.gs 的 HOUSE_OPEN_MAX 要一樣。?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人蓋）一路到 7。
+        //   跟著陸開的：電梯外觀後面十款、陸的家具和地板壁紙；跟著柒開的：苔庭等。規則 setHouseMax() 設好 closedFrom、closed（已經蓋到、買到的照常）
+        const HOUSE_OPEN_MAX = 5;
+        const HOUSE_MAX = X.setHouseMax(PREVIEW || BETA ? 7 : HOUSE_OPEN_MAX);
         const VISIT_Q = VISIT_ON ? new URLSearchParams(location.search).get('visit') : null;   // 網址 ?visit=玩家代號（random 或空的＝搭船隨便逛）
         // 這一頁的網址（帶著試玩、beta、試玩的季節）：visit 給了就是去那座島，not 是換一座時不要又抽到的那座
         function selfUrl(visit, not) {
@@ -1707,7 +1707,7 @@
             $('cdim').onclick = () => closeCard();
             function unlockText(ti) {
                 const t = X.TIERS[ti], prev = X.TIERS[ti - 1] || { cap: {} }, out2 = [];
-                X.FAC_KEYS.forEach(k => { const cf = X.FAC[k].closedFrom && X.level(S, k) < X.FAC[k].closedFrom ? X.FAC[k].closedFrom - 1 : 99, a = Math.min(prev.cap[k] || 0, cf), b = Math.min(t.cap[k] || 0, cf); if (X.FAC[k].closed && !X.level(S, k)) return;   // closedFrom：家的陸、柒還沒開放（2026-12-08），升島的說明不寫
+                X.FAC_KEYS.forEach(k => { const cf = X.FAC[k].closedFrom ? Math.max(X.level(S, k), X.FAC[k].closedFrom - 1) : 99, a = Math.min(prev.cap[k] || 0, cf), b = Math.min(t.cap[k] || 0, cf); if (X.FAC[k].closed && !X.level(S, k)) return;   // closedFrom：家的陸、柒還沒開放（2026-12-08），升島的說明不寫
                     if (b > a) out2.push(a ? `${X.FAC[k].name}到「${X.FAC[k].levels[b - 1]}」` : `可以蓋${X.FAC[k].name}`); });
                 return out2.join('、');
             }
@@ -1724,7 +1724,7 @@
                 card.querySelector('[data-a=buy]').onclick = () => act({ t: 'plot', p });
             }
             // 這個設施現在看得到最高幾階（家的陸、柒沒開放時是 5）
-            const facMax = k => { const f = X.FAC[k]; return f.closedFrom && X.level(S, k) < f.closedFrom ? f.closedFrom - 1 : f.levels.length; };
+            const facMax = k => { const f = X.FAC[k]; return f.closedFrom ? Math.max(X.level(S, k), f.closedFrom - 1) : f.levels.length; };
             function facLine(k) {
                 const lv = X.level(S, k), f = X.FAC[k];
                 return `<span class="dots">${f.levels.slice(0, facMax(k)).map((n, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('')}</span> ${lv ? `第 ${NUM[lv]} 階` : '還沒蓋'}・最高 ${facMax(k)} 階`;
@@ -2496,7 +2496,7 @@
                     const st = X.styleOf(S, rdeco), r = rlay.rooms.find(q => q.id === rdeco);
                     const dHint = rview === 'iso' ? `改「${r ? r.name : ''}」：上面點別間可以換` : `改「${r ? r.name : ''}」：點別間房間可以換`;
                     rHint(STAIR_ON ? '' : dHint);   // 2026-12-04 樓梯審稿：這行字壓在房間圖上，開了樓梯樣式以後改寫在下面的面板
-                    const sw = (kind, list) => list.map((x, i) => { const own = kind === 'floor' ? X.hasFloor(S, i, rdeco) : X.hasPaper(S, i, rdeco), on = (kind === 'floor' ? st.floor : st.paper) === i; if (x.season && !own && !on && !seasonShow(x.season)) return ''; if (x.furn2 && !FURN2_ON && !own && !on) return '';   // 季節限定：沒買過的只有那個月出現   // 這間的預設地板不用買；第 0 種壁紙在帳篷、小木屋叫帆布、圓木牆
+                    const sw = (kind, list) => list.map((x, i) => { const own = kind === 'floor' ? X.hasFloor(S, i, rdeco) : X.hasPaper(S, i, rdeco), on = (kind === 'floor' ? st.floor : st.paper) === i; if (x.season && !own && !on && !seasonShow(x.season)) return ''; if (x.furn2 && !FURN2_ON && !own && !on) return ''; if ((x.m6 || x.m7) && x.closed && !own && !on) return '';   // 陸、柒的地板壁紙跟著 HOUSE_OPEN_MAX   // 季節限定：沒買過的只有那個月出現   // 這間的預設地板不用買；第 0 種壁紙在帳篷、小木屋叫帆布、圓木牆
                         return `<button type="button" class="${on ? 'on' : ''}" data-${kind}="${i}"><img src="${RM.swatch(kind, i, 40, 30, X.level(S, 'house'))}" alt="">${kind === 'paper' ? X.paperName(S, i) : X.floorName(S, i)}<i>${on ? '用著' : own ? '有了' : fmt(x.p)}</i></button>`; }).join('');
                     // 樓梯樣式（2026-12-04，STAIR_ON）：只在有樓梯的那間（一樓客廳、二樓臥室）出現，整棟一起換
                     const rr = X.roomOf(S, rdeco), LH = LIFTH(), stH = STAIR_ON && rr && (rr.block || []).some(b => LH ? b[4] === 'lift' : !b[4]), stNow = stNowOf(), gift = LH && X.liftGiftLeft(S);   // 陸以上：電梯外觀（2026-12-08）
@@ -2551,7 +2551,7 @@
                 const u = layImgs.get(key); return u ? `<img src="${u}" alt="">` : '';
             }
             // 家具小圖（2026-11-23 改成斜看的，跟屋內一樣）：塞進大約 50 顆的格子
-            function furnImg(k, c, box = 46) { const t = RI.thumb(k, c), z = Math.min(1.6, box / Math.max(t.w, t.h)); return `<img src="${t.url}" alt="" style="width:${Math.round(t.w * z)}px;height:${Math.round(t.h * z)}px;image-rendering:pixelated">`; }
+            function furnImg(k, c, box = 46) { const t = RI.thumb(k, c), z = Math.min(2, box / Math.max(t.w, t.h), 58 / t.h); return `<img src="${t.url}" alt="" style="width:${Math.round(t.w * z)}px;height:${Math.round(t.h * z)}px;image-rendering:pixelated">`; }
             function furnImgStyle(k) { const f = X.FURN[k], w = f.w * 10, h = f.kind === 'pic' ? 16 : f.h * 10, z = Math.min(2, 46 / Math.max(w, h)); return `width:${Math.round(w * z)}px;height:${Math.round(h * z)}px;image-rendering:pixelated`; }
             // 取消：回到進這個模式之前（擺放、換地板壁紙都可以整個還原；花掉的錢也退回）
             function snap() { rsnap = { s: JSON.stringify(S), money, q: queue.length }; }
@@ -2785,10 +2785,10 @@
                 if (smode === 'shop') {
                     const keys = X.FURN_KEYS.filter(k => fcatOf(k) === fcat && furnShow(X.FURN[k]));   // 別年的生肖不出現
                     body.innerHTML = `<div class="subk" style="flex-wrap:wrap">${cats.map(c => `<button type="button" class="stab ${c === fcat ? 'on' : ''}" data-fcat="${c}">${c}</button>`).join('')}</div>
-                        <p class="sm" style="margin-top:6px">買了先放倉庫，進屋按「擺放」拿出來。一樣的會疊起來記數量。${fcat === '季節限定' ? '季節限定的家具只有當季買得到，買到的永遠留著，明年同一季再回來。' : ''}${X.level(S, 'house') < X.FURN_LUX_HOUSE ? `豪華的家具要先有「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」。` : ''}</p>` + keys.map(k => {
+                        <p class="sm" style="margin-top:6px">買了先放倉庫，進屋按「擺放」拿出來。一樣的會疊起來記數量。${fcat === '戶外' ? '擺在頂樓露台最好看，屋裡哪一間也都能擺。' : fcat === '更衣' ? '三樓衣帽間最搭，哪一間都能擺。' : ''}${fcat === '季節限定' ? '季節限定的家具只有當季買得到，買到的永遠留著，明年同一季再回來。' : ''}${X.level(S, 'house') < X.FURN_LUX_HOUSE ? `豪華的家具要先有「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」。` : ''}</p>` + keys.map(k => {
                         const f = X.FURN[k], c = fcol[k] || 0, i = X.furnInfo(S, k), have = S.items.filter(t => t.key === k).reduce((n, t) => n + (t.in === 'depot' ? t.qty : 1), 0), can = i.ok && money >= f.price;
                         const label = !i.ok ? (f.tier === '豪華' && X.level(S, 'house') < X.FURN_LUX_HOUSE ? `要先有<br>「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」` : '買不了') : money < f.price ? '錢包不夠' : `${have ? '再買' : '買'}<br>${fmt(f.price)}`;
-                        return `<div class="row"><div class="thumb f">${furnImg(k, c)}</div>
+                        return `<div class="row"><div class="thumb f">${furnImg(k, c, 66)}</div>
                             <div class="info"><p class="nm">${f.name}${have ? `<span class="sm" style="margin-left:6px">有 ${have}</span>` : ''}</p><p class="sm">${f.season ? X.SEASONS[f.season].name + '限定・' : ''}${f.tier}${f.note ? '・' + fnote(f) : ''}・${f.kind === 'pic' ? `寬 ${f.w} 格` : `${f.w}×${f.h} 格`}・${fmt(f.price)}</p>
                             <p class="sm">${f.colors.length > 1 ? `<span class="cdots">${f.colors.map((cc, j) => `<button type="button" class="${j === c ? 'on' : ''}" style="background:${cc.sw}" data-fk="${k}" data-fc="${j}" aria-label="${cc.n}"></button>`).join('')}</span> ` : ''}${f.colors[c].n}</p></div>
                             <button type="button" class="buy" data-buyf="${k}" ${can ? '' : 'disabled'}>${label}</button></div>`;
@@ -2884,7 +2884,7 @@
                 boat: { n: '船', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'dock'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
                 plane: { n: '飛機', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'airfield'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
                 rocket: { n: '火箭', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'launchpad'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
-                furn: { n: '家具', keys: () => X.FURN_KEYS.filter(k => ((FURN2_ON || !X.FURN[k].furn2) && (SCREEN_ON || !X.FURN[k].screen)) || S.items.some(t => t.key === k)), has: k => S.items.some(t => t.key === k), ico: k => furnImg(k, 0), how: '商店「家具」' },
+                furn: { n: '家具', keys: () => X.FURN_KEYS.filter(k => ((FURN2_ON || !X.FURN[k].furn2) && (SCREEN_ON || !X.FURN[k].screen) && !((X.FURN[k].m6 || X.FURN[k].m7) && X.FURN[k].closed)) || S.items.some(t => t.key === k)), has: k => S.items.some(t => t.key === k), ico: k => furnImg(k, 0), how: '商店「家具」' },
                 cloth: { n: '衣服', keys: () => X.CLOTH_KEYS, has: k => S.items.some(t => t.key === k && t.qty > 0), ico: k => clIco(k, 0, 1), how: '商店「衣服」' },
                 coll: { n: '藏品', keys: () => X.COLL_KEYS, has: k => X.collCount(S, k) > 0, ico: k => coIco(k, 2), how: '扭蛋' },
             };

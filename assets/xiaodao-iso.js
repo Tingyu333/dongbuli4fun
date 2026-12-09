@@ -49,7 +49,8 @@
     { t: 'concrete' },   // 2026-12-04 一般家具擴充第 5 批：水泥粉光（灰色、淡淡的抹刀雲紋，每兩格一條很淡的伸縮縫）
     { t: 'chess' },   // 第 5 批：黑白棋盤磁磚（一格一塊，米白和炭灰交錯、細縫；黑的不用全黑，家具才分得出來）
     { t: 'carpet' },   // 第 5 批：地毯式（整片灰米色短毛地毯，只有細細的毛點，沒有花紋）
-    { t: 'moss' }   // 2026-12-08 陸、柒：苔庭（柒的庭園預設）：一片綠色苔，深淺雜點
+    { t: 'moss' },   // 2026-12-08 陸、柒：苔庭（柒的庭園預設）：一片綠色苔，深淺雜點
+    { t: 'deck' }   // 2026-12-09 陸：柚木甲板（窄長的柚木條、條和條之間一條深色填縫、錯開的接頭，像遊艇甲板）
   ];
   // 2026-11-27 審稿：接縫都是連續的一顆線（原本是點點虛線，像郵票打孔）；木紋順著木板方向、只留一成；
   // 磁磚兩色分明＋左上亮邊；大理石每塊自己的彎曲紋、四成不畫；榻榻米布邊一顆、短邊接縫畫出來、草紋順著長邊
@@ -59,6 +60,10 @@
   function floorPx(kind, i, j, px, py, lv) {   // i、j 是格子座標（小數）；lv 是家的等級
     if (lv === 1 && kind === 1) return GROUND(i, j);
     const F = FLOOR[kind] || FLOOR[1];
+    if (F.t === 'deck') { const row = Math.floor(j * 3), fr = j * 3 - row, off = ((row * 5) % 4) * .7, u = (i + off) / 2.6, seg = Math.floor(u), fi = u - seg;   // 第一輪審稿：板縫淡一點、釘子只在每片木板兩端各一點（木頭的暗色）
+      if (fr < .08) return '#8a6040'; if (fi < .02) return '#7c5a3a'; const h = hash(seg + 3, row), base = h > .66 ? '#b07a4a' : h > .33 ? '#a8714a' : '#ba8556';
+      if (fr > .42 && fr < .62 && (Math.abs(fi - .05) < .018 || Math.abs(fi - .95) < .018)) return '#7c5230';
+      if (fr > .88) return sh(base, -.08); if (fr < .2) return sh(base, .06); return base; }
     if (F.t === 'moss') { const n = hash(Math.floor(i * 8), Math.floor(j * 8)); return n > .9 ? '#86a456' : n > .7 ? '#749448' : n < .08 ? '#5e7d3e' : '#6a8a44'; }
     if (F.t === 'wood') { const row = Math.floor(j * 2), fr = j * 2 - row, off = ((row * 7) % 5) * .64, u = (i + off) / 3.2, seg = Math.floor(u), fi = u - seg;
       if (fr < .17 || fi < .03) return F.p[3];
@@ -221,6 +226,10 @@
       for (const [s0, z0, G] of CHALK) { const w = G[0].length, h = G.length, i = s - s0, j = z0 + h - 1 - z; if (i >= 0 && i < w && j >= 0 && j < h) { if (G[j][i] === '#') return chalk; } }
       const e1 = ((s - 52) / 20) ** 2 + ((z - 30) / 6) ** 2, e2 = ((s - 118) / 16) ** 2 + ((z - 20) / 5) ** 2; if (e1 < 1 || e2 < 1) return '#44514a';
       return base; },
+    // 2026-12-09 陸：大理石牆（一塊塊大石板、淡淡的灰縫，每塊兩條會轉彎的淡灰紋）
+    (s, z) => { const a = Math.floor(s / 24), b = Math.floor(z / 22), fs = s - a * 24, fz = z - b * 22; if (fs === 0 || fz === 0) return '#d8d2c6';
+      const ph = hash(a, b) * 6.28, v = Math.sin((s * .35 + z * .8) / 6 + ph) + Math.sin((s * .9 - z * .3) / 9 + ph * 2) * .5; if (Math.abs(v) < .07) return '#cbc3b4'; if (Math.abs(v - .9) < .05) return '#ddd6c9';
+      return hash(s, z) > .985 ? '#e6e0d4' : '#f2eee6'; },
   ];
   // 帳篷的帆布、小木屋的圓木牆（第 0 種壁紙在這兩種家畫成這樣，跟外面一樣）
   const PAPER_TRIM = { 18: ['#aab3b3', '#d3dada'], 19: ['#8e8a83', '#a7a39b'], 21: ['#3d3a35', '#5e5a50'] };   // 牆腳收邊換顏色的壁紙（第幾種：[下面一顆, 上面一顆]）
@@ -1053,7 +1062,7 @@
       let al = d <= 1 ? .4 : d <= 1.5 ? .26 : d <= 2 ? .14 : 0; if (!al) continue; if (qx >= ix0 && qx <= ix1 && qy >= iy0 && qy <= iy1) al *= .5; x.fillStyle = `rgba(${g.rgb},${al})`; x.fillRect(qx, qy, 1, 1); } });
     x.restore(); m.forEach((cc, k) => { const [bx, by] = k.split(',').map(Number); x.fillStyle = cc; x.fillRect(bx, by, 1, 1); }); }
   function litDot(x, bx, by, cc) { x.save(); x.globalCompositeOperation = 'lighter'; const gr = x.createRadialGradient(bx + .5, by + .5, 0, bx + .5, by + .5, 2.4); gr.addColorStop(0, 'rgba(255,230,180,.32)'); gr.addColorStop(1, 'rgba(255,230,180,0)'); x.fillStyle = gr; x.fillRect(bx - 3, by - 3, 7, 7); x.restore(); x.fillStyle = cc; x.fillRect(bx, by, 1, 1); }
-  const TALL_WALL = { store10: 1, table10: 1, kitchen6: 1, xmas3: 1, bath1: 1, bath3: 1, old4: 1, ent1: 1, ent3: 1, ent6: 1, tv4: 1, tv5: 1, tv6: 1 };   // 2026-12-04：洗手台的圓鏡、淋浴間、神明桌的背屏也是
+  const TALL_WALL = { store10: 1, table10: 1, kitchen6: 1, xmas3: 1, bath1: 1, bath3: 1, old4: 1, ent1: 1, ent3: 1, ent6: 1, tv4: 1, tv5: 1, tv6: 1, cl2: 1, cl8: 1 };   // 2026-12-09：整面鞋牆、雙人洗手台的鏡子那一段也不開窗   // 2026-12-04：洗手台的圓鏡、淋浴間、神明桌的背屏也是
   const HALO = { cny18: 1, cny19: 1 };
   const BULBS = { xmas11: new Set(XL.concat(XLW)), qixi12: new Set(QSTAR), zhongqiu14: new Set(ZQLAMP), halloween11: new Set(HWLAMP) };
   function picFn(k, wU, hZ, c = 0) {
@@ -1260,6 +1269,7 @@
     const T = (box, u0, v0, u1, v1, col) => { (box.top = box.top || []).push({ u0, v0, u1, v1, col }); };                // 貼在 box 的頂面
     const FN = (u, v, z, h, draw) => { parts.push({ t: 'fn', u0: u - .05, v0: v - .05, u1: u + .05, v1: v + .05, z0: z, z1: z + h, u, v, z, draw }); };
     const L = (u, v, z, kind) => lights.push({ u, v, z, kind });
+    const FNP = (pts, col, u, v, z = 0, h = 1) => FN(u, v, z, h, (x, a, b2, nt2, P) => poly(x, pts.map(([pu, pv, pz]) => P(pu, pv, pz)), col));   // 2026-12-09：斜的面（躺椅椅背、傘面、泳圈）用多邊形畫，跟著轉方向
     const legs = (u0, v0, u1, v1, h, col, t = .1) => [[u0, v0], [u1 - t, v0], [u0, v1 - t], [u1 - t, v1 - t]].forEach(([a, b]) => B(a, b, a + t, b + t, 0, h, col));
     // 靠背椅（2026-11-27 審稿：椅背太高又是實心板，把餐桌圍成箱子）：椅背到 18 顆，兩根直柱＋上下兩條橫條，中間空的
     let gid = 0;
@@ -1951,6 +1961,208 @@
         bmp(p, '+v', a0, top, ART, CM);
         if (night) p.dec.slice(n0).forEach(d => { if (d.col !== CM.o && d.col !== CM.S) d.glow = 'c:' + d.col; });   // 晚上繡線保留約六成的顏色
         bmp(p, '-v', a0, top, ART.map(r => [...r].reverse().join('')), Object.fromEntries(Object.keys(CM).map(k => [k, 'rgba(150,130,110,.22)'])));   // 背面：淡淡透出正面的輪廓（左右反過來）
+        break;
+      }
+      // ===== 2026-12-09 陸「三層豪宅」的家具（企劃第五節）：戶外 ot1～ot11、三樓 cl1～cl7 =====
+      // FNP：在家具自己的座標畫一塊多邊形（斜的面：躺椅椅背、陽傘傘面、涼亭紗、泳圈），pts 是 [u, v, z]；跟著轉方向
+      case 'ot1': {   // 柚木躺椅（1×3，背在 v = 0 那頭；第一輪審稿從 1×2 改長）：柚木框、四隻腳、一條條橫條；坐墊（白或藍白條紋）；斜椅背頂端往上露一截（背對時才不像小桌子）
+        const tk = '#a8784a', SW = f.colors[c].sw, stripe = C.a === '藍白條紋', L3 = 2.92;
+        legs(.12, .14, .88, L3 - .04, 4, sh(tk, -.25), .1);
+        const fr = B(.08, .08, .92, L3, 4, 5.5, tk, { grain: false }); for (let v = .3; v < L3 - .05; v += .22) T(fr, .1, v, .9, v + .05, sh(tk, -.28));
+        const cs = B(.14, .95, .86, L3 - .06, 5.5, 7, stripe ? '#f2efe6' : SW); if (stripe) for (let u = .2; u < .86; u += .17) T(cs, u, .95, u + .085, L3 - .06, SW); D(cs, '+v', .14, .86, 5.5, 6, sh(SW, -.2));
+        FNP([[.12, .12, 5.5], [.88, .12, 5.5], [.88, .95, 6.5], [.12, .95, 6.5]], sh(tk, -.12), .5, .5);
+        FNP([[.12, .1, 19], [.88, .1, 19], [.88, .92, 7], [.12, .92, 7]], stripe ? '#f2efe6' : SW, .5, .5, 7, 12);
+        if (stripe) [.22, .5, .78].forEach(u => FNP([[u - .07, .1, 19], [u + .07, .1, 19], [u + .07, .92, 7], [u - .07, .92, 7]], SW, u, .5, 7, 12));
+        FNP([[.1, .04, 22], [.9, .04, 22], [.9, .12, 19], [.1, .12, 19]], tk, .5, .08, 19, 3);   // 椅背頂端往上露 3 顆的柚木框
+        FNP([[.1, .04, 22], [.9, .04, 22], [.9, .06, 21.4], [.1, .06, 21.4]], sh(tk, .15), .5, .05, 21, 1);
+        B(.08, .9, .16, 1.1, 5.5, 9, sh(tk, -.1)); B(.84, .9, .92, 1.1, 5.5, 9, sh(tk, -.1));   // 扶手的支架
+        break;
+      }
+      case 'ot2': {   // 泳池大陽傘（2×2）：灰色水泥座、白色直桿、八片傘面（藍白條紋一片藍一片白）、傘頂一顆小圓頂、傘緣一圈垂邊
+        const SW = f.colors[c].sw, two = C.a === '藍白條紋', R0 = .98, zE = 29, zA = 37;
+        const bs = B(.72, .72, 1.28, 1.28, 0, 1.6, '#8e8a84'); T(bs, .78, .78, 1.22, 1.22, '#a39e95'); B(.96, .96, 1.04, 1.04, 1.6, zA - 1, '#e9e3d6');
+        for (let k2 = 0; k2 < 8; k2++) { const a0 = k2 / 8 * Math.PI * 2, a1 = (k2 + 1) / 8 * Math.PI * 2, p0 = [1 + Math.cos(a0) * R0, 1 + Math.sin(a0) * R0, zE], p1 = [1 + Math.cos(a1) * R0, 1 + Math.sin(a1) * R0, zE];
+          const lit = Math.sin((a0 + a1) / 2) > -.2 && Math.cos((a0 + a1) / 2) > -.6, col = two ? (k2 % 2 ? '#f2efe6' : SW) : SW;
+          FNP([p0, p1, [1, 1, zA]], lit ? sh(col, .06) : sh(col, -.12), 1 + Math.cos((a0 + a1) / 2) * .6, 1 + Math.sin((a0 + a1) / 2) * .6, zE, 8);
+          FNP([p0, p1, [p1[0], p1[1], zE - 2], [p0[0], p0[1], zE - 2]], sh(col, -.2), 1 + Math.cos((a0 + a1) / 2) * R0, 1 + Math.sin((a0 + a1) / 2) * R0, zE - 2, 2); }
+        B(.95, .95, 1.05, 1.05, zA - 1, zA + 1.2, '#e9e3d6');
+        break;
+      }
+      case 'ot3': {   // 戶外 L 型沙發組（5×4；第一輪審稿從 4×3 放大）：深灰鋁框、厚坐墊（灰白或沙色）、靠墊、轉角一張；前面一張柚木矮桌，上面一盤水果
+        const SW = f.colors[c].sw, al = '#5a5f63', seat = 7, hi = 15, LW = 5, LH = 4;
+        const base = (u0, v0, u1, v1) => { const b = B(u0, v0, u1, v1, 0, 5, al); D(b, '+v', u0, u1, 0, 1, sh(al, -.3)); D(b, '+u', v0, v1, 0, 1, sh(al, -.3)); };
+        base(.05, .05, LW - .05, 1.05); base(.05, 1.05, 1.05, LH - .05);   // 長邊靠 v = 0，短邊靠 u = 0
+        B(.05, .05, LW - .05, .35, 5, hi, al); B(.05, .35, .35, LH - .05, 5, hi, al);   // 椅背
+        B(LW - .32, .35, LW - .05, 1.05, 5, 10, al); B(.35, LH - .35, 1.05, LH - .05, 5, 10, al);   // 扶手
+        for (let i = 0; i < 4; i++) { const u0 = .4 + i * 1.08; B(u0, .38, u0 + 1.03, 1.02, 5, seat, SW); B(u0 + .05, .4, u0 + .98, .96, seat, seat + 1, sh(SW, .08)); B(u0 + .05, .38, u0 + .98, .62, seat + 1, hi - 1, sh(SW, .04)); }
+        for (let i = 0; i < 3; i++) { const v0 = 1.08 + i * .86; B(.38, v0, 1.02, v0 + .82, 5, seat, SW); B(.4, v0 + .04, .98, v0 + .78, seat, seat + 1, sh(SW, .08)); B(.38, v0 + .04, .62, v0 + .78, seat + 1, hi - 1, sh(SW, .04)); }
+        [[.7, .45, '#7d9a8c'], [3.2, .45, '#e0903a'], [.45, 2.5, '#5f80a8']].forEach(([u, v, pc]) => B(u, v, u + .45, v + .22, seat + 1, seat + 5, pc));   // 抱枕
+        legs(2.05, 1.85, 4.05, 3.05, 3, '#7c5230', .1); const tb = B(2, 1.8, 4.1, 3.1, 3, 5, '#a8784a'); for (let u = 2.12; u < 4.05; u += .2) T(tb, u, 1.82, u + .04, 3.08, '#7c5230');
+        B(2.8, 2.25, 3.3, 2.65, 5, 5.6, '#f2efe6'); [[2.9, 2.35, '#e0442e'], [3.05, 2.45, '#f0c24a'], [3.17, 2.35, '#5fc66a']].forEach(([u, v, fc]) => B(u, v, u + .1, v + .1, 5.6, 6.8, fc));
+        break;
+      }
+      case 'ot4': {   // 白紗涼亭（4×4；第一輪審稿從 3×3 放大）：四根白色柱子、上面一圈橫梁和平平的頂、頂上掛一盞小燈；四邊垂下白紗（晚上透暖光）；裡面一張日光床
+        const P0 = .12, P1 = 3.88, top = 36, wh = '#f6f3ec', G = { glass: true, rim: false, grain: false };
+        [[P0, P0], [P1 - .14, P0], [P0, P1 - .14], [P1 - .14, P1 - .14]].forEach(([u, v]) => { B(u - .02, v - .02, u + .16, v + .16, 0, 1, '#d6d1c7'); B(u, v, u + .14, v + .14, 1, top, wh); });
+        const bed = B(.7, .75, 3.3, 3.25, 0, 5, '#d6d1c7'); D(bed, '+v', .7, 3.3, 0, 1, '#a8a296');
+        const mt = B(.75, .8, 3.25, 3.2, 5, 8, '#fbf8f1'); T(mt, .75, .8, 3.25, .85, '#e9e3d6');
+        B(.95, .95, 1.85, 1.3, 8, 10.5, '#efe6d2'); B(2.15, .95, 3.05, 1.3, 8, 10.5, '#efe6d2'); B(1.05, 2.2, 2.95, 2.95, 8, 8.8, '#cfe0ea');   // 枕頭、一條淡藍毯子
+        B(P0 - .04, P0 - .04, P1 + .04, P0 + .1, top, top + 2, wh); B(P0 - .04, P1 - .18, P1 + .04, P1 - .04, top, top + 2, wh); B(P0 - .04, P0 - .04, P0 + .1, P1 + .04, top, top + 2, wh); B(P1 - .18, P0 - .04, P1 - .04, P1 + .04, top, top + 2, wh);
+        B(P0 + .1, P0 + .1, P1 - .18, P1 - .18, top + 1.2, top + 1.8, '#ffffff', Object.assign({ frost: .55 }, G));
+        B(1.96, 1.96, 2.04, 2.04, top - 4, top + 1, '#c9a24a'); const lp = B(1.85, 1.85, 2.15, 2.15, top - 7, top - 4, '#f6e7b0'); DGW(lp, '+v', 1.85, 2.15, top - 7, top - 4, '#fff0c4'); DGW(lp, '+u', 1.85, 2.15, top - 7, top - 4, '#ffe8b0'); L(2, 2, top - 6, 'warm');   // 頂上一盞小燈
+        const veil = (b) => { const p2 = B(...b); SOFT(p2, '+v', b[0], b[2], b[4], b[5], 'soft2'); SOFT(p2, '+u', b[1], b[3], b[4], b[5], 'soft2'); };   // 紗：晚上透一點暖光
+        veil([P0 + .14, P0 + .02, P1 - .14, P0 + .06, 2, top, '#ffffff', Object.assign({ frost: .32 }, G)]);
+        veil([P0 + .02, P0 + .14, P0 + .06, P1 - .14, 2, top, '#ffffff', Object.assign({ frost: .32 }, G)]);
+        [[P0 + .16, P0 + .6], [P1 - .6, P1 - .16]].forEach(([a0, a1]) => { veil([a0, P1 - .12, a1, P1 - .08, 4, top, '#ffffff', Object.assign({ frost: .6 }, G)]); veil([P1 - .12, a0, P1 - .08, a1, 4, top, '#ffffff', Object.assign({ frost: .6 }, G)]); });
+        break;
+      }
+      case 'ot5': {   // 泳池邊吧檯（3×2，背貼 v = 0）：柚木（或白）檯身、檯面一條石材、後面一排酒瓶層架；前面兩張高腳椅（黑鐵腳、柚木圓坐墊）
+        const SW = f.colors[c].sw, wd = C.a === '白' ? '#efe9dc' : '#a8784a', bh = 14;
+        const sh2 = B(.1, .05, W - .1, .35, 14, 24, sh(wd, -.15)); D(sh2, '+v', .15, W - .15, 18.5, 19.2, sh(wd, -.35));
+        [[.3, 19.2, ['#3f6b55', '#c9a54e', '#7d5a3a', '#e9e3d6', '#45557a']], [.3, 14, ['#a8473c', '#e9e3d6', '#3f6b55', '#c9a54e']]].forEach(([u0, z0, cs]) => cs.forEach((bc, i) => B(u0 + i * .5, .12, u0 + i * .5 + .14, .26, z0, z0 + 4, bc)));
+        const b = B(.1, .4, W - .1, 1.0, 0, bh, wd); for (let u = .3; u < W - .2; u += .25) D(b, '+v', u, u + .04, 1, bh - 1, sh(wd, -.18)); D(b, '+v', .1, W - .1, 0, 1, sh(wd, -.35));
+        const tp = B(.05, .35, W - .05, 1.08, bh, bh + 1.2, '#e6e1d6'); T(tp, .1, .4, W - .1, .5, '#f6f3ec');
+        B(.8, .55, .95, .7, bh + 1.2, bh + 4, '#cfe6ea', { glass: true }); B(1.9, .5, 2.2, .75, bh + 1.2, bh + 3, '#f0c24a');   // 一杯飲料、一盤檸檬
+        [.75, 2.25].forEach(u => { B(u - .04, 1.45, u + .04, 1.53, 0, 10, '#3d4246'); B(u - .2, 1.3, u + .2, 1.7, 3, 3.6, '#3d4246'); const st = B(u - .22, 1.27, u + .22, 1.73, 10, 11.5, '#a8784a'); T(st, u - .18, 1.31, u + .18, 1.69, '#ba8556'); });
+        break;
+      }
+      case 'ot6': {   // 火盆桌（2×2）：方形石材桌，桌面中間一道長火槽（黑色碎石）、三團尖頂火焰（外橘、中黃、底部一點藍白，高低錯開、會閃）；晚上桌面和周圍一圈暖橘光（第一輪審稿）
+        const SW = f.colors[c].sw, b = B(.1, .1, 1.9, 1.9, 0, 10, SW); D(b, '+v', .1, 1.9, 0, 1, sh(SW, -.3)); D(b, '+u', .1, 1.9, 0, 1, sh(SW, -.3)); for (let z = 3; z < 10; z += 3) { D(b, '+v', .1, 1.9, z, z + .4, sh(SW, -.12)); D(b, '+u', .1, 1.9, z, z + .4, sh(SW, -.12)); }
+        const tp = B(.05, .05, 1.95, 1.95, 10, 11.5, sh(SW, .12)); T(tp, .45, .8, 1.55, 1.2, '#2a2622'); T(tp, .5, .85, 1.5, 1.15, '#3d3832');
+        const fl6 = [], t0 = Date.now() / 160, flame = (x, fa, fb, hh, w, bright) => { for (let v = 0; v < hh; v++) { const t = v / hh, hw = Math.max(0, Math.round(w * (1 - t * t) - .3)); for (let u = -hw; u <= hw; u++) { const edge = Math.abs(u) >= hw - .5 && hw > 0; x.fillStyle = v < 1 && Math.abs(u) <= 1 ? (bright ? '#e8f4ff' : '#bcd8f0') : edge || t > .7 ? (bright ? '#ff8a2c' : '#e8702a') : t > .35 ? (bright ? '#ffc23c' : '#f2a63a') : (bright ? '#ffe680' : '#f6d060'); x.fillRect(fa + u, fb - v, 1, 1); } } };
+        FN(1, 1, 11.5, 9, (x, a, b2, nt2, P) => { fl6.length = 0; [[.68, 7, 2], [1, 10, 3], [1.32, 6, 2]].forEach(([u, hh, w], k2) => { const [fa, fb] = P(u, 1, 11.5), h2 = hh + Math.round(Math.sin(t0 + k2 * 2.1) * 1.2); fl6.push([Math.round(fa), Math.round(fb), h2, w]); flame(x, Math.round(fa), Math.round(fb), h2, w, nt2); }); });
+        parts[parts.length - 1].glow = x => fl6.forEach(([fa, fb, hh]) => fireGlow(x, fa, fb - hh / 2, 9));   // 第二輪審稿：火焰跟家具一起照前後畫，最後那層只放光暈（前面的家具擋得到）
+        L(1, 1, 13, 'fire');
+        break;
+      }
+      case 'ot7': {   // 戶外淋浴柱（1×1）：方柱（柚木或不鏽鋼）、頂上往前伸的大方形蓮蓬頭、中間一個把手；底下一塊排水格柵
+        const SW = f.colors[c].sw, steel = C.a === '不鏽鋼';
+        const gr = B(.1, .1, .9, .9, 0, .8, '#8e8a84'); for (let u = .18; u < .85; u += .12) T(gr, u, .15, u + .05, .85, '#5a5f63');
+        const col = B(.38, .2, .62, .42, .8, 34, SW, { grain: !steel }); if (!steel) for (let z = 4; z < 34; z += 5) D(col, '+v', .38, .62, z, z + .4, sh(SW, -.2));
+        B(.4, .22, .6, .7, 32, 34, steel ? '#c3c8c9' : '#8e9396'); const hd = B(.34, .55, .66, .85, 31, 32, '#8e9396'); T(hd, .36, .57, .64, .83, '#6b7075');
+        B(.44, .42, .56, .5, 16, 18, '#c3c8c9'); B(.48, .46, .52, .58, 16.5, 17.5, '#8e9396');
+        break;
+      }
+      case 'ot8': {   // 充氣火鶴泳圈（1×1）：粉紅（或金色）甜甜圈形的泳圈、前面立起來一隻火鶴的長脖子和頭（黑嘴尖）、後面一小截尾巴
+        const SW = f.colors[c].sw, dk = sh(SW, -.18), lt = sh(SW, .25);
+        FN(.5, .5, 0, 4, (x, a, b2, nt2, P) => { const ring = (r, z, col) => { const pts = []; for (let k2 = 0; k2 < 24; k2++) { const t = k2 / 24 * Math.PI * 2; pts.push(P(.5 + Math.cos(t) * r, .5 + Math.sin(t) * r, z)); } poly(x, pts, col); };
+          ring(.42, 0, dk); ring(.42, 2.4, SW); ring(.3, 3.2, lt); ring(.2, 3.2, '#5fa8b8'); ring(.14, 3.2, '#4f98a8'); });
+        FN(.5, .75, 3, 14, (x, a, b2, nt2, P) => { const [u, v] = P(.5, .78, 2); const R2 = (dx, dy, w, h, col) => { x.fillStyle = col; x.fillRect(Math.round(u) + dx, Math.round(v) + dy, w, h); };
+          R2(-1, -9, 2, 9, SW); R2(-1, -9, 1, 9, lt); R2(0, -12, 2, 3, SW); R2(-1, -13, 4, 2, SW); R2(-1, -13, 1, 1, lt); R2(2, -12, 2, 1, '#f2efe6'); R2(3, -12, 1, 1, '#2c2c2c'); R2(1, -13, 1, 1, '#2c2c2c'); });
+        FN(.5, .2, 3, 3, (x, a, b2, nt2, P) => { const [u, v] = P(.5, .14, 3); x.fillStyle = dk; x.fillRect(Math.round(u) - 1, Math.round(v) - 2, 3, 2); });
+        break;
+      }
+      case 'ot9': case 'ot10': {   // 橄欖樹、檸檬樹盆栽（1×1）：大陶盆（或白盆）、細樹幹、一團團葉子（第一輪審稿：樹冠縮在 1 格以內，兩棵並排才分得開）；橄欖是銀綠葉配深紫小果，檸檬是亮綠葉配三顆黃檸檬
+        const SW = f.colors[c].sw, lemon = k === 'ot10'; pot(.5, .5, .3, 8, SW);
+        B(.47, .47, .53, .53, 8, 17, '#7c5a3a');
+        FN(.5, .5, 17, 13, (x, a, b2) => { const lv = lemon ? ['#4f8a3a', '#6aa848', '#3d6e2c'] : ['#8ea47a', '#a8b890', '#6f8460'];
+          [[-3, -3, 4], [3, -4, 4], [0, -8, 5], [-2, -11, 3], [3, -11, 3]].forEach(([dx, dy, r], n) => { for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) { if (xx * xx / (r * r) + yy * yy / (r * r) > 1) continue; const h = hash(xx + n * 9 + a, yy + b2); x.fillStyle = yy < -r * .3 && xx < 0 ? lv[1] : h > .8 ? lv[2] : lv[0]; x.fillRect(a + dx + xx, b2 + dy + yy, 1, 1); } });
+          (lemon ? [[-3, -2, '#f2d24a'], [4, -5, '#f2d24a'], [1, -10, '#e8c33a']] : [[-2, -4, '#4a3a5e'], [3, -7, '#4a3a5e'], [4, -10, '#5a4a6e'], [-2, -10, '#4a3a5e']]).forEach(([dx, dy, fc]) => { x.fillStyle = fc; x.fillRect(a + dx, b2 + dy, lemon ? 2 : 1, 2); if (lemon) { x.fillStyle = '#fff3a8'; x.fillRect(a + dx, b2 + dy, 1, 1); } }); });
+        break;
+      }
+      case 'ot11': {   // 木樁燈串（3×1，哪裡都能擺；第一輪審稿從「女兒牆燈串」改）：三根木樁各站在自己那一格中間、底下一個小方盆配重座（甲板不能挖洞），中間垂下兩段弧線的電線、一顆顆小燈泡；晚上燈泡亮、每顆一圈淡暖光、底下地板淡淡亮
+        const SW = f.colors[c].sw, multi = C.a === '彩色', P2 = [.5, 1.5, 2.5], zt = 26;
+        P2.forEach(u => { const pb = B(u - .2, .3, u + .2, .7, 0, 3, '#8e8a84'); T(pb, u - .16, .34, u + .16, .66, '#5e4c3e'); B(u - .05, .45, u + .05, .55, 3, zt + 1, '#7c5a3a'); });
+        const bulbs = []; for (let s2 = 0; s2 < 2; s2++) for (let t = 0; t <= 1.0001; t += .125) { const u = P2[s2] + (P2[s2 + 1] - P2[s2]) * t, z = zt - 5 * Math.sin(Math.PI * t); bulbs.push([u, z, (s2 * 9 + Math.round(t * 8))]); }
+        const lit11 = [];
+        FN(1.5, .5, 18, 10, (x, a, b2, nt2, P) => { lit11.length = 0; x.fillStyle = '#3d3a35'; for (let s2 = 0; s2 < 2; s2++) for (let t = 0; t <= 1; t += .02) { const u = P2[s2] + (P2[s2 + 1] - P2[s2]) * t, z = zt - 5 * Math.sin(Math.PI * t), [sx, sy] = P(u, .5, z); x.fillRect(Math.round(sx), Math.round(sy), 1, 1); }
+          bulbs.forEach(([u, z, n]) => { if (n % 2) return; const [sx, sy] = P(u, .5, z - 1.5), bc = multi ? ['#e0442e', '#f0c24a', '#5fc66a', '#4fb6e0'][(n / 2) % 4] : '#f6e7b0'; lit11.push([Math.round(sx), Math.round(sy), bc]); x.fillStyle = sh(bc, -.15); x.fillRect(Math.round(sx), Math.round(sy), 1, 2); x.fillStyle = '#5a5650'; x.fillRect(Math.round(sx), Math.round(sy) - 1, 1, 1); }); });
+        parts[parts.length - 1].glow = x2 => lit11.forEach(([sx, sy, bc]) => { x2.save(); x2.globalCompositeOperation = 'lighter'; const g = x2.createRadialGradient(sx + .5, sy + 1, 0, sx + .5, sy + 1, 5); g.addColorStop(0, 'rgba(255,220,150,.35)'); g.addColorStop(1, 'rgba(255,220,150,0)'); x2.fillStyle = g; x2.fillRect(sx - 5, sy - 4, 11, 11); x2.restore(); x2.fillStyle = sh(bc, .35); x2.fillRect(sx, sy, 1, 2); x2.fillStyle = '#ffffff'; x2.fillRect(sx, sy, 1, 1); });   // 晚上燈泡亮、一圈淡暖光
+        L(1, .5, 22, 'string'); L(2, .5, 22, 'string');   // 燈串下面那格地板淡淡亮
+        break;
+      }
+      case 'cl1': {   // 衣帽間中島（3×2；第一輪審稿從 2×2 放大）：抽屜櫃（胡桃木或白）、一排排抽屜和金色小把手；頂上一層玻璃展示（跟展示櫃一樣放藏品）、深色絨布底
+        const SW = f.colors[c].sw, wd = C.a === '白' ? '#efe9dc' : '#6e4a30', hz = 13, CW = 3;
+        const b = B(.08, .08, CW - .08, 1.92, 0, hz, wd, { grain: C.a !== '白' }); D(b, '+v', .08, CW - .08, 0, 1, sh(wd, -.35)); D(b, '+u', .08, 1.92, 0, 1, sh(wd, -.35));
+        for (let r2 = 0; r2 < 3; r2++) { for (let c2 = 0; c2 < 3; c2++) { const a0 = .14 + c2 * .92, z0 = 1.6 + r2 * 3.7; D(b, '+v', a0, a0 + .86, z0, z0 + 3.3, sh(wd, .06)); D(b, '+v', a0 + .35, a0 + .5, z0 + 1.3, z0 + 2, '#c9a24a'); }
+          for (let c2 = 0; c2 < 2; c2++) { const a0 = .14 + c2 * .89, z0 = 1.6 + r2 * 3.7; D(b, '+u', a0, a0 + .83, z0, z0 + 3.3, sh(wd, .06)); D(b, '+u', a0 + .34, a0 + .49, z0 + 1.3, z0 + 2, '#c9a24a'); } }
+        const tp = B(.04, .04, CW - .04, 1.96, hz, hz + 1, sh(wd, .1)); T(tp, .15, .15, CW - .15, 1.85, '#3a2f4a');
+        B(.04, .04, CW - .04, 1.96, hz + 5, hz + 5.6, '#dfeef2', { glass: true });
+        [[.06, .06], [CW - .12, .06], [.06, 1.88], [CW - .12, 1.88]].forEach(([u, v]) => B(u, v, u + .06, v + .06, hz + 1, hz + 5, '#c9a24a'));
+        parts.push({ t: 'case', u0: .2, v0: .2, u1: CW - .2, v1: 1.8, z0: hz + 1, z1: hz + 5, rows: 1, hh: 6 });
+        break;
+      }
+      case 'cl2': {   // 整面鞋牆（3×1，靠牆）：白（或胡桃木）框，五層往前傾的斜層板，鞋子成雙側放看得出鞋形（白球鞋、細跟高跟鞋、高筒靴、樂福鞋），每層下緣一條暖色燈條（晚上亮）；第一輪審稿：原本像書櫃
+        const SW = f.colors[c].sw, wd = C.a === '胡桃木' ? '#6e4a30' : '#efe9dc', top = 40, n = 5, bk = C.a === '胡桃木' ? '#4e3220' : '#ddd6c8';
+        const b = B(.05, .05, W - .05, .3, 0, top, wd); D(b, '+v', .12, W - .12, 1, top - 1, bk);
+        B(.05, .05, .14, .9, 0, top, wd); B(W - .14, .05, W - .05, .9, 0, top, wd); B(.05, .05, W - .05, .9, top - 1, top, wd); B(.05, .3, W - .05, .9, 0, 1.2, sh(wd, -.1));   // 兩側板、頂板、踢腳
+        const shoe = (u, v, z, kind2, col, pair) => {   // 側放的一隻鞋：u 是鞋尖往右；回傳要畫的幾塊
+          if (kind2 === 0) { B(u, v, u + .3, v + .12, z, z + 1, '#f2efe6'); B(u, v, u + .16, v + .12, z + 1, z + 2.4, col); B(u + .14, v, u + .3, v + .12, z + 1, z + 1.8, col); }   // 球鞋：白鞋底、低低的鞋身
+          if (kind2 === 1) { B(u, v, u + .08, v + .1, z, z + .8, col); B(u + .06, v, u + .3, v + .1, z + .8, z + 1.6, col); B(u + .02, v, u + .05, v + .1, z, z + 2, sh(col, -.25)); B(u + .2, v, u + .3, v + .1, z, z + 1, col); }   // 細跟高跟鞋：後面一根細跟、前面低
+          if (kind2 === 2) { B(u, v, u + .26, v + .12, z, z + .8, sh(col, -.3)); B(u, v, u + .12, v + .12, z + .8, z + 4.6, col); B(u + .1, v, u + .26, v + .12, z + .8, z + 1.8, col); }   // 高筒靴：後面一截高筒
+          if (kind2 === 3) { B(u, v, u + .3, v + .12, z, z + .6, sh(col, -.35)); B(u + .02, v, u + .28, v + .12, z + .6, z + 1.6, col); }   // 樂福鞋
+        };
+        const KS = [[0, '#f2efe6'], [1, '#a8473c'], [2, '#6e4a30'], [0, '#e9e3d6'], [3, '#3d4246'], [1, '#2c2c2c'], [2, '#3d4246'], [3, '#a8683a'], [1, '#e0a8b0'], [0, '#5f80a8']];
+        for (let r2 = 0; r2 < n; r2++) { const z0 = 2 + r2 * (top - 3) / n;
+          const sf = B(.14, .3, W - .14, .9, z0, z0 + .6, sh(wd, .05)); D(sf, '+v', .14, W - .14, z0 - .6, z0, '#e8c873'); DGW(sf, '+v', .14, W - .14, z0 - .6, z0, '#ffd890');   // 斜層板＋下緣一條燈條
+          for (let i = 0; i < 4; i++) { const [k2, col] = KS[(i + r2 * 3) % KS.length]; if (hash(i, r2 + 2) > .88) continue; const u = .22 + i * .66; shoe(u, .42, z0 + .6, k2, col); shoe(u + .3, .58, z0 + .6, k2, sh(col, -.06)); } }
+        L(W / 2, .7, top / 2, 'dim');
+        break;
+      }
+      case 'cl3': {   // 全身鏡（1×1）：直立的長方形鏡（金框或黑框），正面鏡面映出淡淡的房間和一道斜的反光；背面一塊木背板（跟框不同色）＋兩支斜撐支架，四個方向都看得出是立鏡（第一輪審稿）
+        const SW = f.colors[c].sw, fr = C.a === '黑框' ? '#3d4246' : '#c9a24a', back = C.a === '黑框' ? '#b08a5e' : '#8a6a48';   // 第二輪審稿：黑框那款背板淺一點的木色
+        B(.22, .5, .78, .62, 0, 1, sh(fr, -.15));
+        const m = B(.2, .4, .8, .52, 1, 33, fr); D(m, '+v', .26, .74, 2.5, 31.5, '#cfe2e8'); D(m, '+v', .26, .74, 2.5, 8, '#c9b48a'); D(m, '+v', .26, .74, 8, 8.5, '#a8926a');
+        for (let z = 10; z < 30; z++) D(m, '+v', .3 + (z - 10) * .012, .36 + (z - 10) * .012, z, z + 1, '#eef6f8');
+        D(m, '-v', .26, .74, 2.5, 31.5, back); D(m, '-v', .26, .74, 16.5, 17.3, sh(back, -.2)); D(m, '-v', .48, .52, 2.5, 31.5, sh(back, -.15));   // 背板：木色、一條橫木、一條直縫
+        [.3, .7].forEach(u => FNP([[u - .03, .4, 24], [u + .03, .4, 24], [u + .03, .08, 0], [u - .03, .08, 0]], sh(fr, -.2), u, .25, 0, 24));   // 兩支斜撐
+        B(.28, .06, .72, .1, 0, .8, sh(fr, -.2));
+        break;
+      }
+      case 'cl4': {   // 開放式衣桿（3×1，背貼 v = 0）：黑鐵（或黃銅）L 型架、一根長衣桿、下面一塊木層板放兩雙鞋和一個箱子；掛的衣服在 render 裡畫（跟衣櫃一樣放衣服）
+        const SW = f.colors[c].sw, mt = C.a === '黃銅' ? '#c9a24a' : '#3d4246', zr = 30;
+        [.15, W - .25].forEach(u => { B(u, .15, u + .1, .25, 0, zr + 1, mt); B(u - .05, .12, u + .15, .7, 0, .6, mt); });
+        B(.15, .4, W - .15, .48, zr, zr + .8, mt);
+        const sf = B(.2, .2, W - .2, .75, 3, 4, '#a8784a'); T(sf, .22, .22, W - .22, .73, '#ba8556');
+        B(.4, .45, .62, .68, 4, 5.4, '#3d4246'); B(.66, .45, .88, .68, 4, 5.4, '#3d4246'); B(2.1, .3, 2.75, .7, 4, 7.5, '#d9c6a0');
+        parts.push({ t: 'rack', u0: .3, u1: W - .3, v: .44, zr, n: 12 });
+        break;
+      }
+      case 'cl5': {   // 更衣凳（2×1）：絨布軟墊（拉扣）、四隻木腳往外斜一點
+        const SW = f.colors[c].sw; legs(.15, .15, 1.85, .85, 6, '#7c5230', .1);
+        const cs = B(.08, .08, 1.92, .92, 6, 10, SW); D(cs, '+v', .08, 1.92, 6, 7, sh(SW, -.25)); D(cs, '+u', .08, .92, 6, 7, sh(SW, -.25)); T(cs, .1, .1, 1.9, .2, sh(SW, .15));
+        [.5, 1, 1.5].forEach(u => T(cs, u - .03, .47, u + .03, .53, sh(SW, -.3)));
+        break;
+      }
+      case 'cl6': {   // 床尾凳（3×1；第一輪審稿從 2×1 加長）：皮革長凳（米白或焦糖）、細細的金屬框腳、上面隨手丟一件衣服
+        const SW = f.colors[c].sw, LW = 3; [[.15, .15], [LW - .25, .15], [.15, .75], [LW - .25, .75], [LW / 2 - .04, .15], [LW / 2 - .04, .75]].forEach(([u, v]) => B(u, v, u + .08, v + .08, 0, 8, '#c9a24a')); B(.15, .15, LW - .15, .23, 1, 1.6, '#c9a24a'); B(.15, .75, LW - .15, .83, 1, 1.6, '#c9a24a');
+        const cs = B(.1, .1, LW - .1, .9, 8, 11.5, SW); D(cs, '+v', .1, LW - .1, 8, 8.8, sh(SW, -.22)); T(cs, .14, .14, LW - .14, .24, sh(SW, .18)); D(cs, '+v', .12, .32, 9, 11, sh(SW, .2));
+        B(1.75, .2, 2.4, .85, 11.5, 12.2, '#45557a'); B(2.2, .82, 2.4, .9, 8.5, 12.2, '#45557a');
+        break;
+      }
+      case 'cl7': {   // 保險箱（1×1）：方方的厚鐵箱（墨綠或黑）、正面一圈門縫、轉盤（刻度一圈）、一支把手、四顆鉚釘、一張小紙條（「前夫勿開」）
+        const SW = f.colors[c].sw, b = B(.12, .12, .88, .88, 0, 14, SW); D(b, '+v', .12, .88, 0, 1, sh(SW, -.35));
+        D(b, '+v', .18, .82, 1.5, 13, sh(SW, -.18)); D(b, '+v', .22, .78, 2, 12.5, SW);
+        D(b, '+v', .38, .58, 6, 10, '#c3c8c9'); D(b, '+v', .43, .53, 7, 9, '#8e9396'); D(b, '+v', .47, .49, 9, 10, '#2c2c2c');
+        D(b, '+v', .64, .72, 6, 9, '#c9a24a'); [[.25, 11.5], [.72, 11.5], [.25, 3], [.72, 3]].forEach(([a0, z]) => D(b, '+v', a0, a0 + .04, z, z + 1, sh(SW, .3)));
+        D(b, '+v', .24, .4, 3.2, 5, '#f6e27a'); T(b, .14, .14, .86, .86, sh(SW, .12));
+        break;
+      }
+      case 'ot12': {   // 頂樓烤肉爐（2×1；第二輪審稿：改成更陽春的鐵桶烤架，跟中秋的「炭烤烤肉爐」分開）：對半切的油桶橫躺（鏽鐵或藍漆、兩圈凸起的桶箍、外面幾塊鏽斑），架在交叉的鐵管腳上，上面一張鐵網，網上兩根玉米、一條香腸；晚上炭火亮、上面一點煙
+        const SW = f.colors[c].sw, rust = '#a8683a', cz = 11, R0 = .36, cv0 = .5;
+        [[.25, .15, .25, .85], [1.75, .15, 1.75, .85]].forEach(([u]) => { FNP([[u - .03, .12, 0], [u + .03, .12, 0], [u + .03, .88, cz - 1], [u - .03, .88, cz - 1]], '#4a4f53', u, .5, 0, cz); FNP([[u - .03, .88, 0], [u + .03, .88, 0], [u + .03, .12, cz - 1], [u - .03, .12, cz - 1]], '#3d4246', u, .5, 0, cz); });   // 交叉的鐵管腳
+        B(.25, .48, 1.75, .52, 3, 3.5, '#4a4f53');
+        const N = 8; for (let k2 = 0; k2 < N; k2++) { const v0 = cv0 - R0 + (2 * R0) * k2 / N, v1 = v0 + 2 * R0 / N, vm = (v0 + v1) / 2 - cv0, d = Math.sqrt(Math.max(0, R0 * R0 - vm * vm)) * 9;   // 半圓的桶身：一條條切片，越中間越深
+          const sl = B(.15, v0, 1.85, v1, cz - d, cz, k2 < N / 2 ? sh(SW, .06) : sh(SW, -.1), { grain: false }); if (k2 === N - 1) { [.45, 1.55].forEach(u => D(sl, '+v', u - .04, u + .04, cz - d, cz, sh(SW, -.3))); [[.7, cz - d * .5], [1.3, cz - d * .7], [1.6, cz - d * .3]].forEach(([u, z]) => D(sl, '+v', u, u + .14, z, z + 1.2, rust)); } }
+        [.15, 1.81].forEach(u => B(u, cv0 - R0, u + .04, cv0 + R0, cz - 3, cz, sh(SW, -.25)));   // 兩頭的桶底
+        const coal = B(.2, .2, 1.8, .8, cz - .4, cz - .1, '#2a2622'); for (let k2 = 0; k2 < 12; k2++) T(coal, .24 + hash(k2, 3) * 1.45, .24 + hash(3, k2) * .46, .24 + hash(k2, 3) * 1.45 + .08, .24 + hash(3, k2) * .46 + .08, hash(k2, 5) > .5 ? '#c84a2a' : '#5a4a42');
+        B(.14, .12, 1.86, .88, cz, cz + .3, '#8e9396', { glass: true, frost: .9, rim: false, grain: false });   // 鐵網
+        [[.5, '#f0c24a'], [.8, '#e8b83a']].forEach(([u, cc]) => { const corn = B(u, .3, u + .14, .7, cz + .3, cz + 1.6, cc); T(corn, u, .3, u + .14, .7, sh(cc, .15)); });   // 兩根玉米
+        B(1.2, .4, 1.6, .55, cz + .3, cz + 1.2, '#b8402e');   // 一條香腸
+        const emb = []; FN(1, .5, cz, 1, (x, a, b2, nt2, P) => { emb.length = 0; for (let k2 = 0; k2 < 10; k2++) { const [ea, eb] = P(.3 + hash(k2, 9) * 1.4, .3 + hash(9, k2) * .4, cz - .2); emb.push([Math.round(ea), Math.round(eb)]); if (nt2) { x.fillStyle = k2 % 3 ? '#ff7a3a' : '#ffc060'; x.fillRect(Math.round(ea), Math.round(eb), 2, 1); } } });
+        parts[parts.length - 1].glow = x => { if (emb.length) fireGlow(x, emb.reduce((n, q) => n + q[0], 0) / emb.length, emb.reduce((n, q) => n + q[1], 0) / emb.length, 10); };   // 晚上炭火：炭跟家具一起畫，最後只放光暈
+        FN(.9, .5, cz + 2, 12, (x, a, b2) => { x.save(); for (let k2 = 0; k2 < 6; k2++) { x.globalAlpha = .22 - k2 * .03; x.fillStyle = '#e8e4dc'; x.beginPath(); x.ellipse(a + Math.sin(k2 * 1.3) * 3 + k2, b2 - 3 - k2 * 3, 3 + k2 * .6, 2, 0, 0, Math.PI * 2); x.fill(); } x.restore(); });   // 一點煙
+        L(1, .5, cz + 1, 'ember');
+        break;
+      }
+      case 'cl8': {   // 雙人洗手台（3×1，靠牆）：長浴櫃（白石或胡桃木）、白石檯面、兩個洗臉盆兩支水龍頭、牆上兩面圓角方鏡（背對鏡頭時不畫）、中間一盆小綠植
+        const cab = C.a === '白石' ? '#e6e0d4' : '#6e4a30', wh = '#f6f4ef';
+        const b = B(.1, .16, W - .1, .9, 0, 13, cab); D(b, '+v', .1, W - .1, 0, 1.2, sh(cab, -.35));
+        for (let i = 0; i < 3; i++) { const a0 = .17 + i * .92; D(b, '+v', a0, a0 + .86, 2, 12, sh(cab, .07)); D(b, '+v', a0, a0 + .86, 11.2, 12, sh(cab, .2)); D(b, '+v', a0 + .38, a0 + .48, 8.5, 9.3, '#c3c8c9'); }
+        const top = B(.04, .1, W - .04, .96, 13, 14.4, wh, { grain: false }); D(top, '+v', .04, W - .04, 13, 13.6, '#d6d2ca');
+        [.7, 2.3].forEach(u => { T(top, u - .3, .4, u + .3, .82, '#dfe4e6'); T(top, u - .24, .46, u + .24, .76, '#c6d4da'); T(top, u - .04, .58, u + .04, .64, '#5a6469'); B(u - .04, .14, u + .04, .22, 14.4, 18, '#c3c8c9'); B(u - .04, .14, u + .04, .42, 17.4, 18, '#c3c8c9');
+          if (wall) { const mr = B(u - .42, .05, u + .42, .1, 20, 34, '#c9a24a'); D(mr, '+v', u - .38, u + .38, 20.5, 33.5, '#d6e8ee'); for (let z = 23; z < 32; z++) D(mr, '+v', u - .3 + (z - 23) * .02, u - .24 + (z - 23) * .02, z, z + 1, '#f2f8fa'); } });
+        B(1.42, .3, 1.58, .46, 14.4, 16.4, '#efe9df'); FN(1.5, .38, 16.4, 6, (x, a, b2) => sprout(x, a, b2));
         break;
       }
       case 'cny5': {   // 梅花屏風（第二版：約 1.6 公尺、四扇折成鋸齒）：木框、米色絹面；一枝梅從左下斜斜跨過四扇，三五朵一叢（五瓣粉紅、黃花心）
@@ -4233,6 +4445,7 @@
     for (let k = 0; k <= n; k++) { const t = k / n, post = k % 3 === 0, w = .035 / L; if (post) { const [i, j] = at(t); q([iso(i - .05, j, 0), iso(i + .05, j, 0), iso(i + .05, j, 12), iso(i - .05, j, 12)], '#7a7444'); q([iso(i - .05, j, 12), iso(i + .05, j, 12), iso(i + .05, j, 12.6), iso(i - .05, j, 12.6)], '#c8c080'); }
       else bar(Math.max(0, t - w), Math.min(1, t + w), 0, 10, k % 2 ? '#b8b070' : '#a8a064'); }
     [4, 8].forEach(z => { bar(0, 1, z, z + .9, '#b8b070'); bar(0, 1, z - .3, z, '#8e8a4e'); for (let k = 0; k <= n; k++) { const [i, j] = at(k / n), [a, b] = iso(i, j, z + .4); x.fillStyle = '#1e1c16'; x.fillRect(Math.round(a), Math.round(b), 1, 1); } }); }
+  const fireGlow = (xx, a, c, r) => { xx.save(); xx.globalCompositeOperation = 'lighter'; const g = xx.createRadialGradient(a, c, 0, a, c, r); g.addColorStop(0, 'rgba(255,170,80,.55)'); g.addColorStop(1, 'rgba(255,140,60,0)'); xx.fillStyle = g; xx.fillRect(a - r, c - r, r * 2, r * 2); xx.restore(); };   // 火、炭火晚上的光暈（2026-12-09）
   const glowOn = (xx, a, c, r, col, al, flat) => { xx.save(); xx.translate(a, c); if (flat) xx.scale(1, .5); const g = xx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${col},${al})`); g.addColorStop(1, `rgba(${col},0)`); xx.fillStyle = g; xx.fillRect(-r, -r, r * 2, r * 2); xx.restore(); };
   const MX = { lit: [],
     fence: bambooFence,
@@ -4264,9 +4477,9 @@
         const rail = (at, len) => { x.save(); x.globalAlpha = .32; R2(at, 0, len, 8, 17, night ? '#6a8aa0' : '#d6eef2'); x.restore(); R2(at, 0, len, 16.6, 17.4, '#9aa3a8'); for (let t = 0; t <= len + .01; t += 2) R2(at, t - .03, t + .03, 8, 17, '#8e9396'); };
         rail(onN, r.w); rail(onWl, r.h); } },
     // 衣帽間（沒有窗）：天花板垂下來一盞吊燈，晚上亮（光跟家具的燈一樣照地上）
-    lights(o) { if (o.r.id !== 'closet') return; const cx = o.r.w / 2, cy = o.r.h / 2; o.lights.push({ at: o.iso(cx, cy, 46), fl: o.iso(cx, cy, 0), kind: 'warm' }); },
-    top(o) { if (o.r.id !== 'closet') return; const { x, iso, night, E } = o, cx = o.r.w / 2, cy = o.r.h / 2, [a, c] = iso(cx, cy, 46), [, c1] = iso(cx, cy, 80);
-      const lamp = (xx, lit) => { xx.fillStyle = '#5a5f63'; xx.fillRect(Math.round(a), Math.round(c1), 1, Math.round(c - c1)); for (let yy = 0; yy < 4; yy++) { const w = 3 + yy * 2; xx.fillStyle = lit ? (yy === 3 ? '#ffe9a8' : '#f6e2b0') : yy === 3 ? '#c9a86a' : '#e9dfc8'; xx.fillRect(Math.round(a) - w + 1, Math.round(c) + yy, w * 2 - 1, 1); } xx.fillStyle = '#d4a83c'; xx.fillRect(Math.round(a) - 1, Math.round(c) - 1, 3, 1); };
+    lights(o) { if (o.r.id !== 'closet') return; const cx = o.r.w / 2, cy = o.r.h / 2; o.lights.push({ at: o.iso(cx, cy, 39), fl: o.iso(cx, cy, 0), kind: 'warm' }); },
+    top(o) { if (o.r.id !== 'closet') return; const { x, iso, night, E } = o, cx = o.r.w / 2, cy = o.r.h / 2, [a, c] = iso(cx, cy, 39), [, c1] = iso(cx, cy, 44);   // 第一輪審稿：電線只到牆頂的高度（44），上面一個小小的吸頂座
+      const lamp = (xx, lit) => { xx.fillStyle = '#c9a24a'; xx.fillRect(Math.round(a) - 2, Math.round(c1) - 1, 5, 2); xx.fillStyle = '#5a5f63'; xx.fillRect(Math.round(a), Math.round(c1) + 1, 1, Math.round(c - c1) - 1); for (let yy = 0; yy < 4; yy++) { const w = 3 + yy * 2; xx.fillStyle = lit ? (yy === 3 ? '#ffe9a8' : '#f6e2b0') : yy === 3 ? '#c9a86a' : '#e9dfc8'; xx.fillRect(Math.round(a) - w + 1, Math.round(c) + yy, w * 2 - 1, 1); } xx.fillStyle = '#d4a83c'; xx.fillRect(Math.round(a) - 1, Math.round(c) - 1, 3, 1); };
       lamp(x, false); if (night && E) { lamp(E, true); glowOn(E, a, c + 3, 18, '255,225,170', .6); } },
     // 房子附的東西：回 true 就不畫樓梯。o：{ night, r, R, q, emit, lift（電梯外觀） }
     block(x, iso, b, o) {
@@ -4412,6 +4625,7 @@
     MX.lit.length = 0;
     const { r, OX, OY, W, H } = R, night = !!opt.night, z = Math.max(1, Math.round(opt.z || 1)), st = X.styleOf(s, r.id);
     const iso = (i, j, zz = 0) => [OX + (i - j) * TW, OY + (i + j) * TH - zz];
+    const ISO_R = iso;   // drawItem 裡浮在水上的家具要往下沉，先留一份原本的
     const cv = opt.canvas || document.createElement('canvas'); if (cv.width !== W * z || cv.height !== H * z) { cv.width = W * z; cv.height = H * z; }
     let x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.imageSmoothingEnabled = false;   // 晚上家具畫在另一層（見下面「3. 家具」），x 會暫時換成那一層
     // 晚上整間會乘一層深藍（#5b6189）再加 (20, 20, 26)；畫房間時太深的顏色先提亮，乘完才不會比 #30353a 暗（2026-11-27：平台側面、窗簾桿）。夜裡的窗玻璃（夜空）除外
@@ -4564,8 +4778,8 @@
     blockIts.filter(it => !it.block[4]).forEach(it => stairLights(STY, R.fi, it.block, WH).forEach(([i, j, zz, kd]) => lights.push({ at: iso(i, j, zz), fl: iso(Math.min(i + .3, r.w), Math.min(j + .3, r.h), 0), kind: kd, it })));   // 和風紙燈、城堡火把（2026-12-04 樓梯樣式）
     function itemFor(t, isGhost, bad) {
       const f = X.FURN[t.key], rot = (f.kind === 'one' || f.kind === 'rugone') ? 0 : t.rot & 3, tf = xform(rot, t.at[0], t.at[1], f.w, f.h), bd = build(t.key, t.c, night, rot, !f.free || X.wallRots(r, t.key, t.at[0], t.at[1]).includes(rot));
-      const [fw, fh] = X.fpOf(t.key, rot);
-      return { t, f, rot, tf, bd, wb: { x0: t.at[0], x1: t.at[0] + fw, y0: t.at[1], y1: t.at[1] + fh, z0: 0, z1: 40 }, ghost: isGhost, bad: !!bad, sel: !isGhost && !!(opt.sel && opt.sel.includes(t.id)), rug: X.layerOf(t.key) === 'rug' };
+      const [fw, fh] = X.fpOf(t.key, rot), wet = f.float && X.blockAt && X.blockAt(r, t.at[0], t.at[1]), zoff = wet && (wet[4] === 'pool' || wet[4] === 'koi') ? -2.4 : 0;   // 浮在水上的（火鶴泳圈）放在泳池、錦鯉池裡：往下沉到水面
+      return { t, f, rot, tf, bd, zoff, wb: { x0: t.at[0], x1: t.at[0] + fw, y0: t.at[1], y1: t.at[1] + fh, z0: 0, z1: 40 }, ghost: isGhost, bad: !!bad, sel: !isGhost && !!(opt.sel && opt.sel.includes(t.id)), rug: X.layerOf(t.key) === 'rug' };
     }
     const items = placed.filter(t => X.FURN[t.key].kind !== 'pic').map(t => itemFor(t));
     if (g && X.FURN[g.k].kind !== 'pic') items.push(itemFor({ id: '_ghost', key: g.k, c: g.c, rot: g.rot, at: [g.x, g.y] }, true, g.bad));
@@ -4607,7 +4821,7 @@
     rugs.forEach(drawOne);
     // 晚上：房間（地板、牆、地毯）先調暗、提亮一點點（最暗不接近黑），再畫地上、牆上的光；家具和前面的矮牆畫在另一層，自己調暗後再貼上來
     // （第三輪審稿：光暈畫在家具之後，會把矮牆頂、床頭櫃照得比白天還亮、蓋掉立燈底座）
-    const LT = { warm: [42, '255,196,110', .58, '255,230,170'], paper: [54, '255,196,110', .66, '255,230,170'], bulb: [12, '255,205,140', .22, '255,230,170'], screen: [26, '120,160,230', .3, '170,200,245'], case: [22, '255,210,130', .26, '255,225,160'], red: [22, '210,60,50', .42, '240,120,110'], dim: [18, '255,210,130', .2, '255,225,160'], neon: [14, '255,110,170', .2, '255,170,210'], neon2: [14, '110,220,255', .2, '170,230,255'], lantern: STAIR_LT.lantern, torch: STAIR_LT.torch };   // dim：夾娃娃機的燈箱（比 case 弱兩成）   // red：神明燈（2026-12-04）
+    const LT = { warm: [42, '255,196,110', .58, '255,230,170'], paper: [54, '255,196,110', .66, '255,230,170'], bulb: [12, '255,205,140', .22, '255,230,170'], screen: [26, '120,160,230', .3, '170,200,245'], case: [22, '255,210,130', .26, '255,225,160'], red: [22, '210,60,50', .42, '240,120,110'], dim: [18, '255,210,130', .2, '255,225,160'], neon: [14, '255,110,170', .2, '255,170,210'], neon2: [14, '110,220,255', .2, '170,230,255'], fire: [40, '255,140,60', .62, '255,190,120'], ember: [26, '255,120,50', .45, '255,170,110'], string: [22, '255,214,150', .3, '255,232,190'], lantern: STAIR_LT.lantern, torch: STAIR_LT.torch };   // dim：夾娃娃機的燈箱（比 case 弱兩成）   // red：神明燈（2026-12-04）
     const glow = (a, b, rad, col, al, flat) => { x.save(); x.translate(a, b); if (flat) x.scale(1, .5); const gr = x.createRadialGradient(0, 0, 0, 0, 0, rad); gr.addColorStop(0, `rgba(${col},${al})`); gr.addColorStop(.55, `rgba(${col},${al * .45})`); gr.addColorStop(1, `rgba(${col},0)`); x.fillStyle = gr; x.fillRect(-rad, -rad, rad * 2, rad * 2); x.restore(); };
     const clipTo = pts => { x.beginPath(); pts.forEach((pt, i2) => i2 ? x.lineTo(pt[0], pt[1]) : x.moveTo(pt[0], pt[1])); x.closePath(); x.clip(); };
     const darken = () => { x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = '#5b6189'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; x.fillStyle = 'rgb(20,20,26)'; x.fillRect(0, 0, W, H); x.restore(); };
@@ -4640,7 +4854,7 @@
         if (occE && occE.length) { x = gg; occE.forEach(e => e()); x = L0; gg.save(); gg.setTransform(1, 0, 0, 1, 0, 0); gg.globalCompositeOperation = 'destination-out'; gg.drawImage(S2, X0, Y0, bw, bh, X0, Y0, bw, bh); gg.restore(); ex.save(); ex.setTransform(1, 0, 0, 1, 0, 0); ex.globalCompositeOperation = 'lighter'; ex.drawImage(G, X0, Y0, bw, bh, X0, Y0, bw, bh); ex.restore(); } });
     } else objs.forEach(drawOne);
     function drawItem(it) {
-      const { tf, bd, rot, t } = it, P = (u, v, zz) => { const [a, b] = tf(u, v); return iso(a, b, zz); }, shapes = [];
+      const ISO0 = ISO_R, { tf, bd, rot, t } = it, zo = it.zoff || 0, iso = zo ? (i, j, zz = 0) => ISO0(i, j, zz + zo) : ISO0, P = (u, v, zz) => { const [a, b] = tf(u, v); return iso(a, b, zz); }, shapes = [];
       const vis = face => { const n = NORMAL[face][rot]; return n === '+x' || n === '+y'; };
       const list = bd.parts.map(p => Object.assign({ wb: worldBox(p, tf) }, p));
       let occG = null; const part = p => {
@@ -4648,6 +4862,13 @@
         if (p.t === 'box') shapes.push(...drawBox(x, iso, p, b, P, face => { const n = NORMAL[face][rot]; return n === '+x' || n === '+y' ? n : null; }, night ? (pts, g) => emit.push(() => { x.save(); x.globalCompositeOperation = 'lighter'; if (typeof g === 'string' && g.slice(0, 2) === 'c:') { x.globalAlpha = .42; poly(x, pts, g.slice(2)); x.restore(); return; } x.globalAlpha = g === 'pearl' ? .5 : g === 'warm' ? .62 : g === 'gold' ? .34 : g === 'gold2' ? .16 : g === 'soft' ? .14 : g === 'soft2' ? .26 : .32; poly(x, pts, g === 'pearl' ? '#f0f4ff' : g === 'warm' ? '#ffc56a' : g === 'gold' || g === 'gold2' ? '#ffcf6a' : g === 'soft' ? '#ffcf9a' : g === 'soft2' ? '#ffe2b8' : '#6f8fc8'); x.restore(); }) : null));   // gold：金箔屏風的金底晚上反光（2026-12-07）   // warm：和紙燈的紙面（2026-12-03），其他是螢幕的冷光
         else if (p.t === 'fn') { const [a, c] = P(p.u, p.v, p.z); p.draw(x, Math.round(a), Math.round(c), night, (u, v, zz) => P(u, v, zz)); if (night && p.glow) emit.push(() => p.glow(x)); shapes.push(p.hit ? p.hit(P) : [[a - 8, c - (p.z1 - p.z0) - 4], [a + 8, c - (p.z1 - p.z0) - 4], [a + 8, c + 3], [a - 8, c + 3]]); }
         else if (p.t === 'disc') shapes.push(discDraw(x, P, p));
+        else if (p.t === 'rack') {   // 開放式衣桿（2026-12-09）：放進去的衣服一件件掛在桿子上（衣架、一塊衣服的顏色；上衣短、外套和連身長）
+          const list2 = t.id === '_ghost' ? [] : X.wrStacks(s, t.id), cols = [];
+          list2.forEach(st => { const cl = X.CLOTH[st.key]; if (!cl) return; const cc = (cl.colors[st.c] || cl.colors[0]).sw || '#b07f50', len = cl.cat === '外套' || /連身/.test(cl.cat) ? 13 : cl.cat === '下身' ? 10 : 8; for (let q2 = 0; q2 < Math.min(st.qty || 1, 3); q2++) cols.push([cc, len]); });
+          const n = Math.min(cols.length, p.n);
+          for (let i = 0; i < n; i++) { const u = p.u0 + (i + .5) * (p.u1 - p.u0) / Math.max(n, 7), [a, c] = P(u, p.v, p.zr), A = Math.round(a), Cc = Math.round(c), [cc, len] = cols[i];
+            x.fillStyle = '#5a5f63'; x.fillRect(A, Cc, 1, 1); x.fillRect(A - 2, Cc + 1, 5, 1); x.fillStyle = cc; x.fillRect(A - 2, Cc + 2, 5, len); x.fillStyle = sh(cc, -.22); x.fillRect(A + 2, Cc + 2, 1, len); x.fillStyle = sh(cc, .15); x.fillRect(A - 2, Cc + 2, 1, len - 1); }
+        }
         else if (p.t === 'case') {   // 展示櫃：藏品擺在層板上，外面一層玻璃
           const hold = X.HOLD[t.key], list2 = t.id === '_ghost' ? [] : X.caseItems(s, t.id), per = Math.ceil(hold.n / p.rows);
           list2.forEach(itm => { const row = Math.floor(itm.at / per), col = itm.at % per, u = p.u0 + (col + .5) * (p.u1 - p.u0) / per, v = (p.v0 + p.v1) / 2, zz = p.z0 + 1 + row * (p.hh - 4) / p.rows;
@@ -4740,6 +4961,7 @@
       paintWall(x, on, a0, a1, z0, z1, picFn(k, a1 - a0, z1 - z0, c));
     } else {
       const bd = build(k, c, false), tf = xform(0, 0, 0, f.w, f.h), P = (u, v, zz) => { const [a, b] = tf(u, v); return iso(a, b, zz); };
+      if (k === 'cl8') { poly(x, [iso(-.05, 0, 0), iso(f.w + .05, 0, 0), iso(f.w + .05, 0, 37), iso(-.05, 0, 37)], '#efe6d2'); poly(x, [iso(-.05, -.12, 37), iso(f.w + .05, -.12, 37), iso(f.w + .05, 0, 37), iso(-.05, 0, 37)], '#dcd0b8'); }   // 雙人洗手台（第二輪審稿）：鏡子浮在空中，小圖後面補一小片牆
       // 小圖也畫地上的影子（2026-11-27 審稿：白、米色的家具在商店的米白底上看不見）
       if (f.kind !== 'rug' && f.kind !== 'rugone') { const s2 = .22; const sc = TH_DARK[k] ? 'rgba(40,28,18,.3)' : 'rgba(40,28,18,.18)'; (shadowRects(k) || [[0, 0, f.w, f.h]]).forEach(([x0, y0, x1, y1]) => { const sm = SHADOW[k] ? 0 : ['plant1', 'plant2', 'plant3'].includes(k) ? .3 : .06; if (SH_ROUND[k]) shadowEll(x, iso, x0, y0, x1, y1, s2, sc); else poly(x, [iso(x0 + sm + s2, y0 + sm + s2 * .4), iso(x1 - sm + s2, y0 + sm + s2 * .4), iso(x1 - sm + s2, y1 - sm + s2), iso(x0 + sm + s2, y1 - sm + s2)], sc); }); }
       const list = backLast(orderParts(bd.parts.map(p => Object.assign({ wb: worldBox(p, tf) }, p))), 0);

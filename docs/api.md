@@ -298,3 +298,9 @@
 - `Saves` 存檔拆格：`SAVE_CHUNK`、`SAVE_EXTRA_COL`、`SAVE_EXTRA_N`、`SAVES_W`、`saveSplit()`、`saveJoin()`；`findSave` 讀整列 A～Z、`writeIsland` 寫整列；`ISLAND_SAVE_MAX` 45,000 → 544,000；`visitCachePut` 最多 4 段 → 8 段。
 - **兩個檔案都要重貼**：`Code.gs` 和 `XiaodaoRules.gs`，再部署新版本。
 
+## 2026-12-09 家的開關改成數字、陸的家具（版本 `2026-12-09a`）
+
+- `MANSION_OPEN`、`mansionAllowed()` 拿掉，改成 `HOUSE_OPEN_MAX`（現在 5）和 `houseMaxFor(lineId)`（試玩名單是 7）。`islandAct` 每次呼叫規則 `setHouseMax(houseMaxFor(...))`：家的 `closedFrom`、電梯外觀後面十款（`LIFTS.closed`，跟陸）、陸的家具和地板壁紙（`m6`）、柒的（`m7`）。家蓋到開放的那一階以後送 `build house` 回「家的下一階還沒開放」。
+- 規則 `FURN` 多 18 件（`ot1`～`ot11`、`cl1`～`cl7`，帶 `m6`）、`HOLD` 多 `cl1`（藏品 6）、`cl4`（衣服 12）、`FLOORS` 23 柚木甲板、`PAPERS` 22 大理石牆；`deco` 動作對還沒開賣的（`closed`）回「還沒開賣」。
+- **兩個檔案都要重貼**：`Code.gs` 和 `XiaodaoRules.gs`。
+

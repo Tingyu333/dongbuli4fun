@@ -152,9 +152,40 @@
   const SHADOW_D = { wall: 3, rug: 0, rugone: 0, pic: 0 };
   // 一件家具畫成一張小圖（轉好方向）：回 canvas
   const tileCache = new Map();
+  // 2026-12-09 陸的家具（戶外 ot1～11、三樓 cl1～7）從正上方看的小圖：R(x, y, 寬, 高, 色)、w × h 顆（一格 10 顆，背在上面 y = 0）、sw 款式色、n 款式名
+  const FLAT6 = {
+    ot1: (R, w, h, sw, n) => { R(0, 0, w, h, '#7c5230'); R(1, 1, w - 2, h - 2, '#a8784a'); for (let y = 3; y < h - 1; y += 3) R(1, y, w - 2, 1, '#8a5a36'); R(2, 1, w - 4, 7, sw); R(2, 9, w - 4, h - 11, sw); if (n === '藍白條紋') for (let x2 = 2; x2 < w - 2; x2 += 2) R(x2, 1, 1, h - 3, '#f2efe6'); R(2, 8, w - 4, 1, '#7c5230'); },
+    ot2: (R, w, h, sw, n) => { for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const dx = x2 + .5 - w / 2, dy = y + .5 - h / 2, d = Math.hypot(dx, dy); if (d > w / 2 - .5) continue; const seg = Math.floor(((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2)) * 8); R(x2, y, 1, 1, d > w / 2 - 1.5 ? '#5a5650' : n === '藍白條紋' && seg % 2 ? '#f2efe6' : seg % 2 ? sw : shade(sw, .08)); } R(w / 2 - 1, h / 2 - 1, 2, 2, '#e9e3d6'); },
+    ot3: (R, w, h, sw) => { R(0, 0, w, 10, '#5a5f63'); R(0, 0, 10, h, '#5a5f63'); R(3, 3, w - 6, 7, sw); R(3, 3, 7, h - 6, sw); for (let x2 = 13; x2 < w - 3; x2 += 11) R(x2, 3, 1, 7, '#a8a296'); for (let y = 19; y < h - 3; y += 9) R(3, y, 7, 1, '#a8a296'); R(0, 0, w, 3, '#4a4f53'); R(0, 0, 3, h, '#4a4f53'); R(20, 18, 21, 13, '#7c5230'); R(21, 19, 19, 11, '#a8784a'); R(28, 23, 5, 3, '#f2efe6'); },
+    ot4: (R, w, h) => { R(0, 0, w, h, '#ece8df'); R(1, 1, w - 2, h - 2, '#f8f6f1'); [[0, 0], [w - 2, 0], [0, h - 2], [w - 2, h - 2]].forEach(([x2, y]) => R(x2, y, 2, 2, '#d6d1c7')); R(5, 5, w - 10, h - 10, '#e0dbd0'); R(6, 6, w - 12, h - 12, '#fbf8f1'); R(7, 7, 7, 3, '#efe6d2'); R(16, 7, 7, 3, '#efe6d2'); R(8, 17, w - 16, 6, '#cfe0ea'); },
+    ot5: (R, w, h, sw, n) => { const wd = n === '白' ? '#efe9dc' : '#a8784a'; R(0, 0, w, 4, '#7c5230'); R(0, 4, w, 7, wd); R(0, 4, w, 2, '#e6e1d6'); [[5, 13], [20, 13]].forEach(([x2, y]) => { R(x2, y, 5, 5, '#7c5230'); R(x2 + 1, y + 1, 3, 3, '#a8784a'); }); },
+    ot6: (R, w, h, sw) => { R(0, 0, w, h, shade(sw, -.2)); R(1, 1, w - 2, h - 2, sw); R(4, 8, w - 8, 4, '#2a2622'); for (let x2 = 5; x2 < w - 5; x2 += 2) R(x2, 9, 1, 2, x2 % 4 ? '#f08a2c' : '#f6c24e'); },
+    ot7: (R, w, h, sw) => { R(1, 1, w - 2, h - 2, '#8e8a84'); for (let x2 = 2; x2 < w - 2; x2 += 2) R(x2, 2, 1, h - 4, '#5a5f63'); R(4, 2, 2, 3, sw); R(3, 5, 4, 3, '#8e9396'); },
+    ot8: (R, w, h, sw) => { for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const d = Math.hypot(x2 + .5 - w / 2, y + .5 - h / 2); if (d < w / 2 - .3 && d > 1.6) R(x2, y, 1, 1, d > w / 2 - 1.3 ? shade(sw, -.2) : sw); else if (d <= 1.6) R(x2, y, 1, 1, '#5fa8b8'); } R(4, 7, 2, 3, sw); R(4, 8, 1, 1, '#2c2c2c'); },
+    ot9: (R, w, h, sw) => { R(2, 2, 6, 6, sw); [[1, 3], [3, 1], [5, 2], [6, 5], [2, 6], [4, 4]].forEach(([x2, y]) => R(x2, y, 3, 3, '#8ea47a')); R(3, 3, 1, 1, '#4a3a5e'); R(6, 6, 1, 1, '#4a3a5e'); },
+    ot10: (R, w, h, sw) => { R(2, 2, 6, 6, sw); [[1, 3], [3, 1], [5, 2], [6, 5], [2, 6], [4, 4]].forEach(([x2, y]) => R(x2, y, 3, 3, '#4f8a3a')); R(3, 3, 2, 2, '#f2d24a'); R(6, 6, 2, 2, '#f2d24a'); },
+    ot11: (R, w, h, sw, n) => { [5, 15, 25].forEach(x2 => { R(x2 - 2, 3, 4, 4, '#8e8a84'); R(x2 - 1, 4, 2, 2, '#7c5a3a'); }); R(5, 5, 20, 1, '#3d3a35'); for (let x2 = 6; x2 < 25; x2 += 3) R(x2, 6, 1, 1, n === '彩色' ? ['#e0442e', '#f0c24a', '#5fc66a', '#4fb6e0'][(x2 / 3 | 0) % 4] : '#f6e7b0'); },
+    cl1: (R, w, h, sw, n) => { const wd = n === '白' ? '#efe9dc' : '#6e4a30'; R(0, 0, w, h, shade(wd, -.2)); R(1, 1, w - 2, h - 2, wd); R(3, 3, w - 6, h - 6, '#3a2f4a'); R(3, 3, w - 6, 1, '#dfeef2'); [[6, 6, '#c9a24a'], [12, 8, '#c3c8c9'], [8, 12, '#e0a8b0']].forEach(([x2, y, cc]) => R(x2, y, 2, 2, cc)); },
+    cl2: (R, w, h, sw, n) => { const wd = n === '胡桃木' ? '#6e4a30' : '#efe9dc'; R(0, 0, w, 9, wd); R(0, 8, w, 1, shade(wd, -.25)); const SH = ['#3d4246', '#a8473c', '#c9a54e', '#45557a', '#e9e3d6', '#7d5a3a']; for (let x2 = 2; x2 < w - 2; x2 += 4) { R(x2, 2, 1, 5, SH[(x2 / 4 | 0) % 6]); R(x2 + 2, 2, 1, 5, SH[(x2 / 4 | 0) % 6]); } },
+    cl3: (R, w, h, sw, n) => { const fr = n === '黑框' ? '#3d4246' : '#c9a24a'; R(2, 4, 6, 2, fr); R(3, 4, 4, 1, '#cfe2e8'); R(4, 6, 2, 3, shade(fr, -.2)); },
+    cl4: (R, w, h, sw, n) => { const mt = n === '黃銅' ? '#c9a24a' : '#3d4246'; R(1, 1, 2, 7, mt); R(w - 3, 1, 2, 7, mt); R(2, 4, w - 4, 1, mt); const cs = ['#f3f1ec', '#45557a', '#a8473c', '#c9b48a', '#3d4246', '#7d9a8c']; for (let x2 = 4; x2 < w - 4; x2 += 3) R(x2, 3, 2, 3, cs[(x2 / 3 | 0) % 6]); },
+    cl5: (R, w, h, sw) => { R(0, 0, w, h, shade(sw, -.25)); R(1, 1, w - 2, h - 2, sw); R(1, 1, w - 2, 1, shade(sw, .15)); [5, 10, 15].forEach(x2 => R(x2, 4, 1, 1, shade(sw, -.3))); },
+    cl6: (R, w, h, sw) => { R(0, 0, w, h, '#c9a24a'); R(1, 1, w - 2, h - 2, sw); R(1, 1, w - 2, 1, shade(sw, .18)); R(10, 2, 6, 7, '#45557a'); },
+    ot12: (R, w, h, sw) => { R(1, 1, w - 2, h - 2, sw); R(2, 2, w - 4, h - 4, '#2a2622'); for (let x2 = 3; x2 < w - 3; x2 += 2) R(x2, 3, 1, h - 6, x2 % 4 ? '#c84a2a' : '#5a4a42'); [4, 8, 12].forEach(x2 => R(x2, 3, 2, h - 6, '#a8473c')); },
+    cl8: (R, w, h, sw, n) => { const cab = n === '白石' ? '#e6e0d4' : '#6e4a30'; R(0, 1, w, 8, '#f6f4ef'); R(0, 8, w, 1, cab); [7, 23].forEach(x2 => { R(x2 - 3, 3, 6, 4, '#c6d4da'); R(x2, 1, 1, 2, '#c3c8c9'); }); R(14, 3, 2, 2, '#5e8a46'); },
+    cl7: (R, w, h, sw) => { R(1, 1, w - 2, h - 2, shade(sw, -.25)); R(2, 2, w - 4, h - 4, sw); R(4, 7, 3, 2, '#c3c8c9'); R(5, 7, 1, 1, '#2c2c2c'); },
+  };
+  function shade(c, f) { const a = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), b = f > 0 ? a.map(v => v + (255 - v) * f) : a.map(v => v * (1 + f)); return '#' + b.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
   function tile(k, c, rot, night) {
     const f = X.FURN[k], col = f.colors[c] || f.colors[0], src = night && col.nt ? col.nt : col.d, id = k + c + rot + (night && col.nt ? 'n' : '');
     if (tileCache.has(id)) return tileCache.get(id);
+    if (!src && FLAT6[k]) {   // 2026-12-09 陸的家具：平面圖畫一張從正上方看的小圖（沒轉之前畫，再轉方向）
+      const w0 = f.w * 10, h0 = f.h * 10, c0 = document.createElement('canvas'); c0.width = w0; c0.height = h0; const g = c0.getContext('2d'), R2 = (xx, yy, ww, hh, cc) => { g.fillStyle = cc; g.fillRect(xx, yy, ww, hh); };
+      FLAT6[k](R2, w0, h0, col.sw || '#b07f50', col.n);
+      const rw = rot & 1 ? h0 : w0, rh = rot & 1 ? w0 : h0, r = document.createElement('canvas'); r.width = rw; r.height = rh; const x = r.getContext('2d'); x.imageSmoothingEnabled = false;
+      if (rot === 1) { x.translate(rw, 0); x.rotate(Math.PI / 2); } else if (rot === 2) { x.translate(rw, rh); x.rotate(Math.PI); } else if (rot === 3) { x.translate(0, rh); x.rotate(-Math.PI / 2); }
+      x.drawImage(c0, 0, 0); tileCache.set(id, r); return r;
+    }
     if (!src) {   // 2026-12-03 新家具沒有拼圖：平面圖用一塊色塊（深一點的邊）代替
       const w0 = f.w * 10, h0 = f.kind === 'pic' ? 16 : Math.max(1, f.h) * 10, rw0 = rot & 1 ? h0 : w0, rh0 = rot & 1 ? w0 : h0, r0 = document.createElement('canvas'); r0.width = rw0; r0.height = rh0; const x0 = r0.getContext('2d');
       x0.fillStyle = '#5a4a3a'; x0.fillRect(0, 0, rw0, rh0); x0.fillStyle = col.sw || '#b07f50'; x0.fillRect(1, 1, rw0 - 2, rh0 - 2); x0.fillStyle = 'rgba(255,255,255,.25)'; x0.fillRect(1, 1, rw0 - 2, 1);

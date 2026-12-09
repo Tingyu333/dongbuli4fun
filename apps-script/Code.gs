@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-08h';
+var BACKEND_VERSION = '2026-12-09a';
 
 var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5417,11 +5417,11 @@ var ISLAND_SAVE_MAX = SAVE_CHUNK * (SAVE_EXTRA_N + 1);   // 存檔最多幾個�
 //   開放時改 true、重新部署，網頁 xiaodao.html 的 RESORT_OPEN 一起改。蓋好的照常收租、算身價、前夫偷得到
 var RESORT_OPEN = false;
 function resortAllowed(lineId) { return RESORT_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
-// 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：還沒開放。
-//   關著的時候只有指令碼屬性 VISIT_TESTERS（逗號分隔的玩家代號）名單裡的人能升到陸；其他人規則設 FAC.house.closedFrom = 6（看到「已經是最高級了」、不能蓋）。
-//   已經是陸的照常升柒、收租、算身價。開放時改 true、重新部署，網頁 xiaodao.html 的 MANSION_OPEN 一起改。
-var MANSION_OPEN = false;
-function mansionAllowed(lineId) { return MANSION_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）。
+//   5：陸、柒都關；6：陸開、柒關；7：都開。指令碼屬性 VISIT_TESTERS（逗號分隔的玩家代號）名單裡的人一路到 7。網頁 xiaodao.html 的 HOUSE_OPEN_MAX 要一樣。
+//   規則 setHouseMax()：FAC.house.closedFrom、電梯外觀後面十款（跟陸）、陸的家具和地板壁紙（m6）、柒的（m7，例如苔庭）。已經蓋到、買到的照常收租、算身價、擺
+var HOUSE_OPEN_MAX = 5;
+function houseMaxFor(lineId) { return visitTesters().indexOf(playerKey(lineId)) >= 0 ? 7 : HOUSE_OPEN_MAX; }
 // 屏風一批（2026-12-07，規則 XiaodaoRules.gs 的 FURN 裡帶 screen: 1）：2026-12-08 15:57 使用者說「上線」開賣；改 false 就只有 VISIT_TESTERS 名單的人買得到，網頁 xiaodao.html 的 SCREEN_ON 一起改。已經買了的照常擺
 var SCREEN_OPEN = true;
 function screenAllowed(lineId) { return SCREEN_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
@@ -5501,8 +5501,7 @@ function islandAct(input) {
     if (!p) return { result: 'unauthorized' };
     if (rev !== rec.rev) { m.rent = R.rentSettle(m.rent, rec.data, now); return islandOut(rec, { result: 'conflict', wallet: walletView(p) }); }
     if (R.FAC.resort) R.FAC.resort.closed = !resortAllowed(g.lineId);
-    R.FAC.house.closedFrom = mansionAllowed(g.lineId) ? 0 : 6;   // 家的陸、柒還沒開放（2026-12-08）
-    R.LIFTS.closed = !mansionAllowed(g.lineId);   // 電梯外觀後面十款（2026-12-08）跟陸、柒一起開
+    var houseMax = R.setHouseMax(houseMaxFor(g.lineId));   // 家最高開放到第幾階（2026-12-09）：closedFrom、電梯外觀後面十款、陸柒的家具和地板壁紙
     { var scrShut = !screenAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].screen) R.FURN[k].closed = scrShut; }); }   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
     var results = [], stop = -1, err = '', got = 0, spentNow = 0, logs = [];   // logs：小島帳本（2026-12-08）這次要記的列，最後一次寫進 IslandLog
     for (var i = 0; i < acts.length; i++) {
@@ -5519,7 +5518,7 @@ function islandAct(input) {
         continue;
       }
       if (a.t === 'build' && String(a.k || '') === 'resort' && !resortAllowed(g.lineId)) { stop = i; err = '度假村還沒開放'; break; }
-      if (a.t === 'build' && String(a.k || '') === 'house' && R.level(rec.data, 'house') === 5 && !mansionAllowed(g.lineId)) { stop = i; err = '家的下一階還沒開放'; break; }
+      if (a.t === 'build' && String(a.k || '') === 'house' && R.level(rec.data, 'house') >= 5 && R.level(rec.data, 'house') >= houseMax && R.level(rec.data, 'house') < R.FAC.house.levels.length) { stop = i; err = '家的下一階還沒開放'; break; }
       var r = R.apply(rec.data, a, p.money, Math.random);
       if (!r.ok) { stop = i; err = r.err || '做不到'; break; }
       var cost = Math.round(Number(r.cost) || 0);

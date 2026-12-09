@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：9b8511871f（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '9b8511871f';
+// 版本：4c40255d70（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '4c40255d70';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -307,6 +307,28 @@ var XIAODAO_RULES_VER = '9b8511871f';
     scr10: { name: '霧面玻璃屏風', cat: '屏風', screen: 1, tier: '豪華', note: '黑鐵框，看得到人影，看不到在幹嘛', w: 2, h: 1, kind: 'four', price: 38000, colors: [{ n: '原色', sw: '#3a3530' }] },
     scr13: { name: '黑漆螺鈿屏風', cat: '屏風', screen: 1, tier: '豪華', note: '黑漆上嵌著貝殼片，晚上會閃一閃', w: 3, h: 1, kind: 'four', price: 98000, colors: [{ n: '原色', sw: '#3a3430' }] },
     scr14: { name: '刺繡花鳥座屏', cat: '屏風', screen: 1, tier: '高級', note: '絹布上繡著牡丹和小鳥，一針一針繡出來的', w: 2, h: 1, kind: 'four', price: 36000, colors: [{ n: '原色', sw: '#7a3a2a' }] },
+    // 2026-12-09 陸「三層豪宅」的家具（企劃 docs/plans/jiayuan/mansion/mansion.md 第五節；使用者：柒先緩緩，先準備陸）：m6 跟著家最高開放到第幾階（setHouseMax），
+    //   沒開到陸的時候一般人買不到、商店看不到，試玩看得到。戶外（頂樓露台、之後的庭園都能擺）、三樓（海景套房、衣帽間、主浴）。豪華照舊要先有「兩層洋房」
+    ot1: { name: '柚木躺椅', cat: '戶外', m6: 1, tier: '高級', note: '躺下去才發現，曬太陽也是要錢的', w: 1, h: 3, kind: 'four', price: 6800, colors: [{ n: '白墊', sw: '#efe9dc' },{ n: '藍白條紋', sw: '#5f80a8' }] },
+    ot2: { name: '泳池大陽傘', cat: '戶外', m6: 1, tier: '高級', note: '剛好遮住一張躺椅，其他人自己想辦法', w: 2, h: 2, kind: 'one', price: 5500, colors: [{ n: '米白', sw: '#efe6d2' },{ n: '海軍藍', sw: '#34476e' },{ n: '藍白條紋', sw: '#7fa0c8' }] },
+    ot3: { name: '戶外 L 型沙發組', cat: '戶外', m6: 1, tier: '豪華', note: '坐得下十個人，平常只有自己坐角落。戶外款淋雨也不心疼，所以比較便宜', w: 5, h: 4, kind: 'four', price: 48000, colors: [{ n: '灰白', sw: '#dcd8d0' },{ n: '沙色', sw: '#d9c6a0' }] },
+    ot4: { name: '白紗涼亭', cat: '戶外', m6: 1, tier: '豪華', note: '裡面一張日光床、頂上一盞小燈。風一吹紗會飄，很像有錢人的廣告', w: 4, h: 4, kind: 'one', price: 68000, colors: [{ n: '白紗', sw: '#f6f3ec' }] },
+    ot5: { name: '泳池邊吧檯', cat: '戶外', m6: 1, tier: '高級', note: '附兩張高腳椅。調酒師要另外請', w: 3, h: 2, kind: 'wall', price: 12000, colors: [{ n: '柚木', sw: '#a8784a' },{ n: '白', sw: '#efe9dc' }] },
+    ot6: { name: '火盆桌', cat: '戶外', m6: 1, tier: '高級', note: '晚上有火光。棉花糖要自己帶', w: 2, h: 2, kind: 'one', price: 9800, colors: [{ n: '石灰', sw: '#b9b2a4' },{ n: '深灰', sw: '#5a5f63' }] },
+    ot7: { name: '戶外淋浴柱', cat: '戶外', m6: 1, tier: '平價', note: '下泳池前沖一下。其實沒人沖', w: 1, h: 1, kind: 'four', price: 1800, colors: [{ n: '柚木', sw: '#a8784a' },{ n: '不鏽鋼', sw: '#c3c8c9' }] },
+    ot8: { name: '充氣火鶴泳圈', cat: '戶外', m6: 1, float: 1, tier: '平價', note: '全家最貴的地方，放最便宜的東西。可以直接丟進泳池漂', w: 1, h: 1, kind: 'four', price: 800, colors: [{ n: '粉紅', sw: '#f29ab4' },{ n: '金色', sw: '#e8c35a' }] },
+    ot9: { name: '橄欖樹盆栽', cat: '戶外', m6: 1, tier: '平價', note: '結了橄欖也不會醃', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '陶盆', sw: '#c96f4a' },{ n: '白盆', sw: '#efe9dc' }] },
+    ot10: { name: '檸檬樹盆栽', cat: '戶外', m6: 1, tier: '平價', note: '一年結三顆，每顆都很珍惜', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '陶盆', sw: '#c96f4a' },{ n: '白盆', sw: '#efe9dc' }] },
+    ot11: { name: '木樁燈串', cat: '戶外', m6: 1, tier: '平價', note: '晚上會亮。白天看起來像曬衣繩，哪裡都能擺', w: 3, h: 1, kind: 'four', price: 1500, colors: [{ n: '暖白', sw: '#f6e7b0' },{ n: '彩色', sw: '#e0903a' }] },
+    cl1: { name: '衣帽間中島', cat: '更衣', m6: 1, tier: '豪華', note: '可以放藏品。手錶比出門的次數多', w: 3, h: 2, kind: 'four', price: 58000, colors: [{ n: '胡桃木', sw: '#6e4a30' },{ n: '白', sw: '#efe9dc' }] },
+    cl2: { name: '整面鞋牆', cat: '更衣', m6: 1, tier: '高級', note: '鞋子比衣服多，腳只有兩隻', w: 3, h: 1, kind: 'wall', price: 12000, colors: [{ n: '白', sw: '#efe9dc' },{ n: '胡桃木', sw: '#6e4a30' }] },
+    cl3: { name: '全身鏡', cat: '更衣', m6: 1, tier: '平價', note: '出門前的最後一道關卡', w: 1, h: 1, kind: 'four', price: 1800, colors: [{ n: '金框', sw: '#c9a24a' },{ n: '黑框', sw: '#3d4246' }] },
+    cl4: { name: '開放式衣桿', cat: '更衣', m6: 1, tier: '高級', note: '可以放衣服，掛起來看得到。看得到就會想再買', w: 3, h: 1, kind: 'wall', price: 8000, colors: [{ n: '黑鐵', sw: '#3d4246' },{ n: '黃銅', sw: '#c9a24a' }] },
+    cl5: { name: '更衣凳', cat: '更衣', m6: 1, tier: '平價', note: '絨布軟墊、四隻木腳。坐下來穿襪子', w: 2, h: 1, kind: 'four', price: 2400, colors: [{ n: '灰藍', sw: '#7f93a8' },{ n: '粉', sw: '#e0a8b0' },{ n: '墨綠', sw: '#3f6b55' }] },
+    cl6: { name: '床尾凳', cat: '更衣', m6: 1, tier: '高級', note: '放衣服的地方，比衣櫃常用', w: 3, h: 1, kind: 'four', price: 4800, colors: [{ n: '米白皮', sw: '#e9dcc3' },{ n: '焦糖皮', sw: '#a8683a' }] },
+    cl7: { name: '保險箱', cat: '更衣', m6: 1, tier: '高級', note: '前夫的備份鑰匙打不開這個。可惜租金不放在這裡', w: 1, h: 1, kind: 'four', price: 6600, colors: [{ n: '墨綠', sw: '#3f5a4a' },{ n: '黑', sw: '#3d4246' }] },
+    ot12: { name: '頂樓烤肉爐', cat: '戶外', m6: 1, tier: '平價', note: '蓋了三層樓，最常用的還是這台', w: 2, h: 1, kind: 'four', price: 2800, colors: [{ n: '鏽鐵', sw: '#8a5a3a' },{ n: '藍漆', sw: '#3f6fa8' }] },   // 第二輪審稿：對半切的油桶加鐵網（跟中秋的炭烤烤肉爐分開）
+    cl8: { name: '雙人洗手台', cat: '浴室', m6: 1, tier: '高級', note: '兩個洗臉盆、兩面鏡子。早上不用排隊，吵架照吵', w: 3, h: 1, kind: 'wall', price: 16800, colors: [{ n: '白石', sw: '#efe9df' },{ n: '胡桃木', sw: '#6e4a30' }] },
     // 2026-12-03 聖誕系列 21 件（使用者：完整系列、湊 20 件，審稿後加一款 4×3 大地毯；12 月整個月賣、明年 12 月再回來；買到的永遠留著）：season: 'xmas'，商店「聖誕」分頁只有 12 月看得到，買的時候照台灣日期檢查（seasonOpen）
     xmas1: { name: '大聖誕樹', cat: '聖誕', season: 'xmas', tier: '高級', note: '晚上彩燈會亮', w: 2, h: 2, kind: 'one', price: 12000, colors: [{ n: '綠・彩燈', sw: '#4f7a3e' },{ n: '綠・暖白燈', sw: '#5e8a46' },{ n: '白・金', sw: '#efe9df' }] },
     xmas2: { name: '桌上小聖誕樹', cat: '聖誕', season: 'xmas', tier: '平價', note: '小圓桌上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '綠', sw: '#5e8a46' },{ n: '白', sw: '#efe9df' }] },
@@ -472,10 +494,10 @@ var XIAODAO_RULES_VER = '9b8511871f';
   const zodiacOf = y => (y - 2020 + 1200) % 12;   // 2020 鼠 → 0；2027 羊 → 7
   const seasonOpen = (k, now, f) => { if (!k || !SEASONS[k]) return true; if (k === 'cny') { const y = cnyYear(now); return !!y && (f == null || f.zodiac == null || zodiacOf(y) === f.zodiac); } if (SEASONS[k].lunar) return !!lunarYear(k, now); return twMonth(now) === SEASONS[k].month; };
   // 地板、壁紙：木地板、米色條紋送的，其他買一次就每一間都能用
-  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }, { n: '燒杉木地板', p: 4000, season: 'halloween' }, { n: '南瓜格子磚', p: 3000, season: 'halloween' }, { n: '浴室防滑磚', p: 3500, furn2: 1 }, { n: '水泥粉光', p: 3000, furn2: 5 }, { n: '黑白棋盤磁磚', p: 3500, furn2: 5 }, { n: '地毯式', p: 4000, furn2: 5 }, { n: '苔庭', p: 6000, mansion: 1 }];
+  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }, { n: '燒杉木地板', p: 4000, season: 'halloween' }, { n: '南瓜格子磚', p: 3000, season: 'halloween' }, { n: '浴室防滑磚', p: 3500, furn2: 1 }, { n: '水泥粉光', p: 3000, furn2: 5 }, { n: '黑白棋盤磁磚', p: 3500, furn2: 5 }, { n: '地毯式', p: 4000, furn2: 5 }, { n: '苔庭', p: 6000, m7: 1 }, { n: '柚木甲板', p: 6800, m6: 1 }];
   // 樓梯樣式（2026-12-04）：整棟一起換（一樓樓梯、二樓樓梯口同一款），跟壁紙地板一樣買一次永久有；存在 deco 的 stairs（買過的）、stair（現在用的），沒有就是 0 原木
   const STAIRS = [{ n: '原木', p: 0 }, { n: '古早磨石子', p: 6800 }, { n: '和風檜木', p: 12000 }, { n: '鋼琴鍵', p: 18000 }, { n: '鐵件懸浮', p: 22000 }, { n: '書牆', p: 26000 }, { n: '黑鐵旋轉', p: 28000 }, { n: '溜滑梯', p: 36000 }, { n: '大理石', p: 48000 }, { n: '浣熊大王城堡石階', p: 66000 }];
-  const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }, { n: '青海波', p: 3000, season: 'duanwu' }, { n: '竹林', p: 3000, season: 'duanwu' }, { n: '銀河', p: 3500, season: 'qixi' }, { n: '藕粉雲紋', p: 3000, season: 'qixi' }, { n: '桂花', p: 3000, season: 'zhongqiu' }, { n: '秋夜', p: 3500, season: 'zhongqiu' }, { n: '紫夜蝙蝠', p: 3500, season: 'halloween' }, { n: '障子紅葉', p: 4000, season: 'halloween' }, { n: '白磁磚', p: 3000, furn2: 1 }, { n: '清水模', p: 3500, furn2: 5 }, { n: '木格柵', p: 4000, furn2: 5 }, { n: '黑板漆', p: 3000, furn2: 5 }];
+  const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }, { n: '青海波', p: 3000, season: 'duanwu' }, { n: '竹林', p: 3000, season: 'duanwu' }, { n: '銀河', p: 3500, season: 'qixi' }, { n: '藕粉雲紋', p: 3000, season: 'qixi' }, { n: '桂花', p: 3000, season: 'zhongqiu' }, { n: '秋夜', p: 3500, season: 'zhongqiu' }, { n: '紫夜蝙蝠', p: 3500, season: 'halloween' }, { n: '障子紅葉', p: 4000, season: 'halloween' }, { n: '白磁磚', p: 3000, furn2: 1 }, { n: '清水模', p: 3500, furn2: 5 }, { n: '木格柵', p: 4000, furn2: 5 }, { n: '黑板漆', p: 3000, furn2: 5 }, { n: '大理石牆', p: 8800, m6: 1 }];
   const STYLE0 = { floor: 1, paper: 0 };
   // 每一階的家有哪幾層、哪幾間（格數；block 是樓梯，不能擺）。同一個 id 的房間升級後還在，裡面的家具擺得下就留著
   // 樓梯（2026-11-27）：一樓客廳和二樓臥室都在 [9, 6, 2, 4]，上下對齊；一樓往北走上去，最下面一階前面留兩格
@@ -569,7 +591,7 @@ var XIAODAO_RULES_VER = '9b8511871f';
   const GACHA = { price: 3000, odds: { n: 60, r: 32, l: 7.5, key: 0.5 } };
   const RARE = { n: ['普通', '#c9c2b4'], r: ['稀有', '#c9a24a'], l: ['傳說', '#b33a2f'] };
   // 收納家具：衣櫃裝幾格衣服、展示櫃放幾件藏品（企劃書：衣櫃 12 格、玻璃小櫃 4 格、金框大展示櫃 8 格）
-  const HOLD = { store1: { t: 'wr', n: 12 }, store2: { t: 'wr', n: 18 }, store5: { t: 'case', n: 4 }, store6: { t: 'case', n: 8 } };
+  const HOLD = { store1: { t: 'wr', n: 12 }, store2: { t: 'wr', n: 18 }, store5: { t: 'case', n: 4 }, store6: { t: 'case', n: 8 }, cl1: { t: 'case', n: 6 }, cl4: { t: 'wr', n: 12 } };   // cl1 衣帽間中島、cl4 開放式衣桿（2026-12-09）
 
   const CLS_NAME = { garage: ['', '兩輪', '轎車', '跑車', '大車', '展示級'], dock: ['', '小船', '有馬達的船', '帆船', '遊艇', '展示級'], airfield: ['', '小飛行器', '直升機', '小飛機', '噴射機', '展示級'], launchpad: ['', '小型火箭', '中型火箭', '大型火箭'] };
 
@@ -845,7 +867,7 @@ var XIAODAO_RULES_VER = '9b8511871f';
     const lv = level(s, k), max = f.levels.length;
     if (lv >= max) return { ok: false, lv, max: true, why: '已經是最高級了' };
     if (f.closed && !lv) return { ok: false, lv, closed: true, why: `${f.name}還沒開放` };
-    if (f.closedFrom && lv < f.closedFrom && lv + 1 >= f.closedFrom) return { ok: false, lv, max: true, closed: true, why: '已經是最高級了' };   // 家的陸、柒還沒開放（2026-12-08）：看起來跟以前一樣是最高級   // 還沒開放的設施（度假村：網頁沒開放時、後端不在試玩名單時設 closed）；已經蓋了的照常升級
+    if (f.closedFrom && lv < f.levels.length && lv + 1 >= f.closedFrom) return { ok: false, lv, max: true, closed: true, why: '已經是最高級了' };   // 2026-12-09：已經超過開放的那一階（測試名單蓋到陸、後來名單拿掉）也不能再往上   // 家的陸、柒還沒開放（2026-12-08）：看起來跟以前一樣是最高級   // 還沒開放的設施（度假村：網頁沒開放時、後端不在試玩名單時設 closed）；已經蓋了的照常升級
     const nl = lv + 1, t = tierOf(s), cap = TIERS[t].cap[k] || 0, price = f.prices[nl - 1];
     const out = { lv, next: nl, name: f.levels[nl - 1], price };
     if (nl > cap) {
@@ -969,7 +991,17 @@ var XIAODAO_RULES_VER = '9b8511871f';
     { n: '浣熊大王御用', p: 150000, d: '按下去會聽到一聲「平身」。' },
     { n: '小吳鴨書櫃門', p: 42000, d: '書都是精裝的，小吳鴨疊的，不要抽。' },
   ];
-  const LIFT_BASE = 3;   // 前三款跟陸、柒一起；後面十款也跟著陸、柒的開關（沒開放時網頁只列前三款、後端擋）
+  const LIFT_BASE = 3;
+  // 家最高開放到第幾階（2026-12-09 使用者：「柒先緩緩，先準備陸」）：網頁 xiaodao.html、後端 Code.gs 各有一個 HOUSE_OPEN_MAX（數字要一樣），試玩名單、?preview 是 7。
+  //   5：陸、柒都關；6：陸開、柒關；7：都開。跟著開的：陸（m6）→ 電梯外觀後面十款、陸的家具和地板壁紙；柒（m7）→ 苔庭等。已經蓋到的照常（只擋新蓋、新買）
+  function setHouseMax(n) {
+    n = Math.max(5, Math.min(7, Math.floor(Number(n) || 5)));
+    FAC.house.closedFrom = n < 7 ? n + 1 : 0;   // facInfo：還沒到 closedFrom 的人看到「已經是最高級了」
+    LIFTS.closed = n < 6;
+    FURN_KEYS.forEach(k => { const f = FURN[k]; if (f.m6) f.closed = n < 6 ? 1 : 0; if (f.m7) f.closed = n < 7 ? 1 : 0; });
+    [FLOORS, PAPERS].forEach(L => L.forEach(x => { if (x.m6) x.closed = n < 6 ? 1 : 0; if (x.m7) x.closed = n < 7 ? 1 : 0; }));
+    return n;
+  }   // 前三款跟陸、柒一起；後面十款也跟著陸、柒的開關（沒開放時網頁只列前三款、後端擋）
   const liftHouse = s => floorsOf(s).some(fl => fl.rooms.some(r => (r.block || []).some(b => b[4] === 'lift')));
   const hasLift = (s, i) => !!LIFTS[i] && (!LIFTS[i].p || (deco(s).lifts || []).includes(i));
   const liftGiftLeft = s => (deco(s).stairs || []).some(i => STAIRS[i] && STAIRS[i].p > 0) && !Number.isInteger(deco(s).liftGift);
@@ -1264,6 +1296,7 @@ var XIAODAO_RULES_VER = '9b8511871f';
       if (!list[i]) return { ok: false, err: '沒有這種' };
       const owned = isF ? hasFloor(s, i, rid) : hasPaper(s, i, rid), cost = owned ? 0 : list[i].p;
       if (!owned && list[i].season && !seasonOpen(list[i].season)) return { ok: false, err: `${SEASONS[list[i].season].name}限定，${SEASONS[list[i].season].when}才買得到` };
+      if (!owned && list[i].closed) return { ok: false, err: '還沒開賣' };   // 陸、柒的地板壁紙（2026-12-09）跟著 setHouseMax
       if (!(money >= cost)) return { ok: false, err: '錢包不夠' };
       if (!owned) { let d = s.items.find(t => t.key === 'deco'); if (!d) { d = { id: 'deco', key: 'deco', floors: [], papers: [] }; s.items.push(d); } (isF ? d.floors : d.papers).push(i); }
       let st = s.items.find(t => t.key === 'style' && t.room === rid); if (!st) { st = Object.assign({ id: 'style-' + rid, key: 'style', room: rid }, styleDefault(s, rid)); s.items.push(st); }
@@ -1350,7 +1383,7 @@ var XIAODAO_RULES_VER = '9b8511871f';
   }
   const worth = s => worthParts(s).total;
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis
