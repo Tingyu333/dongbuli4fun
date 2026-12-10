@@ -881,7 +881,7 @@
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
         //   5：陸、柒都關；6：陸開、柒關；7：都開。後端 Code.gs 的 HOUSE_OPEN_MAX 要一樣。?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人蓋）一路到 7。
         //   跟著陸開的：電梯外觀後面十款、陸的家具和地板壁紙；跟著柒開的：苔庭等。規則 setHouseMax() 設好 closedFrom、closed（已經蓋到、買到的照常）
-        const HOUSE_OPEN_MAX = 5;
+        const HOUSE_OPEN_MAX = 6;   // 2026-12-10 18:06 使用者說「上線」：陸開、柒照舊關著
         const HOUSE_MAX = X.setHouseMax(PREVIEW || BETA ? 7 : HOUSE_OPEN_MAX);
         const VISIT_Q = VISIT_ON ? new URLSearchParams(location.search).get('visit') : null;   // 網址 ?visit=玩家代號（random 或空的＝搭船隨便逛）
         // 這一頁的網址（帶著試玩、beta、試玩的季節）：visit 給了就是去那座島，not 是換一座時不要又抽到的那座

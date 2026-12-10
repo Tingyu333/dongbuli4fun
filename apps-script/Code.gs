@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-09a';
+var BACKEND_VERSION = '2026-12-10a';
 
 var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5420,7 +5420,7 @@ function resortAllowed(lineId) { return RESORT_OPEN || visitTesters().indexOf(pl
 // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）。
 //   5：陸、柒都關；6：陸開、柒關；7：都開。指令碼屬性 VISIT_TESTERS（逗號分隔的玩家代號）名單裡的人一路到 7。網頁 xiaodao.html 的 HOUSE_OPEN_MAX 要一樣。
 //   規則 setHouseMax()：FAC.house.closedFrom、電梯外觀後面十款（跟陸）、陸的家具和地板壁紙（m6）、柒的（m7，例如苔庭）。已經蓋到、買到的照常收租、算身價、擺
-var HOUSE_OPEN_MAX = 5;
+var HOUSE_OPEN_MAX = 6;   // 2026-12-10 18:06 使用者說「上線」：陸開、柒照舊關著
 function houseMaxFor(lineId) { return visitTesters().indexOf(playerKey(lineId)) >= 0 ? 7 : HOUSE_OPEN_MAX; }
 // 屏風一批（2026-12-07，規則 XiaodaoRules.gs 的 FURN 裡帶 screen: 1）：2026-12-08 15:57 使用者說「上線」開賣；改 false 就只有 VISIT_TESTERS 名單的人買得到，網頁 xiaodao.html 的 SCREEN_ON 一起改。已經買了的照常擺
 var SCREEN_OPEN = true;
