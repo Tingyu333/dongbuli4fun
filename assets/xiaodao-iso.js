@@ -1274,7 +1274,7 @@
     x.fillStyle = bright ? '#2a6ac8' : '#1f58a8'; x.fillRect(a - 4, by - 16, 1, 1);
     x.fillStyle = ln; x.fillRect(a - 2, by - 21, 1, 1); x.fillRect(a - 1, by - 22, 1, 1); x.fillRect(a, by - 22, 1, 1);
     x.restore(); }
-  function build(k, c, night, rot = 0, wall = true, ext = null) {   // ext：木樁燈串跟旁邊那組接起來（X.strJoin）   // rot：擺的方向（2026-12-04：狗屋的碗要放在看得到的那一側；小圖是 0）；wall：背後有沒有牆（可以不貼牆的家具，2026-12-04；咖啡吧檯牆上的層板才不會浮在半空）
+  function build(k, c, night, rot = 0, wall = true, join = null) {   // join：木樁燈串跟旁邊那組接起來（X.strJoin）；不要叫 ext（會蓋掉畫圓柱的 ext()，2026-12-10 修）   // rot：擺的方向（2026-12-04：狗屋的碗要放在看得到的那一側；小圖是 0）；wall：背後有沒有牆（可以不貼牆的家具，2026-12-04；咖啡吧檯牆上的層板才不會浮在半空）
     const f = X.FURN[k], C = colorsOf(k, c), parts = [], lights = [];
     // 木頭色（淺木、胡桃木、原色）的大盒子畫幾條淡木紋（2026-11-27 審稿：全部平塗放在木地板上像塑膠積木）；白、黑是漆的，不畫
     const woody = !!{ 淺木: 1, 胡桃木: 1, 原色: 1 }[C.a];
@@ -2074,8 +2074,8 @@
         break;
       }
       case 'ot11': {   // 木樁燈串（3×1，哪裡都能擺；第一輪審稿從「女兒牆燈串」改）：三根木樁各站在自己那一格中間、底下一個小方盆配重座（甲板不能挖洞），中間垂下兩段弧線的電線、一顆顆小燈泡；晚上燈泡亮、每顆一圈淡暖光、底下地板淡淡亮
-        // 兩組頭尾接在一起（2026-12-10 使用者；第二輪審稿：柱子照舊每組三根、等距）：接頭那段繩子補上（ext.s / ext.e 是 'own' 的那組畫，從自己的頭尾那根拉到對方那根），燈串接成一條
-        const SW = f.colors[c].sw, multi = C.a === '彩色', jS = ext && ext.s, jE = ext && ext.e, P2 = [.5, 1.5, 2.5], zt = 26;
+        // 兩組頭尾接在一起（2026-12-10 使用者；第二輪審稿：柱子照舊每組三根、等距）：接頭那段繩子補上（join.s / join.e 是 'own' 的那組畫，從自己的頭尾那根拉到對方那根），燈串接成一條
+        const SW = f.colors[c].sw, multi = C.a === '彩色', jS = join && join.s, jE = join && join.e, P2 = [.5, 1.5, 2.5], zt = 26;
         const SEG = [[.5, 1.5], [1.5, 2.5]]; if (jS === 'own') SEG.unshift([-.5, .5]); if (jE === 'own') SEG.push([2.5, 3.5]);
         P2.forEach(u => { const pb = B(u - .2, .3, u + .2, .7, 0, 3, '#8e8a84'); T(pb, u - .16, .34, u + .16, .66, '#5e4c3e'); B(u - .05, .45, u + .05, .55, 3, zt + 1, '#7c5a3a'); });
         const bulbs = []; SEG.forEach(([u0, u1], s2) => { for (let t = 0; t <= 1.0001; t += .125) { const u = u0 + (u1 - u0) * t, z = zt - 5 * Math.sin(Math.PI * t); bulbs.push([u, z, (s2 * 9 + Math.round(t * 8))]); } });
