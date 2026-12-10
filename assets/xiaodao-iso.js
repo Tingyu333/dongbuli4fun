@@ -1472,7 +1472,7 @@
         // 第二輪（美術指導）：不到一顆高的薄盒子、半顆開始的面在斜線上變成一排小牙 → 高度都用整顆（坐面 8、扶手 11、圓頂 1 顆）；
         // 抱枕放在靠背墊前面（原本在沒轉向的那張被靠背墊蓋掉）
         const fab = C.main, leather = k === 'sofa4', wing = k === 'sofa2', one = k === 'sofa1';
-        const arm = one ? .15 : wing ? .2 : .32, back = one ? .3 : .42, deep = one ? H : 2, seat = 8, armz = 11, hi = wing ? 21 : 17;
+        const arm = one ? .15 : wing ? .2 : .32, back = one ? .3 : .42, deep = one ? H : 2, seat = 8, armz = 11, hi = (wing ? 21 : 17) + (k === 'sofa5' && (rot === 2 || rot === 3) ? 6 : 0);   // L 型沙發方向 2、3（2026-12-10 審稿：背對鏡頭時，圍起來那塊的茶几看起來像擱在椅背上）：椅背加高 6 顆，從背後擋住茶几的前緣
         legs(.1, .1, W - .1, deep - .1, 2, '#5e3c22', .1);
         const base = B(.05, .05, W - .05, deep - .05, 2, 5, sh(fab, -.08)); D(base, '+v', .05, W - .05, 2, 3, sh(fab, -.3)); D(base, '+u', .05, deep - .05, 2, 3, sh(fab, -.3));
         const bk = B(.05, .05, W - .05, back, 2, hi, fab);
@@ -2003,7 +2003,7 @@
         break;
       }
       case 'ot3': {   // 戶外 L 型沙發組（5×4；第一輪審稿從 4×3 放大）：深灰鋁框、厚坐墊（灰白或沙色）、靠墊、轉角一張（2026-12-10：L 形佔地，原本前面的柚木矮桌拿掉）
-        const SW = f.colors[c].sw, al = '#5a5f63', seat = 7, hi = 15, LW = 5, LH = 4;
+        const SW = f.colors[c].sw, al = '#5a5f63', seat = 7, hi = 15 + (rot === 2 || rot === 3 ? 4 : 0), LW = 5, LH = 4;   // 方向 2、3 椅背加高 4 顆（同室內款）
         const base = (u0, v0, u1, v1) => { const b = B(u0, v0, u1, v1, 0, 5, al); D(b, '+v', u0, u1, 0, 1, sh(al, -.3)); D(b, '+u', v0, v1, 0, 1, sh(al, -.3)); };
         base(.05, .05, LW - .05, 1.05); base(.05, 1.05, 1.05, LH - .05);   // 長邊靠 v = 0，短邊靠 u = 0
         B(.05, .05, LW - .05, .35, 5, hi, al); B(.05, .35, .35, LH - .05, 5, hi, al);   // 椅背
