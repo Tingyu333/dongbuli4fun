@@ -7,6 +7,14 @@
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const sh = (c, f) => { const a = hex(c); return '#' + (f > 0 ? a.map(x => x + (255 - x) * f) : a.map(x => x * (1 + f))).map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); };
 
+  // 錦鯉（2026-12-10，跟 xiaodao-iso.js 的 koiSprite 同一張）：從上面看的一條魚，11 × 5 顆，頭朝右（fl：頭朝左）；t：k 紅白、s 大正三色、g 黃金
+  // 跟 xiaodao-iso.js 的 KOI_S 一樣（柒第一輪審稿：大正三色兩塊 2×2 的黑斑、紅少一點；紅白只有紅）
+  const KOI_SPR = ['......ff...', 'tt..bbbbbe.', '.tbbbbbbbbb', 'tt..bbbbbe.', '......ff...'];
+  const KOI_SPOT = { k: { r: [[1, 6], [1, 7], [2, 7], [2, 8], [2, 9], [3, 5], [2, 4]] }, s: { r: [[1, 7], [1, 8], [2, 9]], k: [[1, 4], [1, 5], [2, 4], [2, 5], [2, 7], [2, 8], [3, 7], [3, 8]] }, g: { h: [[2, 4], [2, 5], [2, 6], [2, 7], [2, 8]] } };
+  function koiSprite(P, a, c, t, fl) { const base = t === 'g' ? '#f0c24a' : '#f8f4ec', fin = t === 'g' ? '#f6dc8a' : '#e8ddd0', sp = KOI_SPOT[t] || {}, x0 = Math.round(a) - 5, y0 = Math.round(c) - 2;
+    KOI_SPR.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; const ii = fl ? 10 - i : i; let col = ch === 'f' || ch === 't' ? fin : ch === 'e' ? '#2a2a2a' : base;
+      if (ch === 'b') { if ((sp.r || []).some(([jj, ix]) => jj === j && ix === i)) col = '#e0442e'; if ((sp.k || []).some(([jj, ix]) => jj === j && ix === i)) col = '#2a2a2a'; if ((sp.h || []).some(([jj, ix]) => jj === j && ix === i)) col = '#fff1b8'; }
+      P(x0 + ii, y0 + j, col, 1, 1); })); }
   function poly(x, pts, col) {
     let y0 = Infinity, y1 = -Infinity; for (const p of pts) { if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
     x.fillStyle = col;
@@ -667,7 +675,7 @@
             P(a + u, b + v, e > .75 ? (v > 0 || u > 0 ? '#34482a' : '#4a6634') : v < -ry * .2 && u < rx * .3 ? (n > .6 ? '#9cb96f' : '#7a9a55') : n > .85 ? '#7a9a55' : '#5d7c43'); } }); };
       const shrub = (i, j, s = 1) => { const [a, b] = iso(i, j); x.save(); x.fillStyle = 'rgba(30,40,30,.2)'; x.beginPath(); x.ellipse(a + 3, b + 1, 8 * s, 3.5 * s, 0, 0, Math.PI * 2); x.fill(); x.restore(); cloudPads([[i, j, 4 * s, Math.round(7 * s), Math.round(4 * s)], [i - .15, j + .05, 9 * s, Math.round(5 * s), Math.round(3 * s)]]); };
       // ---------- 石燈籠：雪見（寬寬的笠、矮，池邊）、春日（高、六角笠＋寶珠）；晚上火袋跟路燈一樣的暖光 ----------
-      const lanternLight = (i, j, zz) => { if (!night) return; emitG(() => { const [a, b] = iso(i, j, zz); glow(a, b, 34, '255,200,120', .45); glow(a, b, 6, '255,240,200', .8); }); litG(() => { const [a, b] = iso(i, j, zz); P(a - 1, b - 1, '#fff0c4', 2, 2); }); };
+      const lanternLight = (i, j, zz) => { if (!night) return; emitG(() => { const [a, b] = iso(i, j, zz), [ga, gb] = iso(i, j, 0); [[a, b, 6, .26, 1], [ga, gb, 15, .36, .5]].forEach(([u, v, r, al, sy]) => { x.save(); x.translate(u, v); x.scale(1, sy); const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(255,176,88,${al})`); g.addColorStop(.55, `rgba(255,176,88,${al * .45})`); g.addColorStop(1, 'rgba(255,176,88,0)'); x.fillStyle = g; x.fillRect(-r, -r, r * 2, r * 2); x.restore(); }); }); litG(() => { const [a, b] = iso(i, j, zz); P(a - 1, b - 1, '#ffd98a', 2, 2); }); };   // 柒第一輪審稿：原本太白太大、院子像起霧，改成跟屋內一樣暖黃、中心不白、半徑小一半
       const yukimi = (i, j) => { [[-.28, -.2], [.28, -.2], [0, .3]].forEach(([u, v]) => box(i + u - .04, j + v - .04, i + u + .04, j + v + .04, 0, 6, ST.mid, ST.dk));
         box(i - .2, j - .2, i + .2, j + .2, 6, 10, ST.lit, ST.mid); q([iso(i - .1, j + .2, 7.2), iso(i + .1, j + .2, 7.2), iso(i + .1, j + .2, 9.2), iso(i - .1, j + .2, 9.2)], night ? '#ffd98a' : '#3a332c');
         box(i - .55, j - .55, i + .55, j + .55, 10, 11.4, ST.mid, ST.dk); q([iso(i - .55, j - .55, 11.4), iso(i + .55, j - .55, 11.4), iso(i + .55, j + .55, 11.4), iso(i - .55, j + .55, 11.4)], ST.lit); top(i - .3, j - .3, i + .3, j + .3, 12.6, ST.hi); box(i - .06, j - .06, i + .06, j + .06, 12.6, 14, ST.lit);
@@ -726,9 +734,7 @@
         ring.forEach(([i, j], k) => { const di = (i - 1.42) * .12, dj = (j - 6) * .06; box(i + di - .13, j + dj - .1, i + di + .13, j + dj + .1, 0, 1 + hash(k, 3) * .8, hash(3, k) > .5 ? ST.lit : ST.mid, ST.dk); });
         q(ring.map(([i, j]) => iso(i, j, -.4)), night ? '#1f3f40' : '#3d6a66'); q(ring.map(([i, j]) => iso(1.42 + (i - 1.42) * .88, 6 + (j - 6) * .92, -.4)), night ? '#24484a' : '#4a7c78');
         for (let k = 0; k < 16; k++) { const i = .7 + hash(k, 51) * 1.5, j = 4.2 + hash(51, k) * 3.6; if (!inP(i, j)) continue; const [a, b] = iso(i, j, -.4); P(a, b, night ? '#3a6466' : '#6a9a92', 3, 1); }
-        [[1.2, 4.7, 'k'], [1.7, 5.3, 'g'], [1.2, 6.8, 's'], [1.7, 7.4, 'k']].forEach(([i, j, t], k) => { const [a, b] = iso(i, j, -.3), Wc = t === 'g' ? '#f0c24a' : '#f6f2ea', F = k % 2 ? -1 : 1, X2 = d => a + F * d;   // 錦鯉：魚形（頭圓、往後變細、小尾巴），沒有外框
-          [[0, 0, 1], [1, -1, 3], [2, -1, 3], [3, 0, 2], [4, 0, 1]].forEach(([d, e, h2]) => P(X2(d), b + e, Wc, 1, h2)); P(X2(5), b - 1, t === 'g' ? '#e8b84a' : '#f0d8cc'); P(X2(5), b + 1, t === 'g' ? '#e8b84a' : '#f0d8cc');
-          if (t !== 'g') { P(X2(1), b - 1, '#e0442e'); P(X2(2), b - 1, '#e0442e'); P(X2(3), b, '#e0442e'); } if (t === 's') P(X2(2), b, '#2a2a2a'); });
+        [[1.2, 4.7, 'k'], [1.7, 5.3, 'g'], [1.2, 6.8, 's'], [1.7, 7.4, 'k']].forEach(([i, j, t], k) => { const [a, b] = iso(i, j, -.3); koiSprite(P, a, b, t, k % 2); });   // 錦鯉（2026-12-10 統一，跟屋內同一張）
         [[.9, 5.6], [1.9, 7.6]].forEach(([i, j]) => { const [a, b] = iso(i, j, -.3); P(a - 2, b - 1, '#6f9a45', 5, 3); P(a - 1, b - 1, '#8fb35a', 2, 1); P(a, b - 2, '#f0b8c6', 2, 1); });
         const B0 = .5, B1 = 2.35, j0 = 5.82, j1 = 6.22, arch = i => 2.2 * Math.sin(Math.PI * (i - B0) / (B1 - B0));   // 小橋：平平的拱，東西向
         for (let i = B0; i < B1; i += .08) { const z = 1 + arch(i); q([iso(i, j0, z), iso(i + .09, j0, z), iso(i + .09, j1, z), iso(i, j1, z)], (Math.round(i * 12) % 2) ? '#9a6a40' : '#a8784a'); q([iso(i, j1, z), iso(i + .09, j1, z), iso(i + .09, j1, z - 1), iso(i, j1, z - 1)], '#74492a'); }

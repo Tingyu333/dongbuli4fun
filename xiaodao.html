@@ -28,12 +28,12 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/line.js?v=20261116d"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261209c"></script>
+    <script src="assets/xiaodao-rules.js?v=20261210d"></script>
     <script src="assets/xiaodao-draw.js?v=20261209a"></script>
     <script src="assets/xiaodao-fx.js?v=20261207s"></script>
-    <script src="assets/xiaodao-room.js?v=20261210a"></script>
-    <script src="assets/xiaodao-iso.js?v=20261210b"></script>
-    <script src="assets/xiaodao-door.js?v=20261209a"></script>
+    <script src="assets/xiaodao-room.js?v=20261210d"></script>
+    <script src="assets/xiaodao-iso.js?v=20261210d"></script>
+    <script src="assets/xiaodao-door.js?v=20261210d"></script>
     <script src="assets/xiaodao-card.js?v=20261205b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -168,6 +168,7 @@
         .sw button.on { border-color: rgb(var(--wabi-shu)); box-shadow: 0 0 0 1px rgb(var(--wabi-shu)); }
         .sw img { width: 52px; height: 39px; image-rendering: pixelated; border-radius: 3px; }
         .sw i { font-style: normal; color: rgb(var(--wabi-accent)); font-size: 9.5px; }
+        .sw .heri { font-size: 8.5px; line-height: 1; color: rgb(var(--wabi-accent)); margin-top: -1px; }   /* 榻榻米・八疊：名字後面的小字（柒第一輪審稿） */
         .sw.st button { width: 74px; }
         .sw.st img { width: auto; max-width: 68px; height: 48px; object-fit: contain; border-radius: 0; }
         .sw .try { flex: none; width: 74px; padding: 4px 3px; border: 1px solid rgb(var(--wabi-shu)); box-shadow: 0 0 0 1px rgb(var(--wabi-shu)); border-radius: 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: 'Noto Sans TC', sans-serif; font-size: 10px; color: rgb(var(--wabi-dark)); }
@@ -2497,7 +2498,7 @@
                     const dHint = rview === 'iso' ? `改「${r ? r.name : ''}」：上面點別間可以換` : `改「${r ? r.name : ''}」：點別間房間可以換`;
                     rHint(STAIR_ON ? '' : dHint);   // 2026-12-04 樓梯審稿：這行字壓在房間圖上，開了樓梯樣式以後改寫在下面的面板
                     const sw = (kind, list) => list.map((x, i) => { const own = kind === 'floor' ? X.hasFloor(S, i, rdeco) : X.hasPaper(S, i, rdeco), on = (kind === 'floor' ? st.floor : st.paper) === i; if (x.season && !own && !on && !seasonShow(x.season)) return ''; if (x.furn2 && !FURN2_ON && !own && !on) return ''; if ((x.m6 || x.m7) && x.closed && !own && !on) return '';   // 陸、柒的地板壁紙跟著 HOUSE_OPEN_MAX   // 季節限定：沒買過的只有那個月出現   // 這間的預設地板不用買；第 0 種壁紙在帳篷、小木屋叫帆布、圓木牆
-                        return `<button type="button" class="${on ? 'on' : ''}" data-${kind}="${i}"><img src="${RM.swatch(kind, i, 40, 30, X.level(S, 'house'))}" alt="">${kind === 'paper' ? X.paperName(S, i) : X.floorName(S, i)}<i>${on ? '用著' : own ? '有了' : fmt(x.p)}</i></button>`; }).join('');
+                        return `<button type="button" class="${on ? 'on' : ''}" data-${kind}="${i}"><img src="${RM.swatch(kind, i, 40, 30, X.level(S, 'house'))}" alt="">${kind === 'paper' ? X.paperName(S, i) : X.floorName(S, i)}${x.heri ? '<small class="heri">有包邊</small>' : ''}<i>${on ? '用著' : own ? '有了' : fmt(x.p)}</i></button>`; }).join('');
                     // 樓梯樣式（2026-12-04，STAIR_ON）：只在有樓梯的那間（一樓客廳、二樓臥室）出現，整棟一起換
                     const rr = X.roomOf(S, rdeco), LH = LIFTH(), stH = STAIR_ON && rr && (rr.block || []).some(b => LH ? b[4] === 'lift' : !b[4]), stNow = stNowOf(), gift = LH && X.liftGiftLeft(S);   // 陸以上：電梯外觀（2026-12-08）
                     // 2026-12-04 第一輪審稿（點一下就扣六萬六太可怕）：還沒買的款「先試穿」——房間先換成那款（stTry，不扣錢），那張卡片出現「買下」才扣；已經有的照舊點了就換（免費）
@@ -2785,12 +2786,12 @@
                 if (smode === 'shop') {
                     const keys = X.FURN_KEYS.filter(k => fcatOf(k) === fcat && furnShow(X.FURN[k]));   // 別年的生肖不出現
                     body.innerHTML = `<div class="subk" style="flex-wrap:wrap">${cats.map(c => `<button type="button" class="stab ${c === fcat ? 'on' : ''}" data-fcat="${c}">${c}</button>`).join('')}</div>
-                        <p class="sm" style="margin-top:6px">買了先放倉庫，進屋按「擺放」拿出來。一樣的會疊起來記數量。${fcat === '戶外' ? '擺在頂樓露台最好看，屋裡哪一間也都能擺。' : fcat === '更衣' ? '三樓衣帽間最搭，哪一間都能擺。' : ''}${fcat === '季節限定' ? '季節限定的家具只有當季買得到，買到的永遠留著，明年同一季再回來。' : ''}${X.level(S, 'house') < X.FURN_LUX_HOUSE ? `豪華的家具要先有「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」。` : ''}</p>` + keys.map(k => {
+                        <p class="sm" style="margin-top:6px">買了先放倉庫，進屋按「擺放」拿出來。一樣的會疊起來記數量。${fcat === '戶外' ? '擺在頂樓露台最好看，屋裡哪一間也都能擺。' : fcat === '更衣' ? '三樓衣帽間最搭，哪一間都能擺。' : fcat === '茶室' ? '擺在茶室最搭，哪一間都能擺。' : fcat === '庭園' ? '擺在和風庭園最好看，哪一間都能擺；錦鯉只能放進錦鯉池。' : ''}${fcat === '季節限定' ? '季節限定的家具只有當季買得到，買到的永遠留著，明年同一季再回來。' : ''}${X.level(S, 'house') < X.FURN_LUX_HOUSE ? `豪華的家具要先有「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」。` : ''}</p>` + keys.map(k => {
                         const f = X.FURN[k], c = fcol[k] || 0, i = X.furnInfo(S, k), have = S.items.filter(t => t.key === k).reduce((n, t) => n + (t.in === 'depot' ? t.qty : 1), 0), can = i.ok && money >= f.price;
-                        const label = !i.ok ? (f.tier === '豪華' && X.level(S, 'house') < X.FURN_LUX_HOUSE ? `要先有<br>「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」` : '買不了') : money < f.price ? '錢包不夠' : `${have ? '再買' : '買'}<br>${fmt(f.price)}`;
+                        const label = !i.ok ? (i.nopond ? '要先有<br>錦鯉池' : f.tier === '豪華' && X.level(S, 'house') < X.FURN_LUX_HOUSE ? `要先有<br>「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」` : '買不了') : money < f.price ? '錢包不夠' : `${have ? '再買' : '買'}<br>${fmt(f.price)}`;
                         return `<div class="row"><div class="thumb f">${furnImg(k, c, 66)}</div>
                             <div class="info"><p class="nm">${f.name}${have ? `<span class="sm" style="margin-left:6px">有 ${have}</span>` : ''}</p><p class="sm">${f.season ? X.SEASONS[f.season].name + '限定・' : ''}${f.tier}${f.note ? '・' + fnote(f) : ''}・${f.kind === 'pic' ? `寬 ${f.w} 格` : `${f.w}×${f.h} 格`}・${fmt(f.price)}</p>
-                            <p class="sm">${f.colors.length > 1 ? `<span class="cdots">${f.colors.map((cc, j) => `<button type="button" class="${j === c ? 'on' : ''}" style="background:${cc.sw}" data-fk="${k}" data-fc="${j}" aria-label="${cc.n}"></button>`).join('')}</span> ` : ''}${f.colors[c].n}</p></div>
+                            ${f.colors.length > 1 ? `<p class="sm"><span class="cdots">${f.colors.map((cc, j) => `<button type="button" class="${j === c ? 'on' : ''}" style="background:${cc.sw}" data-fk="${k}" data-fc="${j}" aria-label="${cc.n}"></button>`).join('')}</span> ${f.colors[c].n}</p>` : ''}</div>
                             <button type="button" class="buy" data-buyf="${k}" ${can ? '' : 'disabled'}>${label}</button></div>`;
                     }).join('') + LEGAL;
                     body.querySelectorAll('[data-fcat]').forEach(b => b.onclick = () => { fcat = b.dataset.fcat; renderSheet(); });

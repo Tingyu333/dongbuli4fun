@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：4c40255d70（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '4c40255d70';
+// 版本：a8c90252e1（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'a8c90252e1';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -329,6 +329,31 @@ var XIAODAO_RULES_VER = '4c40255d70';
     cl7: { name: '保險箱', cat: '更衣', m6: 1, tier: '高級', note: '前夫的備份鑰匙打不開這個。可惜租金不放在這裡', w: 1, h: 1, kind: 'four', price: 6600, colors: [{ n: '墨綠', sw: '#3f5a4a' },{ n: '黑', sw: '#3d4246' }] },
     ot12: { name: '頂樓烤肉爐', cat: '戶外', m6: 1, tier: '平價', note: '蓋了三層樓，最常用的還是這台', w: 2, h: 1, kind: 'four', price: 2800, colors: [{ n: '鏽鐵', sw: '#8a5a3a' },{ n: '藍漆', sw: '#3f6fa8' }] },   // 第二輪審稿：對半切的油桶加鐵網（跟中秋的炭烤烤肉爐分開）
     cl8: { name: '雙人洗手台', cat: '浴室', m6: 1, tier: '高級', note: '兩個洗臉盆、兩面鏡子。早上不用排隊，吵架照吵', w: 3, h: 1, kind: 'wall', price: 16800, colors: [{ n: '白石', sw: '#efe9df' },{ n: '胡桃木', sw: '#6e4a30' }] },
+    // 2026-12-10 柒「山海莊園」的家具（企劃第五節；使用者：開始做柒）：m7 跟著家最高開放到第幾階（setHouseMax），沒開到柒的時候一般人買不到、商店看不到，試玩看得到。
+    //   茶室（分類「茶室」）、庭園（分類「庭園」）；錦鯉（koi）只能放進錦鯉池（整隻在池子裡），浮在水上
+    w1: { name: '茶道具組', cat: '茶室', m7: 1, tier: '高級', note: '茶碗、刷抹茶的竹刷、裝抹茶的小罐、舀水的竹勺。學了三年，最會的是擺好看', w: 2, h: 1, kind: 'four', price: 8800, colors: [{ n: '黑茶碗', sw: '#3a3532' },{ n: '紅茶碗', sw: '#a8553a' }] },
+    w2: { name: '座布團', cat: '茶室', m7: 1, tier: '平價', note: '日式坐墊。坐久了腳會麻，站起來比坐下去難看', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '深藍', sw: '#2f4166' },{ n: '茶色', sw: '#8a5a36' },{ n: '朱', sw: '#a8473c' }] },
+    w3: { name: '掛軸', cat: '茶室', m7: 1, tier: '平價', note: '掛牆。寫的是「一期一會」，主人自己也是查了才知道', w: 1, h: 0, kind: 'pic', price: 2000, colors: [{ n: '書法', sw: '#efe6d2' },{ n: '山水', sw: '#dfe4dc' }] },
+    w4: { name: '行燈', cat: '茶室', m7: 1, tier: '平價', note: '晚上會亮。和紙透出來的光，比電燈慢半拍', w: 1, h: 1, kind: 'one', price: 1500, colors: [{ n: '原木', sw: '#c9a072' },{ n: '黑漆', sw: '#3a3532' }] },
+    w5: { name: '茶具櫃', cat: '茶室', m7: 1, tier: '高級', note: '櫃子裡的茶碗一個比一個貴，一個都不敢用', w: 2, h: 1, kind: 'wall', price: 9800, colors: [{ n: '桐木', sw: '#d9c09a' },{ n: '焦茶', sw: '#5e3c22' }] },
+    w6: { name: '竹花筒', cat: '茶室', m7: 1, tier: '平價', note: '插一枝當季的花。花謝了，筒子還在', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '山茶', sw: '#c8402e' },{ n: '桔梗', sw: '#6a5aa8' }] },
+    g1: { name: '春日燈籠', cat: '庭園', m7: 1, tier: '高級', note: '晚上會亮。高高的，像在幫庭園站崗', w: 1, h: 1, kind: 'one', price: 6800, colors: [{ n: '石', sw: '#8b8377' }] },
+    g2: { name: '雪見燈籠', cat: '庭園', m7: 1, tier: '高級', note: '晚上會亮。笠子很寬，螞蟻都在底下躲雨。放在池邊最好看', w: 2, h: 2, kind: 'one', price: 9800, colors: [{ n: '石', sw: '#8b8377' }] },
+    g3: { name: '松盆景', cat: '庭園', m7: 1, tier: '高級', note: '修了十年，長得跟剛買的時候一樣。放茶室、走廊或架子上最好看', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '陶盆', sw: '#5a5f63' }] },
+    g4: { name: '楓盆景', cat: '庭園', m7: 1, tier: '高級', note: '一年紅一次，其他時間都在等。放茶室、走廊或架子上最好看', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '陶盆', sw: '#5a5f63' }] },
+    g5: { name: '洗手缽', cat: '庭園', m7: 1, tier: '平價', note: '又叫蹲踞。竹筒一直滴水，洗手要蹲下來，很有禮貌', w: 1, h: 1, kind: 'one', price: 2800, colors: [{ n: '石', sw: '#8b8377' }] },
+    g6: { name: '竹筒鹿威', cat: '庭園', m7: 1, tier: '高級', note: '本來是用來嚇鹿的，這裡沒有鹿，只嚇到自己', w: 1, h: 1, kind: 'four', price: 5800, colors: [{ n: '青竹', sw: '#7a9a52' }] },
+    g7: { name: '竹垣', cat: '庭園', m7: 1, tier: '平價', note: '旁邊沒有鄰居，還是圍一下比較安心', w: 3, h: 1, kind: 'wall', price: 1800, colors: [{ n: '青竹', sw: '#b8b070' },{ n: '燻竹', sw: '#7e6e46' }] },
+    g8: { name: '飛石', cat: '庭園', m7: 1, tier: '平價', note: '一塊踏腳石，可以排成一條路。踩歪就是草', w: 1, h: 1, kind: 'rugone', price: 300, colors: [{ n: '灰', sw: '#a39b8e' },{ n: '青', sw: '#8e9a98' }] },
+    // 第二輪審稿：腰掛（茶會前客人等的木長凳；端午的竹長凳平常買不到），可以選附一片小屋簷
+    g12: { name: '腰掛', cat: '庭園', m7: 1, tier: '平價', note: '茶會前客人坐這裡等。主人說馬上好，其實是在把茶具擺好看', w: 2, h: 1, kind: 'two', price: 2400, colors: [{ n: '原木', sw: '#b08458' },{ n: '附小屋簷', sw: '#6e5a44' }] },
+    // 第一輪審稿（室內設計師：和風庭園的骨架是樹）：黑松、紅楓直接種在地上（沒有花盆）、竹林靠牆
+    g9: { name: '黑松', cat: '庭園', m7: 1, tier: '高級', note: '直接種在地上。請師傅來修一次，夠買三盆松盆景', w: 2, h: 2, kind: 'four', price: 18800, colors: [{ n: '黑松', sw: '#3d5630' }] },
+    g10: { name: '紅楓', cat: '庭園', m7: 1, tier: '高級', note: '直接種在地上。紅一季，掃葉子也掃一季', w: 2, h: 2, kind: 'four', price: 16800, colors: [{ n: '紅楓', sw: '#c8642f' }] },
+    g11: { name: '竹林', cat: '庭園', m7: 1, tier: '高級', note: '靠籬笆種一排。風一吹沙沙響，聽起來比冷氣涼', w: 2, h: 1, kind: 'wall', price: 8800, colors: [{ n: '青竹', sw: '#7a9a52' }] },
+    koi1: { name: '錦鯉・紅白', cat: '庭園', m7: 1, koi: 1, float: 1, tier: '平價', note: '只能放進錦鯉池（家要蓋到山海莊園）。養得起錦鯉，養不起自己', w: 1, h: 1, kind: 'four', price: 500, colors: [{ n: '紅白', sw: '#e0442e' }] },
+    koi2: { name: '錦鯉・大正三色', cat: '庭園', m7: 1, koi: 1, float: 1, tier: '平價', note: '只能放進錦鯉池（家要蓋到山海莊園）。三種顏色，一種脾氣', w: 1, h: 1, kind: 'four', price: 600, colors: [{ n: '大正三色', sw: '#2a2a2a' }] },
+    koi3: { name: '錦鯉・黃金', cat: '庭園', m7: 1, koi: 1, float: 1, tier: '平價', note: '只能放進錦鯉池（家要蓋到山海莊園）。全池最亮的一隻，餵飼料都先游過來', w: 1, h: 1, kind: 'four', price: 800, colors: [{ n: '黃金', sw: '#f0c24a' }] },
     // 2026-12-03 聖誕系列 21 件（使用者：完整系列、湊 20 件，審稿後加一款 4×3 大地毯；12 月整個月賣、明年 12 月再回來；買到的永遠留著）：season: 'xmas'，商店「聖誕」分頁只有 12 月看得到，買的時候照台灣日期檢查（seasonOpen）
     xmas1: { name: '大聖誕樹', cat: '聖誕', season: 'xmas', tier: '高級', note: '晚上彩燈會亮', w: 2, h: 2, kind: 'one', price: 12000, colors: [{ n: '綠・彩燈', sw: '#4f7a3e' },{ n: '綠・暖白燈', sw: '#5e8a46' },{ n: '白・金', sw: '#efe9df' }] },
     xmas2: { name: '桌上小聖誕樹', cat: '聖誕', season: 'xmas', tier: '平價', note: '小圓桌上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '綠', sw: '#5e8a46' },{ n: '白', sw: '#efe9df' }] },
@@ -390,7 +415,7 @@ var XIAODAO_RULES_VER = '4c40255d70';
     duanwu14: { name: '粽子三兄弟', cat: '端午', season: 'duanwu', tier: '平價', note: '玩偶・坐墊上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '原色', sw: '#6e9a53' }] },
     duanwu15: { name: '竹蓆', cat: '端午', season: 'duanwu', tier: '平價', note: '地板層・涼', w: 3, h: 2, kind: 'rug', price: 1600, colors: [{ n: '原色', sw: '#d8c48a' }] },
     duanwu16: { name: '龍舟水紋大地毯', cat: '端午', season: 'duanwu', tier: '高級', note: '地板層・大客廳用', w: 4, h: 3, kind: 'rug', price: 4500, colors: [{ n: '藍', sw: '#4f7d9a' },{ n: '青', sw: '#4f8a7a' }] },
-    duanwu17: { name: '竹長凳', cat: '端午', season: 'duanwu', tier: '平價', note: '', w: 2, h: 1, kind: 'two', price: 1300, colors: [{ n: '原色', sw: '#c9b46a' }] },
+    duanwu17: { name: '竹長凳', cat: '端午', season: 'duanwu', tier: '平價', note: '放庭園當腰掛也可以', w: 2, h: 1, kind: 'two', price: 1300, colors: [{ n: '原色', sw: '#c9b46a' }] },
     duanwu18: { name: '龍舟競渡圖', cat: '端午', season: 'duanwu', tier: '平價', note: '掛北牆', w: 2, h: 0, kind: 'pic', price: 1500, colors: [{ n: '原色', sw: '#4f7d9a' }] },
     duanwu19: { name: '香包小攤車', cat: '端午', season: 'duanwu', tier: '高級', note: '竹竿上掛滿香包', w: 1, h: 2, kind: 'two', price: 7500, colors: [{ n: '原色', sw: '#b07f50' }] },
     duanwu20: { name: '龍頭擺飾', cat: '端午', season: 'duanwu', tier: '高級', note: '龍舟的龍頭・木座上・可以轉左右', w: 1, h: 1, kind: 'two', price: 8800, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '金', sw: '#d4a83c' }] },
@@ -494,7 +519,7 @@ var XIAODAO_RULES_VER = '4c40255d70';
   const zodiacOf = y => (y - 2020 + 1200) % 12;   // 2020 鼠 → 0；2027 羊 → 7
   const seasonOpen = (k, now, f) => { if (!k || !SEASONS[k]) return true; if (k === 'cny') { const y = cnyYear(now); return !!y && (f == null || f.zodiac == null || zodiacOf(y) === f.zodiac); } if (SEASONS[k].lunar) return !!lunarYear(k, now); return twMonth(now) === SEASONS[k].month; };
   // 地板、壁紙：木地板、米色條紋送的，其他買一次就每一間都能用
-  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }, { n: '燒杉木地板', p: 4000, season: 'halloween' }, { n: '南瓜格子磚', p: 3000, season: 'halloween' }, { n: '浴室防滑磚', p: 3500, furn2: 1 }, { n: '水泥粉光', p: 3000, furn2: 5 }, { n: '黑白棋盤磁磚', p: 3500, furn2: 5 }, { n: '地毯式', p: 4000, furn2: 5 }, { n: '苔庭', p: 6000, m7: 1 }, { n: '柚木甲板', p: 6800, m6: 1 }];
+  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }, { n: '燒杉木地板', p: 4000, season: 'halloween' }, { n: '南瓜格子磚', p: 3000, season: 'halloween' }, { n: '浴室防滑磚', p: 3500, furn2: 1 }, { n: '水泥粉光', p: 3000, furn2: 5 }, { n: '黑白棋盤磁磚', p: 3500, furn2: 5 }, { n: '地毯式', p: 4000, furn2: 5 }, { n: '苔庭', p: 6000, m7: 1 }, { n: '柚木甲板', p: 6800, m6: 1 }, { n: '榻榻米・八疊', p: 6000, m7: 1, heri: 1 }];
   // 樓梯樣式（2026-12-04）：整棟一起換（一樓樓梯、二樓樓梯口同一款），跟壁紙地板一樣買一次永久有；存在 deco 的 stairs（買過的）、stair（現在用的），沒有就是 0 原木
   const STAIRS = [{ n: '原木', p: 0 }, { n: '古早磨石子', p: 6800 }, { n: '和風檜木', p: 12000 }, { n: '鋼琴鍵', p: 18000 }, { n: '鐵件懸浮', p: 22000 }, { n: '書牆', p: 26000 }, { n: '黑鐵旋轉', p: 28000 }, { n: '溜滑梯', p: 36000 }, { n: '大理石', p: 48000 }, { n: '浣熊大王城堡石階', p: 66000 }];
   const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }, { n: '青海波', p: 3000, season: 'duanwu' }, { n: '竹林', p: 3000, season: 'duanwu' }, { n: '銀河', p: 3500, season: 'qixi' }, { n: '藕粉雲紋', p: 3000, season: 'qixi' }, { n: '桂花', p: 3000, season: 'zhongqiu' }, { n: '秋夜', p: 3500, season: 'zhongqiu' }, { n: '紫夜蝙蝠', p: 3500, season: 'halloween' }, { n: '障子紅葉', p: 4000, season: 'halloween' }, { n: '白磁磚', p: 3000, furn2: 1 }, { n: '清水模', p: 3500, furn2: 5 }, { n: '木格柵', p: 4000, furn2: 5 }, { n: '黑板漆', p: 3000, furn2: 5 }, { n: '大理石牆', p: 8800, m6: 1 }];
@@ -925,6 +950,7 @@ var XIAODAO_RULES_VER = '4c40255d70';
     if (f.kind === 'wall' && !f.free) { const rs = wallRots(room, k, x, y); if (!rs.length) { const [w, h] = fpOf(k, rot); if (x < 0 || y < 0 || x + w > room.w || y + h > room.h) return { ok: false, why: '超出房間了' }; return { ok: false, why: `${f.name}要貼著牆` }; } if (!rs.includes(rot)) rot = rs[0]; }
     const [w, h] = fpOf(k, rot);
     if (x < 0 || y < 0 || x + w > room.w || y + h > room.h) return { ok: false, why: '超出房間了' };
+    if (f.koi && !(room.block || []).some(b => b[4] === 'koi' && x >= b[0] && y >= b[1] && x + w <= b[0] + b[2] && y + h <= b[1] + b[3])) return { ok: false, why: '錦鯉只能放進錦鯉池' };   // 2026-12-10：錦鯉整隻在錦鯉池裡
     { const bk = (room.block || []).filter(([bx, by, bw, bh]) => x < bx + bw && bx < x + w && y < by + bh && by < y + h);
       for (const b of bk) { const wet = b[4] === 'pool' || b[4] === 'koi';
         if (wet && f.float) { if (x < b[0] || y < b[1] || x + w > b[0] + b[2] || y + h > b[1] + b[3]) return { ok: false, why: `要整個放在${BLOCK_NAME[b[4]]}裡` }; continue; }   // 浮在水上的：整件都在水裡才行
@@ -1013,6 +1039,7 @@ var XIAODAO_RULES_VER = '4c40255d70';
     if (f.closed) return { ok: false, price: f.price, closed: true, why: '還沒開賣' };   // 還沒開賣的批次（屏風，2026-12-07）：網頁、後端照開關設 closed；已經買了的照常擺
     if (f.season && !seasonOpen(f.season, null, f)) return { ok: false, price: f.price, why: f.zodiac != null ? `${ZODIAC[f.zodiac]}年的新春才賣` : `${SEASONS[f.season].name}家具只在${SEASONS[f.season].when}賣` };
     if (f.tier === '豪華' && level(s, 'house') < FURN_LUX_HOUSE) return { ok: false, price: f.price, why: `豪華家具要先有「${FAC.house.levels[FURN_LUX_HOUSE - 1]}」` };
+    if (f.koi && level(s, 'house') < 7) return { ok: false, price: f.price, nopond: true, why: '要先有錦鯉池' };   // 第一輪審稿：錦鯉沒地方放的人不能買（錦鯉池在柒的庭園）
     if (furnCount(s) >= FURN_MAX) return { ok: false, price: f.price, why: `家具最多 ${FURN_MAX} 件` };
     return { ok: true, price: f.price };
   }

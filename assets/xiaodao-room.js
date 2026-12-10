@@ -81,7 +81,7 @@
       for (let k = 0; k < (w * h) / 40; k++) B.R(a + 4 + Math.floor(hash(k, a) * (w - 10)), b + 5 + Math.floor(hash(b, k) * (h - 9)), 3, 1, wet[1]);
       if (kind === 'koi') for (let i = 0; i < w; i++) { const d = (i + .5 - w / 2) / (.6 * T), k = Math.round(6 * Math.exp(-d * d)); if (k < 1) continue; for (let t = 0; t < k; t++) { B.P(a + i, b + t, '#7a9a52'); B.P(a + i, b + h - 1 - t, '#7a9a52'); } B.P(a + i, b + k, wet[3]); B.P(a + i, b + h - 1 - k, wet[3]); }   // 小橋那裡南北往內收（葫蘆的腰，跟斜看、島上一樣）
       if (kind === 'koi') { const c0 = a + Math.floor(w / 2) - 3; B.R(c0, b + 2, 6, h - 4, '#9a6a40'); for (let j = b + 3; j < b + h - 2; j += 2) B.R(c0 + 1, j, 4, 1, '#a8784a'); B.R(c0, b + 2, 1, h - 4, '#c4462e'); B.R(c0 + 5, b + 2, 1, h - 4, '#c4462e'); for (let j = b + 2; j < b + h - 2; j += 6) { B.P(c0, j, '#8f2c23'); B.P(c0 + 5, j, '#8f2c23'); }
-        [[a + 12, b + 14, '#e0442e'], [a + w - 14, b + 10, '#f0c24a'], [a + w - 18, b + h - 12, '#f6f2ea']].forEach(([u, v, c]) => { B.R(u, v, 4, 2, c); B.P(u + 4, v, c); }); }   // 小橋（朱色欄杆）、三條錦鯉
+        [[a + 12, b + 14, 'k', 0], [a + w - 14, b + 10, 'g', 1], [a + w - 18, b + h - 12, 's', 0]].forEach(([u, v, t, fl]) => koiFlat((xx, yy, cc) => B.P(xx, yy, cc), u, v, t, fl)); }   // 小橋（朱色欄杆）、三條錦鯉
       if (kind === 'koi') for (let k = 0; k < 3; k++) for (let m = 0; m < 3 - k; m++) { const fl = '#7a9a52'; [[a + m, b + k], [a + w - 1 - m, b + k], [a + m, b + h - 1 - k], [a + w - 1 - m, b + h - 1 - k]].forEach(([u, v]) => B.P(u, v, fl)); }   // 四個角磨圓（跟斜看一樣是圓角的長方形）
       return; }
     if (kind === 'kare') { B.R(a, b, w, h, '#a39b8e'); for (let j = 1; j < h - 1; j++) B.R(a + 1, b + j, w - 2, 1, j % 2 ? '#cfc6b1' : '#ddd5c2');
@@ -178,14 +178,41 @@
     cl6: (R, w, h, sw) => { R(0, 0, w, h, '#c9a24a'); R(1, 1, w - 2, h - 2, sw); R(1, 1, w - 2, 1, shade(sw, .18)); R(10, 2, 6, 7, '#45557a'); },
     ot12: (R, w, h, sw) => { R(1, 1, w - 2, h - 2, sw); R(2, 2, w - 4, h - 4, '#2a2622'); for (let x2 = 3; x2 < w - 3; x2 += 2) R(x2, 3, 1, h - 6, x2 % 4 ? '#c84a2a' : '#5a4a42'); [4, 8, 12].forEach(x2 => R(x2, 3, 2, h - 6, '#a8473c')); },
     cl8: (R, w, h, sw, n) => { const cab = n === '白石' ? '#e6e0d4' : '#6e4a30'; R(0, 1, w, 8, '#f6f4ef'); R(0, 8, w, 1, cab); [7, 23].forEach(x2 => { R(x2 - 3, 3, 6, 4, '#c6d4da'); R(x2, 1, 1, 2, '#c3c8c9'); }); R(14, 3, 2, 2, '#5e8a46'); },
+    w1: (R, w, h, sw) => { R(1, 2, w - 2, h - 4, '#8a5a36'); R(2, 3, w - 4, h - 6, '#a8784a'); R(4, 3, 4, 4, sw); R(5, 4, 2, 2, '#7a9a3a'); R(9, 4, 2, 2, '#e6d9b0'); R(13, 3, 3, 3, '#2a2622'); R(3, 7, 14, 1, '#c9b48a'); },
+    w2: (R, w, h, sw) => { R(1, 1, w - 2, h - 2, shade(sw, -.2)); R(2, 2, w - 4, h - 4, sw); R(4, 4, 2, 2, '#d4a83c'); [[1, 1], [w - 2, 1], [1, h - 2], [w - 2, h - 2]].forEach(([x2, y]) => R(x2, y, 1, 1, '#d4a83c')); },
+    w3: (R, w, h) => { R(2, 1, 6, 1, '#6e4528'); R(3, 2, 4, 12, '#7c5a3a'); R(4, 4, 2, 8, '#ece6d4'); R(4, 5, 1, 1, '#2a2622'); R(5, 7, 1, 1, '#2a2622'); R(4, 9, 1, 1, '#2a2622'); R(2, 14, 6, 1, '#6e4528'); },
+    w4: (R, w, h, sw) => { R(2, 2, 6, 6, sw); R(3, 3, 4, 4, '#f6e7b0'); R(4, 3, 2, 4, '#e6c880'); },
+    w5: (R, w, h, sw) => { if (sw === '#d9c09a') { R(0, 0, w, 9, sw); R(0, 8, w, 1, shade(sw, -.3)); R(1, 1, w - 2, 1, shade(sw, .12)); R(w / 2, 1, 1, 7, shade(sw, -.15)); return; }   // 桐木款（柒第一輪審稿）：從上面看只看到櫃頂
+      R(0, 0, w, 9, sw); R(0, 8, w, 1, shade(sw, -.3)); R(2, 2, 7, 5, shade(sw, -.25)); R(11, 3, 7, 4, shade(sw, -.25)); R(4, 3, 3, 3, '#a8553a'); R(13, 4, 2, 2, '#3f6b55'); },
+    w6: (R, w, h, sw) => { R(3, 3, 4, 4, '#8a5a36'); R(4, 4, 2, 2, '#7a9a52'); R(3, 2, 2, 2, '#3d6e2c'); R(6, 4, 2, 2, sw); },
+    g1: (R, w, h) => { R(1, 1, 8, 8, '#6f685e'); R(2, 2, 6, 6, '#a39b8e'); R(3, 3, 4, 4, '#8b8377'); R(4, 4, 2, 2, '#bdb6aa'); },
+    g2: (R, w, h) => { for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const d = Math.hypot(x2 + .5 - w / 2, y + .5 - h / 2); if (d < w / 2 - .5) R(x2, y, 1, 1, d > w / 2 - 1.5 ? '#6f685e' : (x2 + y) % 5 === 0 ? '#8b8377' : '#a39b8e'); } R(w / 2 - 1, h / 2 - 1, 2, 2, '#bdb6aa'); },
+    g3: (R, w, h) => { R(1, 3, 8, 4, '#5a5f63'); [[1, 2, 4, 3], [5, 1, 4, 3], [3, 5, 4, 3]].forEach(([x2, y, ww, hh]) => R(x2, y, ww, hh, '#3d5630')); R(2, 2, 2, 1, '#5d7c43'); },
+    g4: (R, w, h) => { R(1, 3, 8, 4, '#5a5f63'); [[1, 2, 4, 3], [5, 1, 4, 3], [3, 5, 4, 3]].forEach(([x2, y, ww, hh]) => R(x2, y, ww, hh, '#c8642f')); R(2, 2, 2, 1, '#e08a4a'); },
+    g5: (R, w, h) => { R(2, 1, 6, 6, '#8b8377'); R(3, 2, 4, 4, '#3d6a66'); R(4, 3, 1, 1, '#bfe6e2'); R(1, 0, 3, 1, '#8e8a4e'); R(3, 8, 4, 2, '#a39b8e'); },
+    g6: (R, w, h) => { R(2, 6, 5, 3, '#8b8377'); R(3, 7, 3, 1, '#3d6a66'); R(4, 1, 2, 6, '#7a9a52'); R(4, 1, 2, 1, '#e6d9b0'); R(3, 3, 1, 2, '#7a7444'); R(6, 3, 1, 2, '#7a7444'); },
+    g7: (R, w, h, sw) => { for (let x2 = 0; x2 < w; x2++) R(x2, 3, 1, 3, x2 % 2 ? shade(sw, -.26) : shade(sw, -.14)); R(0, 6, w, 1, shade(sw, -.32)); [0, w - 2].forEach(x2 => R(x2, 2, 2, 5, shade(sw, -.45))); for (let x2 = 5; x2 < w - 3; x2 += 5) R(x2, 6, 1, 1, '#1e1c16'); },   // 建仁寺垣：密排的竹片、前面押縁、兩端粗柱
+    g12: (R, w, h, sw) => { if (sw === '#6e5a44') { R(0, 0, w, h, '#7a5e44'); for (let x2 = 2; x2 < w; x2 += 3) R(x2, 0, 1, h, '#8e7052'); R(0, h - 1, w, 1, '#4e3a28'); return; }   // 腰掛：附小屋簷的從上面只看到屋簷
+      R(1, 2, w - 2, 6, '#b08458'); R(1, 7, w - 2, 1, '#8a6440'); R(1, 2, w - 2, 1, '#c89c70'); [5, 11, 15].forEach(x2 => R(x2, 4, 2, 1, '#97704a')); },
+    g9: (R, w, h) => { R(w / 2 - 1, h / 2 - 1, 3, 3, '#6e4528'); [[2, 4, 7, 5], [11, 2, 7, 5], [4, 11, 8, 5], [12, 12, 6, 5], [8, 7, 5, 4]].forEach(([x2, y, ww, hh], n) => { R(x2, y, ww, hh, n === 4 ? '#5d7c43' : '#3d5630'); R(x2, y, ww - 2, 1, '#5d7c43'); R(x2 + 1, y + hh - 1, ww - 1, 1, '#2f4226'); }); },   // 黑松：從上面看幾團雲朵枝
+    g10: (R, w, h) => { for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const d = Math.min(Math.hypot(x2 - 6, y - 7), Math.hypot(x2 - 13, y - 6), Math.hypot(x2 - 9, y - 13)); if (d < 5.5 && hash(x2, y) > .08) R(x2, y, 1, 1, d > 4.5 ? '#a84a26' : hash(y, x2) > .8 ? '#e08a4a' : '#c8642f'); } },   // 紅楓：三團橘紅的樹冠
+    g11: (R, w, h) => { R(0, 1, w, 8, '#5e7a40'); [[2, 3], [5, 6], [8, 2], [11, 5], [14, 3], [17, 6]].forEach(([x2, y]) => { R(x2 - 1, y - 1, 3, 3, '#5d7c43'); R(x2, y, 1, 1, '#9cb96f'); R(x2 + 1, y + 1, 1, 1, '#3d5630'); }); },   // 竹林：苔地上一根根竹子、葉子
+
+    g8: (R, w, h, sw) => { for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const d = Math.hypot((x2 + .5 - w / 2) / 1.1, y + .5 - h / 2); if (d < 3.8) R(x2, y, 1, 1, d > 3 ? shade(sw, -.25) : x2 + y < 8 ? shade(sw, .15) : sw); } },
+    koi1: (R, w, h) => koiFlat((x2, y, c) => R(x2, y, 1, 1, c), 0, 3, 'k', 0),
+    koi2: (R, w, h) => koiFlat((x2, y, c) => R(x2, y, 1, 1, c), 0, 3, 's', 0),
+    koi3: (R, w, h) => koiFlat((x2, y, c) => R(x2, y, 1, 1, c), 0, 3, 'g', 0),
     cl7: (R, w, h, sw) => { R(1, 1, w - 2, h - 2, shade(sw, -.25)); R(2, 2, w - 4, h - 4, sw); R(4, 7, 3, 2, '#c3c8c9'); R(5, 7, 1, 1, '#2c2c2c'); },
   };
+  // 錦鯉從正上方看（2026-12-10，跟斜看同一種花色）：9 × 3 顆，頭朝右（fl 朝左）
+  function koiFlat(P, a, b, t, fl) { const S = ['tt.bbbbb.', '.tbbbbbbb', 'tt.bbbbb.'], base = t === 'g' ? '#f0c24a' : '#f8f4ec', fin = t === 'g' ? '#f6dc8a' : '#e8ddd0', red = { k: [[0, 5], [1, 6], [1, 7], [2, 4]], s: [[0, 5], [1, 7]] }[t] || [], blk = t === 's' ? [[1, 4], [2, 6]] : [];
+    S.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; const ii = fl ? 8 - i : i; let col = ch === 't' ? fin : base; if (red.some(([jj, xx]) => jj === j && xx === i)) col = '#e0442e'; if (blk.some(([jj, xx]) => jj === j && xx === i)) col = '#2a2a2a'; P(a + ii, b + j, col); })); }
   function shade(c, f) { const a = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), b = f > 0 ? a.map(v => v + (255 - v) * f) : a.map(v => v * (1 + f)); return '#' + b.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
   function tile(k, c, rot, night) {
     const f = X.FURN[k], col = f.colors[c] || f.colors[0], src = night && col.nt ? col.nt : col.d, id = k + c + rot + (night && col.nt ? 'n' : '');
     if (tileCache.has(id)) return tileCache.get(id);
     if (!src && FLAT6[k]) {   // 2026-12-09 陸的家具：平面圖畫一張從正上方看的小圖（沒轉之前畫，再轉方向）
-      const w0 = f.w * 10, h0 = f.h * 10, c0 = document.createElement('canvas'); c0.width = w0; c0.height = h0; const g = c0.getContext('2d'), R2 = (xx, yy, ww, hh, cc) => { g.fillStyle = cc; g.fillRect(xx, yy, ww, hh); };
+      const w0 = f.w * 10, h0 = f.kind === 'pic' ? 16 : f.h * 10, c0 = document.createElement('canvas'); c0.width = w0; c0.height = h0; const g = c0.getContext('2d'), R2 = (xx, yy, ww, hh, cc) => { g.fillStyle = cc; g.fillRect(xx, yy, ww, hh); };
       FLAT6[k](R2, w0, h0, col.sw || '#b07f50', col.n);
       const rw = rot & 1 ? h0 : w0, rh = rot & 1 ? w0 : h0, r = document.createElement('canvas'); r.width = rw; r.height = rh; const x = r.getContext('2d'); x.imageSmoothingEnabled = false;
       if (rot === 1) { x.translate(rw, 0); x.rotate(Math.PI / 2); } else if (rot === 2) { x.translate(rw, rh); x.rotate(Math.PI); } else if (rot === 3) { x.translate(0, rh); x.rotate(-Math.PI / 2); }
@@ -287,7 +314,10 @@
   // 地板、壁紙的小樣（商店、換地板壁紙用）：回 dataURL
   function swatch(kind, i, w = 40, h = 30, lv = 3) {   // lv：帳篷、小木屋的第 0 種壁紙／第 1 種地板長得不一樣
     const B = new Buf(w, h);
-    if (kind === 'floor') floor(B, 0, 0, w, h, i, lv); else { const I = root.XiaodaoIso, f = I && I.paperPx ? (x, j) => I.paperPx(i, x, h - 1 - j, lv) : (PAPER[i] || PAPER[0]); for (let j = 0; j < h; j++) for (let x = 0; x < w; x++) B.P(x, j, f(x, j)); B.R(0, h - 3, w, 3, '#8a6a4a'); }
+    if (kind === 'floor' && X.FLOORS[i] && X.FLOORS[i].heri) {   // 榻榻米・八疊（柒第一輪審稿：小樣要看得出深色疊緣）：一張直的、兩張橫的，長邊一條深色包邊
+      const mat = (x0, y0, mw, mh) => { const lng = mw > mh; for (let j = 0; j < mh; j++) for (let x = 0; x < mw; x++) { const e = lng ? (j < 2 || j >= mh - 2) : (x < 2 || x >= mw - 2), cut = lng ? (x === 0 || x === mw - 1) : (j === 0 || j === mh - 1); B.P(x0 + x, y0 + j, e ? (j % 3 === 1 || x % 3 === 1 ? '#2f3a2a' : '#3d4a36') : cut ? '#a3a56c' : ((lng ? j : x) % 2 ? '#c2c48a' : '#b5b77c')); } };
+      const hw = Math.floor(w * .4); mat(0, 0, hw, h); mat(hw, 0, w - hw, Math.floor(h / 2)); mat(hw, Math.floor(h / 2), w - hw, h - Math.floor(h / 2));
+    } else if (kind === 'floor') floor(B, 0, 0, w, h, i, lv); else { const I = root.XiaodaoIso, f = I && I.paperPx ? (x, j) => I.paperPx(i, x, h - 1 - j, lv) : (PAPER[i] || PAPER[0]); for (let j = 0; j < h; j++) for (let x = 0; x < w; x++) B.P(x, j, f(x, j)); B.R(0, h - 3, w, 3, '#8a6a4a'); }
     const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(B.d, w, h), 0, 0); return c.toDataURL();
   }
   // 家具小圖（不轉、白天）：回 dataURL
