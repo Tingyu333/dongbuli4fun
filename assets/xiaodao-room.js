@@ -51,12 +51,17 @@
   const STAIR_PL = [null, ['#cfc8b8', '#e0dace', '#a8a092', '#3f6b55'], ['#e2c892', '#f4e3ba', '#c8a46a', '#c9a46c'], ['#f4f1ea', '#ffffff', '#cfcac0', '#3a383e'], ['#c9a072', '#e3c18f', '#4a4a4e', '#a8c8d4'], ['#c9a072', '#e0bc8c', '#a07a50', '#3d4246'], null, ['#d9b27a', '#f6e2b8', '#c49a5e', '#7c5230'], ['#f1eee8', '#fbfaf6', '#d6d1c7', '#c9a13c'], ['#aba595', '#c0bba9', '#8f897c', '#8f897c']];
   const PL_BOOKS = ['#a8483a', '#5f80a8', '#7d9a8c', '#d4a83c', '#ece7dc', '#34476e', '#c9a98a', '#6e5a8a'];
   // 陸、柒（2026-12-08）房子附的東西（block 的第五個是種類）：正上方的簡單畫法；lift 的 sty 是電梯外觀（0 不鏽鋼、1 木紋、2 金色）
+  // 電梯頂（2026-12-10，跟著款式）：[底色, 亮邊, 暗邊, 花樣]
+  const LIFT_ROOF = [['#c3c8c9', '#e1e5e6', '#8e9396', (m, a, b, w) => m(a + 3, b + 3, '#b2b8ba', w - 6, 1)], ['#9a6a40', '#c49a6c', '#6e4528', (m, a, b, w, h) => { for (let y = b + 3; y < b + h - 2; y += 3) m(a + 1, y, '#8a5a36', w - 2, 1); }], ['#d4b05a', '#f6e08a', '#9a7a2a'], ['#26282c', '#4a4f56', '#0c0d0f'], ['#ece8e0', '#f6f2ea', '#c9a04a'],
+    ['#c3c8c9', '#e1e5e6', '#8e9396', (m, a, b, w, h, cx) => { m(cx - 3, b + 2, '#3d4246', 1, h - 4); m(cx, b + 2, '#3d4246', 1, h - 4); m(cx + 3, b + 2, '#3d4246', 1, h - 4); }], ['#5a636b', '#7f8a94', '#3f4850', (m, a, b, w, h) => { for (let x2 = a + 2; x2 < a + w - 1; x2 += 3) m(x2, b + 1, '#3f4850', 1, h - 2); }], ['#7d888e', '#c3ccd0', '#4a5358', (m, a, b, w, h) => { for (let x2 = a + 2; x2 < a + w - 1; x2 += 3) { m(x2, b + 1, '#3d4246'); m(x2, b + h - 2, '#3d4246'); } }],
+    ['#f4f6f8', '#ffffff', '#b8c2c8', (m, a, b, w, h, cx) => { m(cx - 2, b + h / 2 - 2, '#e8ecef', 4, 3); m(cx + 1, b + h / 2 - 3, '#e0442e'); }], ['#6b7368', '#8a928a', '#3d4a42', (m, a, b) => m(a + 4, b + 3, '#8a5a3a', 2, 2)], ['#fbfbf8', '#ffffff', '#c9c9c2'], ['#c48d2b', '#f6d77a', '#9a7a2a', (m, a, b, w, h, cx) => { m(cx - 3, b + 2, '#f6d77a', 7, 2); m(cx - 3, b + 1, '#f6d77a'); m(cx, b + 1, '#fff1b8'); m(cx + 3, b + 1, '#f6d77a'); }], ['#6e4528', '#8a5a36', '#4e3220']];
   const LIFT_PL = [['#c3c8c9', '#e1e5e6', '#8e9396'], ['#a8784a', '#c99a66', '#6e4528'], ['#d4a83c', '#f2d27a', '#9a7a2a'],
     ['#26282c', '#4a4f56', '#0c0d0f'], ['#ece8e0', '#f6f2ea', '#b8913a'], ['#cfe6ec', '#ffffff', '#6f787d'], ['#5e3c22', '#f6f0e0', '#4e3220'], ['#7d888e', '#c3ccd0', '#4a5358'], ['#f4f6f8', '#ffffff', '#9aa3a8'], ['#5e584c', '#a39a86', '#3d3a33'], ['#f4f4f0', '#ffffff', '#c9c9c2'], ['#7a1f2b', '#d4b05a', '#5e1620'], ['#4e3220', '#8a5a36', '#3d2a1a']];   // 第 3～12 款（2026-12-08）;
   function fixture(B, kind, a, b, w, h, sty) {
     if (kind === 'lift') {   // 電梯（從正上方看）：頂全棟一樣是銀灰色（第一輪審稿：電梯井和電梯廂全棟只有一個），每一層換的是門和門框＝靠門口那一條（下緣）的顏色和花樣
       const P2 = LIFT_PL[sty] || LIFT_PL[0], hh = Math.round(h / 2), y0 = b + hh - 5, cx = a + Math.floor(w / 2), m = (x, y, c, ww = 1, hh2 = 1) => B.R(x, y, ww, hh2, c);
-      B.R(a, b, w, hh, '#c3c8c9'); B.R(a, b, w, 1, '#e1e5e6'); B.R(a, b, 1, hh, '#e1e5e6'); B.R(a + w - 1, b, 1, hh, '#8e9396'); m(a + 3, b + 3, '#b2b8ba', w - 6, 1);
+      const RFT = LIFT_ROOF[sty] || LIFT_ROOF[0];   // 頂跟著款式（2026-12-10）
+      B.R(a, b, w, hh, RFT[0]); B.R(a, b, w, 1, RFT[1]); B.R(a, b, 1, hh, RFT[1]); B.R(a + w - 1, b, 1, hh, RFT[2]); if (RFT[3]) RFT[3](m, a, b, w, hh, cx);
       B.R(a, y0, w, 5, P2[0]); B.R(a, y0, w, 1, P2[1]); B.R(a, y0 + 4, w, 1, P2[2]); B.R(a, y0, 2, 5, P2[2]); B.R(a + w - 2, y0, 2, 5, P2[2]);
       if (![5, 7, 9].includes(sty)) m(cx, y0 + 1, sty === 3 || sty === 11 ? '#3a0c12' : '#2f3336', 1, 3);   // 門縫
       if (sty === 2) { m(a + 4, y0 + 1, '#f6e08a', 2, 3); m(cx + 3, y0 + 1, '#f6e08a', 2, 3); }
