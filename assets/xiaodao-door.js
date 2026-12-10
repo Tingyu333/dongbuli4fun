@@ -11,6 +11,22 @@
   // 跟 xiaodao-iso.js 的 KOI_S 一樣（柒第一輪審稿：大正三色兩塊 2×2 的黑斑、紅少一點；紅白只有紅）
   const KOI_SPR = ['......ff...', 'tt..bbbbbe.', '.tbbbbbbbbb', 'tt..bbbbbe.', '......ff...'];
   const KOI_SPOT = { k: { r: [[1, 6], [1, 7], [2, 7], [2, 8], [2, 9], [3, 5], [2, 4]] }, s: { r: [[1, 7], [1, 8], [2, 9]], k: [[1, 4], [1, 5], [2, 4], [2, 5], [2, 7], [2, 8], [3, 7], [3, 8]] }, g: { h: [[2, 4], [2, 5], [2, 6], [2, 7], [2, 8]] } };
+  const KOI_DOOR = [[1.2, 4.7, 'k'], [1.7, 5.3, 'g'], [1.2, 6.8, 's'], [1.7, 7.4, 'k']];   // 柒的庭園池子裡四條
+  // 錦鯉一格（動畫迴圈呼叫）：池子那一塊先貼回沒有魚的原圖，魚畫在小畫布、只留看得到的水，再放大貼上；晚上跟整張一樣蓋一層深藍
+  function koiFrame(A, ctx, t) {
+    const { X0, Y0, w, h, z, F } = A, fx = F.getContext('2d'); fx.globalCompositeOperation = 'source-over'; fx.clearRect(0, 0, w, h);
+    const nc = c => { const a = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), b = [16, 22, 58]; return 'rgb(' + a.map((v, i) => Math.round(v * .4 + b[i] * .6)).join(',') + ')'; };
+    const P = (a, b, col, ww = 1, hh = 1) => { fx.fillStyle = A.night ? nc(col) : col; fx.fillRect(Math.round(a) - X0, Math.round(b) - Y0, ww, hh); };
+    // 第二輪審稿：游到被橋、燈籠擋住一半以上的地方就掉頭（不要只剩幾顆碎片）；角度一格一格累加，掉頭才接得上
+    const dt = A.last == null ? 0 : Math.max(0, Math.min(.5, t - A.last)); A.last = t;
+    const at = (f, th) => [f.ci + Math.cos(th) * f.r, f.cj + Math.sin(th) * f.r * .8];
+    const seen = (f, th) => { const [i, j] = at(f, th), [a, c] = A.iso(i, j, -.3); let n = 0, v = 0; koiSprite((xx, yy) => { n++; const px = Math.round(xx) - X0, py = Math.round(yy) - Y0; if (px >= 0 && py >= 0 && px < w && py < h && A.ma[py * w + px]) v++; }, a, c, f.t, false); return n ? v / n : 0; };
+    A.fish.forEach(f => { if (f.th == null) f.th = f.ph; const nt = f.th + f.w * dt; if (dt && seen(f, nt) < .5 && seen(f, f.th) >= .5) f.w = -f.w; else f.th = nt; });
+    A.fish.map(f => { const th = f.th, [i, j] = at(f, th), vx = (-Math.sin(th) * f.r - Math.cos(th) * f.r * .8) * f.w; return [i, j, vx, f]; })
+      .sort((p, q2) => (p[0] + p[1]) - (q2[0] + q2[1])).forEach(([i, j, vx, f]) => { const [a, c] = A.iso(i, j, -.3); koiSprite(P, a, c, f.t, vx < 0); });
+    fx.globalCompositeOperation = 'destination-in'; fx.drawImage(A.mask, 0, 0); fx.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(A.base, X0 * z, Y0 * z); ctx.drawImage(F, 0, 0, w, h, X0 * z, Y0 * z, w * z, h * z); ctx.restore();
+  }
   function koiSprite(P, a, c, t, fl) { const base = t === 'g' ? '#f0c24a' : '#f8f4ec', fin = t === 'g' ? '#f6dc8a' : '#e8ddd0', sp = KOI_SPOT[t] || {}, x0 = Math.round(a) - 5, y0 = Math.round(c) - 2;
     KOI_SPR.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; const ii = fl ? 10 - i : i; let col = ch === 'f' || ch === 't' ? fin : ch === 'e' ? '#2a2a2a' : base;
       if (ch === 'b') { if ((sp.r || []).some(([jj, ix]) => jj === j && ix === i)) col = '#e0442e'; if ((sp.k || []).some(([jj, ix]) => jj === j && ix === i)) col = '#2a2a2a'; if ((sp.h || []).some(([jj, ix]) => jj === j && ix === i)) col = '#fff1b8'; }
@@ -130,7 +146,7 @@
         const Bn = '#7a5a44', bn = '#5e4433', P = '#f2a0aa', Y = '#f0c23a', y = '#c99a1e';
         el(.6, -7, 8, 7.4, bn); el(0, -7, 7.6, 7.2, Bn); el(.4, -17, 7, 5.6, bn); el(0, -17, 6.6, 5.4, Bn);
         c(-4, -18, 1, 1, K); c(3, -18, 1, 1, K); el(0, -14.5, 2.4, 1.6, P); c(-1, -15, 1, 1, '#ffd0d6');
-        c(-7, -9, 5, 1, P); c(-7, -8, 1, 1, P); c(-5, -8, 1, 1, P); c(-3, -8, 1, 1, P); c(2, -9, 5, 1, P); c(2, -8, 1, 1, P); c(4, -8, 1, 1, P); c(6, -8, 1, 1, P);   // 三根短爪（原本「＋」字像醫療十字） c(-4, -1, 3, 1, P); c(1, -1, 3, 1, P);
+        c(-7, -9, 5, 1, P); c(-7, -8, 1, 1, P); c(-5, -8, 1, 1, P); c(-3, -8, 1, 1, P); c(2, -9, 5, 1, P); c(2, -8, 1, 1, P); c(4, -8, 1, 1, P); c(6, -8, 1, 1, P); c(-4, -1, 3, 1, P); c(1, -1, 3, 1, P);   // 兩隻手各三根短爪（原本「＋」字像醫療十字）；最後兩筆是腳（2026-12-10 修：原本寫在註解後面，腳沒畫出來）
         el(0, -22, 7, 3.4, Y); c(-8, -21, 16, 1, y); c(-1, -25, 2, 2, '#fff6c4'); c(-2, -23, 4, 1, y);
       },
       nugget() {   // 雞塊：不對稱的一坨、左上一個凸起（跟藏品一樣，原本正圓像餅乾）、亮暗麵衣顆粒、腮紅、笑臉
@@ -171,7 +187,7 @@
     const main = cv.getContext('2d'); main.setTransform(1, 0, 0, 1, 0, 0); main.imageSmoothingEnabled = false;
     const off = document.createElement('canvas'); off.width = W; off.height = H;
     let x = off.getContext('2d'); x.imageSmoothingEnabled = false;   // 院子和房子都先畫在一倍的透明底上，最後放大貼過去
-    let DXI = 0; const iso = (i, j, zz = 0) => [OX + (i + DXI - j) * TW, OY + (i + DXI + j) * TH - zz];   // DXI：柒的主屋整棟往東挪（西邊是庭園）
+    let koiIso = null, DXI = 0; const iso = (i, j, zz = 0) => [OX + (i + DXI - j) * TW, OY + (i + DXI + j) * TH - zz];   // DXI：柒的主屋整棟往東挪（西邊是庭園）
     const q = (pts, col) => poly(x, pts, col);
     const P = (a, b, col, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), w, h); };
     const top = (i0, j0, i1, j1, zz, col) => q([iso(i0, j0, zz), iso(i1, j0, zz), iso(i1, j1, zz), iso(i0, j1, zz)], col);
@@ -732,9 +748,11 @@
       { const inP = (i, j) => Math.min(((i - 1.4) / .85) ** 2 + ((j - 5.0) / .95) ** 2, ((i - 1.45) / .8) ** 2 + ((j - 7.0) / .9) ** 2) < 1;
         const ring = []; for (let t = 0; t < 48; t++) { const a = t / 48 * Math.PI * 2; let rr = 0; for (let s = 0; s < 2.4; s += .03) if (inP(1.42 + Math.cos(a) * s * .5, 6 + Math.sin(a) * s)) rr = s; ring.push([1.42 + Math.cos(a) * rr * .5, 6 + Math.sin(a) * rr]); }
         ring.forEach(([i, j], k) => { const di = (i - 1.42) * .12, dj = (j - 6) * .06; box(i + di - .13, j + dj - .1, i + di + .13, j + dj + .1, 0, 1 + hash(k, 3) * .8, hash(3, k) > .5 ? ST.lit : ST.mid, ST.dk); });
-        q(ring.map(([i, j]) => iso(i, j, -.4)), night ? '#1f3f40' : '#3d6a66'); q(ring.map(([i, j]) => iso(1.42 + (i - 1.42) * .88, 6 + (j - 6) * .92, -.4)), night ? '#24484a' : '#4a7c78');
-        for (let k = 0; k < 16; k++) { const i = .7 + hash(k, 51) * 1.5, j = 4.2 + hash(51, k) * 3.6; if (!inP(i, j)) continue; const [a, b] = iso(i, j, -.4); P(a, b, night ? '#3a6466' : '#6a9a92', 3, 1); }
-        [[1.2, 4.7, 'k'], [1.7, 5.3, 'g'], [1.2, 6.8, 's'], [1.7, 7.4, 'k']].forEach(([i, j, t], k) => { const [a, b] = iso(i, j, -.3); koiSprite(P, a, b, t, k % 2); });   // 錦鯉（2026-12-10 統一，跟屋內同一張）
+        const KM = opt.koi === 'mask' ? '#ff00ff' : null;   // 錦鯉慢慢游（2026-12-10）：'mask' 水塗洋紅色、不畫魚和水紋（算看得到的水）；'anim' 魚不畫（另外一層動）
+        q(ring.map(([i, j]) => iso(i, j, -.4)), KM || (night ? '#1f3f40' : '#3d6a66')); q(ring.map(([i, j]) => iso(1.42 + (i - 1.42) * .88, 6 + (j - 6) * .92, -.4)), KM || (night ? '#24484a' : '#4a7c78'));
+        if (!KM) for (let k = 0; k < 16; k++) { const i = .7 + hash(k, 51) * 1.5, j = 4.2 + hash(51, k) * 3.6; if (!inP(i, j)) continue; const [a, b] = iso(i, j, -.4); P(a, b, night ? '#3a6466' : '#6a9a92', 3, 1); }
+        if (!opt.koi) KOI_DOOR.forEach(([i, j, t], k) => { const [a, b] = iso(i, j, -.3); koiSprite(P, a, b, t, k % 2); });
+        { const d0 = DXI; koiIso = (i, j, zz) => [OX + (i + d0 - j) * TW, OY + (i + d0 + j) * TH - zz]; }   // 錦鯉（2026-12-10 統一，跟屋內同一張）
         [[.9, 5.6], [1.9, 7.6]].forEach(([i, j]) => { const [a, b] = iso(i, j, -.3); P(a - 2, b - 1, '#6f9a45', 5, 3); P(a - 1, b - 1, '#8fb35a', 2, 1); P(a, b - 2, '#f0b8c6', 2, 1); });
         const B0 = .5, B1 = 2.35, j0 = 5.82, j1 = 6.22, arch = i => 2.2 * Math.sin(Math.PI * (i - B0) / (B1 - B0));   // 小橋：平平的拱，東西向
         for (let i = B0; i < B1; i += .08) { const z = 1 + arch(i); q([iso(i, j0, z), iso(i + .09, j0, z), iso(i + .09, j1, z), iso(i, j1, z)], (Math.round(i * 12) % 2) ? '#9a6a40' : '#a8784a'); q([iso(i, j1, z), iso(i + .09, j1, z), iso(i + .09, j1, z - 1), iso(i, j1, z - 1)], '#74492a'); }
@@ -790,8 +808,20 @@
     // walk：前夫的備份鑰匙的腳印路線（1 倍座標）：從院子前緣沿著 j 方向（石板路的方向）走到門口；door：門口地上那一點、門頂、門寬
     let walk = null;
     if (doorFoot) { const [fx, fy] = doorFoot.foot, jd = ((fy - OY) / TH - (fx - OX) / TW) / 2, t = Math.max(1.5, YD - jd - .35); walk = { from: [fx - TW * t, fy + TH * t], to: [fx, fy], top: doorFoot.top, w: doorFoot.w, door: { bl: doorFoot.bl, br: doorFoot.br, tl: doorFoot.tl, tr: doorFoot.tr } }; }
-    return { canvas: cv, W, H, spots, flagAt, walk, guests: gspots.reverse(), name: sp.name, seats: seats.length };   // guests：前面的排前面（點的時候先找到）
+    let koiAnim = null;
+    if (opt.koi === 'anim' && koiIso) {   // 錦鯉慢慢游（2026-12-10 使用者）：同一個門口用一倍、白天、水塗洋紅色再畫一次，洋紅色留下來的就是看得到的水；魚只畫在那幾顆上
+      const cs = [koiIso(.4, 3.9, 0), koiIso(2.4, 3.9, 0), koiIso(.4, 8.1, 0), koiIso(2.4, 8.1, 0)], X0 = Math.max(0, Math.floor(Math.min(...cs.map(c => c[0]))) - 4), Y0 = Math.max(0, Math.floor(Math.min(...cs.map(c => c[1]))) - 6),
+        X1 = Math.min(W, Math.ceil(Math.max(...cs.map(c => c[0]))) + 4), Y1 = Math.min(H, Math.ceil(Math.max(...cs.map(c => c[1]))) + 6), w = X1 - X0, h = Y1 - Y0;
+      const mk = document.createElement('canvas'); render(lv, Object.assign({}, opt, { canvas: mk, z: 1, night: false, koi: 'mask', guests: night ? [] : opt.guests }));
+      const d = mk.getContext('2d').getImageData(X0, Y0, w, h), m = document.createElement('canvas'); m.width = w; m.height = h; const mx = m.getContext('2d'), md = mx.createImageData(w, h);
+      for (let k = 0; k < d.data.length; k += 4) if (d.data[k] === 255 && d.data[k + 1] === 0 && d.data[k + 2] === 255) md.data[k + 3] = 255;
+      mx.putImageData(md, 0, 0); const ma = new Uint8Array(w * h); for (let k = 0; k < w * h; k++) ma[k] = md.data[k * 4 + 3] ? 1 : 0;
+      const base = document.createElement('canvas'); base.width = w * z; base.height = h * z; base.getContext('2d').drawImage(cv, X0 * z, Y0 * z, w * z, h * z, 0, 0, w * z, h * z);
+      const F = document.createElement('canvas'); F.width = w; F.height = h;
+      koiAnim = { X0, Y0, w, h, z, mask: m, ma, base, F, iso: koiIso, night, fish: KOI_DOOR.map(([i, j, t], n) => ({ t, ci: i, cj: j, r: .22, w: (n % 2 ? -1 : 1) * (.45 + n * .05), ph: n * 1.9 })) };
+    }
+    return { canvas: cv, W, H, spots, flagAt, walk, guests: gspots.reverse(), name: sp.name, seats: seats.length, koiAnim };   // guests：前面的排前面（點的時候先找到）
   }
 
-  root.XiaodaoDoor = { render, SPEC, guest, GUEST_KEYS, GUEST_NAME, GUEST_SAY, todayGuests };
+  root.XiaodaoDoor = { render, koiFrame, SPEC, guest, GUEST_KEYS, GUEST_NAME, GUEST_SAY, todayGuests };
 })(window);

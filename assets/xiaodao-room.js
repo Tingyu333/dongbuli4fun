@@ -161,7 +161,7 @@
   const FLAT6 = {
     ot1: (R, w, h, sw, n) => { R(0, 0, w, h, '#7c5230'); R(1, 1, w - 2, h - 2, '#a8784a'); for (let y = 3; y < h - 1; y += 3) R(1, y, w - 2, 1, '#8a5a36'); R(2, 1, w - 4, 7, sw); R(2, 9, w - 4, h - 11, sw); if (n === '藍白條紋') for (let x2 = 2; x2 < w - 2; x2 += 2) R(x2, 1, 1, h - 3, '#f2efe6'); R(2, 8, w - 4, 1, '#7c5230'); },
     ot2: (R, w, h, sw, n) => { for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const dx = x2 + .5 - w / 2, dy = y + .5 - h / 2, d = Math.hypot(dx, dy); if (d > w / 2 - .5) continue; const seg = Math.floor(((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2)) * 8); R(x2, y, 1, 1, d > w / 2 - 1.5 ? '#5a5650' : n === '藍白條紋' && seg % 2 ? '#f2efe6' : seg % 2 ? sw : shade(sw, .08)); } R(w / 2 - 1, h / 2 - 1, 2, 2, '#e9e3d6'); },
-    ot3: (R, w, h, sw) => { R(0, 0, w, 10, '#5a5f63'); R(0, 0, 10, h, '#5a5f63'); R(3, 3, w - 6, 7, sw); R(3, 3, 7, h - 6, sw); for (let x2 = 13; x2 < w - 3; x2 += 11) R(x2, 3, 1, 7, '#a8a296'); for (let y = 19; y < h - 3; y += 9) R(3, y, 7, 1, '#a8a296'); R(0, 0, w, 3, '#4a4f53'); R(0, 0, 3, h, '#4a4f53'); R(20, 18, 21, 13, '#7c5230'); R(21, 19, 19, 11, '#a8784a'); R(28, 23, 5, 3, '#f2efe6'); },
+    ot3: (R, w, h, sw) => { R(0, 0, w, 10, '#5a5f63'); R(0, 0, 10, h, '#5a5f63'); R(3, 3, w - 6, 7, sw); R(3, 3, 7, h - 6, sw); for (let x2 = 13; x2 < w - 3; x2 += 11) R(x2, 3, 1, 7, '#a8a296'); for (let y = 19; y < h - 3; y += 9) R(3, y, 7, 1, '#a8a296'); R(0, 0, w, 3, '#4a4f53'); R(0, 0, 3, h, '#4a4f53'); },   // 2026-12-10：前面的柚木矮桌拿掉（圍起來那塊可以自己擺茶几、火盆桌）
     ot4: (R, w, h) => { R(0, 0, w, h, '#ece8df'); R(1, 1, w - 2, h - 2, '#f8f6f1'); [[0, 0], [w - 2, 0], [0, h - 2], [w - 2, h - 2]].forEach(([x2, y]) => R(x2, y, 2, 2, '#d6d1c7')); R(5, 5, w - 10, h - 10, '#e0dbd0'); R(6, 6, w - 12, h - 12, '#fbf8f1'); R(7, 7, 7, 3, '#efe6d2'); R(16, 7, 7, 3, '#efe6d2'); R(8, 17, w - 16, 6, '#cfe0ea'); },
     ot5: (R, w, h, sw, n) => { const wd = n === '白' ? '#efe9dc' : '#a8784a'; R(0, 0, w, 4, '#7c5230'); R(0, 4, w, 7, wd); R(0, 4, w, 2, '#e6e1d6'); [[5, 13], [20, 13]].forEach(([x2, y]) => { R(x2, y, 5, 5, '#7c5230'); R(x2 + 1, y + 1, 3, 3, '#a8784a'); }); },
     ot6: (R, w, h, sw) => { R(0, 0, w, h, shade(sw, -.2)); R(1, 1, w - 2, h - 2, sw); R(4, 8, w - 8, 4, '#2a2622'); for (let x2 = 5; x2 < w - 5; x2 += 2) R(x2, 9, 1, 2, x2 % 4 ? '#f08a2c' : '#f6c24e'); },
@@ -169,7 +169,7 @@
     ot8: (R, w, h, sw) => { for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const d = Math.hypot(x2 + .5 - w / 2, y + .5 - h / 2); if (d < w / 2 - .3 && d > 1.6) R(x2, y, 1, 1, d > w / 2 - 1.3 ? shade(sw, -.2) : sw); else if (d <= 1.6) R(x2, y, 1, 1, '#5fa8b8'); } R(4, 7, 2, 3, sw); R(4, 8, 1, 1, '#2c2c2c'); },
     ot9: (R, w, h, sw) => { R(2, 2, 6, 6, sw); [[1, 3], [3, 1], [5, 2], [6, 5], [2, 6], [4, 4]].forEach(([x2, y]) => R(x2, y, 3, 3, '#8ea47a')); R(3, 3, 1, 1, '#4a3a5e'); R(6, 6, 1, 1, '#4a3a5e'); },
     ot10: (R, w, h, sw) => { R(2, 2, 6, 6, sw); [[1, 3], [3, 1], [5, 2], [6, 5], [2, 6], [4, 4]].forEach(([x2, y]) => R(x2, y, 3, 3, '#4f8a3a')); R(3, 3, 2, 2, '#f2d24a'); R(6, 6, 2, 2, '#f2d24a'); },
-    ot11: (R, w, h, sw, n) => { [5, 15, 25].forEach(x2 => { R(x2 - 2, 3, 4, 4, '#8e8a84'); R(x2 - 1, 4, 2, 2, '#7c5a3a'); }); R(5, 5, 20, 1, '#3d3a35'); for (let x2 = 6; x2 < 25; x2 += 3) R(x2, 6, 1, 1, n === '彩色' ? ['#e0442e', '#f0c24a', '#5fc66a', '#4fb6e0'][(x2 / 3 | 0) % 4] : '#f6e7b0'); },
+    ot11: (R, w, h, sw, n, j) => { [5, 15, 25].forEach(x2 => { R(x2 - 2, 3, 4, 4, '#8e8a84'); R(x2 - 1, 4, 2, 2, '#7c5a3a'); }); const a0 = j && j.s ? 0 : 5, a1 = j && j.e ? 30 : 25; R(a0, 5, a1 - a0, 1, '#3d3a35'); for (let x2 = a0 + 1; x2 < a1; x2 += 3) R(x2, 6, 1, 1, n === '彩色' ? ['#e0442e', '#f0c24a', '#5fc66a', '#4fb6e0'][(x2 / 3 | 0) % 4] : '#f6e7b0'); },
     cl1: (R, w, h, sw, n) => { const wd = n === '白' ? '#efe9dc' : '#6e4a30'; R(0, 0, w, h, shade(wd, -.2)); R(1, 1, w - 2, h - 2, wd); R(3, 3, w - 6, h - 6, '#3a2f4a'); R(3, 3, w - 6, 1, '#dfeef2'); [[6, 6, '#c9a24a'], [12, 8, '#c3c8c9'], [8, 12, '#e0a8b0']].forEach(([x2, y, cc]) => R(x2, y, 2, 2, cc)); },
     cl2: (R, w, h, sw, n) => { const wd = n === '胡桃木' ? '#6e4a30' : '#efe9dc'; R(0, 0, w, 9, wd); R(0, 8, w, 1, shade(wd, -.25)); const SH = ['#3d4246', '#a8473c', '#c9a54e', '#45557a', '#e9e3d6', '#7d5a3a']; for (let x2 = 2; x2 < w - 2; x2 += 4) { R(x2, 2, 1, 5, SH[(x2 / 4 | 0) % 6]); R(x2 + 2, 2, 1, 5, SH[(x2 / 4 | 0) % 6]); } },
     cl3: (R, w, h, sw, n) => { const fr = n === '黑框' ? '#3d4246' : '#c9a24a'; R(2, 4, 6, 2, fr); R(3, 4, 4, 1, '#cfe2e8'); R(4, 6, 2, 3, shade(fr, -.2)); },
@@ -208,12 +208,14 @@
   function koiFlat(P, a, b, t, fl) { const S = ['tt.bbbbb.', '.tbbbbbbb', 'tt.bbbbb.'], base = t === 'g' ? '#f0c24a' : '#f8f4ec', fin = t === 'g' ? '#f6dc8a' : '#e8ddd0', red = { k: [[0, 5], [1, 6], [1, 7], [2, 4]], s: [[0, 5], [1, 7]] }[t] || [], blk = t === 's' ? [[1, 4], [2, 6]] : [];
     S.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; const ii = fl ? 8 - i : i; let col = ch === 't' ? fin : base; if (red.some(([jj, xx]) => jj === j && xx === i)) col = '#e0442e'; if (blk.some(([jj, xx]) => jj === j && xx === i)) col = '#2a2a2a'; P(a + ii, b + j, col); })); }
   function shade(c, f) { const a = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), b = f > 0 ? a.map(v => v + (255 - v) * f) : a.map(v => v * (1 + f)); return '#' + b.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
-  function tile(k, c, rot, night) {
-    const f = X.FURN[k], col = f.colors[c] || f.colors[0], src = night && col.nt ? col.nt : col.d, id = k + c + rot + (night && col.nt ? 'n' : '');
+  const FLAT_ROT = { sofa5: 2 };
+  function tile(k, c, rot, night, j) {   // j：木樁燈串跟旁邊那組接起來（X.strJoin），電線拉到邊上接成一條
+    rot = (rot + (FLAT_ROT[k] || 0)) & 3;   // L 型沙發（2026-12-10 L 形佔地）：furn.png 那張是 ⌞，斜看和規則的格子是 ⌝，轉半圈才對得起來
+    const f = X.FURN[k], col = f.colors[c] || f.colors[0], src = night && col.nt ? col.nt : col.d, id = k + c + rot + (night && col.nt ? 'n' : '') + (j ? (j.s ? 'S' : '') + (j.e ? 'E' : '') : '');
     if (tileCache.has(id)) return tileCache.get(id);
     if (!src && FLAT6[k]) {   // 2026-12-09 陸的家具：平面圖畫一張從正上方看的小圖（沒轉之前畫，再轉方向）
       const w0 = f.w * 10, h0 = f.kind === 'pic' ? 16 : f.h * 10, c0 = document.createElement('canvas'); c0.width = w0; c0.height = h0; const g = c0.getContext('2d'), R2 = (xx, yy, ww, hh, cc) => { g.fillStyle = cc; g.fillRect(xx, yy, ww, hh); };
-      FLAT6[k](R2, w0, h0, col.sw || '#b07f50', col.n);
+      FLAT6[k](R2, w0, h0, col.sw || '#b07f50', col.n, j);
       const rw = rot & 1 ? h0 : w0, rh = rot & 1 ? w0 : h0, r = document.createElement('canvas'); r.width = rw; r.height = rh; const x = r.getContext('2d'); x.imageSmoothingEnabled = false;
       if (rot === 1) { x.translate(rw, 0); x.rotate(Math.PI / 2); } else if (rot === 2) { x.translate(rw, rh); x.rotate(Math.PI); } else if (rot === 3) { x.translate(0, rh); x.rotate(-Math.PI / 2); }
       x.drawImage(c0, 0, 0); tileCache.set(id, r); return r;
@@ -228,8 +230,8 @@
     if (ATLAS) x.drawImage(ATLAS, sx, sy, sw, sh, 0, 0, sw, sh);
     if (ATLAS) tileCache.set(id, r); return r;   // 圖還沒載好的不存（不然之後一直是空的）
   }
-  function drawFurn(x, k, c, rot, a, b, night, alpha) {
-    const t = tile(k, c, rot, night), d = SHADOW_D[X.FURN[k].kind] != null ? SHADOW_D[X.FURN[k].kind] : 2;
+  function drawFurn(x, k, c, rot, a, b, night, alpha, j) {
+    const t = tile(k, c, rot, night, j), d = SHADOW_D[X.FURN[k].kind] != null ? SHADOW_D[X.FURN[k].kind] : 2;
     if (alpha != null) x.globalAlpha = alpha;
     if (d) { const s = document.createElement('canvas'); s.width = t.width; s.height = t.height; const sx = s.getContext('2d'); sx.drawImage(t, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = 'rgba(40,30,20,.22)'; sx.fillRect(0, 0, t.width, t.height); x.drawImage(s, a + d, b + d); }
     x.drawImage(t, a, b); x.globalAlpha = 1;
@@ -297,7 +299,7 @@
       const list = X.placedIn(s, r.id).filter(t => t.id !== opt.hide), lay = t => X.layerOf(t.key);
       const at = t => [r.x0 + t.at[0] * T, lay(t) === 'pic' ? 4 : TOP + t.at[1] * T];
       list.filter(t => lay(t) === 'rug').forEach(t => { const [a, b] = at(t); drawFurn(x, t.key, t.c, t.rot, a, b, night); });
-      list.filter(t => lay(t) === 'obj').sort((p, q) => p.at[1] - q.at[1]).forEach(t => { const [a, b] = at(t); drawFurn(x, t.key, t.c, t.rot, a, b, night); if (X.HOLD && X.HOLD[t.key] && X.HOLD[t.key].t === 'case') caseShow(x, s, t, a, b); });
+      list.filter(t => lay(t) === 'obj').sort((p, q) => p.at[1] - q.at[1] || (X.FURN[q.key].cells ? 1 : 0) - (X.FURN[p.key].cells ? 1 : 0)).forEach(t => { const [a, b] = at(t); drawFurn(x, t.key, t.c, t.rot, a, b, night, undefined, t.key === 'ot11' ? X.strJoin(s, r.id, t, opt.hide) : null); if (X.HOLD && X.HOLD[t.key] && X.HOLD[t.key].t === 'case') caseShow(x, s, t, a, b); });
       list.filter(t => lay(t) === 'pic').forEach(t => {
         if (X.picWest && X.picWest(t)) { const f = X.FURN[t.key], b = TOP + t.at[1] * T + 1, h = f.w * T - 2, col = (f.colors[t.c] || f.colors[0]).sw || '#b07f50'; x.fillStyle = '#3a3029'; x.fillRect(r.x0 - 1, b, 1, h); x.fillStyle = col; x.fillRect(r.x0, b, 2, h); x.fillStyle = 'rgba(255,255,255,.3)'; x.fillRect(r.x0, b, 2, 1); return; }   // 掛西牆的（2026-12-04）：平面圖從正上方看只看得到畫的側邊，畫成貼著西牆的一條
         const [a, b] = at(t); drawFurn(x, t.key, t.c, 0, a, b, night); });

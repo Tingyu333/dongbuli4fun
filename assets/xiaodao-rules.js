@@ -201,7 +201,7 @@
     sofa2: { name: '高背扶手椅', cat: '沙發', tier: '豪華', note: '', w: 2, h: 2, kind: 'four', price: 50000, colors: [{ n: '朱', sw: '#b33a2f', d: [370,83,20,20] },{ n: '深藍', sw: '#2f4166', d: [391,83,20,20] },{ n: '皮革咖啡', sw: '#7c4a2a', d: [412,83,20,20] }] },
     sofa3: { name: '雙人布沙發', cat: '沙發', tier: '平價', note: '', w: 3, h: 2, kind: 'four', price: 2000, colors: [{ n: '米', sw: '#d8c7a8', d: [433,83,30,20] },{ n: '藍', sw: '#6f8fa8', d: [464,83,30,20] },{ n: '綠', sw: '#7a9a55', d: [0,124,30,20] }] },
     sofa4: { name: '三人皮沙發', cat: '沙發', tier: '高級', note: '', w: 5, h: 2, kind: 'four', price: 12000, colors: [{ n: '皮革咖啡', sw: '#7c4a2a', d: [31,124,50,20] },{ n: '灰', sw: '#8e9396', d: [82,124,50,20] },{ n: '深藍', sw: '#2f4166', d: [133,124,50,20] }] },
-    sofa5: { name: 'L 型沙發', cat: '沙發', tier: '豪華', note: '', w: 5, h: 4, kind: 'four', price: 160000, colors: [{ n: '灰', sw: '#8e9396', d: [184,124,50,40] },{ n: '米', sw: '#d8c7a8', d: [235,124,50,40] },{ n: '深藍', sw: '#2f4166', d: [286,124,50,40] }] },
+    sofa5: { name: 'L 型沙發', cat: '沙發', tier: '豪華', note: '', w: 5, h: 4, kind: 'four', cells: ['#####', '#####', '...##', '...##'], price: 160000, colors: [{ n: '灰', sw: '#8e9396', d: [184,124,50,40] },{ n: '米', sw: '#d8c7a8', d: [235,124,50,40] },{ n: '深藍', sw: '#2f4166', d: [286,124,50,40] }] },
     tv1: { name: '小電視櫃', cat: '電視', tier: '平價', note: '', w: 3, h: 1, kind: 'wall', free: 1, price: 1800, colors: [{ n: '淺木', sw: '#c48d5c', d: [337,124,30,10] },{ n: '胡桃木', sw: '#8a5a34', d: [368,124,30,10] },{ n: '白', sw: '#efe9df', d: [399,124,30,10] }] },
     tv2: { name: '大電視＋音響', cat: '電視', tier: '豪華', note: '', w: 5, h: 1, kind: 'wall', free: 1, price: 90000, colors: [{ n: '黑', sw: '#3d4246', d: [430,124,50,10] },{ n: '胡桃木', sw: '#8a5a34', d: [0,165,50,10] },{ n: '白', sw: '#efe9df', d: [51,165,50,10] }] },
     rug1: { name: '長方地毯', cat: '地毯', tier: '高級', note: '地板層', w: 6, h: 4, kind: 'rug', price: 6000, colors: [{ n: '朱', sw: '#b33a2f', d: [102,165,60,40] },{ n: '深藍', sw: '#2f4166', d: [163,165,60,40] },{ n: '綠', sw: '#7a9a55', d: [224,165,60,40] }] },
@@ -307,7 +307,7 @@
     //   沒開到陸的時候一般人買不到、商店看不到，試玩看得到。戶外（頂樓露台、之後的庭園都能擺）、三樓（海景套房、衣帽間、主浴）。豪華照舊要先有「兩層洋房」
     ot1: { name: '柚木躺椅', cat: '戶外', m6: 1, tier: '高級', note: '躺下去才發現，曬太陽也是要錢的', w: 1, h: 3, kind: 'four', price: 6800, colors: [{ n: '白墊', sw: '#efe9dc' },{ n: '藍白條紋', sw: '#5f80a8' }] },
     ot2: { name: '泳池大陽傘', cat: '戶外', m6: 1, tier: '高級', note: '剛好遮住一張躺椅，其他人自己想辦法', w: 2, h: 2, kind: 'one', price: 5500, colors: [{ n: '米白', sw: '#efe6d2' },{ n: '海軍藍', sw: '#34476e' },{ n: '藍白條紋', sw: '#7fa0c8' }] },
-    ot3: { name: '戶外 L 型沙發組', cat: '戶外', m6: 1, tier: '豪華', note: '坐得下十個人，平常只有自己坐角落。戶外款淋雨也不心疼，所以比較便宜', w: 5, h: 4, kind: 'four', price: 48000, colors: [{ n: '灰白', sw: '#dcd8d0' },{ n: '沙色', sw: '#d9c6a0' }] },
+    ot3: { name: '戶外 L 型沙發組', cat: '戶外', m6: 1, tier: '豪華', note: '坐得下十個人，平常只有自己坐角落。戶外款淋雨也不心疼，所以比較便宜', w: 5, h: 4, kind: 'four', cells: ['#####', '#....', '#....', '#....'], price: 48000, colors: [{ n: '灰白', sw: '#dcd8d0' },{ n: '沙色', sw: '#d9c6a0' }] },
     ot4: { name: '白紗涼亭', cat: '戶外', m6: 1, tier: '豪華', note: '裡面一張日光床、頂上一盞小燈。風一吹紗會飄，很像有錢人的廣告', w: 4, h: 4, kind: 'one', price: 68000, colors: [{ n: '白紗', sw: '#f6f3ec' }] },
     ot5: { name: '泳池邊吧檯', cat: '戶外', m6: 1, tier: '高級', note: '附兩張高腳椅。調酒師要另外請', w: 3, h: 2, kind: 'wall', price: 12000, colors: [{ n: '柚木', sw: '#a8784a' },{ n: '白', sw: '#efe9dc' }] },
     ot6: { name: '火盆桌', cat: '戶外', m6: 1, tier: '高級', note: '晚上有火光。棉花糖要自己帶', w: 2, h: 2, kind: 'one', price: 9800, colors: [{ n: '石灰', sw: '#b9b2a4' },{ n: '深灰', sw: '#5a5f63' }] },
@@ -907,6 +907,22 @@
   const roomOf = (s, rid) => { for (const f of floorsOf(s)) for (const r of f.rooms) if (r.id === rid) return r; return null; };
   // 轉完之後占幾格 [寬, 高]（掛畫只占北牆）
   const fpOf = (k, rot) => { const f = FURN[k]; return rot & 1 ? [f.h, f.w] : [f.w, f.h]; };
+  // L 形佔地（2026-12-10 使用者：L 型沙發圍起來那塊可以擺茶几、火盆桌）：FURN[k].cells 是沒轉之前一列一列（# 佔、. 空）；沒有 cells 的就是整個方框
+  //   轉方向跟屋內斜看的 xform 一樣：方向 1 (cx, cy) → (h − 1 − cy, cx)、2 → (w − 1 − cx, h − 1 − cy)、3 → (cy, w − 1 − cx)
+  const CELLS = {};
+  function cellsOf(k, rot) { const f = FURN[k]; rot = (f.kind === 'one' || f.kind === 'rugone') ? 0 : (rot & 3); const id = k + '|' + rot; if (CELLS[id]) return CELLS[id]; const out = [];
+    if (!f.cells) { const [w, h] = fpOf(k, rot); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) out.push([x, y]); }
+    else f.cells.forEach((row, cy) => [...row].forEach((ch, cx) => { if (ch === '#') out.push(rot === 0 ? [cx, cy] : rot === 1 ? [f.h - 1 - cy, cx] : rot === 2 ? [f.w - 1 - cx, f.h - 1 - cy] : [cy, f.w - 1 - cx]); }));
+    return (CELLS[id] = out); }
+  const covers = (t, x, y) => cellsOf(t.key, t.rot).some(([dx, dy]) => t.at[0] + dx === x && t.at[1] + dy === y);   // 這一件有沒有佔到 (x, y) 這格
+  // 木樁燈串（ot11）兩組頭尾接在一起（2026-12-10 使用者）：回 { s, e }（這組的頭、尾）：'own' 接頭那根柱子這組畫、'skip' 對方畫、null 沒接；
+  //   頭尾是自己座標 (0, .5)、(w, .5) 轉到房間的點，兩組有一點一樣就算接上（哪個方向都可以）。skip：不算的 id（搬動中原本那件）
+  function strJoin(s, rid, t, skip) { if (!t || t.key !== 'ot11') return null;
+    const ends = q => { const f = FURN[q.key], r = q.rot & 3, [ax, ay] = q.at, tf = (u, v) => r === 0 ? [ax + u, ay + v] : r === 1 ? [ax + f.h - v, ay + u] : r === 2 ? [ax + f.w - u, ay + f.h - v] : [ax + v, ay + f.w - u]; return [tf(0, .5), tf(f.w, .5)]; };
+    const me = ends(t), out = { s: null, e: null };
+    placedIn(s, rid).forEach(o => { if (o.id === t.id || o.key !== 'ot11' || (skip && skip.has ? skip.has(o.id) : o.id === skip)) return; const oe = ends(o);
+      me.forEach((p, i) => { if (oe.some(q => Math.abs(q[0] - p[0]) < 1e-6 && Math.abs(q[1] - p[1]) < 1e-6)) out[i ? 'e' : 's'] = String(t.id) < String(o.id) ? 'own' : 'skip'; }); });
+    return out; }
   const layerOf = k => FURN[k].kind === 'pic' ? 'pic' : (FURN[k].kind === 'rug' || FURN[k].kind === 'rugone') ? 'rug' : 'obj';
   const placedIn = (s, rid) => s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid && !t._skip);
   // 掛畫掛哪面牆：西牆 at = [-1, y]、北牆 at = [x, -1]；picAt 是沿著那面牆從第幾格開始
@@ -952,7 +968,8 @@
         if (wet && f.float) { if (x < b[0] || y < b[1] || x + w > b[0] + b[2] || y + h > b[1] + b[3]) return { ok: false, why: `要整個放在${BLOCK_NAME[b[4]]}裡` }; continue; }   // 浮在水上的：整件都在水裡才行
         return { ok: false, why: wet ? `${BLOCK_NAME[b[4]]}只能放浮在水上的東西` : b[4] ? `這裡是${BLOCK_NAME[b[4]]}（房子附的）` : '這裡是樓梯' }; } }
     const L = layerOf(k);
-    const hit = others.find(t => { if (layerOf(t.key) !== L) return false; const [tw, th] = fpOf(t.key, t.rot); return x < t.at[0] + tw && t.at[0] < x + w && y < t.at[1] + th && t.at[1] < y + h; });
+    const hit = others.find(t => { if (layerOf(t.key) !== L) return false; const [tw, th] = fpOf(t.key, t.rot); if (!(x < t.at[0] + tw && t.at[0] < x + w && y < t.at[1] + th && t.at[1] < y + h)) return false;
+      if (!f.cells && !FURN[t.key].cells) return true; return cellsOf(k, rot).some(([dx, dy]) => covers(t, x + dx, y + dy)); });   // L 形的（cells）照格子一格一格比
     if (hit) return { ok: false, why: `這裡有${FURN[hit.key].name}了` };
     return { ok: true, rot };
   }
@@ -1406,7 +1423,7 @@
   }
   const worth = s => worthParts(s).total;
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis
