@@ -4673,6 +4673,7 @@
     [4, 8].forEach(z => { bar(0, 1, z, z + .9, '#b8b070'); bar(0, 1, z - .3, z, '#8e8a4e'); for (let k = 0; k <= n; k++) { const [i, j] = at(k / n), [a, b] = iso(i, j, z + .4); x.fillStyle = '#1e1c16'; x.fillRect(Math.round(a), Math.round(b), 1, 1); } }); }
   const fireGlow = (xx, a, c, r) => { xx.save(); xx.globalCompositeOperation = 'lighter'; const g = xx.createRadialGradient(a, c, 0, a, c, r); g.addColorStop(0, 'rgba(255,170,80,.55)'); g.addColorStop(1, 'rgba(255,140,60,0)'); xx.fillStyle = g; xx.fillRect(a - r, c - r, r * 2, r * 2); xx.restore(); };   // 火、炭火晚上的光暈（2026-12-09）
   const glowOn = (xx, a, c, r, col, al, flat) => { xx.save(); xx.translate(a, c); if (flat) xx.scale(1, .5); const g = xx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${col},${al})`); g.addColorStop(1, `rgba(${col},0)`); xx.fillStyle = g; xx.fillRect(-r, -r, r * 2, r * 2); xx.restore(); };
+  const closetLamps = r => r.h > 6 ? [r.h / 4, r.h * 3 / 4] : [r.h / 2];   // 衣帽間吊燈的位置（南北向第幾格）
   const MX = { lit: [], shoji: [],
     fence: bambooFence,
     // 茶室西牆（朝庭園）的門：躙口，矮矮一扇木板門（客人要彎腰爬進來）
@@ -4704,10 +4705,11 @@
         const rail = (at, len) => { x.save(); x.globalAlpha = .32; R2(at, 0, len, 8, 17, night ? '#6a8aa0' : '#d6eef2'); x.restore(); R2(at, 0, len, 16.6, 17.4, '#9aa3a8'); for (let t = 0; t <= len + .01; t += 2) R2(at, t - .03, t + .03, 8, 17, '#8e9396'); };
         rail(onN, r.w); rail(onWl, r.h); } },
     // 衣帽間（沒有窗）：天花板垂下來一盞吊燈，晚上亮（光跟家具的燈一樣照地上）
-    lights(o) { if (o.r.id !== 'closet') return; const cx = o.r.w / 2, cy = o.r.h / 2; o.lights.push({ at: o.iso(cx, cy, 39), fl: o.iso(cx, cy, 0), kind: 'warm' }); },
-    top(o) { if (o.r.id !== 'closet') return; const { x, iso, night, E } = o, cx = o.r.w / 2, cy = o.r.h / 2, [a, c] = iso(cx, cy, 39), [, c1] = iso(cx, cy, 44);   // 第一輪審稿：電線只到牆頂的高度（44），上面一個小小的吸頂座
+    //   2026-12-11 衣帽間放大成 7×12：南北兩盞（深度的 1/4、3/4），比較短的房間照舊中間一盞
+    lights(o) { if (o.r.id !== 'closet') return; const cx = o.r.w / 2; closetLamps(o.r).forEach(cy => o.lights.push({ at: o.iso(cx, cy, 39), fl: o.iso(cx, cy, 0), kind: 'warm' })); },
+    top(o) { if (o.r.id !== 'closet') return; closetLamps(o.r).forEach(cy => { const { x, iso, night, E } = o, cx = o.r.w / 2, [a, c] = iso(cx, cy, 39), [, c1] = iso(cx, cy, 44);   // 第一輪審稿：電線只到牆頂的高度（44），上面一個小小的吸頂座
       const lamp = (xx, lit) => { xx.fillStyle = '#c9a24a'; xx.fillRect(Math.round(a) - 2, Math.round(c1) - 1, 5, 2); xx.fillStyle = '#5a5f63'; xx.fillRect(Math.round(a), Math.round(c1) + 1, 1, Math.round(c - c1) - 1); for (let yy = 0; yy < 4; yy++) { const w = 3 + yy * 2; xx.fillStyle = lit ? (yy === 3 ? '#ffe9a8' : '#f6e2b0') : yy === 3 ? '#c9a86a' : '#e9dfc8'; xx.fillRect(Math.round(a) - w + 1, Math.round(c) + yy, w * 2 - 1, 1); } xx.fillStyle = '#d4a83c'; xx.fillRect(Math.round(a) - 1, Math.round(c) - 1, 3, 1); };
-      lamp(x, false); if (night && E) { lamp(E, true); glowOn(E, a, c + 3, 18, '255,225,170', .6); } },
+      lamp(x, false); if (night && E) { lamp(E, true); glowOn(E, a, c + 3, 18, '255,225,170', .6); } }); },
     // 房子附的東西：回 true 就不畫樓梯。o：{ night, r, R, q, emit, lift（電梯外觀） }
     block(x, iso, b, o) {
       const [bx, by, bw, bh, kind] = b; if (!kind) return false;
