@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：3bb4bdc3e2（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '3bb4bdc3e2';
+// 版本：e354ceba39（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'e354ceba39';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -35,8 +35,8 @@ var XIAODAO_RULES_VER = '3bb4bdc3e2';
       // 晚上的燈照名單亮（壹～伍沒有名單，照舊自動猜；圖是 tools/xiaodao/dump_mansion.js 從設計圖匯出的，名單一起印出來）
       // closedFrom：還沒開放的時候網頁、後端設成 6（還沒蓋到陸的人看到「已經是最高級了」、不能蓋；已經是陸的照常升柒）
       lights: [null, null, null, null, null,
-        [[117,22,'e'],[128,22,'e'],[138,22,'e'],[148,34,'w'],[102,5,'e'],[102,48,'e'],[112,5,'e'],[112,48,'e'],[122,5,'e'],[122,48,'e'],[132,5,'e'],[132,48,'e'],[142,5,'e'],[142,48,'e'],[152,5,'e'],[152,48,'e'],[162,5,'e'],[162,48,'e'],[99,18,'e'],[164,18,'e'],[99,28,'e'],[164,28,'e'],[99,38,'e'],[164,38,'e'],[27,74,'w'],[14,88,'e'],[36,88,'e'],[58,88,'e'],[80,88,'e'],[102,88,'e'],[124,88,'e'],[146,88,'e'],[168,88,'e'],[60,32,'F'],[132,30,'F']],
-        [[78,40,'w'],[84,40,'w'],[90,40,'w'],[64,40,'e'],[46,55,'w'],[55,68,'w'],[103,44,'w'],[45,34,'w'],[207,22,'e'],[218,22,'e'],[228,22,'e'],[238,34,'w'],[192,5,'e'],[192,48,'e'],[202,5,'e'],[202,48,'e'],[212,5,'e'],[212,48,'e'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[189,18,'e'],[254,18,'e'],[189,28,'e'],[254,28,'e'],[189,38,'e'],[254,38,'e'],[117,74,'w'],[104,88,'e'],[126,88,'e'],[148,88,'e'],[170,88,'e'],[192,88,'e'],[214,88,'e'],[236,88,'e'],[258,88,'e'],[150,32,'F'],[222,30,'F'],[30,57,'e'],[16,52,'F'],[76,72,'F']]],
+        [[114,22,'e'],[123,22,'e'],[132,22,'e'],[140,34,'w'],[168,36,'w'],[102,5,'e'],[102,48,'e'],[112,5,'e'],[112,48,'e'],[122,5,'e'],[122,48,'e'],[132,5,'e'],[132,48,'e'],[142,5,'e'],[142,48,'e'],[152,5,'e'],[152,48,'e'],[162,5,'e'],[162,48,'e'],[172,5,'e'],[172,48,'e'],[99,18,'e'],[182,18,'e'],[99,28,'e'],[182,28,'e'],[99,38,'e'],[182,38,'e'],[27,74,'w'],[14,88,'e'],[36,88,'e'],[58,88,'e'],[80,88,'e'],[102,88,'e'],[124,88,'e'],[146,88,'e'],[168,88,'e'],[60,32,'F'],[140,30,'F']],
+        [[78,40,'w'],[84,40,'w'],[90,40,'w'],[64,40,'e'],[46,55,'w'],[55,68,'w'],[103,44,'w'],[45,34,'w'],[204,22,'e'],[213,22,'e'],[222,22,'e'],[230,34,'w'],[258,36,'w'],[192,5,'e'],[192,48,'e'],[202,5,'e'],[202,48,'e'],[212,5,'e'],[212,48,'e'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[262,5,'e'],[262,48,'e'],[189,18,'e'],[272,18,'e'],[189,28,'e'],[272,28,'e'],[189,38,'e'],[272,38,'e'],[117,74,'w'],[104,88,'e'],[126,88,'e'],[148,88,'e'],[170,88,'e'],[192,88,'e'],[214,88,'e'],[236,88,'e'],[258,88,'e'],[150,32,'F'],[230,30,'F'],[30,57,'e'],[16,52,'F'],[76,72,'F']]],
     },
     garage: {
       name: '車庫', mode: 'bl', ax: 550, ay: 440, door: 'b',
@@ -542,10 +542,11 @@ var XIAODAO_RULES_VER = '3bb4bdc3e2';
   { const LIFT = [9, 6, 2, 4, 'lift'], F1 = { n: '一樓', rooms: [{ id: 'main', name: '客廳', w: 13, h: 12, block: [LIFT] }, { id: 'kitchen', name: '廚房', w: 8, h: 12 }, { id: 'dining', name: '餐廳', w: 9, h: 12 }] },
       F2 = { n: '二樓', rooms: [{ id: 'bed', name: '主臥', w: 12, h: 12, block: [LIFT] }, { id: 'study', name: '書房', w: 9, h: 12 }, { id: 'guest', name: '客房', w: 9, h: 12 }] },
       F3 = { n: '三樓', rooms: [{ id: 'suite', name: '海景套房', w: 12, h: 12, seaWin: 1, block: [LIFT] }, { id: 'closet', name: '衣帽間', w: 7, h: 12, noWin: 1, doors: { suite: 3 } }, { id: 'bath', name: '主浴', w: 7, h: 6 }] },
-      RF = { n: '頂樓', rooms: [{ id: 'roof', name: '露台', w: 13, h: 12, open: 1, block: [LIFT, [1, 1, 9, 4, 'pool']] }] },
+      RF = { n: '頂樓', rooms: [{ id: 'roof', name: '露台', w: 20, h: 12, open: 1, block: [LIFT, [1, 1, 9, 4, 'pool']] }] },
       GD = { n: '庭園', rooms: [{ id: 'garden', name: '和風庭園', w: 13, h: 12, open: 1, moss: 1, block: [[1, 5, 5, 4, 'koi'], [8, 7, 5, 5, 'kare']] },
         { id: 'tea', name: '茶室', w: 8, h: 8, wa: 1, noWin: 1, eDoor: 1, block: [[0, 0, 4, 1, 'toko'], [4, 4, 2, 2, 'ro']] }] };
     ROOMS.push([F1, F2, F3, RF], [F1, F2, F3, RF, GD]); }
+  // 頂樓露台 13×12 → 20×12（2026-12-11 使用者：太小）：往東長，蓋到套房加衣帽間的上面；泳池 [1, 1, 9, 4]、電梯都不動，多出來的地方都給家具
   // 衣帽間 7×6 → 7×12（2026-12-11 使用者：太小）：往南長，用掉衣帽間下面那半塊二樓屋頂；主浴照舊 7×6，下面照舊是屋頂。
   //   套房 ↔ 衣帽間的門照舊在第 3 格（doors），不照兩間都 12 深算出來的第 6 格：舊存檔衣帽間西牆掛到最南邊（第 5 格）的畫會碰到第 6 格的門，載入時會被收回倉庫。
   // 茶室的榻榻米（第一段審稿）：八疊、祝儀敷き（四個角不會碰在同一點），每疊 2 × 4 格，[x, y, 寬, 深]。
@@ -778,13 +779,17 @@ var XIAODAO_RULES_VER = '3bb4bdc3e2';
     Object.keys(START).forEach(k => items.push({ id: 'f-' + k, key: k, lv: START[k], in: 'i1', at: k }));
     return { v: 1, items };
   }
-  // 衣帽間放大（2026-12-11，7×6 → 7×12）以前貼著南牆（第 6 格那道）的貼牆家具：南牆往南挪 6 格，家具跟著貼到新的南牆（x、方向不變）。
-  //   不挪的話它不再貼著牆，載入時會被收回倉庫。新規則底下貼牆家具朝北（rot 2）只能貼在 y + 深 = 12，所以 y + 深 = 6 的一定是舊存檔，重複跑也不會挪錯
-  const CLOSET_OLD_H = 6;
-  function closetWall(rid, k, at, rot) {
-    const f = FURN[k]; if (rid !== 'closet' || !f || f.kind !== 'wall' || f.free || rot !== 2) return at;
-    const h = fpOf(k, 2)[1], H = ((ROOMS[ROOMS.length - 1] || []).flatMap(fl => fl.rooms).find(r => r.id === 'closet') || {}).h;
-    return H > CLOSET_OLD_H && at[1] + h === CLOSET_OLD_H ? [at[0], H - h] : at;
+  // 房間放大以後，以前貼著舊的那道牆的貼牆家具跟著牆走（x 或 y 挪到新的牆，方向不變）；不挪的話它不再貼著牆，載入時會被收回倉庫
+  //   衣帽間（2026-12-11，7×6 → 7×12）：舊南牆 y 6，朝北（rot 2）的挪到 y = 12 − 深
+  //   頂樓露台（2026-12-11，13×12 → 20×12）：舊東牆 x 13，朝西（rot 1）的挪到 x = 20 − 寬
+  //   新規則底下貼牆家具朝北只能貼在 y ＋ 深 = 新的深、朝西只能貼在 x ＋ 寬 = 新的寬，所以碰到舊的牆的一定是舊存檔，重複跑也不會挪錯
+  const GROWN = { closet: { old: 6, axis: 1, rot: 2 }, roof: { old: 13, axis: 0, rot: 1 } };
+  function grownWall(rid, k, at, rot) {
+    const g = GROWN[rid], f = FURN[k]; if (!g || !f || f.kind !== 'wall' || f.free || rot !== g.rot) return at;
+    const room = (ROOMS[ROOMS.length - 1] || []).flatMap(fl => fl.rooms).find(r => r.id === rid); if (!room) return at;
+    const len = fpOf(k, rot)[g.axis], size = g.axis ? room.h : room.w;
+    if (!(size > g.old) || at[g.axis] + len !== g.old) return at;
+    const out = at.slice(); out[g.axis] = size - len; return out;
   }
   function clean(s) {   // 讀進來的存檔整理一下（壞掉的就重新開始）
     if (!s || s.v !== 1 || !Array.isArray(s.items)) return fresh();
@@ -805,7 +810,7 @@ var XIAODAO_RULES_VER = '3bb4bdc3e2';
       if (FURN[i.key]) {   // 家具：寄放的疊成一筆（qty），擺著的一件一筆；房間、位子不對的收回倉庫
         const nc = FURN[i.key].colors.length, c = Math.max(0, Math.min(nc - 1, Math.floor(Number(i.c) || 0)));
         if (i.in === 'depot') { const q = Math.max(0, Math.min(99, Math.floor(Number(i.qty) || 0))); if (q) addStack(items, i.key, c, q); return; }
-        if (typeof i.in === 'string' && i.in.indexOf('room:') === 0 && Array.isArray(i.at) && /^u\d{1,6}$/.test(String(i.id))) { const rot = Math.floor(Number(i.rot) || 0) & 3; items.push({ id: i.id, key: i.key, c, in: i.in, at: closetWall(i.in.slice(5), i.key, [Math.floor(Number(i.at[0]) || 0), Math.floor(Number(i.at[1]) || 0)], rot), rot }); return; }
+        if (typeof i.in === 'string' && i.in.indexOf('room:') === 0 && Array.isArray(i.at) && /^u\d{1,6}$/.test(String(i.id))) { const rot = Math.floor(Number(i.rot) || 0) & 3; items.push({ id: i.id, key: i.key, c, in: i.in, at: grownWall(i.in.slice(5), i.key, [Math.floor(Number(i.at[0]) || 0), Math.floor(Number(i.at[1]) || 0)], rot), rot }); return; }
         addStack(items, i.key, c, 1); return;
       }
       if (CLOTH[i.key]) {   // 衣服：倉庫或某個衣櫃裡（疊數量）；衣櫃在不在、裝不裝得下最後 fixHolds() 再看
@@ -820,7 +825,7 @@ var XIAODAO_RULES_VER = '3bb4bdc3e2';
       if (i.key === 'style' && typeof i.room === 'string' && /^[a-z]{1,12}$/.test(i.room)) { if (!items.some(t => t.key === 'style' && t.room === i.room)) items.push({ id: 'style-' + i.room, key: 'style', room: i.room, floor: Math.max(0, Math.min(FLOORS.length - 1, Math.floor(Number(i.floor) || 0))), paper: Math.max(0, Math.min(PAPERS.length - 1, Math.floor(Number(i.paper) || 0))) }); return; }
       if (i.key === 'layout' && typeof i.room === 'string' && /^[a-z]{1,12}$/.test(i.room) && Number.isInteger(i.slot) && i.slot >= 0 && i.slot < LAYOUT_N) {   // 佈置存檔（2026-12-03）
         if (items.some(t => t.key === 'layout' && t.room === i.room && t.slot === i.slot)) return;
-        const list = (Array.isArray(i.list) ? i.list : []).filter(e => e && FURN[e.k] && Array.isArray(e.at)).slice(0, LAYOUT_MAX).map(e => { const o = { k: e.k, c: Math.max(0, Math.min(FURN[e.k].colors.length - 1, Math.floor(Number(e.c) || 0))), at: [Math.floor(Number(e.at[0]) || 0), Math.floor(Number(e.at[1]) || 0)], rot: Math.floor(Number(e.rot) || 0) & 3 }; o.at = closetWall(i.room, o.k, o.at, o.rot); if (/^u\d{1,6}$/.test(String(e.id))) o.id = String(e.id); return o; });   // 佈置存檔裡衣帽間南牆的貼牆家具也跟著挪
+        const list = (Array.isArray(i.list) ? i.list : []).filter(e => e && FURN[e.k] && Array.isArray(e.at)).slice(0, LAYOUT_MAX).map(e => { const o = { k: e.k, c: Math.max(0, Math.min(FURN[e.k].colors.length - 1, Math.floor(Number(e.c) || 0))), at: [Math.floor(Number(e.at[0]) || 0), Math.floor(Number(e.at[1]) || 0)], rot: Math.floor(Number(e.rot) || 0) & 3 }; o.at = grownWall(i.room, o.k, o.at, o.rot); if (/^u\d{1,6}$/.test(String(e.id))) o.id = String(e.id); return o; });   // 佈置存檔裡跟著牆走的貼牆家具也一起挪（衣帽間、頂樓露台）
         items.push({ id: 'lay-' + i.room + '-' + i.slot, key: 'layout', room: i.room, slot: i.slot, name: layName(i.name) || '佈置 ' + (i.slot + 1), floor: Math.max(0, Math.min(FLOORS.length - 1, Math.floor(Number(i.floor) || 0))), paper: Math.max(0, Math.min(PAPERS.length - 1, Math.floor(Number(i.paper) || 0))), list }); const T = Math.floor(Number(i.t)); if (T > 0 && T < 1e14) items[items.length - 1].t = T; return;
       }
       if (i.key === 'diary') {   // 小日記（2026-12-01）：只留看得懂的那幾種、最新的 DIARY_MAX 條

@@ -173,18 +173,18 @@ function mansion(x, ox, lv7, L) {   // L：晚上的燈（照 FAC.lights 的格�
     [[ox + 34, 22], [ox + 46, 28], [ox + 52, 20]].forEach(([u, v]) => { P(x, u, v, K.flowerA); P(x, u + 1, v, K.flowerB); });
     for (let k = 0; k < 2; k++) for (let r = 0; r < 2; r++) { const u = ox + 64 + k * 13, v = 15 + r * 14; R(x, u + 1, v + 1, 11, 11, K.shadow); R(x, u, v, 11, 11, '#3d5a73'); for (let i = 0; i < 11; i += 3) { R(x, u, v + i, 11, 1, '#5d7d96'); R(x, u + i, v, 1, 11, '#5d7d96'); } P(x, u + 1, v + 1, '#86a4b8'); } }
   // 高的那棟：二樓（外圈的白屋頂＋玻璃欄杆）
-  const ta = ox + 94, tb = 1, tw = 76, th = 54;
+  const ta = ox + 94, tb = 1, tw = 100, th = 54;   // 2026-12-11 頂樓露台 13×12 → 20×12（往東長到衣帽間上面）：高棟往東加寬 24 顆
   SHP(x, ta, tb, tw, th, 23);   // 第二輪審稿：影子再拉長 3 顆
   R(x, ta, tb, tw, th, K.white); R(x, ta, tb, tw, 1, '#ffffff'); R(x, ta, tb, 1, th, '#ffffff'); R(x, ta, tb + th - 1, tw, 1, K.white3); R(x, ta + tw - 1, tb, 1, th, K.white3);
   R(x, ta + 1, tb + 1, tw - 2, 1, '#cadde0'); R(x, ta + 1, tb + th - 2, tw - 2, 1, '#cadde0'); R(x, ta + 1, tb + 1, 1, th - 2, '#cadde0'); R(x, ta + tw - 2, tb + 1, 1, th - 2, '#cadde0');   // 二樓屋頂的玻璃欄杆（細細一圈）
   for (let k = ta + 4; k < ta + tw - 2; k += 6) { P(x, k, tb + 1, '#9fb4b9'); P(x, k, tb + th - 2, '#9fb4b9'); } for (let k = tb + 4; k < tb + th - 2; k += 6) { P(x, ta + 1, k, '#9fb4b9'); P(x, ta + tw - 2, k, '#9fb4b9'); }   // 欄杆的立柱
   // 三樓（往內縮一圈）：屋頂就是頂樓露台
-  const fa = ox + 99, fb = 5, fw = 66, fh = 44;
+  const fa = ox + 99, fb = 5, fw = 84, fh = 44;   // 三樓（露台）往東加寬 18 顆；東邊留一段二樓屋頂（主浴上面那塊）
   SHP(x, fa, fb, fw, fh, 5);
   R(x, fa, fb, fw, fh, K.white); R(x, fa, fb, fw, 1, '#ffffff'); R(x, fa, fb, 1, fh, '#ffffff'); R(x, fa, fb + fh - 1, fw, 1, K.white3); R(x, fa + fw - 1, fb, 1, fh, K.white3);
   const ra = fa + 2, rb = fb + 2, rw = fw - 4, rh = fh - 4;   // 露台的地（62 × 40）：13 × 12 格，一格約 4.8 × 3.3 顆
   R(x, ra, rb, rw, rh, '#74492a'); for (let a = ra; a < ra + rw; a += 3) R(x, a, rb, 1, rh, '#5e3c22'); R(x, ra, rb, rw, 1, '#5e3c22'); R(x, ra, rb, 1, rh, '#5e3c22');   // 女兒牆在地上的影子（北、西）
-  const CX = rw / 13, CY = rh / 12, cell = (i, j) => [Math.round(ra + i * CX), Math.round(rb + j * CY)];
+  const CX = rw / 20, CY = rh / 12, cell = (i, j) => [Math.round(ra + i * CX), Math.round(rb + j * CY)];
   // 頂樓泳池 [1, 1, 9, 4]：往下凹，北、西兩面看得到深色池壁；池邊白石跟地板齊平（沒有影子）
   { const [qa, qb] = cell(1, 1), [qe, qf] = cell(10, 5), qw = qe - qa, qh = qf - qb;
     R(x, qa - 1, qb - 1, qw + 2, qh + 2, '#f3efe6'); R(x, qa - 1, qb + qh, qw + 2, 1, '#e2dccf');
@@ -200,17 +200,23 @@ function mansion(x, ox, lv7, L) {   // L：晚上的燈（照 FAC.lights 的格�
     R(x, ea + 3, eb + eh, ew - 6, 1, '#8e9396'); L.push([ea + Math.round(ew / 2) - 1, eb + eh, 'w']); }   // 電梯門口一盞燈
   // 躺椅兩張、陽傘（在木地板上，不在水裡）、橄欖樹盆栽
   [[ra + 6, rb + 21], [ra + 15, rb + 21]].forEach(([u, v]) => { R(x, u + 1, v + 1, 7, 12, K.shadow); R(x, u, v, 7, 12, K.white); R(x, u, v, 7, 4, '#e9e5dc'); R(x, u + 1, v + 5, 5, 6, '#6d8fb0'); R(x, u + 1, v + 7, 5, 1, '#f3f1ec'); });
-  { const u = ra + 32, v = rb + 27, r = 6; for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r) { x.fillStyle = K.shadow; x.fillRect(u + xx + 3, v + yy + 3, 1, 1); }
+  { const u = ra + 27, v = rb + 29, r = 6; for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r) { x.fillStyle = K.shadow; x.fillRect(u + xx + 3, v + yy + 3, 1, 1); }
     for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r) { const t = Math.atan2(yy, xx); P(x, u + xx, v + yy, (Math.floor((t + Math.PI) / (TAU / 8)) % 2) ? '#f3f1ec' : '#2f8fa8'); } P(x, u, v, K.post); }
   { const u = ra + 53, v = rb + 32; R(x, u + 1, v + 1, 6, 6, K.shadow); R(x, u, v, 6, 6, '#9a6a40'); R(x, u, v, 6, 1, '#b07f50'); circ(x, u + 3, v + 2, 3, '#6f8a4a'); P(x, u + 2, v + 1, '#9cb96f'); P(x, u + 4, v + 3, '#4f6a34'); }
+  // 2026-12-11 露台東邊多出來的那段（衣帽間上面）：兩張躺椅、一組戶外沙發和火盆桌、一盆檸檬樹
+  [[ra + 50, rb + 3], [ra + 58, rb + 3]].forEach(([u, v]) => { R(x, u + 1, v + 1, 7, 12, K.shadow); R(x, u, v, 7, 12, K.white); R(x, u, v, 7, 4, '#e9e5dc'); R(x, u + 1, v + 5, 5, 6, '#6d8fb0'); R(x, u + 1, v + 7, 5, 1, '#f3f1ec'); });
+  { const u = ra + 58, v = rb + 20; R(x, u + 2, v + 2, 18, 15, K.shadow); R(x, u, v, 18, 4, '#5a5f63'); R(x, u, v, 4, 15, '#5a5f63'); R(x, u + 1, v + 1, 16, 2, '#efe9dc'); R(x, u + 1, v + 1, 2, 13, '#efe9dc');   // 戶外 L 型沙發
+    R(x, u + 7, v + 7, 6, 5, '#7c5230'); R(x, u + 8, v + 8, 4, 3, '#2a2622'); P(x, u + 9, v + 9, '#f08a2c'); P(x, u + 10, v + 9, '#f6c24e'); P(x, u + 10, v + 10, '#f08a2c'); L.push([u + 9, v + 9, 'w']); }   // 火盆桌（晚上亮）
+  { const u = ra + 72, v = rb + 3; R(x, u + 1, v + 1, 6, 6, K.shadow); R(x, u, v, 6, 6, '#9a6a40'); R(x, u, v, 6, 1, '#b07f50'); circ(x, u + 3, v + 2, 3, '#4f8a3a'); P(x, u + 2, v + 1, '#f2d24a'); P(x, u + 4, v + 3, '#f2d24a'); }
   // 女兒牆上的燈串（白天看得到一顆顆小燈泡，晚上亮）
   for (let a = fa + 3; a < fa + fw - 2; a += 5) { P(x, a, fb, '#d8d2c2'); P(x, a, fb + fh - 1, '#d8d2c2'); if ((a - fa - 3) % 10 === 0) L.push([a, fb, 'e'], [a, fb + fh - 1, 'e']); }
   for (let b = fb + 3; b < fb + fh - 2; b += 5) { P(x, fa, b, '#d8d2c2'); P(x, fa + fw - 1, b, '#d8d2c2'); if ((b - fb - 3) % 10 === 0 && b > fb + 5) L.push([fa, b, 'e'], [fa + fw - 1, b, 'e']); }
   L.push([ox + 27, 74, 'w']);   // 涼亭裡一盞燈
   for (let a = ox + 14; a < ox + 190; a += 22) L.push([a, 88, 'e']);   // 甲板南緣的地燈
-  L.push([ox + 60, 32, 'F'], [ox + 132, 30, 'F']);   // 屋頂一片淡淡的暖光（窗戶透上來的光）
+  L.push([ox + 60, 32, 'F'], [ox + 140, 30, 'F']);   // 屋頂一片淡淡的暖光（窗戶透上來的光）
   // 椰子樹
-  if (!lv7) palm(x, ox + 6, 82); palm(x, ox + 188, 76); palm(x, ox + 190, 14); if (!lv7) tree(x, ox + 10, 20, 8);
+  if (!lv7) palm(x, ox + 6, 82); palm(x, ox + 188, 76);   // 2026-12-11：右上那棵椰子樹被加寬的高棟蓋到，拿掉
+ if (!lv7) tree(x, ox + 10, 20, 8);
 }
 // 晚上的燈（2026-12-07 審稿：遊戲原本自己猜顏色，涼亭靠墊、太陽能板的角被當成車燈、窗燈）：陸、柒改用 FAC.lights 的名單，跟停機坪一樣
 const LIGHTS = window.MANSION_LIGHTS = { 6: [], 7: [] };

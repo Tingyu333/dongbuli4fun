@@ -29,12 +29,12 @@
     <script src="assets/api.js?v=20261211b"></script>
     <script src="assets/line.js?v=20261211a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261211a"></script>
-    <script src="assets/xiaodao-draw.js?v=20261209a"></script>
+    <script src="assets/xiaodao-rules.js?v=20261211b"></script>
+    <script src="assets/xiaodao-draw.js?v=20261211a"></script>
     <script src="assets/xiaodao-fx.js?v=20261207s"></script>
     <script src="assets/xiaodao-room.js?v=20261210e"></script>
     <script src="assets/xiaodao-iso.js?v=20261211a"></script>
-    <script src="assets/xiaodao-door.js?v=20261210e"></script>
+    <script src="assets/xiaodao-door.js?v=20261211a"></script>
     <script src="assets/xiaodao-card.js?v=20261205b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -995,7 +995,7 @@
             }
             $('app').hidden = false; $('loading').textContent = '開船中';
             document.querySelector('.tabs').hidden = true; document.querySelector('.top .title').textContent = '拜訪小島';   // 等後端的時候不要先看到自己島的四顆鈕
-            D.load('assets/xiaodao/', '20261126p');   // 圖先開始載，跟後端同時
+            D.load('assets/xiaodao/', '20261211r');   // 圖先開始載，跟後端同時
             if (!Line.loggedIn) { try { await Line.ready; } catch (e) { } }
             if (!Line.loggedIn) return visitGate(VISIT_GATE(random, random ? '' : await ownerName(VISIT_Q)), true);
             let r = null; try { r = await Line.call({ type: 'islandVisit', key: random ? '' : VISIT_Q, not }); } catch (e) { }
@@ -1037,7 +1037,7 @@
         }
         async function liveBoot() {
             $('app').hidden = false; $('loading').textContent = '登島中';
-            D.load('assets/xiaodao/', '20261126p');   // 圖先開始載，跟後端同時
+            D.load('assets/xiaodao/', '20261211r');   // 圖先開始載，跟後端同時
             if (!Line.loggedIn) { try { await Line.ready; } catch (e) { } }   // 還沒登入才等 LINE（在 LINE 裡打開會自動登入）
             if (!Line.loggedIn) return gate('島上的地、房子和收租<br>都記在 LINE 帳號上，<br>先登入才能上島。', true);
             let cache = null; try { cache = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { }
@@ -3485,7 +3485,7 @@
             size();
             new ResizeObserver(() => { if (size()) { if (world) { if (zoomed()) { clampCam(); draw(); } else fit(); } } }).observe(view);
             renderTop();
-            D.load('assets/xiaodao/', '20261126p').then(() => setTimeout(() => { rebuild(true); refreshTags(); tutCheck(); }, 30));
+            D.load('assets/xiaodao/', '20261211r').then(() => setTimeout(() => { rebuild(true); refreshTags(); tutCheck(); }, 30));
             roomLoaded = Promise.all([RM.load('assets/xiaodao/', '20261122a', '20261122a'), RI.load('assets/xiaodao/', '20261122a')]);   // 家具的圖先載好（商店、倉庫的小圖要用）
             roomLoaded.then(() => { if ($('sheet').classList.contains('on')) renderSheet(); if (roomOn) renderRoom(); });
         }
