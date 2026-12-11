@@ -31,7 +31,7 @@
 | Policies | `policies` | 0005 | |
 | Prices | `stock_prices` | 0006 | 一個時段一列，十檔價錢放 JSON |
 | Trades | `stock_trades` | 0006 | |
-| News、NewsLines | `news`、`news_lines` | 0006 | |
+| News、NewsLines | `news`、`news_lines` | 0006 | 晚報一天兩則（兩檔各一則），主鍵 `(day, seq)`，seq 是當天第幾則（照原本列的順序）。第一版設計成一天一篇，真資料匯出來才發現 |
 | CoinTrades | `coin_trades` | 0006 | |
 | SportMatches、Bets | `sport_matches`、`bets` | 0007 | `Bets` 的封存分頁也一起匯 |
 | Saves | `saves` | 0008 | 整份一列 JSON，不用再切 7 格、加「~」；主鍵 `(game, line_id)` |
@@ -59,4 +59,4 @@
 - 打工紀錄照標題列對欄位（欄位常常往後加）；其他分頁照 `Code.gs` 的欄位位置。
 - 小島存檔：F 欄前後有「~」就接上 K～Z 欄，接完確認是完整的 JSON 才匯。
 - 主鍵、唯一約束重複的列留第一筆，其他列在報告裡（例如以前同一天刮了兩張聚寶盆）。
-- 用假資料測過（29 萬字、夾 emoji 和單引號的小島存檔、試算表轉成日期的入住日、封存的打工紀錄和注單）：SQLite 和 Cloudflare 本機 D1 都匯得進去，存檔接回來一字不差，入住日沒有差一天。**還沒用真的資料跑過**：要先部署後端 `2026-12-11b`，在 admin 後台下載一份。
+- 用假資料測過（29 萬字、夾 emoji 和單引號的小島存檔、試算表轉成日期的入住日、封存的打工紀錄和注單）：SQLite 和 Cloudflare 本機 D1 都匯得進去，存檔接回來一字不差，入住日沒有差一天。**2026-12-11 用真資料跑過**：2.7 MB 的匯出檔，除了晚報（改成一天多則）以外一次就過；本機 D1 和 Cloudflare 上的 `dongbuli-test` 都匯進去了，十個總數跟試算表一樣。現在存檔最大一份 2.8 萬字，還沒有拆格的。整份匯一次 Cloudflare 算寫入 2.4 萬列（約一天額度的四分之一），不要每天重匯。

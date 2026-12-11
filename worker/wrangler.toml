@@ -10,12 +10,13 @@ GAS_URL = "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpf
 # 後端開關：gas＝全部轉給 Apps Script（第 1 階段）；d1＝新後端（第 3 階段切換夜才改）
 BACKEND = "gas"
 
-# 第 2 階段才接 D1：先 `npx wrangler d1 create dongbuli`，把它印出來的 database_id 填進來再拿掉註解
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "dongbuli"
-# database_id = ""
-# migrations_dir = "migrations"
+# D1（2026-12-11 建的）：現在是測試用的 dongbuli-test，匯的是 admin 後台「搬家・匯出」的真資料，網頁帶 ?backend=d1 才會用到（還沒寫）。
+# 切換夜再建正式的 dongbuli（或直接把這個改名留用），換掉下面的名字和 id。database_id 不是密碼，沒有登入 Cloudflare 帳號用不了。
+[[d1_databases]]
+binding = "DB"
+database_name = "dongbuli-test"
+database_id = "0efe9d43-5fa0-49e7-aaa2-cc29a7cb2dac"
+migrations_dir = "migrations"
 
 # 排程只有一個（免費帳號整個只能有 5 個，時間是 UTC），第 2 階段才開：在程式裡換算台灣時間決定跑晚報、派彩還是清理
 # [triggers]

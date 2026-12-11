@@ -21,15 +21,17 @@
 cd worker && node tools/sheets2sql.mjs data/dongbuli-export-日期.json data/import.sql
 ```
 
-3. 建本機的 D1、匯進去（`wrangler.toml` 的 D1 設定還註解著，第一次要先 `npx wrangler@4 d1 create dongbuli`、把 id 填進去、拿掉註解）：
+3. 匯進本機的 D1 先試（`wrangler.toml` 已經設好測試用的 `dongbuli-test`，2026-12-11 建的）：
 
 ```bash
-npx wrangler@4 d1 migrations apply dongbuli --local
+npx wrangler@4 d1 migrations apply dongbuli-test --local
 ```
 
 ```bash
-npx wrangler@4 d1 execute dongbuli --local --file data/import.sql
+npx wrangler@4 d1 execute dongbuli-test --local --file data/import.sql
 ```
+
+4. 沒問題再匯到 Cloudflare 上的（把 `--local` 換成 `--remote`）。**整份匯一次 Cloudflare 算寫入約 2.4 萬列（一天額度的四分之一），重匯還要加上清空的份，不要每天匯。**
 
 產出的 SQL 會先清空再整個重灌，可以重跑。D1 一句 SQL 最長 100 KB，小島存檔這種超長的字工具會自動分段接。
 

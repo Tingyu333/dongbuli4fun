@@ -24,9 +24,10 @@ CREATE TABLE stock_trades (
 ) STRICT;
 CREATE INDEX stock_trades_line_id ON stock_trades (line_id, created_at);
 
--- 晚報：一天一篇
+-- 晚報：一天幾則（現在兩則，兩檔股票各一則），照 seq 的順序
 CREATE TABLE news (
-  day           INTEGER PRIMARY KEY,            -- 原本 day 欄（第幾天）
+  day           INTEGER NOT NULL,               -- 原本 day 欄（第幾天）
+  seq           INTEGER NOT NULL,               -- 當天第幾則（0 開始，原本是列的順序）
   published_at  INTEGER NOT NULL,
   code          TEXT NOT NULL,
   claim         TEXT NOT NULL,
@@ -36,7 +37,8 @@ CREATE TABLE news (
   title         TEXT NOT NULL DEFAULT '',
   source        TEXT NOT NULL DEFAULT '',
   reply         TEXT NOT NULL DEFAULT '',
-  foot          TEXT NOT NULL DEFAULT ''
+  foot          TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY (day, seq)
 ) STRICT;
 
 -- 晚報的句子庫

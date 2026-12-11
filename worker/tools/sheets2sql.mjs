@@ -198,8 +198,10 @@ H.Trades = rows => body(rows).forEach(r => put('stock_trades', ['id', 'line_id',
   id: (tables.stock_trades?.rows.length || 0) + 1, line_id: str(r[1]), code: str(r[2]), side: str(r[3]), shares: int(r[4]), price: num(r[5]),
   amount: int(r[6]), fee: int(r[7]), pl: intOrNull(r[8]), kind: str(r[9]), money: intOrNull(r[10]), created_at: ms(r[0]) ?? now,
 }));
-H.News = rows => body(rows).forEach(r => put('news', ['day', 'published_at', 'code', 'claim', 'real', 'size', 'truth', 'title', 'source', 'reply', 'foot'], ['day'], {
-  day: int(r[0]), published_at: ms(r[1]) ?? 0, code: str(r[2]), claim: str(r[3]), real: str(r[4]), size: num(r[5]), truth: bool(r[6]),
+// 晚報一天幾則，照列的順序（後端 stockReadNews 也是），seq 從 0 算
+const newsSeq = {};
+H.News = rows => body(rows).forEach(r => put('news', ['day', 'seq', 'published_at', 'code', 'claim', 'real', 'size', 'truth', 'title', 'source', 'reply', 'foot'], ['day', 'seq'], {
+  day: int(r[0]), seq: (newsSeq[int(r[0])] = (newsSeq[int(r[0])] ?? -1) + 1), published_at: ms(r[1]) ?? 0, code: str(r[2]), claim: str(r[3]), real: str(r[4]), size: num(r[5]), truth: bool(r[6]),
   title: str(r[7]), source: str(r[8]), reply: str(r[9]), foot: str(r[10]),
 }));
 H.NewsLines = rows => body(rows).forEach(r => put('news_lines', ['id', 'code', 'name', 'dir', 'kind', 'text', 'on_'], ['id'], {
