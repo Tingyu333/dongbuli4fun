@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-11a';
+var BACKEND_VERSION = '2026-12-11b';
 
 var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -219,6 +219,7 @@ function route(type, input) {
       if (type === 'gaBonusList') return bonusList();           // 發紅包 2026-11-21：admin 後台也能發（跟預約後台同一份 Bonuses，兩邊都看得到）
       if (type === 'gaBonusCreate') return bonusCreate(input);
       if (type === 'gaBonusClose') return bonusClose(input);
+      if (type === 'gaExport') return gaExport();                // 整份匯出給新後端 D1（2026-12-11，搬家第 2 階段）
       if (type === 'gaHealth') return adminHealth();             // 後端・況（2026-12-01 從預約後台搬到 admin 後台）
       if (type === 'gaFund') return gaFund();                   // 國安基金（2026-11-26）：股市拉抬
       if (type === 'gaFundStart') return gaFundStart(input);
@@ -494,6 +495,42 @@ function adminHealth() {
   try { flushCost(); cost = costSummary(); } catch (e) { }
   return { result: 'success', version: BACKEND_VERSION, crons: crons, triggers: triggers, sheets: sheets, cells: total, cellLimit: CELL_LIMIT, traffic: traffic, cost: cost,
     mails: { owner: mails[0], guest: mails[1], ownerMax: MAIL_LIMITS.owner, guestMax: MAIL_LIMITS.guest } };
+}
+
+// ===== 整份匯出（2026-12-11，搬家計劃第 2 階段：worker/tools/sheets2sql.mjs 把它轉成 D1 的 SQL）=====
+// 回 { sheets: { 分頁名: 二維陣列（含標題列）}, archives: [{ file, sheet, rows }], at, version }
+// 日期格子換成 { $t: UTC 毫秒 }，轉的時候才知道是時間點還是「台灣的哪一天」。
+// 含電話、Email，只有 admin（GAME_ADMIN_PASSWORD）叫得到；admin 後台按鈕下載成檔案，檔案不要上傳、不要放進 repo。
+// 封存：打工紀錄每次 archiveLogs 開一份「丼步喱紀錄封存 日期」（沒記 id，用名字找）、注單封存一份（BETS_ARCHIVE_ID）。
+// 不匯出：Board（D1 改成 board_best，從紀錄重算）、對帳（econReport 每次重寫的報表）。其他分頁全部匯出，轉的時候不認得的會列出來、不會亂轉。
+var EXPORT_SKIP = { Board: 1, '對帳': 1 };
+function exportValues(sheet) {
+  var lr = sheet.getLastRow(), lc = sheet.getLastColumn();
+  if (lr < 1 || lc < 1) return [];
+  var rows = sheet.getRange(1, 1, lr, lc).getValues()._rc('gaExport');
+  for (var i = 0; i < rows.length; i++) for (var j = 0; j < rows[i].length; j++) {
+    var v = rows[i][j];
+    if (Object.prototype.toString.call(v) === '[object Date]') rows[i][j] = { $t: v.getTime() };
+  }
+  return rows;
+}
+function gaExport() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheets = {}, archives = [];
+  ss.getSheets().forEach(function (sh) { var n = sh.getName(); if (!EXPORT_SKIP[n]) sheets[n] = exportValues(sh); });
+  var files = [];
+  try {
+    var it = DriveApp.searchFiles('title contains "丼步喱紀錄封存" and mimeType = "application/vnd.google-apps.spreadsheet" and trashed = false');
+    while (it.hasNext()) files.push(it.next().getId());
+  } catch (e) { }
+  var betsId = PropertiesService.getScriptProperties().getProperty('BETS_ARCHIVE_ID');
+  if (betsId && files.indexOf(betsId) < 0) files.push(betsId);
+  files.forEach(function (id) {
+    try {
+      var a = SpreadsheetApp.openById(id);
+      a.getSheets().forEach(function (sh) { var rows = exportValues(sh); if (rows.length > 1) archives.push({ file: a.getName(), sheet: sh.getName(), rows: rows }); });
+    } catch (e) { }
+  });
+  return { result: 'success', version: BACKEND_VERSION, at: Date.now(), sheets: sheets, archives: archives };
 }
 
 function adminList() {

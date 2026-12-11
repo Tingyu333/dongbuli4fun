@@ -2,7 +2,7 @@
 
 CREATE TABLE sport_matches (
   id          TEXT PRIMARY KEY,
-  no          INTEGER,
+  no          TEXT NOT NULL DEFAULT '',         -- 第幾場（原本存成文字）
   date        TEXT NOT NULL,                    -- 台灣的 YYYY-MM-DD
   time        TEXT NOT NULL DEFAULT '',
   start_at    INTEGER,

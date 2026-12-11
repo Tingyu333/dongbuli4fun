@@ -3,7 +3,7 @@
 -- 存檔：公司、小島……整份一列 JSON（D1 一列最多 2 MB；以前小島約 22 萬字要切成 7 格、前後加「~」，搬過來不用了）
 -- 要跨玩家比的數字（身價、公司名字、階段、賺多少）拉成欄，寫存檔時順手更新
 CREATE TABLE saves (
-  game        TEXT NOT NULL,                    -- company、island……
+  game        TEXT NOT NULL,                    -- company、xiaodao（小島）……
   line_id     TEXT NOT NULL,
   rev         INTEGER NOT NULL DEFAULT 0,        -- 存檔版本號，舊的不能蓋新的
   data        TEXT NOT NULL,

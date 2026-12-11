@@ -24,11 +24,13 @@ CREATE TABLE players (
 CREATE INDEX players_stock_open ON players (stock_open) WHERE stock_open = 1;
 CREATE INDEX players_coin_open ON players (coin_open) WHERE coin_open = 1;
 
--- 每人每種收入一列（原本 Players 的 earned JSON）：打工・榜、花錢・榜用 SUM、ORDER BY
+-- 每人每種收入一列（原本 Players 的 earned JSON { kind: { times, total, best } }）：打工・榜、花錢・榜用 SUM、ORDER BY
 CREATE TABLE player_earned (
   line_id  TEXT NOT NULL,
   kind     TEXT NOT NULL,                       -- wash、clean、farm、fish、fair……跟現在 earned 的 key 一樣
-  amount   INTEGER NOT NULL DEFAULT 0,
+  times    INTEGER NOT NULL DEFAULT 0,          -- 賺了幾次
+  total    INTEGER NOT NULL DEFAULT 0,          -- 總共賺多少
+  best     INTEGER NOT NULL DEFAULT 0,          -- 單次最多
   PRIMARY KEY (line_id, kind)
 ) STRICT, WITHOUT ROWID;
 

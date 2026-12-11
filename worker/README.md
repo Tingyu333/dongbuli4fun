@@ -10,7 +10,28 @@
 | `src/index.js` | Worker 程式。現在只會「轉送」：收到什麼就原封不動轉給 Apps Script（第 1 階段用） |
 | `migrations/` | D1 的資料表結構，一個檔一個領域，照編號跑。`0001` 是 `kv`（設定、公告、開關），`0002～0009` 是帳號、訂房、打工紀錄、紅包、股市、運動、小島、許願池（2026-12-11，還沒建到 Cloudflare 上）。哪張分頁搬到哪張表見 `docs/plans/backend-d1/schema.md` |
 
-匯入工具（試算表匯出 CSV → 轉成 SQL → 匯進 D1）第 2 階段做，放 `worker/tools/`。
+| `tools/sheets2sql.mjs` | 匯入工具：admin 後台「搬家・匯出」下載的整份資料 → D1 的 SQL（2026-12-11） |
+
+## 把試算表匯進 D1（本機先試）
+
+1. admin 後台最下面「搬家・匯出」按「下載整份資料」，把下載的 `dongbuli-export-日期.json` 放進 `worker/data/`。**裡面有訂房的電話、Email**，`data/` 已經寫在 `.gitignore`，不要搬到別的地方、不要上傳。
+2. 轉成 SQL（會印出每張表幾列、不認得的分頁、轉不過去和重複的列）：
+
+```bash
+cd worker && node tools/sheets2sql.mjs data/dongbuli-export-日期.json data/import.sql
+```
+
+3. 建本機的 D1、匯進去（`wrangler.toml` 的 D1 設定還註解著，第一次要先 `npx wrangler@4 d1 create dongbuli`、把 id 填進去、拿掉註解）：
+
+```bash
+npx wrangler@4 d1 migrations apply dongbuli --local
+```
+
+```bash
+npx wrangler@4 d1 execute dongbuli --local --file data/import.sql
+```
+
+產出的 SQL 會先清空再整個重灌，可以重跑。D1 一句 SQL 最長 100 KB，小島存檔這種超長的字工具會自動分段接。
 
 ## 規矩
 

@@ -369,6 +369,13 @@
             <section class="mt-12">
                 <h3 class="text-lg font-light text-wabi-dark mb-2 tracking-widest pl-4 border-l-2 border-wabi-shu">後端・況</h3>
                 <div id="health" class="card font-sans text-xs tracking-wider text-stone-500 leading-relaxed">讀取中…</div>
+                <!-- 搬家・匯出（2026-12-11，後端搬到 Cloudflare D1 的第 2 階段）：整份試算表下載成一個檔，給 worker/tools/sheets2sql.mjs 轉成 SQL -->
+                <div class="card mt-3 font-sans text-xs tracking-wider text-stone-500 leading-relaxed">
+                    <p class="text-wabi-dark">搬家・匯出</p>
+                    <p class="mt-1">整份試算表（含封存的舊紀錄）下載成一個檔，拿去匯進新後端。<span class="text-wabi-shu">裡面有訂房的電話、Email：只放在自己電腦的 <code>worker/data/</code>，不要上傳、不要傳給別人。</span></p>
+                    <button id="exportBtn" type="button" class="btn btn-line w-full mt-3">下載整份資料</button>
+                    <p id="exportMsg" class="mt-2 text-stone-400"></p>
+                </div>
             </section>
         </section>
     </main>
@@ -817,7 +824,7 @@
             $('bonusList').innerHTML = bonuses.map(bonusCard).join('');
         }
         // ===== 後端・況（2026-12-01 從預約後台搬來） =====
-        const BACKEND_EXPECT = '2026-12-11a';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
+        const BACKEND_EXPECT = '2026-12-11b';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
         const CRON_NAME = { cronNews: '20:58 晚報', cronSport: '00:00 運動派彩', cronBackup: '03:00 備份', cronMonthly: '每月 1 號 04:00 清舊注單、舊登入' };
         async function loadHealth() {
             const box = $('health');
@@ -968,6 +975,25 @@
                     <p class="mt-1 text-stone-400" style="font-size:11px">寫入已經記了 ${days} 天，搬家計劃要先看滿一週（${days >= 7 ? '夠了' : `還差 ${7 - days} 天`}）。讀取是照現在「整張表讀進來」算的，搬過去會少很多。</p>
                 </div>`;
         }
+
+        // 搬家・匯出（2026-12-11）：後端 gaExport 回整份分頁，存成 dongbuli-export-日期時間.json
+        $('exportBtn').addEventListener('click', async () => {
+            const btn = $('exportBtn'), msg = $('exportMsg');
+            btn.disabled = true; btn.textContent = '打包中……（資料多的話要半分鐘以上）'; msg.textContent = '';
+            try {
+                const t0 = Date.now(), r = await call({ type: 'gaExport' });
+                const text = JSON.stringify(r), d = new Date(r.at || Date.now()), p2 = n => String(n).padStart(2, '0');
+                const name = `dongbuli-export-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.json`;
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
+                document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+                const rows = Object.values(r.sheets || {}).reduce((n, v) => n + Math.max(0, v.length - 1), 0) + (r.archives || []).reduce((n, x) => n + x.rows.length - 1, 0);
+                msg.textContent = `下載了 ${name}：${Object.keys(r.sheets || {}).length} 張分頁、${(r.archives || []).length} 張封存，共 ${rows.toLocaleString()} 列、${(text.length / 1048576).toFixed(1)} MB，花了 ${Math.round((Date.now() - t0) / 1000)} 秒。`;
+            } catch (e) {
+                msg.textContent = /舊版|不認得/.test(e.message || '') ? '後端還是舊版：部署新版本（2026-12-11b）才能匯出。' : (e.message || '匯出失敗');
+            }
+            btn.disabled = false; btn.textContent = '下載整份資料';
+        });
 
         async function loadBonuses() {
             $('bonusState').textContent = '正在數紅包……';

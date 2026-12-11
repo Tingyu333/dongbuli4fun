@@ -17,7 +17,7 @@
 
 | 試算表分頁 | D1 | 檔案 | 備註 |
 | --- | --- | --- | --- |
-| Players | `players`、`player_earned`、`wallet_syncs` | 0002 | `earned` JSON 拆成每人每種一列；`syncs` 拆成 `wallet_syncs`（主鍵就是不重複）；`gongde`、`shop`、`stock`、`coin` 留 JSON；M、N 欄的暱稱、頭像變成 `nick`、`avatar` |
+| Players | `players`、`player_earned`、`wallet_syncs` | 0002 | `earned` JSON（`{ kind: { times, total, best } }`）拆成每人每種一列；`syncs` 拆成 `wallet_syncs`（主鍵就是不重複）；`gongde`、`shop`、`stock`、`coin` 留 JSON；M、N 欄的暱稱、頭像變成 `nick`、`avatar` |
 | Sessions | `sessions` | 0002 | 也取代 CacheService 裡的通行證快取 |
 | PerkLib、Perks | `perk_lib`、`perks` | 0002 | |
 | Bookings | `bookings` | 0003 | 入住、退房存文字日期；電話存文字（不用再加「'」） |
@@ -51,4 +51,12 @@
 
 - `work_logs.data` 裡哪些欄位排行榜要用：照 `BOARD_SOURCES` 一個遊戲一個遊戲搬，搬的時候順便把要用的寫進 `board_best`。
 - 每個遊戲的 `total` 意思不完全一樣（功德是捐多少），照原本欄位搬，不換算。
-- 匯入工具（第 2 階段下一步）：每張分頁匯出 CSV → 照這份對照轉成 SQL → `wrangler d1 execute --file`。
+## 匯入工具（2026-12-11）
+
+不用一張一張匯出 CSV：後端 `gaExport`（admin 才叫得到）一次回整份分頁＋封存的舊紀錄，admin 後台「搬家・匯出」下載成 JSON，`worker/tools/sheets2sql.mjs` 照這份對照轉成 SQL，`wrangler d1 execute --file` 匯進去。步驟在 `worker/README.md`。
+
+- 日期格子匯出成 `{ $t: 毫秒 }`，工具才分得出是時間點還是「台灣的哪一天」（加 8 小時再取日期）。
+- 打工紀錄照標題列對欄位（欄位常常往後加）；其他分頁照 `Code.gs` 的欄位位置。
+- 小島存檔：F 欄前後有「~」就接上 K～Z 欄，接完確認是完整的 JSON 才匯。
+- 主鍵、唯一約束重複的列留第一筆，其他列在報告裡（例如以前同一天刮了兩張聚寶盆）。
+- 用假資料測過（29 萬字、夾 emoji 和單引號的小島存檔、試算表轉成日期的入住日、封存的打工紀錄和注單）：SQLite 和 Cloudflare 本機 D1 都匯得進去，存檔接回來一字不差，入住日沒有差一天。**還沒用真的資料跑過**：要先部署後端 `2026-12-11b`，在 admin 後台下載一份。

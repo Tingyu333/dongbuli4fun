@@ -1,3 +1,5 @@
 node_modules/
 .wrangler/
 .dev.vars
+# 匯出的試算表、轉出來的 SQL：有電話、Email，絕對不能進 repo
+data/
