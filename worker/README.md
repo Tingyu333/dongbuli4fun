@@ -8,7 +8,7 @@
 | --- | --- |
 | `wrangler.toml` | Worker 的設定：名字、Apps Script 網址（`GAS_URL`）、後端開關（`BACKEND`）。D1 和排程先註解起來，第 2 階段才開 |
 | `src/index.js` | Worker 程式。現在只會「轉送」：收到什麼就原封不動轉給 Apps Script（第 1 階段用） |
-| `migrations/` | D1 的資料表結構，一個檔一個領域，照編號跑。現在只有 `kv`（設定、公告、開關） |
+| `migrations/` | D1 的資料表結構，一個檔一個領域，照編號跑。`0001` 是 `kv`（設定、公告、開關），`0002～0009` 是帳號、訂房、打工紀錄、紅包、股市、運動、小島、許願池（2026-12-11，還沒建到 Cloudflare 上）。哪張分頁搬到哪張表見 `docs/plans/backend-d1/schema.md` |
 
 匯入工具（試算表匯出 CSV → 轉成 SQL → 匯進 D1）第 2 階段做，放 `worker/tools/`。
 

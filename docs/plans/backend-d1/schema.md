@@ -1,0 +1,54 @@
+# D1 資料表設計（第 2 階段第一步，2026-12-11）
+
+結構檔在 `worker/migrations/0001～0009`，一個領域一個檔。這份說「試算表哪張分頁搬到哪張表」和「跟計劃書不一樣的地方」。改了結構就改這份。
+
+用本機的 SQLite 3.54 從頭跑過全部 9 個檔：31 張表、28 個索引都建得起來。也試過四個規則：錢不夠扣不下去、同一個同步編號只加一次、每天那張聚寶盆刮第二次會被擋、錢包欄位塞文字會被拒絕。
+
+## 共同規矩
+
+- 每張表都是 `STRICT`：型別寫死，塞錯型別直接失敗，不會像試算表那樣自己轉成日期。
+- 時間點一律存 UTC 毫秒（`INTEGER`，欄名 `…_at`）；「台灣的哪一天」（入住日、訪客簿的 day、聚寶盆的 day）存 `'YYYY-MM-DD'` 文字。
+- 錢一律整數。扣錢寫 `UPDATE players SET money = money - ? WHERE line_id = ? AND money >= ?`，改到 0 列就是錢不夠。
+- 「一天一次」「一人一次」用唯一索引，交給資料庫擋，不靠程式先讀再判斷。
+- 欄名撞到 SQL 保留字的加底線：`news_lines.on_`、`visits.like_`。
+- 只有自己頁面整包讀寫的存 JSON（`TEXT`，欄名照舊），要跨玩家查、加總、排序的才拉成欄。
+
+## 分頁 → 資料表
+
+| 試算表分頁 | D1 | 檔案 | 備註 |
+| --- | --- | --- | --- |
+| Players | `players`、`player_earned`、`wallet_syncs` | 0002 | `earned` JSON 拆成每人每種一列；`syncs` 拆成 `wallet_syncs`（主鍵就是不重複）；`gongde`、`shop`、`stock`、`coin` 留 JSON；M、N 欄的暱稱、頭像變成 `nick`、`avatar` |
+| Sessions | `sessions` | 0002 | 也取代 CacheService 裡的通行證快取 |
+| PerkLib、Perks | `perk_lib`、`perks` | 0002 | |
+| Bookings | `bookings` | 0003 | 入住、退房存文字日期；電話存文字（不用再加「'」） |
+| Tickets | `tickets` | 0003 | 主鍵 `(booking_id, seat)` |
+| Reviews | `reviews` | 0003 | |
+| Washes、Cleans、Farms、Wifis、Zaocans、Desserts、Stacks、Ships、Mines、Fishes、Gongde | `work_logs` | 0004 | 多一欄 `game`；共同欄位（`line_id`、`device`、`at`、`total`、`grade`、`mode`、`ms`）拉成欄，其他放 `data` JSON，key 照原本的欄位標題 |
+| Board | `board_best`、`board_cache` | 0004 | 不再記「讀到第幾列」；寫紀錄時順手更新每人每遊戲的最佳成績，`best` JSON 形狀跟現在 `BOARD_SOURCES` 算出來的一樣 |
+| 封存的舊紀錄（另一份試算表，`archiveLogs()` 搬過去的） | `work_logs` | 0004 | 匯入時一起匯，D1 有 500 MB，不用再封存 |
+| Bonuses、BonusClaims | `bonuses`、`bonus_claims` | 0005 | 主鍵 `(code, device)`＝一台裝置只能領一次 |
+| Jubao、JubaoGifts | `jubao`、`jubao_gifts` | 0005 | 每天那張用部分唯一索引 `(line_id, day) WHERE kind = ''` |
+| Policies | `policies` | 0005 | |
+| Prices | `stock_prices` | 0006 | 一個時段一列，十檔價錢放 JSON |
+| Trades | `stock_trades` | 0006 | |
+| News、NewsLines | `news`、`news_lines` | 0006 | |
+| CoinTrades | `coin_trades` | 0006 | |
+| SportMatches、Bets | `sport_matches`、`bets` | 0007 | `Bets` 的封存分頁也一起匯 |
+| Saves | `saves` | 0008 | 整份一列 JSON，不用再切 7 格、加「~」；主鍵 `(game, line_id)` |
+| IslandLog | `island_log` | 0008 | |
+| Visits、Postcards、Steals | `visits`、`postcards`、`steals` | 0008 | `host`、`guest`、`sender`、`thief` 是玩家的公開代號（12 碼），不是 LINE 代號；訪客簿 `(host, guest, day)`、前夫 `(thief, host, day)` 唯一 |
+| Wishes | `wishes` | 0009 | |
+| （指令碼屬性裡不是密碼的：公告、開關、統計、國安基金……） | `kv` | 0001 | 密碼放 Worker secret |
+| 對帳（`econReport()` 每次重寫的報表） | 不搬 | | 搬過去改成 admin 後台直接用 SQL 算 |
+
+## 跟計劃書不一樣的地方
+
+- **31 張表，不是約 25 張**：計劃書的表沒列 `news_lines`、`perk_lib`、`board_cache` 這種小表，大領域的分法沒變。
+- **股市持股、掛單先不拆表**：計劃書寫拆成 `stock_holdings`、`stock_orders`。照「存 JSON 還是拆成表」的原則，持股只有股市頁整包讀寫，留在 `players.stock`；排程要找「有掛單的人」用 `players.stock_open` 這一欄（有索引）就好，不用打開每個人的 JSON。紀念幣同理（`coin`、`coin_open`）。以後真的要跨玩家統計持股再拆。
+- **報價一個時段一列**：計劃書寫索引 `(code, at)`，那是「每檔每時段一列」。D1 照列數算額度，讀最近 n 個時段會變成 10 倍的列數，所以改成一個時段一列、十檔放 JSON。
+
+## 還沒定、寫程式時再確認
+
+- `work_logs.data` 裡哪些欄位排行榜要用：照 `BOARD_SOURCES` 一個遊戲一個遊戲搬，搬的時候順便把要用的寫進 `board_best`。
+- 每個遊戲的 `total` 意思不完全一樣（功德是捐多少），照原本欄位搬，不換算。
+- 匯入工具（第 2 階段下一步）：每張分頁匯出 CSV → 照這份對照轉成 SQL → `wrangler d1 execute --file`。
