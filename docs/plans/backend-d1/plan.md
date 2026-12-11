@@ -148,7 +148,7 @@ D1 是照「列數」計算額度，不是照資料大小。整份存檔存成�
    - 部署一支只會轉送的 Worker：收到什麼就原封不動轉給 Apps Script。
    - `api.js` 改打 Worker，所有 `?v=` 換新。
    - 過關條件：跑一週，錯誤率和現在一樣；LINE 內建瀏覽器都拿到新版。
-   - **進度（2026-12-11）**：使用者選「部署好後端就做」，沒等第 0 階段看滿一週（轉送用的 Worker 不寫 D1，只佔請求數）。Worker 部署在 `https://dongbuli-api.tingyu-wu-global.workers.dev/`，POST、GET、OPTIONS 都測過；`assets/api.js` 改打它（`api.js?v=20261211b`）。實測直接打 Apps Script 和透過 Worker 都是 2～3 秒，多一站沒有明顯變慢。這台 Mac 預設的 Node 是 v20，wrangler 4 要 v22 以上，部署時借 Homebrew 的 `/opt/homebrew/opt/node@25/bin`。
+   - **進度（2026-12-11）**：使用者選「部署好後端就做」，沒等第 0 階段看滿一週（轉送用的 Worker 不寫 D1，只佔請求數）。Worker 部署在 `https://dongbuli-api.tingyu-wu-global.workers.dev/`，POST、GET、OPTIONS 都測過；`assets/api.js` 改打它（`api.js?v=20261211b`）。實測直接打 Apps Script 和透過 Worker 都是 2～3 秒，多一站沒有明顯變慢。wrangler 4 要 Node v22 以上；這台 Mac 原本預設 v20，第一次部署借了 Homebrew 的 Node，之後用 nvm 把預設升到 v26 長期支援版（`lts/*`）。
 3. **第 2 階段：蓋新家**（工作量最大）
    - 依領域把 101 種請求改寫成 Worker＋D1，回傳格式跟現在一字不差。
    - 匯入工具：試算表每張分頁匯出成 CSV，轉成 SQL 匯進 D1。

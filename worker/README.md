@@ -26,10 +26,10 @@
 
 ## 部署、重新部署
 
-改了 `src/index.js` 或 `wrangler.toml` 就要重新部署。這台 Mac 預設的 Node 是 v20，wrangler 4 要 v22 以上，所以指令前面借 Homebrew 的新版 Node（不用改系統設定）：
+改了 `src/index.js` 或 `wrangler.toml` 就要重新部署。wrangler 4 要 Node.js v22 以上（這台 Mac 2026-12-11 用 nvm 升到 v26 長期支援版，預設 `lts/*`）：
 
 ```bash
-cd worker && PATH=/opt/homebrew/opt/node@25/bin:$PATH npx wrangler@4 deploy
+cd worker && npx wrangler@4 deploy
 ```
 
 第一次部署（2026-12-11 做過了）的步驟，留著參考。在專案根目錄的終端機：
