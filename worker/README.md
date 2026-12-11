@@ -1,6 +1,6 @@
 # worker/：搬家後的新後端（Cloudflare Workers＋D1）
 
-計劃書在 `docs/plans/backend-d1/plan.md`，動這裡之前先讀那份。現在是**第 0 階段：只有骨架，還沒部署**，網站照舊打 Apps Script。
+計劃書在 `docs/plans/backend-d1/plan.md`，動這裡之前先讀那份。現在是**第 1 階段：Worker 已經部署（2026-12-11），網頁都打它，它再原封不動轉給 Apps Script**。網址 `https://dongbuli-api.tingyu-wu-global.workers.dev/`。
 
 ## 裡面有什麼
 
@@ -24,9 +24,15 @@
 2. 把 `apps-script/Code.gs` 貼到 Apps Script，部署新版本（`2026-12-11a`）。admin 後台最下面「後端・況」會多出「寫入・量」和「D1 額度・試算」。
 3. 放著跑一週，看「D1 額度・試算」三行（請求數、讀取、寫入）是不是都沒變紅（一半以內）。
 
-## 第 1 階段：第一次部署（到時候照這個貼）
+## 部署、重新部署
 
-在專案根目錄的終端機：
+改了 `src/index.js` 或 `wrangler.toml` 就要重新部署。這台 Mac 預設的 Node 是 v20，wrangler 4 要 v22 以上，所以指令前面借 Homebrew 的新版 Node（不用改系統設定）：
+
+```bash
+cd worker && PATH=/opt/homebrew/opt/node@25/bin:$PATH npx wrangler@4 deploy
+```
+
+第一次部署（2026-12-11 做過了）的步驟，留著參考。在專案根目錄的終端機：
 
 ```bash
 cd worker
@@ -40,7 +46,7 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-部署完會印出網址（像 `https://dongbuli-api.你的帳號.workers.dev`），把它告訴 Claude，Claude 會改 `assets/api.js`、把所有頁面的 `api.js?v=` 換新。要退回就把 `assets/api.js` 改回 Apps Script 的網址。
+部署完會印出網址，`assets/api.js` 指到它、把所有頁面的 `api.js?v=` 換新。**要退回**就把 `assets/api.js` 改回 Apps Script 的網址（`wrangler.toml` 的 `GAS_URL`），再把所有頁面的 `api.js?v=` 換新。
 
 本機先試（不用部署）：
 

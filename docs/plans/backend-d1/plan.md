@@ -143,11 +143,12 @@ D1 是照「列數」計算額度，不是照資料大小。整份存檔存成�
    - 24 頁寫死的 `API_URL` 收成一支 `assets/api.js`，以後換網址只改一個地方。
    - 你開 Cloudflare 帳號；repo 新增 `worker/` 資料夾（Worker 程式、資料表結構、匯入工具）。
    - 過關條件：額度算得過來；全部頁面用 `api.js` 一切正常。
-   - **進度（2026-12-11）**：寫入量埋點（`Code.gs` 139 處寫表包上 `_wv`／`_w1`／`_wn`，後端 `2026-12-11a`）、admin 後台「D1 額度・試算」「寫入・量」、`assets/api.js`（28 頁改載它，網址只剩這一處）、`worker/` 骨架（轉送用的 `src/index.js`、`wrangler.toml`、`migrations/0001_kv.sql`、`README.md`）都做好了。還要：你部署新版 Apps Script、開 Cloudflare 帳號，然後看一週數字。
+   - **進度（2026-12-11）**：寫入量埋點（`Code.gs` 139 處寫表包上 `_wv`／`_w1`／`_wn`，後端 `2026-12-11a`）、admin 後台「D1 額度・試算」「寫入・量」、`assets/api.js`（28 頁改載它，網址只剩這一處）、`worker/` 骨架（轉送用的 `src/index.js`、`wrangler.toml`、`migrations/0001_kv.sql`、`README.md`）都做好了。還要：你部署新版 Apps Script、開 Cloudflare 帳號，然後看一週數字。後端 `2026-12-11a` 12/11 上午部署好了，Cloudflare 帳號也開了。
 2. **第 1 階段：換前門**
    - 部署一支只會轉送的 Worker：收到什麼就原封不動轉給 Apps Script。
    - `api.js` 改打 Worker，所有 `?v=` 換新。
    - 過關條件：跑一週，錯誤率和現在一樣；LINE 內建瀏覽器都拿到新版。
+   - **進度（2026-12-11）**：使用者選「部署好後端就做」，沒等第 0 階段看滿一週（轉送用的 Worker 不寫 D1，只佔請求數）。Worker 部署在 `https://dongbuli-api.tingyu-wu-global.workers.dev/`，POST、GET、OPTIONS 都測過；`assets/api.js` 改打它（`api.js?v=20261211b`）。實測直接打 Apps Script 和透過 Worker 都是 2～3 秒，多一站沒有明顯變慢。這台 Mac 預設的 Node 是 v20，wrangler 4 要 v22 以上，部署時借 Homebrew 的 `/opt/homebrew/opt/node@25/bin`。
 3. **第 2 階段：蓋新家**（工作量最大）
    - 依領域把 101 種請求改寫成 Worker＋D1，回傳格式跟現在一字不差。
    - 匯入工具：試算表每張分頁匯出成 CSV，轉成 SQL 匯進 D1。
