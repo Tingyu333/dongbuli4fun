@@ -14,6 +14,7 @@
 
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
+    <script src="assets/api.js?v=20261211a"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
     <script src="assets/xiaodao-door.js?v=20261210e" defer></script>
     <script src="assets/xiaodao-card.js?v=20261205b" defer></script>
@@ -373,7 +374,6 @@
     </main>
 
     <script>
-        const API_URL = "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpfbCoK2mffmpRootu2Hv2lYiASpDbb7n8COwnr_K/exec";
         const TOKEN_KEY = 'gameAdminToken';   // 跟預約後台的 adminToken 分開
         const $ = id => document.getElementById(id);
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -817,7 +817,7 @@
             $('bonusList').innerHTML = bonuses.map(bonusCard).join('');
         }
         // ===== 後端・況（2026-12-01 從預約後台搬來） =====
-        const BACKEND_EXPECT = '2026-12-10a';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
+        const BACKEND_EXPECT = '2026-12-11a';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
         const CRON_NAME = { cronNews: '20:58 晚報', cronSport: '00:00 運動派彩', cronBackup: '03:00 備份', cronMonthly: '每月 1 號 04:00 清舊注單、舊登入' };
         async function loadHealth() {
             const box = $('health');
@@ -839,8 +839,10 @@
                     ${(r.crons || []).map(c => `<li>${esc(CRON_NAME[c.fn] || c.fn)}：下次 ${t(c.next)}・上次 ${esc(c.last || '還沒跑過')}</li>`).join('')}
                 </ul>
                 <p class="mt-3">試算表用了 ${pct}%（${Number(r.cells).toLocaleString()} 格，上限 ${Number(r.cellLimit).toLocaleString()}）・今天寄信：給自己 ${r.mails.owner}/${r.mails.ownerMax}、給旅人 ${r.mails.guest}/${r.mails.guestMax}</p>
+                ${quotaHtml(r.traffic, r.cost)}
                 ${trafficHtml(r.traffic)}
                 ${costHtml(r.cost)}
+                ${writeHtml(r.cost)}
                 <details class="mt-2"><summary class="cursor-pointer text-stone-400">每張分頁幾列</summary>
                     <p class="mt-2 text-stone-400">${(r.sheets || []).map(s => `${esc(s.name)} ${s.rows}`).join('・')}</p></details>`;
         }
@@ -908,6 +910,62 @@
                     <details class="mt-2"><summary class="cursor-pointer text-stone-400">今天讀最多的函式</summary>
                         <p class="mt-2 text-stone-400">${labels.map(([k, v]) => `<code>${esc(k)}</code> ${n(v)}`).join('・') || '還沒有'}</p></details>
                     <p class="mt-2 text-stone-400" style="font-size:11px">毫秒只算後端程式本身，不含 Google 開機和轉址，手機上實際等的會更久。讀單格（getValue）的不算。</p>
+                </div>`;
+        }
+
+        // 寫入量（2026-12-11，搬家第 0 階段）：每種請求寫了試算表幾列。同一列分好幾次寫會算好幾列，所以是偏多的數字
+        const D1_FREE_WRITES = 100000, D1_FREE_REQS = 100000, D1_INDEX_X = 3;   // D1 免費版一天能寫的列數、Worker 一天的請求數；索引也算寫入，估 ×3
+        function writeHtml(co) {
+            if (!co || !co.days) return '';
+            const d0 = co.days[0], n = x => Math.round(x).toLocaleString(), md = s => `${Number(s.slice(4, 6))}/${Number(s.slice(6, 8))}`;
+            if (d0.wrows == null) return '<p class="mt-3 text-stone-400">寫入量：後端還沒有這個功能，部署新版本（2026-12-11a）後開始算。</p>';
+            const name = k => esc(TYPE_NAME[k] || k);
+            const ts = Object.entries(d0.wtypes || {}).map(([k, a]) => ({ k, w: a[0], c: a[1], n: ((d0.types || {})[k] || [0])[0] })).sort((a, b) => b.w - a.w);
+            const pct = w => Math.round(w * D1_INDEX_X / D1_FREE_WRITES * 1000) / 10;
+            const known = co.days.filter(d => d.wrows != null), max7 = Math.max(1, ...known.map(d => d.wrows)), maxH = Math.max(1, ...d0.whours), nowH = new Date().getHours();
+            const bar = (v, m, h) => `<span style="display:inline-block;vertical-align:bottom;width:100%;height:${Math.max(v ? 2 : 0, Math.round(v / m * h))}px;background:rgb(var(--wabi-accent) / .55)"></span>`;
+            const row = t => `<li class="py-1" style="border-bottom:1px dashed rgb(var(--wabi-sub))">
+                <div class="flex justify-between gap-2"><span class="text-wabi-dark">${name(t.k)}</span><span>${n(t.w)} 列</span></div>
+                <div class="text-stone-400" style="font-size:11px">${t.n ? `叫了 ${n(t.n)} 次・每次寫 ${(t.w / t.n).toFixed(1)} 列` : `寫了 ${n(t.c)} 次`}</div></li>`;
+            const labels = Object.entries(d0.wlabels || {}).sort((a, b) => b[1] - a[1]);
+            return `
+                <div class="mt-4 pt-3" style="border-top:1px solid rgb(var(--wabi-sub))">
+                    <p class="text-wabi-dark">寫入・量・今天到現在寫了試算表 ${n(d0.wrows)} 列（大概，每 5 分鐘更新）</p>
+                    <p class="mt-1">D1 免費版一天能寫 ${n(D1_FREE_WRITES)} 列，索引也要算，估 ×${D1_INDEX_X}：今天用掉約 <span class="${pct(d0.wrows) >= 50 ? 'text-wabi-shu' : 'text-wabi-dark'}">${pct(d0.wrows)}%</span></p>
+                    <p class="mt-3 text-stone-400">今天每小時寫幾列</p>
+                    <div style="display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end;height:44px">${d0.whours.map((v, i) => `<div title="${i} 點 ${v}" style="opacity:${i > nowH ? .25 : 1}">${bar(v, maxH, 40)}</div>`).join('')}</div>
+                    <div style="display:grid;grid-template-columns:repeat(24,1fr);font-size:9px" class="text-stone-400">${d0.whours.map((v, i) => `<span>${i % 6 ? '' : i}</span>`).join('')}</div>
+                    <p class="mt-3 text-stone-400">最近 7 天（佔 D1 免費額度幾 %，含索引估 ×${D1_INDEX_X}）</p>
+                    <ul class="mt-1 space-y-1">${co.days.map(d => d.wrows == null ? `<li style="display:grid;grid-template-columns:2.6rem 1fr;gap:.4rem"><span>${md(d.day)}</span><span class="text-stone-400">還沒開始記</span></li>` : `<li style="display:grid;grid-template-columns:2.6rem 1fr 8.4rem;gap:.4rem;align-items:center"><span>${md(d.day)}</span><span style="display:block;height:8px;width:${Math.max(d.wrows ? 1 : 0, Math.round(d.wrows / max7 * 100))}%;background:rgb(var(--wabi-accent) / .55)"></span><span class="text-right ${pct(d.wrows) >= 50 ? 'text-wabi-shu' : ''}">${n(d.wrows)}・${pct(d.wrows)}%</span></li>`).join('')}</ul>
+                    <p class="mt-3 text-stone-400">今天寫最多的請求</p>
+                    <ul class="mt-1">${ts.slice(0, 8).map(row).join('') || '<li>還沒有</li>'}</ul>
+                    <details class="mt-2"><summary class="cursor-pointer text-stone-400">全部請求</summary><ul class="mt-1">${ts.map(row).join('')}</ul></details>
+                    <details class="mt-2"><summary class="cursor-pointer text-stone-400">今天寫最多的函式</summary>
+                        <p class="mt-2 text-stone-400">${labels.map(([k, v]) => `<code>${esc(k)}</code> ${n(v)}`).join('・') || '還沒有'}</p></details>
+                    <p class="mt-2 text-stone-400" style="font-size:11px">同一列分好幾次寫會算好幾列（搬到 D1 會是一次），建分頁時寫的標題列也算，所以是偏多的數字。</p>
+                </div>`;
+        }
+        // D1 額度・試算（2026-12-11）：搬家計劃第 0 階段的過關條件是「每天請求數和寫入量都在免費額度的一半以內」
+        function quotaHtml(tr, co) {
+            if (!tr || !tr.days || !co || !co.days) return '';
+            const n = x => Math.round(x).toLocaleString();
+            const peak = arr => arr.length ? Math.max(...arr) : null;
+            const reqs = peak(tr.days.map(d => d.total)), reads = peak(co.days.map(d => d.rows)), writes = peak(co.days.filter(d => d.wrows != null).map(d => d.wrows * D1_INDEX_X));
+            const line = (label, v, max) => {
+                if (v == null) return `<li>${label}：還沒開始記</li>`;
+                const p = Math.round(v / max * 1000) / 10;
+                return `<li>${label}：最多的一天 ${n(v)}／${n(max)}・<span class="${p >= 50 ? 'text-wabi-shu' : 'text-wabi-dark'}">${p}%</span></li>`;
+            };
+            const days = co.days.filter(d => d.wrows != null).length;
+            return `
+                <div class="mt-4 pt-3" style="border-top:1px solid rgb(var(--wabi-sub))">
+                    <p class="text-wabi-dark">D1 額度・試算（最近 7 天最多的一天，過一半變紅）</p>
+                    <ul class="mt-1 space-y-1">
+                        ${line('Worker 請求數', reqs, D1_FREE_REQS)}
+                        ${line('D1 讀取列數', reads, D1_FREE_ROWS)}
+                        ${line(`D1 寫入列數（含索引估 ×${D1_INDEX_X}）`, writes, D1_FREE_WRITES)}
+                    </ul>
+                    <p class="mt-1 text-stone-400" style="font-size:11px">寫入已經記了 ${days} 天，搬家計劃要先看滿一週（${days >= 7 ? '夠了' : `還差 ${7 - days} 天`}）。讀取是照現在「整張表讀進來」算的，搬過去會少很多。</p>
                 </div>`;
         }
 

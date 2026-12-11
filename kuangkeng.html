@@ -24,8 +24,9 @@
         rel="stylesheet">
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
+    <script src="assets/api.js?v=20261211a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/line.js?v=20261116d"></script>
+    <script src="assets/line.js?v=20261211a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <style>
         /* 整塊都是要點的地方：長按不能跳系統選單、不能選字 */
@@ -639,7 +640,6 @@
           st.recent = st.recent.slice(0, 50);
           try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) { }
         }
-        const API_URL = (window.Line && Line.API_URL) || "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpfbCoK2mffmpRootu2Hv2lYiASpDbb7n8COwnr_K/exec";
         function deviceId() {
           let id = ''; try { id = localStorage.getItem('dongbuli-device') || ''; } catch (e) { }
           if (!id) { id = window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'd-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); try { localStorage.setItem('dongbuli-device', id); } catch (e) { } }

@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-10a';
+var BACKEND_VERSION = '2026-12-11a';
 
 var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -116,6 +116,7 @@ function doPost(e) {
     costEnd(type);
     return json(out);
   } catch (err) {
+    if (COST) costEnd(String(type || 'unknown') + ':err');   // 出錯之前寫進去的列也要算
     return json({ result: 'error', error: err.toString() });
   }
 }
@@ -349,6 +350,12 @@ function trafficSummary() {
 // cronBoard 每 5 分鐘 flushCost()：過完的小時整個加進 PropertiesService 的 RC:yyyyMMdd = { t: { 種類: [次數, 列數, 讀表次數, 總毫秒, 最慢] }, h: [24 小時列數], L: { 函式: 列數 }, f: [已加過的小時] }，留 8 天。
 // 這個小時（和還沒加過的上一小時）在 costSummary 從快取現算。不是原子操作，同一種請求同時進來會少算一點，看趨勢和比例夠用。
 // 毫秒只算後端程式本身，不含 Google 開機和轉址，手機上實際等的會更久。
+// 寫入量（2026-12-11，搬家第 0 階段，見 docs/plans/backend-d1/plan.md）：每個寫表的地方包一層
+//   .setValues(_wv(陣列, '函式名'))＝寫了陣列那麼多列；.setValue(_w1(值, '函式名'))、.appendRow(_w1(列, …))、.deleteRow(_w1(第幾列, …))＝一列；
+//   .deleteRows(起點, _wn(幾列, '函式名'))＝那麼多列。新寫的寫表也要包，不然不會算進去。
+//   同一列分好幾次 setValue 會算好幾列（D1 會是一次 UPDATE），所以是「偏多」的數字，拿來估 D1 每天 10 萬列的寫入額度剛好保守。
+//   每小時的快取多 w（列數）、wc（寫幾次）、W（函式: 列數）；每天另存一個屬性 WC:yyyyMMdd = { t: { 種類: [列數, 寫幾次] }, h: [24 小時列數], L: { 函式: 列數 } }，
+//   跟 RC 一起在 flushCost 加（哪些小時加過看 RC 的 f），留 8 天。
 var COST = null, COST_TTL = 7200, COST_MAX_TYPES = 120, COST_MAX_LABELS = 80;
 try {
   if (!Array.prototype._rc) Object.defineProperty(Array.prototype, '_rc', {
@@ -359,7 +366,15 @@ try {
     }
   });
 } catch (e) { }
-function costStart() { COST = { t: Date.now(), r: 0, c: 0, L: {} }; }
+function costStart() { COST = { t: Date.now(), r: 0, c: 0, L: {}, w: 0, wc: 0, W: {} }; }
+function _wc(n, label) {
+  if (!COST) return;
+  n = Number(n) || 0;
+  COST.w += n; COST.wc++; COST.W[label] = (COST.W[label] || 0) + n;
+}
+function _wv(v, label) { _wc(v && v.length, label); return v; }   // setValues：二維陣列幾列就算幾列
+function _w1(v, label) { _wc(1, label); return v; }                // setValue、appendRow、deleteRow：一列
+function _wn(n, label) { _wc(n, label); return n; }                // deleteRows 的列數
 function costEnd(type) {
   var m = COST; COST = null;
   if (!m) return;
@@ -377,8 +392,11 @@ function costEnd(type) {
       }
     }
     cur = cur || { n: 0, r: 0, c: 0, ms: 0, mx: 0, L: {} };
+    if (!cur.W) { cur.w = 0; cur.wc = 0; cur.W = {}; }
     cur.n++; cur.r += m.r; cur.c += m.c; cur.ms += ms; if (ms > cur.mx) cur.mx = ms;
+    cur.w += m.w; cur.wc += m.wc;
     Object.keys(m.L).forEach(function (l) { cur.L[l] = (cur.L[l] || 0) + m.L[l]; });
+    Object.keys(m.W).forEach(function (l) { cur.W[l] = (cur.W[l] || 0) + m.W[l]; });
     put[k] = JSON.stringify(cur);
     c.putAll(put, COST_TTL);
   } catch (e) { }
@@ -390,18 +408,30 @@ function costHour(c, h) {
   ts.forEach(function (t) { try { var v = JSON.parse(got['cost:' + h + ':' + t] || 'null'); if (v) out[t] = v; } catch (e) { } });
   return out;
 }
-function costAdd(rec, hr, hour) {
+function costAdd(rec, hr, hour, wrec) {
   Object.keys(hour).forEach(function (t) {
     var v = hour[t], a = rec.t[t] || [0, 0, 0, 0, 0];
     a[0] += v.n; a[1] += v.r; a[2] += v.c; a[3] += v.ms; a[4] = Math.max(a[4], v.mx);
     rec.t[t] = a; rec.h[hr] = (rec.h[hr] || 0) + v.r;
     Object.keys(v.L || {}).forEach(function (l) { rec.L[l] = (rec.L[l] || 0) + v.L[l]; });
+    if (wrec && v.wc) {
+      var b = wrec.t[t] || [0, 0];
+      b[0] += v.w || 0; b[1] += v.wc;
+      wrec.t[t] = b; wrec.h[hr] = (wrec.h[hr] || 0) + (v.w || 0);
+      Object.keys(v.W || {}).forEach(function (l) { wrec.L[l] = (wrec.L[l] || 0) + v.W[l]; });
+    }
   });
 }
-function costTrim(rec) {   // 一個屬性最多 9KB：函式只留讀最多的 COST_MAX_LABELS 個
+function costTrim(rec, max) {   // 一個屬性最多 9KB：函式只留讀（寫）最多的幾個
+  max = max || COST_MAX_LABELS;
   var ls = Object.keys(rec.L).sort(function (a, b) { return rec.L[b] - rec.L[a]; });
-  if (ls.length > COST_MAX_LABELS) { var keep = {}; ls.slice(0, COST_MAX_LABELS).forEach(function (l) { keep[l] = rec.L[l]; }); rec.L = keep; }
+  if (ls.length > max) { var keep = {}; ls.slice(0, max).forEach(function (l) { keep[l] = rec.L[l]; }); rec.L = keep; }
   return rec;
+}
+function costReadW(props, day) {
+  var w = null;
+  try { w = JSON.parse(props.getProperty('WC:' + day) || 'null'); } catch (e) { }
+  return w || { t: {}, h: [], L: {} };
 }
 function flushCost() {
   var c = CacheService.getScriptCache(), props = PropertiesService.getScriptProperties(), now = Date.now();
@@ -411,14 +441,18 @@ function flushCost() {
     try { rec = JSON.parse(props.getProperty(pk) || 'null'); } catch (e) { }
     rec = rec || { t: {}, h: [], L: {}, f: [] };
     if (rec.f.indexOf(hr) >= 0) return;
-    var hour = costHour(c, h);
-    costAdd(rec, hr, hour);
+    var hour = costHour(c, h), wrec = costReadW(props, day);
+    costAdd(rec, hr, hour, wrec);
     rec.f.push(hr);
+    props.setProperty('WC:' + day, JSON.stringify(costTrim(wrec, 50)));
     props.setProperty(pk, JSON.stringify(costTrim(rec)));
   });
   var keep = {};
-  for (var i = 0; i < TRAFFIC_DAYS; i++) keep['RC:' + Utilities.formatDate(new Date(now - i * 86400000), 'Asia/Taipei', 'yyyyMMdd')] = 1;
-  props.getKeys().forEach(function (k) { if (k.indexOf('RC:') === 0 && !keep[k]) props.deleteProperty(k); });
+  for (var i = 0; i < TRAFFIC_DAYS; i++) {
+    var dk = Utilities.formatDate(new Date(now - i * 86400000), 'Asia/Taipei', 'yyyyMMdd');
+    keep['RC:' + dk] = 1; keep['WC:' + dk] = 1;
+  }
+  props.getKeys().forEach(function (k) { if ((k.indexOf('RC:') === 0 || k.indexOf('WC:') === 0) && !keep[k]) props.deleteProperty(k); });
 }
 function costSummary() {
   var props = PropertiesService.getScriptProperties(), c = CacheService.getScriptCache(), now = Date.now(), days = [];
@@ -426,14 +460,19 @@ function costSummary() {
     var d = Utilities.formatDate(new Date(now - i * 86400000), 'Asia/Taipei', 'yyyyMMdd'), rec = null;
     try { rec = JSON.parse(props.getProperty('RC:' + d) || 'null'); } catch (e) { }
     rec = rec || { t: {}, h: [], L: {}, f: [] };
+    var wrec = costReadW(props, d);
     if (i === 0) [1, 0].forEach(function (back) {   // 還沒收進來的小時從快取現算
       var h = trafficHour(new Date(now - back * 3600000));
       if (h.slice(0, 8) !== d || rec.f.indexOf(Number(h.slice(8))) >= 0) return;
-      costAdd(rec, Number(h.slice(8)), costHour(c, h));
+      costAdd(rec, Number(h.slice(8)), costHour(c, h), wrec);
     });
     var rows = 0; Object.keys(rec.t).forEach(function (t) { rows += rec.t[t][1]; });
-    var hours = []; for (var j = 0; j < 24; j++) hours.push(rec.h[j] || 0);
-    days.push({ day: d, rows: rows, types: rec.t, hours: hours, labels: rec.L });
+    var wrows = 0; Object.keys(wrec.t).forEach(function (t) { wrows += wrec.t[t][0]; });
+    var hours = [], whours = []; for (var j = 0; j < 24; j++) { hours.push(rec.h[j] || 0); whours.push(wrec.h[j] || 0); }
+    // 寫入是 2026-12-11 才開始記的：那天以前沒有 WC，wrows 是 null（不是 0）
+    var hasW = !!props.getProperty('WC:' + d) || Object.keys(wrec.t).length > 0;
+    days.push({ day: d, rows: rows, types: rec.t, hours: hours, labels: rec.L,
+      wrows: hasW ? wrows : null, wtypes: wrec.t, whours: whours, wlabels: wrec.L });
   }
   return { days: days, at: new Date(now).toISOString() };
 }
@@ -492,9 +531,9 @@ function addBooking(input) {
   var guests = clampGuests(input.guests);
   // 舊表沒有這幾欄的標題就補上
   [[COL_GUESTS, 'guests'], [COL_EMAIL, 'email'], [COL_CONFIRM_MAILED, 'confirm_mailed']].forEach(function (c) {
-    if (!sheet.getRange(1, c[0]).getValue()) sheet.getRange(1, c[0]).setValue(c[1]);
+    if (!sheet.getRange(1, c[0]).getValue()) sheet.getRange(1, c[0]).setValue(_w1(c[1], 'addBooking'));
   });
-  sheet.appendRow([
+  sheet.appendRow(_w1([
     new Date(),
     input.room_name,
     input.guest_name,
@@ -506,12 +545,12 @@ function addBooking(input) {
     guests,
     email,
     ''
-  ]);
+  ], 'addBooking'));
   // 人數那格強制用數字格式：欄位被設成日期時，4 會變成 1900/1/3
   sheet.getRange(sheet.getLastRow(), COL_GUESTS).setNumberFormat('0');
   countHourlyBooking();
   // 第 1 張票是訂房的人自己的
-  ticketsSheet().appendRow([new Date(), id, 1, cleanName(input.guest_name) || '訂房人', email]);
+  ticketsSheet().appendRow(_w1([new Date(), id, 1, cleanName(input.guest_name) || '訂房人', email], 'addBooking'));
 
   input.guests = guests;
   input.email = email;
@@ -537,7 +576,7 @@ function updateStatus(input) {
   }
 
   var from = b.status;
-  sheet.getRange(b.row, COL_STATUS).setValue(input.status);
+  sheet.getRange(b.row, COL_STATUS).setValue(_w1(input.status, 'updateStatus'));
   b.status = input.status;
 
   var view = { result: 'success', mailed: 0, next: nextStatuses(b) };
@@ -552,7 +591,7 @@ function updateStatus(input) {
         '票夾（誰領了票、你的入住券）：\n' + ticketLink(b) + '\n\n' +
         '二十七樓見。' + MAIL_FOOTER;
     });
-    if (mail.sent) sheet.getRange(b.row, COL_CONFIRM_MAILED).setValue(new Date());
+    if (mail.sent) sheet.getRange(b.row, COL_CONFIRM_MAILED).setValue(_w1(new Date(), 'updateStatus'));
   }
   if (input.status === 'cancelled' && from === 'confirmed') {
     mail = sendGuestMail(b, '【丼步喱・絆】這趟取消了：' + formatDay(b.check_in) + ' 入住', function (name) {
@@ -622,7 +661,7 @@ function cancelBooking(input) {
   if (b.status === 'cancelled') return { result: 'success' };
   if (b.check_in <= todayStr()) return { result: 'error', error: '已經入住或住過的預約不能取消' };
 
-  sheet.getRange(b.row, COL_STATUS).setValue('cancelled');
+  sheet.getRange(b.row, COL_STATUS).setValue(_w1('cancelled', 'cancelBooking'));
   sendOwnerMail(
     '【丼步喱】取消訂房：' + b.guest_name + '　' + b.check_in + '～' + b.check_out,
     b.guest_name + ' 自己取消了預約。\n\n' +
@@ -661,7 +700,7 @@ function readBookings(sheet) {
     var id = row[7];
     if (!id) { // 舊資料沒有 id，補一個寫回去，後台才能改它的狀態
       id = Utilities.getUuid();
-      sheet.getRange(i + 1, COL_ID).setValue(id);
+      sheet.getRange(i + 1, COL_ID).setValue(_w1(id, 'readBookings'));
     }
 
     data.push({
@@ -844,7 +883,7 @@ function claimTicket(input) {
   if (mine) { // 已經領過，同一張還給他；之前沒留 Email、這次有留才補上。已經有的不蓋掉（2026-11-18：以前用同一個名字再領一次就能把別人的 Email 換掉）
     var t = tickets.filter(function (x) { return x.booking_id === b.id && x.seat === mine.seat && x.name === name; })[0];
     var view = ticketView(b, tickets, mine.seat);
-    if (email && t && !t.email) ticketsSheet().getRange(t.row, 5).setValue(email);
+    if (email && t && !t.email) ticketsSheet().getRange(t.row, 5).setValue(_w1(email, 'claimTicket'));
     else if (email && t && t.email && t.email !== email) view.emailKept = true;
     return view;
   }
@@ -852,7 +891,7 @@ function claimTicket(input) {
   var free = seats.filter(function (s) { return !s.name; })[0];
   if (!free) return { result: 'full' };
 
-  ticketsSheet().appendRow([new Date(), b.id, free.seat, name, email]);
+  ticketsSheet().appendRow(_w1([new Date(), b.id, free.seat, name, email], 'claimTicket'));
   return ticketView(b, readTickets(), free.seat);
 }
 
@@ -865,7 +904,7 @@ function unclaimTicket(input) {
   var t = tickets.filter(function (x) { return x.booking_id === input.id && x.seat === seat && x.name === name; })[0];
   if (!t) return { result: 'error', error: '找不到這張票' };
 
-  ticketsSheet().deleteRow(t.row);
+  ticketsSheet().deleteRow(_w1(t.row, 'unclaimTicket'));
   var b = findBooking(input.id);
   return b ? ticketView(b, readTickets()) : { result: 'success' };
 }
@@ -908,7 +947,7 @@ function ticketsSheet() {
   var sheet = ss.getSheetByName('Tickets');
   if (!sheet) {
     sheet = ss.insertSheet('Tickets');
-    sheet.appendRow(['timestamp', 'booking_id', 'seat', 'name', 'email']);
+    sheet.appendRow(_w1(['timestamp', 'booking_id', 'seat', 'name', 'email'], 'ticketsSheet'));
   }
   return sheet;
 }
@@ -959,7 +998,7 @@ function addReview(input) {
   if (!sheet) sheet = SpreadsheetApp.getActiveSpreadsheet().insertSheet('Reviews');
   var now = new Date();
   // 開頭是 = + - @ 的話 Sheet 會當成公式，前面加 ' 當純文字存
-  sheet.appendRow([now, asText(name), rating, asText(message)]);
+  sheet.appendRow(_w1([now, asText(name), rating, asText(message)], 'addReview'));
   cache.put(hourKey, String(count + 1), 3600);
   cache.put(sameKey, '1', 10 * 60);
   return { result: 'success', type: 'review', review: { name: name, rating: rating, message: message, timestamp: now.toISOString() } };
@@ -999,7 +1038,7 @@ function bonusSheet() {
   var sheet = ss.getSheetByName('Bonuses');
   if (!sheet) {
     sheet = ss.insertSheet('Bonuses');
-    sheet.appendRow(['timestamp', 'code', 'amount', 'note', 'max', 'status']);
+    sheet.appendRow(_w1(['timestamp', 'code', 'amount', 'note', 'max', 'status'], 'bonusSheet'));
   }
   return sheet;
 }
@@ -1009,7 +1048,7 @@ function bonusClaimsSheet() {
   var sheet = ss.getSheetByName('BonusClaims');
   if (!sheet) {
     sheet = ss.insertSheet('BonusClaims');
-    sheet.appendRow(['timestamp', 'code', 'device']);
+    sheet.appendRow(_w1(['timestamp', 'code', 'device'], 'bonusClaimsSheet'));
   }
   return sheet;
 }
@@ -1075,7 +1114,7 @@ function bonusCreate(input) {
   if (!(max >= 1 && max <= BONUS_MAX_CLAIMS)) return { result: 'error', error: '份數要 1 到 ' + BONUS_MAX_CLAIMS };
 
   var code = newBonusCode(readBonuses().map(function (b) { return b.code; }));
-  bonusSheet().appendRow([new Date(), code, amount, asText(note), max, 'open']);
+  bonusSheet().appendRow(_w1([new Date(), code, amount, asText(note), max, 'open'], 'bonusCreate'));
   var list = bonusList();
   list.code = code;
   return list;
@@ -1086,7 +1125,7 @@ function bonusClose(input) {
   var code = cleanBonusCode(input.code);
   var b = readBonuses().filter(function (x) { return x.code === code; })[0];
   if (!b) return { result: 'error', error: '找不到這包紅包' };
-  bonusSheet().getRange(b.row, 6).setValue('closed');
+  bonusSheet().getRange(b.row, 6).setValue(_w1('closed', 'bonusClose'));
   return bonusList();
 }
 
@@ -1111,7 +1150,7 @@ function bonusClaim(input) {
   if (claims.some(function (c) { return c.device === device; })) return { result: 'claimed' };
   if (claims.length >= b.max) return { result: 'empty' };
 
-  bonusClaimsSheet().appendRow([new Date(), code, device]);
+  bonusClaimsSheet().appendRow(_w1([new Date(), code, device], 'bonusClaim'));
   var out = { result: 'success', amount: b.amount, note: b.note, left: b.max - claims.length - 1 };
   // 登入了：同一次排隊直接把錢加進帳號（2026-11-18；以前手機領到再送一次錢包同步，大家同時領會排兩次隊、後面的人「後端在忙」）
   var lineId = input.session ? sessionUser(input.session) : null, p = lineId ? findPlayer(lineId) : null;
@@ -1131,8 +1170,8 @@ var JUBAO_TABLE = [[30000000, 0.0005], [5000000, 0.002], [1000000, 0.01], [50000
 var JUBAO_HEADERS = ['timestamp', 'date', 'line_id', 'prize', 'kind'];   // kind：空的是每天那張、gift 是主人送的那張
 function jubaoSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Jubao');
-  if (!sheet) { sheet = ss.insertSheet('Jubao'); sheet.appendRow(JUBAO_HEADERS); sheet.setFrozenRows(1); }
-  else if (sheet.getLastColumn() < JUBAO_HEADERS.length) sheet.getRange(1, 1, 1, JUBAO_HEADERS.length).setValues([JUBAO_HEADERS]);
+  if (!sheet) { sheet = ss.insertSheet('Jubao'); sheet.appendRow(_w1(JUBAO_HEADERS, 'jubaoSheet')); sheet.setFrozenRows(1); }
+  else if (sheet.getLastColumn() < JUBAO_HEADERS.length) sheet.getRange(1, 1, 1, JUBAO_HEADERS.length).setValues(_wv([JUBAO_HEADERS], 'jubaoSheet'));
   return sheet;
 }
 function jubaoRoll() {
@@ -1145,7 +1184,7 @@ function jubaoRoll() {
 var JUBAO_GIFT_HEADERS = ['timestamp', 'line_id', 'n', 'note', 'key'];
 function jubaoGiftSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('JubaoGifts');
-  if (!sheet) { sheet = ss.insertSheet('JubaoGifts'); sheet.appendRow(JUBAO_GIFT_HEADERS); sheet.setFrozenRows(1); }
+  if (!sheet) { sheet = ss.insertSheet('JubaoGifts'); sheet.appendRow(_w1(JUBAO_GIFT_HEADERS, 'jubaoGiftSheet')); sheet.setFrozenRows(1); }
   return sheet;
 }
 function jubaoGiftLeft() {   // { line_id: 還沒刮的張數 }
@@ -1164,7 +1203,7 @@ function gaJubaoGift(input) {
   var note = String(input.note || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 60), now = new Date();
   var rows = who.map(function (p) { return [now, p.lineId, n, note ? asText(note) : '', p.key]; });
   var sheet = jubaoGiftSheet();
-  sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+  sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(_wv(rows, 'gaJubaoGift'));
   var out = gaPlayers(); out.gifted = who.length; return out;
 }
 // 網頁（刮刮樂打開時、登入了才問）：{ type: 'jubaoStatus', session } → { gifts（主人送的還剩幾張）, done（今天那張刮過了沒，有道具才有意義）, date }
@@ -1206,8 +1245,8 @@ function jubaoDraw(input) {
   p.money = Math.min(WALLET_MAX, p.money + prize);
   p.earned = addEarned(p.earned, { jubao: { times: 1, total: prize, best: prize } });
   writeWallet(p);
-  jubaoSheet().appendRow([new Date(), "'" + today, lineId, prize, gift ? 'gift' : '']);
-  if (gift) jubaoGiftSheet().appendRow([new Date(), lineId, -1, '刮掉一張', '']);
+  jubaoSheet().appendRow(_w1([new Date(), "'" + today, lineId, prize, gift ? 'gift' : ''], 'jubaoDraw'));
+  if (gift) jubaoGiftSheet().appendRow(_w1([new Date(), lineId, -1, '刮掉一張', ''], 'jubaoDraw'));
   return { result: 'success', prize: prize, date: today, wallet: walletView(p), gifts: gift ? left - 1 : undefined };
 }
 
@@ -1220,7 +1259,7 @@ function playersSheet() {
   var sheet = ss.getSheetByName('Players');
   if (!sheet) {
     sheet = ss.insertSheet('Players');
-    sheet.appendRow(['created', 'line_id', 'name', 'picture', 'money', 'spent', 'earned', 'updated', 'gongde', 'shop', 'syncs']);
+    sheet.appendRow(_w1(['created', 'line_id', 'name', 'picture', 'money', 'spent', 'earned', 'updated', 'gongde', 'shop', 'syncs'], 'playersSheet'));
   }
   return sheet;
 }
@@ -1321,7 +1360,7 @@ function sessionsSheet() {
   var sheet = ss.getSheetByName('Sessions');
   if (!sheet) {
     sheet = ss.insertSheet('Sessions');
-    sheet.appendRow(['created', 'session', 'line_id', 'last_used']);
+    sheet.appendRow(_w1(['created', 'session', 'line_id', 'last_used'], 'sessionsSheet'));
     sheet.setFrozenRows(1);
     sheet.getRange(1, 2, 1000, 2).setNumberFormat('@');  // 通行證、LINE 代號當文字存，不要被 Sheet 猜成數字或日期
   }
@@ -1342,7 +1381,7 @@ function sessionUser(session) {
   var sheet = sessionsSheet(), row = findSessionRow(sheet, session), id = null;
   if (row) {
     id = String(sheet.getRange(row, 3).getValue() || '') || null;
-    if (id) sheet.getRange(row, 4).setValue(new Date());
+    if (id) sheet.getRange(row, 4).setValue(_w1(new Date(), 'sessionUser'));
   } else {
     id = PropertiesService.getScriptProperties().getProperty(key);  // 還沒搬的舊通行證
   }
@@ -1351,7 +1390,7 @@ function sessionUser(session) {
 }
 function newSession(lineId) {
   var session = Utilities.getUuid(), now = new Date();
-  sessionsSheet().appendRow([now, session, lineId, now]);
+  sessionsSheet().appendRow(_w1([now, session, lineId, now], 'newSession'));
   CacheService.getScriptCache().put('sess:' + session, lineId, SESSION_CACHE_SEC);
   return session;
 }
@@ -1359,7 +1398,7 @@ function dropSession(session) {
   session = String(session || '');
   if (!/^[0-9a-f-]{20,60}$/i.test(session)) return;
   var sheet = sessionsSheet(), row = findSessionRow(sheet, session);
-  if (row) sheet.deleteRow(row);
+  if (row) sheet.deleteRow(_w1(row, 'dropSession'));
   PropertiesService.getScriptProperties().deleteProperty('sess:' + session);
   CacheService.getScriptCache().put('sess:' + session, '-', 300);
 }
@@ -1378,7 +1417,7 @@ function migrateSessions() {
   if (rows.length) {
     var start = sheet.getLastRow() + 1;
     sheet.getRange(start, 2, rows.length, 2).setNumberFormat('@');
-    sheet.getRange(start, 1, rows.length, 4).setValues(rows);
+    sheet.getRange(start, 1, rows.length, 4).setValues(_wv(rows, 'migrateSessions'));
   }
   keys.forEach(function (k) { props.deleteProperty(k); });
   Logger.log('指令碼屬性原本用了大約 ' + Math.round(bytes / 1024) + ' KB（上限 500 KB），裡面有 ' + keys.length + ' 張舊通行證。' +
@@ -1421,7 +1460,7 @@ function walletView(p) {
 }
 
 function writeWallet(p) {
-  playersSheet().getRange(p.row, 5, 1, 7).setValues([[p.money, p.spent, JSON.stringify(p.earned), new Date(), JSON.stringify(p.gongde), JSON.stringify(p.shop), JSON.stringify(p.syncs || [])]]);
+  playersSheet().getRange(p.row, 5, 1, 7).setValues(_wv([[p.money, p.spent, JSON.stringify(p.earned), new Date(), JSON.stringify(p.gongde), JSON.stringify(p.shop), JSON.stringify(p.syncs || [])]], 'writeWallet'));
 }
 
 // 錢包同步的「這包變化」編號：手機沒收到回覆會用同一個編號再送，後端看過就不再加一次
@@ -1447,17 +1486,17 @@ function lineLogin(input) {
   var isNew = false;
   var p = withLock(function () {
     var sheet = playersSheet();
-    if (!sheet.getRange(1, 9).getValue()) sheet.getRange(1, 9).setValue('gongde'); // 舊表補上功德、店面那兩欄的標題
-    if (!sheet.getRange(1, 10).getValue()) sheet.getRange(1, 10).setValue('shop');
-    if (!sheet.getRange(1, 11).getValue()) sheet.getRange(1, 11).setValue('syncs');
+    if (!sheet.getRange(1, 9).getValue()) sheet.getRange(1, 9).setValue(_w1('gongde', 'lineLogin')); // 舊表補上功德、店面那兩欄的標題
+    if (!sheet.getRange(1, 10).getValue()) sheet.getRange(1, 10).setValue(_w1('shop', 'lineLogin'));
+    if (!sheet.getRange(1, 11).getValue()) sheet.getRange(1, 11).setValue(_w1('syncs', 'lineLogin'));
     var localShop = cleanShop((input.wallet || {}).shop);
     var found = findPlayer(who.sub);
     if (found) {
-      playersSheet().getRange(found.row, 3, 1, 2).setValues([[asText(who.name), who.picture]]);
+      playersSheet().getRange(found.row, 3, 1, 2).setValues(_wv([[asText(who.name), who.picture]], 'lineLogin'));
       // 這支手機登入前買過的店面升級，併進帳號
       if (localShop && Object.keys(localShop.lv).length) {
         found.shop = mergeShop(found.shop, localShop);
-        playersSheet().getRange(found.row, 10).setValue(JSON.stringify(found.shop));
+        playersSheet().getRange(found.row, 10).setValue(_w1(JSON.stringify(found.shop), 'lineLogin'));
       }
       return found;
     }
@@ -1465,9 +1504,9 @@ function lineLogin(input) {
     var w = input.wallet || {};
     var money = cleanMoney(w.money, 0, WALLET_MAX), spent = cleanMoney(w.spent, 0, WALLET_MAX), earned = cleanEarned(w.earned);
     var gongde = cleanGongde(w.gongde) || { donated: 0, oil: 0, lamps: 0, lit: 0, oils: {} };
-    playersSheet().appendRow([new Date(), who.sub, asText(who.name), who.picture,
+    playersSheet().appendRow(_w1([new Date(), who.sub, asText(who.name), who.picture,
       money === null ? WALLET_START : money, spent === null ? 0 : spent, JSON.stringify(earned || {}), new Date(), JSON.stringify(gongde),
-      JSON.stringify(localShop || { lv: {}, spent: 0 })]);
+      JSON.stringify(localShop || { lv: {}, spent: 0 })], 'lineLogin'));
     return findPlayer(who.sub);
   });
   if (!p) return { result: 'error', error: '帳號開不起來，再試一次' };
@@ -1506,16 +1545,16 @@ function profileSet(input) {
   var sheet = playersSheet();
   if (input.nick !== undefined || input.avatar !== undefined) {
     var head = sheet.getRange(1, 13, 1, 2).getValues()._rc('profileSet')[0];
-    if (!head[0] || !head[1]) sheet.getRange(1, 13, 1, 2).setValues([['nick', 'avatar']]);
+    if (!head[0] || !head[1]) sheet.getRange(1, 13, 1, 2).setValues(_wv([['nick', 'avatar']], 'profileSet'));
   }
   if (input.nick !== undefined) {
     var nick = String(input.nick == null ? '' : input.nick).replace(/[\r\n\t]/g, ' ').trim().slice(0, 12);
-    sheet.getRange(p.row, 13).setValue(nick ? asText(nick) : '');
+    sheet.getRange(p.row, 13).setValue(_w1(nick ? asText(nick) : '', 'profileSet'));
   }
   if (input.avatar !== undefined) {
     var av = String(input.avatar || '');
     if (av && AVATAR_KEYS.indexOf(av) < 0) return { result: 'error', error: '沒有這個頭像' };
-    sheet.getRange(p.row, 14).setValue(av);
+    sheet.getRange(p.row, 14).setValue(_w1(av, 'profileSet'));
   }
   var pf = playerProfile(p.row);
   return { result: 'success', profile: { name: p.name, picture: p.picture, nick: pf.nick, avatar: pf.avatar } };
@@ -1603,7 +1642,7 @@ function washesSheet() {
   var sheet = ss.getSheetByName('Washes');
   if (!sheet) {
     sheet = ss.insertSheet('Washes');
-    sheet.appendRow(WASH_HEADERS);
+    sheet.appendRow(_w1(WASH_HEADERS, 'washesSheet'));
     sheet.setFrozenRows(1);
   }
   return sheet;
@@ -1676,7 +1715,7 @@ function washLog(input) {
   if (rows.length) {
     // appendRow 不排隊也不會兩個人寫到同一列（一次通常只有一顆）
     var sheet = washesSheet();
-    rows.forEach(function (row) { sheet.appendRow(row); });
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'washLog')); });
     cache.put(allKey, String(allCount + rows.length), 3600);
   }
   gate.save();
@@ -1821,7 +1860,7 @@ function boardStateSheet() {
   var sheet = ss.getSheetByName('Board');
   if (!sheet) {
     sheet = ss.insertSheet('Board');
-    sheet.appendRow(BOARD_STATE_COLS.concat(['version', 'epoch']));
+    sheet.appendRow(_w1(BOARD_STATE_COLS.concat(['version', 'epoch']), 'boardStateSheet'));
   }
   return sheet;
 }
@@ -1845,8 +1884,8 @@ function writeBoardState(st) {
   if (row.some(function (v) { return v.length > 49000; })) return false;  // 一格最多五萬字，放不下就不存（下次照樣從頭讀，只是慢）
   var sheet = boardStateSheet();
   if (sheet.getLastColumn() > row.length + 2) sheet.getRange(1, row.length + 3, 2, sheet.getLastColumn() - row.length - 2).clearContent();
-  sheet.getRange(1, 1, 1, row.length + 2).setValues([BOARD_STATE_COLS.concat(['version', 'epoch'])]);
-  sheet.getRange(2, 1, 1, row.length + 2).setValues([row.concat([BOARD_STATE_VERSION, st.epoch || 0])]);
+  sheet.getRange(1, 1, 1, row.length + 2).setValues(_wv([BOARD_STATE_COLS.concat(['version', 'epoch'])], 'writeBoardState'));
+  sheet.getRange(2, 1, 1, row.length + 2).setValues(_wv([row.concat([BOARD_STATE_VERSION, st.epoch || 0])], 'writeBoardState'));
   return true;
 }
 // 算榜後存回去：排隊，存之前確認沒有人剛封存過
@@ -1905,9 +1944,9 @@ function archiveLogs(days) {
       var cols = sheet.getLastColumn(), rows = sheet.getRange(2, 1, k, cols).getValues()._rc('archiveLogs');
       if (!archive) archive = SpreadsheetApp.create('丼步喱紀錄封存 ' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd'));
       var dest = archive.insertSheet(name);
-      dest.getRange(1, 1, 1, cols).setValues(sheet.getRange(1, 1, 1, cols).getValues()._rc('archiveLogs'));
-      dest.getRange(2, 1, k, cols).setValues(rows);
-      sheet.deleteRows(2, k);
+      dest.getRange(1, 1, 1, cols).setValues(_wv(sheet.getRange(1, 1, 1, cols).getValues()._rc('archiveLogs'), 'archiveLogs'));
+      dest.getRange(2, 1, k, cols).setValues(_wv(rows, 'archiveLogs'));
+      sheet.deleteRows(2, _wn(k, 'archiveLogs'));
       if (st[name]) st[name].row = Math.max(1, st[name].row - k);
       moved.push(name + ' ' + k + ' 列');
     });
@@ -2008,7 +2047,7 @@ function policiesSheet() {
   var sheet = ss.getSheetByName('Policies');
   if (!sheet) {
     sheet = ss.insertSheet('Policies');
-    sheet.appendRow(POLICY_HEADERS);
+    sheet.appendRow(_w1(POLICY_HEADERS, 'policiesSheet'));
     sheet.setFrozenRows(1);
   }
   return sheet;
@@ -2093,7 +2132,7 @@ function policyBuy(input) {
   writeWallet(p);
   var now = new Date(), end = new Date(now.getTime() + plan.days * 86400000);
   var id = 'P' + Utilities.getUuid().replace(/-/g, '').slice(0, 7).toUpperCase();
-  policiesSheet().appendRow([now, id, g.lineId, String(input.plan), amount, plan.rate, now, end, 'active', '', '']);
+  policiesSheet().appendRow(_w1([now, id, g.lineId, String(input.plan), amount, plan.rate, now, end, 'active', '', ''], 'policyBuy'));
   var out = policyBook(g.lineId, now);
   out.result = 'success'; out.id = id; out.wallet = walletView(p);
   return out;
@@ -2106,7 +2145,7 @@ function policyFind(lineId, id) {
 }
 
 function policyClose(p, status, payout, now) {
-  policiesSheet().getRange(p.row, 9, 1, 3).setValues([[status, now, payout]]);
+  policiesSheet().getRange(p.row, 9, 1, 3).setValues(_wv([[status, now, payout]], 'policyClose'));
 }
 
 function policyClaim(input) {
@@ -2346,7 +2385,7 @@ function stockSheet(name, headers) {
   var sheet = ss.getSheetByName(name);
   if (!sheet) {
     sheet = ss.insertSheet(name);
-    sheet.appendRow(headers);
+    sheet.appendRow(_w1(headers, 'stockSheet'));
     sheet.setFrozenRows(1);
   }
   return sheet;
@@ -2375,7 +2414,7 @@ function stockBackfill(seed, sheet) {
   var missing = [];
   STOCKS.forEach(function (s, i) { if (String(head[2 + i] || '').indexOf(s.code) !== 0) missing.push(i); });
   if (!missing.length) return 0;
-  sheet.getRange(1, 1, 1, want.length).setValues([want]);
+  sheet.getRange(1, 1, 1, want.length).setValues(_wv([want], 'stockBackfill'));
   var last = sheet.getLastRow();
   if (last < 2) return missing.length;
   var idxs = sheet.getRange(2, 1, last - 1, 1).getValues()._rc('stockBackfill').map(function (r) { return Number(r[0]); });
@@ -2392,7 +2431,7 @@ function stockBackfill(seed, sheet) {
       }
       out.push([price]);
     });
-    sheet.getRange(2, 3 + i, out.length, 1).setValues(out);
+    sheet.getRange(2, 3 + i, out.length, 1).setValues(_wv(out, 'stockBackfill'));
   });
   return missing.length;
 }
@@ -2429,7 +2468,7 @@ function stockSync(nowMs) {
     rows.push([i, stockSlotLabel(i)].concat(STOCKS.map(function (s) { return price[s.code]; })));
     made.push({ idx: i, p: Object.assign({}, price), prev: Object.assign({}, prevClose) });
   }
-  if (rows.length) sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+  if (rows.length) sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(_wv(rows, 'stockSync'));
   if (made.length) stockSettleOrders(made);
   return made;
 }
@@ -2577,8 +2616,8 @@ function stockMakeOne(seed, lines, d, day, plan) {
     title: stockPick(seed, titles, 'nt' + k + '|' + d), source: stockPick(seed, pickKind('source'), 'ns' + k + '|' + d),
     reply: stockPick(seed, pickKind('reply'), 'nr' + k + '|' + d), foot: stockPick(seed, pickKind('foot'), 'nf|' + d)
   };
-  newsSheet().appendRow([day, new Date(stockDayMs(day - 1, STOCK_NEWS_HOUR)), plan.code, claim, rec.real, Math.round(plan.size * 1000) / 10, plan.truth ? 'true' : 'false',
-    asText(rec.title), asText(rec.source), asText(rec.reply), asText(rec.foot)]);
+  newsSheet().appendRow(_w1([day, new Date(stockDayMs(day - 1, STOCK_NEWS_HOUR)), plan.code, claim, rec.real, Math.round(plan.size * 1000) / 10, plan.truth ? 'true' : 'false',
+    asText(rec.title), asText(rec.source), asText(rec.reply), asText(rec.foot)], 'stockMakeOne'));
   return rec;
 }
 
@@ -2662,13 +2701,13 @@ function stockParse(raw) {
 }
 function stockLoad(p) {
   var sheet = playersSheet();
-  if (!sheet.getRange(1, 12).getValue()) sheet.getRange(1, 12).setValue('stock');
+  if (!sheet.getRange(1, 12).getValue()) sheet.getRange(1, 12).setValue(_w1('stock', 'stockLoad'));
   p.stock = stockParse(sheet.getRange(p.row, 12).getValue());
   return p;
 }
 function stockSave(p) {
   writeWallet(p);
-  playersSheet().getRange(p.row, 12).setValue(JSON.stringify(p.stock));
+  playersSheet().getRange(p.row, 12).setValue(_w1(JSON.stringify(p.stock), 'stockSave'));
 }
 function stockNote(st, note) { st.notes.push(note); if (st.notes.length > 10) st.notes = st.notes.slice(-10); }
 function stockLocked(h, nowMs) { return h && h.until && nowMs < h.until ? h.lock : 0; }
@@ -2684,7 +2723,7 @@ function stockOrderDay(slot) { return stockSlotDay(slot) + (slot % STOCK_SLOTS =
 function stockAmount(price, n) { var a = Math.round(price * n); return { amount: a, fee: Math.ceil(a * STOCK_FEE) }; }
 
 function stockLog(lineId, code, side, n, price, amt, pl, kind, money) {
-  tradesSheet().appendRow([new Date(), lineId, code, side, n, price, amt.amount, amt.fee, pl, kind, money]);
+  tradesSheet().appendRow(_w1([new Date(), lineId, code, side, n, price, amt.amount, amt.fee, pl, kind, money], 'stockLog'));
 }
 
 // 買進成交：錢已經扣好（或預留好）了，這裡只加股數
@@ -2911,7 +2950,7 @@ function sportWeekEnd(now) {
 function sportOpen(m, now) { return m.status === 'SCHEDULED' && now < m.start && m.start < sportWeekEnd(now); }
 function sportSheet(name, headers) {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName(name);
-  if (!sheet) { sheet = ss.insertSheet(name); sheet.appendRow(headers); sheet.setFrozenRows(1); }
+  if (!sheet) { sheet = ss.insertSheet(name); sheet.appendRow(_w1(headers, 'sportSheet')); sheet.setFrozenRows(1); }
   return sheet;
 }
 function sportMatchesSheet() { return sportSheet('SportMatches', SPORT_MATCH_HEADERS); }
@@ -3013,9 +3052,9 @@ function sportUpsert(list, now) {
     var start = sportStartMs(m.date, m.time);
     var row = [m.id, m.no, "'" + m.date, "'" + (m.time || ''), start, m.venue, m.home, m.away, m.status, m.homeSets == null ? '' : m.homeSets, m.awaySets == null ? '' : m.awaySets, new Date(now)];
     var old = have[m.id];
-    if (!old) { sheet.appendRow(row.concat([''])); return; }
+    if (!old) { sheet.appendRow(_w1(row.concat(['']), 'sportUpsert')); return; }
     if (old.manual) return;
-    sheet.getRange(old.row, 1, 1, row.length).setValues([row]);
+    sheet.getRange(old.row, 1, 1, row.length).setValues(_wv([row], 'sportUpsert'));
   });
   sportBump();
 }
@@ -3106,7 +3145,7 @@ function sportSettle(matches, now, locked) {
         var total = opts.reduce(function (t, k) { return t + (pool[k] || 0) + SPORT_SEED; }, 0), on = (pool[want] || 0) + SPORT_SEED;
         if (b.pick === want) { status = 'won'; payout = Math.floor(b.amount * total / on); } else status = 'lost';
       }
-      sheet.getRange(b.row, 8, 1, 4).setValues([[status, payout, stamp, "'" + result]]);
+      sheet.getRange(b.row, 8, 1, 4).setValues(_wv([[status, payout, stamp, "'" + result]], 'sportSettle'));
       if (payout) credit[b.lineId] = (credit[b.lineId] || 0) + payout;
       n++;
     });
@@ -3114,7 +3153,7 @@ function sportSettle(matches, now, locked) {
       var p = findPlayer(id);
       if (!p) return;
       p.money = Math.min(WALLET_MAX, p.money + credit[id]);
-      playersSheet().getRange(p.row, 5).setValue(p.money);
+      playersSheet().getRange(p.row, 5).setValue(_w1(p.money, 'sportSettle'));
     });
     if (n) sportBump();
     return n;
@@ -3193,9 +3232,9 @@ function sportBet(input) {
   if (already + amount > SPORT_MATCH_MAX) return { result: 'error', error: '一場最多押 $' + SPORT_MATCH_MAX.toLocaleString() + '（這場已經押了 $' + already.toLocaleString() + '）' };
   if (p.money < amount) return { result: 'error', error: '錢包不夠' };
   p.money -= amount;
-  playersSheet().getRange(p.row, 5).setValue(p.money);
+  playersSheet().getRange(p.row, 5).setValue(_w1(p.money, 'sportBet'));
   var id = 'B' + Utilities.getUuid().replace(/-/g, '').slice(0, 7).toUpperCase();
-  sportBetsSheet().appendRow([new Date(now), id, g.lineId, m.id, kind, "'" + pick, amount, 'open', 0, '', '']);
+  sportBetsSheet().appendRow(_w1([new Date(now), id, g.lineId, m.id, kind, "'" + pick, amount, 'open', 0, '', ''], 'sportBet'));
   sportBump();
   return sportReply(g.lineId, now, matches, { done: id });
 }
@@ -3211,7 +3250,7 @@ function setupSport() {
 function sportSetResult(id, homeSets, awaySets) {
   var m = sportReadMatches(true).filter(function (x) { return x.id === String(id); })[0];
   if (!m) { Logger.log('找不到 ' + id); return; }
-  sportMatchesSheet().getRange(m.row, 9, 1, 5).setValues([['COMPLETED', homeSets, awaySets, new Date(), 'manual']]);
+  sportMatchesSheet().getRange(m.row, 9, 1, 5).setValues(_wv([['COMPLETED', homeSets, awaySets, new Date(), 'manual']], 'sportSetResult'));
   sportBump();
   var n = sportSettle(sportReadMatches(true), Date.now());
   Logger.log(m.home + ' ' + homeSets + ':' + awaySets + ' ' + m.away + '，結算了 ' + n + ' 注。');
@@ -3226,10 +3265,10 @@ function sportClearBets() {
       var p = findPlayer(id);
       if (!p) return;
       p.money = Math.min(WALLET_MAX, p.money + refund[id]);
-      playersSheet().getRange(p.row, 5).setValue(p.money);
+      playersSheet().getRange(p.row, 5).setValue(_w1(p.money, 'sportClearBets'));
     });
     var sheet = sportBetsSheet(), last = sheet.getLastRow();
-    if (last > 1) sheet.deleteRows(2, last - 1);
+    if (last > 1) sheet.deleteRows(2, _wn(last - 1, 'sportClearBets'));
     sportBump();
     return { all: bets.length, open: n, money: Object.keys(refund).reduce(function (t, k) { return t + refund[k]; }, 0) };
   });
@@ -3241,7 +3280,7 @@ function sportClearBets() {
 function sportVoid(id) {
   var m = sportReadMatches(true).filter(function (x) { return x.id === String(id); })[0];
   if (!m) { Logger.log('找不到 ' + id); return; }
-  sportMatchesSheet().getRange(m.row, 9, 1, 5).setValues([['VOID', '', '', new Date(), 'manual']]);
+  sportMatchesSheet().getRange(m.row, 9, 1, 5).setValues(_wv([['VOID', '', '', new Date(), 'manual']], 'sportVoid'));
   sportBump();
   var n = sportSettle(sportReadMatches(true), Date.now());
   Logger.log(m.home + ' vs ' + m.away + ' 不算了，退了 ' + n + ' 注。');
@@ -3259,11 +3298,11 @@ function farmsSheet() {
   var sheet = ss.getSheetByName('Farms');
   if (!sheet) {
     sheet = ss.insertSheet('Farms');
-    sheet.appendRow(FARM_HEADERS);
+    sheet.appendRow(_w1(FARM_HEADERS, 'farmsSheet'));
     sheet.setFrozenRows(1);
   } else if (sheet.getLastColumn() < FARM_HEADERS.length) {
     // 舊分頁後來加了欄位（W mole_free）：把標題補上
-    sheet.getRange(1, 1, 1, FARM_HEADERS.length).setValues([FARM_HEADERS]);
+    sheet.getRange(1, 1, 1, FARM_HEADERS.length).setValues(_wv([FARM_HEADERS], 'farmsSheet'));
   }
   return sheet;
 }
@@ -3314,7 +3353,7 @@ function farmLog(input) {
   });
   if (rows.length) {
     var sheet = farmsSheet();
-    rows.forEach(function (row) { sheet.appendRow(row); });
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'farmLog')); });
     cache.put(allKey, String(allCount + rows.length), 3600);
   }
   gate.save();
@@ -3333,11 +3372,11 @@ function wifisSheet() {
   var sheet = ss.getSheetByName('Wifis');
   if (!sheet) {
     sheet = ss.insertSheet('Wifis');
-    sheet.appendRow(WIFI_HEADERS);
+    sheet.appendRow(_w1(WIFI_HEADERS, 'wifisSheet'));
     sheet.setFrozenRows(1);
   } else if (sheet.getLastColumn() < WIFI_HEADERS.length) {
     // 舊分頁後來加了欄位（U mode、V season，W～AE 無盡模式的細節和道具）：把標題補上
-    sheet.getRange(1, 1, 1, WIFI_HEADERS.length).setValues([WIFI_HEADERS]);
+    sheet.getRange(1, 1, 1, WIFI_HEADERS.length).setValues(_wv([WIFI_HEADERS], 'wifisSheet'));
   }
   return sheet;
 }
@@ -3390,7 +3429,7 @@ function wifiLog(input) {
   });
   if (rows.length) {
     var sheet = wifisSheet();
-    rows.forEach(function (row) { sheet.appendRow(row); });
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'wifiLog')); });
     cache.put(allKey, String(allCount + rows.length), 3600);
   }
   gate.save();
@@ -3412,10 +3451,10 @@ function zaocansSheet() {
   var sheet = ss.getSheetByName('Zaocans');
   if (!sheet) {
     sheet = ss.insertSheet('Zaocans');
-    sheet.appendRow(ZAOCAN_HEADERS);
+    sheet.appendRow(_w1(ZAOCAN_HEADERS, 'zaocansSheet'));
     sheet.setFrozenRows(1);
   } else if (sheet.getLastColumn() < ZAOCAN_HEADERS.length) {
-    sheet.getRange(1, 1, 1, ZAOCAN_HEADERS.length).setValues([ZAOCAN_HEADERS]);
+    sheet.getRange(1, 1, 1, ZAOCAN_HEADERS.length).setValues(_wv([ZAOCAN_HEADERS], 'zaocansSheet'));
   }
   return sheet;
 }
@@ -3477,7 +3516,7 @@ function zaocanLog(input) {
   });
   if (rows.length) {
     var sheet = zaocansSheet();
-    rows.forEach(function (row) { sheet.appendRow(row); });
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'zaocanLog')); });
     cache.put(allKey, String(allCount + rows.length), 3600);
   }
   gate.save();
@@ -3497,10 +3536,10 @@ function dessertsSheet() {
   var sheet = ss.getSheetByName('Desserts');
   if (!sheet) {
     sheet = ss.insertSheet('Desserts');
-    sheet.appendRow(DESSERT_HEADERS);
+    sheet.appendRow(_w1(DESSERT_HEADERS, 'dessertsSheet'));
     sheet.setFrozenRows(1);
   } else if (sheet.getLastColumn() < DESSERT_HEADERS.length) {
-    sheet.getRange(1, 1, 1, DESSERT_HEADERS.length).setValues([DESSERT_HEADERS]);
+    sheet.getRange(1, 1, 1, DESSERT_HEADERS.length).setValues(_wv([DESSERT_HEADERS], 'dessertsSheet'));
   }
   return sheet;
 }
@@ -3551,7 +3590,7 @@ function dessertLog(input) {
   });
   if (rows.length) {
     var sheet = dessertsSheet();
-    rows.forEach(function (row) { sheet.appendRow(row); });
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'dessertLog')); });
     cache.put(allKey, String(allCount + rows.length), 3600);
   }
   gate.save();
@@ -3568,10 +3607,10 @@ function stacksSheet() {
   var sheet = ss.getSheetByName('Stacks');
   if (!sheet) {
     sheet = ss.insertSheet('Stacks');
-    sheet.appendRow(STACK_HEADERS);
+    sheet.appendRow(_w1(STACK_HEADERS, 'stacksSheet'));
     sheet.setFrozenRows(1);
   } else if (sheet.getLastColumn() < STACK_HEADERS.length) {
-    sheet.getRange(1, 1, 1, STACK_HEADERS.length).setValues([STACK_HEADERS]);
+    sheet.getRange(1, 1, 1, STACK_HEADERS.length).setValues(_wv([STACK_HEADERS], 'stacksSheet'));
   }
   return sheet;
 }
@@ -3617,7 +3656,7 @@ function stackLog(input) {
   });
   if (rows.length) {
     var sheet = stacksSheet();
-    rows.forEach(function (row) { sheet.appendRow(row); });
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'stackLog')); });
     cache.put(allKey, String(allCount + rows.length), 3600);
   }
   gate.save();
@@ -3635,10 +3674,10 @@ function minesSheet() {
   var sheet = ss.getSheetByName('Mines');
   if (!sheet) {
     sheet = ss.insertSheet('Mines');
-    sheet.appendRow(MINE_HEADERS);
+    sheet.appendRow(_w1(MINE_HEADERS, 'minesSheet'));
     sheet.setFrozenRows(1);
   } else if (sheet.getLastColumn() < MINE_HEADERS.length) {
-    sheet.getRange(1, 1, 1, MINE_HEADERS.length).setValues([MINE_HEADERS]);
+    sheet.getRange(1, 1, 1, MINE_HEADERS.length).setValues(_wv([MINE_HEADERS], 'minesSheet'));
   }
   return sheet;
 }
@@ -3690,7 +3729,7 @@ function mineLog(input) {
   });
   if (rows.length) {
     var sheet = minesSheet();
-    rows.forEach(function (row) { sheet.appendRow(row); });
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'mineLog')); });
     cache.put(allKey, String(allCount + rows.length), 3600);
   }
   gate.save();
@@ -3711,10 +3750,10 @@ function fishesSheet() {
   var sheet = ss.getSheetByName('Fishes');
   if (!sheet) {
     sheet = ss.insertSheet('Fishes');
-    sheet.appendRow(FISH_HEADERS);
+    sheet.appendRow(_w1(FISH_HEADERS, 'fishesSheet'));
     sheet.setFrozenRows(1);
   } else if (sheet.getLastColumn() < FISH_HEADERS.length) {
-    sheet.getRange(1, 1, 1, FISH_HEADERS.length).setValues([FISH_HEADERS]);
+    sheet.getRange(1, 1, 1, FISH_HEADERS.length).setValues(_wv([FISH_HEADERS], 'fishesSheet'));
   }
   return sheet;
 }
@@ -3761,7 +3800,7 @@ function fishLog(input) {
   });
   if (rows.length) {
     var sheet = fishesSheet();
-    rows.forEach(function (row) { sheet.appendRow(row); });
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'fishLog')); });
     cache.put(allKey, String(allCount + rows.length), 3600);
   }
   gate.save();
@@ -3781,10 +3820,10 @@ function shipsSheet() {
   var sheet = ss.getSheetByName('Ships');
   if (!sheet) {
     sheet = ss.insertSheet('Ships');
-    sheet.appendRow(SHIP_HEADERS);
+    sheet.appendRow(_w1(SHIP_HEADERS, 'shipsSheet'));
     sheet.setFrozenRows(1);
   } else if (sheet.getLastColumn() < SHIP_HEADERS.length) {
-    sheet.getRange(1, 1, 1, SHIP_HEADERS.length).setValues([SHIP_HEADERS]);
+    sheet.getRange(1, 1, 1, SHIP_HEADERS.length).setValues(_wv([SHIP_HEADERS], 'shipsSheet'));
   }
   return sheet;
 }
@@ -3840,7 +3879,7 @@ function shipLog(input) {
   });
   if (rows.length) {
     var sheet = shipsSheet();
-    rows.forEach(function (row) { sheet.appendRow(row); });
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'shipLog')); });
     cache.put(allKey, String(allCount + rows.length), 3600);
   }
   gate.save();
@@ -3860,7 +3899,7 @@ function cleansSheet() {
   var sheet = ss.getSheetByName('Cleans');
   if (!sheet) {
     sheet = ss.insertSheet('Cleans');
-    sheet.appendRow(CLEAN_HEADERS);
+    sheet.appendRow(_w1(CLEAN_HEADERS, 'cleansSheet'));
     sheet.setFrozenRows(1);
   }
   return sheet;
@@ -3916,7 +3955,7 @@ function cleanLog(input) {
   });
   if (rows.length) {
     var sheet = cleansSheet();
-    rows.forEach(function (row) { sheet.appendRow(row); });
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'cleanLog')); });
     cache.put(allKey, String(allCount + rows.length), 3600);
   }
   gate.save();
@@ -3935,7 +3974,7 @@ function gongdeSheet() {
   var sheet = ss.getSheetByName('Gongde');
   if (!sheet) {
     sheet = ss.insertSheet('Gongde');
-    sheet.appendRow(GONGDE_HEADERS);
+    sheet.appendRow(_w1(GONGDE_HEADERS, 'gongdeSheet'));
     sheet.setFrozenRows(1);
   }
   return sheet;
@@ -3964,8 +4003,8 @@ function gongdeLog(input) {
     if (!kind || amount === null || isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) { skipped++; return; }
     if (gate.seen(at.getTime())) { skipped++; return; }   // 同一支手機重送的同一輪，不要存兩次
     sheet = sheet || gongdeSheet();
-    sheet.appendRow([now, at, lineId || '', device, kind, amount, washNum(r.oil, 0, WALLET_MAX), washNum(r.total, 0, WALLET_MAX),
-      washText(r.tier, 6), washText(r.wish, 30), kind === 'lamp' ? washKey(r.lamp || 'guangming') : '']);
+    sheet.appendRow(_w1([now, at, lineId || '', device, kind, amount, washNum(r.oil, 0, WALLET_MAX), washNum(r.total, 0, WALLET_MAX),
+      washText(r.tier, 6), washText(r.wish, 30), kind === 'lamp' ? washKey(r.lamp || 'guangming') : ''], 'gongdeLog'));
     saved++;
   });
   if (saved) cache.put(allKey, String(allCount + saved), 3600);
@@ -4073,7 +4112,7 @@ function betsArchiveSheet() {
   if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
   if (!ss) { ss = SpreadsheetApp.create('丼步喱注單封存'); props.setProperty('BETS_ARCHIVE_ID', ss.getId()); }
   var sheet = ss.getSheetByName('Bets') || ss.insertSheet('Bets');
-  if (sheet.getLastRow() < 1) sheet.appendRow(SPORT_BET_HEADERS);
+  if (sheet.getLastRow() < 1) sheet.appendRow(_w1(SPORT_BET_HEADERS, 'betsArchiveSheet'));
   return sheet;
 }
 // 把 rows 裡要刪的列（第幾列，從 1 算）一段一段從下往上刪：新加在最下面的列不會被刪到
@@ -4082,7 +4121,7 @@ function deleteRowList(sheet, list) {
   for (var i = 0; i < list.length;) {
     var end = list[i], start = end;
     while (i + 1 < list.length && list[i + 1] === start - 1) { i++; start--; }
-    sheet.deleteRows(start, end - start + 1);
+    sheet.deleteRows(start, _wn(end - start + 1, 'deleteRowList'));
     i++;
   }
 }
@@ -4098,7 +4137,7 @@ function archiveBets(days) {
     if (!move.length) return 0;
     var arc = betsArchiveSheet(), at = arc.getLastRow() + 1;
     arc.getRange(at, 1, move.length, SPORT_BET_HEADERS.length).setNumberFormat('@');   // 「3:1」不要被當成時間
-    arc.getRange(at, 1, move.length, SPORT_BET_HEADERS.length).setValues(move.map(function (x) { return x.slice(0, SPORT_BET_HEADERS.length).map(function (v) { return isDate(v) ? Utilities.formatDate(v, 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss') : v; }); }));
+    arc.getRange(at, 1, move.length, SPORT_BET_HEADERS.length).setValues(_wv(move.map(function (x) { return x.slice(0, SPORT_BET_HEADERS.length).map(function (v) { return isDate(v) ? Utilities.formatDate(v, 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss') : v; }); }), 'archiveBets'));
     deleteRowList(sheet, rowNos);
     sportBump();
     return move.length;
@@ -4169,9 +4208,9 @@ function econReport(days) {
   var sheet = ss.getSheetByName('對帳') || ss.insertSheet('對帳');
   sheet.clearContents();
   var head = ECON_HEAD;
-  sheet.getRange(1, 1, 1, head.length).setValues([head]);
-  if (out.length) sheet.getRange(2, 1, out.length, head.length).setValues(out);
-  sheet.getRange(out.length + 3, 1, 1, 1).setValue('算的時間：' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm') + (since ? '（最近 ' + days + ' 天）' : '（全部）') + '。輪數少於 20 的那列參考就好。');
+  sheet.getRange(1, 1, 1, head.length).setValues(_wv([head], 'econReport'));
+  if (out.length) sheet.getRange(2, 1, out.length, head.length).setValues(_wv(out, 'econReport'));
+  sheet.getRange(out.length + 3, 1, 1, 1).setValue(_w1('算的時間：' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd HH:mm') + (since ? '（最近 ' + days + ' 天）' : '（全部）') + '。輪數少於 20 的那列參考就好。', 'econReport'));
   sheet.setFrozenRows(1);
   Logger.log(r.log.join('\n') || '沒有紀錄');
   return out;
@@ -4237,7 +4276,7 @@ var WISH_HEADERS = ['timestamp', 'id', 'line_id', 'kind', 'text', 'status', 'rep
 function wishesSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('Wishes');
-  if (!sheet) { sheet = ss.insertSheet('Wishes'); sheet.appendRow(WISH_HEADERS); }
+  if (!sheet) { sheet = ss.insertSheet('Wishes'); sheet.appendRow(_w1(WISH_HEADERS, 'wishesSheet')); }
   return sheet;
 }
 
@@ -4325,7 +4364,7 @@ function wishAdd(input) {
   cache.put(hourKey, String(hour + 1), 3600);
 
   var id = 'w' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), now = new Date();
-  wishesSheet().appendRow([now, id, lineId, kind, asText(text), 'new', '', '[]', false, '']);
+  wishesSheet().appendRow(_w1([now, id, lineId, kind, asText(text), 'new', '', '[]', false, ''], 'wishAdd'));
   var reward = mineToday.length === 0 ? WISH_REWARD_MIN + Math.floor(Math.random() * (WISH_REWARD_MAX - WISH_REWARD_MIN + 1)) : 0, out = { result: 'success', id: id, reward: reward };
   if (reward) {
     p.money = Math.min(WALLET_MAX, p.money + reward);
@@ -4350,7 +4389,7 @@ function wishVote(input) {
   cache.put(key, String(n + 1), 3600);
   var i = w.voters.indexOf(lineId);
   if (i >= 0) w.voters.splice(i, 1); else w.voters.push(lineId);
-  wishesSheet().getRange(w.row, 8).setValue(JSON.stringify(w.voters.slice(-2000)));
+  wishesSheet().getRange(w.row, 8).setValue(_w1(JSON.stringify(w.voters.slice(-2000)), 'wishVote'));
   return { result: 'success', id: w.id, votes: w.voters.length, voted: i < 0 };
 }
 
@@ -4367,14 +4406,14 @@ function adminWishSet(input) {
   var sheet = wishesSheet();
   if (input.status !== undefined) {
     if (WISH_STATUS.indexOf(input.status) < 0) return { result: 'error', error: '狀態不對' };
-    sheet.getRange(w.row, 6).setValue(input.status);
+    sheet.getRange(w.row, 6).setValue(_w1(input.status, 'adminWishSet'));
   }
   if (input.reply !== undefined) {
     var reply = cleanWishText(input.reply).slice(0, WISH_MAX);
-    sheet.getRange(w.row, 7).setValue(reply ? asText(reply) : '');
-    sheet.getRange(w.row, 10).setValue(reply ? new Date() : '');
+    sheet.getRange(w.row, 7).setValue(_w1(reply ? asText(reply) : '', 'adminWishSet'));
+    sheet.getRange(w.row, 10).setValue(_w1(reply ? new Date() : '', 'adminWishSet'));
   }
-  if (input.hidden !== undefined) sheet.getRange(w.row, 9).setValue(!!input.hidden);
+  if (input.hidden !== undefined) sheet.getRange(w.row, 9).setValue(_w1(!!input.hidden, 'adminWishSet'));
   return adminWishes();
 }
 
@@ -4488,18 +4527,18 @@ function coinParse(raw) {
 }
 function coinLoad(p) {
   var sheet = playersSheet();
-  if (!sheet.getRange(1, 15).getValue()) sheet.getRange(1, 15).setValue('coin');
+  if (!sheet.getRange(1, 15).getValue()) sheet.getRange(1, 15).setValue(_w1('coin', 'coinLoad'));
   p.coin = coinParse(sheet.getRange(p.row, 15).getValue());
   return p;
 }
 function coinSave(p) {
   writeWallet(p);
-  playersSheet().getRange(p.row, 15).setValue(JSON.stringify(p.coin));
+  playersSheet().getRange(p.row, 15).setValue(_w1(JSON.stringify(p.coin), 'coinSave'));
 }
 function coinNote(st, note) { st.notes.push(note); if (st.notes.length > 10) st.notes = st.notes.slice(-10); }
 function coinLog(lineId, key, kind, dir, lev, units, price, amount, fee, pl, money) {
   stockSheet('CoinTrades', ['timestamp', 'line_id', 'coin', 'kind', 'dir', 'lev', 'units', 'price', 'amount', 'fee', 'pl', 'money'])
-    .appendRow([new Date(), lineId, key, kind, dir || '', lev || '', units || '', price, amount, fee, pl, money]);
+    .appendRow(_w1([new Date(), lineId, key, kind, dir || '', lev || '', units || '', price, amount, fee, pl, money], 'coinLog'));
 }
 
 // 爆倉檢查：從上次檢查到的那根往後看到現在，最低（看漲）或最高（看跌）碰到爆倉價就爆。回傳有沒有改東西
@@ -4838,7 +4877,7 @@ function playerKey(lineId) {
 function perksSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('Perks');
-  if (!sheet) { sheet = ss.insertSheet('Perks'); sheet.appendRow(PERK_HEADERS); }
+  if (!sheet) { sheet = ss.insertSheet('Perks'); sheet.appendRow(_w1(PERK_HEADERS, 'perksSheet')); }
   return sheet;
 }
 
@@ -4861,9 +4900,9 @@ function libSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('PerkLib');
   if (!sheet) {
-    sheet = ss.insertSheet('PerkLib'); sheet.appendRow(LIB_HEADERS);
+    sheet = ss.insertSheet('PerkLib'); sheet.appendRow(_w1(LIB_HEADERS, 'libSheet'));
     var now = new Date();
-    Object.keys(PERK_TYPES).forEach(function (k) { sheet.appendRow([now, k, PERK_TYPES[k].name, k, '', '', now]); });
+    Object.keys(PERK_TYPES).forEach(function (k) { sheet.appendRow(_w1([now, k, PERK_TYPES[k].name, k, '', '', now], 'libSheet')); });
   }
   return sheet;
 }
@@ -4891,7 +4930,7 @@ function readLib(create) {
     var have = {}; Object.keys(out).forEach(function (id) { have[out[id].effect] = 1; have[id] = 1; });
     Object.keys(PERK_TYPES).forEach(function (k) {
       if (have[k]) return;
-      var now = new Date(); sheet.appendRow([now, k, PERK_TYPES[k].name, k, '', '', now]);
+      var now = new Date(); sheet.appendRow(_w1([now, k, PERK_TYPES[k].name, k, '', '', now], 'readLib'));
       out[k] = { row: sheet.getLastRow(), id: k, name: PERK_TYPES[k].name, effect: k, line: '', retiredAt: 0, created: now.getTime() };
     });
   }
@@ -4971,16 +5010,16 @@ function gaLibSave(input) {
   if (id) {
     var x = lib[id];
     if (!x || !x.row) return { result: 'error', error: '道具庫找不到這個道具' };
-    sheet.getRange(x.row, 3).setValue(asText(name));
-    sheet.getRange(x.row, 5).setValue(line ? asText(line) : '');
-    sheet.getRange(x.row, 7).setValue(now);
+    sheet.getRange(x.row, 3).setValue(_w1(asText(name), 'gaLibSave'));
+    sheet.getRange(x.row, 5).setValue(_w1(line ? asText(line) : '', 'gaLibSave'));
+    sheet.getRange(x.row, 7).setValue(_w1(now, 'gaLibSave'));
     CacheService.getScriptCache().remove('perks:v1');   // 改名：拿到的人下次同步就看到新名字
     out = gaPlayers(); out.saved = id; return out;
   }
   if (!PERK_TYPES[input.effect]) return { result: 'error', error: '沒有這種效果' };
   if (Object.keys(lib).length >= 100) return { result: 'error', error: '道具庫最多 100 個' };
   id = 'p' + Utilities.getUuid().replace(/-/g, '').slice(0, 9);
-  sheet.appendRow([now, id, asText(name), input.effect, line ? asText(line) : '', '', now]);
+  sheet.appendRow(_w1([now, id, asText(name), input.effect, line ? asText(line) : '', '', now], 'gaLibSave'));
   out = gaPlayers(); out.saved = id; return out;
 }
 
@@ -4989,7 +5028,7 @@ function gaLibRetire(input) {
   var lib = readLib(true), x = lib[String(input.id || '')];
   if (!x || !x.row) return { result: 'error', error: '道具庫找不到這個道具' };
   if (!input.retired && Object.keys(lib).some(function (k) { return k !== x.id && !lib[k].retiredAt && lib[k].name === x.name; })) return { result: 'error', error: '道具庫已經有同名的「' + x.name + '」，先改名再恢復' };
-  libSheet().getRange(x.row, 6).setValue(input.retired ? new Date() : '');
+  libSheet().getRange(x.row, 6).setValue(_w1(input.retired ? new Date() : '', 'gaLibRetire'));
   return gaPlayers();
 }
 
@@ -5006,7 +5045,7 @@ function gaPerkGrant(input) {
   if (days < 0 || days > 3650) return { result: 'error', error: '期限要在 0～3650 天' };
   var note = String(input.note || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 60);
   var now = new Date(), id = 'k' + Utilities.getUuid().replace(/-/g, '').slice(0, 10);
-  perksSheet().appendRow([now, id, who.lineId, item.id, note ? asText(note) : '', days ? new Date(now.getTime() + days * 864e5) : '', '', who.key]);
+  perksSheet().appendRow(_w1([now, id, who.lineId, item.id, note ? asText(note) : '', days ? new Date(now.getTime() + days * 864e5) : '', '', who.key], 'gaPerkGrant'));
   CacheService.getScriptCache().remove('perks:v1');
   var out = gaPlayers(); out.granted = id; return out;
 }
@@ -5040,7 +5079,7 @@ function perksFor(lineId) {
 function gaPerkRevoke(input) {
   var x = readPerks().filter(function (y) { return y.id === String(input.id || ''); })[0];
   if (!x) return { result: 'error', error: '找不到這筆道具' };
-  if (!x.revokedAt) perksSheet().getRange(x.row, 7).setValue(new Date());
+  if (!x.revokedAt) perksSheet().getRange(x.row, 7).setValue(_w1(new Date(), 'gaPerkRevoke'));
   CacheService.getScriptCache().remove('perks:v1');
   return gaPlayers();
 }
@@ -5135,7 +5174,7 @@ function savesSheet() {
   var sheet = ss.getSheetByName('Saves');
   if (!sheet) {
     sheet = ss.insertSheet('Saves');
-    sheet.appendRow(['created', 'line_id', 'game', 'rev', 'updated', 'data', 'meta', 'name', 'stage', 'earned']);
+    sheet.appendRow(_w1(['created', 'line_id', 'game', 'rev', 'updated', 'data', 'meta', 'name', 'stage', 'earned'], 'savesSheet'));
     sheet.setFrozenRows(1);
     sheet.getRange(1, 2, 1000, 1).setNumberFormat('@');
   }
@@ -5162,8 +5201,8 @@ function writeSave(lineId, game, rec) {
   // A 欄成立時間：用帳本記的 meta.created（2026-11-30 修：以前每次存檔都被蓋成現在，排行榜的「第 N 天」永遠是 1）
   var made = rec.meta && rec.meta.created ? new Date(rec.meta.created) : (rec.created || now);
   var vals = [made, lineId, game, rec.rev, now, JSON.stringify(rec.data), JSON.stringify(rec.meta), String(d.name || ''), Number(d.stage) || 0, Math.round(rec.meta.E || 0)];
-  if (rec.row) sheet.getRange(rec.row, 1, 1, 10).setValues([vals]);
-  else { sheet.appendRow(vals); rec.row = sheet.getLastRow(); sheet.getRange(rec.row, 2).setNumberFormat('@'); }
+  if (rec.row) sheet.getRange(rec.row, 1, 1, 10).setValues(_wv([vals], 'writeSave'));
+  else { sheet.appendRow(_w1(vals, 'writeSave')); rec.row = sheet.getLastRow(); sheet.getRange(rec.row, 2).setNumberFormat('@'); }
 }
 
 // 網頁送來的存檔：只檢查會影響錢的欄位，其他照存（畫面、員工、委託都在手機上算）
@@ -5454,8 +5493,8 @@ function writeIsland(lineId, rec) {
   if (text.length > ISLAND_SAVE_MAX) throw new Error('小島的存檔太大了（' + text.length + ' 字）');
   var sheet = savesSheet(), now = new Date(), made = m.created ? new Date(m.created) : (rec.created || now);
   var cells = saveSplit(text), vals = [made, lineId, 'xiaodao', rec.rev, now, cells[0], JSON.stringify(m), '', m.tier, Math.round(m.worth)].concat(cells.slice(1));   // 拆格：F＋K～Z 一次寫整列，用不到的寫空字串
-  if (rec.row) sheet.getRange(rec.row, 1, 1, SAVES_W).setValues([vals]);
-  else { sheet.appendRow(vals); rec.row = sheet.getLastRow(); sheet.getRange(rec.row, 2).setNumberFormat('@'); }
+  if (rec.row) sheet.getRange(rec.row, 1, 1, SAVES_W).setValues(_wv([vals], 'writeIsland'));
+  else { sheet.appendRow(_w1(vals, 'writeIsland')); rec.row = sheet.getLastRow(); sheet.getRange(rec.row, 2).setNumberFormat('@'); }
 }
 
 function islandOut(rec, extra) {
@@ -5553,7 +5592,7 @@ var ISLAND_LV_NAME = ['壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '�
 
 function islandLogSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('IslandLog');
-  if (!sheet) { sheet = ss.insertSheet('IslandLog'); sheet.appendRow(ISLAND_LOG_HEADERS); sheet.setFrozenRows(1); }
+  if (!sheet) { sheet = ss.insertSheet('IslandLog'); sheet.appendRow(_w1(ISLAND_LOG_HEADERS, 'islandLogSheet')); sheet.setFrozenRows(1); }
   return sheet;
 }
 // 一個動作 → { cat, item, qty, amount, wallet }。before／after 是動作前後的存檔；cost 照 XiaodaoRules.apply（賣出是負的）；wallet 是做完的錢包
@@ -5595,7 +5634,7 @@ function islandLogWrite(lineId, p, logs, now) {
   var name = String((pf && pf.nick) || p.name || '旅人').slice(0, 20), key = playerKey(lineId), sheet = islandLogSheet(), at = new Date(now || Date.now());
   var rows = logs.map(function (x) { return [at, key, name, x.cat, x.item, x.qty, x.amount, x.wallet]; });
   var start = sheet.getLastRow() + 1;
-  sheet.getRange(start, 1, rows.length, ISLAND_LOG_HEADERS.length).setValues(rows);
+  sheet.getRange(start, 1, rows.length, ISLAND_LOG_HEADERS.length).setValues(_wv(rows, 'islandLogWrite'));
   sheet.getRange(start, 2, rows.length, 1).setNumberFormat('@');   // 玩家代號是十六進位，不要被當成數字
 }
 // admin：{ type: 'gaIslandLog', token, key?（玩家代號，空的就是全站）, limit?（預設 200、最多 1000）}
@@ -5761,7 +5800,7 @@ var VISIT_BLOWN = '（這句被海風吹走了）';   // 像網址的整句換�
 
 function visitsSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Visits');
-  if (!sheet) { sheet = ss.insertSheet('Visits'); sheet.appendRow(VISIT_HEADERS); sheet.setFrozenRows(1); }
+  if (!sheet) { sheet = ss.insertSheet('Visits'); sheet.appendRow(_w1(VISIT_HEADERS, 'visitsSheet')); sheet.setFrozenRows(1); }
   return sheet;
 }
 function visitRows() {
@@ -5778,8 +5817,8 @@ function visitRows() {
 function visitWrite(x) {
   var vals = [new Date(x.at), x.id, x.day, x.host, x.guest, asText(x.name), x.avatar, x.picture, x.msg ? asText(x.msg) : '', !!x.stamp, !!x.like, x.erased || '', new Date()];
   var sheet = visitsSheet();
-  if (x.row) sheet.getRange(x.row, 1, 1, vals.length).setValues([vals]);
-  else { sheet.appendRow(vals); x.row = sheet.getLastRow(); sheet.getRange(x.row, 3).setNumberFormat('@'); }
+  if (x.row) sheet.getRange(x.row, 1, 1, vals.length).setValues(_wv([vals], 'visitWrite'));
+  else { sheet.appendRow(_w1(vals, 'visitWrite')); x.row = sheet.getLastRow(); sheet.getRange(x.row, 3).setNumberFormat('@'); }
 }
 // 留言：去控制字元、換行、連續空白；最多 40 字（超過回錯誤）；像網址的整句換成「（這句被海風吹走了）」
 function visitMsg(v, max) {   // max：明信片 60 字（CARD_MSG_MAX），訪客簿 40 字
@@ -5938,7 +5977,7 @@ var CARD_DESIGNS = ['night27', 'sunrise', 'boat', 'temple', 'julie', 'fireworks'
 var CARD_MSG_MAX = 60, CARD_PER_DAY = 10, CARD_BOX_MAX = 60, CARD_ADMIN_LIST = 100;
 function cardsSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Postcards');
-  if (!sheet) { sheet = ss.insertSheet('Postcards'); sheet.appendRow(CARD_HEADERS); sheet.setFrozenRows(1); }
+  if (!sheet) { sheet = ss.insertSheet('Postcards'); sheet.appendRow(_w1(CARD_HEADERS, 'cardsSheet')); sheet.setFrozenRows(1); }
   return sheet;
 }
 function cardRows() {
@@ -5954,7 +5993,7 @@ function cardRows() {
   });
   return out;
 }
-function cardSetTossed(row, why) { cardsSheet().getRange(row, 11).setValue(why + ' ' + new Date().toISOString()); }
+function cardSetTossed(row, why) { cardsSheet().getRange(row, 11).setValue(_w1(why + ' ' + new Date().toISOString(), 'cardSetTossed')); }
 // 今天寄給這座島的那張（作客時「你今天寄的」唯讀小窗用）：{ design, msg, day } 或 false
 function cardSentToday(host, me) { var today = wishDay(), r = cardRows().filter(function (x) { return x.day === today && x.host === host && x.sender === me; })[0]; return r ? { design: r.design, msg: r.msg, day: r.day, at: r.at } : false; }
 // 島主的信箱（新的在前，最多 60 張，丟掉的不算）
@@ -5978,7 +6017,7 @@ function cardSend(input) {
     if (rows.filter(function (r) { return r.day === today && r.sender === g.me; }).length >= CARD_PER_DAY) return { result: 'error', error: '今天已經寄了 ' + CARD_PER_DAY + ' 張明信片，郵差明天再來' };
     var who = visitWho(g.lineId), id = 'c' + Utilities.getUuid().replace(/-/g, '').slice(-12);
     var sheet = cardsSheet();
-    sheet.appendRow([new Date(Date.now()), id, today, g.key, g.me, asText(who.name), who.avatar, who.picture, design, m.msg ? asText(m.msg) : '', '']);
+    sheet.appendRow(_w1([new Date(Date.now()), id, today, g.key, g.me, asText(who.name), who.avatar, who.picture, design, m.msg ? asText(m.msg) : '', ''], 'cardSend'));
     sheet.getRange(sheet.getLastRow(), 3).setNumberFormat('@');
     // 信箱滿了：最舊的丟掉（只算還在信箱裡的）
     var box = cardRows().filter(function (r) { return r.host === g.key && !r.tossed; }).sort(function (a, b) { return b.at - a.at || b.row - a.row; });
@@ -6041,7 +6080,7 @@ var STEAL_RECENT = 20;             // 島主進島時回最近幾筆（只有時
 
 function stealSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Steals');
-  if (!sheet) { sheet = ss.insertSheet('Steals'); sheet.appendRow(STEAL_HEADERS); sheet.setFrozenRows(1); }
+  if (!sheet) { sheet = ss.insertSheet('Steals'); sheet.appendRow(_w1(STEAL_HEADERS, 'stealSheet')); sheet.setFrozenRows(1); }
   return sheet;
 }
 function stealRows() {
@@ -6103,7 +6142,7 @@ function islandSteal(input) {
     p.money = Math.min(WALLET_MAX, p.money + amount);
     p.earned = addEarned(p.earned, { steal: { times: 1, total: amount, best: amount } });
     writeWallet(p);
-    stealSheet().appendRow([new Date(now), 's' + Utilities.getUuid().replace(/-/g, '').slice(-12), today, g.key, g.me, best, amount, key.id]);
+    stealSheet().appendRow(_w1([new Date(now), 's' + Utilities.getUuid().replace(/-/g, '').slice(-12), today, g.key, g.me, best, amount, key.id], 'islandSteal'));
     stealSheet().getRange(stealSheet().getLastRow(), 3).setNumberFormat('@');
     return { result: 'success', amount: amount, k: best, fac: STEAL_FAC_NAME[best] || '', wallet: walletView(p) };
   });

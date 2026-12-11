@@ -25,8 +25,9 @@
 
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
+    <script src="assets/api.js?v=20261211a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/line.js?v=20261116d"></script>
+    <script src="assets/line.js?v=20261211a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <style>
         /* 洗頭台：手指在上面搓、拉，不能捲動頁面，長按也不能跳出系統選單 */
@@ -1301,7 +1302,6 @@
 
         // 也送一份到後端（Washes 分頁），換手機、清掉瀏覽器都還在。
         // 送過到哪一顆記在 stats.synced（最後送成功那顆的時間），沒送成功的下次洗完或打開頁面再補送
-        const API_URL = "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpfbCoK2mffmpRootu2Hv2lYiASpDbb7n8COwnr_K/exec";
         function deviceId() {
             let id = '';
             try { id = localStorage.getItem('dongbuli-device') || ''; } catch (e) { }

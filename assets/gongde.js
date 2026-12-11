@@ -16,7 +16,7 @@
 //   月老燈：坐洗部有緣人（稀有客人）來的機會兩倍（跟招牌合起來最多 2.5 倍），來了多給 $1,000 紅包，一顆頭用一次（2026-11-21 坐洗工資 5 倍，文昌燈 $300→$1,500、月老燈 $200→$1,000 一起調，點燈還是小虧）
 // 換算：捐 $1、點 $1 的燈，大約換回 $0.6～0.7 的期望值，捐錢本來就該有點虧，這樣才叫功德。
 (function () {
-    const API_URL = (window.Line && Line.API_URL) || "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpfbCoK2mffmpRootu2Hv2lYiASpDbb7n8COwnr_K/exec";
+    const API_URL = window.API_URL;   // 在 assets/api.js
     const LOG_KEY = 'dongbuli-gongde-log';
 
     // 位階：累積捐到多少。up 是賺錢率加成（中到比票價高的獎的機率多幾成）

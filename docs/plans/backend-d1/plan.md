@@ -143,6 +143,7 @@ D1 是照「列數」計算額度，不是照資料大小。整份存檔存成�
    - 24 頁寫死的 `API_URL` 收成一支 `assets/api.js`，以後換網址只改一個地方。
    - 你開 Cloudflare 帳號；repo 新增 `worker/` 資料夾（Worker 程式、資料表結構、匯入工具）。
    - 過關條件：額度算得過來；全部頁面用 `api.js` 一切正常。
+   - **進度（2026-12-11）**：寫入量埋點（`Code.gs` 139 處寫表包上 `_wv`／`_w1`／`_wn`，後端 `2026-12-11a`）、admin 後台「D1 額度・試算」「寫入・量」、`assets/api.js`（28 頁改載它，網址只剩這一處）、`worker/` 骨架（轉送用的 `src/index.js`、`wrangler.toml`、`migrations/0001_kv.sql`、`README.md`）都做好了。還要：你部署新版 Apps Script、開 Cloudflare 帳號，然後看一週數字。
 2. **第 1 階段：換前門**
    - 部署一支只會轉送的 Worker：收到什麼就原封不動轉給 Apps Script。
    - `api.js` 改打 Worker，所有 `?v=` 換新。

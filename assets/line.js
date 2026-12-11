@@ -4,7 +4,7 @@
 // 用法：Line.loggedIn、Line.profile（{ name, picture }）、Line.login()、Line.logout()、Line.on(fn)、Line.call(body)
 (function () {
     const LIFF_ID = '2012419790-otENqBBj';
-    const API_URL = "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpfbCoK2mffmpRootu2Hv2lYiASpDbb7n8COwnr_K/exec";
+    const API_URL = window.API_URL;   // 在 assets/api.js（每頁要先載 api.js 才載這支）
     const SDK = 'https://static.line-scdn.net/liff/edge/2/sdk.js';
     const K = { session: 'dongbuli-session', profile: 'dongbuli-profile', off: 'dongbuli-line-off' };
     const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };

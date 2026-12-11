@@ -24,6 +24,7 @@
 
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
+    <script src="assets/api.js?v=20261211a"></script>
     <style>
         .vertical-rl {
             writing-mode: vertical-rl;
@@ -302,7 +303,6 @@
     </footer>
 
     <script>
-        const API_URL = "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpfbCoK2mffmpRootu2Hv2lYiASpDbb7n8COwnr_K/exec";
         const bookingId = new URLSearchParams(location.search).get('id');
         const NUMERALS = '壹貳參肆伍陸柒捌';
         const STORE_KEY = `dongbuli-ticket-${bookingId}`;   // 這台手機領的是哪一張：{ seat, name }

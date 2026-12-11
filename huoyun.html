@@ -23,8 +23,9 @@
 
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
+    <script src="assets/api.js?v=20261211a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/line.js?v=20261116d"></script>
+    <script src="assets/line.js?v=20261211a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <style>
         /* 整塊都是要滑、要點的地方：不能捲動、長按不能跳系統選單、不能選字 */
@@ -1568,7 +1569,6 @@
             $('best').innerHTML = mode === 'endless' ? (far ? `航最遠<br>${(far / 100).toFixed(2)} 海里` : '&nbsp;<br>&nbsp;') : best ? `最好一趟<br>${fmt(best)}` : '&nbsp;<br>&nbsp;';
         }
 
-        const API_URL = (window.Line && Line.API_URL) || "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpfbCoK2mffmpRootu2Hv2lYiASpDbb7n8COwnr_K/exec";
         function deviceId() {
             let id = '';
             try { id = localStorage.getItem('dongbuli-device') || ''; } catch (e) { }
