@@ -202,11 +202,15 @@
     koi1: (R, w, h) => koiFlat((x2, y, c) => R(x2, y, 1, 1, c), 0, 3, 'k', 0),
     koi2: (R, w, h) => koiFlat((x2, y, c) => R(x2, y, 1, 1, c), 0, 3, 's', 0),
     koi3: (R, w, h) => koiFlat((x2, y, c) => R(x2, y, 1, 1, c), 0, 3, 'g', 0),
+    turf1: (R, w, h) => turfFlat(R, w, h), turf2: (R, w, h) => turfFlat(R, w, h), turf3: (R, w, h) => turfFlat(R, w, h), turf4: (R, w, h) => turfFlat(R, w, h),   // 人工草皮地墊（商店小圖；房間裡的在 drawFurn 照畫布座標畫）
     cl7: (R, w, h, sw) => { R(1, 1, w - 2, h - 2, shade(sw, -.25)); R(2, 2, w - 4, h - 4, sw); R(4, 7, 3, 2, '#c3c8c9'); R(5, 7, 1, 1, '#2c2c2c'); },
   };
   // 錦鯉從正上方看（2026-12-10，跟斜看同一種花色）：9 × 3 顆，頭朝右（fl 朝左）
   function koiFlat(P, a, b, t, fl) { const S = ['tt.bbbbb.', '.tbbbbbbb', 'tt.bbbbb.'], base = t === 'g' ? '#f0c24a' : '#f8f4ec', fin = t === 'g' ? '#f6dc8a' : '#e8ddd0', red = { k: [[0, 5], [1, 6], [1, 7], [2, 4]], s: [[0, 5], [1, 7]] }[t] || [], blk = t === 's' ? [[1, 4], [2, 6]] : [];
     S.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; const ii = fl ? 8 - i : i; let col = ch === 't' ? fin : base; if (red.some(([jj, xx]) => jj === j && xx === i)) col = '#e0442e'; if (blk.some(([jj, xx]) => jj === j && xx === i)) col = '#2a2a2a'; P(a + ii, b + j, col); })); }
+  // 人工草皮從正上方看（跟斜看同一套顏色）：大片深淺、一根根草葉左上亮、右下一顆影子；ox、oy 是在畫布上的位置（顏色照畫布座標，才接得起來）
+  function turfFlat(R, w, h, ox = 0, oy = 0) { for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const px = x2 + ox, py = y + oy, base = hash(Math.floor(px / 7) + 311, Math.floor(py / 7) + 97) > .62 ? '#667f3f' : '#6e8a46', hh = hash(px, py);
+    R(x2, y, 1, 1, hh > .88 || hash(px, py + 1) > .96 ? shade(base, .16) : hash(px - 1, py - 1) > .88 ? shade(base, -.14) : hh < .03 ? shade(base, -.1) : base); } }
   function shade(c, f) { const a = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), b = f > 0 ? a.map(v => v + (255 - v) * f) : a.map(v => v * (1 + f)); return '#' + b.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
   const FLAT_ROT = { sofa5: 2 };
   function tile(k, c, rot, night, j) {   // j：木樁燈串跟旁邊那組接起來（X.strJoin），電線拉到邊上接成一條
@@ -231,6 +235,10 @@
     if (ATLAS) tileCache.set(id, r); return r;   // 圖還沒載好的不存（不然之後一直是空的）
   }
   function drawFurn(x, k, c, rot, a, b, night, alpha, j) {
+    if (X.FURN[k].turf) {   // 人工草皮地墊（2026-12-11）：草葉照畫布座標撒，相鄰兩塊接成一整片（不畫邊、不畫影子）
+      const [fw, fh] = X.fpOf(k, rot), a0 = Math.round(a), b0 = Math.round(b); if (alpha != null) x.globalAlpha = alpha;
+      turfFlat((xx, yy, ww, hh, cc) => { x.fillStyle = cc; x.fillRect(a0 + xx, b0 + yy, ww, hh); }, fw * T, fh * T, a0, b0); x.globalAlpha = 1; return;
+    }
     const t = tile(k, c, rot, night, j), d = SHADOW_D[X.FURN[k].kind] != null ? SHADOW_D[X.FURN[k].kind] : 2;
     if (alpha != null) x.globalAlpha = alpha;
     if (d) { const s = document.createElement('canvas'); s.width = t.width; s.height = t.height; const sx = s.getContext('2d'); sx.drawImage(t, 0, 0); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = 'rgba(40,30,20,.22)'; sx.fillRect(0, 0, t.width, t.height); x.drawImage(s, a + d, b + d); }

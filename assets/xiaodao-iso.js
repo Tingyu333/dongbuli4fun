@@ -270,6 +270,16 @@
       xs.sort((a, b) => a - b);
       for (let k = 0; k + 1 < xs.length; k += 2) { const a = Math.ceil(xs[k] - .5), b = Math.floor(xs[k + 1] - .5); if (b >= a) x.fillRect(a, y, b - a + 1, 1); } }
   }
+  // 人工草皮（地墊，2026-12-11）：跟中秋的人工草皮地板同一套顏色（#6e8a46／#667f3f），大片深淺照畫布座標，一根根草葉左上亮、右下一顆影子（光從左上來）；
+  // 顏色只看畫布上的位置（不看是哪一塊地墊），所以相鄰的地墊接得起來、看不出接縫
+  const turfPx = (px, py) => { const base = hash(Math.floor((px + 2 * py) / 11) + 311, Math.floor((2 * py - px) / 11) + 97) > .62 ? '#667f3f' : '#6e8a46', h = hash(px, py);
+    if (h > .9 || hash(px, py + 1) > .965) return sh(base, .16); if (hash(px - 1, py - 1) > .9) return sh(base, -.14); return h < .03 ? sh(base, -.1) : base; };
+  function turfFill(x, P, W, H) {   // 頂面那塊平行四邊形裡每一顆（邊上多算一點點，兩塊共用的邊不會漏一排）
+    const p0 = P(0, 0, 0), pu = P(W, 0, 0), pv = P(0, H, 0), pw = P(W, H, 0), ux = pu[0] - p0[0], uy = pu[1] - p0[1], vx = pv[0] - p0[0], vy = pv[1] - p0[1], det = ux * vy - uy * vx, E = 1e-6;
+    if (!det) return; const xs = [p0[0], pu[0], pv[0], pw[0]], ys = [p0[1], pu[1], pv[1], pw[1]];
+    for (let py = Math.floor(Math.min(...ys)); py <= Math.ceil(Math.max(...ys)); py++) for (let px = Math.floor(Math.min(...xs)); px <= Math.ceil(Math.max(...xs)); px++) {
+      const cx = px + .5 - p0[0], cy = py + .5 - p0[1], al = (cx * vy - cy * vx) / det, be = (ux * cy - uy * cx) / det;
+      if (al < -E || al > 1 + E || be < -E || be > 1 + E) continue; x.fillStyle = turfPx(px, py); x.fillRect(px, py, 1, 1); } }
   const inPoly = (pts, px, py) => { let ins = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) ins = !ins; } return ins; };
 
   // 一件家具：在自己的座標畫（u 沿寬、v 沿深，v = 0 是背面、v = h 是正面；z 往上，單位是顆），轉到房間的格子
@@ -2151,6 +2161,10 @@
         D(b, '+v', .38, .58, 6, 10, '#c3c8c9'); D(b, '+v', .43, .53, 7, 9, '#8e9396'); D(b, '+v', .47, .49, 9, 10, '#2c2c2c');
         D(b, '+v', .64, .72, 6, 9, '#c9a24a'); [[.25, 11.5], [.72, 11.5], [.25, 3], [.72, 3]].forEach(([a0, z]) => D(b, '+v', a0, a0 + .04, z, z + 1, sh(SW, .3)));
         D(b, '+v', .24, .4, 3.2, 5, '#f6e27a'); T(b, .14, .14, .86, .86, sh(SW, .12));
+        break;
+      }
+      case 'turf1': case 'turf2': case 'turf3': case 'turf4': {   // 人工草皮地墊（2026-12-11）：貼在地上（沒有厚度、不畫邊框），一顆一顆照畫布座標撒草葉（turfPx），相鄰兩塊接起來像一整片
+        parts.push({ t: 'fn', u0: 0, v0: 0, u1: W, v1: H, z0: 0, z1: 0, u: W / 2, v: H / 2, z: 0, hit: P => [P(0, 0, 0), P(W, 0, 0), P(W, H, 0), P(0, H, 0)], draw: (x, a, b2, nt, P) => turfFill(x, P, W, H) });
         break;
       }
       case 'ot12': {   // 頂樓烤肉爐（2×1；第二輪審稿：改成更陽春的鐵桶烤架，跟中秋的「炭烤烤肉爐」分開）：對半切的油桶橫躺（鏽鐵或藍漆、兩圈凸起的桶箍、外面幾塊鏽斑），架在交叉的鐵管腳上，上面一張鐵網，網上兩根玉米、一條香腸；晚上炭火亮、上面一點煙
