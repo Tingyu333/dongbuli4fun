@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-11b';
+var BACKEND_VERSION = '2026-12-11d';
 
 var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5500,6 +5500,9 @@ var HOUSE_OPEN_MAX = 6;   // 2026-12-10 18:06 使用者說「上線」：陸開�
 function houseMaxFor(lineId) { return visitTesters().indexOf(playerKey(lineId)) >= 0 ? 7 : HOUSE_OPEN_MAX; }
 // 屏風一批（2026-12-07，規則 XiaodaoRules.gs 的 FURN 裡帶 screen: 1）：2026-12-08 15:57 使用者說「上線」開賣；改 false 就只有 VISIT_TESTERS 名單的人買得到，網頁 xiaodao.html 的 SCREEN_ON 一起改。已經買了的照常擺
 var SCREEN_OPEN = true;
+// 雇員（2026-12-11，規則 XiaodaoRules.gs 的 FURN 裡帶 staff: 1）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說上線就改 true，網頁 xiaodao.html 的 STAFF_ON 一起改
+var STAFF_OPEN = false;
+function staffAllowed(lineId) { return STAFF_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 function screenAllowed(lineId) { return SCREEN_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 
 function islandGuard(input) {
@@ -5578,7 +5581,8 @@ function islandAct(input) {
     if (rev !== rec.rev) { m.rent = R.rentSettle(m.rent, rec.data, now); return islandOut(rec, { result: 'conflict', wallet: walletView(p) }); }
     if (R.FAC.resort) R.FAC.resort.closed = !resortAllowed(g.lineId);
     var houseMax = R.setHouseMax(houseMaxFor(g.lineId));   // 家最高開放到第幾階（2026-12-09）：closedFrom、電梯外觀後面十款、陸柒的家具和地板壁紙
-    { var scrShut = !screenAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].screen) R.FURN[k].closed = scrShut; }); }   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
+    { var scrShut = !screenAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].screen) R.FURN[k].closed = scrShut; }); }
+    { var stShut = !staffAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].staff) R.FURN[k].closed = stShut; }); }   // 雇員還沒開放：規則的 furnInfo 回「還沒開賣」（已經買的照常擺、賣）   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
     var results = [], stop = -1, err = '', got = 0, spentNow = 0, logs = [];   // logs：小島帳本（2026-12-08）這次要記的列，最後一次寫進 IslandLog
     for (var i = 0; i < acts.length; i++) {
       var a = acts[i];
@@ -5647,7 +5651,7 @@ function islandLogLine(before, after, a, r, cost, wallet) {
     var f = R.FAC[k], lv = Number(r.lv) || R.level(after, k);
     cat = '蓋設施'; item = (f ? f.name : k) + ' → ' + (f && f.levels[lv - 1] ? f.levels[lv - 1] : '') + '（第' + (ISLAND_LV_NAME[lv - 1] || lv) + '階）';
   } else if (a.t === 'buyv') { cat = '車船飛機'; item = R.VEH[k] ? R.VEH[k].name : k; }
-  else if (a.t === 'buyf') { cat = '家具'; item = (R.FURN[k] ? R.FURN[k].name : k) + colorOf(R.FURN[k]); }
+  else if (a.t === 'buyf') { cat = R.FURN[k] && R.FURN[k].staff ? '雇員' : '家具'; item = (R.FURN[k] ? R.FURN[k].name : k) + colorOf(R.FURN[k]); }   // 雇員（2026-12-11）自己一類
   else if (a.t === 'buyc') { cat = '衣服'; item = (R.CLOTH[k] ? R.CLOTH[k].name : k) + colorOf(R.CLOTH[k]); }
   else if (a.t === 'gacha') {
     qty = a.n === 10 ? 10 : 1; cat = '扭蛋';
@@ -5660,7 +5664,7 @@ function islandLogLine(before, after, a, r, cost, wallet) {
   } else if (a.t === 'stair') { var si = Math.floor(Number(a.i)); cat = '樓梯'; item = '樓梯「' + (R.STAIRS[si] ? R.STAIRS[si].n : si) + '」'; }
   else if (a.t === 'lift') { var li = Math.floor(Number(a.i)); cat = '樓梯'; item = '換電梯外觀：買「' + (R.LIFTS && R.LIFTS[li] ? R.LIFTS[li].n : li) + '」'; }   // 陸以上（2026-12-08）；換款不花錢不記，只有買新款（cost > 0）才記
   else if (a.t === 'sell') { cat = '賣出'; item = '賣掉 ' + (R.VEH[k] ? R.VEH[k].name : k) + '（車船飛機）'; }
-  else if (a.t === 'sellf') { cat = '賣出'; item = '賣掉 ' + (R.FURN[k] ? R.FURN[k].name : k) + colorOf(R.FURN[k]) + '（家具）'; }
+  else if (a.t === 'sellf') { cat = '賣出'; item = '賣掉 ' + (R.FURN[k] ? R.FURN[k].name : k) + colorOf(R.FURN[k]) + (R.FURN[k] && R.FURN[k].staff ? '（雇員）' : '（家具）'); }
   else if (a.t === 'sellc') { cat = '賣出'; item = '賣掉 ' + (R.CLOTH[k] ? R.CLOTH[k].name : k) + colorOf(R.CLOTH[k]) + '（衣服）'; }
   if (cost < 0 && cat !== '賣出') { cat = '賣出'; item = '拿回：' + item; }
   return { cat: cat, item: item, qty: qty, amount: Math.abs(Math.round(cost)), wallet: Math.round(Number(wallet) || 0) };

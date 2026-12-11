@@ -208,6 +208,14 @@
   // 錦鯉從正上方看（2026-12-10，跟斜看同一種花色）：9 × 3 顆，頭朝右（fl 朝左）
   function koiFlat(P, a, b, t, fl) { const S = ['tt.bbbbb.', '.tbbbbbbb', 'tt.bbbbb.'], base = t === 'g' ? '#f0c24a' : '#f8f4ec', fin = t === 'g' ? '#f6dc8a' : '#e8ddd0', red = { k: [[0, 5], [1, 6], [1, 7], [2, 4]], s: [[0, 5], [1, 7]] }[t] || [], blk = t === 's' ? [[1, 4], [2, 6]] : [];
     S.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; const ii = fl ? 8 - i : i; let col = ch === 't' ? fin : base; if (red.some(([jj, xx]) => jj === j && xx === i)) col = '#e0442e'; if (blk.some(([jj, xx]) => jj === j && xx === i)) col = '#2a2a2a'; P(a + ii, b + j, col); })); }
+  // 雇員從正上方看（2026-12-11）：肩膀一圈制服的顏色、兩隻手、頭頂是髮色（sw）
+  // 雇員從正上方看（2026-12-11；第一輪審稿：原本像一團深色橢圓）：頭頂一顆髮色的圓（左上亮、下緣露一點臉）＋兩邊肩膀制服的顏色（白、紅、黑、深藍看得出是哪一類），外面描一圈深色邊
+  X.FURN_KEYS.forEach(k => { if (X.FURN[k].staff) FLAT6[k] = (R, w, h, sw) => { const S = root.XiaodaoStaff, p = S && S.ROLE[k] ? S.ROLE[k].pal : {}, v = X.FURN[k].colors.find(c => c.sw === sw) || X.FURN[k].colors[0], hair = v.hair || sw;
+    const body = p.V || p.T || '#f6f3ec', inHead = (x2, y) => { const dx = x2 + .5 - w / 2, dy = y + .5 - h * .5; return dx * dx + dy * dy <= 8.6; }, inBody = (x2, y) => { const dx = x2 + .5 - w / 2, dy = y + .5 - h * .56; return (dx / 4.7) ** 2 + (dy / 2.2) ** 2 <= 1; };
+    for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const dx = x2 + .5 - w / 2, dy = y + .5 - h / 2;
+      if (inHead(x2, y)) R(x2, y, 1, 1, dy > 1.4 && Math.abs(dx) < 2 ? (v.skin || '#f2cfae') : dx + dy < -1.6 ? shade(hair, .3) : dx + dy > 1.6 ? shade(hair, -.15) : hair);   // 頭頂大一顆；下緣一點膚色（臉邊），第二輪審稿：救生員原本像紅色瓢蟲
+      else if (inBody(x2, y)) R(x2, y, 1, 1, dy < 0 ? shade(body, .1) : dx > 2 ? shade(body, -.14) : body);
+      else if ([[0, 1], [1, 0], [0, -1], [-1, 0]].some(([u, q]) => inHead(x2 + u, y + q) || inBody(x2 + u, y + q))) R(x2, y, 1, 1, '#3a2e26'); } }; });
   // 人工草皮從正上方看（跟斜看同一套顏色）：大片深淺、一根根草葉左上亮、右下一顆影子；ox、oy 是在畫布上的位置（顏色照畫布座標，才接得起來）
   function turfFlat(R, w, h, ox = 0, oy = 0) { for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const px = x2 + ox, py = y + oy, base = hash(Math.floor(px / 7) + 311, Math.floor(py / 7) + 97) > .62 ? '#667f3f' : '#6e8a46', hh = hash(px, py);
     R(x2, y, 1, 1, hh > .88 || hash(px, py + 1) > .96 ? shade(base, .16) : hash(px - 1, py - 1) > .88 ? shade(base, -.14) : hh < .03 ? shade(base, -.1) : base); } }
@@ -307,7 +315,7 @@
       const list = X.placedIn(s, r.id).filter(t => t.id !== opt.hide), lay = t => X.layerOf(t.key);
       const at = t => [r.x0 + t.at[0] * T, lay(t) === 'pic' ? 4 : TOP + t.at[1] * T];
       list.filter(t => lay(t) === 'rug').forEach(t => { const [a, b] = at(t); drawFurn(x, t.key, t.c, t.rot, a, b, night); });
-      list.filter(t => lay(t) === 'obj').sort((p, q) => p.at[1] - q.at[1] || (X.FURN[q.key].cells ? 1 : 0) - (X.FURN[p.key].cells ? 1 : 0)).forEach(t => { const [a, b] = at(t); drawFurn(x, t.key, t.c, t.rot, a, b, night, undefined, t.key === 'ot11' ? X.strJoin(s, r.id, t, opt.hide) : null); if (X.HOLD && X.HOLD[t.key] && X.HOLD[t.key].t === 'case') caseShow(x, s, t, a, b); });
+      list.filter(t => lay(t) === 'obj' && !(opt.staff === 'anim' && X.FURN[t.key].staff)).sort((p, q) => p.at[1] - q.at[1] || (X.FURN[q.key].cells ? 1 : 0) - (X.FURN[p.key].cells ? 1 : 0)).forEach(t => { const [a, b] = at(t); drawFurn(x, t.key, t.c, t.rot, a, b, night, undefined, t.key === 'ot11' ? X.strJoin(s, r.id, t, opt.hide) : null); if (X.HOLD && X.HOLD[t.key] && X.HOLD[t.key].t === 'case') caseShow(x, s, t, a, b); });
       list.filter(t => lay(t) === 'pic').forEach(t => {
         if (X.picWest && X.picWest(t)) { const f = X.FURN[t.key], b = TOP + t.at[1] * T + 1, h = f.w * T - 2, col = (f.colors[t.c] || f.colors[0]).sw || '#b07f50'; x.fillStyle = '#3a3029'; x.fillRect(r.x0 - 1, b, 1, h); x.fillStyle = col; x.fillRect(r.x0, b, 2, h); x.fillStyle = 'rgba(255,255,255,.3)'; x.fillRect(r.x0, b, 2, 1); return; }   // 掛西牆的（2026-12-04）：平面圖從正上方看只看得到畫的側邊，畫成貼著西牆的一條
         const [a, b] = at(t); drawFurn(x, t.key, t.c, 0, a, b, night); });
@@ -319,7 +327,29 @@
     });
     if (night) { x.fillStyle = 'rgba(20,24,48,.28)'; x.fillRect(0, 0, L.W, L.H); }
     x.setTransform(1, 0, 0, 1, 0, 0);
-    return { canvas: cv, layout: L, z };
+    // 雇員走動（2026-12-11 審稿：平面圖跟斜看同一套規則走 XiaodaoStaff.walkGrid／walker）：雇員不跟家具一起畫，另一層一格一格走
+    let staffAnim = null;
+    if (opt.staff === 'anim' && root.XiaodaoStaff) { const SF = root.XiaodaoStaff, walkers = [];
+      L.rooms.forEach(r => { const st = X.placedIn(s, r.id).filter(t => X.FURN[t.key].staff && t.id !== opt.hide); if (!st.length) return; const grid = SF.walkGrid(s, r, fi), group = new Map(); st.forEach(t => { const w = SF.walker(t, grid, { night, group }); w.rx = r.x0; walkers.push(w); }); });
+      if (walkers.length) { const base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height; base.getContext('2d').drawImage(cv, 0, 0);
+        staffAnim = { flat: true, z, walkers, base, night, prev: [], last: null, shown: [] }; staffAnim.frame = (ctx, t, mid) => staffFrameFlat(staffAnim, ctx, t, mid); staffAnim.hit = (px, py) => (staffAnim.shown || []).slice().reverse().find(o => px >= o.x0 && px < o.x0 + T && py >= o.y0 && py < o.y0 + T) || null; } }
+    return { canvas: cv, layout: L, z, staffAnim };
+  }
+  // 平面圖的雇員走一格（動畫迴圈呼叫）：上一張、這一張那幾格先貼回原圖，再畫從上面看的小圖（晚上蓋一層跟房間一樣的夜色）
+  const flatNight = new Map();
+  function staffFrameFlat(A, ctx, t, mid) {
+    const SF = root.XiaodaoStaff, dt = A.last == null ? 0 : Math.max(0, Math.min(.25, t - A.last)); A.last = t; A.walkers.forEach(w => SF.tick(w, dt));
+    const z = A.z, list = A.walkers.map(w => ({ w, x0: Math.round(w.rx + (w.i - .5) * T), y0: Math.round(TOP + (w.j - .5) * T) })).sort((p, q) => p.y0 - q.y0);
+    const cur = list.map(o => [o.x0 - 1, o.y0 - 1, T + 4, T + 4]), rects = A.prev.concat(cur);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
+    rects.forEach(([x0, y0, w, h]) => ctx.drawImage(A.base, x0 * z, y0 * z, w * z, h * z, x0 * z, y0 * z, w * z, h * z));
+    if (mid) mid();
+    ctx.setTransform(z, 0, 0, z, 0, 0);
+    list.forEach(({ w, x0, y0 }) => { const rot = SF.ROT_DIR[w.dir], tl = tile(w.key, w.c, rot, false);
+      if (!A.night) { drawFurn(ctx, w.key, w.c, rot, x0, y0, false); return; }
+      const id = w.key + w.c + rot; let nt = flatNight.get(id); if (!nt) { nt = document.createElement('canvas'); nt.width = tl.width; nt.height = tl.height; const g = nt.getContext('2d'); g.drawImage(tl, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(20,24,48,.28)'; g.fillRect(0, 0, nt.width, nt.height); flatNight.set(id, nt); }
+      ctx.drawImage(nt, x0, y0); });
+    ctx.restore(); A.prev = cur; A.shown = list.map(o => Object.assign(o, { hx: o.x0 + T / 2, hy: o.y0 - 1 }));
   }
   // 地板、壁紙的小樣（商店、換地板壁紙用）：回 dataURL
   function swatch(kind, i, w = 40, h = 30, lv = 3) {   // lv：帳篷、小木屋的第 0 種壁紙／第 1 種地板長得不一樣

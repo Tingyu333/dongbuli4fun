@@ -29,11 +29,12 @@
     <script src="assets/api.js?v=20261211b"></script>
     <script src="assets/line.js?v=20261211a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261211c"></script>
+    <script src="assets/xiaodao-rules.js?v=20261211g"></script>
     <script src="assets/xiaodao-draw.js?v=20261211a"></script>
     <script src="assets/xiaodao-fx.js?v=20261207s"></script>
-    <script src="assets/xiaodao-room.js?v=20261211a"></script>
-    <script src="assets/xiaodao-iso.js?v=20261211b"></script>
+    <script src="assets/xiaodao-room.js?v=20261211d"></script>
+    <script src="assets/xiaodao-staff.js?v=20261211d"></script>
+    <script src="assets/xiaodao-iso.js?v=20261211f"></script>
     <script src="assets/xiaodao-door.js?v=20261211a"></script>
     <script src="assets/xiaodao-card.js?v=20261205b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
@@ -365,6 +366,9 @@
         @keyframes tgo { 50% { outline-color: rgba(179, 58, 47, .2); } }   /* 只讓框閃，字不要跟著變淡（新手：看起來像不能按） */
         .tutdone .tutkey { margin: 10px 0 0; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; line-height: 1.8; letter-spacing: .04em; color: #6b6259; } .tutdone .msg { border-left-color: #b33a2f; } .tutdone ol { margin: 10px 0 0; padding-left: 1.4em; font-size: 12.5px; line-height: 2; letter-spacing: .04em; }
         /* 提示紙條：長的字換行，不要超出螢幕（新手試玩 2026-12-01：倉庫、扭蛋的說明左右被切掉） */
+        .staffbub { position: fixed; z-index: 60; pointer-events: none; display: flex; gap: 9px; align-items: center; max-width: min(270px, calc(100vw - 96px)); padding: 6px 11px 7px 6px; background: rgb(var(--wabi-bg)); color: rgb(var(--wabi-text)); border: 1px solid rgb(var(--wabi-accent) / .55); border-radius: 10px; box-shadow: 0 3px 10px rgb(0 0 0 / .14); font-size: 13px; line-height: 1.6; letter-spacing: .04em; }
+        .staffbub img { flex: none; width: 34px; height: 72px; image-rendering: pixelated; background: rgb(var(--wabi-sub) / .35); border-radius: 6px; }
+        .staffbub b { display: block; font-family: 'Noto Sans TC', sans-serif; font-weight: 500; font-size: 11px; color: rgb(var(--wabi-accent)); letter-spacing: .12em; margin-bottom: 1px; }
         .toast { white-space: normal; box-sizing: border-box; max-width: calc(100vw - 32px); width: max-content; text-align: center; line-height: 1.7; }
         .tab.tut-glow { position: relative; }
         .tab.tut-glow::after { content: ''; position: absolute; inset: 2px 6px; border: 2px solid #b33a2f; border-radius: 6px; animation: tg 1.2s ease-in-out infinite; pointer-events: none; }
@@ -861,12 +865,15 @@
         const GROUP_ON = true;   // 2026-12-04 19:15 使用者說「可以上線」（後端已更新）；要下架改回 PREVIEW
         //   // 擺放的「多選」：一次搬一整組家具（2026-12-04 開始做）：還沒上線，只有試玩看得到；使用者說「上線」才改成 true
         const fnote = f => WALL2_ON ? f.note.replace('掛北牆', '掛牆') : f.note;   // 西牆開了以後，商店的說明不寫「北」
-        const furnShow = f => (FURN2_ON || !f.furn2) && (SCREEN_ON || !f.screen) && !((f.m6 || f.m7) && f.closed) && seasonShow(f.season, f);   // 商店看得到哪些家具（季節限定看檔期、一般家具擴充看 FURN2_ON）
+        const furnShow = f => (FURN2_ON || !f.furn2) && (SCREEN_ON || !f.screen) && (STAFF_ON || !f.staff) && !((f.m6 || f.m7) && f.closed) && seasonShow(f.season, f);   // 商店看得到哪些家具（季節限定看檔期、一般家具擴充看 FURN2_ON）
         const BETA = /[?&]beta\b/.test(location.search);   // 開放前用真的錢包、LINE 帳號試（接好後端，2026-12-01）；開放之後不用加
         // 屏風一批（2026-12-07）：2026-12-08 開賣。開賣前只有 ?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人買）看得到；要下架跟後端 Code.gs 的 SCREEN_OPEN 一起關
         const SCREEN_ON = true;   // 2026-12-08 15:57 使用者說「上線」；要下架改回 PREVIEW || BETA（跟 Code.gs 的 SCREEN_OPEN 一起關）
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
-        if (!SCREEN_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].screen) X.FURN[k].closed = 1; });   // 規則的 furnInfo 回「還沒開賣」
+        if (!SCREEN_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].screen) X.FURN[k].closed = 1; });
+        // 雇員（2026-12-11 使用者：買「猛男」「美女」放在房間當服務生，會走動）：還沒開放，試玩（?preview）、?beta 才看得到；要上線改成 true，後端 Code.gs 的 STAFF_OPEN 一起開
+        const STAFF_ON = PREVIEW || BETA;
+        if (!STAFF_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].staff) X.FURN[k].closed = 1; });   // 規則的 furnInfo 回「還沒開賣」   // 規則的 furnInfo 回「還沒開賣」
         // 拜訪小島（2026-12-05 第一階段：去別人的島逛逛，只能看）：還沒開放（使用者：做完不開放）。開放時把 VISIT_OPEN 改 true（後端 Code.gs 的 VISIT_OPEN 也要開）
         //   ?preview：用假資料（assets/xiaodao/visit-demo.json，tools/xiaodao/visit_demo.js 產生的）看作客畫面，不碰後端；&visitdemo=gate／closed 看還沒登入、還沒開放的畫面
         //   ?beta：接後端（後端關著的時候只有指令碼屬性 VISIT_TESTERS 裡的人叫得到，其他人看到「還沒開放」）
@@ -1638,7 +1645,7 @@
             $('dn').onclick = () => { const t = document.querySelector('.theme-toggle'); if (t) t.click(); else document.documentElement.classList.toggle('night'); };
             new MutationObserver(() => { dnLabel(); draw(); if (typeof roomOn !== 'undefined' && roomOn) renderRoom(); if (typeof doorOn !== 'undefined' && doorOn) renderDoor(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
             dnLabel();
-            if (PREVIEW || BETA) window.__xiaodao = { koiAnim: on => { KOI_ANIM = !!on; if (!on) { roomKoi = doorKoi = null; koiStop(); } }, traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
+            if (PREVIEW || BETA) window.__xiaodao = { staff: () => roomStaff, staffTap: n => { const h = roomStaff && roomStaff.shown[n]; if (h) staffSay(h.w); return !!h; }, koiAnim: on => { KOI_ANIM = !!on; if (!on) { roomKoi = doorKoi = null; koiStop(); } }, traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
             // 設施卡片的「出去一趟」
             const TRIP = { garage: '開一台出去兜風', dock: '開一艘出海繞一圈', airfield: '飛一架起來', launchpad: '發射' };
             const TRIP_V = { garage: '看它開出去兜一圈', dock: '看它出海繞一圈', airfield: '看它飛一圈', launchpad: '看它發射' };   // 作客：主人的車船，看看就好
@@ -2057,8 +2064,8 @@
                     if (roomOn) { if (rmode !== 'place') startPlace(); pm = { k: a.k, c: a.c || 0, rot: 0, ghost: null, move: null }; showToast(`${FU.name}・買好了，關上商店點一格就能放`); }
                     else showToast(`${FU.name}・放進倉庫了`);
                 }
-                else if (a.t === 'sellf') showToast(`${FU.name}賣掉了・拿回 ${fmt(-r.cost)}`);
-                else if (a.t === 'stow') showToast('收回倉庫了');
+                else if (a.t === 'sellf') showToast(FU.staff ? `${FU.name}解約了・簽約金退回 ${fmt(-r.cost)}` : `${FU.name}賣掉了・拿回 ${fmt(-r.cost)}`);   // 雇員（2026-12-11 審稿）：解約
+                else if (a.t === 'stow') showToast(FU && FU.staff ? `${FU.name}放假了，在宿舍待命。` : '收回倉庫了');
                 else if (a.t === 'deco') showToast(r.cost ? `買了・花 ${fmt(r.cost)}，之後每一間都能用` : '換好了');
                 else if (a.t === 'lift') { const ln = X.LIFTS[a.i].n, sc = r.fl != null ? `${(X.floorsOf(S)[r.fl] || {}).n || '這一層'}換成${ln}` : `每一層都換成${ln}`; showToast(r.gift ? `${sc}・送你的，買過的每一層都能用` : r.cost ? `買了${ln}電梯・花 ${fmt(r.cost)}・${sc}` : `${sc}了・不用錢`); }
                 else if (a.t === 'stair') { const sn = X.STAIRS[a.i].n; showToast(r.cost ? `買了${sn}${/[梯階]$/.test(sn) ? '' : '樓梯'}・花 ${fmt(r.cost)}，一樓和二樓一起換` : '樓梯換好了・一樓和二樓一起'); }
@@ -2291,14 +2298,15 @@
             }
             // 錦鯉慢慢游（2026-12-10 使用者）：屋內斜看的錦鯉池、家門口柒的池子。只重畫池子那一塊、每秒約 8 張（魚游得慢）；
             //   CLAUDE.md 的動畫迴圈規矩：畫布捲出畫面、分頁切走、關掉屋內或家門口就停，回來再接著
-            let KOI_ANIM = true, roomKoi = null, doorKoi = null, koiT = 0, koiR = 0; const koiVis = { rcv: true, dcv: true };
+            let KOI_ANIM = true, roomKoi = null, doorKoi = null, koiT = 0, koiR = 0, roomStaff = null, bubT = 0, bubW = null; const STAFF_ANIM = true; const koiVis = { rcv: true, dcv: true };   // roomStaff：雇員走動（2026-12-11，跟錦鯉同一個迴圈；有雇員的時候一秒約 10 張：量過十位、CPU 放慢 4 倍，主執行緒忙碌約一成）
             function koiStop() { clearTimeout(koiT); cancelAnimationFrame(koiR); koiT = koiR = 0; }
-            function koiNext() { koiT = setTimeout(() => { koiT = 0; koiR = requestAnimationFrame(koiFrame); }, 120); }
+            function koiNext() { koiT = setTimeout(() => { koiT = 0; koiR = requestAnimationFrame(koiFrame); }, roomStaff && roomOn ? 90 : 120); }
             function koiFrame(now) { koiR = 0; if (document.hidden) return; let any = false;
-                if (roomKoi && roomOn && koiVis.rcv) { RI.koiFrame(roomKoi, rcv.getContext('2d'), now / 1000); any = true; }
+                if (roomStaff && roomOn && koiVis.rcv) { const cx = rcv.getContext('2d'); roomStaff.frame(cx, now / 1000, roomKoi ? () => RI.koiFrame(roomKoi, cx, now / 1000) : null); any = true; }
+                else if (roomKoi && roomOn && koiVis.rcv) { RI.koiFrame(roomKoi, rcv.getContext('2d'), now / 1000); any = true; }
                 if (doorKoi && doorOn && koiVis.dcv) { XiaodaoDoor.koiFrame(doorKoi, $('dcv').getContext('2d'), now / 1000); any = true; }
                 if (any) koiNext(); }
-            function koiStart() { koiStop(); if (!document.hidden && ((roomKoi && roomOn && koiVis.rcv) || (doorKoi && doorOn && koiVis.dcv))) koiR = requestAnimationFrame(koiFrame); }
+            function koiStart() { koiStop(); if (!document.hidden && (((roomKoi || roomStaff) && roomOn && koiVis.rcv) || (doorKoi && doorOn && koiVis.dcv))) koiR = requestAnimationFrame(koiFrame); }
             if (window.IntersectionObserver) ['rcv', 'dcv'].forEach(id => new IntersectionObserver(es => { koiVis[id] = es[es.length - 1].isIntersecting; koiStart(); }).observe($(id)));
             document.addEventListener('visibilitychange', () => { if (document.hidden) koiStop(); else koiStart(); });
             function closeDoor() { doorKoi = null; koiStop(); doorOn = false; $('door').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
@@ -2428,7 +2436,7 @@
                 if (mode === 'place') startPlace(pick);
                 roomLoaded.then(() => renderRoom());
             }
-            function closeRoom() { roomKoi = null; koiStop(); roomOn = false; $('room').hidden = true; if (roomFrom === 'door') { roomFrom = null; openDoor(); return; } $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
+            function closeRoom() { roomKoi = roomStaff = null; staffBubble(); koiStop(); roomOn = false; $('room').hidden = true; if (roomFrom === 'door') { roomFrom = null; openDoor(); return; } $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
             function renderRoom() {
                 if (!roomOn) return;
                 if (rmode !== 'deco') stTry = null;   // 樓梯試穿：取消、完成、離開都換回原本用的那款
@@ -2452,11 +2460,13 @@
                 // 畫的時候放大 RZ 倍（一格 10 顆 × RZ），手指放大看展示櫃裡的藏品才清楚；圖最寬約 2400 顆
                 let o;
                 if (rview === 'iso') { const rid = fls[rfl].rooms[rri].id, info = RI.roomInfo(S, rfl, rid); RZ = Math.max(2, Math.min(6, Math.floor(2000 / info.W)));
-                    o = rio = RI.render(S, rfl, rid, { canvas: rcv, z: RZ, night: isNight(), koi: rmode === 'view' && KOI_ANIM ? 'anim' : undefined, ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, sel: rmode === 'group' && gm ? gm.ids : null, group: rmode === 'group' && gm && gm.prev ? gm.prev : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined, see: STAIR_ON && (rmode === 'place' || rmode === 'group') }); }
+                    o = rio = RI.render(S, rfl, rid, { canvas: rcv, z: RZ, night: isNight(), koi: rmode === 'view' && KOI_ANIM ? 'anim' : undefined, staff: rmode === 'view' && STAFF_ANIM ? 'anim' : undefined, ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, sel: rmode === 'group' && gm ? gm.ids : null, group: rmode === 'group' && gm && gm.prev ? gm.prev : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined, see: STAIR_ON && (rmode === 'place' || rmode === 'group') }); }
                 else { const L0 = RM.layout(S, rfl); RZ = Math.max(2, Math.min(6, Math.floor(2400 / L0.W))); rio = null;
-                    o = RM.render(S, rfl, { canvas: rcv, z: RZ, night: isNight(), ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined }); }
+                    o = RM.render(S, rfl, { canvas: rcv, z: RZ, night: isNight(), staff: rmode === 'view' && STAFF_ANIM ? 'anim' : undefined, ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined }); }
                 rlay = o.layout; $('rzView').textContent = rview === 'iso' ? '平' : '斜';
-                roomKoi = rview === 'iso' && o.koiAnim || null; koiStart();   // 錦鯉慢慢游（只有看的時候；擺放中照舊一次畫好）
+                roomKoi = rview === 'iso' && o.koiAnim || null; roomStaff = o.staffAnim || null; staffBubble();   // 雇員：斜看、平面圖都會走（2026-12-11 審稿）
+                if (roomStaff) { const cx = rcv.getContext('2d'), t0 = performance.now() / 1000; roomStaff.frame(cx, t0, roomKoi ? () => RI.koiFrame(roomKoi, cx, t0) : null); }   // 雇員先畫上去（迴圈停著也看得到人）
+                koiStart();   // 錦鯉慢慢游（只有看的時候；擺放中照舊一次畫好）
                 { const lt = rmode === 'deco' && stTry != null && LIFTH(); $('rStage').querySelector('.rzoom').style.visibility = lt ? 'hidden' : ''; $('rStage').style.marginTop = lt ? '10px' : ''; }   // 試穿電梯（放大到電梯那一角）時，「＋／－／平」先藏起來，不要疊在圖上
                 const st = $('rStage').getBoundingClientRect();
                 rscale0 = Math.min((st.width - 16) / rlay.W, (st.height - 28) / rlay.H);
@@ -2468,19 +2478,19 @@
             }
             const rHint = (t, bad) => { const h = $('rHint'); h.textContent = t || ''; h.classList.toggle('bad', !!bad); };
             function renderRoomPanel() {
-                const P = $('rPanel'), here = rlay ? rlay.rooms.reduce((n, r) => n + X.placedIn(S, r.id).length, 0) : 0;
+                const P = $('rPanel'), ins = rlay ? rlay.rooms.flatMap(r => X.placedIn(S, r.id)) : [], hereSt = ins.filter(t => X.FURN[t.key].staff).length, here = ins.length - hereSt, hereTx = `${here} 件家具${hereSt ? `、${hereSt} 位雇員` : ''}`;   // 雇員分開算（2026-12-11 審稿）
                 if (rmode !== 'group') { P.style.minHeight = ''; P.style.display = ''; P.style.boxSizing = ''; }   // 多選的時候下面那塊保持跟擺放一樣高（房間的圖才不會上下跳）
                 if (rmode === 'view' && VISIT) {   // 作客：只能看、點展示櫃衣櫃看裡面、存一張圖、搭船去下一座；不能擺、不能換地板壁紙、看不到佈置存檔
                     const where = rview === 'iso' ? '這間' : '這層';
                     // 提示只寫這間（平面圖是這層）真的有的櫃子（第二輪審稿）
                     const ids = rlay ? rlay.rooms.map(r => r.id) : [], hs = S.items.filter(t => X.HOLD[t.key] && ids.some(id => t.in === 'room:' + id)).map(t => X.HOLD[t.key].t);
                     const tap = [hs.includes('case') ? '展示櫃' : '', hs.includes('wr') ? '衣櫃' : ''].filter(Boolean);
-                    rHint(here ? `${where}擺了 ${here} 件家具・兩指可以放大${tap.length ? `，點${tap.join('、')}看裡面` : ''}` : `${where}還空空的`);
+                    rHint(here + hereSt ? `${where}擺了 ${hereTx}・兩指可以放大${tap.length ? `，點${tap.join('、')}看裡面` : ''}` : `${where}還空空的`);
                     P.innerHTML = `<div class="rrow"><button type="button" class="btn" data-r="shot">${SaveImg.inApp ? '存一張圖' : navigator.canShare ? '分享一張圖' : '存一張圖'}</button><button type="button" class="btn" data-r="boat">搭船去下一座</button></div>`;
                     P.querySelector('[data-r=shot]').onclick = shotRoom; P.querySelector('[data-r=boat]').onclick = () => boatTo(VISIT.key);
                 } else if (rmode === 'view') {
                     const where = rview === 'iso' ? '這間' : '這層';
-                    rHint(here ? `${where}擺了 ${here} 件家具・兩指可以放大，點展示櫃、衣櫃看裡面` : `${where}還空空的，按「擺放」從倉庫拿家具出來`);
+                    rHint(here + hereSt ? `${where}擺了 ${hereTx}・兩指可以放大，點${hereSt ? '雇員聽他講話、' : ''}展示櫃、衣櫃看裡面` : `${where}還空空的，按「擺放」從倉庫拿家具出來`);
                     P.innerHTML = `<div class="rrow"><button type="button" class="btn" data-r="deco">${LAY_ON ? '地板壁紙' : '地板・壁紙'}</button>${LAY_ON ? `<button type="button" class="btn" data-r="lay">佈置</button>` : ''}<button type="button" class="btn" data-r="shot">${LAY_ON ? (SaveImg.inApp ? '存圖' : navigator.canShare ? '分享' : '存圖') : SaveImg.inApp ? '存一張圖' : navigator.canShare ? '分享一張圖' : '存一張圖'}</button><button type="button" class="btn main" data-r="place">擺放</button></div>`;
                     P.querySelector('[data-r=deco]').onclick = () => { rmode = 'deco'; rdeco = rlay.rooms[0].id; snap(); renderRoom(); };
                     if (LAY_ON) P.querySelector('[data-r=lay]').onclick = () => { rmode = 'lay'; rdeco = rlay.rooms[0].id; snap(); renderRoom(); };
@@ -2497,7 +2507,7 @@
                     if (GROUP_ON) P.querySelector('[data-r=grp]').onclick = groupStart;
                     const sb = P.querySelector('[data-r=shop]'); if (sb) sb.onclick = () => openSheet('shop', 'furn');
                     P.querySelector('[data-r=rot]').onclick = rotateGhost;
-                    P.querySelector('[data-r=stow]').onclick = () => { const id = pm.move; pm.move = null; pm.ghost = null; pm.k = null; act({ t: 'stow', id }); };
+                    P.querySelector('[data-r=stow]').onclick = () => { const id = pm.move, k = pm.k; pm.move = null; pm.ghost = null; pm.k = null; act({ t: 'stow', id, k }); };   // k：紙條用（雇員寫「放假了」）
                     P.querySelector('[data-r=put]').onclick = putGhost;
                     if (!pm.k) rHint(stacks.length ? '點下面一件家具，再點房間裡的一格；點擺好的家具可以移動' : '點擺好的家具可以移動、收回');
                     if (GROUP_ON) placeH = P.offsetHeight;
@@ -2657,7 +2667,22 @@
             }
             function checkGhost() {
                 const g = pm.ghost, chk = X.canPlace(S, g.room, pm.k, g.x, g.y, g.rot, pm.move || undefined);
-                g.bad = !chk.ok; if (chk.ok) g.rot = chk.rot; rHint(chk.ok ? (wallSwap() ? `掛${g.x === -1 ? '左' : '右'}邊的牆？按「放這裡」・也可以點另一面牆` : `「${X.FURN[pm.k].name}」放這裡？按「放這裡」`) : chk.why, !chk.ok);
+                g.bad = !chk.ok; if (chk.ok) g.rot = chk.rot; if (!chk.ok && X.FURN[pm.k] && X.FURN[pm.k].staff && /擠不下/.test(chk.why || '')) showToast(chk.why);   // 雇員一間最多 12 位 rHint(chk.ok ? (wallSwap() ? `掛${g.x === -1 ? '左' : '右'}邊的牆？按「放這裡」・也可以點另一面牆` : `「${X.FURN[pm.k].name}」放這裡？按「放這裡」`) : chk.why, !chk.ok);
+            }
+            // 雇員講話的泡泡（2026-12-11）：跟著那一位的頭頂（他講話時停下來，3 秒後消失）
+            // 第一輪審稿：左邊一張這位雇員的放大立繪（同一套畫法、他的髮型膚色），右邊名字和台詞；不蓋住右邊的＋／－／平
+            function staffSay(w) { staffBubble(w, X.FURN[w.key].name, XiaodaoStaff.talk(w, { guest: !!VISIT })); }
+            function staffBubble(w, name, line) {
+                let el = $('staffBub'); clearTimeout(bubT); cancelAnimationFrame(bubW && bubW.raf || 0);
+                if (!w) { if (el) el.hidden = true; bubW = null; return; }
+                if (!el) { el = document.createElement('div'); el.id = 'staffBub'; el.className = 'staffbub'; document.body.appendChild(el); }
+                el.innerHTML = `<img alt="" src="${XiaodaoStaff.portrait(w.key, w.c, 2)}"><div><b>${name}</b>${line}</div>`; el.hidden = false; bubW = { w };
+                const place = () => { if (!roomStaff || !roomOn) { el.hidden = true; return; } const sh = (roomStaff.shown || []).find(q => q.w === w); if (!sh) return;
+                    const bb = rcv.getBoundingClientRect(), zb = $('rStage').querySelector('.rzoom'), zr = zb && zb.style.visibility !== 'hidden' ? zb.getBoundingClientRect() : null, bw = el.offsetWidth, bh = el.offsetHeight;
+                    const cx = bb.left + sh.hx * rscale, top = bb.top + sh.hy * rscale - bh - 6, right = zr ? zr.left - 8 : innerWidth - 8;
+                    let left = Math.max(8, Math.min(cx - bw / 2, (zr && top < zr.bottom ? right : innerWidth - 8) - bw));
+                    el.style.left = left + 'px'; el.style.top = Math.max(8, top) + 'px'; bubW.raf = requestAnimationFrame(place); };
+                place(); bubT = setTimeout(() => staffBubble(), 3600);
             }
             rcv.addEventListener('click', e => {
                 if (rmoved) { rmoved = false; return; }
@@ -2665,6 +2690,8 @@
                 if (rmode === 'deco' || rmode === 'lay') { rdeco = at.r.id; renderRoom(); return; }
                 const bb = rcv.getBoundingClientRect(), hid = rio ? rio.hit((e.clientX - bb.left) / rscale, (e.clientY - bb.top) / rscale) : null, hitT = hid ? S.items.find(q => q.id === hid) : null;
                 if (rmode === 'group') { groupTap(hitT); return; }
+                if (rmode === 'view' && roomStaff) { const h = roomStaff.hit((e.clientX - bb.left) / rscale, (e.clientY - bb.top) / rscale); if (h) { staffSay(h.w); return; } }   // 點雇員：停下來講一句
+                if (rmode === 'view' && hitT && X.FURN[hitT.key].staff) { const ln = X.FURN[hitT.key].say || []; showToast(`${X.FURN[hitT.key].name}：「${ln[Math.floor(Math.random() * ln.length)] || '……'}」`); return; }   // 平面圖：紙條講一句
                 if (rmode === 'view') { const t = rio ? hitT : furnAt(at.r, at.x, at.y); if (t && X.HOLD[t.key]) openHold(t.id); else if (t) showToast(`${X.FURN[t.key].name}・${X.FURN[t.key].colors[t.c].n}`); else fixtureTap(at); return; }
                 // 擺放：點到擺好的家具 → 拿起來移動；不然把選好的那件放在這格
                 const t = (!pm.k || pm.move) ? (rio ? hitT : furnAt(at.r, at.x, at.y)) : null;
@@ -2801,7 +2828,7 @@
                 if (smode === 'shop') {
                     const keys = X.FURN_KEYS.filter(k => fcatOf(k) === fcat && furnShow(X.FURN[k]));   // 別年的生肖不出現
                     body.innerHTML = `<div class="subk" style="flex-wrap:wrap">${cats.map(c => `<button type="button" class="stab ${c === fcat ? 'on' : ''}" data-fcat="${c}">${c}</button>`).join('')}</div>
-                        <p class="sm" style="margin-top:6px">買了先放倉庫，進屋按「擺放」拿出來。一樣的會疊起來記數量。${fcat === '戶外' ? '擺在頂樓露台最好看，屋裡哪一間也都能擺。' : fcat === '更衣' ? '三樓衣帽間最搭，哪一間都能擺。' : fcat === '茶室' ? '擺在茶室最搭，哪一間都能擺。' : fcat === '庭園' ? '擺在和風庭園最好看，哪一間都能擺；錦鯉只能放進錦鯉池。' : ''}${fcat === '季節限定' ? '季節限定的家具只有當季買得到，買到的永遠留著，明年同一季再回來。' : ''}${X.level(S, 'house') < X.FURN_LUX_HOUSE ? `豪華的家具要先有「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」。` : ''}</p>` + keys.map(k => {
+                        <p class="sm" style="margin-top:6px">買了先放倉庫，進屋按「擺放」拿出來。一樣的會疊起來記數量。${fcat === '雇員' ? '簽了長約，包吃包住，不另外算薪水。擺在哪一格，就在那附近走來走去；點一下會講話。雇員也算在 600 件裡。' : fcat === '戶外' ? '擺在頂樓露台最好看，屋裡哪一間也都能擺。' : fcat === '更衣' ? '三樓衣帽間最搭，哪一間都能擺。' : fcat === '茶室' ? '擺在茶室最搭，哪一間都能擺。' : fcat === '庭園' ? '擺在和風庭園最好看，哪一間都能擺；錦鯉只能放進錦鯉池。' : ''}${fcat === '季節限定' ? '季節限定的家具只有當季買得到，買到的永遠留著，明年同一季再回來。' : ''}${X.level(S, 'house') < X.FURN_LUX_HOUSE ? `豪華的家具要先有「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」。` : ''}</p>` + keys.map(k => {
                         const f = X.FURN[k], c = fcol[k] || 0, i = X.furnInfo(S, k), have = S.items.filter(t => t.key === k).reduce((n, t) => n + (t.in === 'depot' ? t.qty : 1), 0), can = i.ok && money >= f.price;
                         const label = !i.ok ? (i.nopond ? '要先有<br>錦鯉池' : f.tier === '豪華' && X.level(S, 'house') < X.FURN_LUX_HOUSE ? `要先有<br>「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」` : '買不了') : money < f.price ? '錢包不夠' : `${have ? '再買' : '買'}<br>${fmt(f.price)}`;
                         return `<div class="row"><div class="thumb f">${furnImg(k, c, 66)}</div>
@@ -2817,14 +2844,14 @@
                     body.innerHTML = `<p class="sm" style="margin-top:6px">倉庫裡 ${stacks.reduce((n, t) => n + t.qty, 0)} 件、擺在屋裡 ${placed} 件（最多 ${X.FURN_MAX} 件）。${X.level(S, 'house') ? '' : '要先有家才能進屋擺。'}</p>` + stacks.map(t => {
                         const f = X.FURN[t.key], armed = sellArm && sellArm.k === t.key + ':' + t.c && performance.now() - sellArm.t < 4000;
                         return `<div class="row"><div class="thumb f">${furnImg(t.key, t.c)}</div>
-                            <div class="info"><p class="nm">${f.name} <span class="sm">×${t.qty}</span></p><p class="sm">${f.colors[t.c].n}・${f.kind === 'pic' ? (WALL2_ON ? '掛牆' : '掛北牆') : `${f.w}×${f.h} 格`}</p><p class="sm">賣一件拿回 ${fmt(X.furnSell(t.key))}</p></div>
-                            <div class="acts"><button type="button" class="buy" data-putf="${t.key}" data-c="${t.c}" ${X.level(S, 'house') ? '' : 'disabled'}>擺到屋內</button><button type="button" class="buy ${armed ? 'warn' : 'ghost'}" data-sellf="${t.key}" data-c="${t.c}">${armed ? '確定賣一件' : '賣一件'}</button></div></div>`;
+                            <div class="info"><p class="nm">${f.name} <span class="sm">×${t.qty}</span></p><p class="sm">${f.colors[t.c].n}・${f.kind === 'pic' ? (WALL2_ON ? '掛牆' : '掛北牆') : `${f.w}×${f.h} 格`}</p><p class="sm">${f.staff ? '解約退回' : '賣一件拿回'} ${fmt(X.furnSell(t.key))}</p></div>
+                            <div class="acts"><button type="button" class="buy" data-putf="${t.key}" data-c="${t.c}" ${X.level(S, 'house') ? '' : 'disabled'}>擺到屋內</button><button type="button" class="buy ${armed ? 'warn' : 'ghost'}" data-sellf="${t.key}" data-c="${t.c}">${armed ? (f.staff ? '確定解約' : '確定賣一件') : f.staff ? '解約' : '賣一件'}</button></div></div>`;
                     }).join('') + (stacks.length ? '' : `<button type="button" class="btn main" id="goShopF" style="width:100%;margin-top:14px">去商店買家具</button>`) + LEGAL;
                     body.querySelectorAll('[data-putf]').forEach(b => b.onclick = () => openRoom('place', { k: b.dataset.putf, c: +b.dataset.c }));
                     body.querySelectorAll('[data-sellf]').forEach(b => b.onclick = () => {
                         const id = b.dataset.sellf + ':' + b.dataset.c;
                         if (sellArm && sellArm.k === id && performance.now() - sellArm.t < 4000) { sellArm = null; act({ t: 'sellf', k: b.dataset.sellf, c: +b.dataset.c }); }
-                        else { sellArm = { k: id, t: performance.now() }; renderSheet(); showToast(`再按一次就賣一件，拿回 ${fmt(X.furnSell(b.dataset.sellf))}`); }
+                        else { sellArm = { k: id, t: performance.now() }; renderSheet(); showToast(X.FURN[b.dataset.sellf].staff ? `再按一次就解約一位，簽約金退回 ${fmt(X.furnSell(b.dataset.sellf))}` : `再按一次就賣一件，拿回 ${fmt(X.furnSell(b.dataset.sellf))}`); }
                     });
                     const g = $('goShopF'); if (g) g.onclick = () => { fcat = '床'; openSheet('shop', 'furn'); };
                 }
@@ -2900,7 +2927,7 @@
                 boat: { n: '船', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'dock'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
                 plane: { n: '飛機', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'airfield'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
                 rocket: { n: '火箭', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'launchpad'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
-                furn: { n: '家具', keys: () => X.FURN_KEYS.filter(k => ((FURN2_ON || !X.FURN[k].furn2) && (SCREEN_ON || !X.FURN[k].screen) && !((X.FURN[k].m6 || X.FURN[k].m7) && X.FURN[k].closed)) || S.items.some(t => t.key === k)), has: k => S.items.some(t => t.key === k), ico: k => furnImg(k, 0), how: '商店「家具」' },
+                furn: { n: '家具', keys: () => X.FURN_KEYS.filter(k => ((FURN2_ON || !X.FURN[k].furn2) && (SCREEN_ON || !X.FURN[k].screen) && (STAFF_ON || !X.FURN[k].staff) && !((X.FURN[k].m6 || X.FURN[k].m7) && X.FURN[k].closed)) || S.items.some(t => t.key === k)), has: k => S.items.some(t => t.key === k), ico: k => furnImg(k, 0), how: '商店「家具」' },
                 cloth: { n: '衣服', keys: () => X.CLOTH_KEYS, has: k => S.items.some(t => t.key === k && t.qty > 0), ico: k => clIco(k, 0, 1), how: '商店「衣服」' },
                 coll: { n: '藏品', keys: () => X.COLL_KEYS, has: k => X.collCount(S, k) > 0, ico: k => coIco(k, 2), how: '扭蛋' },
             };
