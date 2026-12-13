@@ -1,12 +1,12 @@
-// 新後端：只讀的請求（2026-12-13，第一批）。資料從 D1 撈，怎麼算用 rules.gen.js（從 Code.gs 抽的）。
+// 新後端：只讀的請求（2026-12-13，第一批；股市、紀念幣、運動的行情搬到 stock.js、coin.js、sport.js）。資料從 D1 撈，怎麼算用 rules.gen.js（從 Code.gs 抽的）。
 // 每個函式：(env, input) → 回給網頁的物件，格式要跟 Code.gs 一字不差（用 tools/compare.mjs 比）。
 import { rulesWith, toRow, Utilities } from './host.js';
 
 const R0 = rulesWith();   // 只拿常數和純計算（不碰資料的）
 const rows = res => res.results;
-const all = async (env, sql, ...args) => rows(await env.DB.prepare(sql).bind(...args).all());
+export const all = async (env, sql, ...args) => rows(await env.DB.prepare(sql).bind(...args).all());
 
-async function props(env, ...keys) {
+export async function props(env, ...keys) {
   const out = {};
   (await all(env, `SELECT key, value FROM kv WHERE key IN (${keys.map(() => '?').join(',')})`, ...keys)).forEach(r => { out[r.key] = r.value; });
   return out;
@@ -97,74 +97,13 @@ export async function jubaoStatus(env, input) {
   return rulesWith({ sheets: { Jubao: rows(j).map(toRow.jubao), JubaoGifts: rows(g).map(toRow.jubaoGifts) }, over: { sessionUser: () => me } }).jubaoStatus(input);
 }
 
-// ===== 行情（公開）=====
-// 行情大家拿到的都一樣：記在這個 Worker 的記憶體，股市 30 秒、紀念幣到下一次跳價。now 每次換成現在（頁面拿它校時）
+// 大家拿到的都一樣的東西記在這個 Worker 的記憶體。now 每次換成現在（頁面拿它校時）
 const memo = new Map();
-async function remember(key, ttl, now, make) {
+export async function remember(key, ttl, now, make) {
   const hit = memo.get(key);
   if (hit && hit.until > now) return { ...JSON.parse(hit.text), now };
   const out = await make();
   memo.set(key, { text: JSON.stringify(out), until: now + (typeof ttl === 'function' ? ttl(out) : ttl) });
   if (memo.size > 20) memo.delete(memo.keys().next().value);
-  return out;
-}
-
-// 價格、晚報這裡只讀：補價格、出晚報（stockEnsure）以後交給每 5 分鐘的排程
-export async function stockQuote(env) {
-  const now = R0.stockNow().getTime(), cur = R0.stockSlotAt(now), newsDay = R0.stockNewsDay(now), today = R0.stockSlotDay(cur);
-  const out = await remember(`stock:${cur}:${newsDay}`, 30e3, now, async () => {
-    const [p, n, pr] = await Promise.all([
-      // 只要畫面用得到的：今天每一格、前面每天的收盤（一天的最後一格）、最新那一格（價格還沒補到今天時用）。整個月都拿要拆 497 份 JSON，太花運算時間
-      all(env, `SELECT slot, prices FROM stock_prices WHERE slot <= ?1 AND slot > ?1 - ?2 AND (slot >= ?3 * ?4 OR slot % ?4 = ?4 - 1 OR slot = (SELECT max(slot) FROM stock_prices WHERE slot <= ?1)) ORDER BY slot DESC`,
-        cur, R0.STOCK_SLOTS * (R0.STOCK_HISTORY_DAYS + 1) + 1, today, R0.STOCK_SLOTS),
-      all(env, 'SELECT * FROM news WHERE day IN (?, ?) ORDER BY day, seq', today, newsDay),
-      props(env, 'STOCK_FUNDS'),
-    ]);
-    const prices = p.reverse().map(r => { const o = JSON.parse(r.prices), q = {}; R0.STOCKS.forEach(s => { q[s.code] = Number(o[s.code] ?? 0); }); return { idx: r.slot, p: q }; });
-    const news = {};
-    n.forEach(r => { (news[r.day] ||= []).push({ day: r.day, published: new Date(r.published_at).toISOString(), code: r.code, claim: r.claim, real: r.real, title: r.title, source: r.source, reply: r.reply, foot: r.foot }); });
-    return rulesWith({ props: pr, over: { stockRows: () => prices, stockReadNews: () => news } }).stockQuoteData(now);
-  });
-  out.result = 'success';
-  return out;
-}
-
-// 紀念幣的價格檔在 GitHub Pages（assets/coin/）。行情只用到收盤價（檔案最前面的 c），最高最低不拆：一次要開十個檔，全拆會超過免費版一次 10 毫秒的運算時間
-const chunks = new Map();
-async function coinChunkLoad(c, k) {
-  const id = `${c.key}/m${k}`;
-  if (chunks.has(id)) return;
-  const res = await fetch(`${R0.COIN_DATA_URL}${id}.json`, { cf: { cacheTtl: 21600, cacheEverything: true } });
-  if (!res.ok) throw new Error(`紀念幣的價格檔讀不到（${res.status}）`);
-  const text = await res.text(), end = text.indexOf(']');   // { "c":[…],"h":[…],"l":[…] }
-  if (!/^\s*\{\s*"c"\s*:\s*\[/.test(text.slice(0, 20))) throw new Error('紀念幣的價格檔格式變了：' + id);
-  const cs = JSON.parse(text.slice(text.indexOf('['), end + 1));
-  for (let i = 1; i < cs.length; i++) cs[i] += cs[i - 1];
-  if (chunks.size > 20) chunks.delete(chunks.keys().next().value);
-  chunks.set(id, { c: cs, h: [], l: [] });
-}
-export async function coinQuote() {
-  const now = R0.stockNow().getTime();
-  const out = await remember(`coin:${Math.floor(now / R0.COIN_META.q1)}`, o => Math.max(1000, o.next - now), now, async () => {
-    const need = [];
-    R0.COINS.forEach(c => { const i = R0.coinIdx(c, now); [i, i - R0.COIN_DAY, 0].forEach(x => { if (x >= 0 && (x || i < R0.COIN_DAY)) need.push([c, Math.floor(x / R0.COIN_META.chunk1)]); }); });
-    const uniq = new Map(need.map(([c, k]) => [c.key + k, [c, k]]));
-    await Promise.all([...uniq.values()].map(([c, k]) => coinChunkLoad(c, k)));
-    return rulesWith({ over: { coinChunk: (c, k) => { const d = chunks.get(`${c.key}/m${k}`); if (!d) throw new Error('新後端沒有準備價格檔 ' + c.key + ' ' + k); return d; } } }).coinQuoteData(now);
-  });
-  out.result = 'success';
-  return out;
-}
-
-// 賽程、比分、派彩以後交給排程；這裡只讀
-export async function sportQuote(env) {
-  const now = R0.sportNow().getTime(), from = now - R0.SPORT_SHOW_PAST_MS, to = now + R0.SPORT_SHOW_NEXT_MS;
-  const [m, b] = await env.DB.batch([
-    env.DB.prepare('SELECT * FROM sport_matches WHERE start_at > ? AND start_at < ? ORDER BY rowid').bind(from, to),
-    env.DB.prepare('SELECT * FROM bets WHERE match_id IN (SELECT id FROM sport_matches WHERE start_at > ? AND start_at < ?)').bind(from, to),
-  ]);
-  const R = rulesWith({ sheets: { SportMatches: rows(m).map(toRow.matches), Bets: rows(b).map(toRow.bets) }, props: await props(env, 'sportFullAt', 'sportError') });
-  const out = R.sportQuoteData(R.sportReadMatchesSheet(), R.sportReadBetsSheet(), now);
-  out.result = 'success';
   return out;
 }

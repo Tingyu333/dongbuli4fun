@@ -13,13 +13,18 @@ import * as read from './d1/read.js';
 import * as account from './d1/account.js';
 import * as logs from './d1/logs.js';
 import * as money from './d1/money.js';
+import * as stock from './d1/stock.js';
+import * as coin from './d1/coin.js';
+import * as sport from './d1/sport.js';
 
 // 已經搬過去的請求（改 Code.gs 的這幾個，要重跑 tools/gen_rules.mjs）
 const D1_POST = {
   ping: read.ping, announce: read.announce, wishList: read.wishList, leaderboard: read.leaderboard, policyList: read.policyList, jubaoStatus: read.jubaoStatus,
-  stockQuote: read.stockQuote, coinQuote: read.coinQuote, sportQuote: read.sportQuote,
   lineLogin: account.lineLogin, lineLogout: account.lineLogout, profile: account.profile, walletSync: account.walletSync,
   ...logs, ...money,
+  stockQuote: stock.stockQuote, stockMine: stock.stockMine, stockTrade: stock.stockTrade, stockCancel: stock.stockCancel,
+  ...coin,
+  sportQuote: sport.sportQuote, sportMine: sport.sportMine, sportBet: sport.sportBet,
 };
 const D1_GET = { bookings: read.bookings, getReviews: read.getReviews, getTicket: read.getTicket };
 const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : null);

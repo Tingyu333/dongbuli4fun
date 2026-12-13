@@ -15,7 +15,12 @@ export const T0 = dump.at;
 const founder = (dump.sheets.Saves || []).find(r => r[2] === 'company')?.[1] || '';
 const props = dump.props || {
   ANNOUNCE: JSON.stringify({ text: '比對用的公告', at: new Date(T0 - 3600e3).toISOString(), until: '' }), COMPANY_FOUNDER: founder, sportFullAt: String(T0 - 3600e3),
-  STOCK_FUNDS: JSON.stringify([{ id: 'f1', at: T0 - 7200e3, codes: ['2701', '2708'], say: '比對用', pct: 0.04, from: Math.floor((T0 + 8 * 3600e3) / 864e5) * 16 + 2, to: Math.floor((T0 + 8 * 3600e3) / 864e5) * 16 + 15 }]),
+  STOCK_SEED: 'compare', STOCK_NEWS2_DAY: '1',
+  // 兩次國安基金：匯出那天的，和第四天到第六天的（compare_market 會走到）
+  STOCK_FUNDS: JSON.stringify([[0, 0, ['2701', '2708']], [3, 5, ['2702', '2705', '2709']]].map(([a, b, codes], i) => {
+    const day = Math.floor((T0 + 8 * 3600e3) / 864e5);
+    return { id: 'f' + (i + 1), at: T0 - 7200e3 + a * 864e5, codes, say: '比對用', pct: 0.04, from: (day + a) * 16 + 2, to: (day + b) * 16 + 15 };
+  })),
 };
 
 // ===== 時間停住 =====
@@ -48,6 +53,9 @@ const book = { getSheetByName: n => (sheetsData[n] ? sheet(sheetsData[n]) : null
 export const cache = new Map();
 const bag = { ...props, STOCK_SEED: props.STOCK_SEED || 'compare', STOCK_NEWS2_DAY: props.STOCK_NEWS2_DAY || '1' };
 const cacheApi = { get: k => cache.get(k) ?? null, put: (k, v) => cache.set(k, v), getAll: ks => Object.fromEntries(ks.filter(k => cache.has(k)).map(k => [k, cache.get(k)])), putAll: m => Object.entries(m).forEach(([k, v]) => cache.set(k, v)), remove: k => cache.delete(k) };
+// 假的 TPVL 官網：web.tpvl 放一個回 { status, html } 的函式，兩邊爬到的一樣
+export const web = { tpvl: () => ({ status: 503, html: '' }) };
+const TPVL = 'https://tpvl.tw/matches';
 const coinFile = url => { const m = String(url).match(/assets\/coin\/([\w/]+\.json)$/); if (!m) throw new Error('比對時不連網：' + url); return fs.readFileSync(at('../../assets/coin/' + m[1]), 'utf8'); };
 // 假的 LINE：token 是 JSON 字串 { sub, name, picture }，不是 JSON 就當作驗證不過
 const VERIFY = 'https://api.line.me/oauth2/v2.1/verify';
@@ -57,7 +65,7 @@ const services = {
   SpreadsheetApp: { getActiveSpreadsheet: () => book, flush() {} }, CacheService: { getScriptCache: () => cacheApi },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => bag[k] ?? null, setProperty: (k, v) => { bag[k] = String(v); }, deleteProperty: k => { delete bag[k]; }, getProperties: () => ({ ...bag }) }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) }, Utilities,
-  UrlFetchApp: { fetch: (url, o) => (url === VERIFY ? lineReply(o.payload.id_token) : { getResponseCode: () => 200, getContentText: () => coinFile(url) }) },
+  UrlFetchApp: { fetch: (url, o) => (url === VERIFY ? lineReply(o.payload.id_token) : url === TPVL ? { getResponseCode: () => web.tpvl().status, getContentText: () => web.tpvl().html } : { getResponseCode: () => 200, getContentText: () => coinFile(url) }) },
   ContentService: { createTextOutput: t => ({ text: t, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
   Logger: { log() {} },
 };
@@ -86,6 +94,7 @@ export const env = { BACKEND: 'd1', GAS_URL: 'https://gas.invalid/', DB: { prepa
 globalThis.fetch = async (url, o) => {
   if (url === VERIFY) { await pause(); const u = lineUser(o.body.get('id_token')); return new Response(JSON.stringify(u || {}), { status: u ? 200 : 400 }); }
   if (String(url).startsWith(env.GAS_URL)) throw new Error('測試模式不可以連到舊後端');
+  if (url === TPVL) { await pause(); const r = web.tpvl(); return new Response(r.html, { status: r.status }); }
   return new Response(coinFile(url));
 };
 

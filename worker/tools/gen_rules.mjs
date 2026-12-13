@@ -13,18 +13,22 @@ import { fileURLToPath } from 'node:url';
 
 const ROOTS = [
   'readReviews', 'readBookings', 'bookingsSheet', 'getTicket', 'announceGet', 'wishList', 'leaderboard', 'BOARD_SOURCES',
-  'stockQuoteData', 'stockNow', 'stockSlotAt', 'stockNewsDay', 'stockSlotDay', 'STOCK_SLOTS', 'STOCK_HISTORY_DAYS', 'STOCKS',
+  'stockQuoteData', 'stockSlotAt', 'stockNewsDay', 'stockSlotDay', 'STOCK_SLOTS', 'STOCK_HISTORY_DAYS', 'STOCKS',
   'coinQuoteData', 'coinIdx', 'COINS', 'COIN_META', 'COIN_DATA_URL', 'COIN_DAY',
-  'sportQuoteData', 'sportNow', 'sportReadMatchesSheet', 'sportReadBetsSheet', 'SPORT_SHOW_PAST_MS', 'SPORT_SHOW_NEXT_MS',
+  'sportQuoteData', 'sportReadMatchesSheet', 'sportReadBetsSheet', 'SPORT_SHOW_PAST_MS', 'SPORT_SHOW_NEXT_MS',
   'policyBook', 'jubaoStatus', 'clampGuests', 'BACKEND_VERSION',
   'walletSync', 'lineLogin', 'lineLogout', 'profileSet', 'playersSheet', 'LINE_LOGIN_CHANNEL_ID',
   'washLog', 'cleanLog', 'farmLog', 'wifiLog', 'zaocanLog', 'dessertLog', 'stackLog', 'mineLog', 'fishLog', 'shipLog', 'gongdeLog',
   'bonusClaim', 'cleanBonusCode', 'jubaoDraw', 'JUBAO_HEADERS', 'JUBAO_GIFT_HEADERS', 'policyBuy', 'policyClaim', 'policyCancel', 'POLICY_HEADERS',
+  'stockMine', 'stockTrade', 'stockCancel', 'stockSync', 'stockMakeNews', 'stockSlotMs', 'STOCK_TRADE_HEADERS',
+  'coinMine', 'coinTrade', 'coinOpen', 'coinClose', 'coinAdd', 'coinSetTp', 'coinSlot', 'coinParse', 'coinOf',
+  'sportMine', 'sportBet', 'sportFetchTpvl', 'sportUpsert', 'sportNeedFetch', 'sportSettle', 'SPORT_MATCH_HEADERS', 'SPORT_BET_HEADERS', 'SPORT_RESULT_MS', 'SPORT_TPVL',
   'WASH_HEADERS', 'CLEAN_HEADERS', 'FARM_HEADERS', 'WIFI_HEADERS', 'ZAOCAN_HEADERS', 'DESSERT_HEADERS', 'STACK_HEADERS', 'MINE_HEADERS', 'FISH_HEADERS', 'SHIP_HEADERS', 'GONGDE_HEADERS',
 ];
 // Worker 給的：Google 的服務、會讀寫試算表又不能照搬的
 const SERVICES = ['SpreadsheetApp', 'CacheService', 'PropertiesService', 'LockService', 'UrlFetchApp', 'Utilities'];
-const HOST = ['sessionUser', 'loadBoardState', 'boardScan', 'saveBoardState', 'boardCacheGet', 'boardCachePut', 'stockRows', 'stockReadNews', 'coinChunk', 'withLock', 'verifyLineToken', 'dropSession', 'logGate'];
+const HOST = ['sessionUser', 'loadBoardState', 'boardScan', 'saveBoardState', 'boardCacheGet', 'boardCachePut', 'stockRows', 'stockReadNews', 'coinChunk', 'withLock', 'verifyLineToken', 'dropSession', 'logGate',
+  'stockNow', 'sportNow', 'stockEnsure', 'sportSync'];
 
 const SRC = fileURLToPath(new URL('../../apps-script/Code.gs', import.meta.url));
 const OUT = fileURLToPath(new URL('../src/rules.gen.js', import.meta.url));
@@ -61,7 +65,7 @@ ROOTS.forEach(visit);
 const picked = blocks.filter(b => want.has(b));
 // 讀取量的埋點拿掉、寫入量的換成什麼都不做的（makeRules 開頭那行）：D1 的用量看 Cloudflare 自己的統計
 const body = picked.map(b => b.text.replace(/\._rc\('[^']*'\)/g, '')).join('\n');
-if (/\b(UrlFetchApp|DriveApp|MailApp|GmailApp|LockService)\b/.test(bare(body))) console.warn('注意：抽出來的程式裡有用到 Google 的服務，看一下是不是該放進 HOST');
+if (/\b(DriveApp|MailApp|GmailApp|LockService)\b/.test(bare(body))) console.warn('注意：抽出來的程式裡有用到 Google 的服務，看一下是不是該放進 HOST');
 
 const version = JSON.parse(`"${owner.BACKEND_VERSION.text.match(/'([^']+)'/)[1]}"`);
 const out = `// 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。

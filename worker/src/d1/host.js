@@ -34,7 +34,7 @@ function fakeSheet(rows) {
 
 // CacheService 的替身：只留「每小時最多幾次」的計數，其他一律當作沒有（D1 很快，直接讀）。
 // 計數記在這個 Worker 的記憶體，重開就歸零、各地分開算：只是防網頁出錯時一直狂送，不用很準。
-const LIMIT = /^(walletSync|lineLogins|profile|policy|bonusTries|gate|[a-z]+Rows):/, counts = new Map();
+const LIMIT = /^(walletSync|lineLogins|profile|policy|bonusTries|gate|stockops|coinops|sportops|[a-z]+Rows):/, counts = new Map();
 export const limitCache = {
   get: k => { const c = LIMIT.test(k) && counts.get(k); return c && c.until > Date.now() ? c.v : null; },
   put(k, v, sec) { if (!LIMIT.test(k)) return; if (counts.size > 2000) counts.clear(); counts.set(k, { v: String(v), until: Date.now() + (sec || 600) * 1000 }); },
@@ -42,16 +42,19 @@ export const limitCache = {
 };
 
 // sheets：{ 分頁名: 列（唯讀），或 book.js 的可寫分頁 }；props：{ 屬性: 文字 }（kv 表）；over：換掉 HOST 清單裡的函式
+// cache(key)：先算好要給規則當「快取」的東西（紀念幣行情）；web：UrlFetchApp 的替身（內容要先抓好，規則裡不能等網路）
 // 沒給的分頁、函式一用到就丟例外，漏撈資料會馬上發現，不會安靜地回空的
-export function rulesWith({ sheets = {}, props = {}, over = {} } = {}) {
+export function rulesWith({ sheets = {}, props = {}, over = {}, cache, web } = {}) {
   const missing = name => () => { throw new Error('新後端沒有準備 ' + name); };
   const host = {
     Utilities,
-    CacheService: { getScriptCache: () => limitCache },
+    CacheService: { getScriptCache: () => (cache ? { ...limitCache, get: k => cache(k) ?? limitCache.get(k) } : limitCache) },
+    UrlFetchApp: web || { fetch: missing('UrlFetchApp') },
+    stockNow: () => new Date(), sportNow: () => new Date(),
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: missing('setProperty') }) },
     SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => { if (!sheets[n]) throw new Error('新後端沒有準備分頁 ' + n); return Array.isArray(sheets[n]) ? fakeSheet(sheets[n]) : sheets[n]; } }) },
   };
-  HOST.forEach(n => { host[n] = over[n] || missing(n); });
+  HOST.forEach(n => { host[n] = over[n] || host[n] || missing(n); });
   return makeRules(host);
 }
 
