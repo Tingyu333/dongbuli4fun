@@ -7,15 +7,19 @@
 | 檔案 | 是什麼 |
 | --- | --- |
 | `wrangler.toml` | Worker 的設定：名字、Apps Script 網址（`GAS_URL`）、後端開關（`BACKEND`）、測試用的 D1（`dongbuli-test`）。排程先註解起來 |
-| `src/index.js` | Worker 程式。平常收到什麼就原封不動轉給 Apps Script；網址帶 `?backend=d1` 時，`D1_POST`、`D1_GET` 列的請求改讀 D1，還沒搬的照舊轉。回應的 `X-Backend` 標頭寫是誰回的 |
+| `src/index.js` | Worker 程式。平常收到什麼就原封不動轉給 Apps Script；網址是 `…/d1`（網頁的測試模式）或帶 `?backend=d1` 時，`D1_POST`、`D1_GET` 列的請求改用 D1；還沒搬的回「新後端還沒搬這個」，**不會轉給 Apps Script**，測試才不會動到真資料。回應的 `X-Backend` 標頭寫是誰回的 |
 | `src/d1/read.js` | 新後端的只讀請求（2026-12-13 第一批）：從 D1 撈資料 |
+| `src/d1/account.js` | LINE 登入、登出、暱稱頭像、錢包同步（2026-12-13 第二批） |
+| `src/d1/book.js` | 會寫資料的請求共用的：撈資料 → 跑 `Code.gs` 原本的函式 → 有變的格子換成 SQL，一筆交易寫進 D1。兩支手機同時寫靠 `players.rev` 版本號，撞到就重讀重算。**所有會改 `players` 的程式都要經過這裡** |
 | `src/d1/host.js` | 把 D1 的列排成試算表的樣子，餵給 `rules.gen.js` |
 | `src/rules.gen.js` | **自動產生的，不要直接改**：從 `apps-script/Code.gs` 原封不動抽出來的算法和常數 |
 | `migrations/` | D1 的資料表結構，一個檔一個領域，照編號跑。`0001` 是 `kv`（設定、公告、開關），`0002～0009` 是帳號、訂房、打工紀錄、紅包、股市、運動、小島、許願池（2026-12-11，還沒建到 Cloudflare 上）。哪張分頁搬到哪張表見 `docs/plans/backend-d1/schema.md` |
 
 | `tools/sheets2sql.mjs` | 匯入工具：admin 後台「搬家・匯出」下載的整份資料 → D1 的 SQL（2026-12-11） |
 | `tools/gen_rules.mjs` | 產生 `src/rules.gen.js`。**改了 `Code.gs` 就要重跑**；`--check` 只檢查是不是最新的 |
-| `tools/compare.mjs` | 新舊比對：同一份真資料、同一個時間，整份 `Code.gs` 和這個 Worker 各跑一次，回的內容要一字不差。不連網、不動線上資料 |
+| `tools/harness.mjs` | 比對用的場地：假試算表跑整份 `Code.gs`，本機 SQLite 跑這個 Worker |
+| `tools/compare_wallet.mjs` | 登入、錢包的新舊比對：隨機送幾千包，最後每個玩家存進去的每一欄都比；再測同時送、重送、寫到一半失敗 |
+| `tools/compare.mjs` | 只讀請求的新舊比對：同一份真資料、同一個時間，整份 `Code.gs` 和這個 Worker 各跑一次，回的內容要一字不差。不連網、不動線上資料 |
 
 ## 把試算表匯進 D1（本機先試）
 
@@ -42,7 +46,7 @@ npx wrangler@4 d1 execute dongbuli-test --local --file data/import.sql
 
 ## 改了 `Code.gs` 之後（搬家期間）
 
-已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這兩行，再重新部署 Worker：
+已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`、`lineLogin`、`lineLogout`、`profile`、`walletSync`，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這三行，再重新部署 Worker：
 
 ```bash
 cd worker && node tools/gen_rules.mjs
@@ -52,9 +56,21 @@ cd worker && node tools/gen_rules.mjs
 cd worker && node tools/compare.mjs data/dongbuli-export-日期.json data/import.sql
 ```
 
+```bash
+cd worker && node tools/compare_wallet.mjs data/dongbuli-export-日期.json data/import.sql
+```
+
 算法會自己跟上；多了欄位、分頁、指令碼屬性的話，還要改 `migrations/`、`tools/sheets2sql.mjs`、`src/d1/`。
 
 部署先上預覽版（不接玩家的流量）測過再換正式：`npx wrangler@4 versions upload` 會給一個預覽網址，沒問題再 `npx wrangler@4 versions deploy 版本編號@100%`。
+
+## 測試模式（`?backend=d1`）
+
+網站任何一頁網址後面加 `?backend=d1`（例如 `member.html?backend=d1`），這個分頁就改用新後端和測試資料庫，換頁也一直是，畫面下面有一條「測試後端・這裡的錢不是真的」，按「離開」就回來。寫在 `assets/api.js`：
+
+- 手機上的存檔整份分開（`localStorage` 每個名字前面加 `d1test:`），所以要重新 LINE 登入，真的錢包、存檔不會動到。
+- 錢是最後一次匯入那天的數字，重匯就蓋掉。
+- 還沒搬的功能會失敗（例如刮聚寶盆、買股票、打工紀錄），那是正常的。
 
 ## 規矩
 

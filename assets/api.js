@@ -3,3 +3,45 @@
 // 2026-12-11 第 1 階段：改打 Cloudflare Worker（worker/），Worker 再原封不動轉給 Apps Script。
 // 要退回就把下面這行換回 Apps Script 的網址（在 worker/wrangler.toml 的 GAS_URL），再把所有頁面的 api.js?v= 換新。
 var API_URL = "https://dongbuli-api.tingyu-wu-global.workers.dev/";
+
+// 測試模式（2026-12-13，後端搬家第 2 階段）：網址加 ?backend=d1 就改用新後端（Worker＋D1 的測試資料庫），這個分頁裡換頁也一直是，直到按「離開」或關掉分頁。
+// **跟真的錢包完全分開**：localStorage 的每個名字前面都加 d1test:，所以通行證、錢包、各遊戲存檔都是另一份，
+// 測試時賺的錢不會送錯地方、平常的存檔也不會被蓋掉。沒辦法分開（瀏覽器不給用 localStorage）就不進測試模式。
+// 還沒搬到新後端的功能會回「新後端還沒搬這個」，不會轉給現在的後端。
+(function () {
+    var KEY = 'dongbuli-backend', m = /[?&]backend=(d1|gas)(?:&|$)/.exec(location.search), on = false;
+    try {
+        if (m) sessionStorage.setItem(KEY, m[1]);
+        on = sessionStorage.getItem(KEY) === 'd1';
+    } catch (e) { }
+    if (!on) return;
+    try {
+        var box = window.localStorage, S = Storage.prototype, P = 'd1test:';
+        var get = S.getItem, set = S.setItem, del = S.removeItem, name = function (o, k) { return o === box ? P + k : k; };
+        S.getItem = function (k) { return get.call(this, name(this, k)); };
+        S.setItem = function (k, v) { return set.call(this, name(this, k), v); };
+        S.removeItem = function (k) { return del.call(this, name(this, k)); };
+        var clear = S.clear;
+        S.clear = function () {
+            if (this !== box) return clear.call(this);
+            Object.keys(box).forEach(function (k) { if (k.indexOf(P) === 0) del.call(box, k); });
+        };
+        // 真的分開了才算數
+        box.setItem('check', '1');
+        if (get.call(box, P + 'check') !== '1') throw new Error('localStorage 沒有分開');
+        box.removeItem('check');
+    } catch (e) { console.warn('進不了測試模式', e); return; }
+    API_URL += 'd1';
+    window.BACKEND_TEST = true;
+    document.addEventListener('DOMContentLoaded', function () {
+        var bar = document.createElement('div');
+        bar.setAttribute('style', 'position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;white-space:nowrap;'
+            + 'border:1px solid rgb(var(--wabi-shu));border-radius:4px;background:rgb(var(--wabi-bg));color:rgb(var(--wabi-shu));font:12px/1.5 "Noto Sans TC",sans-serif;letter-spacing:.08em;box-shadow:0 2px 10px rgb(0 0 0 / .15)');
+        bar.innerHTML = '<span>測試後端・這裡的錢不是真的</span><button type="button" style="padding:8px 12px;border:0;border-radius:3px;background:rgb(var(--wabi-shu));color:rgb(var(--wabi-bg));font:inherit">離開</button>';
+        bar.querySelector('button').onclick = function () {
+            try { sessionStorage.removeItem(KEY); } catch (e) { }
+            var u = new URL(location.href); u.searchParams.delete('backend'); location.replace(u.toString());
+        };
+        document.body.appendChild(bar);
+    });
+})();

@@ -1,7 +1,7 @@
 // 給 rules.gen.js（從 Code.gs 抽出來的規則）用的替身：試算表、指令碼屬性、Google 的小工具（2026-12-13）
 // 資料先從 D1 撈好，排成跟試算表一樣的列（欄位順序照 Code.gs 的說明），規則那邊完全不知道換了資料庫。
 import { createHmac } from 'node:crypto';
-import { makeRules } from '../rules.gen.js';
+import { makeRules, HOST } from '../rules.gen.js';
 
 const TW = 8 * 3600e3;   // 台灣沒有夏令時間
 const p2 = n => String(n).padStart(2, '0');
@@ -32,20 +32,25 @@ function fakeSheet(rows) {
   };
 }
 
-// 快取一律當作沒有：D1 很快，不用 CacheService（行情另外在 read.js 記在記憶體）
-const noCache = { get: () => null, put() {}, getAll: () => ({}), putAll() {}, remove() {} };
+// CacheService 的替身：只留「每小時最多幾次」的計數，其他一律當作沒有（D1 很快，直接讀）。
+// 計數記在這個 Worker 的記憶體，重開就歸零、各地分開算：只是防網頁出錯時一直狂送，不用很準。
+const LIMIT = /^(walletSync|lineLogins|profile):/, counts = new Map();
+const limitCache = {
+  get: k => { const c = LIMIT.test(k) && counts.get(k); return c && c.until > Date.now() ? c.v : null; },
+  put(k, v, sec) { if (!LIMIT.test(k)) return; if (counts.size > 2000) counts.clear(); counts.set(k, { v: String(v), until: Date.now() + (sec || 600) * 1000 }); },
+  getAll: () => ({}), putAll() {}, remove: k => { counts.delete(k); },
+};
 
-// sheets：{ 分頁名: 列 }；props：{ 屬性: 文字 }（kv 表）；over：換掉 HOST 清單裡的函式
+// sheets：{ 分頁名: 列（唯讀），或 book.js 的可寫分頁 }；props：{ 屬性: 文字 }（kv 表）；over：換掉 HOST 清單裡的函式
 // 沒給的分頁、函式一用到就丟例外，漏撈資料會馬上發現，不會安靜地回空的
 export function rulesWith({ sheets = {}, props = {}, over = {} } = {}) {
   const missing = name => () => { throw new Error('新後端沒有準備 ' + name); };
   const host = {
     Utilities,
-    CacheService: { getScriptCache: () => noCache },
+    CacheService: { getScriptCache: () => limitCache },
     PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: missing('setProperty') }) },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => { if (!sheets[n]) throw new Error('新後端沒有準備分頁 ' + n); return fakeSheet(sheets[n]); } }) },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => { if (!sheets[n]) throw new Error('新後端沒有準備分頁 ' + n); return Array.isArray(sheets[n]) ? fakeSheet(sheets[n]) : sheets[n]; } }) },
   };
-  const HOST = ['sessionUser', 'loadBoardState', 'boardScan', 'saveBoardState', 'boardCacheGet', 'boardCachePut', 'stockRows', 'stockReadNews', 'coinChunk', 'withLock'];
   HOST.forEach(n => { host[n] = over[n] || missing(n); });
   return makeRules(host);
 }
@@ -55,7 +60,9 @@ const date = v => (v == null ? '' : new Date(v));
 const blank = v => (v == null ? '' : v);
 export const toRow = {
   // earned 是另外從 player_earned 組的 { kind: { times, total, best } }
-  players: (r, earned) => [date(r.created_at), r.line_id, r.name, r.picture, r.money, r.spent, JSON.stringify(earned || {}), date(r.updated_at), r.gongde ?? '{}', r.shop ?? '{}', '[]', r.stock ?? '{}', r.nick, r.avatar, r.coin ?? '{}'],
+  players: (r, earned, syncs) => [date(r.created_at), r.line_id, r.name, r.picture, r.money, r.spent, JSON.stringify(earned || {}), date(r.updated_at), r.gongde ?? '{}', r.shop ?? '{}', JSON.stringify(syncs || []), r.stock ?? '{}', r.nick, r.avatar, r.coin ?? '{}'],
+  perks: r => [date(r.created_at), r.id, r.line_id, r.perk, r.note, date(r.expires_at), date(r.revoked_at), r.key],
+  perkLib: r => [date(r.created_at), r.id, r.name, r.effect, r.line, date(r.retired_at), date(r.updated_at)],
   bookings: r => [date(r.created_at), r.room_name, r.guest_name, r.phone, r.check_in, r.check_out, r.status, r.id, r.guests, r.email, date(r.confirm_mailed)],
   tickets: r => [date(r.created_at), r.booking_id, r.seat, r.name, r.email],
   reviews: r => [date(r.created_at), r.name, r.rating, r.message],

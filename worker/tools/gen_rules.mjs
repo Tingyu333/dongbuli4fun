@@ -17,10 +17,11 @@ const ROOTS = [
   'coinQuoteData', 'coinIdx', 'COINS', 'COIN_META', 'COIN_DATA_URL', 'COIN_DAY',
   'sportQuoteData', 'sportNow', 'sportReadMatchesSheet', 'sportReadBetsSheet', 'SPORT_SHOW_PAST_MS', 'SPORT_SHOW_NEXT_MS',
   'policyBook', 'jubaoStatus', 'clampGuests', 'BACKEND_VERSION',
+  'walletSync', 'lineLogin', 'lineLogout', 'profileSet', 'playersSheet', 'LINE_LOGIN_CHANNEL_ID',
 ];
 // Worker 給的：Google 的服務、會讀寫試算表又不能照搬的
 const SERVICES = ['SpreadsheetApp', 'CacheService', 'PropertiesService', 'LockService', 'UrlFetchApp', 'Utilities'];
-const HOST = ['sessionUser', 'loadBoardState', 'boardScan', 'saveBoardState', 'boardCacheGet', 'boardCachePut', 'stockRows', 'stockReadNews', 'coinChunk', 'withLock'];
+const HOST = ['sessionUser', 'loadBoardState', 'boardScan', 'saveBoardState', 'boardCacheGet', 'boardCachePut', 'stockRows', 'stockReadNews', 'coinChunk', 'withLock', 'verifyLineToken', 'dropSession'];
 
 const SRC = fileURLToPath(new URL('../../apps-script/Code.gs', import.meta.url));
 const OUT = fileURLToPath(new URL('../src/rules.gen.js', import.meta.url));
@@ -64,6 +65,7 @@ const out = `// 自動產生的，不要直接改：改 apps-script/Code.gs，�
 // 來源：Code.gs ${version}，${picked.length} 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
+export const HOST = ${JSON.stringify(HOST)};
 export function makeRules(host) {
 var _wv = function (v) { return v; }, _w1 = _wv, _wn = _wv, _wc = function () {};
 var ${[...SERVICES, ...HOST].map(n => `${n} = host.${n}`).join(', ')};

@@ -17,7 +17,7 @@
 
 | 試算表分頁 | D1 | 檔案 | 備註 |
 | --- | --- | --- | --- |
-| Players | `players`、`player_earned`、`wallet_syncs` | 0002 | `earned` JSON（`{ kind: { times, total, best } }`）拆成每人每種一列；`syncs` 拆成 `wallet_syncs`（主鍵就是不重複）；`gongde`、`shop`、`stock`、`coin` 留 JSON；M、N 欄的暱稱、頭像變成 `nick`、`avatar` |
+| Players | `players`、`player_earned`、`wallet_syncs` | 0002 | `earned` JSON（`{ kind: { times, total, best } }`）拆成每人每種一列；`syncs` 拆成 `wallet_syncs`（主鍵就是不重複）；`gongde`、`shop`、`stock`、`coin` 留 JSON；M、N 欄的暱稱、頭像變成 `nick`、`avatar`；0010 多一欄 `rev`（每寫一次加一，擋兩支手機同時寫，見 `worker/src/d1/book.js`） |
 | Sessions | `sessions` | 0002 | 也取代 CacheService 裡的通行證快取 |
 | PerkLib、Perks | `perk_lib`、`perks` | 0002 | |
 | Bookings | `bookings` | 0003 | 入住、退房存文字日期；電話存文字（不用再加「'」） |

@@ -1,12 +1,18 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-13a，116 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-13a，157 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
+export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession"];
 export function makeRules(host) {
 var _wv = function (v) { return v; }, _w1 = _wv, _wn = _wv, _wc = function () {};
-var SpreadsheetApp = host.SpreadsheetApp, CacheService = host.CacheService, PropertiesService = host.PropertiesService, LockService = host.LockService, UrlFetchApp = host.UrlFetchApp, Utilities = host.Utilities, sessionUser = host.sessionUser, loadBoardState = host.loadBoardState, boardScan = host.boardScan, saveBoardState = host.saveBoardState, boardCacheGet = host.boardCacheGet, boardCachePut = host.boardCachePut, stockRows = host.stockRows, stockReadNews = host.stockReadNews, coinChunk = host.coinChunk, withLock = host.withLock;
+var SpreadsheetApp = host.SpreadsheetApp, CacheService = host.CacheService, PropertiesService = host.PropertiesService, LockService = host.LockService, UrlFetchApp = host.UrlFetchApp, Utilities = host.Utilities, sessionUser = host.sessionUser, loadBoardState = host.loadBoardState, boardScan = host.boardScan, saveBoardState = host.saveBoardState, boardCacheGet = host.boardCacheGet, boardCachePut = host.boardCachePut, stockRows = host.stockRows, stockReadNews = host.stockReadNews, coinChunk = host.coinChunk, withLock = host.withLock, verifyLineToken = host.verifyLineToken, dropSession = host.dropSession;
 var COL_ID = 8;     // H
 var MAX_GUESTS = 8; // 27 樓的地板只有這麼大
+var LINE_LOGIN_CHANNEL_ID = '2012419790'; // LINE Login channel ID（公開的，不是密碼；channel secret 用不到，不要放進來）
+var LINE_LOGINS_PER_HOUR = 300;  // 全站每小時最多驗證幾次 LINE 登入（每次都要打 LINE 的 API）
+var WALLET_SYNCS_PER_HOUR = 1200; // 一個玩家每小時最多同步幾次錢包
+var WALLET_MAX = 1000000000000;  // 錢包上限一兆（小遊戲的錢，不是真的錢）
+var WALLET_START = 1000;         // 第一次來的錢
 var BACKEND_VERSION = '2026-12-13a';
 function readBookings(sheet) {
   var rows = sheet.getDataRange().getValues();
@@ -40,6 +46,9 @@ function readBookings(sheet) {
 }
 function bookingsSheet() {
   return SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Bookings');
+}
+function hourKey() {
+  return 'bookings:' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
 }
 function getTicket(id) {
   var b = findBooking(id);
@@ -94,6 +103,9 @@ function clampGuests(value) {
   if (!(n >= 1)) return 1;
   return Math.min(n, MAX_GUESTS);
 }
+function asText(value) {
+  return /^[=+\-@]/.test(value) ? "'" + value : value;
+}
 function readReviews() {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Reviews');
   if (!sheet) return [];
@@ -145,7 +157,254 @@ function playersSheet() {
   }
   return sheet;
 }
+function cleanShop(s) {
+  s = s && typeof s === 'object' ? s : {};
+  var lv = {}, raw = s.lv && typeof s.lv === 'object' && !Array.isArray(s.lv) ? s.lv : {}, keys = Object.keys(raw);
+  if (keys.length > 80) return null;  // 六家店合起來 40 項（2026-11-17 從 40 調到 80），留空間給之後的店
+  for (var i = 0; i < keys.length; i++) {
+    var n = cleanMoney(raw[keys[i]] || 0, 0, 10);
+    if (!/^[a-z]{1,16}$/.test(keys[i]) || n === null) return null;
+    if (n) lv[keys[i]] = n;
+  }
+  var spent = cleanMoney(s.spent || 0, 0, WALLET_MAX);
+  if (spent === null) return null;
+  return { lv: lv, spent: spent };
+}
+function mergeShop(a, b) {
+  var out = { lv: {}, spent: Math.max(a.spent || 0, b.spent || 0) };
+  [a.lv || {}, b.lv || {}].forEach(function (lv) {
+    Object.keys(lv).forEach(function (k) { out.lv[k] = Math.max(out.lv[k] || 0, lv[k]); });
+  });
+  return out;
+}
+function cleanGongde(g, allowNegative) {
+  g = g && typeof g === 'object' ? g : {};
+  var lo = allowNegative ? -WALLET_MAX : 0;
+  var donated = cleanMoney(g.donated || 0, 0, WALLET_MAX);
+  var oil = cleanMoney(g.oil || 0, lo, WALLET_MAX);
+  var lamps = cleanMoney(g.lamps || 0, 0, 1000000);
+  var lit = cleanMoney(g.lit || 0, 0, WALLET_MAX);
+  if (donated === null || oil === null || lamps === null || lit === null) return null;
+  // 其他種燈的燈油（財神、太歲、文昌、月老…）：小寫英文 key，最多 10 種
+  var oils = {}, raw = g.oils && typeof g.oils === 'object' && !Array.isArray(g.oils) ? g.oils : {}, keys = Object.keys(raw);
+  if (keys.length > 10) return null;
+  for (var i = 0; i < keys.length; i++) {
+    var v = cleanMoney(raw[keys[i]] || 0, lo, WALLET_MAX);
+    if (!/^[a-z]{1,16}$/.test(keys[i]) || v === null) return null;
+    if (v) oils[keys[i]] = v;
+  }
+  return { donated: donated, oil: oil, lamps: lamps, lit: lit, oils: oils };
+}
+function findPlayer(lineId) {
+  var rows = playersSheet().getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][1]) !== lineId) continue;
+    var earned = {}, gongde = {}, shop = {};
+    try { earned = JSON.parse(rows[i][6] || '{}') || {}; } catch (e) { }
+    try { gongde = JSON.parse(rows[i][8] || '{}') || {}; } catch (e) { }
+    try { shop = JSON.parse(rows[i][9] || '{}') || {}; } catch (e) { }
+    var syncs = [];
+    try { syncs = JSON.parse(rows[i][10] || '[]') || []; } catch (e) { }
+    return {
+      row: i + 1, lineId: lineId, name: String(rows[i][2] || ''), picture: String(rows[i][3] || ''),
+      money: Number(rows[i][4]) || 0, spent: Number(rows[i][5]) || 0, earned: cleanEarned(earned) || {},
+      gongde: cleanGongde(gongde) || { donated: 0, oil: 0, lamps: 0, lit: 0, oils: {} },
+      shop: cleanShop(shop) || { lv: {}, spent: 0 },
+      syncs: Array.isArray(syncs) ? syncs.slice(-SYNC_IDS_KEPT) : []
+    };
+  }
+  return null;
+}
+var SESSION_CACHE_SEC = 21600;
+function sessionsSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Sessions');
+  if (!sheet) {
+    sheet = ss.insertSheet('Sessions');
+    sheet.appendRow(_w1(['created', 'session', 'line_id', 'last_used'], 'sessionsSheet'));
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 2, 1000, 2).setNumberFormat('@');  // 通行證、LINE 代號當文字存，不要被 Sheet 猜成數字或日期
+  }
+  return sheet;
+}
+function newSession(lineId) {
+  var session = Utilities.getUuid(), now = new Date();
+  sessionsSheet().appendRow(_w1([now, session, lineId, now], 'newSession'));
+  CacheService.getScriptCache().put('sess:' + session, lineId, SESSION_CACHE_SEC);
+  return session;
+}
+function cleanMoney(v, min, max) {
+  var n = Number(v);
+  if (!isFinite(n) || Math.round(n) !== n || n < min || n > max) return null;
+  return n;
+}
+function cleanEarned(earned) {
+  if (!earned || typeof earned !== 'object' || Array.isArray(earned)) return null;
+  var out = {}, keys = Object.keys(earned);
+  if (keys.length > 40) return null;   // 2026-12-04 從 20 放寬：賺錢的來源已經 18 種（加了魚缸），超過會整包錢包同步被擋
+  for (var i = 0; i < keys.length; i++) {
+    var k = keys[i], e = earned[k];
+    if (!/^[a-z]{1,16}$/.test(k) || !e || typeof e !== 'object') return null;
+    var times = cleanMoney(e.times, 0, 1000000), total = cleanMoney(e.total, 0, WALLET_MAX), best = cleanMoney(e.best, 0, WALLET_MAX);
+    if (times === null || total === null || best === null) return null;
+    out[k] = { times: times, total: total, best: best };
+  }
+  return out;
+}
+function addEarned(base, more) {
+  Object.keys(more).forEach(function (k) {
+    var b = base[k] || (base[k] = { times: 0, total: 0, best: 0 });
+    b.times += more[k].times;
+    b.total = Math.min(WALLET_MAX, b.total + more[k].total);
+    b.best = Math.max(b.best, more[k].best);
+  });
+  return base;
+}
+function walletView(p) {
+  return { money: p.money, spent: p.spent, earned: p.earned, gongde: p.gongde, shop: p.shop, perks: perksFor(p.lineId) };
+}
+function writeWallet(p) {
+  playersSheet().getRange(p.row, 5, 1, 7).setValues(_wv([[p.money, p.spent, JSON.stringify(p.earned), new Date(), JSON.stringify(p.gongde), JSON.stringify(p.shop), JSON.stringify(p.syncs || [])]], 'writeWallet'));
+}
+var SYNC_IDS_KEPT = 40;
+function cleanSyncId(v) {
+  v = String(v || '');
+  return /^[A-Za-z0-9-]{8,40}$/.test(v) ? v : '';
+}
+function lineLogin(input) {
+  var cache = CacheService.getScriptCache();
+  var hourKey = 'lineLogins:' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var count = Number(cache.get(hourKey) || 0);
+  if (count >= LINE_LOGINS_PER_HOUR) return { result: 'error', error: '這小時登入的人太多了，晚點再來' };
+  cache.put(hourKey, String(count + 1), 3600);
+
+  var who = verifyLineToken(String(input.idToken || ''));
+  if (!who) return { result: 'error', error: 'LINE 登入驗證不過，再試一次' };
+
+  // 問 LINE 那段比較慢，不排隊；只有查帳號、開帳號這一下排隊（同一個人兩支手機同時登入才不會開出兩個帳號）
+  var isNew = false;
+  var p = withLock(function () {
+    var sheet = playersSheet();
+    if (!sheet.getRange(1, 9).getValue()) sheet.getRange(1, 9).setValue(_w1('gongde', 'lineLogin')); // 舊表補上功德、店面那兩欄的標題
+    if (!sheet.getRange(1, 10).getValue()) sheet.getRange(1, 10).setValue(_w1('shop', 'lineLogin'));
+    if (!sheet.getRange(1, 11).getValue()) sheet.getRange(1, 11).setValue(_w1('syncs', 'lineLogin'));
+    var localShop = cleanShop((input.wallet || {}).shop);
+    var found = findPlayer(who.sub);
+    if (found) {
+      playersSheet().getRange(found.row, 3, 1, 2).setValues(_wv([[asText(who.name), who.picture]], 'lineLogin'));
+      // 這支手機登入前買過的店面升級，併進帳號
+      if (localShop && Object.keys(localShop.lv).length) {
+        found.shop = mergeShop(found.shop, localShop);
+        playersSheet().getRange(found.row, 10).setValue(_w1(JSON.stringify(found.shop), 'lineLogin'));
+      }
+      return found;
+    }
+    isNew = true;
+    var w = input.wallet || {};
+    var money = cleanMoney(w.money, 0, WALLET_MAX), spent = cleanMoney(w.spent, 0, WALLET_MAX), earned = cleanEarned(w.earned);
+    var gongde = cleanGongde(w.gongde) || { donated: 0, oil: 0, lamps: 0, lit: 0, oils: {} };
+    playersSheet().appendRow(_w1([new Date(), who.sub, asText(who.name), who.picture,
+      money === null ? WALLET_START : money, spent === null ? 0 : spent, JSON.stringify(earned || {}), new Date(), JSON.stringify(gongde),
+      JSON.stringify(localShop || { lv: {}, spent: 0 })], 'lineLogin'));
+    return findPlayer(who.sub);
+  });
+  if (!p) return { result: 'error', error: '帳號開不起來，再試一次' };
+  if (p.result) return p;  // 排不到隊
+
+  var session = newSession(who.sub);
+  var player = walletView(p);
+  player.name = who.name;
+  player.picture = who.picture;
+  var pf = playerProfile(p.row);
+  player.nick = pf.nick; player.avatar = pf.avatar;
+  player.isNew = isNew;
+  return { result: 'success', session: session, player: player };
+}
 var AVATAR_KEYS = ['julie', 'appleduck', 'raccoon', 'captain', 'cat', 'dog', 'mole', 'nugget', 'xiaowu', 'yaya', 'ito'];
+var PROFILE_OPS_PER_HOUR = 60;
+function playerProfile(row) {
+  var v = playersSheet().getRange(row, 13, 1, 2).getValues()[0];
+  var nick = String(v[0] || '').replace(/^'/, '').trim().slice(0, 12), avatar = String(v[1] || '');
+  return { nick: nick, avatar: AVATAR_KEYS.indexOf(avatar) >= 0 ? avatar : '' };
+}
+function profileSet(input) {
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { result: 'unauthorized' };
+  var cache = CacheService.getScriptCache(), key = 'profile:' + lineId + ':' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var n = Number(cache.get(key) || 0);
+  if (n >= PROFILE_OPS_PER_HOUR) return { result: 'error', error: '這小時改太多次了，晚點再來' };
+  cache.put(key, String(n + 1), 3600);
+  var p = findPlayer(lineId);
+  if (!p) return { result: 'unauthorized' };
+  var sheet = playersSheet();
+  if (input.nick !== undefined || input.avatar !== undefined) {
+    var head = sheet.getRange(1, 13, 1, 2).getValues()[0];
+    if (!head[0] || !head[1]) sheet.getRange(1, 13, 1, 2).setValues(_wv([['nick', 'avatar']], 'profileSet'));
+  }
+  if (input.nick !== undefined) {
+    var nick = String(input.nick == null ? '' : input.nick).replace(/[\r\n\t]/g, ' ').trim().slice(0, 12);
+    sheet.getRange(p.row, 13).setValue(_w1(nick ? asText(nick) : '', 'profileSet'));
+  }
+  if (input.avatar !== undefined) {
+    var av = String(input.avatar || '');
+    if (av && AVATAR_KEYS.indexOf(av) < 0) return { result: 'error', error: '沒有這個頭像' };
+    sheet.getRange(p.row, 14).setValue(_w1(av, 'profileSet'));
+  }
+  var pf = playerProfile(p.row);
+  return { result: 'success', profile: { name: p.name, picture: p.picture, nick: pf.nick, avatar: pf.avatar } };
+}
+function lineLogout(input) {
+  if (sessionUser(input.session)) dropSession(input.session);
+  return { result: 'success' };
+}
+function walletSync(input) {
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { result: 'unauthorized' };
+
+  var cache = CacheService.getScriptCache();
+  var hourKey = 'walletSync:' + lineId + ':' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var count = Number(cache.get(hourKey) || 0);
+  if (count >= WALLET_SYNCS_PER_HOUR) return { result: 'error', error: '同步太多次了，晚點再來' };
+  cache.put(hourKey, String(count + 1), 3600);
+
+  var d = input.delta || {};
+  var money = cleanMoney(d.money || 0, -WALLET_MAX, WALLET_MAX), spent = cleanMoney(d.spent || 0, 0, WALLET_MAX), earned = cleanEarned(d.earned || {});
+  var gd = cleanGongde(d.gongde, true);  // 燈油可以是負的（刮刮樂用掉的）
+  var shop = d.shop ? cleanShop(d.shop) : null;  // 店面送的是整份，不是變化量
+  if (money === null || spent === null || earned === null || gd === null || (d.shop && !shop)) return { result: 'error', error: '錢包的數字不對' };
+
+  var changed = money || spent || Object.keys(earned).length || gd.donated || gd.oil || gd.lamps || gd.lit || Object.keys(gd.oils).length || !!shop;
+  var sid = cleanSyncId(input.sid);
+  // 單純讀不用排隊；有加減錢才排隊（讀出來、加上去、寫回去要一口氣做完，兩支手機同時送才不會少算）
+  var read = function () {
+    var p = findPlayer(lineId);
+    if (!p) return { result: 'unauthorized' };
+    // 同一包已經加過了（上次的回覆手機沒收到）：不再加，直接回現在的錢包
+    if (changed && sid && p.syncs.indexOf(sid) >= 0) return { result: 'success', wallet: walletView(p), dup: true };
+    if (changed) {
+      if (sid) { p.syncs.push(sid); p.syncs = p.syncs.slice(-SYNC_IDS_KEPT); }
+      p.money = Math.max(0, Math.min(WALLET_MAX, p.money + money));
+      p.spent = Math.min(WALLET_MAX, p.spent + spent);
+      p.earned = addEarned(p.earned, earned);
+      p.gongde = {
+        donated: Math.min(WALLET_MAX, p.gongde.donated + gd.donated),
+        oil: Math.max(0, Math.min(WALLET_MAX, p.gongde.oil + gd.oil)),
+        lamps: p.gongde.lamps + gd.lamps,
+        lit: Math.min(WALLET_MAX, p.gongde.lit + gd.lit),
+        oils: p.gongde.oils
+      };
+      Object.keys(gd.oils).forEach(function (k) {
+        var v = Math.max(0, Math.min(WALLET_MAX, (p.gongde.oils[k] || 0) + gd.oils[k]));
+        if (v) p.gongde.oils[k] = v; else delete p.gongde.oils[k];
+      });
+      if (Object.keys(p.gongde.oils).length > 10) return { result: 'error', error: '燈太多種了' };
+      if (shop) p.shop = mergeShop(p.shop, shop);
+      writeWallet(p);
+    }
+    return { result: 'success', wallet: walletView(p) };
+  };
+  return changed ? withLock(read) : read();
+}
 function toDateStr(value) {
   return value instanceof Date ? Utilities.formatDate(value, 'Asia/Taipei', 'yyyy-MM-dd') : value;
 }
@@ -666,9 +925,111 @@ function announceGet() {
   cache.put('announce:v1', JSON.stringify(out), 600);
   return { result: 'success', text: out.text, at: out.at };
 }
+var PERK_TYPES = {
+  shop60: { name: '全店六折', desc: '八家打工店面升級打六折（刮刮樂、功德、股市、保險照原價）', live: true },   // 2026-11-20b 起生效；live: false 的只記錄、不送給玩家
+  // 2026-11-21d：解鎖隱藏商品。平常店面看不到，有這個道具才出現（$1、不打折）；道具到期或收回就藏起來、效果也停
+  minemag: { name: '磁力夾', desc: '礦坑・挖的店面出現「磁力夾」（$1）：金塊、鑽石靠近鉤子就吸過來', live: true },
+  shiplamp: { name: '探照燈', desc: '貨運・航的船廠出現「探照燈」（$1）：夜航船頭燈照得又遠又寬', live: true },
+  // 2026-11-27：公司・開的兩種專屬道具（給「得志的浣熊大王」）
+  kingcave: { name: '大王的山洞', desc: '公司・開的公司名字分對內、對外：公司裡面寫對內的（預設「大王的山洞」，可以免費改），排行榜和名片寫對外的', live: true },
+  kingcard: { name: '大王的名片', desc: '公司・開的應徵每天可以遞一次大王的名片：來一批優質求職者（一定有一位特別人選、其他人能力比較好）', live: true },
+  // 2026-12-07：前夫的備份鑰匙。有就能一直用（使用者：「有道具就能一直開」，不會用掉）；拜訪別人的小島時在家門口用，規則見下面「前夫的備份鑰匙」那一段
+  // 2026-12-08：聚寶盆。有就每天可以免費刮一張「票價 10 萬」的聚寶盆刮刮樂（使用者：「持有道具可以天天刮價值 10 萬的刮刮樂」，選了「票價 10 萬、有輸有贏」）。
+  // 開獎在後端（jubaoDraw），一天一張（台灣時間），錢直接加進帳號；網頁只負責刮開
+  jubao: { name: '聚寶盆', desc: '刮刮樂每天可以免費刮一張票價 $100,000 的「聚寶盆」（有輸有贏，頭獎 $3,000 萬）', live: true },
+  exkey: { name: '前夫的備份鑰匙', desc: '拜訪別人的小島時，在家門口用備份鑰匙摸走島主還沒收的租金 $2,000～$5,000（不會用掉；同一座島一天一次）', live: true }
+};
+var PERK_HEADERS = ['timestamp', 'id', 'line_id', 'perk', 'note', 'expires', 'revoked_at', 'key'];
+var LIB_HEADERS = ['created', 'id', 'name', 'effect', 'line', 'retired_at', 'updated'];
+var LIB_NAME_MAX = 12, LIB_LINE_MAX = 30;
 function playerKey(lineId) {
   return Utilities.computeHmacSha256Signature(String(lineId), 'dongbuli-player-key')
     .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('').slice(0, 12);
+}
+function perksSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Perks');
+  if (!sheet) { sheet = ss.insertSheet('Perks'); sheet.appendRow(_w1(PERK_HEADERS, 'perksSheet')); }
+  return sheet;
+}
+function readPerks() {
+  var rows = perksSheet().getDataRange().getValues(), now = Date.now(), out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r[1]) continue;
+    var ex = r[5] instanceof Date ? r[5].getTime() : (r[5] ? Date.parse(r[5]) : 0), rv = r[6] instanceof Date ? r[6].getTime() : (r[6] ? Date.parse(r[6]) : 0);
+    var at = r[0] instanceof Date ? r[0].getTime() : Date.parse(r[0]) || 0;
+    out.push({ row: i + 1, id: String(r[1]), lineId: String(r[2]), perk: String(r[3]), note: String(r[4] || '').replace(/^'/, ''),
+      at: at, expires: ex || 0, revokedAt: rv || 0, key: String(r[7] || ''),
+      active: !rv && (!ex || ex > now) });
+  }
+  return out;
+}
+function libSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('PerkLib');
+  if (!sheet) {
+    sheet = ss.insertSheet('PerkLib'); sheet.appendRow(_w1(LIB_HEADERS, 'libSheet'));
+    var now = new Date();
+    Object.keys(PERK_TYPES).forEach(function (k) { sheet.appendRow(_w1([now, k, PERK_TYPES[k].name, k, '', '', now], 'libSheet')); });
+  }
+  return sheet;
+}
+function libClean(v, max) {
+  return String(v == null ? '' : v).replace(/^'/, '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+}
+function readLib(create) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = create ? libSheet() : ss.getSheetByName('PerkLib'), out = {};
+  if (!sheet) {
+    Object.keys(PERK_TYPES).forEach(function (k) { out[k] = { row: 0, id: k, name: PERK_TYPES[k].name, effect: k, line: '', retiredAt: 0, created: 0 }; });
+    return out;
+  }
+  var rows = sheet.getDataRange().getValues(), t = function (v) { return v instanceof Date ? v.getTime() : (v ? Date.parse(v) || 0 : 0); };
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i], id = String(r[1] || '');
+    if (!id) continue;
+    out[id] = { row: i + 1, id: id, name: libClean(r[2], LIB_NAME_MAX) || id, effect: String(r[3] || ''), line: libClean(r[4], LIB_LINE_MAX),
+      retiredAt: t(r[5]), created: t(r[0]) };
+  }
+  // 新加的效果（2026-11-21d 磁力夾、探照燈）：道具庫裡還沒有這種效果的，自動放一個同名的進去，admin 後台打開就能發
+  if (create) {
+    var have = {}; Object.keys(out).forEach(function (id) { have[out[id].effect] = 1; have[id] = 1; });
+    Object.keys(PERK_TYPES).forEach(function (k) {
+      if (have[k]) return;
+      var now = new Date(); sheet.appendRow(_w1([now, k, PERK_TYPES[k].name, k, '', '', now], 'readLib'));
+      out[k] = { row: sheet.getLastRow(), id: k, name: PERK_TYPES[k].name, effect: k, line: '', retiredAt: 0, created: now.getTime() };
+    });
+  }
+  return out;
+}
+function perkInfo(perk, lib) {
+  var x = lib[perk];
+  if (x) return { name: x.name, effect: x.effect, line: x.line };
+  if (PERK_TYPES[perk]) return { name: PERK_TYPES[perk].name, effect: perk, line: '' };
+  return { name: perk, effect: '', line: '' };
+}
+function perksFor(lineId) {
+  if (!lineId) return [];
+  var cache = CacheService.getScriptCache(), map = null, raw = cache.get('perks:v1');
+  if (raw) { try { map = JSON.parse(raw); } catch (e) { } }
+  if (!map) {
+    map = {};
+    if (SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Perks')) {
+      var lib = readLib(false);
+      readPerks().forEach(function (x) {
+        if (!x.active) return;
+        var info = perkInfo(x.perk, lib);
+        (map[x.lineId] = map[x.lineId] || []).push({ perk: info.effect, name: info.name, line: info.line, expires: x.expires });
+      });
+    }
+    try { cache.put('perks:v1', JSON.stringify(map), 600); } catch (e) { }
+  }
+  var now = Date.now();
+  var stealOk = null;
+  return (map[lineId] || []).filter(function (x) {
+    if (x.perk === 'exkey') { if (stealOk === null) stealOk = stealAllowed(lineId); if (!stealOk) return false; }   // 前夫的備份鑰匙：沒開放、不在試玩名單就先不給（網頁才不會跳「口袋裡多了一把」）
+    return PERK_TYPES[x.perk] && PERK_TYPES[x.perk].live && (!x.expires || x.expires > now);
+  });
 }
 var COMPANY_STAGES = [
   { seats: 3, base: 14.3, cost: 0, inject: 33000 },
@@ -706,5 +1067,11 @@ function islandBoard() {
   });
   return out;
 }
-return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockNow, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportNow, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION };
+function visitTesters() {
+  var v = PropertiesService.getScriptProperties().getProperty('VISIT_TESTERS') || '';
+  return v.split(/[\s,，、]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(function (x) { return /^[0-9a-f]{12}$/.test(x); });
+}
+var STEAL_OPEN = true;             // 2026-12-07 15:44 使用者說「上線」（要下架跟 xiaodao.html 的 STEAL_OPEN 一起改 false）。以前：關著的時候只有 VISIT_TESTERS 名單裡的人用得到；admin 發鑰匙不受開關限制
+function stealAllowed(lineId) { return STEAL_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockNow, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportNow, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION, walletSync, lineLogin, lineLogout, profileSet, playersSheet, LINE_LOGIN_CHANNEL_ID };
 }
