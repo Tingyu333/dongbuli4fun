@@ -34,7 +34,7 @@ function fakeSheet(rows) {
 
 // CacheService 的替身：只留「每小時最多幾次」的計數，其他一律當作沒有（D1 很快，直接讀）。
 // 計數記在這個 Worker 的記憶體，重開就歸零、各地分開算：只是防網頁出錯時一直狂送，不用很準。
-const LIMIT = /^(walletSync|lineLogins|profile|gate|[a-z]+Rows):/, counts = new Map();
+const LIMIT = /^(walletSync|lineLogins|profile|policy|bonusTries|gate|[a-z]+Rows):/, counts = new Map();
 export const limitCache = {
   get: k => { const c = LIMIT.test(k) && counts.get(k); return c && c.until > Date.now() ? c.v : null; },
   put(k, v, sec) { if (!LIMIT.test(k)) return; if (counts.size > 2000) counts.clear(); counts.set(k, { v: String(v), until: Date.now() + (sec || 600) * 1000 }); },
@@ -68,6 +68,8 @@ export const toRow = {
   reviews: r => [date(r.created_at), r.name, r.rating, r.message],
   wishes: r => [date(r.created_at), r.id, r.line_id, r.kind, r.text, r.status, r.reply, r.voters, !!r.hidden, date(r.replied_at)],
   policies: r => [date(r.created_at), r.id, r.line_id, r.plan, r.amount, r.rate, date(r.start_at), date(r.end_at), r.status, date(r.closed_at), blank(r.payout)],
+  bonuses: r => [date(r.created_at), r.code, r.amount, r.note, r.max, r.status],
+  bonusClaims: r => [date(r.created_at), r.code, r.device],
   jubao: r => [date(r.created_at), r.day, r.line_id, r.prize, r.kind],
   jubaoGifts: r => [date(r.created_at), r.line_id, r.n],
   matches: r => [r.id, r.no, r.date, r.time, r.start_at, r.venue, r.home, r.away, r.status, blank(r.home_sets), blank(r.away_sets), date(r.updated_at), r.manual],

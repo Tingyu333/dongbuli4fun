@@ -11,6 +11,7 @@
 | `src/d1/read.js` | 新後端的只讀請求（2026-12-13 第一批）：從 D1 撈資料 |
 | `src/d1/account.js` | LINE 登入、登出、暱稱頭像、錢包同步（2026-12-13 第二批） |
 | `src/d1/logs.js` | 十種打工、魚缸紀錄和功德紀錄（2026-12-13 第三批）：擋重送、寫進 `work_logs`、順手更新 `board_best` |
+| `src/d1/money.js` | 領紅包、聚寶盆、保險（2026-12-13 第四批）。相關的表要跟玩家在同一個 batch 讀，原因寫在檔案最上面 |
 | `src/d1/worklog.js` | 試算表的一列 → `work_logs` 的一列，匯入工具和新後端共用 |
 | `src/d1/book.js` | 會寫資料的請求共用的：撈資料 → 跑 `Code.gs` 原本的函式 → 有變的格子換成 SQL，一筆交易寫進 D1。兩支手機同時寫靠 `players.rev` 版本號，撞到就重讀重算。**所有會改 `players` 的程式都要經過這裡** |
 | `src/d1/host.js` | 把 D1 的列排成試算表的樣子，餵給 `rules.gen.js` |
@@ -22,6 +23,7 @@
 | `tools/harness.mjs` | 比對用的場地：假試算表跑整份 `Code.gs`，本機 SQLite 跑這個 Worker |
 | `tools/compare_wallet.mjs` | 登入、錢包的新舊比對：隨機送幾千包，最後每個玩家存進去的每一欄都比；再測同時送、重送、寫到一半失敗 |
 | `tools/compare_logs.mjs` | 打工、功德紀錄的新舊比對：中途一直比整個排行榜，最後比存進去的每一筆；再測同時送、隔很久重送 |
+| `tools/compare_money.mjs` | 領紅包、聚寶盆、保險的新舊比對：亂數兩邊用同一顆種子；再測同時投保、同時領、搶紅包 |
 | `tools/compare.mjs` | 只讀請求的新舊比對：同一份真資料、同一個時間，整份 `Code.gs` 和這個 Worker 各跑一次，回的內容要一字不差。不連網、不動線上資料 |
 
 ## 把試算表匯進 D1（本機先試）
@@ -49,7 +51,7 @@ npx wrangler@4 d1 execute dongbuli-test --local --file data/import.sql
 
 ## 改了 `Code.gs` 之後（搬家期間）
 
-已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`、`lineLogin`、`lineLogout`、`profile`、`walletSync`、`washLog` 等十種打工和魚缸紀錄、`gongdeLog`，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這四行，再重新部署 Worker：
+已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`、`lineLogin`、`lineLogout`、`profile`、`walletSync`、`washLog` 等十種打工和魚缸紀錄、`gongdeLog`、`bonusClaim`、`jubaoDraw`、`policyBuy`、`policyClaim`、`policyCancel`，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這五行，再重新部署 Worker：
 
 ```bash
 cd worker && node tools/gen_rules.mjs
@@ -67,6 +69,10 @@ cd worker && node tools/compare_wallet.mjs data/dongbuli-export-日期.json data
 cd worker && node tools/compare_logs.mjs data/dongbuli-export-日期.json data/import.sql
 ```
 
+```bash
+cd worker && node tools/compare_money.mjs data/dongbuli-export-日期.json data/import.sql
+```
+
 算法會自己跟上；多了欄位、分頁、指令碼屬性的話，還要改 `migrations/`、`tools/sheets2sql.mjs`、`src/d1/`。
 
 部署先上預覽版（不接玩家的流量）測過再換正式：`npx wrangler@4 versions upload` 會給一個預覽網址，沒問題再 `npx wrangler@4 versions deploy 版本編號@100%`。
@@ -77,7 +83,7 @@ cd worker && node tools/compare_logs.mjs data/dongbuli-export-日期.json data/i
 
 - 手機上的存檔整份分開（`localStorage` 每個名字前面加 `d1test:`），所以要重新 LINE 登入，真的錢包、存檔不會動到。
 - 錢是最後一次匯入那天的數字，重匯就蓋掉。
-- 還沒搬的功能會失敗（例如刮聚寶盆、買股票、公司、小島），那是正常的。
+- 還沒搬的功能會失敗（例如買股票、押運動、公司、小島、主人在後台發紅包），那是正常的。
 
 ## 規矩
 

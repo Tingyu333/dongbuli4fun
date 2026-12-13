@@ -19,6 +19,7 @@ const ROOTS = [
   'policyBook', 'jubaoStatus', 'clampGuests', 'BACKEND_VERSION',
   'walletSync', 'lineLogin', 'lineLogout', 'profileSet', 'playersSheet', 'LINE_LOGIN_CHANNEL_ID',
   'washLog', 'cleanLog', 'farmLog', 'wifiLog', 'zaocanLog', 'dessertLog', 'stackLog', 'mineLog', 'fishLog', 'shipLog', 'gongdeLog',
+  'bonusClaim', 'cleanBonusCode', 'jubaoDraw', 'JUBAO_HEADERS', 'JUBAO_GIFT_HEADERS', 'policyBuy', 'policyClaim', 'policyCancel', 'POLICY_HEADERS',
   'WASH_HEADERS', 'CLEAN_HEADERS', 'FARM_HEADERS', 'WIFI_HEADERS', 'ZAOCAN_HEADERS', 'DESSERT_HEADERS', 'STACK_HEADERS', 'MINE_HEADERS', 'FISH_HEADERS', 'SHIP_HEADERS', 'GONGDE_HEADERS',
 ];
 // Worker 給的：Google 的服務、會讀寫試算表又不能照搬的

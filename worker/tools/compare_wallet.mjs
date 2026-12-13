@@ -5,7 +5,7 @@
 // 2. 同時：只跑新後端，很多支手機同時送，一塊錢都不能少、重送不能多加、不能開出兩個帳號
 // 亂數固定，每次跑的內容一樣。
 
-import { clock, db, env, sheetsData, askOld, askNew, diff } from './harness.mjs';
+import { clock, db, env, askOld, askNew, diff, playersDiff } from './harness.mjs';
 import { run, loadPlayer } from '../src/d1/book.js';
 
 let seed = 20261213;
@@ -63,13 +63,8 @@ for (let i = 0; i < N; i++) {
 console.log('');
 Object.entries(tally).forEach(([k, s]) => ok(k, !s.bad, `${s.n} 次${s.err ? `，其中 ${s.err} 次兩邊都不收` : ''}${s.dup ? `，${s.dup} 次認出是重送` : ''}${s.bad ? `，${s.bad} 次不一樣` : ''}`));
 
-const J = (v, d) => { try { return JSON.parse(v || '') ?? d; } catch { return d; } }, num = v => Number(v) || 0;
-const oldState = Object.fromEntries(sheetsData.Players.slice(1).map(r => [r[1], { name: String(r[2] ?? ''), picture: String(r[3] ?? ''), money: num(r[4]), spent: num(r[5]), earned: J(r[6], {}), updated: +r[7], gongde: J(r[8], {}), shop: J(r[9], {}), stock: J(r[11], {}), nick: String(r[12] ?? ''), avatar: String(r[13] ?? ''), coin: J(r[14], {}) }]));
-const newState = {};
-db.prepare('SELECT * FROM players').all().forEach(r => { newState[r.line_id] = { name: r.name, picture: r.picture, money: r.money, spent: r.spent, earned: {}, updated: r.updated_at, gongde: J(r.gongde), shop: J(r.shop), stock: J(r.stock), nick: r.nick, avatar: r.avatar, coin: J(r.coin) }; });
-db.prepare('SELECT * FROM player_earned').all().forEach(r => { newState[r.line_id].earned[r.kind] = { times: r.times, total: r.total, best: r.best }; });
-const sd = diff(oldState, newState);
-ok('最後存進去的每個玩家、每一欄', !sd.length, `${Object.keys(newState).length} 個玩家，總共 $${Object.values(newState).reduce((t, p) => t + p.money, 0).toLocaleString()}`);
+const { differ: sd, list } = playersDiff();
+ok('最後存進去的每個玩家、每一欄', !sd.length, `${list.length} 個玩家，總共 $${list.reduce((t, p) => t + p.money, 0).toLocaleString()}`);
 sd.slice(0, 12).forEach(x => console.log('    ' + x));
 
 // ===== 2. 同時 =====

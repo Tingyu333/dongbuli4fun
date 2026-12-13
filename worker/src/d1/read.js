@@ -1,6 +1,6 @@
 // 新後端：只讀的請求（2026-12-13，第一批）。資料從 D1 撈，怎麼算用 rules.gen.js（從 Code.gs 抽的）。
 // 每個函式：(env, input) → 回給網頁的物件，格式要跟 Code.gs 一字不差（用 tools/compare.mjs 比）。
-import { rulesWith, toRow } from './host.js';
+import { rulesWith, toRow, Utilities } from './host.js';
 
 const R0 = rulesWith();   // 只拿常數和純計算（不碰資料的）
 const rows = res => res.results;
@@ -91,10 +91,10 @@ export async function jubaoStatus(env, input) {
   const me = await sessionUser(env, input.session);
   if (!me) return { result: 'unauthorized' };
   const [j, g] = await env.DB.batch([
-    env.DB.prepare('SELECT * FROM jubao WHERE line_id = ? ORDER BY id DESC LIMIT 60').bind(me),
+    env.DB.prepare('SELECT * FROM jubao WHERE line_id = ? AND day = ? ORDER BY id').bind(me, Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd')),
     env.DB.prepare('SELECT * FROM jubao_gifts WHERE line_id = ?').bind(me),
   ]);
-  return rulesWith({ sheets: { Jubao: rows(j).reverse().map(toRow.jubao), JubaoGifts: rows(g).map(toRow.jubaoGifts) }, over: { sessionUser: () => me } }).jubaoStatus(input);
+  return rulesWith({ sheets: { Jubao: rows(j).map(toRow.jubao), JubaoGifts: rows(g).map(toRow.jubaoGifts) }, over: { sessionUser: () => me } }).jubaoStatus(input);
 }
 
 // ===== 行情（公開）=====

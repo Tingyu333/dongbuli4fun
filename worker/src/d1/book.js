@@ -38,6 +38,19 @@ const json = (v, d) => { try { return JSON.parse(v || '') ?? d; } catch { return
 const COLS = {   // 試算表第幾欄 → [D1 欄位, 怎麼轉]
   Players: { 0: ['created_at', ms], 1: ['line_id', text], 2: ['name', text], 3: ['picture', text], 4: ['money', whole], 5: ['spent', whole], 7: ['updated_at', ms], 8: ['gongde', v => text(v) || '{}'], 9: ['shop', v => text(v) || '{}'], 11: ['stock', v => text(v) || '{}'], 12: ['nick', text], 13: ['avatar', text], 14: ['coin', v => text(v) || '{}'] },
   Sessions: { 0: ['created_at', ms], 1: ['session', text], 2: ['line_id', text], 3: ['last_used', ms] },
+  Policies: { 0: ['created_at', ms], 1: ['id', text], 2: ['line_id', text], 3: ['plan', text], 4: ['amount', whole], 5: ['rate', Number], 6: ['start_at', ms], 7: ['end_at', ms], 8: ['status', text], 9: ['closed_at', ms], 10: ['payout', whole] },
+  Jubao: { 0: ['created_at', ms], 1: ['day', text], 2: ['line_id', text], 3: ['prize', whole], 4: ['kind', text] },
+  JubaoGifts: { 0: ['created_at', ms], 1: ['line_id', text], 2: ['n', whole], 3: ['note', text], 4: ['key', text] },
+};
+// 玩家以外的分頁寫到哪張表。key：改舊的列時用哪一欄找（沒寫的只能加新的列）；insert：加的時候要多檢查的
+const TABLES = {
+  Sessions: { table: 'sessions' },
+  Policies: { table: 'policies', key: 1 },
+  Jubao: { table: 'jubao' },
+  JubaoGifts: { table: 'jubao_gifts' },
+  // 紅包：寫的那一刻還有剩、還沒收回才算，不然時間寫成 NULL 讓整包失敗、重讀（很多人同時搶最後一份）
+  BonusClaims: { insert: (db, [at, code, device]) => db.prepare(`INSERT INTO bonus_claims (code, device, created_at) VALUES (?1, ?2,
+    CASE WHEN (SELECT count(*) FROM bonus_claims WHERE code = ?1) < (SELECT max FROM bonuses WHERE code = ?1 AND status = 'open') THEN ?3 END)`).bind(code, device, ms(at)) },
 };
 
 function insert(db, table, cols, cells) {
@@ -73,24 +86,35 @@ function playerSql(db, sheet, revs) {
   });
   return out;
 }
-function appendSql(db, sheet, name, table) {
-  return sheet.rows.filter(r => !r.was).map(r => insert(db, table, COLS[name], r.now));
+function tableSql(db, sheet, name) {
+  const T = TABLES[name], C = COLS[name], out = [];
+  sheet.rows.forEach(({ was, now }) => {
+    if (!was) return out.push(T.insert ? T.insert(db, now) : insert(db, T.table, C, now));
+    const changed = Object.keys(now).filter(i => !same(was[i] ?? '', now[i] ?? ''));
+    if (!changed.length) return;
+    if (T.key === undefined || changed.includes(String(T.key)) || changed.some(i => !C[i])) throw new Error(`${name} 不能改舊的列`);
+    out.push(db.prepare(`UPDATE ${T.table} SET ${changed.map(i => C[i][0] + ' = ?').join(', ')} WHERE ${C[T.key][0]} = ?`).bind(...changed.map(i => C[i][1](now[i])), was[T.key]));
+  });
+  return out;
 }
 
 // ===== 撈一個玩家（錢包、道具）=====
 const PLAYER_HEAD = ['created', 'line_id', 'name', 'picture', 'money', 'spent', 'earned', 'updated', 'gongde', 'shop', 'syncs', 'stock', 'nick', 'avatar', 'coin'];
-export async function loadPlayer(env, lineId, sid) {
-  const db = env.DB, [p, e, s, k, lib, kv] = (await db.batch([
+// extra：要一起讀的其他查詢（同一個 batch 才是同一個時間點），結果放在回傳的 extra
+export async function loadPlayer(env, lineId, sid, extra = []) {
+  const db = env.DB, [p, e, s, k, lib, kv, ...more] = (await db.batch([
     db.prepare('SELECT * FROM players WHERE line_id = ?').bind(lineId),
     db.prepare('SELECT kind, times, total, best FROM player_earned WHERE line_id = ?').bind(lineId),
     db.prepare('SELECT sid FROM wallet_syncs WHERE line_id = ? AND sid = ?').bind(lineId, String(sid || '')),   // 只問這一包送過沒
     db.prepare('SELECT * FROM perks WHERE line_id = ? ORDER BY rowid').bind(lineId),
     db.prepare('SELECT * FROM perk_lib ORDER BY rowid'),
     db.prepare("SELECT key, value FROM kv WHERE key = 'VISIT_TESTERS'"),
+    ...extra,
   ])).map(r => r.results);
   const earned = {};
   e.forEach(r => { earned[r.kind] = { times: r.times, total: r.total, best: r.best }; });
   return {
+    extra: more,
     revs: Object.fromEntries(p.map(r => [r.line_id, r.rev])),
     sheets: {
       Players: new Sheet(PLAYER_HEAD, p.map(r => toRow.players(r, earned, s.map(x => x.sid)))),
@@ -107,7 +131,7 @@ export async function run(env, load, over, work) {
   return attempt(env, async () => {
     const { revs, sheets, props } = await load();
     const out = work(rulesWith({ sheets, props, over: { withLock: fn => fn(), ...over } }));
-    return { out, sql: [...playerSql(env.DB, sheets.Players, revs), ...appendSql(env.DB, sheets.Sessions, 'Sessions', 'sessions')] };
+    return { out, sql: [...playerSql(env.DB, sheets.Players, revs), ...Object.keys(sheets).filter(n => TABLES[n] && sheets[n] instanceof Sheet).flatMap(n => tableSql(env.DB, sheets[n], n))] };
   });
 }
 // step()：讀、算，回 { out, sql }。有人搶先寫就整個重來，最多六次；還是不行就請網頁等一下再送（錢包、紀錄重送都不會多算）
