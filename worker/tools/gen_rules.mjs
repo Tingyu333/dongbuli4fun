@@ -18,10 +18,12 @@ const ROOTS = [
   'sportQuoteData', 'sportNow', 'sportReadMatchesSheet', 'sportReadBetsSheet', 'SPORT_SHOW_PAST_MS', 'SPORT_SHOW_NEXT_MS',
   'policyBook', 'jubaoStatus', 'clampGuests', 'BACKEND_VERSION',
   'walletSync', 'lineLogin', 'lineLogout', 'profileSet', 'playersSheet', 'LINE_LOGIN_CHANNEL_ID',
+  'washLog', 'cleanLog', 'farmLog', 'wifiLog', 'zaocanLog', 'dessertLog', 'stackLog', 'mineLog', 'fishLog', 'shipLog', 'gongdeLog',
+  'WASH_HEADERS', 'CLEAN_HEADERS', 'FARM_HEADERS', 'WIFI_HEADERS', 'ZAOCAN_HEADERS', 'DESSERT_HEADERS', 'STACK_HEADERS', 'MINE_HEADERS', 'FISH_HEADERS', 'SHIP_HEADERS', 'GONGDE_HEADERS',
 ];
 // Worker 給的：Google 的服務、會讀寫試算表又不能照搬的
 const SERVICES = ['SpreadsheetApp', 'CacheService', 'PropertiesService', 'LockService', 'UrlFetchApp', 'Utilities'];
-const HOST = ['sessionUser', 'loadBoardState', 'boardScan', 'saveBoardState', 'boardCacheGet', 'boardCachePut', 'stockRows', 'stockReadNews', 'coinChunk', 'withLock', 'verifyLineToken', 'dropSession'];
+const HOST = ['sessionUser', 'loadBoardState', 'boardScan', 'saveBoardState', 'boardCacheGet', 'boardCachePut', 'stockRows', 'stockReadNews', 'coinChunk', 'withLock', 'verifyLineToken', 'dropSession', 'logGate'];
 
 const SRC = fileURLToPath(new URL('../../apps-script/Code.gs', import.meta.url));
 const OUT = fileURLToPath(new URL('../src/rules.gen.js', import.meta.url));

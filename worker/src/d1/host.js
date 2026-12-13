@@ -34,8 +34,8 @@ function fakeSheet(rows) {
 
 // CacheService 的替身：只留「每小時最多幾次」的計數，其他一律當作沒有（D1 很快，直接讀）。
 // 計數記在這個 Worker 的記憶體，重開就歸零、各地分開算：只是防網頁出錯時一直狂送，不用很準。
-const LIMIT = /^(walletSync|lineLogins|profile):/, counts = new Map();
-const limitCache = {
+const LIMIT = /^(walletSync|lineLogins|profile|gate|[a-z]+Rows):/, counts = new Map();
+export const limitCache = {
   get: k => { const c = LIMIT.test(k) && counts.get(k); return c && c.until > Date.now() ? c.v : null; },
   put(k, v, sec) { if (!LIMIT.test(k)) return; if (counts.size > 2000) counts.clear(); counts.set(k, { v: String(v), until: Date.now() + (sec || 600) * 1000 }); },
   getAll: () => ({}), putAll() {}, remove: k => { counts.delete(k); },

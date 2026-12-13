@@ -12,6 +12,7 @@
 // 不認得的分頁、轉不過去的列、重複的列都會列在最後，不會默默丟掉。
 
 import fs from 'node:fs';
+import { workRow, WORK_GAMES as WORK } from '../src/d1/worklog.js';
 import { rulesWith } from '../src/d1/host.js';   // 排行榜怎麼挑最佳成績、人數怎麼算，用 Code.gs 抽出來的同一份
 
 const [, , IN, OUT] = process.argv;
@@ -86,11 +87,6 @@ function put(name, cols, pk, row, uniq) {
   t.rows.push(row);
 }
 const body = rows => (rows || []).slice(1).filter(r => r && r.some(v => str(v) !== ''));
-// 照標題列轉成 { 標題: 值 }（打工紀錄的欄位常常往後加，用標題對比較穩）
-const byHead = rows => {
-  const head = (rows[0] || []).map(h => str(h).trim());
-  return body(rows).map(r => { const o = {}; head.forEach((h, i) => { if (h) o[h] = r[i]; }); return o; });
-};
 
 // ===== 各分頁 =====
 const now = Date.now();
@@ -155,19 +151,14 @@ H.Reviews = rows => body(rows).forEach(r => {
 });
 
 // 打工、魚缸、功德紀錄 → work_logs
-const WORK = { Washes: 'wash', Cleans: 'clean', Farms: 'farm', Wifis: 'wifi', Zaocans: 'zaocan', Desserts: 'dessert', Stacks: 'stack', Ships: 'ship', Mines: 'mine', Fishes: 'fish', Gongde: 'gongde' };
-const WORK_COMMON = new Set(['timestamp', 'at', 'line_id', 'device', 'grade', 'mode', 'ms']);
 const workRows = [];   // 先收齊（含封存的），照時間排好再給 id
 const boardBest = {};    // 遊戲 → line_id → 最佳成績（排行榜用，照 Code.gs 的 BOARD_SOURCES 併，封存的也算）
 function work(sheet, rows, from) {
   const game = WORK[sheet], src = RULES.BOARD_SOURCES[sheet];
   if (src) body(rows).forEach(r => src.merge(boardBest[game] ||= {}, Array.from({ length: src.cols }, (_, i) => cell(r[i] ?? ''))));
-  byHead(rows).forEach(o => {
-    const created = ms(o.timestamp), at = ms(o.at) ?? created;
-    if (created == null && at == null) return report.bad.push(`${from || sheet} 沒有時間的列`);
-    const total = game === 'gongde' ? int(o.amount) : int(o.total), data = {};
-    Object.keys(o).forEach(k => { if (WORK_COMMON.has(k) || (k === 'total' && game !== 'gongde')) return; const v = o[k]; data[k] = isT(v) ? v.$t : v === '' ? undefined : v; });
-    workRows.push({ game, line_id: str(o.line_id), device: str(o.device), at: at ?? created, created_at: created ?? at, total, grade: str(o.grade), mode: str(o.mode), ms: int(o.ms), data: JSON.stringify(data) });
+  body(rows).forEach(r => {
+    const w = workRow(game, rows[0], r.map(cell));
+    if (w) workRows.push(w); else report.bad.push(`${from || sheet} 沒有時間的列`);
   });
 }
 Object.keys(WORK).forEach(s => { H[s] = rows => work(s, rows); });

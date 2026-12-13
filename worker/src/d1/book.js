@@ -103,12 +103,17 @@ export async function loadPlayer(env, lineId, sid) {
 
 // ===== 讀 → 算 → 寫 =====
 // load()：撈資料，回 { revs, sheets, props }；work(R)：跑原本的函式，回要給網頁的內容；over：換掉的函式
-// 有人搶先寫就重來，最多六次；還是不行就請網頁等一下再送（錢包同步有編號，重送不會多加）
 export async function run(env, load, over, work) {
-  for (let i = 0; i < 6; i++) {
+  return attempt(env, async () => {
     const { revs, sheets, props } = await load();
     const out = work(rulesWith({ sheets, props, over: { withLock: fn => fn(), ...over } }));
-    const sql = [...playerSql(env.DB, sheets.Players, revs), ...appendSql(env.DB, sheets.Sessions, 'Sessions', 'sessions')];
+    return { out, sql: [...playerSql(env.DB, sheets.Players, revs), ...appendSql(env.DB, sheets.Sessions, 'Sessions', 'sessions')] };
+  });
+}
+// step()：讀、算，回 { out, sql }。有人搶先寫就整個重來，最多六次；還是不行就請網頁等一下再送（錢包、紀錄重送都不會多算）
+export async function attempt(env, step) {
+  for (let i = 0; i < 6; i++) {
+    const { out, sql } = await step();
     if (!sql.length) return out;
     try { await env.DB.batch(sql); return out; } catch (e) {
       if (!/constraint/i.test(String(e?.message || e))) throw e;

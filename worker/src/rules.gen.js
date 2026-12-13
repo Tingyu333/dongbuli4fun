@@ -1,11 +1,11 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-13a，157 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-13a，232 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
-export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession"];
+export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate"];
 export function makeRules(host) {
 var _wv = function (v) { return v; }, _w1 = _wv, _wn = _wv, _wc = function () {};
-var SpreadsheetApp = host.SpreadsheetApp, CacheService = host.CacheService, PropertiesService = host.PropertiesService, LockService = host.LockService, UrlFetchApp = host.UrlFetchApp, Utilities = host.Utilities, sessionUser = host.sessionUser, loadBoardState = host.loadBoardState, boardScan = host.boardScan, saveBoardState = host.saveBoardState, boardCacheGet = host.boardCacheGet, boardCachePut = host.boardCachePut, stockRows = host.stockRows, stockReadNews = host.stockReadNews, coinChunk = host.coinChunk, withLock = host.withLock, verifyLineToken = host.verifyLineToken, dropSession = host.dropSession;
+var SpreadsheetApp = host.SpreadsheetApp, CacheService = host.CacheService, PropertiesService = host.PropertiesService, LockService = host.LockService, UrlFetchApp = host.UrlFetchApp, Utilities = host.Utilities, sessionUser = host.sessionUser, loadBoardState = host.loadBoardState, boardScan = host.boardScan, saveBoardState = host.saveBoardState, boardCacheGet = host.boardCacheGet, boardCachePut = host.boardCachePut, stockRows = host.stockRows, stockReadNews = host.stockReadNews, coinChunk = host.coinChunk, withLock = host.withLock, verifyLineToken = host.verifyLineToken, dropSession = host.dropSession, logGate = host.logGate;
 var COL_ID = 8;     // H
 var MAX_GUESTS = 8; // 27 樓的地板只有這麼大
 var LINE_LOGIN_CHANNEL_ID = '2012419790'; // LINE Login channel ID（公開的，不是密碼；channel secret 用不到，不要放進來）
@@ -13,6 +13,28 @@ var LINE_LOGINS_PER_HOUR = 300;  // 全站每小時最多驗證幾次 LINE 登�
 var WALLET_SYNCS_PER_HOUR = 1200; // 一個玩家每小時最多同步幾次錢包
 var WALLET_MAX = 1000000000000;  // 錢包上限一兆（小遊戲的錢，不是真的錢）
 var WALLET_START = 1000;         // 第一次來的錢
+var GONGDE_LOGS_PER_HOUR = 60;   // 一支手機每小時最多送幾次功德紀錄
+var GONGDE_ROWS_PER_HOUR = 1000; // 全站每小時最多記幾筆功德
+var WASH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次洗頭紀錄（一次最多 20 顆）
+var WASH_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾顆頭
+var CLEAN_LOGS_PER_HOUR = 60;    // 一支手機每小時最多送幾次打掃紀錄（一次最多 20 間）
+var CLEAN_ROWS_PER_HOUR = 2000;  // 全站每小時最多存幾間
+var FARM_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次菜園紀錄
+var FARM_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾輪
+var WIFI_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次蹭網紀錄
+var WIFI_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾輪
+var ZAOCAN_LOGS_PER_HOUR = 60;   // 一支手機每小時最多送幾次早餐店紀錄
+var ZAOCAN_ROWS_PER_HOUR = 2000; // 全站每小時最多存幾天（一輪 75 秒算一天）
+var DESSERT_LOGS_PER_HOUR = 60;  // 一支手機每小時最多送幾次甜點店紀錄
+var DESSERT_ROWS_PER_HOUR = 2000;
+var STACK_LOGS_PER_HOUR = 60;    // 一支手機每小時最多送幾次疊巢紀錄
+var STACK_ROWS_PER_HOUR = 2000;
+var MINE_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次礦坑紀錄（一關一筆，一次最多 20 關）
+var MINE_ROWS_PER_HOUR = 3000;
+var FISH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次魚缸紀錄（一缸一筆，2026-12-04 先準備好，網頁還沒接）
+var FISH_ROWS_PER_HOUR = 2000;
+var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
+var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 var BACKEND_VERSION = '2026-12-13a';
 function readBookings(sheet) {
   var rows = sheet.getDataRange().getValues();
@@ -407,6 +429,82 @@ function walletSync(input) {
 }
 function toDateStr(value) {
   return value instanceof Date ? Utilities.formatDate(value, 'Asia/Taipei', 'yyyy-MM-dd') : value;
+}
+var WASH_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'who', 'style', 'total', 'grade',
+  'squeeze', 'rub', 'scratch', 'style_score', 'pat', 'pumps', 'want', 'drip', 'coverage', 'rub_ms',
+  'hits', 'force', 'shape', 'strokes', 'pat_marks', 'face_pokes', 'ear_pokes', 'order', 'order_done',
+  'wage', 'tip', 'order_tip', 'ms', 'login', 'extra'];
+function washesSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Washes');
+  if (!sheet) {
+    sheet = ss.insertSheet('Washes');
+    sheet.appendRow(_w1(WASH_HEADERS, 'washesSheet'));
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+function washNum(v, min, max) {
+  var n = Number(v);
+  if (!isFinite(n)) return '';
+  return Math.max(min, Math.min(max, Math.round(n * 100) / 100));
+}
+function washText(v, max) {
+  return asText(String(v == null ? '' : v).replace(/[\r\n\t]/g, ' ').slice(0, max));
+}
+function washKey(v) {
+  v = String(v || '');
+  return /^[a-z]{1,12}$/.test(v) ? v : '';
+}
+function washRow(r, now, lineId, device) {
+  if (!r || typeof r !== 'object') return null;
+  var at = new Date(r.at);
+  if (isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) return null;
+  var parts = r.parts || {}, pay = r.pay || {}, pokes = r.pokes || {}, order = r.order || null;
+  var want = Array.isArray(r.want) ? r.want.slice(0, 2).map(function (x) { return washNum(x, 0, 20); }).join('-') : '';
+  var extra = { cat: !!r.cat, dog: !!r.dog, glasses: washKey(r.glasses), mustache: !!r.mustache, freckles: !!r.freckles };
+  return [
+    now, at, lineId || '', device,
+    washText(r.who, 30), washKey(r.style), washNum(r.total, 0, 100), washText(r.grade, 2),
+    washNum(parts.squeeze, 0, 15), washNum(parts.rub, 0, 25), washNum(parts.scratch, 0, 30), washNum(parts.style, 0, 10), washNum(parts.pat, 0, 20),
+    washNum(r.pumps, 0, 20), want, !!r.drip, washNum(r.coverage, 0, 1), r.rubMs == null ? '' : washNum(r.rubMs, 0, 60000),
+    washNum(r.hits, 0, 14), washText(r.force, 20), washKey(r.shape), washNum(r.strokes, 0, 200), washText(r.patMarks, 8),
+    washNum(pokes.face, 0, 999), washNum(pokes.ear, 0, 999),
+    order ? washKey(order.id) : '', order ? !!order.done : '',
+    washNum(pay.wage, 0, 100000), washNum(pay.tip, 0, 100000), washNum(pay.order, 0, 100000),
+    washNum(r.ms, 0, 3600000), !!r.login, JSON.stringify(extra)
+  ];
+}
+function washLog(input) {
+  var device = String(input.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (device.length < 8) return { result: 'error', error: '沒有裝置代號' };
+  var recs = Array.isArray(input.recs) ? input.recs.slice(0, 20) : [];
+  if (!recs.length) return { result: 'success', saved: 0 };
+
+  var cache = CacheService.getScriptCache();
+  var hour = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var allKey = 'washRows' + ':' + hour, gate = logGate('wash', device, hour);
+  var devCount = gate.n, allCount = Number(cache.get(allKey) || 0);
+  if (devCount >= WASH_LOGS_PER_HOUR) return { result: 'error', error: '這小時送太多次了' };
+  if (allCount + recs.length > WASH_ROWS_PER_HOUR) return { result: 'error', error: '這小時全站洗太多頭了' };
+  gate.count();
+
+  var lineId = input.session ? sessionUser(input.session) : null;  // 通行證不對就當沒登入，照樣存
+  var now = new Date(), rows = [], skipped = 0;
+  recs.forEach(function (r) {
+    var row = washRow(r, now, lineId, device);
+    if (!row) { skipped++; return; }
+    if (gate.seen(row[1].getTime())) { skipped++; return; }   // 同一支手機重送的同一輪，不要存兩次
+    rows.push(row);
+  });
+  if (rows.length) {
+    // appendRow 不排隊也不會兩個人寫到同一列（一次通常只有一顆）
+    var sheet = washesSheet();
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'washLog')); });
+    cache.put(allKey, String(allCount + rows.length), 3600);
+  }
+  gate.save();
+  return { result: 'success', saved: rows.length, skipped: skipped };
 }
 function mergeTopScore(totalCol, msCol) {
   return function (best, r) {
@@ -810,6 +908,604 @@ function sportQuoteData(matches, bets, now) {
   return { now: now, weekEnd: sportWeekEnd(now), matches: list, fetchedAt: Number(props.getProperty('sportFullAt') || 0), error: props.getProperty('sportError') || '',
     rules: { seed: SPORT_SEED, min: SPORT_MIN, max: SPORT_MAX, matchMax: SPORT_MATCH_MAX, picks: SPORT_PICKS } };
 }
+var FARM_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'total', 'sales', 'bonus', 'grade',
+  'small', 'mid', 'big', 'giant', 'heart', 'snapped', 'bent', 'sweet', 'ticket', 'mole', 'wiggles', 'helpers', 'ms', 'login', 'mole_free', 'len', 'shop', 'stall'];
+function farmsSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Farms');
+  if (!sheet) {
+    sheet = ss.insertSheet('Farms');
+    sheet.appendRow(_w1(FARM_HEADERS, 'farmsSheet'));
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < FARM_HEADERS.length) {
+    // 舊分頁後來加了欄位（W mole_free）：把標題補上
+    sheet.getRange(1, 1, 1, FARM_HEADERS.length).setValues(_wv([FARM_HEADERS], 'farmsSheet'));
+  }
+  return sheet;
+}
+function farmRow(r, now, lineId, device) {
+  if (!r || typeof r !== 'object') return null;
+  var at = new Date(r.at);
+  if (isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) return null;
+  var n = function (v) { return washNum(v, 0, 999); };
+  var shop = {};
+  if (r.shop && typeof r.shop === 'object') Object.keys(r.shop).slice(0, 20).forEach(function (k) { if (/^[a-z]{1,16}$/.test(k)) shop[k] = washNum(r.shop[k], 0, 10); });
+  return [
+    now, at, lineId || '', device,
+    washNum(r.total, 0, 100000), washNum(r.sales, -10000, 100000), washNum(r.bonus, 0, 10000), washText(r.grade, 2),
+    n(r.small), n(r.mid), n(r.big), n(r.giant), n(r.heart), n(r.snapped), n(r.bent), n(r.sweet), n(r.ticket), n(r.mole),
+    washNum(r.wiggles, 0, 100000), washNum(r.helpers, 0, 10), washNum(r.ms, 0, 3600000), !!r.login, n(r.mole_free),
+    washNum(r.len, 0, 3600), JSON.stringify(shop), washNum(r.stall, 0, 100000)
+  ];
+}
+function farmLog(input) {
+  var device = String(input.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (device.length < 8) return { result: 'error', error: '沒有裝置代號' };
+  var recs = Array.isArray(input.recs) ? input.recs.slice(0, 20) : [];
+  if (!recs.length) return { result: 'success', saved: 0 };
+
+  var cache = CacheService.getScriptCache();
+  var hour = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var allKey = 'farmRows' + ':' + hour, gate = logGate('farm', device, hour);
+  var devCount = gate.n, allCount = Number(cache.get(allKey) || 0);
+  if (devCount >= FARM_LOGS_PER_HOUR) return { result: 'error', error: '這小時送太多次了' };
+  if (allCount + recs.length > FARM_ROWS_PER_HOUR) return { result: 'error', error: '這小時全站拔太多輪了' };
+  gate.count();
+
+  var lineId = input.session ? sessionUser(input.session) : null;
+  var now = new Date(), rows = [], skipped = 0;
+  recs.forEach(function (r) {
+    var row = farmRow(r, now, lineId, device);
+    if (!row) { skipped++; return; }
+    if (gate.seen(row[1].getTime())) { skipped++; return; }   // 同一支手機重送的同一輪，不要存兩次
+    rows.push(row);
+  });
+  if (rows.length) {
+    var sheet = farmsSheet();
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'farmLog')); });
+    cache.put(allKey, String(allCount + rows.length), 3600);
+  }
+  gate.save();
+  return { result: 'success', saved: rows.length, skipped: skipped };
+}
+var WIFI_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'total', 'sales', 'wifi_ms', 'episodes', 'drama', 'strikes',
+  'looks', 'dodged', 'fakes', 'connects', 'perfect', 'grade', 'ms', 'login', 'boost_ms', 'max_mult', 'mode', 'season',
+  'recovered', 'phones', 'glances', 'routers', 'idle_end', 'shop', 'breads', 'antenna', 'fine', 'rices'];
+function wifisSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Wifis');
+  if (!sheet) {
+    sheet = ss.insertSheet('Wifis');
+    sheet.appendRow(_w1(WIFI_HEADERS, 'wifisSheet'));
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < WIFI_HEADERS.length) {
+    // 舊分頁後來加了欄位（U mode、V season，W～AE 無盡模式的細節和道具）：把標題補上
+    sheet.getRange(1, 1, 1, WIFI_HEADERS.length).setValues(_wv([WIFI_HEADERS], 'wifisSheet'));
+  }
+  return sheet;
+}
+function wifiRow(r, now, lineId, device) {
+  if (!r || typeof r !== 'object') return null;
+  var at = new Date(r.at);
+  if (isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) return null;
+  var n = function (v) { return washNum(v, 0, 999); };
+  var shop = {};
+  if (r.shop && typeof r.shop === 'object') Object.keys(r.shop).slice(0, 20).forEach(function (k) { if (/^[a-z]{1,16}$/.test(k)) shop[k] = washNum(r.shop[k], 0, 10); });
+  return [
+    now, at, lineId || '', device,
+    washNum(r.total, 0, 100000), washNum(r.sales, -10000, 100000), washNum(r.wifi_ms, 0, 3600000), n(r.episodes), washText(r.drama, 20),
+    n(r.strikes), n(r.looks), n(r.dodged), n(r.fakes), n(r.connects), !!r.perfect, washText(r.grade, 2), washNum(r.ms, 0, 3600000), !!r.login,
+    washNum(r.boost_ms, 0, 3600000), Math.round(washNum((r.max_mult || 1) * 10, 10, 50)) / 10,
+    r.mode === 'endless' ? 'endless' : 'normal', n(r.season),
+    n(r.recovered), n(r.phones), n(r.glances), n(r.routers), !!r.idle_end,
+    JSON.stringify(shop), n(r.breads), washNum(r.antenna, 0, 100000), washNum(r.fine, -100000, 0), n(r.rices)
+  ];
+}
+function wifiLog(input) {
+  var device = String(input.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (device.length < 8) return { result: 'error', error: '沒有裝置代號' };
+  var recs = Array.isArray(input.recs) ? input.recs.slice(0, 20) : [];
+  if (!recs.length) return { result: 'success', saved: 0 };
+
+  var cache = CacheService.getScriptCache();
+  var hour = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var allKey = 'wifiRows' + ':' + hour, gate = logGate('wifi', device, hour);
+  var devCount = gate.n, allCount = Number(cache.get(allKey) || 0);
+  if (devCount >= WIFI_LOGS_PER_HOUR) return { result: 'error', error: '這小時送太多次了' };
+  if (allCount + recs.length > WIFI_ROWS_PER_HOUR) return { result: 'error', error: '這小時全站蹭太多輪了' };
+  gate.count();
+
+  var lineId = input.session ? sessionUser(input.session) : null;
+  var now = new Date(), rows = [], skipped = 0;
+  recs.forEach(function (r) {
+    var row = wifiRow(r, now, lineId, device);
+    if (!row) { skipped++; return; }
+    if (gate.seen(row[1].getTime())) { skipped++; return; }   // 同一支手機重送的同一輪，不要存兩次
+    rows.push(row);
+  });
+  if (rows.length) {
+    var sheet = wifisSheet();
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'wifiLog')); });
+    cache.put(allKey, String(allCount + rows.length), 3600);
+  }
+  gate.save();
+  return { result: 'success', saved: rows.length, skipped: skipped };
+}
+var ZAOCAN_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'total', 'sales', 'grade',
+  'customers', 'served', 'angry', 'items', 'tips', 'ito', 'quality', 'burnt', 'spilled', 'wrong', 'trashed',
+  'rolls_nice', 'rolls_messy', 'drinks_perfect', 'drinks_short', 'eggs_half', 'eggs_full', 'flips',
+  'fastest_ms', 'avg_wait_ms', 'ex', 'ito_wins', 'specials', 'menu', 'shop', 'ms', 'len', 'login'];
+var ZAOCAN_MENU = ['egg', 'bacon', 'cake', 'roll', 'noodle', 'milk', 'tea', 'soy'];
+var ZAOCAN_SPECIALS = ['duck', 'ito', 'ex', 'dog'];
+function zaocansSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Zaocans');
+  if (!sheet) {
+    sheet = ss.insertSheet('Zaocans');
+    sheet.appendRow(_w1(ZAOCAN_HEADERS, 'zaocansSheet'));
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < ZAOCAN_HEADERS.length) {
+    sheet.getRange(1, 1, 1, ZAOCAN_HEADERS.length).setValues(_wv([ZAOCAN_HEADERS], 'zaocansSheet'));
+  }
+  return sheet;
+}
+function zaocanCounts(obj, keys, max) {
+  var out = {};
+  if (!obj || typeof obj !== 'object') return '{}';
+  keys.forEach(function (k) { var v = washNum(obj[k], 0, max); if (v) out[k] = v; });
+  return JSON.stringify(out);
+}
+function zaocanRow(r, now, lineId, device) {
+  if (!r || typeof r !== 'object') return null;
+  var at = new Date(r.at);
+  if (isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) return null;
+  var n = function (v) { return washNum(v, 0, 999); };
+  var shop = {};
+  if (r.shop && typeof r.shop === 'object') Object.keys(r.shop).slice(0, 20).forEach(function (k) { if (/^[a-z]{1,12}$/.test(k)) shop[k] = washNum(r.shop[k], 0, 10); });
+  return [
+    now, at, lineId || '', device,
+    washNum(r.total, 0, 100000), washNum(r.sales, -10000, 100000), washText(r.grade, 2),
+    n(r.customers), n(r.served), n(r.angry), n(r.items), washNum(r.tips, 0, 100000), washNum(r.ito, 0, 100000), washNum(r.quality, 0, 100000),
+    n(r.burnt), n(r.spilled), n(r.wrong), n(r.trashed),
+    n(r.rolls_nice), n(r.rolls_messy), n(r.drinks_perfect), n(r.drinks_short), n(r.eggs_half), n(r.eggs_full), n(r.flips),
+    washNum(r.fastest_ms, 0, 600000), washNum(r.avg_wait_ms, 0, 600000), n(r.ex), n(r.ito_wins),
+    zaocanCounts(r.specials, ZAOCAN_SPECIALS, 99), zaocanCounts(r.menu, ZAOCAN_MENU, 999), JSON.stringify(shop),
+    washNum(r.ms, 0, 3600000), washNum(r.len, 0, 3600), !!r.login
+  ];
+}
+function zaocanLog(input) {
+  var device = String(input.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (device.length < 8) return { result: 'error', error: '沒有裝置代號' };
+  var recs = Array.isArray(input.recs) ? input.recs.slice(0, 20) : [];
+  if (!recs.length) return { result: 'success', saved: 0 };
+
+  var cache = CacheService.getScriptCache();
+  var hour = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var allKey = 'zaocanRows' + ':' + hour, gate = logGate('zaocan', device, hour);
+  var devCount = gate.n, allCount = Number(cache.get(allKey) || 0);
+  if (devCount >= ZAOCAN_LOGS_PER_HOUR) return { result: 'error', error: '這小時送太多次了' };
+  if (allCount + recs.length > ZAOCAN_ROWS_PER_HOUR) return { result: 'error', error: '這小時全站開太多次店了' };
+  gate.count();
+
+  var lineId = input.session ? sessionUser(input.session) : null;
+  var now = new Date(), rows = [], skipped = 0;
+  recs.forEach(function (r) {
+    var row = zaocanRow(r, now, lineId, device);
+    if (!row) { skipped++; return; }
+    if (gate.seen(row[1].getTime())) { skipped++; return; }   // 同一支手機重送的同一輪，不要存兩次
+    rows.push(row);
+  });
+  if (rows.length) {
+    var sheet = zaocansSheet();
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'zaocanLog')); });
+    cache.put(allKey, String(allCount + rows.length), 3600);
+  }
+  gate.save();
+  return { result: 'success', saved: rows.length, skipped: skipped };
+}
+var DESSERT_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'total', 'sales', 'grade',
+  'customers', 'served', 'angry', 'scrapped', 'wrong', 'missed', 'tips', 'ito', 'bubbles', 'pauses', 'rewinds', 'staff',
+  'fastest_ms', 'avg_wait_ms', 'specials', 'menu', 'shop', 'ms', 'len', 'login', 'ito_wins', 'overlap'];
+var DESSERT_MENU = ['cookie', 'cake', 'bread', 'choco', 'cream', 'pudding', 'fruit', 'sprinkle', 'whip', 'sauce', 'berry'];
+var DESSERT_SPECIALS = ['duck', 'ito', 'dog'];
+function dessertsSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Desserts');
+  if (!sheet) {
+    sheet = ss.insertSheet('Desserts');
+    sheet.appendRow(_w1(DESSERT_HEADERS, 'dessertsSheet'));
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < DESSERT_HEADERS.length) {
+    sheet.getRange(1, 1, 1, DESSERT_HEADERS.length).setValues(_wv([DESSERT_HEADERS], 'dessertsSheet'));
+  }
+  return sheet;
+}
+function dessertRow(r, now, lineId, device) {
+  if (!r || typeof r !== 'object') return null;
+  var at = new Date(r.at);
+  if (isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) return null;
+  var n = function (v) { return washNum(v, 0, 999); };
+  var shop = {};
+  if (r.shop && typeof r.shop === 'object') Object.keys(r.shop).slice(0, 20).forEach(function (k) { if (/^[a-z]{1,16}$/.test(k)) shop[k] = washNum(r.shop[k], 0, 10); });
+  return [
+    now, at, lineId || '', device,
+    washNum(r.total, 0, 100000), washNum(r.sales, -10000, 100000), washText(r.grade, 2),
+    n(r.customers), n(r.served), n(r.angry), n(r.scrapped), n(r.wrong), n(r.missed),
+    washNum(r.tips, 0, 100000), washNum(r.ito, 0, 100000), n(r.bubbles), n(r.pauses), n(r.rewinds), n(r.staff),
+    washNum(r.fastest_ms, 0, 600000), washNum(r.avg_wait_ms, 0, 600000),
+    zaocanCounts(r.specials, DESSERT_SPECIALS, 99), zaocanCounts(r.menu, DESSERT_MENU, 999), JSON.stringify(shop),
+    washNum(r.ms, 0, 3600000), washNum(r.len, 0, 3600), !!r.login, n(r.ito_wins), n(r.overlap)
+  ];
+}
+function dessertLog(input) {
+  var device = String(input.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (device.length < 8) return { result: 'error', error: '沒有裝置代號' };
+  var recs = Array.isArray(input.recs) ? input.recs.slice(0, 20) : [];
+  if (!recs.length) return { result: 'success', saved: 0 };
+  var cache = CacheService.getScriptCache();
+  var hour = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var allKey = 'dessertRows' + ':' + hour, gate = logGate('dessert', device, hour);
+  var devCount = gate.n, allCount = Number(cache.get(allKey) || 0);
+  if (devCount >= DESSERT_LOGS_PER_HOUR) return { result: 'error', error: '這小時送太多次了' };
+  if (allCount + recs.length > DESSERT_ROWS_PER_HOUR) return { result: 'error', error: '這小時全站開太多次店了' };
+  gate.count();
+  var lineId = input.session ? sessionUser(input.session) : null;
+  var now = new Date(), rows = [], skipped = 0;
+  recs.forEach(function (r) {
+    var row = dessertRow(r, now, lineId, device);
+    if (!row) { skipped++; return; }
+    if (gate.seen(row[1].getTime())) { skipped++; return; }   // 同一支手機重送的同一輪，不要存兩次
+    rows.push(row);
+  });
+  if (rows.length) {
+    var sheet = dessertsSheet();
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'dessertLog')); });
+    cache.put(allKey, String(allCount + rows.length), 3600);
+  }
+  gate.save();
+  return { result: 'success', saved: rows.length, skipped: skipped };
+}
+var STACK_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'total', 'layers', 'perfect', 'miss', 'rollback', 'tutor',
+  'max_streak', 'min_w', 'stage', 'last', 'stuck', 'ms', 'len', 'login', 'mode'];
+function stacksSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Stacks');
+  if (!sheet) {
+    sheet = ss.insertSheet('Stacks');
+    sheet.appendRow(_w1(STACK_HEADERS, 'stacksSheet'));
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < STACK_HEADERS.length) {
+    sheet.getRange(1, 1, 1, STACK_HEADERS.length).setValues(_wv([STACK_HEADERS], 'stacksSheet'));
+  }
+  return sheet;
+}
+function stackRow(r, now, lineId, device) {
+  if (!r || typeof r !== 'object') return null;
+  var at = new Date(r.at);
+  if (isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) return null;
+  var n = function (v) { return washNum(v, 0, 999); };
+  return [
+    now, at, lineId || '', device,
+    washNum(r.total, 0, 100000), n(r.layers), n(r.perfect), n(r.miss), n(r.rollback), n(r.tutor),
+    n(r.max_streak), washNum(r.min_w, 0, 400), washText(r.stage, 6), washText(r.last, 24), washText(r.stuck, 24),
+    washNum(r.ms, 0, 3600000), washNum(r.len, 0, 3600), !!r.login, r.mode === 'endless' ? 'endless' : 'normal'
+  ];
+}
+function stackLog(input) {
+  var device = String(input.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (device.length < 8) return { result: 'error', error: '沒有裝置代號' };
+  var recs = Array.isArray(input.recs) ? input.recs.slice(0, 20) : [];
+  if (!recs.length) return { result: 'success', saved: 0 };
+  var cache = CacheService.getScriptCache();
+  var hour = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var allKey = 'stackRows' + ':' + hour, gate = logGate('stack', device, hour);
+  var devCount = gate.n, allCount = Number(cache.get(allKey) || 0);
+  if (devCount >= STACK_LOGS_PER_HOUR) return { result: 'error', error: '這小時送太多次了' };
+  if (allCount + recs.length > STACK_ROWS_PER_HOUR) return { result: 'error', error: '這小時全站疊太多次了' };
+  gate.count();
+  var lineId = input.session ? sessionUser(input.session) : null;
+  var now = new Date(), rows = [], skipped = 0;
+  recs.forEach(function (r) {
+    var row = stackRow(r, now, lineId, device);
+    if (!row) { skipped++; return; }
+    if (gate.seen(row[1].getTime())) { skipped++; return; }   // 同一支手機重送的同一場，不要存兩次
+    rows.push(row);
+  });
+  if (rows.length) {
+    var sheet = stacksSheet();
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'stackLog')); });
+    cache.put(allKey, String(allCount + rows.length), 3600);
+  }
+  gate.save();
+  return { result: 'success', saved: rows.length, skipped: skipped };
+}
+var MINE_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'total', 'lv', 'win', 'gain', 'liang', 'target',
+  'lost', 'dyn_used', 'dyn_left', 'items', 'buff', 'haul', 'shop', 'ms', 'len', 'final', 'login'];
+function minesSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Mines');
+  if (!sheet) {
+    sheet = ss.insertSheet('Mines');
+    sheet.appendRow(_w1(MINE_HEADERS, 'minesSheet'));
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < MINE_HEADERS.length) {
+    sheet.getRange(1, 1, 1, MINE_HEADERS.length).setValues(_wv([MINE_HEADERS], 'minesSheet'));
+  }
+  return sheet;
+}
+var MINE_HAUL = ['gold1', 'gold2', 'gold3', 'gold4', 'nugget', 'rock1', 'rock2', 'diamond', 'cat', 'bag', 'skull', 'bone', 'barrel'];
+function mineRow(r, now, lineId, device) {
+  // total 上限 2026-11-21 從 10000 調到 100000（工資四倍，一關最多約 $14,400）
+  if (!r || typeof r !== 'object') return null;
+  var at = new Date(r.at);
+  if (isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) return null;
+  var n = function (v) { return washNum(v, 0, 999); };
+  var lv = washNum(r.lv, 1, 10), win = !!r.win;
+  var shop = {}, haul = {};
+  if (r.shop && typeof r.shop === 'object') Object.keys(r.shop).slice(0, 20).forEach(function (k) { if (/^[a-z]{1,16}$/.test(k)) shop[k] = washNum(r.shop[k], 0, 10); });
+  if (r.haul && typeof r.haul === 'object') MINE_HAUL.forEach(function (k) { if (r.haul[k]) haul[k] = n(r.haul[k]); });
+  return [
+    now, at, lineId || '', device,
+    washNum(r.total, 0, 100000), lv, win, washNum(r.gain, 0, 100000), washNum(r.liang, 0, 1000000), washNum(r.target, 0, 1000000),
+    washNum(r.lost, 0, 10000), n(r.dyn_used), n(r.dyn_left), n(r.items), washText(r.buff, 24), JSON.stringify(haul), JSON.stringify(shop),
+    washNum(r.ms, 0, 3600000), washNum(r.len, 0, 3600), win && lv === 10 && !!r.final, !!r.login
+  ];
+}
+function mineLog(input) {
+  var device = String(input.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (device.length < 8) return { result: 'error', error: '沒有裝置代號' };
+  var recs = Array.isArray(input.recs) ? input.recs.slice(0, 20) : [];
+  if (!recs.length) return { result: 'success', saved: 0 };
+  var cache = CacheService.getScriptCache();
+  var hour = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var allKey = 'mineRows' + ':' + hour, gate = logGate('mine', device, hour);
+  var devCount = gate.n, allCount = Number(cache.get(allKey) || 0);
+  if (devCount >= MINE_LOGS_PER_HOUR) return { result: 'error', error: '這小時送太多次了' };
+  if (allCount + recs.length > MINE_ROWS_PER_HOUR) return { result: 'error', error: '這小時全站挖太多次了' };
+  gate.count();
+  var lineId = input.session ? sessionUser(input.session) : null;
+  var now = new Date(), rows = [], skipped = 0;
+  recs.forEach(function (r) {
+    var row = mineRow(r, now, lineId, device);
+    if (!row) { skipped++; return; }
+    if (gate.seen(row[1].getTime())) { skipped++; return; }   // 同一支手機重送的同一關，不要存兩次
+    rows.push(row);
+  });
+  if (rows.length) {
+    var sheet = minesSheet();
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'mineLog')); });
+    cache.put(allKey, String(allCount + rows.length), 3600);
+  }
+  gate.save();
+  return { result: 'success', saved: rows.length, skipped: skipped };
+}
+var FISH_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'total', 'tank', 'clear', 'all', 'len', 'lost',
+  'boss', 'eggs', 'fish', 'koi', 'money', 'pets', 'owned', 'run_len', 'run_lost', 'login'];
+var FISH_PETS = ['mole', 'julie', 'nugget', 'xiaowu', 'appleduck', 'yaya'];
+function fishesSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Fishes');
+  if (!sheet) {
+    sheet = ss.insertSheet('Fishes');
+    sheet.appendRow(_w1(FISH_HEADERS, 'fishesSheet'));
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < FISH_HEADERS.length) {
+    sheet.getRange(1, 1, 1, FISH_HEADERS.length).setValues(_wv([FISH_HEADERS], 'fishesSheet'));
+  }
+  return sheet;
+}
+function fishRow(r, now, lineId, device) {
+  if (!r || typeof r !== 'object') return null;
+  var at = new Date(r.at);
+  if (isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) return null;
+  var tank = washNum(r.tank, 1, 4), clear = !!r.clear;
+  var pets = String(r.pets || '').split(',').filter(function (k) { return FISH_PETS.indexOf(k) >= 0; }).slice(0, 3).join(',');
+  return [
+    now, at, lineId || '', device,
+    washNum(r.total, 0, 300000), tank, clear, clear && tank === 4 && !!r.all, washNum(r.len, 0, 7200), washNum(r.lost, 0, 9999),
+    !!r.boss, washNum(r.eggs, 0, 3), washNum(r.fish, 0, 99), washNum(r.koi, 0, 99), washNum(r.money, 0, 10000000), pets, washNum(r.owned, 0, 6),
+    washNum(r.run_len, 0, 36000), washNum(r.run_lost, 0, 99999), !!r.login
+  ];
+}
+function fishLog(input) {
+  var device = String(input.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (device.length < 8) return { result: 'error', error: '沒有裝置代號' };
+  var recs = Array.isArray(input.recs) ? input.recs.slice(0, 20) : [];
+  if (!recs.length) return { result: 'success', saved: 0 };
+  var cache = CacheService.getScriptCache();
+  var hour = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var allKey = 'fishRows' + ':' + hour, gate = logGate('fish', device, hour);
+  var devCount = gate.n, allCount = Number(cache.get(allKey) || 0);
+  if (devCount >= FISH_LOGS_PER_HOUR) return { result: 'error', error: '這小時送太多次了' };
+  if (allCount + recs.length > FISH_ROWS_PER_HOUR) return { result: 'error', error: '這小時全站養太多缸了' };
+  gate.count();
+  var lineId = input.session ? sessionUser(input.session) : null;
+  var now = new Date(), rows = [], skipped = 0;
+  recs.forEach(function (r) {
+    var row = fishRow(r, now, lineId, device);
+    if (!row) { skipped++; return; }
+    if (gate.seen(row[1].getTime())) { skipped++; return; }   // 同一支手機重送的同一缸，不要存兩次
+    rows.push(row);
+  });
+  if (rows.length) {
+    var sheet = fishesSheet();
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'fishLog')); });
+    cache.put(allKey, String(allCount + rows.length), 3600);
+  }
+  gate.save();
+  return { result: 'success', saved: rows.length, skipped: skipped };
+}
+var SHIP_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'total', 'sales', 'grade', 'sank', 'hull',
+  'picked', 'max_combo', 'combo_bonus', 'small', 'big', 'crate', 'gold', 'bottles', 'ito_wins', 'dogs', 'ducks', 'duck_hits',
+  'trash', 'pet', 'bag', 'router', 'reefs', 'ships', 'gulls', 'gull_shoo', 'gull_steals',
+  'raccoons', 'raccoon_shoo', 'raccoon_steals', 'stolen', 'lanes', 'events', 'shop', 'ms', 'len', 'login',
+  'mode', 'zone', 'dist', 'whirls', 'gusts', 'whale_hits', 'buoys', 'rush'];
+function shipsSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Ships');
+  if (!sheet) {
+    sheet = ss.insertSheet('Ships');
+    sheet.appendRow(_w1(SHIP_HEADERS, 'shipsSheet'));
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastColumn() < SHIP_HEADERS.length) {
+    sheet.getRange(1, 1, 1, SHIP_HEADERS.length).setValues(_wv([SHIP_HEADERS], 'shipsSheet'));
+  }
+  return sheet;
+}
+function shipRow(r, now, lineId, device) {
+  if (!r || typeof r !== 'object') return null;
+  var at = new Date(r.at);
+  if (isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) return null;
+  var n = function (v) { return washNum(v, 0, 999); };
+  var shop = {};
+  if (r.shop && typeof r.shop === 'object') Object.keys(r.shop).slice(0, 20).forEach(function (k) { if (/^[a-z]{1,12}$/.test(k)) shop[k] = washNum(r.shop[k], 0, 10); });
+  var events = String(r.events || '').split(',').filter(function (e) { return /^[a-z]{1,8}$/.test(e); }).slice(0, 6).join(',');
+  return [
+    now, at, lineId || '', device,
+    washNum(r.total, 0, 1000000), washNum(r.sales, -100000, 1000000), washText(r.grade, 2), !!r.sank, washNum(r.hull, 0, 9),
+    n(r.picked), n(r.max_combo), washNum(r.combo_bonus, 0, 100000), n(r.small), n(r.big), n(r.crate), n(r.gold),
+    n(r.bottles), n(r.ito_wins), n(r.dogs), n(r.ducks), n(r.duck_hits),
+    n(r.trash), n(r.pet), n(r.bag), n(r.router), n(r.reefs), n(r.ships), n(r.gulls), n(r.gull_shoo), n(r.gull_steals),
+    n(r.raccoons), n(r.raccoon_shoo), n(r.raccoon_steals), washNum(r.stolen, 0, 100000), n(r.lanes), events, JSON.stringify(shop),
+    washNum(r.ms, 0, 7200000), washNum(r.len, 0, 7200), !!r.login,
+    r.mode === 'endless' ? 'endless' : 'normal', washNum(r.zone, 0, 999), washNum(r.dist, 0, 10000000),
+    n(r.whirls), n(r.gusts), n(r.whale_hits), n(r.buoys), Math.round(washNum((r.rush || 1) * 100, 100, 250)) / 100
+  ];
+}
+function shipLog(input) {
+  var device = String(input.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (device.length < 8) return { result: 'error', error: '沒有裝置代號' };
+  var recs = Array.isArray(input.recs) ? input.recs.slice(0, 20) : [];
+  if (!recs.length) return { result: 'success', saved: 0 };
+
+  var cache = CacheService.getScriptCache();
+  var hour = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var allKey = 'shipRows' + ':' + hour, gate = logGate('ship', device, hour);
+  var devCount = gate.n, allCount = Number(cache.get(allKey) || 0);
+  if (devCount >= SHIP_LOGS_PER_HOUR) return { result: 'error', error: '這小時送太多次了' };
+  if (allCount + recs.length > SHIP_ROWS_PER_HOUR) return { result: 'error', error: '這小時全站出航太多次了' };
+  gate.count();
+
+  var lineId = input.session ? sessionUser(input.session) : null;
+  var now = new Date(), rows = [], skipped = 0;
+  recs.forEach(function (r) {
+    var row = shipRow(r, now, lineId, device);
+    if (!row) { skipped++; return; }
+    if (gate.seen(row[1].getTime())) { skipped++; return; }   // 同一支手機重送的同一輪，不要存兩次
+    rows.push(row);
+  });
+  if (rows.length) {
+    var sheet = shipsSheet();
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'shipLog')); });
+    cache.put(allKey, String(allCount + rows.length), 3600);
+  }
+  gate.save();
+  return { result: 'success', saved: rows.length, skipped: skipped };
+}
+var CLEAN_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'guest', 'total', 'grade',
+  'sort', 'wipe', 'bed', 'find', 'run', 'sort_right', 'wrong', 'cleaned', 'wipe_ms',
+  'corners', 'pillows', 'peeks', 'hidden', 'found', 'made', 'floor',
+  'fee', 'lost_bonus', 'star', 'ms', 'login'];
+function cleansSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Cleans');
+  if (!sheet) {
+    sheet = ss.insertSheet('Cleans');
+    sheet.appendRow(_w1(CLEAN_HEADERS, 'cleansSheet'));
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+function cleanRow(r, now, lineId, device) {
+  if (!r || typeof r !== 'object') return null;
+  var at = new Date(r.at);
+  if (isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) return null;
+  var parts = r.parts || {}, pay = r.pay || {};
+  // 分錯的：「名字:丟哪>要丟哪」，最多 12 件
+  var wrong = Array.isArray(r.wrong) ? r.wrong.slice(0, 12).map(function (w) { return String(w).replace(/[\r\n\t,]/g, ' ').slice(0, 24); }).join(', ') : '';
+  var found = Array.isArray(r.found) ? r.found.slice(0, 6).map(washKey).filter(String).join(', ') : '';
+  return [
+    now, at, lineId || '', device,
+    washKey(r.guest), washNum(r.total, 0, 100), washText(r.grade, 2),
+    washNum(parts.sort, 0, 25), washNum(parts.wipe, 0, 20), washNum(parts.bed, 0, 15), washNum(parts.find, 0, 15), washNum(parts.run, 0, 25),
+    washNum(r.sort_right, 0, 12), washText(wrong, 300), washNum(r.cleaned, 0, 100), r.wipe_ms == null ? '' : washNum(r.wipe_ms, 0, 60000),
+    washNum(r.corners, 0, 4), washNum(r.pillows, 0, 2), washNum(r.peeks, 0, 6), washNum(r.hidden, 0, 6), found, !!r.made, washNum(r.floor, 1, 27),
+    washNum(pay.base, 0, 100000), washNum(pay.lost, 0, 100000), washNum(pay.star, 0, 100000),
+    washNum(r.ms, 0, 3600000), !!r.login
+  ];
+}
+function cleanLog(input) {
+  var device = String(input.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (device.length < 8) return { result: 'error', error: '沒有裝置代號' };
+  var recs = Array.isArray(input.recs) ? input.recs.slice(0, 20) : [];
+  if (!recs.length) return { result: 'success', saved: 0 };
+
+  var cache = CacheService.getScriptCache();
+  var hour = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var allKey = 'cleanRows' + ':' + hour, gate = logGate('clean', device, hour);
+  var devCount = gate.n, allCount = Number(cache.get(allKey) || 0);
+  if (devCount >= CLEAN_LOGS_PER_HOUR) return { result: 'error', error: '這小時送太多次了' };
+  if (allCount + recs.length > CLEAN_ROWS_PER_HOUR) return { result: 'error', error: '這小時全站打掃太多間了' };
+  gate.count();
+
+  var lineId = input.session ? sessionUser(input.session) : null;
+  var now = new Date(), rows = [], skipped = 0;
+  recs.forEach(function (r) {
+    var row = cleanRow(r, now, lineId, device);
+    if (!row) { skipped++; return; }
+    if (gate.seen(row[1].getTime())) { skipped++; return; }   // 同一支手機重送的同一輪，不要存兩次
+    rows.push(row);
+  });
+  if (rows.length) {
+    var sheet = cleansSheet();
+    rows.forEach(function (row) { sheet.appendRow(_w1(row, 'cleanLog')); });
+    cache.put(allKey, String(allCount + rows.length), 3600);
+  }
+  gate.save();
+  return { result: 'success', saved: rows.length, skipped: skipped };
+}
+var GONGDE_HEADERS = ['timestamp', 'at', 'line_id', 'device', 'kind', 'amount', 'oil', 'total', 'tier', 'wish', 'lamp'];
+function gongdeSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Gongde');
+  if (!sheet) {
+    sheet = ss.insertSheet('Gongde');
+    sheet.appendRow(_w1(GONGDE_HEADERS, 'gongdeSheet'));
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+function gongdeLog(input) {
+  var device = String(input.device || '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40);
+  if (device.length < 8) return { result: 'error', error: '沒有裝置代號' };
+  var recs = Array.isArray(input.recs) ? input.recs.slice(0, 20) : [];
+  if (!recs.length) return { result: 'success', saved: 0 };
+
+  var cache = CacheService.getScriptCache();
+  var hour = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var allKey = 'gongdeRows' + ':' + hour, gate = logGate('gongde', device, hour);
+  var devCount = gate.n, allCount = Number(cache.get(allKey) || 0);
+  if (devCount >= GONGDE_LOGS_PER_HOUR) return { result: 'error', error: '這小時送太多次了' };
+  if (allCount + recs.length > GONGDE_ROWS_PER_HOUR) return { result: 'error', error: '這小時全站捐太多了' };
+  gate.count();
+
+  var lineId = input.session ? sessionUser(input.session) : null;
+  var now = new Date(), saved = 0, skipped = 0, sheet = null;
+  recs.forEach(function (r) {
+    var at = new Date(r && r.at);
+    var kind = r && (r.kind === 'donate' || r.kind === 'lamp') ? r.kind : null;
+    var amount = cleanMoney(r && r.amount, 1, WALLET_MAX);
+    if (!kind || amount === null || isNaN(at.getTime()) || at.getTime() > now.getTime() + 86400000 || at.getTime() < now.getTime() - 90 * 86400000) { skipped++; return; }
+    if (gate.seen(at.getTime())) { skipped++; return; }   // 同一支手機重送的同一輪，不要存兩次
+    sheet = sheet || gongdeSheet();
+    sheet.appendRow(_w1([now, at, lineId || '', device, kind, amount, washNum(r.oil, 0, WALLET_MAX), washNum(r.total, 0, WALLET_MAX),
+      washText(r.tier, 6), washText(r.wish, 30), kind === 'lamp' ? washKey(r.lamp || 'guangming') : ''], 'gongdeLog'));
+    saved++;
+  });
+  if (saved) cache.put(allKey, String(allCount + saved), 3600);
+  gate.save();
+  return { result: 'success', saved: saved, skipped: skipped };
+}
 var WISH_PER_DAY = 3;            // 一個人一天最多許幾個（只有第一個有獎金）
 var WISH_MIN = 4, WISH_MAX = 200;
 var WISH_LIST_MAX = 80;          // 願望牆最多回幾個
@@ -1073,5 +1769,5 @@ function visitTesters() {
 }
 var STEAL_OPEN = true;             // 2026-12-07 15:44 使用者說「上線」（要下架跟 xiaodao.html 的 STEAL_OPEN 一起改 false）。以前：關著的時候只有 VISIT_TESTERS 名單裡的人用得到；admin 發鑰匙不受開關限制
 function stealAllowed(lineId) { return STEAL_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
-return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockNow, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportNow, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION, walletSync, lineLogin, lineLogout, profileSet, playersSheet, LINE_LOGIN_CHANNEL_ID };
+return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockNow, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportNow, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION, walletSync, lineLogin, lineLogout, profileSet, playersSheet, LINE_LOGIN_CHANNEL_ID, washLog, cleanLog, farmLog, wifiLog, zaocanLog, dessertLog, stackLog, mineLog, fishLog, shipLog, gongdeLog, WASH_HEADERS, CLEAN_HEADERS, FARM_HEADERS, WIFI_HEADERS, ZAOCAN_HEADERS, DESSERT_HEADERS, STACK_HEADERS, MINE_HEADERS, FISH_HEADERS, SHIP_HEADERS, GONGDE_HEADERS };
 }

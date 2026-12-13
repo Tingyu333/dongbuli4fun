@@ -11,12 +11,14 @@
 
 import * as read from './d1/read.js';
 import * as account from './d1/account.js';
+import * as logs from './d1/logs.js';
 
 // 已經搬過去的請求（改 Code.gs 的這幾個，要重跑 tools/gen_rules.mjs）
 const D1_POST = {
   ping: read.ping, announce: read.announce, wishList: read.wishList, leaderboard: read.leaderboard, policyList: read.policyList, jubaoStatus: read.jubaoStatus,
   stockQuote: read.stockQuote, coinQuote: read.coinQuote, sportQuote: read.sportQuote,
   lineLogin: account.lineLogin, lineLogout: account.lineLogout, profile: account.profile, walletSync: account.walletSync,
+  ...logs,
 };
 const D1_GET = { bookings: read.bookings, getReviews: read.getReviews, getTicket: read.getTicket };
 const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : null);
