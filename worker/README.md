@@ -6,11 +6,16 @@
 
 | 檔案 | 是什麼 |
 | --- | --- |
-| `wrangler.toml` | Worker 的設定：名字、Apps Script 網址（`GAS_URL`）、後端開關（`BACKEND`）。D1 和排程先註解起來，第 2 階段才開 |
-| `src/index.js` | Worker 程式。現在只會「轉送」：收到什麼就原封不動轉給 Apps Script（第 1 階段用） |
+| `wrangler.toml` | Worker 的設定：名字、Apps Script 網址（`GAS_URL`）、後端開關（`BACKEND`）、測試用的 D1（`dongbuli-test`）。排程先註解起來 |
+| `src/index.js` | Worker 程式。平常收到什麼就原封不動轉給 Apps Script；網址帶 `?backend=d1` 時，`D1_POST`、`D1_GET` 列的請求改讀 D1，還沒搬的照舊轉。回應的 `X-Backend` 標頭寫是誰回的 |
+| `src/d1/read.js` | 新後端的只讀請求（2026-12-13 第一批）：從 D1 撈資料 |
+| `src/d1/host.js` | 把 D1 的列排成試算表的樣子，餵給 `rules.gen.js` |
+| `src/rules.gen.js` | **自動產生的，不要直接改**：從 `apps-script/Code.gs` 原封不動抽出來的算法和常數 |
 | `migrations/` | D1 的資料表結構，一個檔一個領域，照編號跑。`0001` 是 `kv`（設定、公告、開關），`0002～0009` 是帳號、訂房、打工紀錄、紅包、股市、運動、小島、許願池（2026-12-11，還沒建到 Cloudflare 上）。哪張分頁搬到哪張表見 `docs/plans/backend-d1/schema.md` |
 
 | `tools/sheets2sql.mjs` | 匯入工具：admin 後台「搬家・匯出」下載的整份資料 → D1 的 SQL（2026-12-11） |
+| `tools/gen_rules.mjs` | 產生 `src/rules.gen.js`。**改了 `Code.gs` 就要重跑**；`--check` 只檢查是不是最新的 |
+| `tools/compare.mjs` | 新舊比對：同一份真資料、同一個時間，整份 `Code.gs` 和這個 Worker 各跑一次，回的內容要一字不差。不連網、不動線上資料 |
 
 ## 把試算表匯進 D1（本機先試）
 
@@ -34,6 +39,22 @@ npx wrangler@4 d1 execute dongbuli-test --local --file data/import.sql
 4. 沒問題再匯到 Cloudflare 上的（把 `--local` 換成 `--remote`）。**整份匯一次 Cloudflare 算寫入約 2.4 萬列（一天額度的四分之一），重匯還要加上清空的份，不要每天匯。**
 
 產出的 SQL 會先清空再整個重灌，可以重跑。D1 一句 SQL 最長 100 KB，小島存檔這種超長的字工具會自動分段接。
+
+## 改了 `Code.gs` 之後（搬家期間）
+
+已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這兩行，再重新部署 Worker：
+
+```bash
+cd worker && node tools/gen_rules.mjs
+```
+
+```bash
+cd worker && node tools/compare.mjs data/dongbuli-export-日期.json data/import.sql
+```
+
+算法會自己跟上；多了欄位、分頁、指令碼屬性的話，還要改 `migrations/`、`tools/sheets2sql.mjs`、`src/d1/`。
+
+部署先上預覽版（不接玩家的流量）測過再換正式：`npx wrangler@4 versions upload` 會給一個預覽網址，沒問題再 `npx wrangler@4 versions deploy 版本編號@100%`。
 
 ## 規矩
 

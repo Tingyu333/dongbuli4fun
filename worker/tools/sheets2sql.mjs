@@ -12,6 +12,7 @@
 // 不認得的分頁、轉不過去的列、重複的列都會列在最後，不會默默丟掉。
 
 import fs from 'node:fs';
+import { rulesWith } from '../src/d1/host.js';   // 排行榜怎麼挑最佳成績、人數怎麼算，用 Code.gs 抽出來的同一份
 
 const [, , IN, OUT] = process.argv;
 if (!IN || !OUT) {
@@ -58,6 +59,10 @@ const json = (v, fallback) => {
   if (!s) return fallback;
   try { return JSON.parse(s); } catch (e) { return fallback; }
 };
+
+const RULES = rulesWith();
+// 匯出檔的格子 → Apps Script 讀到的樣子（日期換回 Date）
+const cell = v => (isT(v) ? new Date(v.$t) : v);
 
 // ===== 收集要寫的列 =====
 const tables = {};      // 表名 → { cols, pk, rows: [] }
@@ -135,7 +140,7 @@ H.Bookings = rows => body(rows).forEach(r => {
   if (!str(r[4]) || !str(r[5])) return;   // 沒有日期的空白列（後端也跳過）
   if (!str(r[7])) return report.bad.push(`Bookings 沒有 id 的訂房（${day(r[4])}）：後端讀的時候會補，先開一次首頁月曆再匯出`);
   put('bookings', ['id', 'room_name', 'guest_name', 'phone', 'email', 'guests', 'check_in', 'check_out', 'status', 'confirm_mailed', 'created_at'], ['id'], {
-    id: str(r[7]), room_name: str(r[1]), guest_name: str(r[2]), phone: str(r[3]), email: str(r[9]), guests: int(r[8]) || 1,
+    id: str(r[7]), room_name: str(r[1]), guest_name: str(r[2]), phone: str(r[3]), email: str(r[9]), guests: RULES.clampGuests(cell(r[8])),
     check_in: day(r[4]), check_out: day(r[5]), status: str(r[6]) || 'confirmed', confirm_mailed: ms(r[10]), created_at: ms(r[0]) ?? now,
   });
 });
@@ -153,8 +158,10 @@ H.Reviews = rows => body(rows).forEach(r => {
 const WORK = { Washes: 'wash', Cleans: 'clean', Farms: 'farm', Wifis: 'wifi', Zaocans: 'zaocan', Desserts: 'dessert', Stacks: 'stack', Ships: 'ship', Mines: 'mine', Fishes: 'fish', Gongde: 'gongde' };
 const WORK_COMMON = new Set(['timestamp', 'at', 'line_id', 'device', 'grade', 'mode', 'ms']);
 const workRows = [];   // 先收齊（含封存的），照時間排好再給 id
+const boardBest = {};    // 遊戲 → line_id → 最佳成績（排行榜用，照 Code.gs 的 BOARD_SOURCES 併，封存的也算）
 function work(sheet, rows, from) {
-  const game = WORK[sheet];
+  const game = WORK[sheet], src = RULES.BOARD_SOURCES[sheet];
+  if (src) body(rows).forEach(r => src.merge(boardBest[game] ||= {}, Array.from({ length: src.cols }, (_, i) => cell(r[i] ?? ''))));
   byHead(rows).forEach(o => {
     const created = ms(o.timestamp), at = ms(o.at) ?? created;
     if (created == null && at == null) return report.bad.push(`${from || sheet} 沒有時間的列`);
@@ -214,7 +221,7 @@ H.CoinTrades = rows => body(rows).forEach(r => put('coin_trades', ['id', 'line_i
 
 H.SportMatches = rows => body(rows).forEach(r => put('sport_matches', ['id', 'no', 'date', 'time', 'start_at', 'venue', 'home', 'away', 'status', 'home_sets', 'away_sets', 'updated_at', 'manual'], ['id'], {
   id: str(r[0]), no: str(r[1]), date: day(r[2]), time: isT(r[3]) ? new Date(r[3].$t + TZ).toISOString().slice(11, 16) : str(r[3]), start_at: ms(r[4]) ?? intOrNull(r[4]),
-  venue: str(r[5]), home: str(r[6]), away: str(r[7]), status: str(r[8]), home_sets: intOrNull(r[9]), away_sets: intOrNull(r[10]), updated_at: ms(r[11]), manual: str(r[12]),
+  venue: str(r[5]), home: str(r[6]), away: str(r[7]), status: str(r[8]), home_sets: intOrNull(r[9]), away_sets: intOrNull(r[10]), updated_at: ms(r[11]), manual: r[12] ? str(r[12]) : '',   // 後端看的是「有沒有值」，FALSE 要當作沒有
 }));
 H.Bets = (rows, from) => body(rows).forEach(r => {
   if (!str(r[1])) return;
@@ -278,6 +285,11 @@ Object.keys(dump.sheets).forEach(name => {
 workRows.sort((a, b) => a.created_at - b.created_at || a.at - b.at)
   .forEach((w, i) => put('work_logs', ['id', 'game', 'line_id', 'device', 'at', 'created_at', 'total', 'grade', 'mode', 'ms', 'data'], ['id'], { id: i + 1, ...w }));
 
+Object.entries(boardBest).forEach(([game, m]) => Object.entries(m).forEach(([line_id, best]) =>
+  put('board_best', ['game', 'line_id', 'best', 'updated_at'], ['game', 'line_id'], { game, line_id, best: JSON.stringify(best), updated_at: dump.at || now })));
+// 指令碼屬性裡的設定（公告、國安基金、股市的種子……，後端 2026-12-13a 起才有匯）。value 存原本的文字，讀的人自己 JSON.parse
+Object.entries(dump.props || {}).forEach(([key, value]) => put('kv', ['key', 'value', 'updated_at'], ['key'], { key, value: String(value), updated_at: dump.at || now }));
+
 // ===== 寫 SQL =====
 const MAX_STMT = 90000;      // D1 一句最長 100 KB，留一點
 const CHUNK = 25000;         // 超長的字一段 25,000 個字元：一個字最多 3 bytes，加上 '' 跳脫也在 75 KB 以內
@@ -297,9 +309,9 @@ function pieces(s) {
   }
   return out;
 }
-const order = ['players', 'player_earned', 'wallet_syncs', 'sessions', 'perk_lib', 'perks', 'bookings', 'tickets', 'reviews', 'work_logs',
+const order = ['players', 'player_earned', 'wallet_syncs', 'sessions', 'perk_lib', 'perks', 'bookings', 'tickets', 'reviews', 'work_logs', 'board_best',
   'bonuses', 'bonus_claims', 'jubao', 'jubao_gifts', 'policies', 'stock_prices', 'stock_trades', 'news', 'news_lines', 'coin_trades',
-  'sport_matches', 'bets', 'saves', 'island_log', 'visits', 'postcards', 'steals', 'wishes'];
+  'sport_matches', 'bets', 'saves', 'island_log', 'visits', 'postcards', 'steals', 'wishes', ...(dump.props ? ['kv'] : [])];
 const lines = [`-- 丼步喱：試算表匯出 → D1（worker/tools/sheets2sql.mjs）`, `-- 匯出時間 ${new Date(dump.at || 0).toISOString()}，後端版本 ${dump.version || '?'}`, `-- 有電話、Email：不要放進 repo`, ''];
 let longStrings = 0;
 order.forEach(name => {
@@ -345,6 +357,7 @@ say(`  （work_logs：${Object.entries(games).map(([g, n]) => `${g} ${n}`).join(
 say('');
 say('試算表每張分頁幾列：' + Object.entries(counts).map(([k, v]) => `${k} ${v}`).join('、'));
 if ((dump.archives || []).length) say('封存：' + dump.archives.map(a => `${a.file}／${a.sheet} ${a.rows.length - 1}`).join('、'));
+if (!dump.props) { say(''); say('沒有指令碼屬性（公告、國安基金、創始執行長）：後端 2026-12-13a 以前匯出的檔沒有，kv 表沒動'); }
 if (report.unknown.length) { say(''); say('不認得、沒有匯的：'); report.unknown.forEach(s => say('  ' + s)); }
 if (report.bad.length) { say(''); say(`轉不過去的（${report.bad.length}）：`); report.bad.slice(0, 30).forEach(s => say('  ' + s)); if (report.bad.length > 30) say(`  ……還有 ${report.bad.length - 30} 筆`); }
 if (report.dup.length) { say(''); say(`重複、只留第一筆的（${report.dup.length}）：`); report.dup.slice(0, 30).forEach(s => say('  ' + s)); if (report.dup.length > 30) say(`  ……還有 ${report.dup.length - 30} 筆`); }

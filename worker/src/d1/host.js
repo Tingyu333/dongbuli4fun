@@ -1,0 +1,69 @@
+// 給 rules.gen.js（從 Code.gs 抽出來的規則）用的替身：試算表、指令碼屬性、Google 的小工具（2026-12-13）
+// 資料先從 D1 撈好，排成跟試算表一樣的列（欄位順序照 Code.gs 的說明），規則那邊完全不知道換了資料庫。
+import { createHmac } from 'node:crypto';
+import { makeRules } from '../rules.gen.js';
+
+const TW = 8 * 3600e3;   // 台灣沒有夏令時間
+const p2 = n => String(n).padStart(2, '0');
+
+export const Utilities = {
+  formatDate(date, tz, fmt) {
+    if (tz !== 'Asia/Taipei') throw new Error('只支援台灣時間：' + tz);
+    const d = new Date(date.getTime() + TW);
+    const part = { yyyy: d.getUTCFullYear(), MM: p2(d.getUTCMonth() + 1), dd: p2(d.getUTCDate()), HH: p2(d.getUTCHours()), mm: p2(d.getUTCMinutes()), ss: p2(d.getUTCSeconds()) };
+    return fmt.replace(/yyyy|MM|dd|HH|mm|ss/g, k => part[k]);
+  },
+  // Apps Script 回的是有正負號的 byte（-128～127）
+  computeHmacSha256Signature(text, key) { return [...new Int8Array(createHmac('sha256', String(key)).update(String(text), 'utf8').digest())]; },
+  getUuid() { return crypto.randomUUID(); },
+};
+
+// 一張唯讀的假分頁：rows 不含標題列
+function fakeSheet(rows) {
+  const all = [[]].concat(rows);
+  return {
+    getDataRange: () => ({ getValues: () => all.map(r => r.slice()) }),
+    getLastRow: () => all.length,
+    getLastColumn: () => all.reduce((m, r) => Math.max(m, r.length), 1),
+    getRange: (row, col, n = 1, m = 1) => ({
+      getValues: () => all.slice(row - 1, row - 1 + n).map(r => Array.from({ length: m }, (_, i) => r[col - 1 + i] ?? '')),
+      setValue() { throw new Error('新後端不能寫假分頁'); },
+    }),
+  };
+}
+
+// 快取一律當作沒有：D1 很快，不用 CacheService（行情另外在 read.js 記在記憶體）
+const noCache = { get: () => null, put() {}, getAll: () => ({}), putAll() {}, remove() {} };
+
+// sheets：{ 分頁名: 列 }；props：{ 屬性: 文字 }（kv 表）；over：換掉 HOST 清單裡的函式
+// 沒給的分頁、函式一用到就丟例外，漏撈資料會馬上發現，不會安靜地回空的
+export function rulesWith({ sheets = {}, props = {}, over = {} } = {}) {
+  const missing = name => () => { throw new Error('新後端沒有準備 ' + name); };
+  const host = {
+    Utilities,
+    CacheService: { getScriptCache: () => noCache },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: missing('setProperty') }) },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => { if (!sheets[n]) throw new Error('新後端沒有準備分頁 ' + n); return fakeSheet(sheets[n]); } }) },
+  };
+  const HOST = ['sessionUser', 'loadBoardState', 'boardScan', 'saveBoardState', 'boardCacheGet', 'boardCachePut', 'stockRows', 'stockReadNews', 'coinChunk', 'withLock'];
+  HOST.forEach(n => { host[n] = over[n] || missing(n); });
+  return makeRules(host);
+}
+
+// ===== D1 的列 → 試算表的列（sheets2sql.mjs 的反方向）=====
+const date = v => (v == null ? '' : new Date(v));
+const blank = v => (v == null ? '' : v);
+export const toRow = {
+  // earned 是另外從 player_earned 組的 { kind: { times, total, best } }
+  players: (r, earned) => [date(r.created_at), r.line_id, r.name, r.picture, r.money, r.spent, JSON.stringify(earned || {}), date(r.updated_at), r.gongde ?? '{}', r.shop ?? '{}', '[]', r.stock ?? '{}', r.nick, r.avatar, r.coin ?? '{}'],
+  bookings: r => [date(r.created_at), r.room_name, r.guest_name, r.phone, r.check_in, r.check_out, r.status, r.id, r.guests, r.email, date(r.confirm_mailed)],
+  tickets: r => [date(r.created_at), r.booking_id, r.seat, r.name, r.email],
+  reviews: r => [date(r.created_at), r.name, r.rating, r.message],
+  wishes: r => [date(r.created_at), r.id, r.line_id, r.kind, r.text, r.status, r.reply, r.voters, !!r.hidden, date(r.replied_at)],
+  policies: r => [date(r.created_at), r.id, r.line_id, r.plan, r.amount, r.rate, date(r.start_at), date(r.end_at), r.status, date(r.closed_at), blank(r.payout)],
+  jubao: r => [date(r.created_at), r.day, r.line_id, r.prize, r.kind],
+  jubaoGifts: r => [date(r.created_at), r.line_id, r.n],
+  matches: r => [r.id, r.no, r.date, r.time, r.start_at, r.venue, r.home, r.away, r.status, blank(r.home_sets), blank(r.away_sets), date(r.updated_at), r.manual],
+  bets: r => [date(r.created_at), r.id, r.line_id, r.match_id, r.kind, r.pick, r.amount, r.status, r.payout, date(r.settled_at), r.result],
+  saves: r => [date(r.created_at), r.line_id, r.game, r.rev, date(r.updated_at), r.data, r.meta, r.name, r.stage, r.earned],
+};

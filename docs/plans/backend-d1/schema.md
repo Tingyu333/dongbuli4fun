@@ -24,7 +24,7 @@
 | Tickets | `tickets` | 0003 | 主鍵 `(booking_id, seat)` |
 | Reviews | `reviews` | 0003 | |
 | Washes、Cleans、Farms、Wifis、Zaocans、Desserts、Stacks、Ships、Mines、Fishes、Gongde | `work_logs` | 0004 | 多一欄 `game`；共同欄位（`line_id`、`device`、`at`、`total`、`grade`、`mode`、`ms`）拉成欄，其他放 `data` JSON，key 照原本的欄位標題 |
-| Board | `board_best`、`board_cache` | 0004 | 不再記「讀到第幾列」；寫紀錄時順手更新每人每遊戲的最佳成績，`best` JSON 形狀跟現在 `BOARD_SOURCES` 算出來的一樣 |
+| Board | `board_best`、`board_cache` | 0004 | 不再記「讀到第幾列」；匯入時 `sheets2sql.mjs` 用同一套比法從整份紀錄（含封存的）重算；寫紀錄時順手更新每人每遊戲的最佳成績，`best` JSON 形狀跟現在 `BOARD_SOURCES` 算出來的一樣 |
 | 封存的舊紀錄（另一份試算表，`archiveLogs()` 搬過去的） | `work_logs` | 0004 | 匯入時一起匯，D1 有 500 MB，不用再封存 |
 | Bonuses、BonusClaims | `bonuses`、`bonus_claims` | 0005 | 主鍵 `(code, device)`＝一台裝置只能領一次 |
 | Jubao、JubaoGifts | `jubao`、`jubao_gifts` | 0005 | 每天那張用部分唯一索引 `(line_id, day) WHERE kind = ''` |
@@ -38,7 +38,7 @@
 | IslandLog | `island_log` | 0008 | |
 | Visits、Postcards、Steals | `visits`、`postcards`、`steals` | 0008 | `host`、`guest`、`sender`、`thief` 是玩家的公開代號（12 碼），不是 LINE 代號；訪客簿 `(host, guest, day)`、前夫 `(thief, host, day)` 唯一 |
 | Wishes | `wishes` | 0009 | |
-| （指令碼屬性裡不是密碼的：公告、開關、統計、國安基金……） | `kv` | 0001 | 密碼放 Worker secret |
+| （指令碼屬性裡不是密碼的：公告、開關、統計、國安基金……） | `kv` | 0001 | 後端 `2026-12-13a` 起 `gaExport` 會匯（`EXPORT_PROPS` 那幾個），`value` 存屬性原本的文字；密碼放 Worker secret |
 | 對帳（`econReport()` 每次重寫的報表） | 不搬 | | 搬過去改成 admin 後台直接用 SQL 算 |
 
 ## 跟計劃書不一樣的地方

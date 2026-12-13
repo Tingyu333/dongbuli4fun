@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+// 從 apps-script/Code.gs 把「怎麼算」的函式和常數原封不動抽出來 → worker/src/rules.gen.js（2026-12-13，搬家第 2 階段）
+// 搬家期間規則只有一份（Code.gs）：改了 Code.gs 就重跑這支，新後端的算法跟著換，不用手抄。
+//
+//   cd worker && node tools/gen_rules.mjs           產生
+//   cd worker && node tools/gen_rules.mjs --check   只檢查是不是最新的（不是就失敗）
+//
+// 從 ROOTS 開始，用到誰就一起抽（函式、最外層的 var）。HOST 裡的不抽，由 Worker 給（讀資料、Google 的服務）。
+// 要搬新的請求：把它的函式名加進 ROOTS；如果冒出「會寫試算表」的函式，就加進 HOST 改用 D1 做。
+
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const ROOTS = [
+  'readReviews', 'readBookings', 'bookingsSheet', 'getTicket', 'announceGet', 'wishList', 'leaderboard', 'BOARD_SOURCES',
+  'stockQuoteData', 'stockNow', 'stockSlotAt', 'stockNewsDay', 'stockSlotDay', 'STOCK_SLOTS', 'STOCK_HISTORY_DAYS', 'STOCKS',
+  'coinQuoteData', 'coinIdx', 'COINS', 'COIN_META', 'COIN_DATA_URL', 'COIN_DAY',
+  'sportQuoteData', 'sportNow', 'sportReadMatchesSheet', 'sportReadBetsSheet', 'SPORT_SHOW_PAST_MS', 'SPORT_SHOW_NEXT_MS',
+  'policyBook', 'jubaoStatus', 'clampGuests', 'BACKEND_VERSION',
+];
+// Worker 給的：Google 的服務、會讀寫試算表又不能照搬的
+const SERVICES = ['SpreadsheetApp', 'CacheService', 'PropertiesService', 'LockService', 'UrlFetchApp', 'Utilities'];
+const HOST = ['sessionUser', 'loadBoardState', 'boardScan', 'saveBoardState', 'boardCacheGet', 'boardCachePut', 'stockRows', 'stockReadNews', 'coinChunk', 'withLock'];
+
+const SRC = fileURLToPath(new URL('../../apps-script/Code.gs', import.meta.url));
+const OUT = fileURLToPath(new URL('../src/rules.gen.js', import.meta.url));
+const lines = fs.readFileSync(SRC, 'utf8').split('\n');
+
+const parses = t => { try { new Function(t); return true; } catch { return false; } };
+// 拿掉註解、字串、正規表示式，只留程式（找用到誰用的）。正規表示式要先認出來：/^'/ 裡的單引號不是字串開頭
+const bare = t => t.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|(?<=(?:[(,=:[!&|?{};\n]|\breturn)\s*)\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*/g, m => (/^\/[/*]/.test(m) ? ' ' : "''"));
+
+// 切成一塊一塊的最外層宣告：從 function／var 那行開始，一行一行加到語法完整為止
+const blocks = [], owner = {};
+for (let i = 0; i < lines.length; i++) {
+  if (!/^(function|var)\s/.test(lines[i])) continue;
+  let j = i, text = lines[i];
+  while (!parses(text)) { if (++j >= lines.length) throw new Error(`第 ${i + 1} 行的宣告切不完整：${lines[i].slice(0, 60)}`); text += '\n' + lines[j]; }
+  const code = bare(text);
+  let flat = code, was; do { was = flat; flat = flat.replace(/\([^()[\]{}]*\)|\[[^()[\]{}]*\]|\{[^()[\]{}]*\}/g, '#'); } while (flat !== was);   // 括號裡的宣告不是最外層的
+  const names = code.startsWith('function') ? [code.match(/^function\s+([\w$]+)/)[1]] : [...flat.matchAll(/(?:^var|,)\s*([A-Za-z_$][\w$]*)\s*=(?!=)/g)].map(m => m[1]);
+  const b = { line: i + 1, text, names, uses: new Set([...code.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)/g)].map(m => m[1])) };
+  blocks.push(b); names.forEach(n => { owner[n] = b; });
+  i = j;
+}
+
+const want = new Set(), skip = new Set([...HOST, ...SERVICES, '_rc', '_wv', '_w1', '_wn', '_wc']);
+const visit = name => {
+  const b = owner[name];
+  if (!b || want.has(b)) return;
+  want.add(b);
+  b.uses.forEach(u => { if (!skip.has(u)) visit(u); });
+};
+[...ROOTS, ...HOST].forEach(n => { if (!owner[n]) throw new Error(`Code.gs 裡找不到 ${n}（改名了？）`); });
+ROOTS.forEach(visit);
+
+const picked = blocks.filter(b => want.has(b));
+// 讀取量的埋點拿掉、寫入量的換成什麼都不做的（makeRules 開頭那行）：D1 的用量看 Cloudflare 自己的統計
+const body = picked.map(b => b.text.replace(/\._rc\('[^']*'\)/g, '')).join('\n');
+if (/\b(UrlFetchApp|DriveApp|MailApp|GmailApp|LockService)\b/.test(bare(body))) console.warn('注意：抽出來的程式裡有用到 Google 的服務，看一下是不是該放進 HOST');
+
+const version = JSON.parse(`"${owner.BACKEND_VERSION.text.match(/'([^']+)'/)[1]}"`);
+const out = `// 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
+// 來源：Code.gs ${version}，${picked.length} 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
+/* eslint-disable */
+export function makeRules(host) {
+var _wv = function (v) { return v; }, _w1 = _wv, _wn = _wv, _wc = function () {};
+var ${[...SERVICES, ...HOST].map(n => `${n} = host.${n}`).join(', ')};
+${body}
+return { ${ROOTS.join(', ')} };
+}
+`;
+const old = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
+if (process.argv.includes('--check')) {
+  if (old !== out) { console.error('rules.gen.js 不是最新的：Code.gs 改過了，跑 node tools/gen_rules.mjs'); process.exit(1); }
+  console.log(`rules.gen.js 是最新的（${version}）`);
+} else {
+  fs.writeFileSync(OUT, out);
+  console.log(`寫好了 src/rules.gen.js：Code.gs ${version}，抽了 ${picked.length} 段、${(out.length / 1024).toFixed(0)} KB${old === out ? '（沒有變）' : ''}`);
+  console.log(picked.map(b => b.names.join('/')).join(' '));
+}

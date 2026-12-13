@@ -1,0 +1,710 @@
+// 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
+// 來源：Code.gs 2026-12-13a，116 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
+/* eslint-disable */
+export function makeRules(host) {
+var _wv = function (v) { return v; }, _w1 = _wv, _wn = _wv, _wc = function () {};
+var SpreadsheetApp = host.SpreadsheetApp, CacheService = host.CacheService, PropertiesService = host.PropertiesService, LockService = host.LockService, UrlFetchApp = host.UrlFetchApp, Utilities = host.Utilities, sessionUser = host.sessionUser, loadBoardState = host.loadBoardState, boardScan = host.boardScan, saveBoardState = host.saveBoardState, boardCacheGet = host.boardCacheGet, boardCachePut = host.boardCachePut, stockRows = host.stockRows, stockReadNews = host.stockReadNews, coinChunk = host.coinChunk, withLock = host.withLock;
+var COL_ID = 8;     // H
+var MAX_GUESTS = 8; // 27 樓的地板只有這麼大
+var BACKEND_VERSION = '2026-12-13a';
+function readBookings(sheet) {
+  var rows = sheet.getDataRange().getValues();
+  var data = [];
+
+  // 從第 2 行開始讀 (跳過標題)
+  for (var i = 1; i < rows.length; i++) {
+    var row = rows[i];
+    if (!row[4] || !row[5]) continue; // 沒有日期的空白列
+
+    var id = row[7];
+    if (!id) { // 舊資料沒有 id，補一個寫回去，後台才能改它的狀態
+      id = Utilities.getUuid();
+      sheet.getRange(i + 1, COL_ID).setValue(_w1(id, 'readBookings'));
+    }
+
+    data.push({
+      id: id,
+      row: i + 1,
+      guest_name: row[2],
+      phone: String(row[3]),
+      check_in: toDateStr(row[4]),
+      check_out: toDateStr(row[5]),
+      status: row[6] || 'confirmed',
+      guests: clampGuests(row[8]), // 舊資料沒填人數的當作 1 人
+      email: String(row[9] || ''),
+      confirm_mailed: row[10] || ''
+    });
+  }
+  return data;
+}
+function bookingsSheet() {
+  return SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Bookings');
+}
+function getTicket(id) {
+  var b = findBooking(id);
+  if (!b) return { result: 'error', error: '找不到這張票' };
+  return ticketView(b, readTickets());
+}
+function ticketView(b, tickets, seat) {
+  var view = {
+    result: 'success',
+    booking: { id: b.id, host: b.guest_name, check_in: b.check_in, check_out: b.check_out, status: b.status, guests: b.guests },
+    seats: seatsOf(b, tickets)
+  };
+  if (seat) view.seat = seat;
+  return view;
+}
+function seatsOf(b, tickets) {
+  var seats = [];
+  for (var n = 1; n <= b.guests; n++) seats.push({ seat: n, name: '' });
+  tickets.forEach(function (t) {
+    if (t.booking_id === b.id && t.seat >= 1 && t.seat <= b.guests && !seats[t.seat - 1].name) {
+      seats[t.seat - 1].name = t.name;
+    }
+  });
+  return seats;
+}
+function readTickets() {
+  var rows = ticketsSheet().getDataRange().getValues();
+  var data = [];
+  for (var i = 1; i < rows.length; i++) {
+    if (!rows[i][1]) continue;
+    data.push({ row: i + 1, booking_id: String(rows[i][1]), seat: Number(rows[i][2]), name: String(rows[i][3]), email: String(rows[i][4] || '') });
+  }
+  return data;
+}
+function ticketsSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Tickets');
+  if (!sheet) {
+    sheet = ss.insertSheet('Tickets');
+    sheet.appendRow(_w1(['timestamp', 'booking_id', 'seat', 'name', 'email'], 'ticketsSheet'));
+  }
+  return sheet;
+}
+function findBooking(id) {
+  if (!id) return null;
+  return readBookings(bookingsSheet()).filter(function (b) { return b.id === id; })[0] || null;
+}
+function clampGuests(value) {
+  // 欄位被設成日期格式時讀出來是 Date（4 會變成 1900/1/3），換算回試算表的日期序號
+  if (Object.prototype.toString.call(value) === '[object Date]') value = Math.round((value.getTime() - new Date(1899, 11, 30).getTime()) / 86400000);
+  var n = parseInt(value, 10);
+  if (!(n >= 1)) return 1;
+  return Math.min(n, MAX_GUESTS);
+}
+function readReviews() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Reviews');
+  if (!sheet) return [];
+
+  var rows = sheet.getDataRange().getValues();
+  var data = [];
+  for (var i = 1; i < rows.length; i++) {
+    var row = rows[i];
+    if (!row[1] && !row[3]) continue;
+    var time = row[0];
+    data.push({
+      timestamp: Object.prototype.toString.call(time) === '[object Date]' ? time.toISOString() : time,
+      name: String(row[1] || ''),
+      rating: Number(row[2]) || 5,
+      message: String(row[3] || '')
+    });
+  }
+  return data.reverse();
+}
+function jubaoGiftLeft() {   // { line_id: 還沒刮的張數 }
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('JubaoGifts'), left = {};
+  if (!sheet || sheet.getLastRow() < 2) return left;
+  sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues().forEach(function (r) { var id = String(r[1] || ''); if (id) left[id] = (left[id] || 0) + (Number(r[2]) || 0); });
+  return left;
+}
+function jubaoStatus(input) {
+  var lineId = input.session ? sessionUser(input.session) : null;
+  if (!lineId) return { result: 'unauthorized' };
+  return { result: 'success', gifts: Math.max(0, jubaoGiftLeft()[lineId] || 0), done: jubaoDoneToday(lineId) !== null, date: Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd') };
+}
+function jubaoDoneToday(lineId) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Jubao');
+  if (!sheet || sheet.getLastRow() < 2) return null;
+  var today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd'), last = sheet.getLastRow();
+  var from = Math.max(2, last - 499), cols = Math.min(5, sheet.getLastColumn()), rows = sheet.getRange(from, 1, last - from + 1, cols).getValues();   // 只看最近 500 筆就夠
+  for (var i = rows.length - 1; i >= 0; i--) {
+    if (String(rows[i][4] || '') === 'gift') continue;
+    var d = rows[i][1] instanceof Date ? Utilities.formatDate(rows[i][1], 'Asia/Taipei', 'yyyy-MM-dd') : String(rows[i][1]);
+    if (d === today && String(rows[i][2]) === lineId) return Number(rows[i][3]) || 0;
+  }
+  return null;
+}
+function playersSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Players');
+  if (!sheet) {
+    sheet = ss.insertSheet('Players');
+    sheet.appendRow(_w1(['created', 'line_id', 'name', 'picture', 'money', 'spent', 'earned', 'updated', 'gongde', 'shop', 'syncs'], 'playersSheet'));
+  }
+  return sheet;
+}
+var AVATAR_KEYS = ['julie', 'appleduck', 'raccoon', 'captain', 'cat', 'dog', 'mole', 'nugget', 'xiaowu', 'yaya', 'ito'];
+function toDateStr(value) {
+  return value instanceof Date ? Utilities.formatDate(value, 'Asia/Taipei', 'yyyy-MM-dd') : value;
+}
+function mergeTopScore(totalCol, msCol) {
+  return function (best, r) {
+    var id = String(r[2] || ''), total = Number(r[totalCol]), ms = Number(r[msCol]) || 0;
+    if (!id || r[totalCol] === '' || !isFinite(total)) return;
+    var b = best[id];
+    if (!b || total > b.score || (total === b.score && ms && (!b.ms || ms < b.ms))) best[id] = { score: total, ms: ms };
+  };
+}
+var BOARD_SOURCES = {
+  // 貨運：一般模式最長的連撈（K max_combo，一樣長比運費多 E total）和一趟最多賺多少；
+  // 無盡模式（AO mode = endless）航最遠（AQ dist，百分之一海里，同樣遠比運費）和一趟最多賺多少
+  Ships: { cols: 43, merge: function (best, r) {
+    var id = String(r[2] || '');
+    if (!id) return;
+    var total = Number(r[4]) || 0, n = Number(r[10]) || 0;
+    var b = best[id] || (best[id] = { normal: null, combo: null, money: null, far: null });
+    if (r[40] !== 'endless') {
+      if (b.normal == null || total > b.normal) b.normal = total;
+      if (n && (!b.combo || n > b.combo.n || (n === b.combo.n && total > b.combo.total))) b.combo = { n: n, total: total, picked: Number(r[9]) || 0 };
+      return;
+    }
+    var dist = Number(r[42]) || 0, zone = Number(r[41]) || 1, ms = Number(r[37]) || 0;
+    if (!b.far || dist > b.far.dist || (dist === b.far.dist && total > b.far.total)) b.far = { dist: dist, zone: zone, total: total, ms: ms };
+    if (!b.money || total > b.money.total) b.money = { total: total, ms: ms, zone: zone, dist: dist };
+  } },
+  Washes: { cols: 31, merge: mergeTopScore(6, 30) },
+  Cleans: { cols: 27, merge: mergeTopScore(5, 26) },
+  // 蹭網：一般模式一輪最多省多少（E total）；無盡模式撐最久的一輪和一輪最多省多少（G wifi_ms、Q ms、U mode、V season）
+  // 部署新版之前送上來的那幾輪沒有 U、V（舊版沒存），不過一般模式最多 60 秒，超過 61 秒的一定是無盡模式，季數用秒數算
+  // 撐最久比的是真的連著 28 樓的時間（G wifi_ms），放著掛機的時間不算；all 是那輪總共撐多久
+  Wifis: { cols: 22, merge: function (best, r) {
+    var id = String(r[2] || ''), ms = Number(r[16]) || 0, mode = r[20] || '', total = Number(r[4]) || 0;
+    if (!id) return;
+    var b = best[id] || (best[id] = { normal: null, alive: null, money: null });
+    if (mode !== 'endless' && !(mode === '' && ms > 61000)) {
+      if (b.normal == null || total > b.normal) b.normal = total;
+      return;
+    }
+    if (!ms) return;
+    var season = Number(r[21]) || Math.floor(ms / 30000) + 1, wifi = Number(r[6]) || 0;
+    if (!b.alive || wifi > b.alive.ms) b.alive = { ms: wifi, all: ms, season: season, total: total };
+    if (!b.money || total > b.money.total) b.money = { total: total, ms: ms, season: season };
+  } },
+  // 早餐店：每個 line_id 出餐最多的一天（I served），同樣多比氣走少（J）、再比賺多（E）
+  Zaocans: { cols: 11, merge: function (best, r) {
+    var id = String(r[2] || ''), served = Number(r[8]) || 0, angry = Number(r[9]) || 0, total = Number(r[4]) || 0;
+    if (!id || !served) return;
+    var b = best[id];
+    if (!b || served > b.n || (served === b.n && (angry < b.angry || (angry === b.angry && total > b.total)))) best[id] = { n: served, items: Number(r[10]) || 0, angry: angry, total: total };
+  } },
+  // 疊巢：一般模式疊最高的一場（F layers，一樣高比「正」多 G perfect、再比賺多 E total）和一場最多賺多少（best）；
+  // 無盡模式（S mode = endless）另外記疊最高（far）和一場最多賺多少（money），上無盡・榜
+  // 2026-11-18b 那版記的是 { n, perfect, total }（還沒有無盡模式），讀到就當一般模式
+  Stacks: { cols: 19, merge: function (best, r) {
+    var id = String(r[2] || ''), layers = Number(r[5]) || 0, perfect = Number(r[6]) || 0, total = Number(r[4]) || 0, ms = Number(r[15]) || 0;
+    if (!id) return;
+    var b = best[id];
+    if (b && b.normal === undefined) b = { normal: b.n ? { n: b.n, perfect: b.perfect, total: b.total } : null, best: b.total || null, far: null, money: null };
+    b = best[id] = b || { normal: null, best: null, far: null, money: null };
+    var better = function (o) { return !o || layers > o.n || (layers === o.n && (perfect > o.perfect || (perfect === o.perfect && total > o.total))); };
+    if (r[18] !== 'endless') {
+      if (b.best == null || total > b.best) b.best = total;
+      if (layers && better(b.normal)) b.normal = { n: layers, perfect: perfect, total: total };
+      return;
+    }
+    if (layers && better(b.far)) b.far = { n: layers, perfect: perfect, total: total, ms: ms };
+    if (!b.money || total > b.money.total) b.money = { total: total, n: layers, ms: ms };
+  } },
+  // 礦坑：每個 line_id 挖最深的一次（G win 的 F lv 最大，一樣深比 I liang 那時累積的兩多），破關幾次（T final）
+  // 監修中試玩不送紀錄，所以這裡只會有正式開工後的
+  Mines: { cols: 20, merge: function (best, r) {
+    var id = String(r[2] || ''), lv = Number(r[5]) || 0, liang = Number(r[8]) || 0;
+    if (!id || r[6] !== true) return;
+    var b = best[id] = best[id] || { lv: 0, liang: 0, clears: 0 };
+    if (lv > b.lv || (lv === b.lv && liang > b.liang)) { b.lv = lv; b.liang = liang; }
+    if (r[19] === true) b.clears++;
+  } },
+  // 魚缸（2026-12-04 使用者：打工・榜多一個魚缸部，最高分比「養最快」）：四缸全過（H all）那一輪最短的 R run_len，
+  // 一樣快比 S run_lost 送走少；deep 是過到第幾缸（G clear 的 F tank 最大），clears 是全過幾次。網頁還沒上線，現在不會有紀錄
+  Fishes: { cols: 19, merge: function (best, r) {
+    var id = String(r[2] || ''), tank = Number(r[5]) || 0;
+    if (!id || r[6] !== true) return;
+    var b = best[id] = best[id] || { fast: null, deep: 0, clears: 0 };
+    if (tank > b.deep) b.deep = tank;
+    if (r[7] !== true) return;
+    b.clears++;
+    var len = Number(r[17]) || 0, lost = Number(r[18]) || 0;
+    if (len > 0 && (!b.fast || len < b.fast.len || (len === b.fast.len && lost < b.fast.lost))) b.fast = { len: len, lost: lost };
+  } },
+  // 甜點店：每個 line_id 出餐最多的一輪（I served），同樣多比氣走少（J angry）、再比報廢少（K scrapped）、再比賺多（E total）
+  Desserts: { cols: 11, merge: function (best, r) {
+    var id = String(r[2] || ''), served = Number(r[8]) || 0, angry = Number(r[9]) || 0, scrapped = Number(r[10]) || 0, total = Number(r[4]) || 0;
+    if (!id || !served) return;
+    var b = best[id];
+    if (!b || served > b.n || (served === b.n && (angry < b.angry || (angry === b.angry && (scrapped < b.scrapped || (scrapped === b.scrapped && total > b.total)))))) best[id] = { n: served, angry: angry, scrapped: scrapped, total: total };
+  } },
+};
+function buildBoard() {
+  var st = loadBoardState();
+  var washBest = boardScan(st, 'Washes'), cleanBest = boardScan(st, 'Cleans'), wifis = boardScan(st, 'Wifis'), served = boardScan(st, 'Zaocans'), ships = boardScan(st, 'Ships'), desserts = boardScan(st, 'Desserts'), stacks = boardScan(st, 'Stacks'), mines = boardScan(st, 'Mines'), fishes = boardScan(st, 'Fishes');
+  try { saveBoardState(st); } catch (e) { console.warn('Board 分頁存不進去：' + e); }
+  var rows = playersSheet().getDataRange().getValues(), out = [], cos = companyBoard(), isl = islandBoard();
+  for (var i = 1; i < rows.length; i++) {
+    var id = String(rows[i][1] || '');
+    if (!id) continue;
+    var co = cos[id] || null;   // 公司・榜（2026-11-26）：沒開公司是 null
+    var il = isl[id] || null;   // 身價・榜（2026-12-01）：沒有島是 null
+    var earned = {};
+    try { earned = JSON.parse(rows[i][6] || '{}') || {}; } catch (e) { }
+    var part = function (src, best) {
+      var e = earned[src] || {}, b = best[id] || {};
+      return { n: Number(e.times) || 0, money: Number(e.total) || 0, best: b.score == null ? null : b.score, ms: b.ms || 0 };
+    };
+    var x = part('xitou', washBest), c = part('clean', cleanBest);
+    var fe = earned.farm || {};  // 菜園：最高的一輪就是 earned 的 best（一輪賣多少錢）
+    var fm = { n: Number(fe.times) || 0, money: Number(fe.total) || 0, best: fe.best ? Number(fe.best) : null, ms: 0 };
+    var we = earned.wifi || {}, wb = wifis[id] || {};  // 蹭網：最高分只算一般模式（從 Wifis 算）；無盡模式另外放 endless（無盡・榜）
+    var wf = { n: Number(we.times) || 0, money: Number(we.total) || 0, best: wb.normal || null, ms: 0, alive: wb.alive || null,
+      endless: { money: wb.money || null, alive: wb.alive || null } };
+    var ze = earned.zaocan || {};  // 早餐店：最高的一天是 earned 的 best；served 是出餐最多的一天
+    var zc = { n: Number(ze.times) || 0, money: Number(ze.total) || 0, best: ze.best ? Number(ze.best) : null, ms: 0, served: served[id] || null };
+    var de = earned.dessert || {};  // 甜點店：最高的一輪是 earned 的 best；served 是出餐最多的一輪
+    var ds = { n: Number(de.times) || 0, money: Number(de.total) || 0, best: de.best ? Number(de.best) : null, ms: 0, served: desserts[id] || null };
+    var ke = earned.stack || {}, kb = stacks[id] || {};  // 疊巢：最高分、疊最高只算一般模式（從 Stacks 算）；無盡模式疊最高、一場最多放 endless
+    if (kb.normal === undefined && kb.n) kb = { normal: { n: kb.n, perfect: kb.perfect, total: kb.total }, best: kb.total };  // 2026-11-18b 的舊格式
+    var sk = { n: Number(ke.times) || 0, money: Number(ke.total) || 0, best: kb.best || null, ms: 0, layers: kb.normal || null,
+      endless: { far: kb.far || null, money: kb.money || null } };
+    var me = earned.mine || {}, mb = mines[id] || {};  // 礦坑：挖最深（從 Mines 算），破關幾次
+    var mn = { n: Number(me.times) || 0, money: Number(me.total) || 0, best: mb.lv || null, ms: 0, deep: mb.lv ? { lv: mb.lv, liang: mb.liang } : null, clears: mb.clears || 0 };
+    var fe2 = earned.fish || {}, fb = fishes[id] || {};  // 魚缸：養最快（四缸全過最快的一輪，秒），過到第幾缸、全過幾次
+    var fi = { n: Number(fe2.times) || 0, money: Number(fe2.total) || 0, best: fb.fast ? fb.fast.len : null, ms: 0, fast: fb.fast || null, deep: fb.deep || 0, clears: fb.clears || 0 };
+    var se = earned.ship || {}, sb = ships[id] || {};  // 貨運：最高分、最長連撈只算一般模式；無盡模式航最遠、一趟最多放 endless
+    var sh = { n: Number(se.times) || 0, money: Number(se.total) || 0, best: sb.normal || null, ms: 0, combo: sb.combo || null,
+      endless: { money: sb.money || null, far: sb.far || null } };
+    var gd = {}, shop = {};
+    try { gd = JSON.parse(rows[i][8] || '{}') || {}; } catch (e) { }
+    try { shop = JSON.parse(rows[i][9] || '{}') || {}; } catch (e) { }
+    var num = function (v) { v = Number(v); return isFinite(v) && v > 0 ? Math.round(v) : 0; };
+    var sp = { total: num(rows[i][5]), shop: num(shop.spent), donate: num(gd.donated), lamp: num(gd.lit), company: co ? co.paid : 0, island: il ? il.paid : 0 };
+    sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island);   // 小島用錢包買的也不算刮刮樂（2026-12-01）   // 公司用錢包付的（簽約金、設備、加班費…，存檔的 paid）不算刮刮樂（2026-11-26）
+    sp.won = num((earned.scratch || {}).total) + num((earned.caishen || {}).total);  // 刮中的（含財神加碼）
+    if (!x.n && !c.n && !fm.n && !wf.n && !zc.n && !sh.n && !ds.n && !sk.n && !mn.n && !fi.n && x.best == null && c.best == null && !sp.total && !co && !il) continue;
+    // 有暱稱、指定頭像就用它，沒有才用 LINE 的
+    var nick = String(rows[i][12] || '').replace(/^'/, '').trim().slice(0, 12), avatar = String(rows[i][13] || '');
+    if (AVATAR_KEYS.indexOf(avatar) < 0) avatar = '';
+    out.push({ id: id, name: nick || String(rows[i][2] || '旅人').slice(0, 20), avatar: avatar,
+      picture: !avatar && /^https:\/\//.test(rows[i][3] || '') ? String(rows[i][3]) : '', xitou: x, clean: c, farm: fm, wifi: wf, zaocan: zc, ship: sh, dessert: ds, stack: sk, mine: mn, fish: fi, spend: sp, company: co ? { name: co.name, stage: co.stage, earned: co.earned, days: co.days, ind: co.ind, founder: co.founder } : null, island: il ? { worth: il.worth, tier: il.tier, plots: il.plots, house: il.house, key: playerKey(id) } : null });   // key：玩家代號，身價・榜的「去逛逛」用（拜訪小島，2026-12-05）；不回 line_id
+  }
+  return { at: new Date().toISOString(), players: out };
+}
+function leaderboard(input) {
+  // 排行榜頁按「刷新」（fresh）：當場重算存回快取。後端不擋次數（使用者 2026-11-18 定的：只擋同一支手機一分鐘一次，在網頁那邊擋）
+  var board = null, refreshed = false;
+  if (input && input.fresh) { board = buildBoard(); boardCachePut(board); refreshed = true; }
+  if (!board) board = boardCacheGet();
+  if (!board) { board = buildBoard(); boardCachePut(board); refreshed = true; }   // 排程沒算到（剛部署、排程停了）才當場算
+  var me = input && input.session ? sessionUser(input.session) : null;
+  return {
+    result: 'success', at: board.at, refreshed: refreshed,
+    players: board.players.map(function (p) {
+      return { name: p.name, picture: p.picture, avatar: p.avatar || '', xitou: p.xitou, clean: p.clean, farm: p.farm, wifi: p.wifi, zaocan: p.zaocan, ship: p.ship, dessert: p.dessert, stack: p.stack, mine: p.mine, fish: p.fish || null, spend: p.spend, company: p.company || null, island: p.island || null, me: !!me && p.id === me };   // island：身價・榜（2026-12-03 補：之前榜單有算、回給網頁時漏了這欄，身價・榜一直沒出現）
+    })
+  };
+}
+var POLICY_PLANS = {
+  d3: { name: '三日・安', days: 3, rate: 0.10 },
+  d5: { name: '五日・穩', days: 5, rate: 0.25 },
+  d7: { name: '七日・久', days: 7, rate: 0.40 }
+};
+var POLICY_MIN = 10000, POLICY_MAX = 1000000, POLICY_ACTIVE_MAX = 10,   // 2026-12-04 使用者：使用率偏低，3 張 → 10 張、$10 萬 → $100 萬
+    POLICY_SURRENDER_BASE = 0.7, POLICY_OPS_PER_HOUR = 120;
+var POLICY_HEADERS = ['created', 'id', 'line_id', 'plan', 'amount', 'rate', 'start', 'end', 'status', 'closed', 'payout'];
+function policiesSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Policies');
+  if (!sheet) {
+    sheet = ss.insertSheet('Policies');
+    sheet.appendRow(_w1(POLICY_HEADERS, 'policiesSheet'));
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+function policyRows(lineId) {
+  var rows = policiesSheet().getDataRange().getValues(), out = [];
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][2]) !== lineId) continue;
+    out.push({
+      row: i + 1, id: String(rows[i][1]), plan: String(rows[i][3]), amount: Number(rows[i][4]) || 0, rate: Number(rows[i][5]) || 0,
+      start: new Date(rows[i][6]), end: new Date(rows[i][7]), status: String(rows[i][8] || 'active'),
+      closed: rows[i][9] ? new Date(rows[i][9]) : null, payout: Number(rows[i][10]) || 0
+    });
+  }
+  return out;
+}
+function policyDue(p) { return p.amount + Math.round(p.amount * p.rate); }
+function policySurrender(p, now) {
+  var span = p.end.getTime() - p.start.getTime();
+  var prog = span > 0 ? Math.max(0, Math.min(1, (now.getTime() - p.start.getTime()) / span)) : 1;
+  return Math.floor(p.amount * (POLICY_SURRENDER_BASE + (1 - POLICY_SURRENDER_BASE) * prog));
+}
+function policyView(p, now) {
+  var plan = POLICY_PLANS[p.plan] || { name: p.plan, days: 0 };
+  return {
+    id: p.id, plan: p.plan, name: plan.name, days: plan.days, amount: p.amount, rate: p.rate,
+    start: p.start.toISOString(), end: p.end.toISOString(), status: p.status,
+    closed: p.closed ? p.closed.toISOString() : '', payout: p.payout, due: policyDue(p),
+    surrender: p.status === 'active' && now < p.end ? policySurrender(p, now) : 0
+  };
+}
+function policyBook(lineId, now) {
+  var all = policyRows(lineId);
+  var active = all.filter(function (p) { return p.status === 'active'; });
+  var done = all.filter(function (p) { return p.status !== 'active'; }).sort(function (a, b) { return (b.closed || 0) - (a.closed || 0); }).slice(0, 10);
+  var plans = Object.keys(POLICY_PLANS).map(function (k) { var x = POLICY_PLANS[k]; return { key: k, name: x.name, days: x.days, rate: x.rate }; });
+  return {
+    now: now.toISOString(), policies: active.concat(done).map(function (p) { return policyView(p, now); }),
+    rules: { plans: plans, min: POLICY_MIN, max: POLICY_MAX, activeMax: POLICY_ACTIVE_MAX, surrenderBase: POLICY_SURRENDER_BASE }
+  };
+}
+var STOCKS = [
+  { code: '2701', name: '長蘿貨運', base: 128 },
+  { code: '2702', name: '麥克早餐', base: 64.5 },
+  { code: '2703', name: '丼步喱人壽', base: 210 },
+  { code: '2704', name: '伊藤彩券', base: 45.2 },
+  { code: '2705', name: '茱莉鴨電信', base: 88 },
+  { code: '2706', name: '雅雅沙龍', base: 156 },
+  { code: '2707', name: 'San Farm', base: 37.4 },
+  // 妖股（2026-11-17）：漲跌停 ±20%、每小時亂晃大好幾倍、會連續好幾天漲停再崩；不上晚報、也不會被挑去「突發」
+  { code: '2708', name: '浣熊海盜控股', base: 18.5, yao: true },
+  { code: '2709', name: '伊藤明牌投顧', base: 27.7, yao: true },
+  { code: '2710', name: '鼴鼠區塊鏈', base: 8.8, yao: true }
+];
+var YAO_LIMIT = 0.20;                             // 妖股漲跌停
+var STOCK_OPEN = 9, STOCK_SLOTS = 16;            // 一天 16 格：9:00（＝昨收）、10:00～24:00 跳 15 次
+var STOCK_NEWS_HOUR = 21;                         // 每晚幾點出明天的晚報
+var STOCK_LIMIT = 0.10;                           // 漲跌停
+var STOCK_FEE = 0.01;                             // 買、賣各 1%（零頭進位）
+var STOCK_HISTORY_DAYS = 30;                      // 第一次開市假裝上市幾天了
+function stockNow() { return new Date(); }
+function stockClock(ms) {
+  var t = ms + 8 * 3600000;
+  return { day: Math.floor(t / 86400000), hour: Math.floor((t % 86400000) / 3600000) };
+}
+function stockDayStr(day) { return new Date(day * 86400000).toISOString().slice(0, 10); }
+function stockDayMs(day, hour) { return day * 86400000 + (hour - 8) * 3600000; }  // 台灣 day 的 hour 點是 UTC 幾毫秒
+function stockSlotAt(ms) {
+  var c = stockClock(ms);
+  return c.hour < STOCK_OPEN ? (c.day - 1) * STOCK_SLOTS + STOCK_SLOTS - 1 : c.day * STOCK_SLOTS + (c.hour - STOCK_OPEN);
+}
+function stockSlotDay(idx) { return Math.floor(idx / STOCK_SLOTS); }
+function stockSlotHour(idx) { return idx % STOCK_SLOTS + STOCK_OPEN; }
+function stockSlotLabel(idx) { var h = stockSlotHour(idx); return stockDayStr(stockSlotDay(idx)) + ' ' + (h < 10 ? '0' : '') + h + ':00'; }
+function stockNextJump(ms) {
+  var c = stockClock(ms);
+  if (c.hour < STOCK_OPEN + 1) return stockDayMs(c.day, STOCK_OPEN + 1);
+  return stockDayMs(c.day, c.hour + 1);
+}
+function stockTick(p) { return p < 10 ? 0.01 : p < 50 ? 0.05 : p < 100 ? 0.1 : p < 500 ? 0.5 : p < 1000 ? 1 : 5; }
+function stockFix(p) { return Math.round(p * 100) / 100; }
+function stockLimits(prev, s) {
+  var L = s && s.yao ? YAO_LIMIT : STOCK_LIMIT;
+  var up = prev * (1 + L), dn = prev * (1 - L);
+  var tu = stockTick(up), td = stockTick(dn);
+  return { up: stockFix(Math.floor(up / tu + 1e-9) * tu), down: stockFix(Math.ceil(dn / td - 1e-9) * td) };
+}
+var stockFundsCache = null;
+function stockFunds() {
+  if (stockFundsCache) return stockFundsCache;
+  var raw = PropertiesService.getScriptProperties().getProperty('STOCK_FUNDS'), list = [];
+  try { list = raw ? JSON.parse(raw) : []; } catch (e) { list = []; }
+  stockFundsCache = Array.isArray(list) ? list : [];
+  return stockFundsCache;
+}
+function stockSlotMs(idx) { return stockDayMs(stockSlotDay(idx), stockSlotHour(idx)); }   // 這一格什麼時候跳（24:00 那格是隔天 0:00）
+function stockFundEnd(f) { return f.ended || stockSlotMs(f.to); }
+function stockFundOn(f, nowMs) { return !f.ended && nowMs < stockSlotMs(f.to); }
+function stockFundVer() { var l = stockFunds(), f = l[l.length - 1]; return f ? f.id + '.' + (f.ended || 0) : '0'; }
+function stockFundPublic(nowMs) {
+  var list = stockFunds();
+  for (var i = list.length - 1; i >= 0; i--) {
+    var f = list[i];
+    if (f.at > nowMs) continue;
+    if (stockFundOn(f, nowMs)) return { on: true, codes: f.codes, say: f.say, at: f.at };
+    var end = stockFundEnd(f);
+    if (end <= nowMs && nowMs - end < 86400000 && f.to >= f.from) return { on: false, codes: f.codes, say: f.say, at: f.at, end: end };
+    return null;
+  }
+  return null;
+}
+function stockNewsDay(ms) { var c = stockClock(ms); return c.hour >= STOCK_NEWS_HOUR ? c.day + 1 : c.day; }
+function stockPublicList(list) { return (list || []).map(stockPublicNews); }
+function stockPublicNews(rec) {
+  return rec ? { day: stockDayStr(rec.day), published: rec.published, code: rec.code, claim: rec.claim, title: rec.title, source: rec.source, reply: rec.reply, foot: rec.foot } : null;
+}
+function stockQuoteData(nowMs) {
+  var cur = stockSlotAt(nowMs), newsDay = stockNewsDay(nowMs), today = stockSlotDay(cur);
+  var cache = CacheService.getScriptCache(), key = 'stockq:v4:' + cur + ':' + newsDay + ':' + stockFundVer(), hit = cache.get(key);   // v4：多了國安基金
+  if (hit) { var h = JSON.parse(hit); h.now = nowMs; return h; }   // now 不能用快取裡的（頁面拿它校時，2026-11-27 紀念幣顯示慢好幾分鐘）
+  var rows = stockRows(STOCK_SLOTS * (STOCK_HISTORY_DAYS + 1) + 1).filter(function (r) { return r.idx <= cur; });
+  var dayRows = rows.filter(function (r) { return stockSlotDay(r.idx) === today; });
+  var closes = rows.filter(function (r) { return r.idx % STOCK_SLOTS === STOCK_SLOTS - 1 && stockSlotDay(r.idx) < today; }).slice(-STOCK_HISTORY_DAYS);
+  var news = stockReadNews();
+  var stocks = STOCKS.map(function (s) {
+    var prev = dayRows.length ? dayRows[0].p[s.code] : s.base, price = rows.length ? rows[rows.length - 1].p[s.code] : s.base, lim = stockLimits(prev, s);
+    return {
+      code: s.code, name: s.name, yao: !!s.yao, limit: s.yao ? YAO_LIMIT : STOCK_LIMIT, price: price, prev: prev, up: lim.up, down: lim.down,
+      state: price >= lim.up ? 'up' : price <= lim.down ? 'down' : '',
+      day: dayRows.map(function (r) { return r.p[s.code]; }),
+      month: closes.map(function (r) { return r.p[s.code]; }).concat([price])
+    };
+  });
+  var c = stockClock(nowMs);
+  var out = {
+    now: nowMs, slot: cur, label: stockSlotLabel(cur), day: stockDayStr(today), open: c.hour >= STOCK_OPEN, next: stockNextJump(nowMs),
+    // news／newsNow 是第一則（舊頁面用），newsList／newsNowList 是整份（一則或兩則）
+    stocks: stocks, news: stockPublicNews((news[newsDay] || [])[0]), newsNow: stockPublicNews((news[today] || [])[0]),
+    newsList: stockPublicList(news[newsDay]), newsNowList: stockPublicList(news[today]),
+    rules: { fee: STOCK_FEE, capOne: null, capAll: null, limit: STOCK_LIMIT, newsHour: STOCK_NEWS_HOUR },
+    fund: stockFundPublic(nowMs)   // 國安基金（2026-11-26）：進場中、或退場 24 小時內；沒有是 null
+  };
+  cache.put(key, JSON.stringify(out), 180);
+  return out;
+}
+var SPORT_SEED = 1000000;   // 2026-11-23 使用者說底池改 100 萬（2026-11-22 是 10 萬、11-17 是 1 萬、更早 1,000）
+var SPORT_MIN = 100, SPORT_MAX = 10000000, SPORT_MATCH_MAX = 10000000;   // 2026-11-23 使用者說上限改 1,000 萬（11-22 是 50 萬，更早一注 5 萬、一場 20 萬）
+var SPORT_PICKS = { win: ['home', 'away'], score: ['3:0', '3:1', '3:2', '2:3', '1:3', '0:3'] };
+var SPORT_VOID_MS = 3 * 24 * 3600000;   // 開賽三天還沒結果就退錢
+var SPORT_SHOW_PAST_MS = 7 * 24 * 3600000, SPORT_SHOW_NEXT_MS = 21 * 24 * 3600000;
+var SPORT_MATCH_HEADERS = ['id', 'no', 'date', 'time', 'start', 'venue', 'home', 'away', 'status', 'home_sets', 'away_sets', 'updated', 'manual'];
+var SPORT_BET_HEADERS = ['timestamp', 'id', 'line_id', 'match', 'kind', 'pick', 'amount', 'status', 'payout', 'settled', 'result'];
+function sportNow() { return new Date(); }
+function sportWeekEnd(now) {
+  var d = new Date(now + 8 * 3600000), dow = (d.getUTCDay() + 6) % 7;
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow + 7) - 8 * 3600000;
+}
+function sportOpen(m, now) { return m.status === 'SCHEDULED' && now < m.start && m.start < sportWeekEnd(now); }
+function sportSheet(name, headers) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName(name);
+  if (!sheet) { sheet = ss.insertSheet(name); sheet.appendRow(_w1(headers, 'sportSheet')); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function sportMatchesSheet() { return sportSheet('SportMatches', SPORT_MATCH_HEADERS); }
+function sportBetsSheet() { return sportSheet('Bets', SPORT_BET_HEADERS); }
+function sportReadMatchesSheet() {
+  var rows = sportMatchesSheet().getDataRange().getValues(), out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r[0]) continue;
+    var dateStr = r[2] instanceof Date ? Utilities.formatDate(r[2], 'Asia/Taipei', 'yyyy-MM-dd') : String(r[2]).replace(/^'/, '');
+    out.push({ row: i + 1, id: String(r[0]), no: String(r[1] || ''), date: dateStr, time: String(r[3] || '').replace(/^'/, ''), start: Number(r[4]) || 0,
+      venue: String(r[5] || ''), home: String(r[6] || ''), away: String(r[7] || ''), status: String(r[8] || ''),
+      homeSets: r[9] === '' || r[9] == null ? null : Number(r[9]), awaySets: r[10] === '' || r[10] == null ? null : Number(r[10]), manual: !!r[12] });
+  }
+  return out;
+}
+function sportOutcome(m, now) {
+  if (m.status === 'VOID' || m.status === 'POSTPONED' || m.status === 'CANCELLED') return 'void';
+  var h = m.homeSets, a = m.awaySets;
+  if (m.status === 'COMPLETED' && h != null && a != null && ((h === 3 && a >= 0 && a <= 2) || (a === 3 && h >= 0 && h <= 2))) {
+    return { win: h > a ? 'home' : 'away', score: h + ':' + a };
+  }
+  if (m.start && now > m.start + SPORT_VOID_MS) return 'void';
+  return null;
+}
+function sportReadBetsSheet() {
+  var rows = sportBetsSheet().getDataRange().getValues(), out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r[1]) continue;
+    out.push({ row: i + 1, at: r[0] instanceof Date ? r[0].getTime() : Number(new Date(r[0])) || 0, id: String(r[1]), lineId: String(r[2]), match: String(r[3]),
+      kind: String(r[4]), pick: String(r[5]).replace(/^'/, ''), amount: Number(r[6]) || 0, status: String(r[7] || 'open'), payout: Number(r[8]) || 0,
+      settled: r[9] instanceof Date ? r[9].getTime() : 0, result: String(r[10] || '').replace(/^'/, '') });
+  }
+  return out;
+}
+function sportPools(bets) {
+  var pools = {};
+  bets.forEach(function (b) {
+    if (b.status === 'refund' || !SPORT_PICKS[b.kind]) return;
+    var p = pools[b.match] || (pools[b.match] = { win: {}, score: {} });
+    p[b.kind][b.pick] = (p[b.kind][b.pick] || 0) + b.amount;
+  });
+  return pools;
+}
+function sportOdds(pool, kind) {
+  var opts = SPORT_PICKS[kind], total = opts.reduce(function (t, k) { return t + (pool[k] || 0) + SPORT_SEED; }, 0), out = {};
+  opts.forEach(function (k) { out[k] = { pool: pool[k] || 0, odds: Math.floor(total / ((pool[k] || 0) + SPORT_SEED) * 100) / 100 }; });
+  return { total: total - SPORT_SEED * opts.length, opts: out };
+}
+function sportQuoteData(matches, bets, now) {
+  var pools = sportPools(bets), props = PropertiesService.getScriptProperties();
+  var list = matches.filter(function (m) { return m.start && m.start > now - SPORT_SHOW_PAST_MS && m.start < now + SPORT_SHOW_NEXT_MS; })
+    .sort(function (a, b) { return a.start - b.start; })
+    .map(function (m) {
+      var p = pools[m.id] || { win: {}, score: {} }, o = sportOutcome(m, now);
+      return { id: m.id, no: m.no, date: m.date, time: m.time, start: m.start, venue: m.venue, home: m.home, away: m.away, status: m.status,
+        homeSets: m.homeSets, awaySets: m.awaySets, open: sportOpen(m, now), later: m.start >= sportWeekEnd(now),
+        result: o === 'void' ? 'void' : o ? o.score : null, win: sportOdds(p.win, 'win'), score: sportOdds(p.score, 'score') };
+    });
+  return { now: now, weekEnd: sportWeekEnd(now), matches: list, fetchedAt: Number(props.getProperty('sportFullAt') || 0), error: props.getProperty('sportError') || '',
+    rules: { seed: SPORT_SEED, min: SPORT_MIN, max: SPORT_MAX, matchMax: SPORT_MATCH_MAX, picks: SPORT_PICKS } };
+}
+var WISH_PER_DAY = 3;            // 一個人一天最多許幾個（只有第一個有獎金）
+var WISH_MIN = 4, WISH_MAX = 200;
+var WISH_LIST_MAX = 80;          // 願望牆最多回幾個
+var WISH_KINDS = ['game', 'idea', 'bug', 'other'];             // 新遊戲、點子、抓蟲、其他
+var WISH_STATUS = ['new', 'seen', 'doing', 'done', 'no'];      // 剛投、收到了、在做了、實現了、不行
+var WISH_HEADERS = ['timestamp', 'id', 'line_id', 'kind', 'text', 'status', 'reply', 'voters', 'hidden', 'replied_at'];
+function wishesSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Wishes');
+  if (!sheet) { sheet = ss.insertSheet('Wishes'); sheet.appendRow(_w1(WISH_HEADERS, 'wishesSheet')); }
+  return sheet;
+}
+function readWishes() {
+  var rows = wishesSheet().getDataRange().getValues(), out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i];
+    if (!r[1]) continue;
+    var voters = [];
+    try { voters = JSON.parse(r[7] || '[]') || []; } catch (e) { }
+    var t = r[0], rt = r[9];
+    out.push({
+      row: i + 1, id: String(r[1]), lineId: String(r[2] || ''),
+      kind: WISH_KINDS.indexOf(r[3]) >= 0 ? r[3] : 'other',
+      text: String(r[4] || '').replace(/^'/, ''), status: WISH_STATUS.indexOf(r[5]) >= 0 ? r[5] : 'new',
+      reply: String(r[6] || '').replace(/^'/, ''), voters: Array.isArray(voters) ? voters : [],
+      hidden: r[8] === true || r[8] === 'TRUE' || r[8] === 'true',
+      at: t instanceof Date ? t.toISOString() : String(t || ''),
+      repliedAt: rt instanceof Date ? rt.toISOString() : String(rt || '')
+    });
+  }
+  return out;
+}
+function wishPeople() {
+  var rows = playersSheet().getDataRange().getValues(), map = {};
+  for (var i = 1; i < rows.length; i++) {
+    var nick = String(rows[i][12] || '').replace(/^'/, '').trim().slice(0, 12), av = String(rows[i][13] || '');
+    map[String(rows[i][1])] = { name: nick || String(rows[i][2] || '') || '旅人', picture: String(rows[i][3] || ''), avatar: AVATAR_KEYS.indexOf(av) >= 0 ? av : '' };
+  }
+  return map;
+}
+function wishDay(iso) { return Utilities.formatDate(iso ? new Date(iso) : new Date(), 'Asia/Taipei', 'yyyy-MM-dd'); }
+function wishView(w, people, me) {
+  var who = people[w.lineId] || { name: '旅人', picture: '', avatar: '' };
+  return {
+    id: w.id, at: w.at, kind: w.kind, text: w.text, status: w.status, reply: w.reply, repliedAt: w.repliedAt,
+    votes: w.voters.length, name: who.name, picture: who.picture, avatar: who.avatar,
+    mine: !!me && w.lineId === me, voted: !!me && w.voters.indexOf(me) >= 0
+  };
+}
+function wishMe(all, me) {
+  if (!me) return null;
+  var today = wishDay(), n = all.filter(function (w) { return w.lineId === me && wishDay(w.at) === today; }).length;
+  return { today: n, left: Math.max(0, WISH_PER_DAY - n), rewarded: n > 0, perDay: WISH_PER_DAY };
+}
+function wishList(input) {
+  var me = input.session ? sessionUser(input.session) : null;
+  var all = readWishes(), people = wishPeople();
+  var shown = all.filter(function (w) { return !w.hidden; });
+  var list = shown.slice(-WISH_LIST_MAX).reverse().map(function (w) { return wishView(w, people, me); });
+  return {
+    result: 'success', wishes: list, total: shown.length, done: shown.filter(function (w) { return w.status === 'done'; }).length,
+    me: wishMe(all, me), rules: { perDay: WISH_PER_DAY, min: WISH_MIN, max: WISH_MAX, kinds: WISH_KINDS }
+  };
+}
+var COIN_DATA_URL = 'https://tingyu333.github.io/dongbuli4fun/assets/coin/';
+var COIN_META = { launch: 1795708800000, q: 900000, chunk: 2976, q1: 60000, chunk1: 2880 };   // 跟 assets/coin/meta.json 一樣（2026-11-27 00:00 台灣開市）
+var COINS = [
+  { key: 'c1', name: '丼幣', tk: 'DON', digits: 1, pre: 2880, n: 108096, pre1: 43200, n1: 1621440 },
+  { key: 'c2', name: '茱莉鴨幣', tk: 'DUCK', digits: 2, pre: 2880, n: 108096, pre1: 43200, n1: 1621440 },
+  { key: 'c3', name: '浣熊幣', tk: 'RACC', digits: 4, pre: 2880, n: 108096, pre1: 43200, n1: 1621440 },
+  { key: 'c4', name: '蘿蔔幣', tk: 'RDSH', digits: 3, pre: 2880, n: 108096, pre1: 43200, n1: 1621440 },
+  { key: 'c5', name: '雞塊幣', tk: 'NUGT', digits: 6, pre: 0, n: 105216, pre1: 0, n1: 1578240 }
+];
+var COIN_FEE = 0.005;          // 現貨買賣各 0.5%（零頭進位）
+var COIN_OPEN_FEE = 0.001;     // 合約開倉：倉位（保證金 × 倍數）的 0.1%
+var COIN_LEVS = [2, 5, 10, 25, 50, 100];
+var COIN_MIN = 10, COIN_MARGIN_MIN = 100;
+var COIN_POS_MAX = 20;
+var COIN_DAY = 1440;            // 一天幾根（1 分鐘）
+function coinSlot(ms) { return Math.floor((ms - COIN_META.launch) / COIN_META.q1); }
+function coinIdx(c, ms) { return Math.min(c.n1 - 1, c.pre1 + coinSlot(ms) - 1); }   // -1 是還沒上市
+function coinNext(ms) { return COIN_META.launch + (coinSlot(ms) + 1) * COIN_META.q1; }
+function coinBar(c, idx) {   // 1 分鐘的第 idx 根
+  if (idx < 0) return null;
+  var k = Math.floor(idx / COIN_META.chunk1), d = coinChunk(c, k, true), i = idx - k * COIN_META.chunk1;
+  return { c: d.c[i], h: d.h[i], l: d.l[i] };
+}
+function coinPx(c, v) { return v / Math.pow(10, c.digits); }
+function coinQuoteData(nowMs) {
+  var slot = coinSlot(nowMs), cache = CacheService.getScriptCache(), key = 'coinq:v2:' + slot, hit = cache.get(key);   // v2：每分鐘
+  if (hit) { var h = JSON.parse(hit); h.now = nowMs; return h; }   // now 不能用快取裡的（頁面拿它校時，2026-11-27 顯示的時間慢好幾分鐘）
+  var out = {
+    now: nowMs, slot: slot, next: coinNext(nowMs), launch: COIN_META.launch, q: COIN_META.q1,
+    coins: COINS.map(function (c) {
+      var idx = coinIdx(c, nowMs), b = coinBar(c, idx), p = idx >= COIN_DAY ? coinBar(c, idx - COIN_DAY) : coinBar(c, 0);
+      return { key: c.key, name: c.name, tk: c.tk, digits: c.digits, pre: c.pre1, idx: idx, listed: idx >= 0, price: b ? coinPx(c, b.c) : 0, prev: p ? coinPx(c, p.c) : 0, ended: idx >= c.n1 - 1 };
+    }),
+    rules: { fee: COIN_FEE, openFee: COIN_OPEN_FEE, levs: COIN_LEVS, min: COIN_MIN, marginMin: COIN_MARGIN_MIN, posMax: COIN_POS_MAX }
+  };
+  cache.put(key, JSON.stringify(out), Math.max(5, Math.min(60, Math.ceil((out.next - nowMs) / 1000))));
+  return out;
+}
+function readAnnounce() {
+  var raw = PropertiesService.getScriptProperties().getProperty('ANNOUNCE'), a = null;
+  try { a = raw ? JSON.parse(raw) : null; } catch (e) { a = null; }
+  return a && a.text ? a : null;
+}
+function announceLive(a) { return !!a && (!a.until || new Date(a.until).getTime() > Date.now()); }
+function announceGet() {
+  var cache = CacheService.getScriptCache(), hit = cache.get('announce:v1');
+  if (hit) { var c = JSON.parse(hit); if (!c.until || new Date(c.until).getTime() > Date.now()) return { result: 'success', text: c.text, at: c.at }; return { result: 'success', text: '', at: '' }; }
+  var a = readAnnounce(), out = announceLive(a) ? { text: a.text, at: a.at, until: a.until || '' } : { text: '', at: '', until: '' };
+  cache.put('announce:v1', JSON.stringify(out), 600);
+  return { result: 'success', text: out.text, at: out.at };
+}
+function playerKey(lineId) {
+  return Utilities.computeHmacSha256Signature(String(lineId), 'dongbuli-player-key')
+    .map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join('').slice(0, 12);
+}
+var COMPANY_STAGES = [
+  { seats: 3, base: 14.3, cost: 0, inject: 33000 },
+  { seats: 5, base: 21.8, cost: 20000, inject: 110000 },
+  { seats: 8, base: 33.8, cost: 350000, inject: 280000 },
+  { seats: 12, base: 43.5, cost: 1300000, inject: 560000 },
+  { seats: 20, base: 42.7, cost: 3300000, inject: 900000 }
+];
+function companyBoard() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Saves'), out = {};
+  if (!sheet || sheet.getLastRow() < 2) return out;
+  var founder = PropertiesService.getScriptProperties().getProperty('COMPANY_FOUNDER') || '';
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 10).getValues(), now = Date.now();
+  rows.forEach(function (r) {
+    var id = String(r[1] || '');
+    if (!id || String(r[2]) !== 'company' || !String(r[7] || '').trim()) return;
+    var meta = {}; try { meta = JSON.parse(r[6] || '{}') || {}; } catch (e) { }
+    var d = {}; try { d = JSON.parse(r[5] || '{}') || {}; } catch (e) { }
+    var ind = /^[a-z]{2,10}$/.test(String(d.ind || '')) ? String(d.ind) : 'design';   // 產業（2026-12-02 使用者：排行榜要顯示產業）；舊存檔沒有就是設計工作室
+    var t = Number(meta.created) || (r[0] instanceof Date ? r[0].getTime() : Date.parse(r[0]));   // 成立時間看帳本（A 欄以前會被蓋掉）
+    out[id] = { name: String(r[7]).replace(/^'/, '').slice(0, 24), stage: Math.max(0, Math.min(COMPANY_STAGES.length - 1, Number(r[8]) || 0)),
+      earned: Math.max(0, Math.round(Number(r[9]) || 0)), days: isFinite(t) ? Math.floor((now - t) / 864e5) + 1 : 1, founder: !!founder && id === founder, paid: isFinite(Number(d.paid)) && Number(d.paid) > 0 ? Math.round(Number(d.paid)) : 0, ind: ind };
+  });
+  return out;
+}
+function islandBoard() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Saves'), out = {};
+  if (!sheet || sheet.getLastRow() < 2) return out;
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 10).getValues();
+  rows.forEach(function (r) {
+    var id = String(r[1] || '');
+    if (!id || String(r[2]) !== 'xiaodao') return;
+    var meta = {}; try { meta = JSON.parse(r[6] || '{}') || {}; } catch (e) { }
+    out[id] = { worth: Math.max(0, Math.round(Number(r[9]) || 0)), tier: Math.max(0, Math.min(4, Number(r[8]) || 0)), plots: Number(meta.plots) || 0, house: String(meta.house || '').slice(0, 12), paid: Math.max(0, Math.round(Number(meta.paid) || 0)) };
+  });
+  return out;
+}
+return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockNow, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportNow, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION };
+}
