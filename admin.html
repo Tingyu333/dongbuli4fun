@@ -824,7 +824,7 @@
             $('bonusList').innerHTML = bonuses.map(bonusCard).join('');
         }
         // ===== 後端・況（2026-12-01 從預約後台搬來） =====
-        const BACKEND_EXPECT = '2026-12-14a';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
+        const BACKEND_EXPECT = '2026-12-14b';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
         const CRON_NAME = { cronNews: '20:58 晚報', cronSport: '00:00 運動派彩', cronBackup: '03:00 備份', cronMonthly: '每月 1 號 04:00 清舊注單、舊登入' };
         async function loadHealth() {
             const box = $('health');
@@ -835,6 +835,7 @@
                 return;
             }
             const fresh = r.version === BACKEND_EXPECT;
+            if (r.backend === 'd1') { box.innerHTML = healthD1(r, fresh); return; }
             const pct = r.cellLimit ? Math.round(r.cells / r.cellLimit * 1000) / 10 : 0;
             const t = iso => { if (!iso) return '沒排'; const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
             const noTrig = !(r.triggers || []).length;
@@ -852,6 +853,20 @@
                 ${writeHtml(r.cost)}
                 <details class="mt-2"><summary class="cursor-pointer text-stone-400">每張分頁幾列</summary>
                     <p class="mt-2 text-stone-400">${(r.sheets || []).map(s => `${esc(s.name)} ${s.rows}`).join('・')}</p></details>`;
+        }
+        // 新後端（Cloudflare Worker＋D1）的「後端・況」：排程上次跑的結果、每張表幾列、資料庫多大。請求數、讀寫量看 Cloudflare 的後台
+        const JOB_NAME = { stock: '股價、晚報（每 15 分鐘）', sport: '運動賽程、派彩（每 15 分鐘）', clean: '清理（每天凌晨四點後）', mail: '寄信（每 5 分鐘）' };
+        function healthD1(r, fresh) {
+            const late = j => !j.at || Date.now() - j.at > (j.name === 'clean' ? 26 * 3600e3 : 40 * 60e3);
+            const t = ms => { if (!ms) return '還沒跑過'; const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+            const pct = Math.round(r.size / 5e8 * 1000) / 10;   // 免費版一個資料庫最大 500 MB
+            return `
+                <p class="${fresh ? 'text-wabi-dark' : 'text-wabi-shu'}">新後端${r.live ? '' : '（測試資料庫）'}・規則版本 ${esc(r.version)}${fresh ? '・是最新的' : `・網頁要的是 ${BACKEND_EXPECT}，Worker 要重新部署`}</p>
+                <ul class="mt-3 space-y-1">${r.jobs.map(j => `<li class="${late(j) || /^失敗/.test(j.note) ? 'text-wabi-shu' : ''}">${esc(JOB_NAME[j.name] || j.name)}：上次 ${t(j.at)}${j.note && j.note !== 'OK' ? '・' + esc(j.note) : ''}</li>`).join('')}</ul>
+                <p class="mt-3">資料庫 ${(r.size / 1048576).toFixed(1)} MB（上限 500 MB 的 ${pct}%）・還沒寄出去的信 ${r.waiting} 封</p>
+                <p class="mt-1 text-stone-400">請求數、讀寫量在 Cloudflare 的後台看。</p>
+                <details class="mt-2"><summary class="cursor-pointer text-stone-400">每張表幾列</summary>
+                    <p class="mt-2 text-stone-400">${r.tables.map(s => `${esc(s.name)} ${s.rows}`).join('・')}</p></details>`;
         }
         // 流量：後端每天、每小時被叫了幾次，哪幾種最多（後端每 5 分鐘整理一次，數字是大概的）
         const TYPE_NAME = {

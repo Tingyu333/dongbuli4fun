@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-14a';
+var BACKEND_VERSION = '2026-12-14b';
 
 var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -624,24 +624,11 @@ function updateStatus(input) {
   var view = { result: 'success', mailed: 0, next: nextStatuses(b) };
   var mail = null;
   if (input.status === 'confirmed' && !b.confirm_mailed) {
-    mail = sendGuestMail(b, '【丼步喱・絆】老闆准了：' + formatDay(b.check_in) + ' 入住', function (name) {
-      return mailName(name) + ' 你好：\n\n' +
-        '你在丼步喱・絆的預約，老闆蓋章了。\n\n' +
-        '入住：' + formatDay(b.check_in) + '\n' +
-        '退房：' + formatDay(b.check_out) + '\n' +
-        '人數：' + b.guests + ' 人\n\n' +
-        '票夾（誰領了票、你的入住券）：\n' + ticketLink(b) + '\n\n' +
-        '二十七樓見。' + MAIL_FOOTER;
-    });
+    mail = sendGuestMail(b, 'confirmed');
     if (mail.sent) sheet.getRange(b.row, COL_CONFIRM_MAILED).setValue(_w1(new Date(), 'updateStatus'));
   }
   if (input.status === 'cancelled' && from === 'confirmed') {
-    mail = sendGuestMail(b, '【丼步喱・絆】這趟取消了：' + formatDay(b.check_in) + ' 入住', function (name) {
-      return mailName(name) + ' 你好：\n\n' +
-        '很可惜，丼步喱・絆 ' + formatDay(b.check_in) + '～' + formatDay(b.check_out) + ' 這趟取消了。\n\n' +
-        '票夾已經蓋上「作廢」：\n' + ticketLink(b) + '\n\n' +
-        '下次再約。' + MAIL_FOOTER;
-    });
+    mail = sendGuestMail(b, 'cancelled');
   }
   if (mail) {
     view.mailed = mail.sent;
@@ -804,27 +791,51 @@ function ticketLink(b) {
   return SITE_URL + 'ticket.html?id=' + encodeURIComponent(b.id);
 }
 
-// 寄給訂房人和領票時有留 Email 的人（同一個信箱只寄一次）。只能由後台的動作呼叫
-function sendGuestMail(b, subject, bodyFor) {
-  var seen = {};
-  var recipients = [];
+// 寄給旅人的信只有這兩種，內容固定，只換名字和日期。新後端請這邊寄的時候也走這裡（workerMail），所以拿到密鑰也不能自己寫內容
+function guestMailText(kind, b, name) {
+  if (kind === 'confirmed') return {
+    subject: '【丼步喱・絆】老闆准了：' + formatDay(b.check_in) + ' 入住',
+    body: mailName(name) + ' 你好：\n\n' +
+      '你在丼步喱・絆的預約，老闆蓋章了。\n\n' +
+      '入住：' + formatDay(b.check_in) + '\n' +
+      '退房：' + formatDay(b.check_out) + '\n' +
+      '人數：' + b.guests + ' 人\n\n' +
+      '票夾（誰領了票、你的入住券）：\n' + ticketLink(b) + '\n\n' +
+      '二十七樓見。' + MAIL_FOOTER
+  };
+  if (kind === 'cancelled') return {
+    subject: '【丼步喱・絆】這趟取消了：' + formatDay(b.check_in) + ' 入住',
+    body: mailName(name) + ' 你好：\n\n' +
+      '很可惜，丼步喱・絆 ' + formatDay(b.check_in) + '～' + formatDay(b.check_out) + ' 這趟取消了。\n\n' +
+      '票夾已經蓋上「作廢」：\n' + ticketLink(b) + '\n\n' +
+      '下次再約。' + MAIL_FOOTER
+  };
+  return null;
+}
+// 這趟的信要寄給誰：訂房人和領票時有留 Email 的人，同一個信箱只寄一次。[{ email, name }]
+function guestMailTo(b) {
+  var seen = {}, out = [];
   var add = function (email, name) {
     var key = String(email || '').toLowerCase();
     if (!key || seen[key]) return;
     seen[key] = true;
-    recipients.push({ email: email, name: name });
+    out.push({ email: email, name: name });
   };
   add(b.email, b.guest_name);
   readTickets().forEach(function (t) {
     if (t.booking_id === b.id && t.seat <= b.guests) add(t.email, t.name);
   });
-
-  var sent = 0;
+  return out;
+}
+// 只能由後台的動作呼叫。kind：confirmed、cancelled（新後端換成先存起來，見 worker/src/d1/admin.js）
+function sendGuestMail(b, kind) {
+  var sent = 0, to = guestMailTo(b);
   lastMailError = '';
-  recipients.forEach(function (r) {
-    if (sendMail('guest', r.email, subject, bodyFor(r.name))) sent++;
+  to.forEach(function (r) {
+    var t = guestMailText(kind, b, r.name);
+    if (sendMail('guest', r.email, t.subject, t.body)) sent++;
   });
-  return { sent: sent, total: recipients.length };
+  return { sent: sent, total: to.length };
 }
 
 var lastMailError = ''; // 這次請求裡最後一次寄信失敗的原因
@@ -867,8 +878,11 @@ function sendMail(kind, to, subject, body) {
 }
 
 // 新後端（Cloudflare Worker）請這邊寄信（2026-12-14，搬家計劃 docs/plans/backend-d1/plan.md）。
-// 要帶密鑰：指令碼屬性 WORKER_KEY，跟 Worker 的密鑰一樣（沒設定就一律拒絕）。
-// 只能寄給主人自己（OWNER_EMAIL），對方說要寄給誰都不理；每天的上限照 sendMail。寄過的記 6 小時，Worker 沒收到回應再送一次也不會寄兩封
+// 要帶密鑰：指令碼屬性 WORKER_KEY，跟 Worker 的密鑰一樣（沒設定就一律拒絕）。每天的上限照 sendMail。
+// 寄過的記 6 小時，Worker 沒收到回應再送一次也不會寄兩封。mails 每一封是兩種之一：
+//   { id, subject, body }：給主人的，只會寄到 OWNER_EMAIL，對方說要寄給誰都不理
+//   { id, guest: 'confirmed'｜'cancelled', to, name, b: { id, check_in, check_out, guests } }：給旅人的（後台改狀態才有），
+//     內容只能是 guestMailText 那兩種。沒有 to 就是測試資料庫的：改寄給主人看樣子，不會寄給旅人
 function workerKeyOk(input) {
   var key = PropertiesService.getScriptProperties().getProperty('WORKER_KEY') || '';
   return key.length >= 32 && input.key === key;
@@ -876,20 +890,31 @@ function workerKeyOk(input) {
 function workerMail(input) {
   if (!workerKeyOk(input)) return { result: 'unauthorized' };
   return withLock(function () {
-    var to = ownerEmail(), cache = CacheService.getScriptCache(), done = [];
-    if (!to) return { result: 'error', error: '指令碼屬性沒有 OWNER_EMAIL', done: [] };
+    var to = ownerEmail(), cache = CacheService.getScriptCache(), done = [], bad = [];
+    if (!to) return { result: 'error', error: '指令碼屬性沒有 OWNER_EMAIL', done: [], bad: [] };
     lastMailError = '';
     (Array.isArray(input.mails) ? input.mails : []).slice(0, 10).forEach(function (m) {
-      var id = String(m && m.id || '').slice(0, 60), key = 'workerMail:' + id;
+      var id = String(m && m.id || '').slice(0, 60), key = 'workerMail:' + id, ok;
       if (!id) return;
       if (!cache.get(key)) {
-        if (!sendMail('owner', to, String(m.subject || '').replace(/\s+/g, ' ').slice(0, 200), String(m.body || '').slice(0, 5000))) return;
+        if (m.guest) {
+          var b = workerBooking(m.b), email = m.to ? cleanEmail(m.to) : '', t = b && guestMailText(String(m.guest), b, m.name);
+          if (!t || (m.to && !email)) { bad.push(id); return; }   // 資料不對，重送也沒用
+          ok = email ? sendMail('guest', email, t.subject, t.body) : sendMail('owner', to, '（測試）' + t.subject, '（測試資料庫的信，正式的會寄給旅人）\n\n' + t.body);
+        } else ok = sendMail('owner', to, String(m.subject || '').replace(/\s+/g, ' ').slice(0, 200), String(m.body || '').slice(0, 5000));
+        if (!ok) return;
         cache.put(key, '1', 6 * 3600);
       }
       done.push(id);
     });
-    return { result: 'success', done: done, error: lastMailError };
+    return { result: 'success', done: done, bad: bad, error: lastMailError };
   });
+}
+// 信裡用得到的訂房資料：格式不對就不寄（會放進連結和內文）
+function workerBooking(b) {
+  var day = /^\d{4}-\d\d-\d\d$/;
+  if (!b || !/^[0-9a-f-]{20,40}$/i.test(String(b.id)) || !day.test(String(b.check_in)) || !day.test(String(b.check_out))) return null;
+  return { id: String(b.id), check_in: String(b.check_in), check_out: String(b.check_out), guests: clampGuests(b.guests) };
 }
 
 // 名字是使用者填的：像網址或信箱的就不放進信裡，免得變成釣魚連結

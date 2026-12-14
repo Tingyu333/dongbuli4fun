@@ -132,7 +132,9 @@
 
 **新後端的寄信和備份（2026-12-14，`2026-12-14a`）**：都要帶密鑰（指令碼屬性 `WORKER_KEY`，至少 32 個字，跟 Worker 的 secret 一樣；沒設定就一律回 `unauthorized`）。
 
-- `{ type: 'workerMail', key, mails: [{ id, subject, body }] }` → `{ result, done: [寄好的 id], error }`：Worker 請這邊用 Gmail 寄，一次最多 10 封。**只寄給 `OWNER_EMAIL`**，走 `sendMail('owner')`（每天 50 封跟網站自己的合起來算），寄過的 id 記 6 小時，重送不會寄兩封。
+- `{ type: 'workerMail', key, mails }` → `{ result, done: [寄好的 id], bad: [資料不對、再送也沒用的 id], error }`：Worker 請這邊用 Gmail 寄，一次最多 10 封，寄過的 id 記 6 小時，重送不會寄兩封。每一封是兩種之一：
+  - `{ id, subject, body }`：**只寄給 `OWNER_EMAIL`**，走 `sendMail('owner')`（每天 50 封跟網站自己的合起來算）。
+  - `{ id, guest: 'confirmed'｜'cancelled', to, name, b: { id, check_in, check_out, guests } }`（`2026-12-14b`）：給旅人的確認信、取消信，走 `sendMail('guest')`（每天 40 封）。**內容只能是 `guestMailText()` 的兩種模板**，名字過 `mailName()`，日期、訂房編號格式不對就不寄。沒有 `to`（切換以前的 Worker 都不給）就改寄給主人、標題加「（測試）」。
 - `backupD1()`：跟 Worker 的 `{ type: 'workerExport', key, table?, after? }` 一頁一頁拿，存成 `丼步喱新後端備份-日期.zip`（留 90 份）和試算表「丼步喱資料（每天更新，只能看）」，都在「丼步喱備份」資料夾。指令碼屬性 `D1_LIVE` = `1` 時 `cronBackup` 改跑它；也可以在編輯器手動跑。
 
 ## 2026-11-18 第二批（版本 `2026-11-18a`）

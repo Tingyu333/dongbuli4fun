@@ -22,8 +22,8 @@ export const Utilities = {
   formatDate(date, tz, fmt) {
     if (tz !== 'Asia/Taipei') throw new Error('只支援台灣時間：' + tz);
     const d = new Date(date.getTime() + TW);
-    const part = { yyyy: d.getUTCFullYear(), MM: p2(d.getUTCMonth() + 1), dd: p2(d.getUTCDate()), HH: p2(d.getUTCHours()), mm: p2(d.getUTCMinutes()), ss: p2(d.getUTCSeconds()) };
-    return fmt.replace(/yyyy|MM|dd|HH|mm|ss/g, k => part[k]);
+    const part = { yyyy: d.getUTCFullYear(), MM: p2(d.getUTCMonth() + 1), dd: p2(d.getUTCDate()), HH: p2(d.getUTCHours()), mm: p2(d.getUTCMinutes()), ss: p2(d.getUTCSeconds()), u: d.getUTCDay() || 7 };
+    return fmt.replace(/yyyy|MM|dd|HH|mm|ss|u/g, k => part[k]);
   },
   // Apps Script 回的是有正負號的 byte（-128～127）
   computeHmacSha256Signature(text, key) { return [...new Int8Array(createHmac('sha256', String(key)).update(String(text), 'utf8').digest())]; },
@@ -54,9 +54,10 @@ export const limitCache = {
 };
 
 // sheets：{ 分頁名: 列（唯讀），或 book.js 的可寫分頁 }；props：{ 屬性: 文字 }（kv 表）；over：換掉 HOST 清單裡的函式
+// setProp(屬性, 文字或 null)：可以改的屬性（book.js 的 run），沒給就不能改
 // cache(key)：先算好要給規則當「快取」的東西（紀念幣行情、這小時幾筆訂房），cache.put(key, 值, 秒) 有收下就不放記憶體；web：UrlFetchApp 的替身（內容要先抓好，規則裡不能等網路）
 // 沒給的分頁、函式一用到就丟例外，漏撈資料會馬上發現，不會安靜地回空的
-export function rulesWith({ sheets = {}, props = {}, over = {}, cache, web } = {}) {
+export function rulesWith({ sheets = {}, props = {}, over = {}, cache, web, setProp } = {}) {
   const missing = name => () => { throw new Error('新後端沒有準備 ' + name); };
   const host = {
     Utilities, XiaodaoRules, XIAODAO_RULES_VER,
@@ -66,7 +67,7 @@ export function rulesWith({ sheets = {}, props = {}, over = {}, cache, web } = {
     CacheService: { getScriptCache: () => (cache ? { ...limitCache, get: k => cache(k) ?? limitCache.get(k), put(k, v, sec) { if (!cache.put?.(k, v, sec)) limitCache.put(k, v, sec); } } : limitCache) },
     UrlFetchApp: web || { fetch: missing('UrlFetchApp') },
     stockNow: () => new Date(), sportNow: () => new Date(),
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: missing('setProperty') }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] ?? null, setProperty: setProp || missing('setProperty'), deleteProperty: setProp ? k => setProp(k, null) : missing('deleteProperty') }) },
     SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => { if (!sheets[n]) throw new Error('新後端沒有準備分頁 ' + n); return Array.isArray(sheets[n]) ? fakeSheet(sheets[n]) : sheets[n]; } }) },
   };
   HOST.forEach(n => { host[n] = over[n] || host[n] || missing(n); });
@@ -90,6 +91,7 @@ export const toRow = {
   bonusClaims: r => [date(r.created_at), r.code, r.device],
   jubao: r => [date(r.created_at), r.day, r.line_id, r.prize, r.kind],
   jubaoGifts: r => [date(r.created_at), r.line_id, r.n],
+  islandLog: r => [date(r.created_at), r.line_id, r.name, r.cat, r.item, r.qty, r.amount, blank(r.wallet)],
   matches: r => [r.id, r.no, r.date, r.time, r.start_at, r.venue, r.home, r.away, r.status, blank(r.home_sets), blank(r.away_sets), date(r.updated_at), r.manual],
   bets: r => [date(r.created_at), r.id, r.line_id, r.match_id, r.kind, r.pick, r.amount, r.status, r.payout, date(r.settled_at), r.result],
   // ver 放在第 27 格：試算表版的存檔最多用到 Z（第 26 格），規則看不到它

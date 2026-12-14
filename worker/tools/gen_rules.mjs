@@ -28,11 +28,15 @@ const ROOTS = [
   'wishDay', 'islandLoad', 'islandAct', 'islandVisit', 'visitBuild', 'visitBook', 'visitStamp', 'visitLike', 'visitErase', 'cardSend', 'cardList', 'cardToss', 'islandSteal', 'playerKey',
   'HOUSE_OPEN_MAX', 'VISIT_HEADERS', 'CARD_HEADERS', 'STEAL_HEADERS', 'ISLAND_LOG_HEADERS',
   'WASH_HEADERS', 'CLEAN_HEADERS', 'FARM_HEADERS', 'WIFI_HEADERS', 'ZAOCAN_HEADERS', 'DESSERT_HEADERS', 'STACK_HEADERS', 'MINE_HEADERS', 'FISH_HEADERS', 'SHIP_HEADERS', 'GONGDE_HEADERS',
+  'adminList', 'updateStatus', 'guestMailTo', 'bonusList', 'bonusCreate', 'bonusClose',
+  'gaPlayers', 'gaPerkGrant', 'gaPerkRevoke', 'gaLibSave', 'gaLibRetire', 'gaJubaoGift', 'gaFounderSet', 'gaEcon', 'gaWage', 'ECON_SOURCES', 'gaVisitList', 'gaVisitErase', 'gaCardList', 'gaCardToss', 'gaStealList', 'gaIslandLog',
+  'adminWishes', 'adminWishSet', 'gaAnnounce', 'gaAnnounceSet', 'gaFund', 'gaFundStart', 'gaFundEnd',
+  'PERK_HEADERS', 'LIB_HEADERS', 'VISIT_ADMIN_LIST', 'CARD_ADMIN_LIST', 'LOGIN_FAILS_LIMIT', 'ADMIN_TOKEN_SECONDS', 'MAIL_LIMITS',
 ];
 // Worker 給的：Google 的服務、會讀寫試算表又不能照搬的
 const SERVICES = ['XiaodaoRules', 'XIAODAO_RULES_VER', 'SpreadsheetApp', 'CacheService', 'PropertiesService', 'LockService', 'UrlFetchApp', 'Utilities'];
 const HOST = ['sessionUser', 'loadBoardState', 'boardScan', 'saveBoardState', 'boardCacheGet', 'boardCachePut', 'stockRows', 'stockReadNews', 'coinChunk', 'withLock', 'verifyLineToken', 'dropSession', 'logGate',
-  'stockNow', 'sportNow', 'stockEnsure', 'sportSync', 'sendOwnerMail', 'visitIndex', 'visitCacheGet', 'visitCachePut', 'saveSplit', 'saveJoin'];
+  'stockNow', 'sportNow', 'stockEnsure', 'sportSync', 'sendOwnerMail', 'sendGuestMail', 'visitIndex', 'visitCacheGet', 'visitCachePut', 'saveSplit', 'saveJoin'];
 
 const SRC = fileURLToPath(new URL('../../apps-script/Code.gs', import.meta.url));
 const OUT = fileURLToPath(new URL('../src/rules.gen.js', import.meta.url));

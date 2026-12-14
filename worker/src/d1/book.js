@@ -47,7 +47,9 @@ const COLS = {   // 試算表第幾欄 → [D1 欄位, 怎麼轉]
   Sessions: { 0: ['created_at', ms], 1: ['session', text], 2: ['line_id', text], 3: ['last_used', ms] },
   Policies: { 0: ['created_at', ms], 1: ['id', text], 2: ['line_id', text], 3: ['plan', text], 4: ['amount', whole], 5: ['rate', Number], 6: ['start_at', ms], 7: ['end_at', ms], 8: ['status', text], 9: ['closed_at', ms], 10: ['payout', whole] },
   Jubao: { 0: ['created_at', ms], 1: ['day', text], 2: ['line_id', text], 3: ['prize', whole], 4: ['kind', text] },
-  JubaoGifts: { 0: ['created_at', ms], 1: ['line_id', text], 2: ['n', whole], 3: ['note', text], 4: ['key', text] },
+  Perks: { 0: ['created_at', ms], 1: ['id', text], 2: ['line_id', text], 3: ['perk', text], 4: ['note', text], 5: ['expires_at', ms], 6: ['revoked_at', ms], 7: ['key', text] },
+  PerkLib: { 0: ['created_at', ms], 1: ['id', text], 2: ['name', text], 3: ['effect', text], 4: ['line', text], 5: ['retired_at', ms], 6: ['updated_at', ms] },
+  Bonuses: { 0: ['created_at', ms], 1: ['code', text], 2: ['amount', whole], 3: ['note', text], 4: ['max', whole], 5: ['status', text] },
   Trades: { 0: ['created_at', ms], 1: ['line_id', text], 2: ['code', text], 3: ['side', text], 4: ['shares', whole], 5: ['price', Number], 6: ['amount', whole], 7: ['fee', whole], 8: ['pl', whole], 9: ['kind', text], 10: ['money', whole] },
   CoinTrades: { 0: ['created_at', ms], 1: ['line_id', text], 2: ['coin', text], 3: ['kind', text], 4: ['dir', text], 5: ['lev', whole], 6: ['units', Number], 7: ['price', Number], 8: ['amount', whole], 9: ['fee', whole], 10: ['pl', whole], 11: ['money', whole] },
   Bookings: { 6: ['status', text], 10: ['confirm_mailed', ms] },   // 只有這兩格會改，加新的看 TABLES
@@ -68,7 +70,14 @@ const TABLES = {
   Sessions: { table: 'sessions' },
   Policies: { table: 'policies', key: [1] },
   Jubao: { table: 'jubao' },
-  JubaoGifts: { table: 'jubao_gifts' },
+  // 送給很多人的時候一次好幾十列，用一句寫完
+  JubaoGifts: { bulk: (db, rows) => db.prepare(`INSERT INTO jubao_gifts (created_at, line_id, n, note, key)
+    SELECT value ->> 0, value ->> 1, value ->> 2, value ->> 3, value ->> 4 FROM json_each(?) ORDER BY key`).bind(JSON.stringify(rows.map(([at, id, n, note, key]) => [ms(at), id, whole(n), text(note), text(key)]))) },
+  // 發道具：這個人的這個道具還是剛才讀到的那幾筆才算，按兩下才不會發兩個
+  Perks: { table: 'perks', key: [1], insert: (db, v, sheet) => limited(db, 'perks', 'Perks', v, sheet, [[2, 3]]) },
+  // 道具庫：同名的還是剛才讀到的那幾個才能加
+  PerkLib: { table: 'perk_lib', key: [1], insert: (db, v, sheet) => limited(db, 'perk_lib', 'PerkLib', v, sheet, [[2]]) },
+  Bonuses: { table: 'bonuses', key: [1] },
   Trades: { table: 'stock_trades' },
   CoinTrades: { table: 'coin_trades' },
   SportMatches: { table: 'sport_matches', key: [0] },
@@ -190,23 +199,31 @@ export async function loadPlayer(env, lineId, sid, extra = []) {
 }
 
 // ===== 讀 → 算 → 寫 =====
-export const sqlOf = (db, sheets, revs) => [...(sheets.Players ? playerSql(db, sheets.Players, revs) : []), ...Object.keys(sheets).filter(n => TABLES[n] && sheets[n] instanceof Sheet).flatMap(n => tableSql(db, sheets[n], n))];
+export const sqlOf = (db, sheets, revs) => [...(sheets.Players instanceof Sheet ? playerSql(db, sheets.Players, revs) : []), ...Object.keys(sheets).filter(n => TABLES[n] && sheets[n] instanceof Sheet).flatMap(n => tableSql(db, sheets[n], n))];
 // 規則算到一半發現少一個檔（紀念幣的價格檔）就丟這個：抓回來、分頁回到剛讀進來的樣子、重算一次
 export class NeedFile extends Error { constructor(id, fetchIt) { super('少一個檔：' + id); this.fetchIt = fetchIt; } }
 
-// load()：撈資料，回 { revs, sheets, props, over, cache, more }（more()：要多寫的 SQL）；work(R)：跑原本的函式，回要給網頁的內容；over：換掉的函式
+// 改指令碼屬性 → kv 表。寫的時候要還是剛才讀到的值，不然寫成 NULL 讓整包失敗、重讀
+const propSql = (db, was, now) => Object.keys(now).filter(k => now[k] !== (was[k] ?? null)).flatMap(k => [
+  db.prepare('INSERT INTO kv (key, value, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET value = CASE WHEN value IS ?4 THEN ?2 END, updated_at = ?3').bind(k, now[k] ?? '', Date.now(), was[k] ?? null),
+  ...(now[k] === null ? [db.prepare('DELETE FROM kv WHERE key = ?').bind(k)] : []),
+]);
+
+// load()：撈資料，回 { revs, sheets, props, sets, over, cache, more }（sets：可以改的屬性名字；more()：要多寫的 SQL）；work(R)：跑原本的函式，回要給網頁的內容；over：換掉的函式
 export async function run(env, load, over, work) {
   return attempt(env, async () => {
-    const { revs, sheets, props, over: swap, cache, more } = await load();
-    let out;
+    const { revs, sheets, props = {}, sets, over: swap, cache, more } = await load();
+    let out, set;
     for (let i = 0; ; i++) {
-      try { out = work(rulesWith({ sheets, props, cache, over: { withLock: fn => fn(), ...over, ...swap } })); break; } catch (e) {
+      const now = { ...props }, setProp = sets && ((k, v) => { if (!sets.includes(k)) throw new Error('新後端沒有準備改屬性 ' + k); set[k] = now[k] = v === null ? null : String(v); });
+      set = {};
+      try { out = work(rulesWith({ sheets, props: now, setProp, cache, over: { withLock: fn => fn(), ...over, ...swap } })); break; } catch (e) {
         if (!(e instanceof NeedFile) || i >= 30) throw e;
         await e.fetchIt();
         Object.values(sheets).forEach(s => { if (s instanceof Sheet) s.reset(); });
       }
     }
-    return { out, sql: [...sqlOf(env.DB, sheets, revs), ...(more ? more() : [])] };
+    return { out, sql: [...sqlOf(env.DB, sheets, revs), ...propSql(env.DB, props, set), ...(more ? more() : [])] };
   });
 }
 // step()：讀、算，回 { out, sql }。有人搶先寫就整個重來，最多六次；還是不行就請網頁等一下再送（錢包、紀錄重送都不會多算）

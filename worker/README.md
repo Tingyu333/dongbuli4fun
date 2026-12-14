@@ -18,7 +18,8 @@
 | `src/d1/guest.js` | 訂房、查訂房、取消、領票退票、留言、許願和附議（2026-12-14 第六批）。通知主人的信先放進 `mails` 表，由 `mail.js` 寄。拿電話查、取消的次數限制記在 `limits` 表（防猜電話，不能只記在記憶體） |
 | `src/d1/island.js` | 我的小島（2026-12-14 第八批）：自己的島、拜訪、訪客簿、明信片、備份鑰匙。客人蓋章、前夫偷租會同時動到兩個人，都在同一筆交易寫；存檔靠 `saves.ver`（寫過幾次）擋同時寫 |
 | `src/d1/saves.js` | 公司・開、功德・山（2026-12-14 第七批）：存檔整份一列（`saves`）。會動到錢的，錢包和存檔同一筆交易寫；`companySave` 玩的時候 5 秒一次，不撈錢包 |
-| `src/d1/mail.js` | 寄信（2026-12-14 第九批）：帶密鑰請 Apps Script 用主人的 Gmail 寄（`Code.gs` 的 `workerMail`），**只能寄給主人自己**。訂完房馬上寄，沒寄成的留著，排程每 5 分鐘再試；寄完整列刪掉。還沒切換以前標題會加「（測試）」 |
+| `src/d1/mail.js` | 寄信（2026-12-14 第九批）：帶密鑰請 Apps Script 用主人的 Gmail 寄（`Code.gs` 的 `workerMail`）。給主人的只會寄到 `OWNER_EMAIL`；給旅人的只有確認信、取消信，內容由 Apps Script 照固定模板寫，**還沒切換以前一律改寄給主人**。存好馬上寄，沒寄成的留著，排程每 5 分鐘再試；寄完整列刪掉。還沒切換以前標題會加「（測試）」 |
+| `src/d1/admin.js` | 兩個後台（2026-12-14 第十批）：登入、預約狀態、紅包、玩家、道具、許願、公告、國安基金、小島、經濟體檢、後端・況。每個動作都包在 `front()`（預約後台）或 `game()`（admin 後台）裡檢查通行證，**新加的也一定要包**。通行證、登入錯幾次記在 `limits` 表 |
 | `src/d1/cron.js` | 定時自動跑（第九批）：每 5 分鐘一輪，錯開做：補股價和晚報、爬比分和派彩、每天凌晨四點後清舊資料。結果記在 `kv` 的 `job:名字` |
 | `src/d1/backup.js` | 給 Apps Script 每天來拿的備份（第九批），要帶密鑰，一次一頁 |
 | `src/d1/worklog.js` | 試算表的一列 → `work_logs` 的一列，匯入工具和新後端共用 |
@@ -38,6 +39,7 @@
 | `tools/compare_island.mjs` | 小島的新舊比對：先比快的規則跟原本的一不一樣，再隨機玩、互相串門子，後半是同時按的測試 |
 | `tools/compare_saves.mjs` | 公司、功德・山的新舊比對：每個玩家兩支手機輪流存（會拿舊版本來存、會亂改帳戶），後半是同時按的測試 |
 | `tools/compare_market.mjs`、`compare_market_race.mjs` | 股市、紀念幣、運動的新舊比對：時間一直往前走兩百多天，用假的 TPVL 官網；第二支是同時按的測試，由第一支叫。`SEED=數字` 換一組亂數 |
+| `tools/compare_admin.mjs` | 兩個後台的新舊比對：隨機按每一種動作，寄給旅人的信也一字一字比；再測猜密碼、通行證過期、同時按、寄信斷線 |
 | `tools/test_cron.mjs` | 寄信、定時自動跑、備份的測試：斷線、重複寄、密鑰不對、十天沒人開網頁、備份跟資料庫一格一格比 |
 | `tools/compare.mjs` | 只讀請求的新舊比對：同一份真資料、同一個時間，整份 `Code.gs` 和這個 Worker 各跑一次，回的內容要一字不差。不連網、不動線上資料 |
 
@@ -66,7 +68,7 @@ npx wrangler@4 d1 execute dongbuli-test --local --file data/import.sql
 
 ## 改了 `Code.gs` 之後（搬家期間）
 
-已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`、`lineLogin`、`lineLogout`、`profile`、`walletSync`、`washLog` 等十種打工和魚缸紀錄、`gongdeLog`、`bonusClaim`、`jubaoDraw`、`policyBuy`、`policyClaim`、`policyCancel`、`stockMine`／`stockTrade`／`stockCancel`、`coinMine`／`coinTrade`／`coinOpen`／`coinClose`／`coinAdd`／`coinSetTp`、`sportMine`／`sportBet`、`booking`／`lookup`／`cancel`／`claim`／`unclaim`、`review`、`wishAdd`／`wishVote`、`companyLoad`／`companySave`／`companyInject`／`companyCashOut`／`companyPay`／`companyOvertime`、`isleLoad`／`isleBuild`／`isleFair`、`islandLoad`／`islandAct`／`islandVisit`／`islandSteal`、`visitBook`／`visitStamp`／`visitLike`／`visitErase`、`cardSend`／`cardList`／`cardToss`，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這九行，再重新部署 Worker：
+已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`、`lineLogin`、`lineLogout`、`profile`、`walletSync`、`washLog` 等十種打工和魚缸紀錄、`gongdeLog`、`bonusClaim`、`jubaoDraw`、`policyBuy`、`policyClaim`、`policyCancel`、`stockMine`／`stockTrade`／`stockCancel`、`coinMine`／`coinTrade`／`coinOpen`／`coinClose`／`coinAdd`／`coinSetTp`、`sportMine`／`sportBet`、`booking`／`lookup`／`cancel`／`claim`／`unclaim`、`review`、`wishAdd`／`wishVote`、`companyLoad`／`companySave`／`companyInject`／`companyCashOut`／`companyPay`／`companyOvertime`、`isleLoad`／`isleBuild`／`isleFair`、`islandLoad`／`islandAct`／`islandVisit`／`islandSteal`、`visitBook`／`visitStamp`／`visitLike`／`visitErase`、`cardSend`／`cardList`／`cardToss`，兩個後台的 `adminLogin`、`adminList`、`updateStatus`、`bonusList`／`bonusCreate`／`bonusClose`、`gameAdminLogin` 和所有 `ga` 開頭的，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這幾行，再重新部署 Worker：
 
 ```bash
 cd worker && node tools/gen_rules.mjs
@@ -105,6 +107,10 @@ cd worker && node tools/compare_island.mjs data/dongbuli-export-日期.json data
 ```
 
 ```bash
+cd worker && node tools/compare_admin.mjs data/dongbuli-export-日期.json data/import.sql
+```
+
+```bash
 cd worker && node tools/test_cron.mjs data/dongbuli-export-日期.json data/import.sql
 ```
 
@@ -131,13 +137,26 @@ cd /Users/elite-tu/dongbuli4fun/worker && npx --yes wrangler@4 secret put WORKER
 
 要換密鑰就三步重做一次，兩邊一起換。
 
+## 後台的兩組密碼
+
+新後端的後台密碼也放 Cloudflare，跟 Apps Script 指令碼屬性裡的用一樣的就好。沒放就登入不了（會說還沒設定）。各跑一行，問 `Enter a secret value` 時貼上密碼、Enter（打的字不會顯示）：
+
+```bash
+cd /Users/elite-tu/dongbuli4fun/worker && npx --yes wrangler@4 secret put ADMIN_PASSWORD
+```
+
+```bash
+cd /Users/elite-tu/dongbuli4fun/worker && npx --yes wrangler@4 secret put GAME_ADMIN_PASSWORD
+```
+
 ## 測試模式（`?backend=d1`）
 
 網站任何一頁網址後面加 `?backend=d1`（例如 `member.html?backend=d1`），這個分頁就改用新後端和測試資料庫，換頁也一直是，畫面左邊貼著一個小標籤「測試後端」，點它再按「離開」就回來（2026-12-14 從下面搬到左邊：放下面會蓋住買賣面板的「賣出」「全部賣掉」和運動的下注鈕，按不到）。寫在 `assets/api.js`：
 
 - 手機上的存檔整份分開（`localStorage` 每個名字前面加 `d1test:`），所以要重新 LINE 登入，真的錢包、存檔不會動到。
 - 錢是最後一次匯入那天的數字，重匯就蓋掉。
-- 還沒搬的功能會失敗（例如主人在後台發紅包），那是正常的。
+- 後台也有測試模式：`admin_login.html?backend=d1`、`admin.html?backend=d1`，要另外登入，改的是測試資料庫。按確認、取消不會寄信給旅人，會改寄給主人、標題有「（測試）」。**看左邊有沒有「測試後端」的標籤**，沒有就是真的後台。
+- 還沒搬的只剩 LINE bot。
 - 測試模式訂房、取消也會寄通知信給主人，標題開頭有「（測試）」（兩邊都設好 `WORKER_KEY` 以後）。
 
 ## 規矩

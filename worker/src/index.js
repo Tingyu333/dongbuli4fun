@@ -19,6 +19,7 @@ import * as sport from './d1/sport.js';
 import * as guest from './d1/guest.js';
 import * as saves from './d1/saves.js';
 import * as island from './d1/island.js';
+import * as admin from './d1/admin.js';
 import { sendMails } from './d1/mail.js';
 import { cron } from './d1/cron.js';
 import { workerExport } from './d1/backup.js';
@@ -31,7 +32,7 @@ const D1_POST = {
   stockQuote: stock.stockQuote, stockMine: stock.stockMine, stockTrade: stock.stockTrade, stockCancel: stock.stockCancel,
   ...coin,
   sportQuote: sport.sportQuote, sportMine: sport.sportMine, sportBet: sport.sportBet,
-  ...guest, ...saves, ...island,
+  ...guest, ...saves, ...island, ...admin,
   workerExport,   // 只有 Apps Script 帶密鑰叫得到（每天備份）
 };
 const MAILING = new Set(['booking', 'cancel']);   // 這兩種會留信給主人：回完網頁馬上寄，玩家不用等
