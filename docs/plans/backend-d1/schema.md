@@ -38,7 +38,7 @@
 | IslandLog | `island_log` | 0008 | |
 | Visits、Postcards、Steals | `visits`、`postcards`、`steals` | 0008 | `host`、`guest`、`sender`、`thief` 是玩家的公開代號（12 碼），不是 LINE 代號；訪客簿 `(host, guest, day)`、前夫 `(thief, host, day)` 唯一 |
 | Wishes | `wishes` | 0009 | |
-| （試算表沒有，新後端自己的） | `mails`、`limits` | 0012 | 待寄的信、拿電話查訂房的次數限制。都有個資（電話、Email），重匯時整張清空 |
+| （試算表沒有，新後端自己的） | `mails`、`limits` | 0012 | 待寄的信（寄完整列刪掉；`sent_at` 是「什麼時候拿去寄的」）、拿電話查訂房的次數限制。都有個資（電話、Email），重匯時整張清空 |
 | （指令碼屬性裡不是密碼的：公告、開關、統計、國安基金……） | `kv` | 0001 | 後端 `2026-12-13a` 起 `gaExport` 會匯（`EXPORT_PROPS` 那幾個），`value` 存屬性原本的文字；密碼放 Worker secret |
 | 對帳（`econReport()` 每次重寫的報表） | 不搬 | | 搬過去改成 admin 後台直接用 SQL 算 |
 

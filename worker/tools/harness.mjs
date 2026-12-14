@@ -57,22 +57,22 @@ export const bag = { OWNER_EMAIL: 'owner@example.invalid', ...props, STOCK_SEED:
 const until = new Map(), live = k => { if (cache.has(k) && until.get(k) <= clock.now) cache.delete(k); return cache.get(k) ?? null; };   // 快取會過期（沒寫秒數是 10 分鐘）
 const cacheApi = { get: live, put: (k, v, sec = 600) => { cache.set(k, v); until.set(k, clock.now + sec * 1000); }, getAll: ks => Object.fromEntries(ks.filter(k => live(k) !== null).map(k => [k, cache.get(k)])), putAll: (m, sec) => Object.entries(m).forEach(([k, v]) => cacheApi.put(k, v, sec)), remove: k => cache.delete(k) };
 // 假的 TPVL 官網：web.tpvl 放一個回 { status, html } 的函式，兩邊爬到的一樣
-export const web = { tpvl: () => ({ status: 503, html: '' }) };
+export const web = { tpvl: () => ({ status: 503, html: '' }), gas: null };   // web.gas：test_cron 才接，其他測試連到舊後端就是錯的
 const TPVL = 'https://tpvl.tw/matches';
 const coinFile = url => { const m = String(url).match(/assets\/coin\/([\w/]+\.json)$/); if (!m) throw new Error('比對時不連網：' + url); return fs.readFileSync(at('../../assets/coin/' + m[1]), 'utf8'); };
 // 假的 LINE：token 是 JSON 字串 { sub, name, picture }，不是 JSON 就當作驗證不過
 const VERIFY = 'https://api.line.me/oauth2/v2.1/verify';
 const lineUser = token => { try { return { aud: '2012419790', ...JSON.parse(token) }; } catch { return null; } };
 const lineReply = token => { const u = lineUser(token); return { getResponseCode: () => (u ? 200 : 400), getContentText: () => JSON.stringify(u || {}) }; };
-const services = {
+export const services = {
   SpreadsheetApp: { getActiveSpreadsheet: () => book, flush() {} }, CacheService: { getScriptCache: () => cacheApi },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => bag[k] ?? null, setProperty: (k, v) => { bag[k] = String(v); }, deleteProperty: k => { delete bag[k]; }, getProperties: () => ({ ...bag }) }) },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) }, Utilities,
   UrlFetchApp: { fetch: (url, o) => (url === VERIFY ? lineReply(o.payload.id_token) : url === TPVL ? { getResponseCode: () => web.tpvl().status, getContentText: () => web.tpvl().html } : { getResponseCode: () => 200, getContentText: () => coinFile(url) }) },
   ContentService: { createTextOutput: t => ({ text: t, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
-  Logger: { log() {} }, MailApp: { sendEmail: m => mails.push(m) },
+  Logger: { log() {} }, MailApp: { sendEmail: m => mails.push(m) }, DriveApp: {}, ScriptApp: {},
 };
-export const gas = new Function(...Object.keys(services), fs.readFileSync(at('../../apps-script/XiaodaoRules.gs'), 'utf8') + '\n' + fs.readFileSync(at('../../apps-script/Code.gs'), 'utf8') + '\nreturn { doGet, doPost };')(...Object.values(services));
+export const gas = new Function(...Object.keys(services), fs.readFileSync(at('../../apps-script/XiaodaoRules.gs'), 'utf8') + '\n' + fs.readFileSync(at('../../apps-script/Code.gs'), 'utf8') + '\nreturn { doGet, doPost, backupD1 };')(...Object.values(services));
 
 // ===== 新後端：SQLite 當 D1 =====
 export const db = new DatabaseSync(':memory:');
@@ -96,7 +96,7 @@ async function batch(list) {
 export const env = { BACKEND: 'd1', GAS_URL: 'https://gas.invalid/', DB: { prepare: sql => stmt(sql), batch }};
 globalThis.fetch = async (url, o) => {
   if (url === VERIFY) { await pause(); const u = lineUser(o.body.get('id_token')); return new Response(JSON.stringify(u || {}), { status: u ? 200 : 400 }); }
-  if (String(url).startsWith(env.GAS_URL)) throw new Error('測試模式不可以連到舊後端');
+  if (String(url).startsWith(env.GAS_URL)) { if (web.gas) return web.gas(o); throw new Error('測試模式不可以連到舊後端'); }
   if (url === TPVL) { await pause(); const r = web.tpvl(); return new Response(r.html, { status: r.status }); }
   return new Response(coinFile(url));
 };

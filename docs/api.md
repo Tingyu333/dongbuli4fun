@@ -130,6 +130,11 @@
 
 每日的三個用「指定時間跑一次」的觸發器（`at()`）：跑的時候 `cronRun()` 先 `cronSchedule()` 排好明天的（記在指令碼屬性 `cron:函式名`），再做事，出錯也不會斷。不用 `atHour().nearMinute()` 是因為 Google 的每日觸發器只準到前後 15 分鐘。`at()` 也不保證準到秒，通常晚幾十秒到幾分鐘。觸發器每天總執行時間上限 90 分鐘（免費帳號），`cronBoard` 一天 288 次、每次幾秒，大約 10～20 分鐘。測試：`/home/claude/tw/cron_test.js`。
 
+**新後端的寄信和備份（2026-12-14，`2026-12-14a`）**：都要帶密鑰（指令碼屬性 `WORKER_KEY`，至少 32 個字，跟 Worker 的 secret 一樣；沒設定就一律回 `unauthorized`）。
+
+- `{ type: 'workerMail', key, mails: [{ id, subject, body }] }` → `{ result, done: [寄好的 id], error }`：Worker 請這邊用 Gmail 寄，一次最多 10 封。**只寄給 `OWNER_EMAIL`**，走 `sendMail('owner')`（每天 50 封跟網站自己的合起來算），寄過的 id 記 6 小時，重送不會寄兩封。
+- `backupD1()`：跟 Worker 的 `{ type: 'workerExport', key, table?, after? }` 一頁一頁拿，存成 `丼步喱新後端備份-日期.zip`（留 90 份）和試算表「丼步喱資料（每天更新，只能看）」，都在「丼步喱備份」資料夾。指令碼屬性 `D1_LIVE` = `1` 時 `cronBackup` 改跑它；也可以在編輯器手動跑。
+
 ## 2026-11-18 第二批（版本 `2026-11-18a`）
 
 - **後端版本**：`BACKEND_VERSION`（Code.gs 最上面）；公開 `{ type: 'ping' }` → `{ result, version }`（只回版本）。admin 後台 `{ type: 'gaHealth', token }`（2026-12-01 以前是預約後台的 `adminHealth`，搬到 admin 後台後拿掉了；要 admin 後台的通行證） → `{ version, crons: [{ fn, next, last }], triggers: [函式名], sheets: [{ name, rows }], cells, cellLimit, traffic, cost, mails: { owner, guest, ownerMax, guestMax } }`，`admin.html` 最下面「後端・況」顯示，跟頁內 `BACKEND_EXPECT` 比對。

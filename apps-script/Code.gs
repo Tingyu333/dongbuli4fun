@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-13a';
+var BACKEND_VERSION = '2026-12-14a';
 
 var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -191,6 +191,7 @@ function route(type, input) {
     if (type === 'cardToss') return cardToss(input);
     if (type === 'islandSteal') return islandSteal(input);   // 前夫的備份鑰匙（2026-12-07；STEAL_OPEN 關著時只有 VISIT_TESTERS 的人叫得到）   // 拜訪小島（2026-12-05 第一階段，只能看；VISIT_OPEN 關著時只有 VISIT_TESTERS 的人叫得到）
 
+    if (type === 'workerMail') return workerMail(input);      // 新後端（Cloudflare Worker）請這邊用 Gmail 寄給主人（2026-12-14，要帶密鑰）
     if (type === 'ping') return { result: 'success', version: BACKEND_VERSION };   // 公開：只回版本
 
     // admin 後台（admin.html，2026-11-20）：另一組密碼 GAME_ADMIN_PASSWORD、另一種通行證，跟預約後台互不通用
@@ -863,6 +864,32 @@ function sendMail(kind, to, subject, body) {
     console.error('寄信失敗', err);
     return false;
   }
+}
+
+// 新後端（Cloudflare Worker）請這邊寄信（2026-12-14，搬家計劃 docs/plans/backend-d1/plan.md）。
+// 要帶密鑰：指令碼屬性 WORKER_KEY，跟 Worker 的密鑰一樣（沒設定就一律拒絕）。
+// 只能寄給主人自己（OWNER_EMAIL），對方說要寄給誰都不理；每天的上限照 sendMail。寄過的記 6 小時，Worker 沒收到回應再送一次也不會寄兩封
+function workerKeyOk(input) {
+  var key = PropertiesService.getScriptProperties().getProperty('WORKER_KEY') || '';
+  return key.length >= 32 && input.key === key;
+}
+function workerMail(input) {
+  if (!workerKeyOk(input)) return { result: 'unauthorized' };
+  return withLock(function () {
+    var to = ownerEmail(), cache = CacheService.getScriptCache(), done = [];
+    if (!to) return { result: 'error', error: '指令碼屬性沒有 OWNER_EMAIL', done: [] };
+    lastMailError = '';
+    (Array.isArray(input.mails) ? input.mails : []).slice(0, 10).forEach(function (m) {
+      var id = String(m && m.id || '').slice(0, 60), key = 'workerMail:' + id;
+      if (!id) return;
+      if (!cache.get(key)) {
+        if (!sendMail('owner', to, String(m.subject || '').replace(/\s+/g, ' ').slice(0, 200), String(m.body || '').slice(0, 5000))) return;
+        cache.put(key, '1', 6 * 3600);
+      }
+      done.push(id);
+    });
+    return { result: 'success', done: done, error: lastMailError };
+  });
 }
 
 // 名字是使用者填的：像網址或信箱的就不放進信裡，免得變成釣魚連結
@@ -4138,7 +4165,8 @@ function cronNews() {
 function cronSport() {
   cronRun('cronSport', function () { sportSync(Date.now(), true, false); return { msg: PropertiesService.getScriptProperties().getProperty('sportError') || 'OK' }; });
 }
-function cronBackup() { cronRun('cronBackup', backupSheet); }
+// 切換到新後端以後，在指令碼屬性加 D1_LIVE = 1，就改成備份新後端的資料
+function cronBackup() { cronRun('cronBackup', PropertiesService.getScriptProperties().getProperty('D1_LIVE') === '1' ? backupD1 : backupSheet); }
 // 每月 1 號 04:00：運動舊注單搬家、舊通行證清掉。打工紀錄不封存（使用者 2026-11-18：資料量還不大，要的話在編輯器手動跑 archiveLogs）
 function cronMonthly() {
   cronRun('cronMonthly', function () { var a = archiveBets(), b = pruneSessions(); return { msg: '運動注單搬走 ' + a + ' 張、通行證清掉 ' + b + ' 張' }; });
@@ -4222,6 +4250,74 @@ function backupSheet() {
   files.sort(function (a, b) { return b.getDateCreated() - a.getDateCreated(); });
   files.slice(BACKUP_KEEP).forEach(function (f) { f.setTrashed(true); });
   return { msg: name + '（' + Math.round(res.getBlob().getBytes().length / 1024) + ' KB，資料夾裡 ' + Math.min(files.length, BACKUP_KEEP) + ' 份）' };
+}
+
+
+// ===== 備份新後端（2026-12-14）=====
+// 跟 Worker 一頁一頁拿（要指令碼屬性 WORKER_KEY），存兩份到同一個備份資料夾：
+//   1. 「丼步喱新後端備份-日期.zip」：完整的資料，救資料用這份，留最近 90 份
+//   2. 試算表「丼步喱資料（每天更新，只能看）」：給主人看的，每次整份重寫，改了也不會影響網站
+// 在編輯器選 backupD1 按「執行」可以馬上備份一次。裡面有電話、Email：不要分享給別人
+var WORKER_URL = 'https://dongbuli-api.tingyu-wu-global.workers.dev/d1', D1_BACKUP_PREFIX = '丼步喱新後端備份-', D1_MIRROR = '丼步喱資料（每天更新，只能看）';
+function workerExportPage(table, after) {
+  var key = PropertiesService.getScriptProperties().getProperty('WORKER_KEY');
+  if (!key) throw new Error('指令碼屬性沒有 WORKER_KEY');
+  var res = UrlFetchApp.fetch(WORKER_URL, { method: 'post', contentType: 'text/plain', payload: JSON.stringify({ type: 'workerExport', key: key, table: table, after: after }), muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error('跟 Worker 拿資料失敗 HTTP ' + res.getResponseCode());
+  var r = JSON.parse(res.getContentText());
+  if (r.result !== 'success') throw new Error(r.result === 'unauthorized' ? '密鑰跟 Worker 的不一樣' : r.error);
+  return r;
+}
+function backupD1() {
+  var first = workerExportPage(), all = { at: first.at, live: first.live, tables: {} }, total = 0;
+  first.tables.forEach(function (name) {
+    var t = all.tables[name] = { cols: [], rows: [] }, after = 0;
+    do {
+      var r = workerExportPage(name, after);
+      if (r.cols.length) t.cols = r.cols;
+      t.rows = t.rows.concat(r.rows);
+      after = r.next;
+    } while (after);
+    total += t.rows.length;
+  });
+  var folder = backupFolder(), name = D1_BACKUP_PREFIX + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd-HHmm');
+  var zip = Utilities.zip([Utilities.newBlob(JSON.stringify(all), 'application/json', name + '.json')], name + '.zip');
+  folder.createFile(zip);   // 先存完整的，下面試算表寫失敗也還有這份
+  var files = [], it = folder.getFiles();
+  while (it.hasNext()) { var f = it.next(); if (f.getName().indexOf(D1_BACKUP_PREFIX) === 0) files.push(f); }
+  files.sort(function (a, b) { return b.getDateCreated() - a.getDateCreated(); });
+  files.slice(BACKUP_KEEP).forEach(function (f) { f.setTrashed(true); });
+  d1Mirror(all, folder);
+  return { msg: name + '.zip（' + total + ' 列，' + Math.round(zip.getBytes().length / 1024) + ' KB' + (all.live ? '' : '，測試資料庫') + '）' };
+}
+function d1Mirror(all, folder) {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('D1_MIRROR_ID'), ss = null;
+  if (id) { try { if (!DriveApp.getFileById(id).isTrashed()) ss = SpreadsheetApp.openById(id); } catch (e) { } }
+  if (!ss) {
+    ss = SpreadsheetApp.create(D1_MIRROR);
+    DriveApp.getFileById(ss.getId()).moveTo(folder);
+    props.setProperty('D1_MIRROR_ID', ss.getId());
+  }
+  Object.keys(all.tables).forEach(function (name) {
+    var t = all.tables[name], sheet = ss.getSheetByName(name) || ss.insertSheet(name), w = t.cols.length;
+    sheet.clearContents();
+    if (!w) return;
+    var isTime = t.cols.map(function (c) { return /(^|_)at$|^last_used$/.test(c); });
+    var out = [t.cols].concat(t.rows.map(function (r) { return r.map(function (v, i) { return d1Cell(v, isTime[i]); }); }));
+    if (sheet.getMaxRows() < out.length) sheet.insertRowsAfter(sheet.getMaxRows(), out.length - sheet.getMaxRows());
+    if (sheet.getMaxColumns() < w) sheet.insertColumnsAfter(sheet.getMaxColumns(), w - sheet.getMaxColumns());
+    sheet.getRange(1, 1, out.length, w).setValues(out);
+    sheet.setFrozenRows(1);
+  });
+  // 新開的試算表自己帶的空白分頁
+  ss.getSheets().forEach(function (s) { if (!all.tables[s.getName()] && s.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(s); });
+}
+// 一格：時間換成台灣時間；文字前面加「'」當純文字（電話開頭的 0 不會不見，別人取名「=…」也不會變成公式）；太長的截斷（一格最多五萬字）
+function d1Cell(v, isTime) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'number') return isTime && v > 1e12 ? "'" + Utilities.formatDate(new Date(v), 'Asia/Taipei', 'yyyy-MM-dd HH:mm:ss') : v;
+  v = String(v);
+  return !v ? '' : "'" + (v.length > 45000 ? v.slice(0, 45000) + '…（太長，完整的在 zip 裡）' : v);
 }
 
 

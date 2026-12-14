@@ -6,18 +6,21 @@
 
 | 檔案 | 是什麼 |
 | --- | --- |
-| `wrangler.toml` | Worker 的設定：名字、Apps Script 網址（`GAS_URL`）、後端開關（`BACKEND`）、測試用的 D1（`dongbuli-test`）。排程先註解起來 |
+| `wrangler.toml` | Worker 的設定：名字、Apps Script 網址（`GAS_URL`）、後端開關（`BACKEND`）、測試用的 D1（`dongbuli-test`）、每 5 分鐘一次的排程 |
 | `src/index.js` | Worker 程式。平常收到什麼就原封不動轉給 Apps Script；網址是 `…/d1`（網頁的測試模式）或帶 `?backend=d1` 時，`D1_POST`、`D1_GET` 列的請求改用 D1；還沒搬的回「新後端還沒搬這個」，**不會轉給 Apps Script**，測試才不會動到真資料。回應的 `X-Backend` 標頭寫是誰回的 |
 | `src/d1/read.js` | 新後端的只讀請求（2026-12-13 第一批）：從 D1 撈資料 |
 | `src/d1/account.js` | LINE 登入、登出、暱稱頭像、錢包同步（2026-12-13 第二批） |
 | `src/d1/logs.js` | 十種打工、魚缸紀錄和功德紀錄（2026-12-13 第三批）：擋重送、寫進 `work_logs`、順手更新 `board_best` |
 | `src/d1/money.js` | 領紅包、聚寶盆、保險（2026-12-13 第四批）。相關的表要跟玩家在同一個 batch 讀，原因寫在檔案最上面 |
-| `src/d1/stock.js` | 股市（2026-12-14 第五批）：行情、持股、買賣、取消委託。`stockReady()` 把股價、晚報、掛單成交補到現在（有人打開就補，以後排程也叫它）。要 `kv` 有 `STOCK_SEED`、`STOCK_NEWS2_DAY`，沒有就報錯，不會自己產生新的 |
+| `src/d1/stock.js` | 股市（2026-12-14 第五批）：行情、持股、買賣、取消委託。`stockReady()` 把股價、晚報、掛單成交補到現在（有人打開就補，排程每 15 分鐘也叫它）。要 `kv` 有 `STOCK_SEED`、`STOCK_NEWS2_DAY`，沒有就報錯，不會自己產生新的 |
 | `src/d1/coin.js` | 紀念幣（第五批）：行情、直接買賣、放大倍數、補錢、目標價。價格檔先抓好再算；查爆倉一定用有最高最低的完整檔，行情用只有收盤價的（省運算） |
 | `src/d1/sport.js` | 運動（第五批）：行情、我的注、下注。`sportReady()` 看要不要爬 TPVL（15 分鐘最多一次，只有搶到的那個請求會去爬）、要不要派彩 |
-| `src/d1/guest.js` | 訂房、查訂房、取消、領票退票、留言、許願和附議（2026-12-14 第六批）。通知主人的信先放進 `mails` 表，**現在沒有人寄**。拿電話查、取消的次數限制記在 `limits` 表（防猜電話，不能只記在記憶體） |
+| `src/d1/guest.js` | 訂房、查訂房、取消、領票退票、留言、許願和附議（2026-12-14 第六批）。通知主人的信先放進 `mails` 表，由 `mail.js` 寄。拿電話查、取消的次數限制記在 `limits` 表（防猜電話，不能只記在記憶體） |
 | `src/d1/island.js` | 我的小島（2026-12-14 第八批）：自己的島、拜訪、訪客簿、明信片、備份鑰匙。客人蓋章、前夫偷租會同時動到兩個人，都在同一筆交易寫；存檔靠 `saves.ver`（寫過幾次）擋同時寫 |
 | `src/d1/saves.js` | 公司・開、功德・山（2026-12-14 第七批）：存檔整份一列（`saves`）。會動到錢的，錢包和存檔同一筆交易寫；`companySave` 玩的時候 5 秒一次，不撈錢包 |
+| `src/d1/mail.js` | 寄信（2026-12-14 第九批）：帶密鑰請 Apps Script 用主人的 Gmail 寄（`Code.gs` 的 `workerMail`），**只能寄給主人自己**。訂完房馬上寄，沒寄成的留著，排程每 5 分鐘再試；寄完整列刪掉。還沒切換以前標題會加「（測試）」 |
+| `src/d1/cron.js` | 定時自動跑（第九批）：每 5 分鐘一輪，錯開做：補股價和晚報、爬比分和派彩、每天凌晨四點後清舊資料。結果記在 `kv` 的 `job:名字` |
+| `src/d1/backup.js` | 給 Apps Script 每天來拿的備份（第九批），要帶密鑰，一次一頁 |
 | `src/d1/worklog.js` | 試算表的一列 → `work_logs` 的一列，匯入工具和新後端共用 |
 | `src/d1/book.js` | 會寫資料的請求共用的：撈資料 → 跑 `Code.gs` 原本的函式 → 有變的格子換成 SQL，一筆交易寫進 D1。兩支手機同時寫靠 `players.rev` 版本號，撞到就重讀重算。**所有會改 `players` 的程式都要經過這裡** |
 | `src/d1/host.js` | 把 D1 的列排成試算表的樣子，餵給 `rules.gen.js` |
@@ -35,6 +38,7 @@
 | `tools/compare_island.mjs` | 小島的新舊比對：先比快的規則跟原本的一不一樣，再隨機玩、互相串門子，後半是同時按的測試 |
 | `tools/compare_saves.mjs` | 公司、功德・山的新舊比對：每個玩家兩支手機輪流存（會拿舊版本來存、會亂改帳戶），後半是同時按的測試 |
 | `tools/compare_market.mjs`、`compare_market_race.mjs` | 股市、紀念幣、運動的新舊比對：時間一直往前走兩百多天，用假的 TPVL 官網；第二支是同時按的測試，由第一支叫。`SEED=數字` 換一組亂數 |
+| `tools/test_cron.mjs` | 寄信、定時自動跑、備份的測試：斷線、重複寄、密鑰不對、十天沒人開網頁、備份跟資料庫一格一格比 |
 | `tools/compare.mjs` | 只讀請求的新舊比對：同一份真資料、同一個時間，整份 `Code.gs` 和這個 Worker 各跑一次，回的內容要一字不差。不連網、不動線上資料 |
 
 ## 把試算表匯進 D1（本機先試）
@@ -62,7 +66,7 @@ npx wrangler@4 d1 execute dongbuli-test --local --file data/import.sql
 
 ## 改了 `Code.gs` 之後（搬家期間）
 
-已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`、`lineLogin`、`lineLogout`、`profile`、`walletSync`、`washLog` 等十種打工和魚缸紀錄、`gongdeLog`、`bonusClaim`、`jubaoDraw`、`policyBuy`、`policyClaim`、`policyCancel`、`stockMine`／`stockTrade`／`stockCancel`、`coinMine`／`coinTrade`／`coinOpen`／`coinClose`／`coinAdd`／`coinSetTp`、`sportMine`／`sportBet`、`booking`／`lookup`／`cancel`／`claim`／`unclaim`、`review`、`wishAdd`／`wishVote`、`companyLoad`／`companySave`／`companyInject`／`companyCashOut`／`companyPay`／`companyOvertime`、`isleLoad`／`isleBuild`／`isleFair`、`islandLoad`／`islandAct`／`islandVisit`／`islandSteal`、`visitBook`／`visitStamp`／`visitLike`／`visitErase`、`cardSend`／`cardList`／`cardToss`，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這八行，再重新部署 Worker：
+已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`、`lineLogin`、`lineLogout`、`profile`、`walletSync`、`washLog` 等十種打工和魚缸紀錄、`gongdeLog`、`bonusClaim`、`jubaoDraw`、`policyBuy`、`policyClaim`、`policyCancel`、`stockMine`／`stockTrade`／`stockCancel`、`coinMine`／`coinTrade`／`coinOpen`／`coinClose`／`coinAdd`／`coinSetTp`、`sportMine`／`sportBet`、`booking`／`lookup`／`cancel`／`claim`／`unclaim`、`review`、`wishAdd`／`wishVote`、`companyLoad`／`companySave`／`companyInject`／`companyCashOut`／`companyPay`／`companyOvertime`、`isleLoad`／`isleBuild`／`isleFair`、`islandLoad`／`islandAct`／`islandVisit`／`islandSteal`、`visitBook`／`visitStamp`／`visitLike`／`visitErase`、`cardSend`／`cardList`／`cardToss`，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這九行，再重新部署 Worker：
 
 ```bash
 cd worker && node tools/gen_rules.mjs
@@ -100,9 +104,32 @@ cd worker && node tools/compare_saves.mjs data/dongbuli-export-日期.json data/
 cd worker && node tools/compare_island.mjs data/dongbuli-export-日期.json data/import.sql
 ```
 
+```bash
+cd worker && node tools/test_cron.mjs data/dongbuli-export-日期.json data/import.sql
+```
+
 算法會自己跟上；多了欄位、分頁、指令碼屬性的話，還要改 `migrations/`、`tools/sheets2sql.mjs`、`src/d1/`。
 
-部署先上預覽版（不接玩家的流量）測過再換正式：`npx wrangler@4 versions upload` 會給一個預覽網址，沒問題再 `npx wrangler@4 versions deploy 版本編號@100%`。
+部署先上預覽版（不接玩家的流量）測過再換正式：`npx wrangler@4 versions upload` 會給一個預覽網址，沒問題再 `npx wrangler@4 versions deploy 版本編號@100%`。改了 `wrangler.toml` 的排程要再跑一次 `npx wrangler@4 triggers deploy`。
+
+## 密鑰 `WORKER_KEY`（寄信、備份用）
+
+Worker 請 Apps Script 寄信、Apps Script 跟 Worker 拿備份，都要帶同一組密鑰。兩邊都要放，**不要寫進程式、不要貼給別人**（沒設的話信會先留在資料庫，不會不見；一個禮拜都沒寄出去才會清掉）：
+
+1. 產生一組，直接放進剪貼簿（畫面上不會印出來）：
+
+```bash
+openssl rand -hex 32 | tr -d '\n' | pbcopy
+```
+
+2. Apps Script「專案設定 → 指令碼屬性」新增 `WORKER_KEY`，值按貼上，儲存。
+3. 放進 Cloudflare，問 `Enter a secret value` 時按貼上、Enter（打的字不會顯示）：
+
+```bash
+cd /Users/elite-tu/dongbuli4fun/worker && npx --yes wrangler@4 secret put WORKER_KEY
+```
+
+要換密鑰就三步重做一次，兩邊一起換。
 
 ## 測試模式（`?backend=d1`）
 
@@ -111,7 +138,7 @@ cd worker && node tools/compare_island.mjs data/dongbuli-export-日期.json data
 - 手機上的存檔整份分開（`localStorage` 每個名字前面加 `d1test:`），所以要重新 LINE 登入，真的錢包、存檔不會動到。
 - 錢是最後一次匯入那天的數字，重匯就蓋掉。
 - 還沒搬的功能會失敗（例如主人在後台發紅包），那是正常的。
-- 測試模式訂房、取消**不會寄通知信**，信只存進測試資料庫的 `mails` 表。
+- 測試模式訂房、取消也會寄通知信給主人，標題開頭有「（測試）」（兩邊都設好 `WORKER_KEY` 以後）。
 
 ## 規矩
 

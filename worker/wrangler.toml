@@ -19,6 +19,9 @@ database_name = "dongbuli-test"
 database_id = "0efe9d43-5fa0-49e7-aaa2-cc29a7cb2dac"
 migrations_dir = "migrations"
 
-# 排程只有一個（免費帳號整個只能有 5 個，時間是 UTC），第 2 階段才開：在程式裡換算台灣時間決定跑晚報、派彩還是清理
-# [triggers]
-# crons = ["*/5 * * * *"]
+# 排程只有一個（免費帳號整個只能有 5 個，時間是 UTC），每一輪做什麼在 src/d1/cron.js 決定
+# `wrangler versions deploy` 不會更新排程，改了要另外跑 `npx wrangler@4 triggers deploy`
+[triggers]
+crons = ["*/5 * * * *"]
+
+# 密鑰（不在這個檔案）：WORKER_KEY，跟 Apps Script 的指令碼屬性 WORKER_KEY 一樣，寄信和備份用。設定方式在 README.md

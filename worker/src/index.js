@@ -19,6 +19,9 @@ import * as sport from './d1/sport.js';
 import * as guest from './d1/guest.js';
 import * as saves from './d1/saves.js';
 import * as island from './d1/island.js';
+import { sendMails } from './d1/mail.js';
+import { cron } from './d1/cron.js';
+import { workerExport } from './d1/backup.js';
 
 // 已經搬過去的請求（改 Code.gs 的這幾個，要重跑 tools/gen_rules.mjs）
 const D1_POST = {
@@ -29,7 +32,9 @@ const D1_POST = {
   ...coin,
   sportQuote: sport.sportQuote, sportMine: sport.sportMine, sportBet: sport.sportBet,
   ...guest, ...saves, ...island,
+  workerExport,   // 只有 Apps Script 帶密鑰叫得到（每天備份）
 };
+const MAILING = new Set(['booking', 'cancel']);   // 這兩種會留信給主人：回完網頁馬上寄，玩家不用等
 const D1_GET = { bookings: read.bookings, getReviews: read.getReviews, getTicket: read.getTicket };
 const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : null);
 
@@ -60,7 +65,7 @@ function jsonOk(data) {
 }
 
 // 新後端
-async function toD1(request, env, url, body) {
+async function toD1(request, env, url, body, ctx) {
   let fn, input;
   if (request.method === 'GET') {
     input = Object.fromEntries(url.searchParams);
@@ -70,7 +75,11 @@ async function toD1(request, env, url, body) {
     fn = input && typeof input === 'object' ? own(D1_POST, input.type || 'booking') : null;   // 訂房不帶 type（相容舊版）
   }
   if (!fn) return jsonOk({ result: 'error', error: '新後端還沒搬這個：' + String(input?.type || input?.action || 'booking').slice(0, 40) });
-  try { return jsonOk(await fn(env, input)); } catch (e) {
+  try {
+    const out = await fn(env, input);
+    if (request.method === 'POST' && out.result === 'success' && MAILING.has(input.type || 'booking')) ctx?.waitUntil(sendMails(env).catch(e => console.error('寄信：' + e)));
+    return jsonOk(out);
+  } catch (e) {
     console.error(e);
     return jsonOk({ result: 'error', error: String(e) });   // 跟 Code.gs 一樣：出錯也是 200，內容寫 error
   }
@@ -90,16 +99,18 @@ async function toGas(request, env, body) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (request.method !== 'GET' && request.method !== 'POST') return jsonError('只收 GET、POST', 405);
     try {
       const url = new URL(request.url), body = request.method === 'POST' ? await request.text() : null;
       // 網頁的測試模式用 …/d1（assets/api.js），手動試可以用 ?backend=d1
       const d1 = env.BACKEND === 'd1' || /^\/d1\/?$/.test(url.pathname) || url.searchParams.get('backend') === 'd1';
-      return d1 ? await toD1(request, env, url, body) : await toGas(request, env, body);
+      return d1 ? await toD1(request, env, url, body, ctx) : await toGas(request, env, body);
     } catch (e) {
       return jsonError('後端連不上，等一下再試（' + (e && e.message || e) + '）');
     }
   },
+  // 每 5 分鐘（wrangler.toml 的 crons）
+  async scheduled(event, env) { await cron(env, event.scheduledTime); },
 };

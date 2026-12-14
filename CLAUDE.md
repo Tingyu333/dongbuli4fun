@@ -12,6 +12,7 @@
 
 **例外：會「對外發訊息」或碰到個資的部分不能從簡。** 網站會用部署者的 Gmail 寄信給別人，被濫用的後果在站外（帳號被當垃圾信來源、配額被燒光、朋友收到釣魚信）。規則：
 - 金鑰、密碼放 Apps Script 的指令碼屬性（`PropertiesService`），不寫進程式碼或 HTML（repo 是公開的）。目前有 `ADMIN_PASSWORD`（預約後台密碼）、`GAME_ADMIN_PASSWORD`（admin 後台密碼，2026-11-20）和 `OWNER_EMAIL`（通知信寄給誰；沒設定會試著用 `Session.getEffectiveUser()`，但部署常常沒有 `userinfo.email` 權限而拿不到，所以一定要設）。
+- 新後端（Cloudflare Worker）寄信、備份用的密鑰 `WORKER_KEY` 兩邊各放一份：Apps Script 的指令碼屬性、Worker 的 secret（2026-12-14，設定步驟在 `worker/README.md`）。`workerMail` 只能寄給部署者自己，不要加「寄給誰」的參數。
 - 公開的動作（訂房、領票、取消、留言）**不寄信給別人**，只能寄給部署者自己。寄給旅人的信只能由後台（帶通行證）或之後的排程觸發。
 - 公開 API 不回電話、Email；要完整資料走後台的 `adminList`。
 - 寄信一律走 `sendMail()`（有每日上限）；信件內容用固定模板，使用者填的名字經過 `mailName()`（像網址的就換成「旅人」），不放使用者給的連結。
@@ -82,7 +83,7 @@
 
 - `docs/wallet.md`：小遊戲共用錢包（`assets/wallet.js`）、功德和燈、店面升級怎麼同步、主人發紅包。**新遊戲要賺錢、要做升級先讀這份。**
 - `docs/line-login.md`：LINE 登入（`assets/line.js`）、通行證、LIFF。
-- `docs/api.md`：後端 API 和每一張 Sheet 的欄位、排隊（`LOCKED_TYPES`）、額度、排行榜怎麼算、股市和運動怎麼算、**排程**（排行榜每 5 分鐘、20:58 晚報、00:00 派彩、03:00 備份，`setupTriggers()`）。**改 `apps-script/Code.gs` 前先讀這份。**
+- `docs/api.md`：後端 API 和每一張 Sheet 的欄位、排隊（`LOCKED_TYPES`）、額度、排行榜怎麼算、股市和運動怎麼算、**排程**（排行榜每 5 分鐘、20:58 晚報、00:00 派彩、03:00 備份，`setupTriggers()`；新後端的在 `worker/src/d1/cron.js`）。**改 `apps-script/Code.gs` 前先讀這份。**
 - `docs/line-bot.md`：LINE bot 的指令、資料來源、圖文選單。
 - `docs/plans/`：還在企劃、還沒做的東西。`docs/plans/tiangeng/`：田・耕（種田遊戲，2026-11-30 開始企劃）。`docs/plans/jiayuan/`：家園・築（精緻像素風的家園，使用者定的畫風規矩和樣張都在裡面）。`docs/plans/backend-d1/plan.md`：後端從 Apps Script＋Google Sheets 搬到 Cloudflare Workers＋D1 的計劃書（2026-12-10；**動手搬家前先讀這份**）。2026-12-11 做了第 0 階段（寫入量埋點、`assets/api.js`、`worker/` 骨架，說明在 `worker/README.md`）和第 1 階段（Worker 部署好、網頁改打 Worker），第 2 階段的資料表結構也寫好了（`worker/migrations/`，對照在 `docs/plans/backend-d1/schema.md`）。
 
