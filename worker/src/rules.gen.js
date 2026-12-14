@@ -1,13 +1,22 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-13a，362 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-13a，393 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
-export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync"];
+export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail"];
 export function makeRules(host) {
 var _wv = function (v) { return v; }, _w1 = _wv, _wn = _wv, _wc = function () {};
-var SpreadsheetApp = host.SpreadsheetApp, CacheService = host.CacheService, PropertiesService = host.PropertiesService, LockService = host.LockService, UrlFetchApp = host.UrlFetchApp, Utilities = host.Utilities, sessionUser = host.sessionUser, loadBoardState = host.loadBoardState, boardScan = host.boardScan, saveBoardState = host.saveBoardState, boardCacheGet = host.boardCacheGet, boardCachePut = host.boardCachePut, stockRows = host.stockRows, stockReadNews = host.stockReadNews, coinChunk = host.coinChunk, withLock = host.withLock, verifyLineToken = host.verifyLineToken, dropSession = host.dropSession, logGate = host.logGate, stockNow = host.stockNow, sportNow = host.sportNow, stockEnsure = host.stockEnsure, sportSync = host.sportSync;
+var SpreadsheetApp = host.SpreadsheetApp, CacheService = host.CacheService, PropertiesService = host.PropertiesService, LockService = host.LockService, UrlFetchApp = host.UrlFetchApp, Utilities = host.Utilities, sessionUser = host.sessionUser, loadBoardState = host.loadBoardState, boardScan = host.boardScan, saveBoardState = host.saveBoardState, boardCacheGet = host.boardCacheGet, boardCachePut = host.boardCachePut, stockRows = host.stockRows, stockReadNews = host.stockReadNews, coinChunk = host.coinChunk, withLock = host.withLock, verifyLineToken = host.verifyLineToken, dropSession = host.dropSession, logGate = host.logGate, stockNow = host.stockNow, sportNow = host.sportNow, stockEnsure = host.stockEnsure, sportSync = host.sportSync, sendOwnerMail = host.sendOwnerMail;
+var SITE_URL = 'https://tingyu333.github.io/dongbuli4fun/';
+var ADMIN_URL = SITE_URL + 'admin_dashboard.html';
+var COL_STATUS = 7; // G
 var COL_ID = 8;     // H
+var COL_GUESTS = 9; // I
+var COL_EMAIL = 10; // J
+var COL_CONFIRM_MAILED = 11; // K
 var MAX_GUESTS = 8; // 27 樓的地板只有這麼大
+var BOOKINGS_PER_HOUR = 20;  // 全站每小時最多幾筆新訂房，擋洗版
+var REVIEWS_PER_HOUR = 30;   // 全站每小時最多幾則新留言
+var REVIEW_MAX_LENGTH = 300; // 一則留言最多幾個字
 var BONUS_TRIES_PER_HOUR = 120;  // 全站每小時最多試幾次紅包碼，擋亂猜
 var LINE_LOGIN_CHANNEL_ID = '2012419790'; // LINE Login channel ID（公開的，不是密碼；channel secret 用不到，不要放進來）
 var LINE_LOGINS_PER_HOUR = 300;  // 全站每小時最多驗證幾次 LINE 登入（每次都要打 LINE 的 API）
@@ -37,6 +46,110 @@ var FISH_ROWS_PER_HOUR = 2000;
 var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
 var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 var BACKEND_VERSION = '2026-12-13a';
+function addBooking(input) {
+  var checkIn = input.check_in;
+  var checkOut = input.check_out;
+  if (!checkIn || !checkOut || checkOut <= checkIn) {
+    return { result: 'error', error: '日期不正確' };
+  }
+  var email = cleanEmail(input.email);
+  if (input.email && !email) return { result: 'error', error: 'Email 格式不太對' };
+  if (overHourlyBookings()) return { result: 'error', error: '今天太熱門了，晚點再來' };
+
+  var sheet = bookingsSheet();
+  if (hasConflict(readBookings(sheet), checkIn, checkOut, null)) {
+    return { result: 'conflict' };
+  }
+
+  var id = Utilities.getUuid();
+  var guests = clampGuests(input.guests);
+  // 舊表沒有這幾欄的標題就補上
+  [[COL_GUESTS, 'guests'], [COL_EMAIL, 'email'], [COL_CONFIRM_MAILED, 'confirm_mailed']].forEach(function (c) {
+    if (!sheet.getRange(1, c[0]).getValue()) sheet.getRange(1, c[0]).setValue(_w1(c[1], 'addBooking'));
+  });
+  sheet.appendRow(_w1([
+    new Date(),
+    input.room_name,
+    input.guest_name,
+    "'" + input.phone, // 前面加 ' 讓 Sheet 當文字存，09 開頭的 0 才不會不見
+    checkIn,
+    checkOut,
+    'pending',
+    id,
+    guests,
+    email,
+    ''
+  ], 'addBooking'));
+  // 人數那格強制用數字格式：欄位被設成日期時，4 會變成 1900/1/3
+  sheet.getRange(sheet.getLastRow(), COL_GUESTS).setNumberFormat('0');
+  countHourlyBooking();
+  // 第 1 張票是訂房的人自己的
+  ticketsSheet().appendRow(_w1([new Date(), id, 1, cleanName(input.guest_name) || '訂房人', email], 'addBooking'));
+
+  input.guests = guests;
+  input.email = email;
+  notifyOwner(input);
+  return { result: 'success', id: id, guests: guests };
+}
+var LOOKUP_PER_PHONE = 10, LOOKUP_ALL = 300, CANCEL_PER_PHONE = 5, CANCEL_FAILS_PER_BOOKING = 5;
+function overHourLimit(key, max) {
+  var cache = CacheService.getScriptCache(), k = 'lim:' + key + ':' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var n = Number(cache.get(k) || 0);
+  if (n >= max) return true;
+  cache.put(k, String(n + 1), 3600);
+  return false;
+}
+function lookupBookings(input) {
+  var phone = normalizePhone(input.phone);
+  if (phone.length < 8) return { result: 'error', error: '電話號碼不完整' };
+  if (overHourLimit('lookupAll', LOOKUP_ALL)) return { result: 'error', error: '這小時查的人太多了，晚點再來' };
+  if (overHourLimit('lookup:' + phone, LOOKUP_PER_PHONE)) return { result: 'error', error: '這支電話這小時查太多次了，晚點再查' };
+  var tickets = readTickets();
+
+  var mine = readBookings(bookingsSheet())
+    .filter(function (b) { return normalizePhone(b.phone) === phone; })
+    .map(function (b) {
+      var claimed = seatsOf(b, tickets).filter(function (s) { return s.name; }).length;
+      return { id: b.id, check_in: b.check_in, check_out: b.check_out, status: b.status, guests: b.guests, claimed: claimed };
+    });
+  return { result: 'success', bookings: mine };
+}
+function cancelBooking(input) {
+  var phone = normalizePhone(input.phone), id = String(input.id || '').slice(0, 40);
+  if (overHourLimit('cancel:' + phone, CANCEL_PER_PHONE)) return { result: 'error', error: '這支電話這小時取消太多次了，晚點再試' };
+  var cache = CacheService.getScriptCache(), failKey = 'lim:cancelFail:' + id + ':' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var fails = Number(cache.get(failKey) || 0);
+  if (fails >= CANCEL_FAILS_PER_BOOKING) return { result: 'error', error: '試太多次了，晚點再來' };
+  var sheet = bookingsSheet();
+  var b = readBookings(sheet).filter(function (x) { return x.id === id; })[0];
+  if (!b || normalizePhone(b.phone) !== phone) {
+    cache.put(failKey, String(fails + 1), 3600);
+    return { result: 'error', error: '找不到這筆預約' };
+  }
+  if (b.status === 'cancelled') return { result: 'success' };
+  if (b.check_in <= todayStr()) return { result: 'error', error: '已經入住或住過的預約不能取消' };
+
+  sheet.getRange(b.row, COL_STATUS).setValue(_w1('cancelled', 'cancelBooking'));
+  sendOwnerMail(
+    '【丼步喱】取消訂房：' + b.guest_name + '　' + b.check_in + '～' + b.check_out,
+    b.guest_name + ' 自己取消了預約。\n\n' +
+    '入住：' + b.check_in + '\n' +
+    '退房：' + b.check_out + '\n\n' +
+    '後台：' + ADMIN_URL
+  );
+  return { result: 'success' };
+}
+function normalizePhone(phone) {
+  return String(phone || '').replace(/\D/g, '').slice(-9);
+}
+function todayStr() {
+  return Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+}
+function hasConflict(bookings, checkIn, checkOut, ignoreId) {
+  return bookings.some(function (b) {
+    return b.id !== ignoreId && b.status !== 'cancelled' && checkIn < b.check_out && checkOut > b.check_in;
+  });
+}
 function readBookings(sheet) {
   var rows = sheet.getDataRange().getValues();
   var data = [];
@@ -70,13 +183,72 @@ function readBookings(sheet) {
 function bookingsSheet() {
   return SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Bookings');
 }
+function notifyOwner(b) {
+  sendOwnerMail(
+    '【丼步喱】新訂房：' + b.guest_name + '　' + b.check_in + '～' + b.check_out,
+    '有人訂房了！\n\n' +
+    '姓名：' + b.guest_name + '\n' +
+    '電話：' + b.phone + '\n' +
+    'Email：' + (b.email || '沒留') + '\n' +
+    '人數：' + b.guests + ' 人\n' +
+    '入住：' + b.check_in + '\n' +
+    '退房：' + b.check_out + '\n\n' +
+    '到後台確認：' + ADMIN_URL
+  );
+}
 function hourKey() {
   return 'bookings:' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+}
+function overHourlyBookings() {
+  return Number(CacheService.getScriptCache().get(hourKey()) || 0) >= BOOKINGS_PER_HOUR;
+}
+function countHourlyBooking() {
+  var cache = CacheService.getScriptCache();
+  cache.put(hourKey(), String(Number(cache.get(hourKey()) || 0) + 1), 3600);
 }
 function getTicket(id) {
   var b = findBooking(id);
   if (!b) return { result: 'error', error: '找不到這張票' };
   return ticketView(b, readTickets());
+}
+function claimTicket(input) {
+  var b = findBooking(input.id);
+  if (!b) return { result: 'error', error: '找不到這張票' };
+  if (b.status === 'cancelled') return { result: 'error', error: '這趟已經取消了' };
+  if (b.check_out < todayStr()) return { result: 'error', error: '這趟已經結束了' };
+  var name = cleanName(input.name);
+  if (!name) return { result: 'error', error: '請寫上名字' };
+  var email = cleanEmail(input.email);
+  if (input.email && !email) return { result: 'error', error: 'Email 格式不太對' };
+
+  var tickets = readTickets();
+  var seats = seatsOf(b, tickets);
+  var mine = seats.filter(function (s) { return s.name === name; })[0];
+  if (mine) { // 已經領過，同一張還給他；之前沒留 Email、這次有留才補上。已經有的不蓋掉（2026-11-18：以前用同一個名字再領一次就能把別人的 Email 換掉）
+    var t = tickets.filter(function (x) { return x.booking_id === b.id && x.seat === mine.seat && x.name === name; })[0];
+    var view = ticketView(b, tickets, mine.seat);
+    if (email && t && !t.email) ticketsSheet().getRange(t.row, 5).setValue(_w1(email, 'claimTicket'));
+    else if (email && t && t.email && t.email !== email) view.emailKept = true;
+    return view;
+  }
+
+  var free = seats.filter(function (s) { return !s.name; })[0];
+  if (!free) return { result: 'full' };
+
+  ticketsSheet().appendRow(_w1([new Date(), b.id, free.seat, name, email], 'claimTicket'));
+  return ticketView(b, readTickets(), free.seat);
+}
+function unclaimTicket(input) {
+  var seat = Number(input.seat);
+  if (seat === 1) return { result: 'error', error: '訂房的人不能退票' };
+  var name = cleanName(input.name);
+  var tickets = readTickets();
+  var t = tickets.filter(function (x) { return x.booking_id === input.id && x.seat === seat && x.name === name; })[0];
+  if (!t) return { result: 'error', error: '找不到這張票' };
+
+  ticketsSheet().deleteRow(_w1(t.row, 'unclaimTicket'));
+  var b = findBooking(input.id);
+  return b ? ticketView(b, readTickets()) : { result: 'success' };
 }
 function ticketView(b, tickets, seat) {
   var view = {
@@ -125,6 +297,39 @@ function clampGuests(value) {
   var n = parseInt(value, 10);
   if (!(n >= 1)) return 1;
   return Math.min(n, MAX_GUESTS);
+}
+function cleanEmail(value) {
+  var s = String(value || '').trim();
+  return s.length <= 100 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : '';
+}
+function cleanName(name) {
+  return String(name || '').trim().slice(0, 12);
+}
+function addReview(input) {
+  var name = cleanName(input.name);
+  var message = String(input.message || '').trim();
+  var rating = Math.round(Number(input.rating));
+  if (!name) return { result: 'error', error: '要寫名字' };
+  if (!message) return { result: 'error', error: '留言是空的' };
+  if (message.length > REVIEW_MAX_LENGTH) return { result: 'error', error: '留言最多 ' + REVIEW_MAX_LENGTH + ' 字' };
+  if (!(rating >= 1 && rating <= 5)) return { result: 'error', error: '評分要 1～5 顆星' };
+
+  var cache = CacheService.getScriptCache();
+  var hourKey = 'reviews:' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var count = Number(cache.get(hourKey) || 0);
+  if (count >= REVIEWS_PER_HOUR) return { result: 'error', error: '這小時留言太多了，晚點再來' };
+  // 同一句話剛剛才留過（手滑按兩次、網路慢重送）就不再寫一次
+  var sameKey = 'review-last:' + name + ':' + message;
+  if (cache.get(sameKey)) return { result: 'error', error: '這句剛剛留過了' };
+
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Reviews');
+  if (!sheet) sheet = SpreadsheetApp.getActiveSpreadsheet().insertSheet('Reviews');
+  var now = new Date();
+  // 開頭是 = + - @ 的話 Sheet 會當成公式，前面加 ' 當純文字存
+  sheet.appendRow(_w1([now, asText(name), rating, asText(message)], 'addReview'));
+  cache.put(hourKey, String(count + 1), 3600);
+  cache.put(sameKey, '1', 10 * 60);
+  return { result: 'success', type: 'review', review: { name: name, rating: rating, message: message, timestamp: now.toISOString() } };
 }
 function asText(value) {
   return /^[=+\-@]/.test(value) ? "'" + value : value;
@@ -2299,8 +2504,11 @@ function gongdeLog(input) {
   gate.save();
   return { result: 'success', saved: saved, skipped: skipped };
 }
+var WISH_REWARD_MIN = 3000, WISH_REWARD_MAX = 6666;   // 每天第一個願望的獎金，隨機（遊戲幣；2026-11-19 使用者定的：$1,000 → $3,000 → 隨機 3,000～6,666，網頁上不寫金額）
 var WISH_PER_DAY = 3;            // 一個人一天最多許幾個（只有第一個有獎金）
 var WISH_MIN = 4, WISH_MAX = 200;
+var WISH_PER_HOUR = 60;          // 全站每小時最多幾個願望
+var WISH_VOTES_PER_HOUR = 60;    // 一個人每小時最多按幾次「我也想要」
 var WISH_LIST_MAX = 80;          // 願望牆最多回幾個
 var WISH_KINDS = ['game', 'idea', 'bug', 'other'];             // 新遊戲、點子、抓蟲、其他
 var WISH_STATUS = ['new', 'seen', 'doing', 'done', 'no'];      // 剛投、收到了、在做了、實現了、不行
@@ -2362,6 +2570,53 @@ function wishList(input) {
     result: 'success', wishes: list, total: shown.length, done: shown.filter(function (w) { return w.status === 'done'; }).length,
     me: wishMe(all, me), rules: { perDay: WISH_PER_DAY, min: WISH_MIN, max: WISH_MAX, kinds: WISH_KINDS }
   };
+}
+function cleanWishText(v) {
+  return String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '').replace(/\n{3,}/g, '\n\n').trim();
+}
+function wishAdd(input) {
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { result: 'unauthorized' };
+  var p = findPlayer(lineId);
+  if (!p) return { result: 'unauthorized' };
+  var text = cleanWishText(input.text), kind = WISH_KINDS.indexOf(input.kind) >= 0 ? input.kind : 'other';
+  if (text.length < WISH_MIN) return { result: 'error', error: '願望太短了，多說一點（至少 ' + WISH_MIN + ' 個字）' };
+  if (text.length > WISH_MAX) return { result: 'error', error: '願望太長了，' + WISH_MAX + ' 個字以內' };
+  var cache = CacheService.getScriptCache(), hourKey = 'wishes:' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var hour = Number(cache.get(hourKey) || 0);
+  if (hour >= WISH_PER_HOUR) return { result: 'error', error: '池子這小時收太多願望了，晚點再來' };
+  var all = readWishes(), today = wishDay();
+  var mineToday = all.filter(function (w) { return w.lineId === lineId && wishDay(w.at) === today; });
+  if (mineToday.length >= WISH_PER_DAY) return { result: 'error', error: '今天許了 ' + WISH_PER_DAY + ' 個了，神明也要休息，明天再來' };
+  if (all.some(function (w) { return w.lineId === lineId && w.text === text; })) return { result: 'error', error: '這個願望你許過了，池子記得' };
+  cache.put(hourKey, String(hour + 1), 3600);
+
+  var id = 'w' + Utilities.getUuid().replace(/-/g, '').slice(0, 10), now = new Date();
+  wishesSheet().appendRow(_w1([now, id, lineId, kind, asText(text), 'new', '', '[]', false, ''], 'wishAdd'));
+  var reward = mineToday.length === 0 ? WISH_REWARD_MIN + Math.floor(Math.random() * (WISH_REWARD_MAX - WISH_REWARD_MIN + 1)) : 0, out = { result: 'success', id: id, reward: reward };
+  if (reward) {
+    p.money = Math.min(WALLET_MAX, p.money + reward);
+    p.earned = addEarned(p.earned, { wish: { times: 1, total: reward, best: reward } });
+    writeWallet(p);
+  }
+  out.wallet = walletView(p);
+  out.me = { today: mineToday.length + 1, left: Math.max(0, WISH_PER_DAY - mineToday.length - 1), rewarded: true, perDay: WISH_PER_DAY };
+  return out;
+}
+function wishVote(input) {
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { result: 'unauthorized' };
+  var cache = CacheService.getScriptCache(), key = 'wishVotes:' + lineId + ':' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var n = Number(cache.get(key) || 0);
+  if (n >= WISH_VOTES_PER_HOUR) return { result: 'error', error: '按太多次了，晚點再來' };
+  var w = readWishes().filter(function (x) { return x.id === String(input.id || '') && !x.hidden; })[0];
+  if (!w) return { result: 'error', error: '找不到這個願望' };
+  if (w.lineId === lineId) return { result: 'error', error: '自己的願望不用自己附議' };
+  cache.put(key, String(n + 1), 3600);
+  var i = w.voters.indexOf(lineId);
+  if (i >= 0) w.voters.splice(i, 1); else w.voters.push(lineId);
+  wishesSheet().getRange(w.row, 8).setValue(_w1(JSON.stringify(w.voters.slice(-2000)), 'wishVote'));
+  return { result: 'success', id: w.id, votes: w.voters.length, voted: i < 0 };
 }
 var COIN_DATA_URL = 'https://tingyu333.github.io/dongbuli4fun/assets/coin/';
 var COIN_META = { launch: 1795708800000, q: 900000, chunk: 2976, q1: 60000, chunk1: 2880 };   // 跟 assets/coin/meta.json 一樣（2026-11-27 00:00 台灣開市）
@@ -2825,5 +3080,5 @@ function visitTesters() {
 }
 var STEAL_OPEN = true;             // 2026-12-07 15:44 使用者說「上線」（要下架跟 xiaodao.html 的 STEAL_OPEN 一起改 false）。以前：關著的時候只有 VISIT_TESTERS 名單裡的人用得到；admin 發鑰匙不受開關限制
 function stealAllowed(lineId) { return STEAL_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
-return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION, walletSync, lineLogin, lineLogout, profileSet, playersSheet, LINE_LOGIN_CHANNEL_ID, washLog, cleanLog, farmLog, wifiLog, zaocanLog, dessertLog, stackLog, mineLog, fishLog, shipLog, gongdeLog, bonusClaim, cleanBonusCode, jubaoDraw, JUBAO_HEADERS, JUBAO_GIFT_HEADERS, policyBuy, policyClaim, policyCancel, POLICY_HEADERS, stockMine, stockTrade, stockCancel, stockSync, stockMakeNews, stockSlotMs, STOCK_TRADE_HEADERS, coinMine, coinTrade, coinOpen, coinClose, coinAdd, coinSetTp, coinSlot, coinParse, coinOf, sportMine, sportBet, sportFetchTpvl, sportUpsert, sportNeedFetch, sportSettle, SPORT_MATCH_HEADERS, SPORT_BET_HEADERS, SPORT_RESULT_MS, SPORT_TPVL, WASH_HEADERS, CLEAN_HEADERS, FARM_HEADERS, WIFI_HEADERS, ZAOCAN_HEADERS, DESSERT_HEADERS, STACK_HEADERS, MINE_HEADERS, FISH_HEADERS, SHIP_HEADERS, GONGDE_HEADERS };
+return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION, walletSync, lineLogin, lineLogout, profileSet, playersSheet, LINE_LOGIN_CHANNEL_ID, washLog, cleanLog, farmLog, wifiLog, zaocanLog, dessertLog, stackLog, mineLog, fishLog, shipLog, gongdeLog, bonusClaim, cleanBonusCode, jubaoDraw, JUBAO_HEADERS, JUBAO_GIFT_HEADERS, policyBuy, policyClaim, policyCancel, POLICY_HEADERS, stockMine, stockTrade, stockCancel, stockSync, stockMakeNews, stockSlotMs, STOCK_TRADE_HEADERS, coinMine, coinTrade, coinOpen, coinClose, coinAdd, coinSetTp, coinSlot, coinParse, coinOf, sportMine, sportBet, sportFetchTpvl, sportUpsert, sportNeedFetch, sportSettle, SPORT_MATCH_HEADERS, SPORT_BET_HEADERS, SPORT_RESULT_MS, SPORT_TPVL, addBooking, addReview, lookupBookings, cancelBooking, claimTicket, unclaimTicket, normalizePhone, cleanName, wishAdd, wishVote, WISH_HEADERS, WASH_HEADERS, CLEAN_HEADERS, FARM_HEADERS, WIFI_HEADERS, ZAOCAN_HEADERS, DESSERT_HEADERS, STACK_HEADERS, MINE_HEADERS, FISH_HEADERS, SHIP_HEADERS, GONGDE_HEADERS };
 }

@@ -303,8 +303,11 @@ function pieces(s) {
 const order = ['players', 'player_earned', 'wallet_syncs', 'sessions', 'perk_lib', 'perks', 'bookings', 'tickets', 'reviews', 'work_logs', 'board_best',
   'bonuses', 'bonus_claims', 'jubao', 'jubao_gifts', 'policies', 'stock_prices', 'stock_trades', 'news', 'news_lines', 'coin_trades',
   'sport_matches', 'bets', 'saves', 'island_log', 'visits', 'postcards', 'steals', 'wishes', ...(dump.props ? ['kv'] : [])];
+// 新後端自己的表：試算表沒有，重匯就清空（測試時待寄的信才不會在切換後寄出去）
+const own = ['mails', 'limits'];
 const lines = [`-- 丼步喱：試算表匯出 → D1（worker/tools/sheets2sql.mjs）`, `-- 匯出時間 ${new Date(dump.at || 0).toISOString()}，後端版本 ${dump.version || '?'}`, `-- 有電話、Email：不要放進 repo`, ''];
 let longStrings = 0;
+own.forEach(name => lines.push(`DELETE FROM ${name};`));
 order.forEach(name => {
   lines.push(`DELETE FROM ${name};`);
   const t = tables[name];

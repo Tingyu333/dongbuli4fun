@@ -51,8 +51,11 @@ function sheet(rows) {
 }
 const book = { getSheetByName: n => (sheetsData[n] ? sheet(sheetsData[n]) : null), insertSheet: n => sheet(sheetsData[n] = []), getSheets: () => [] };
 export const cache = new Map();
-const bag = { ...props, STOCK_SEED: props.STOCK_SEED || 'compare', STOCK_NEWS2_DAY: props.STOCK_NEWS2_DAY || '1' };
-const cacheApi = { get: k => cache.get(k) ?? null, put: (k, v) => cache.set(k, v), getAll: ks => Object.fromEntries(ks.filter(k => cache.has(k)).map(k => [k, cache.get(k)])), putAll: m => Object.entries(m).forEach(([k, v]) => cache.set(k, v)), remove: k => cache.delete(k) };
+// 舊後端寄的信（給主人的）收在這裡，不會真的寄
+export const mails = [];
+export const bag = { OWNER_EMAIL: 'owner@example.invalid', ...props, STOCK_SEED: props.STOCK_SEED || 'compare', STOCK_NEWS2_DAY: props.STOCK_NEWS2_DAY || '1' };
+const until = new Map(), live = k => { if (cache.has(k) && until.get(k) <= clock.now) cache.delete(k); return cache.get(k) ?? null; };   // 快取會過期（沒寫秒數是 10 分鐘）
+const cacheApi = { get: live, put: (k, v, sec = 600) => { cache.set(k, v); until.set(k, clock.now + sec * 1000); }, getAll: ks => Object.fromEntries(ks.filter(k => live(k) !== null).map(k => [k, cache.get(k)])), putAll: (m, sec) => Object.entries(m).forEach(([k, v]) => cacheApi.put(k, v, sec)), remove: k => cache.delete(k) };
 // 假的 TPVL 官網：web.tpvl 放一個回 { status, html } 的函式，兩邊爬到的一樣
 export const web = { tpvl: () => ({ status: 503, html: '' }) };
 const TPVL = 'https://tpvl.tw/matches';
@@ -67,7 +70,7 @@ const services = {
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) }, Utilities,
   UrlFetchApp: { fetch: (url, o) => (url === VERIFY ? lineReply(o.payload.id_token) : url === TPVL ? { getResponseCode: () => web.tpvl().status, getContentText: () => web.tpvl().html } : { getResponseCode: () => 200, getContentText: () => coinFile(url) }) },
   ContentService: { createTextOutput: t => ({ text: t, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
-  Logger: { log() {} },
+  Logger: { log() {} }, MailApp: { sendEmail: m => mails.push(m) },
 };
 export const gas = new Function(...Object.keys(services), fs.readFileSync(at('../../apps-script/XiaodaoRules.gs'), 'utf8') + '\n' + fs.readFileSync(at('../../apps-script/Code.gs'), 'utf8') + '\nreturn { doGet, doPost };')(...Object.values(services));
 

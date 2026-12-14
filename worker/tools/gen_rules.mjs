@@ -23,12 +23,13 @@ const ROOTS = [
   'stockMine', 'stockTrade', 'stockCancel', 'stockSync', 'stockMakeNews', 'stockSlotMs', 'STOCK_TRADE_HEADERS',
   'coinMine', 'coinTrade', 'coinOpen', 'coinClose', 'coinAdd', 'coinSetTp', 'coinSlot', 'coinParse', 'coinOf',
   'sportMine', 'sportBet', 'sportFetchTpvl', 'sportUpsert', 'sportNeedFetch', 'sportSettle', 'SPORT_MATCH_HEADERS', 'SPORT_BET_HEADERS', 'SPORT_RESULT_MS', 'SPORT_TPVL',
+  'addBooking', 'addReview', 'lookupBookings', 'cancelBooking', 'claimTicket', 'unclaimTicket', 'normalizePhone', 'cleanName', 'wishAdd', 'wishVote', 'WISH_HEADERS',
   'WASH_HEADERS', 'CLEAN_HEADERS', 'FARM_HEADERS', 'WIFI_HEADERS', 'ZAOCAN_HEADERS', 'DESSERT_HEADERS', 'STACK_HEADERS', 'MINE_HEADERS', 'FISH_HEADERS', 'SHIP_HEADERS', 'GONGDE_HEADERS',
 ];
 // Worker 給的：Google 的服務、會讀寫試算表又不能照搬的
 const SERVICES = ['SpreadsheetApp', 'CacheService', 'PropertiesService', 'LockService', 'UrlFetchApp', 'Utilities'];
 const HOST = ['sessionUser', 'loadBoardState', 'boardScan', 'saveBoardState', 'boardCacheGet', 'boardCachePut', 'stockRows', 'stockReadNews', 'coinChunk', 'withLock', 'verifyLineToken', 'dropSession', 'logGate',
-  'stockNow', 'sportNow', 'stockEnsure', 'sportSync'];
+  'stockNow', 'sportNow', 'stockEnsure', 'sportSync', 'sendOwnerMail'];
 
 const SRC = fileURLToPath(new URL('../../apps-script/Code.gs', import.meta.url));
 const OUT = fileURLToPath(new URL('../src/rules.gen.js', import.meta.url));

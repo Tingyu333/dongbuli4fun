@@ -11,14 +11,15 @@ const clean = v => (v == null ? '' : typeof v === 'string' ? v.replace(/^'/, '')
 const same = (a, b) => (a instanceof Date || b instanceof Date ? +a === +b && typeof a === typeof b : a === b);
 
 export class Sheet {
-  constructor(head, rows = []) { this.head = head; this.rows = rows.map(c => ({ was: c.slice(), now: c.slice() })); }
+  constructor(head, rows = []) { this.head = head; this.gone = []; this.rows = rows.map(c => ({ was: c.slice(), now: c.slice() })); }
   at(r) { if (r === 1) return this.head; while (this.rows.length < r - 1) this.rows.push({ was: null, now: [] }); return this.rows[r - 2].now; }
   // 回到剛讀進來的樣子（算到一半發現少一個檔，抓回來要重算）
-  reset() { this.rows = this.rows.filter(r => r.was).map(r => ({ was: r.was, now: r.was.slice() })); }
+  reset() { this.rows = this.rows.concat(this.gone).filter(r => r.was).map(r => ({ was: r.was, now: r.was.slice() })); }
   getLastRow() { return this.rows.length + 1; }
   getLastColumn() { return this.rows.reduce((m, r) => Math.max(m, r.now.length), this.head.length); }
   getDataRange() { return this.getRange(1, 1, this.getLastRow(), this.getLastColumn()); }
   setFrozenRows() {}
+  deleteRow(r) { this.gone.push(...this.rows.splice(r - 2, 1)); }
   appendRow(cells) { this.rows.push({ was: null, now: cells.map(clean) }); return this; }
   getRange(r, c, n = 1, m = 1) {
     const sheet = this, read = (i, j) => (r + i === 1 ? sheet.head : sheet.rows[r + i - 2]?.now || [])[c - 1 + j] ?? '';
@@ -47,19 +48,36 @@ const COLS = {   // 試算表第幾欄 → [D1 欄位, 怎麼轉]
   JubaoGifts: { 0: ['created_at', ms], 1: ['line_id', text], 2: ['n', whole], 3: ['note', text], 4: ['key', text] },
   Trades: { 0: ['created_at', ms], 1: ['line_id', text], 2: ['code', text], 3: ['side', text], 4: ['shares', whole], 5: ['price', Number], 6: ['amount', whole], 7: ['fee', whole], 8: ['pl', whole], 9: ['kind', text], 10: ['money', whole] },
   CoinTrades: { 0: ['created_at', ms], 1: ['line_id', text], 2: ['coin', text], 3: ['kind', text], 4: ['dir', text], 5: ['lev', whole], 6: ['units', Number], 7: ['price', Number], 8: ['amount', whole], 9: ['fee', whole], 10: ['pl', whole], 11: ['money', whole] },
+  Bookings: { 6: ['status', text], 10: ['confirm_mailed', ms] },   // 只有這兩格會改，加新的看 TABLES
+  Tickets: { 0: ['created_at', ms], 1: ['booking_id', text], 2: ['seat', whole], 3: ['name', text], 4: ['email', text] },
+  Wishes: { 5: ['status', text], 6: ['reply', text], 7: ['voters', text], 8: ['hidden', v => (v ? 1 : 0)], 9: ['replied_at', ms] },
+  Mails: { 0: ['created_at', ms], 1: ['kind', text], 2: ['subject', text], 3: ['body', text] },
   SportMatches: { 0: ['id', text], 1: ['no', text], 2: ['date', text], 3: ['time', text], 4: ['start_at', ms], 5: ['venue', text], 6: ['home', text], 7: ['away', text], 8: ['status', text], 9: ['home_sets', setsOf], 10: ['away_sets', setsOf], 11: ['updated_at', ms], 12: ['manual', text] },
   Bets: { 0: ['created_at', ms], 1: ['id', text], 2: ['line_id', text], 3: ['match_id', text], 4: ['kind', text], 5: ['pick', text], 6: ['amount', whole], 7: ['status', text], 8: ['payout', whole], 9: ['settled_at', ms], 10: ['result', text] },
 };
-// 玩家以外的分頁寫到哪張表。key：改舊的列時用哪一欄找（沒寫的只能加新的列）；insert：加的時候要多檢查的
+// 玩家以外的分頁寫到哪張表。key：改舊的列時用哪幾欄找（沒寫的只能加新的列）；insert：加的時候要多檢查的；
+// guard：沒有跟著玩家的版本號一起擋的欄，寫的時候要還是剛才讀到的那個值，不然寫成 NULL 讓整包失敗、重讀（這幾欄都是 NOT NULL）
 const TABLES = {
   Sessions: { table: 'sessions' },
-  Policies: { table: 'policies', key: 1 },
+  Policies: { table: 'policies', key: [1] },
   Jubao: { table: 'jubao' },
   JubaoGifts: { table: 'jubao_gifts' },
   Trades: { table: 'stock_trades' },
   CoinTrades: { table: 'coin_trades' },
-  SportMatches: { table: 'sport_matches', key: 0 },
-  Bets: { table: 'bets', key: 1 },
+  SportMatches: { table: 'sport_matches', key: [0] },
+  Bets: { table: 'bets', key: [1] },
+  Mails: { table: 'mails' },
+  // 訂房：寫的那一刻還是沒有撞期才算，不然日期寫成 NULL 重來一次，就會看到撞期了
+  Bookings: { table: 'bookings', key: [7], guard: [6], insert: (db, [at, room, guest, phone, from, to, status, id, guests, email]) => db.prepare(`INSERT INTO bookings (created_at, room_name, guest_name, phone, check_in, check_out, status, id, guests, email) VALUES (?1, ?2, ?3, ?4,
+    CASE WHEN NOT EXISTS (SELECT 1 FROM bookings WHERE status <> 'cancelled' AND check_out > ?5 AND check_in < ?6) THEN ?5 END, ?6, ?7, ?8, ?9, ?10)`).bind(ms(at), text(room), text(guest), text(phone), text(from), text(to), status, id, whole(guests), text(email)) },
+  // 入住券：主鍵是 (訂房, 第幾張)，兩個人同時領同一張，第二個重來就會拿到下一張
+  Tickets: { table: 'tickets', key: [1, 2], guard: [4] },
+  // 留言：同一句十分鐘內只留一次
+  Reviews: { insert: (db, [at, name, rating, message]) => db.prepare(`INSERT INTO reviews (created_at, name, rating, message) VALUES (
+    CASE WHEN NOT EXISTS (SELECT 1 FROM reviews WHERE name = ?2 AND message = ?4 AND created_at > ?1 - 600000) THEN ?1 END, ?2, ?3, ?4)`).bind(ms(at), text(name), whole(rating), text(message)) },
+  // 願望：這個人的願望數還是剛才讀到的才算（一天三個、同一個願望不能許兩次，都是看讀到的算的）
+  Wishes: { table: 'wishes', key: [1], guard: [7], insert: (db, [at, id, me, kind, wish], sheet) => db.prepare(`INSERT INTO wishes (created_at, id, line_id, kind, text) VALUES (
+    CASE WHEN (SELECT count(*) FROM wishes WHERE line_id = ?3) = ?6 THEN ?1 END, ?2, ?3, ?4, ?5)`).bind(ms(at), id, me, kind, text(wish), sheet.rows.filter(r => r.was && r.was[2] === me).length) },
   // 股價、晚報：主鍵是時段、(哪天, 第幾則)。兩個人同時補，第二個撞主鍵、整包重來，就會看到已經補好了
   Prices: { insert: (db, [slot, , ...p]) => db.prepare('INSERT INTO stock_prices (slot, at, prices) VALUES (?, ?, ?)').bind(slot, R0.stockSlotMs(slot), JSON.stringify(Object.fromEntries(R0.STOCKS.map((s, i) => [s.code, p[i]])))) },
   News: { insert: (db, [day, at, code, claim, real, size, truth, ...t], sheet, i) => db.prepare('INSERT INTO news (day, seq, published_at, code, claim, real, size, truth, title, source, reply, foot) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -103,13 +121,16 @@ function playerSql(db, sheet, revs) {
   return out;
 }
 function tableSql(db, sheet, name) {
-  const T = TABLES[name], C = COLS[name], out = [];
+  const T = TABLES[name], C = COLS[name], out = [], where = T.key?.map(k => C[k]?.[0] || 'id');
+  sheet.gone.filter(r => r.was).forEach(({ was }) => out.push(db.prepare(`DELETE FROM ${T.table} WHERE ${where.map(k => k + ' = ?').join(' AND ')}`).bind(...T.key.map(k => was[k]))));
   sheet.rows.forEach(({ was, now }, i) => {
     if (!was) return out.push(T.insert ? T.insert(db, now, sheet, i) : insert(db, T.table, C, now));
     const changed = Object.keys(now).filter(i => !same(was[i] ?? '', now[i] ?? ''));
     if (!changed.length) return;
-    if (T.key === undefined || changed.includes(String(T.key)) || changed.some(i => !C[i])) throw new Error(`${name} 不能改舊的列`);
-    out.push(db.prepare(`UPDATE ${T.table} SET ${changed.map(i => C[i][0] + ' = ?').join(', ')} WHERE ${C[T.key][0]} = ?`).bind(...changed.map(i => C[i][1](now[i])), was[T.key]));
+    if (!T.key || changed.some(i => T.key.includes(+i) || !C[i])) throw new Error(`${name} 不能改舊的列`);
+    const held = i => T.guard?.includes(+i);
+    out.push(db.prepare(`UPDATE ${T.table} SET ${changed.map(i => C[i][0] + (held(i) ? ` = CASE WHEN ${C[i][0]} = ? THEN ? END` : ' = ?')).join(', ')} WHERE ${where.map(k => k + ' = ?').join(' AND ')}`)
+      .bind(...changed.flatMap(i => (held(i) ? [C[i][1](was[i]), C[i][1](now[i])] : [C[i][1](now[i])])), ...T.key.map(k => was[k])));
   });
   return out;
 }
@@ -146,19 +167,19 @@ export const sqlOf = (db, sheets, revs) => [...(sheets.Players ? playerSql(db, s
 // 規則算到一半發現少一個檔（紀念幣的價格檔）就丟這個：抓回來、分頁回到剛讀進來的樣子、重算一次
 export class NeedFile extends Error { constructor(id, fetchIt) { super('少一個檔：' + id); this.fetchIt = fetchIt; } }
 
-// load()：撈資料，回 { revs, sheets, props, over, cache }；work(R)：跑原本的函式，回要給網頁的內容；over：換掉的函式
+// load()：撈資料，回 { revs, sheets, props, over, cache, more }（more()：要多寫的 SQL）；work(R)：跑原本的函式，回要給網頁的內容；over：換掉的函式
 export async function run(env, load, over, work) {
   return attempt(env, async () => {
-    const { revs, sheets, props, over: more, cache } = await load();
+    const { revs, sheets, props, over: swap, cache, more } = await load();
     let out;
     for (let i = 0; ; i++) {
-      try { out = work(rulesWith({ sheets, props, cache, over: { withLock: fn => fn(), ...over, ...more } })); break; } catch (e) {
+      try { out = work(rulesWith({ sheets, props, cache, over: { withLock: fn => fn(), ...over, ...swap } })); break; } catch (e) {
         if (!(e instanceof NeedFile) || i >= 30) throw e;
         await e.fetchIt();
         Object.values(sheets).forEach(s => { if (s instanceof Sheet) s.reset(); });
       }
     }
-    return { out, sql: sqlOf(env.DB, sheets, revs) };
+    return { out, sql: [...sqlOf(env.DB, sheets, revs), ...(more ? more() : [])] };
   });
 }
 // step()：讀、算，回 { out, sql }。有人搶先寫就整個重來，最多六次；還是不行就請網頁等一下再送（錢包、紀錄重送都不會多算）

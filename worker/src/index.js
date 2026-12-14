@@ -16,6 +16,7 @@ import * as money from './d1/money.js';
 import * as stock from './d1/stock.js';
 import * as coin from './d1/coin.js';
 import * as sport from './d1/sport.js';
+import * as guest from './d1/guest.js';
 
 // 已經搬過去的請求（改 Code.gs 的這幾個，要重跑 tools/gen_rules.mjs）
 const D1_POST = {
@@ -25,6 +26,7 @@ const D1_POST = {
   stockQuote: stock.stockQuote, stockMine: stock.stockMine, stockTrade: stock.stockTrade, stockCancel: stock.stockCancel,
   ...coin,
   sportQuote: sport.sportQuote, sportMine: sport.sportMine, sportBet: sport.sportBet,
+  ...guest,
 };
 const D1_GET = { bookings: read.bookings, getReviews: read.getReviews, getTicket: read.getTicket };
 const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : null);
@@ -63,7 +65,7 @@ async function toD1(request, env, url, body) {
     fn = own(D1_GET, input.action || 'bookings');
   } else {
     try { input = JSON.parse(body); } catch (e) { return jsonOk({ result: 'error', error: String(e) }); }
-    fn = input && typeof input === 'object' ? own(D1_POST, input.type) : null;
+    fn = input && typeof input === 'object' ? own(D1_POST, input.type || 'booking') : null;   // 訂房不帶 type（相容舊版）
   }
   if (!fn) return jsonOk({ result: 'error', error: '新後端還沒搬這個：' + String(input?.type || input?.action || 'booking').slice(0, 40) });
   try { return jsonOk(await fn(env, input)); } catch (e) {
