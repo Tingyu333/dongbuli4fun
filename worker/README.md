@@ -156,7 +156,7 @@ cd /Users/elite-tu/dongbuli4fun/worker && npx --yes wrangler@4 secret put GAME_A
 - 手機上的存檔整份分開（`localStorage` 每個名字前面加 `d1test:`），所以要重新 LINE 登入，真的錢包、存檔不會動到。
 - 錢是最後一次匯入那天的數字，重匯就蓋掉。
 - 後台也有測試模式：`admin_login.html?backend=d1`、`admin.html?backend=d1`，要另外登入，改的是測試資料庫。按確認、取消不會寄信給旅人，會改寄給主人、標題有「（測試）」。**看左邊有沒有「測試後端」的標籤**，沒有就是真的後台。
-- 還沒搬的只剩 LINE bot。
+- LINE bot 沒有測試模式：它問的是平常的網址（`?action=bookings`），切換以後自動變成新後端。
 - 測試模式訂房、取消也會寄通知信給主人，標題開頭有「（測試）」（兩邊都設好 `WORKER_KEY` 以後）。
 
 ## 規矩

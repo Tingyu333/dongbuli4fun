@@ -2,7 +2,7 @@
 // 這份是備份與版本紀錄：貼到 bot 專案的編輯器，再「部署 → 管理部署作業 → 編輯 → 新版本」才會生效。
 //
 // 兩條規則讓它不用擔心資安（Apps Script 讀不到 X-Line-Signature，沒辦法驗證請求真的來自 LINE）：
-// 1. 只讀：只看訂房 Sheet 的日期和狀態三欄，程式裡沒有任何寫入的呼叫（setValue、appendRow 之類）。
+// 1. 只讀：房況問網站後端的公開 API（跟首頁月曆同一份，只有日期和狀態），不開訂房 Sheet，也沒有任何寫入的呼叫。
 //    之後加功能也要守住：要寫入的事（訂房、改狀態）一律回網站連結，不在 bot 裡做。
 // 2. 只回覆：只用 Reply API 回應別人傳來的訊息，不主動推播。偽造的請求拿不到 LINE 發的回覆權杖，回不了任何人；
 //    Reply 也不算進免費方案每月 200 則的推播額度。
@@ -10,10 +10,10 @@
 //
 // 指令碼屬性（專案設定 → 指令碼屬性）：
 //   LINE_CHANNEL_ACCESS_TOKEN  LINE Developers 的 Channel access token（long-lived）
-//   SHEET_ID                   訂房 Google Sheet 網址 /d/ 和 /edit 中間那串
 //   WEBHOOK_KEY                自己取的一串暗號，webhook 網址後面加 ?key=暗號，對不上的請求直接丟掉
 
 var SITE_URL = 'https://tingyu333.github.io/dongbuli4fun/';
+var API_URL = 'https://dongbuli-api.tingyu-wu-global.workers.dev/'; // 網站後端，跟網站的 assets/api.js 同一個
 var SPLIT_URL = 'https://liff.line.me/2012419790-HYQOWzgM'; // 老闆做的分帳 LIFF
 // 網站的會員中心（小遊戲入口），走網站的 LIFF：在 LINE 裡點開會自動用 LINE 登入，錢包跟著帳號
 var GAMES_URL = 'https://liff.line.me/2012419790-otENqBBj/member.html';
@@ -181,6 +181,7 @@ function replyAvailability() {
   var weeks = Math.ceil((weekday + DAYS_AHEAD) / 7);             // 5～6 週，蓋得到接下來 30 天
   var gridEnd = addDays(gridStart, weeks * 7);
   var booked = bookedNights(today, gridEnd);
+  if (!booked) return '房況讀不到，等一下再問一次。急的話看網站的月曆：\n' + SITE_URL;
   return {
     type: 'flex',
     altText: availabilityText(today, booked).slice(0, 400),
@@ -188,10 +189,11 @@ function replyAvailability() {
   };
 }
 
-// 從 from 到 to（不含）哪幾晚有人：入住日到退房前一晚算有人，跟網站一樣
+// 從 from 到 to（不含）哪幾晚有人：入住日到退房前一晚算有人，跟網站一樣。讀不到回 null
 function bookedNights(from, to) {
-  var booked = {};
-  readBookedRanges().forEach(function (r) {
+  var ranges = readBookedRanges(), booked = {};
+  if (!ranges) return null;
+  ranges.forEach(function (r) {
     for (var night = r.check_in; night < r.check_out; night = addDays(night, 1)) {
       if (night >= from && night < to) booked[night] = true;
     }
@@ -321,22 +323,27 @@ function dayCell(day, today, booked) {
 // 編輯器上方選這個函式按「執行」：用真的訂房資料印出卡片 JSON，
 // 貼到 LINE 的 Flex Message Simulator（https://developers.line.biz/flex-simulator/）就能預覽
 function printAvailabilityFlex() {
-  console.log(JSON.stringify(replyAvailability().contents, null, 2));
+  var r = replyAvailability();
+  console.log(typeof r === 'string' ? r : JSON.stringify(r.contents, null, 2));
 }
 
-// 只讀日期和狀態兩欄以外什麼都不碰：E=check_in, F=check_out, G=status
+// 網站公開的訂房列表（首頁月曆用的那份）：[{ check_in, check_out, status }]，沒有名字電話。
+// 2026-12-14 從直接讀訂房 Sheet 改的：後端搬家以後這裡不用再動。讀不到回 null，不能當成「沒有人訂」
 function readBookedRanges() {
-  var sheet = SpreadsheetApp.openById(prop('SHEET_ID')).getSheetByName('Bookings');
-  var rows = sheet.getDataRange().getValues();
-  var ranges = [];
-  for (var i = 1; i < rows.length; i++) {
-    var checkIn = toDateStr(rows[i][4]);
-    var checkOut = toDateStr(rows[i][5]);
-    var status = rows[i][6] || 'confirmed';
-    if (!checkIn || !checkOut || status === 'cancelled') continue;
-    ranges.push({ check_in: checkIn, check_out: checkOut });
+  var rows;
+  try {
+    var res = UrlFetchApp.fetch(API_URL + '?action=bookings', { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) throw new Error('HTTP ' + res.getResponseCode());
+    rows = JSON.parse(res.getContentText());
+    if (!Array.isArray(rows)) throw new Error('回的不是列表');
+  } catch (err) {
+    console.error('房況讀不到', err);
+    return null;
   }
-  return ranges;
+  var day = /^\d{4}-\d{2}-\d{2}$/;
+  return rows.filter(function (r) {
+    return r && day.test(r.check_in) && day.test(r.check_out) && r.status !== 'cancelled';
+  }).map(function (r) { return { check_in: r.check_in, check_out: r.check_out }; });
 }
 
 // --- 擲杯（台詞跟網站 jiaobei.html 一樣） ---
@@ -2763,12 +2770,6 @@ function pick(list) {
 
 function todayStr() {
   return Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
-}
-
-// Sheet 會把日期字串轉成 Date，這裡轉回台灣時間的 yyyy-MM-dd
-function toDateStr(value) {
-  if (Object.prototype.toString.call(value) === '[object Date]') return Utilities.formatDate(value, 'Asia/Taipei', 'yyyy-MM-dd');
-  return String(value || '').slice(0, 10);
 }
 
 // yyyy-MM-dd 的加減一律用 UTC 算，不會被時區或日光節約搞亂
