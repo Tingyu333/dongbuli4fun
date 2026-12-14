@@ -40,6 +40,7 @@ const ms = v => (v instanceof Date ? v.getTime() : v === '' || v == null ? null 
 const whole = v => { const n = Number(v === '' ? 0 : v); if (!Number.isSafeInteger(n)) throw new Error('錢包算出來不是整數：' + v); return n; };
 const text = v => String(v ?? '');
 const json = (v, d) => { try { return JSON.parse(v || '') ?? d; } catch { return d; } };
+const flag = v => (v ? 1 : 0);
 const setsOf = v => (v === '' || v == null ? null : whole(v));   // 還沒比完是空的，不是 0 局
 const COLS = {   // 試算表第幾欄 → [D1 欄位, 怎麼轉]
   Players: { 0: ['created_at', ms], 1: ['line_id', text], 2: ['name', text], 3: ['picture', text], 4: ['money', whole], 5: ['spent', whole], 7: ['updated_at', ms], 8: ['gongde', v => text(v) || '{}'], 9: ['shop', v => text(v) || '{}'], 11: ['stock', v => text(v) || '{}'], 12: ['nick', text], 13: ['avatar', text], 14: ['coin', v => text(v) || '{}'] },
@@ -55,6 +56,9 @@ const COLS = {   // 試算表第幾欄 → [D1 欄位, 怎麼轉]
   Mails: { 0: ['created_at', ms], 1: ['kind', text], 2: ['subject', text], 3: ['body', text] },
   // 存檔：整份一列。K～Z 是試算表放不下才拆的格子，這裡用不到
   Saves: { 0: ['created_at', ms], 1: ['line_id', text], 2: ['game', text], 3: ['rev', whole], 4: ['updated_at', ms], 5: ['data', text], 6: ['meta', text], 7: ['name', text], 8: ['stage', whole], 9: ['earned', whole] },
+  Visits: { 0: ['created_at', ms], 1: ['id', text], 2: ['day', text], 3: ['host', text], 4: ['guest', text], 5: ['name', text], 6: ['avatar', text], 7: ['picture', text], 8: ['msg', text], 9: ['stamp', flag], 10: ['like_', flag], 11: ['erased', text], 12: ['updated_at', ms] },
+  Postcards: { 0: ['created_at', ms], 1: ['id', text], 2: ['day', text], 3: ['host', text], 4: ['sender', text], 5: ['name', text], 6: ['avatar', text], 7: ['picture', text], 8: ['design', text], 9: ['msg', text], 10: ['tossed', text] },
+  Steals: { 0: ['created_at', ms], 1: ['id', text], 2: ['day', text], 3: ['host', text], 4: ['thief', text], 5: ['fac', text], 6: ['amount', whole], 7: ['perk', text] },
   SportMatches: { 0: ['id', text], 1: ['no', text], 2: ['date', text], 3: ['time', text], 4: ['start_at', ms], 5: ['venue', text], 6: ['home', text], 7: ['away', text], 8: ['status', text], 9: ['home_sets', setsOf], 10: ['away_sets', setsOf], 11: ['updated_at', ms], 12: ['manual', text] },
   Bets: { 0: ['created_at', ms], 1: ['id', text], 2: ['line_id', text], 3: ['match_id', text], 4: ['kind', text], 5: ['pick', text], 6: ['amount', whole], 7: ['status', text], 8: ['payout', whole], 9: ['settled_at', ms], 10: ['result', text] },
 };
@@ -70,8 +74,17 @@ const TABLES = {
   SportMatches: { table: 'sport_matches', key: [0] },
   Bets: { table: 'bets', key: [1] },
   Mails: { table: 'mails' },
-  // 存檔：版本和帳本還是剛才讀到的才能蓋（「賺太快被退回」那次只改帳本、不加版本，所以兩個都看）
-  Saves: { table: 'saves', key: [2, 1], guard: [3, 6] },
+  // 存檔：ver（寫過幾次）還是剛才讀到的才能蓋。不能看 rev：客人蓋章、前夫偷租會改島主的存檔但不加 rev
+  Saves: { table: 'saves', key: [2, 1], ver: 26 },
+  // 訪客簿：一人一天一座島一列（資料庫有唯一索引）。加的時候今天的人數、逛過幾座還是剛才數的才算
+  Visits: { table: 'visits', key: [1], guard: [8, 9, 10, 11], insert: (db, v, sheet) => limited(db, 'visits', 'Visits', v, sheet, [[2, 4], [2, 3]]) },
+  // 明信片：一天一座島一張、一天十張，同樣看剛才數的
+  Postcards: { table: 'postcards', key: [1], guard: [10], insert: (db, v, sheet) => limited(db, 'postcards', 'Postcards', v, sheet, [[2, 4], [2, 3]]) },
+  // 備份鑰匙：一座島一天最多三次
+  Steals: { table: 'steals', insert: (db, v, sheet) => limited(db, 'steals', 'Steals', v, sheet, [[2, 3]]) },
+  // 小島帳本：一次最多四十筆，用一句寫完（免費版一次請求能下的 SQL 句數有限）
+  IslandLog: { bulk: (db, rows) => db.prepare(`INSERT INTO island_log (created_at, line_id, name, cat, item, qty, amount, wallet)
+    SELECT value ->> 0, value ->> 1, value ->> 2, value ->> 3, value ->> 4, value ->> 5, value ->> 6, value ->> 7 FROM json_each(?) ORDER BY key`).bind(JSON.stringify(rows.map(([at, key, name, cat, item, ...n]) => [ms(at), key, text(name), cat, item, ...n.map(whole)]))) },
   // 訂房：寫的那一刻還是沒有撞期才算，不然日期寫成 NULL 重來一次，就會看到撞期了
   Bookings: { table: 'bookings', key: [7], guard: [6], insert: (db, [at, room, guest, phone, from, to, status, id, guests, email]) => db.prepare(`INSERT INTO bookings (created_at, room_name, guest_name, phone, check_in, check_out, status, id, guests, email) VALUES (?1, ?2, ?3, ?4,
     CASE WHEN NOT EXISTS (SELECT 1 FROM bookings WHERE status <> 'cancelled' AND check_out > ?5 AND check_in < ?6) THEN ?5 END, ?6, ?7, ?8, ?9, ?10)`).bind(ms(at), text(room), text(guest), text(phone), text(from), text(to), status, id, whole(guests), text(email)) },
@@ -91,6 +104,14 @@ const TABLES = {
   BonusClaims: { insert: (db, [at, code, device]) => db.prepare(`INSERT INTO bonus_claims (code, device, created_at) VALUES (?1, ?2,
     CASE WHEN (SELECT count(*) FROM bonus_claims WHERE code = ?1) < (SELECT max FROM bonuses WHERE code = ?1 AND status = 'open') THEN ?3 END)`).bind(code, device, ms(at)) },
 };
+
+// 加一列，但「同一天、同一個人（或同一座島）已經有幾列」要跟剛才讀到的一樣，不然時間寫成 NULL 讓整包失敗、重讀。by：每一種「同一個」看哪幾欄
+function limited(db, table, name, cells, sheet, by) {
+  const C = COLS[name], use = Object.keys(C), args = use.map(i => C[i][1](cells[i])), n = args.length;
+  const same = by.map((is, j) => `(SELECT count(*) FROM ${table} WHERE ${is.map(i => `${C[i][0]} = ?${use.indexOf(String(i)) + 1}`).join(' AND ')}) = ?${n + j + 1}`).join(' AND ');
+  return db.prepare(`INSERT INTO ${table} (${use.map(i => C[i][0]).join(', ')}) VALUES (${use.map((_, j) => (j ? `?${j + 1}` : `CASE WHEN ${same} THEN ?1 END`)).join(', ')})`)
+    .bind(...args, ...by.map(is => sheet.rows.filter(r => r.was && is.every(i => r.was[i] === cells[i])).length));
+}
 
 function insert(db, table, cols, cells) {
   const use = Object.keys(cols).filter(i => cells[i] !== undefined && cells[i] !== '');
@@ -128,14 +149,15 @@ function playerSql(db, sheet, revs) {
 function tableSql(db, sheet, name) {
   const T = TABLES[name], C = COLS[name], out = [], where = T.key?.map(k => C[k]?.[0] || 'id');
   sheet.gone.filter(r => r.was).forEach(({ was }) => out.push(db.prepare(`DELETE FROM ${T.table} WHERE ${where.map(k => k + ' = ?').join(' AND ')}`).bind(...T.key.map(k => was[k]))));
+  if (T.bulk) { const add = sheet.rows.filter(r => !r.was).map(r => r.now); return add.length ? [T.bulk(db, add)] : []; }
   sheet.rows.forEach(({ was, now }, i) => {
     if (!was) return out.push(T.insert ? T.insert(db, now, sheet, i) : insert(db, T.table, C, now));
     const changed = Object.keys(now).filter(i => !same(was[i] ?? '', now[i] ?? ''));
     if (!changed.length) return;
     if (!T.key || changed.some(i => T.key.includes(+i) || !C[i])) throw new Error(`${name} 不能改舊的列`);
     const held = i => T.guard?.includes(+i);
-    out.push(db.prepare(`UPDATE ${T.table} SET ${changed.map(i => C[i][0] + (held(i) ? ` = CASE WHEN ${C[i][0]} = ? THEN ? END` : ' = ?')).join(', ')} WHERE ${where.map(k => k + ' = ?').join(' AND ')}`)
-      .bind(...changed.flatMap(i => (held(i) ? [C[i][1](was[i]), C[i][1](now[i])] : [C[i][1](now[i])])), ...T.key.map(k => was[k])));
+    out.push(db.prepare(`UPDATE ${T.table} SET ${T.ver ? 'ver = CASE WHEN ver = ? THEN ver + 1 END, ' : ''}${changed.map(i => C[i][0] + (held(i) ? ` = CASE WHEN ${C[i][0]} = ? THEN ? END` : ' = ?')).join(', ')} WHERE ${where.map(k => k + ' = ?').join(' AND ')}`)
+      .bind(...(T.ver ? [was[T.ver]] : []), ...changed.flatMap(i => (held(i) ? [C[i][1](was[i]), C[i][1](now[i])] : [C[i][1](now[i])])), ...T.key.map(k => was[k])));
   });
   return out;
 }

@@ -16,20 +16,23 @@
 | `src/d1/coin.js` | 紀念幣（第五批）：行情、直接買賣、放大倍數、補錢、目標價。價格檔先抓好再算；查爆倉一定用有最高最低的完整檔，行情用只有收盤價的（省運算） |
 | `src/d1/sport.js` | 運動（第五批）：行情、我的注、下注。`sportReady()` 看要不要爬 TPVL（15 分鐘最多一次，只有搶到的那個請求會去爬）、要不要派彩 |
 | `src/d1/guest.js` | 訂房、查訂房、取消、領票退票、留言、許願和附議（2026-12-14 第六批）。通知主人的信先放進 `mails` 表，**現在沒有人寄**。拿電話查、取消的次數限制記在 `limits` 表（防猜電話，不能只記在記憶體） |
+| `src/d1/island.js` | 我的小島（2026-12-14 第八批）：自己的島、拜訪、訪客簿、明信片、備份鑰匙。客人蓋章、前夫偷租會同時動到兩個人，都在同一筆交易寫；存檔靠 `saves.ver`（寫過幾次）擋同時寫 |
 | `src/d1/saves.js` | 公司・開、功德・山（2026-12-14 第七批）：存檔整份一列（`saves`）。會動到錢的，錢包和存檔同一筆交易寫；`companySave` 玩的時候 5 秒一次，不撈錢包 |
 | `src/d1/worklog.js` | 試算表的一列 → `work_logs` 的一列，匯入工具和新後端共用 |
 | `src/d1/book.js` | 會寫資料的請求共用的：撈資料 → 跑 `Code.gs` 原本的函式 → 有變的格子換成 SQL，一筆交易寫進 D1。兩支手機同時寫靠 `players.rev` 版本號，撞到就重讀重算。**所有會改 `players` 的程式都要經過這裡** |
 | `src/d1/host.js` | 把 D1 的列排成試算表的樣子，餵給 `rules.gen.js` |
+| `src/xiaodao.gen.js` | **自動產生的**：小島的規則，從 `apps-script/XiaodaoRules.gs` 抄的，其中幾段換成比較快、結果一樣的寫法（`tools/gen_rules.mjs` 的 `FASTER`） |
 | `src/rules.gen.js` | **自動產生的，不要直接改**：從 `apps-script/Code.gs` 原封不動抽出來的算法和常數 |
 | `migrations/` | D1 的資料表結構，一個檔一個領域，照編號跑。`0001` 是 `kv`（設定、公告、開關），`0002～0009` 是帳號、訂房、打工紀錄、紅包、股市、運動、小島、許願池（2026-12-11，還沒建到 Cloudflare 上）。哪張分頁搬到哪張表見 `docs/plans/backend-d1/schema.md` |
 
 | `tools/sheets2sql.mjs` | 匯入工具：admin 後台「搬家・匯出」下載的整份資料 → D1 的 SQL（2026-12-11） |
-| `tools/gen_rules.mjs` | 產生 `src/rules.gen.js`。**改了 `Code.gs` 就要重跑**；`--check` 只檢查是不是最新的 |
+| `tools/gen_rules.mjs` | 產生 `src/rules.gen.js`、`src/xiaodao.gen.js`。**改了 `Code.gs` 或 `XiaodaoRules.gs` 就要重跑**；說「FASTER 要跟著改」就是被換成快寫法的那一段改過了，照新的再寫一次；`--check` 只檢查是不是最新的 |
 | `tools/harness.mjs` | 比對用的場地：假試算表跑整份 `Code.gs`，本機 SQLite 跑這個 Worker |
 | `tools/compare_wallet.mjs` | 登入、錢包的新舊比對：隨機送幾千包，最後每個玩家存進去的每一欄都比；再測同時送、重送、寫到一半失敗 |
 | `tools/compare_logs.mjs` | 打工、功德紀錄的新舊比對：中途一直比整個排行榜，最後比存進去的每一筆；再測同時送、隔很久重送 |
 | `tools/compare_money.mjs` | 領紅包、聚寶盆、保險的新舊比對：亂數兩邊用同一顆種子；再測同時投保、同時領、搶紅包 |
 | `tools/compare_guest.mjs` | 訂房、入住券、留言、許願的新舊比對，連給主人的信的內容都比；後半是同時按的測試。`SEED=數字` 換一組亂數、`VERBOSE=1` 印出被拒絕的原因 |
+| `tools/compare_island.mjs` | 小島的新舊比對：先比快的規則跟原本的一不一樣，再隨機玩、互相串門子，後半是同時按的測試 |
 | `tools/compare_saves.mjs` | 公司、功德・山的新舊比對：每個玩家兩支手機輪流存（會拿舊版本來存、會亂改帳戶），後半是同時按的測試 |
 | `tools/compare_market.mjs`、`compare_market_race.mjs` | 股市、紀念幣、運動的新舊比對：時間一直往前走兩百多天，用假的 TPVL 官網；第二支是同時按的測試，由第一支叫。`SEED=數字` 換一組亂數 |
 | `tools/compare.mjs` | 只讀請求的新舊比對：同一份真資料、同一個時間，整份 `Code.gs` 和這個 Worker 各跑一次，回的內容要一字不差。不連網、不動線上資料 |
@@ -59,7 +62,7 @@ npx wrangler@4 d1 execute dongbuli-test --local --file data/import.sql
 
 ## 改了 `Code.gs` 之後（搬家期間）
 
-已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`、`lineLogin`、`lineLogout`、`profile`、`walletSync`、`washLog` 等十種打工和魚缸紀錄、`gongdeLog`、`bonusClaim`、`jubaoDraw`、`policyBuy`、`policyClaim`、`policyCancel`、`stockMine`／`stockTrade`／`stockCancel`、`coinMine`／`coinTrade`／`coinOpen`／`coinClose`／`coinAdd`／`coinSetTp`、`sportMine`／`sportBet`、`booking`／`lookup`／`cancel`／`claim`／`unclaim`、`review`、`wishAdd`／`wishVote`、`companyLoad`／`companySave`／`companyInject`／`companyCashOut`／`companyPay`／`companyOvertime`、`isleLoad`／`isleBuild`／`isleFair`，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這七行，再重新部署 Worker：
+已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`、`lineLogin`、`lineLogout`、`profile`、`walletSync`、`washLog` 等十種打工和魚缸紀錄、`gongdeLog`、`bonusClaim`、`jubaoDraw`、`policyBuy`、`policyClaim`、`policyCancel`、`stockMine`／`stockTrade`／`stockCancel`、`coinMine`／`coinTrade`／`coinOpen`／`coinClose`／`coinAdd`／`coinSetTp`、`sportMine`／`sportBet`、`booking`／`lookup`／`cancel`／`claim`／`unclaim`、`review`、`wishAdd`／`wishVote`、`companyLoad`／`companySave`／`companyInject`／`companyCashOut`／`companyPay`／`companyOvertime`、`isleLoad`／`isleBuild`／`isleFair`、`islandLoad`／`islandAct`／`islandVisit`／`islandSteal`、`visitBook`／`visitStamp`／`visitLike`／`visitErase`、`cardSend`／`cardList`／`cardToss`，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這八行，再重新部署 Worker：
 
 ```bash
 cd worker && node tools/gen_rules.mjs
@@ -93,6 +96,10 @@ cd worker && node tools/compare_guest.mjs data/dongbuli-export-日期.json data/
 cd worker && node tools/compare_saves.mjs data/dongbuli-export-日期.json data/import.sql
 ```
 
+```bash
+cd worker && node tools/compare_island.mjs data/dongbuli-export-日期.json data/import.sql
+```
+
 算法會自己跟上；多了欄位、分頁、指令碼屬性的話，還要改 `migrations/`、`tools/sheets2sql.mjs`、`src/d1/`。
 
 部署先上預覽版（不接玩家的流量）測過再換正式：`npx wrangler@4 versions upload` 會給一個預覽網址，沒問題再 `npx wrangler@4 versions deploy 版本編號@100%`。
@@ -103,7 +110,7 @@ cd worker && node tools/compare_saves.mjs data/dongbuli-export-日期.json data/
 
 - 手機上的存檔整份分開（`localStorage` 每個名字前面加 `d1test:`），所以要重新 LINE 登入，真的錢包、存檔不會動到。
 - 錢是最後一次匯入那天的數字，重匯就蓋掉。
-- 還沒搬的功能會失敗（例如小島、主人在後台發紅包），那是正常的。
+- 還沒搬的功能會失敗（例如主人在後台發紅包），那是正常的。
 - 測試模式訂房、取消**不會寄通知信**，信只存進測試資料庫的 `mails` 表。
 
 ## 規矩

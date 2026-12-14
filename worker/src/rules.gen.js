@@ -1,11 +1,11 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-13a，428 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-13a，503 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
-export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail"];
+export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin"];
 export function makeRules(host) {
 var _wv = function (v) { return v; }, _w1 = _wv, _wn = _wv, _wc = function () {};
-var SpreadsheetApp = host.SpreadsheetApp, CacheService = host.CacheService, PropertiesService = host.PropertiesService, LockService = host.LockService, UrlFetchApp = host.UrlFetchApp, Utilities = host.Utilities, sessionUser = host.sessionUser, loadBoardState = host.loadBoardState, boardScan = host.boardScan, saveBoardState = host.saveBoardState, boardCacheGet = host.boardCacheGet, boardCachePut = host.boardCachePut, stockRows = host.stockRows, stockReadNews = host.stockReadNews, coinChunk = host.coinChunk, withLock = host.withLock, verifyLineToken = host.verifyLineToken, dropSession = host.dropSession, logGate = host.logGate, stockNow = host.stockNow, sportNow = host.sportNow, stockEnsure = host.stockEnsure, sportSync = host.sportSync, sendOwnerMail = host.sendOwnerMail;
+var XiaodaoRules = host.XiaodaoRules, XIAODAO_RULES_VER = host.XIAODAO_RULES_VER, SpreadsheetApp = host.SpreadsheetApp, CacheService = host.CacheService, PropertiesService = host.PropertiesService, LockService = host.LockService, UrlFetchApp = host.UrlFetchApp, Utilities = host.Utilities, sessionUser = host.sessionUser, loadBoardState = host.loadBoardState, boardScan = host.boardScan, saveBoardState = host.saveBoardState, boardCacheGet = host.boardCacheGet, boardCachePut = host.boardCachePut, stockRows = host.stockRows, stockReadNews = host.stockReadNews, coinChunk = host.coinChunk, withLock = host.withLock, verifyLineToken = host.verifyLineToken, dropSession = host.dropSession, logGate = host.logGate, stockNow = host.stockNow, sportNow = host.sportNow, stockEnsure = host.stockEnsure, sportSync = host.sportSync, sendOwnerMail = host.sendOwnerMail, visitIndex = host.visitIndex, visitCacheGet = host.visitCacheGet, visitCachePut = host.visitCachePut, saveSplit = host.saveSplit, saveJoin = host.saveJoin;
 var SITE_URL = 'https://tingyu333.github.io/dongbuli4fun/';
 var ADMIN_URL = SITE_URL + 'admin_dashboard.html';
 var COL_STATUS = 7; // G
@@ -3053,13 +3053,6 @@ var COMPANY_OT_K = 2;             // 加班費每 $1 給幾塊額度（加班做
 var COMPANY_START_BANK = 5000;    // 新公司一開始的額度（教學案 $70）
 var COMPANY_GRAY = { gang: 1, loan: 1, club: 1, host: 1 }, COMPANY_GRAY_K = 1.6;
 var SAVE_CHUNK = 32000, SAVE_EXTRA_COL = 11, SAVE_EXTRA_N = 16, SAVES_W = SAVE_EXTRA_COL + SAVE_EXTRA_N - 1;   // SAVES_W：一列讀寫到第幾欄（Z = 26）
-function saveJoin(v) {   // v：整列（至少 SAVES_W 欄）
-  var f = v[5] == null ? '' : String(v[5]);
-  if (f.charAt(0) !== '~') return f;
-  var out = f.slice(1, -1);
-  for (var i = SAVE_EXTRA_COL - 1; i < SAVES_W; i++) { var c = v[i] == null ? '' : String(v[i]); if (!c) break; out += c.slice(1, -1); }
-  return out;
-}
 function savesSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName('Saves');
@@ -3279,6 +3272,171 @@ function companyBoard() {
   });
   return out;
 }
+var ISLAND_OPS_PER_HOUR = 1500;   // 一個玩家每小時最多幾次（擺家具會一直送）
+var ISLAND_ACTS_MAX = 40;         // 一次最多送幾個動作
+var ISLAND_SAVE_MAX = SAVE_CHUNK * (SAVE_EXTRA_N + 1);   // 存檔最多幾個字：拆成 F＋K～Z 十七格，每格 32,000 字，約 54 萬字（2026-12-08 以前一格 45,000；家具上限 600 件＋每間 5 格佈置存滿實測約 22 萬字）
+var RESORT_OPEN = false;
+function resortAllowed(lineId) { return RESORT_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+var HOUSE_OPEN_MAX = 6;   // 2026-12-10 18:06 使用者說「上線」：陸開、柒照舊關著
+function houseMaxFor(lineId) { return visitTesters().indexOf(playerKey(lineId)) >= 0 ? 7 : HOUSE_OPEN_MAX; }
+var SCREEN_OPEN = true;
+var STAFF_OPEN = false;
+function staffAllowed(lineId) { return STAFF_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+function screenAllowed(lineId) { return SCREEN_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+function islandGuard(input) {
+  if (typeof XiaodaoRules === 'undefined') return { error: { result: 'error', error: '後端還沒有小島的規則（XiaodaoRules.gs）' } };
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { error: { result: 'unauthorized' } };
+  var cache = CacheService.getScriptCache();
+  var key = 'island:' + lineId + ':' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var n = Number(cache.get(key) || 0);
+  if (n >= ISLAND_OPS_PER_HOUR) return { error: { result: 'error', error: '這小時在島上忙太多次了，休息一下' } };
+  cache.put(key, String(n + 1), 3600);
+  return { lineId: lineId };
+}
+function islandRec(lineId) {
+  var R = XiaodaoRules, rec = findSave(lineId, 'xiaodao'), now = Date.now();
+  if (!rec) return { row: 0, rev: 0, created: new Date(), data: R.fresh(), meta: { created: now, rent: {}, paid: 0, rentGot: 0 } };
+  rec.data = R.clean(rec.data);
+  rec.meta = rec.meta || {};
+  if (!rec.meta.rent) rec.meta.rent = {};
+  return rec;
+}
+function writeIsland(lineId, rec) {
+  var R = XiaodaoRules, s = rec.data, m = rec.meta, house = R.level(s, 'house');
+  m.worth = R.worth(s); m.tier = R.tierOf(s); m.plots = R.island(s).plots.length; m.house = house ? R.FAC.house.levels[house - 1] : '';
+  var text = JSON.stringify(s);
+  if (text.length > ISLAND_SAVE_MAX) throw new Error('小島的存檔太大了（' + text.length + ' 字）');
+  var sheet = savesSheet(), now = new Date(), made = m.created ? new Date(m.created) : (rec.created || now);
+  var cells = saveSplit(text), vals = [made, lineId, 'xiaodao', rec.rev, now, cells[0], JSON.stringify(m), '', m.tier, Math.round(m.worth)].concat(cells.slice(1));   // 拆格：F＋K～Z 一次寫整列，用不到的寫空字串
+  if (rec.row) sheet.getRange(rec.row, 1, 1, SAVES_W).setValues(_wv([vals], 'writeIsland'));
+  else { sheet.appendRow(_w1(vals, 'writeIsland')); rec.row = sheet.getLastRow(); sheet.getRange(rec.row, 2).setNumberFormat('@'); }
+}
+function islandOut(rec, extra) {
+  var out = { result: 'success', save: rec.data, rev: rec.rev, now: Date.now(), rent: rec.meta.rent || {}, rulesVer: typeof XIAODAO_RULES_VER === 'undefined' ? '' : XIAODAO_RULES_VER,
+    ledger: { paid: rec.meta.paid || 0, rentGot: rec.meta.rentGot || 0 }, trace: rec.meta.trace || {} };   // trace：被前夫摸過的設施（{ 設施: 時間 }），收一次那個設施的租就擦掉
+  Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
+  return out;
+}
+function islandLoad(input) {
+  var g = islandGuard(input);
+  if (g.error) return g.error;
+  var p = findPlayer(g.lineId);
+  if (!p) return { result: 'unauthorized' };
+  var rec = islandRec(g.lineId);
+  if (!rec.row) {   // 第一次來：先把新的島寫進去（送的帳篷從現在開始收租）
+    var made = withLock(function () { var r2 = islandRec(g.lineId); if (!r2.row) { r2.meta.rent = XiaodaoRules.rentSettle({}, r2.data, Date.now()); writeIsland(g.lineId, r2); } return r2; });
+    if (made && made.result) return made;
+    rec = made;
+  }
+  rec.meta.rent = XiaodaoRules.rentSettle(rec.meta.rent, rec.data, Date.now());   // 只是給網頁看，不寫回去
+  var ir = isleRec(g.lineId);   // 功德・山（2026-12-02）：小島家後面的山坡要畫它蓋到第幾階、今天辦過廟會沒
+  // key：自己的玩家代號（拜訪小島「寄船票給朋友」的連結用，2026-12-05）；不是 LINE 代號
+  var book = null; try { book = visitAllowed(g.lineId) ? visitSummary(playerKey(g.lineId)) : null; } catch (e) { }
+  if (book) { try { book.stolen = stealSummary(playerKey(g.lineId)); } catch (e) { } }   // 前夫的備份鑰匙（2026-12-07）：最近被摸走的（時間、金額、設施），沒有是誰   // 訪客簿（2026-12-05）：家門口「訪客簿」的紅點、好想住幾個；拜訪小島沒開放、不在試玩名單就不給
+  return islandOut(rec, { key: playerKey(g.lineId), book: book, wallet: walletView(p), isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay(), eligible: isleEligible(p) } });   // eligible：功德位階（2026-12-02g，小島知道能不能擴建）
+}
+function islandAct(input) {
+  var g = islandGuard(input);
+  if (g.error) return g.error;
+  var acts = input.acts;
+  if (!Array.isArray(acts) || !acts.length || acts.length > ISLAND_ACTS_MAX) return { result: 'error', error: '動作的格式不對' };
+  var rev = cleanMoney(input.rev, 0, 1e9);
+  if (rev === null) return { result: 'error', error: '版本號不對' };
+  return withLock(function () {
+    var R = XiaodaoRules, rec = islandRec(g.lineId), m = rec.meta, now = Date.now();
+    var p = findPlayer(g.lineId);
+    if (!p) return { result: 'unauthorized' };
+    if (rev !== rec.rev) { m.rent = R.rentSettle(m.rent, rec.data, now); return islandOut(rec, { result: 'conflict', wallet: walletView(p) }); }
+    if (R.FAC.resort) R.FAC.resort.closed = !resortAllowed(g.lineId);
+    var houseMax = R.setHouseMax(houseMaxFor(g.lineId));   // 家最高開放到第幾階（2026-12-09）：closedFrom、電梯外觀後面十款、陸柒的家具和地板壁紙
+    { var scrShut = !screenAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].screen) R.FURN[k].closed = scrShut; }); }
+    { var stShut = !staffAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].staff) R.FURN[k].closed = stShut; }); }   // 雇員還沒開放：規則的 furnInfo 回「還沒開賣」（已經買的照常擺、賣）   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
+    var results = [], stop = -1, err = '', got = 0, spentNow = 0, logs = [];   // logs：小島帳本（2026-12-08）這次要記的列，最後一次寫進 IslandLog
+    for (var i = 0; i < acts.length; i++) {
+      var a = acts[i];
+      if (!a || typeof a !== 'object' || typeof a.t !== 'string') { stop = i; err = '看不懂要做什麼'; break; }
+      m.rent = R.rentSettle(m.rent, rec.data, now);   // 先照動作前的設施、停的車結算
+      if (a.t === 'rent') {
+        if (!R.level(rec.data, String(a.k || ''))) { stop = i; err = '還沒蓋這個設施'; break; }
+        var c = R.rentCollect(m.rent, rec.data, String(a.k), now);
+        m.rent = c.rent;
+        if (m.trace && m.trace[String(a.k)]) delete m.trace[String(a.k)];   // 收租順便把前夫的腳印擦掉
+        if (c.amount > 0) { p.money = Math.min(WALLET_MAX, p.money + c.amount); got += c.amount; m.rentGot = (m.rentGot || 0) + c.amount; }
+        results.push({ ok: true, t: 'rent', k: String(a.k), amount: c.amount });
+        continue;
+      }
+      if (a.t === 'build' && String(a.k || '') === 'resort' && !resortAllowed(g.lineId)) { stop = i; err = '度假村還沒開放'; break; }
+      if (a.t === 'build' && String(a.k || '') === 'house' && R.level(rec.data, 'house') >= 5 && R.level(rec.data, 'house') >= houseMax && R.level(rec.data, 'house') < R.FAC.house.levels.length) { stop = i; err = '家的下一階還沒開放'; break; }
+      var r = R.apply(rec.data, a, p.money, Math.random);
+      if (!r.ok) { stop = i; err = r.err || '做不到'; break; }
+      var cost = Math.round(Number(r.cost) || 0);
+      if (cost > 0) { p.money -= cost; p.spent += cost; spentNow += cost; m.paid = (m.paid || 0) + cost; }
+      else if (cost < 0) p.money = Math.min(WALLET_MAX, p.money - cost);   // 賣掉：拿回買價的一半（不算賺）
+      if (cost !== 0) { try { logs.push(islandLogLine(rec.data, r.state, a, r, cost, p.money)); } catch (e) { console.warn('小島帳本這一筆寫不出來：' + e); } }   // 花錢或賣出拿回錢的才記（收租、前夫偷的不記）
+      rec.data = r.state;
+      var keep = { ok: true, t: a.t, cost: cost };
+      ['got', 'lv', 'built', 'parked', 'bumped', 'stowed', 'into', 'tierUp'].forEach(function (k) { if (r[k] !== undefined) keep[k] = r[k]; });
+      results.push(keep);
+      m.rent = R.rentSettle(m.rent, rec.data, now);   // 新蓋的設施從現在開始存
+    }
+    if (results.length) {
+      if (got > 0) p.earned = addEarned(p.earned, { island: { times: results.filter(function (x) { return x.t === 'rent' && x.amount > 0; }).length, total: got, best: got } });
+      rec.rev = (rec.rev || 0) + 1;
+      writeWallet(p);
+      writeIsland(g.lineId, rec);
+      if (logs.length) { try { islandLogWrite(g.lineId, p, logs, now); } catch (e) { console.warn('小島帳本寫不進去：' + e); } }   // 帳本寫不進去也不影響這次的動作
+    }
+    return islandOut(rec, { wallet: walletView(p), results: results, stop: stop, err: err });
+  });
+}
+var ISLAND_LOG_HEADERS = ['timestamp', 'player', 'name', 'cat', 'item', 'qty', 'amount', 'wallet'];
+var ISLAND_LV_NAME = ['壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖', '拾'];
+function islandLogSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('IslandLog');
+  if (!sheet) { sheet = ss.insertSheet('IslandLog'); sheet.appendRow(_w1(ISLAND_LOG_HEADERS, 'islandLogSheet')); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function islandLogLine(before, after, a, r, cost, wallet) {
+  var R = XiaodaoRules, k = String(a.k || ''), c = Math.floor(Number(a.c) || 0), cat = '其他', item = String(a.t || ''), qty = 1;
+  var colorOf = function (def) { var col = def && def.colors && def.colors[c]; return col && col.n ? '（' + col.n + '）' : ''; };
+  if (a.t === 'plot') {
+    var had = {}; R.island(before).plots.forEach(function (q) { had[q] = 1; });
+    var got = R.island(after).plots.filter(function (q) { return !had[q]; });
+    cat = '買地'; qty = got.length || 1;
+    item = '地 ' + (got.length ? got.map(function (q) { return '#' + q; }).join('、') : '#' + Math.floor(Number(a.p)));
+    if (got.length > 1) item += '（一次 ' + got.length + ' 塊）';
+    if (r.tierUp) item += '・島升到「' + (R.TIERS[r.tierUp] ? R.TIERS[r.tierUp].name : r.tierUp) + '」';
+  } else if (a.t === 'build') {
+    var f = R.FAC[k], lv = Number(r.lv) || R.level(after, k);
+    cat = '蓋設施'; item = (f ? f.name : k) + ' → ' + (f && f.levels[lv - 1] ? f.levels[lv - 1] : '') + '（第' + (ISLAND_LV_NAME[lv - 1] || lv) + '階）';
+  } else if (a.t === 'buyv') { cat = '車船飛機'; item = R.VEH[k] ? R.VEH[k].name : k; }
+  else if (a.t === 'buyf') { cat = R.FURN[k] && R.FURN[k].staff ? '雇員' : '家具'; item = (R.FURN[k] ? R.FURN[k].name : k) + colorOf(R.FURN[k]); }   // 雇員（2026-12-11）自己一類
+  else if (a.t === 'buyc') { cat = '衣服'; item = (R.CLOTH[k] ? R.CLOTH[k].name : k) + colorOf(R.CLOTH[k]); }
+  else if (a.t === 'gacha') {
+    qty = a.n === 10 ? 10 : 1; cat = '扭蛋';
+    var names = (r.got || []).map(function (x) { return R.COLL[x.k] ? R.COLL[x.k].name || R.COLL[x.k].n || x.k : x.k; });
+    item = (qty === 10 ? '扭蛋十連' : '扭蛋一次') + (names.length ? '：' + names.join('、') : '');
+    if (item.length > 120) item = item.slice(0, 118) + '⋯';
+  } else if (a.t === 'deco') {
+    var isF = a.floor != null, li = Math.floor(Number(isF ? a.floor : a.paper)), list = isF ? R.FLOORS : R.PAPERS;
+    cat = '地板壁紙'; item = (isF ? '地板' : '壁紙') + '「' + (list[li] ? list[li].n : li) + '」';
+  } else if (a.t === 'stair') { var si = Math.floor(Number(a.i)); cat = '樓梯'; item = '樓梯「' + (R.STAIRS[si] ? R.STAIRS[si].n : si) + '」'; }
+  else if (a.t === 'lift') { var li = Math.floor(Number(a.i)); cat = '樓梯'; item = '換電梯外觀：買「' + (R.LIFTS && R.LIFTS[li] ? R.LIFTS[li].n : li) + '」'; }   // 陸以上（2026-12-08）；換款不花錢不記，只有買新款（cost > 0）才記
+  else if (a.t === 'sell') { cat = '賣出'; item = '賣掉 ' + (R.VEH[k] ? R.VEH[k].name : k) + '（車船飛機）'; }
+  else if (a.t === 'sellf') { cat = '賣出'; item = '賣掉 ' + (R.FURN[k] ? R.FURN[k].name : k) + colorOf(R.FURN[k]) + (R.FURN[k] && R.FURN[k].staff ? '（雇員）' : '（家具）'); }
+  else if (a.t === 'sellc') { cat = '賣出'; item = '賣掉 ' + (R.CLOTH[k] ? R.CLOTH[k].name : k) + colorOf(R.CLOTH[k]) + '（衣服）'; }
+  if (cost < 0 && cat !== '賣出') { cat = '賣出'; item = '拿回：' + item; }
+  return { cat: cat, item: item, qty: qty, amount: Math.abs(Math.round(cost)), wallet: Math.round(Number(wallet) || 0) };
+}
+function islandLogWrite(lineId, p, logs, now) {
+  var pf = null; try { pf = playerProfile(p.row); } catch (e) { }
+  var name = String((pf && pf.nick) || p.name || '旅人').slice(0, 20), key = playerKey(lineId), sheet = islandLogSheet(), at = new Date(now || Date.now());
+  var rows = logs.map(function (x) { return [at, key, name, x.cat, x.item, x.qty, x.amount, x.wallet]; });
+  var start = sheet.getLastRow() + 1;
+  sheet.getRange(start, 1, rows.length, ISLAND_LOG_HEADERS.length).setValues(_wv(rows, 'islandLogWrite'));
+  sheet.getRange(start, 2, rows.length, 1).setNumberFormat('@');   // 玩家代號是十六進位，不要被當成數字
+}
 function islandBoard() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Saves'), out = {};
   if (!sheet || sheet.getLastRow() < 2) return out;
@@ -3291,12 +3449,354 @@ function islandBoard() {
   });
   return out;
 }
+var VISIT_OPEN = true;       // 2026-12-07 10:51 使用者說「上線」。以前：      // 還沒開放（使用者 2026-12-05：做完不開放）。關著的時候只有指令碼屬性 VISIT_TESTERS（逗號分隔的玩家代號）裡的人叫得到；開放時改 true、重新部署
+var VISIT_PER_HOUR = 120;    // 一個人每小時最多逛幾次（換一座也算一次）
 function visitTesters() {
   var v = PropertiesService.getScriptProperties().getProperty('VISIT_TESTERS') || '';
   return v.split(/[\s,，、]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(function (x) { return /^[0-9a-f]{12}$/.test(x); });
 }
+function visitSave(save) {
+  var s = XiaodaoRules.clean(save), R = XiaodaoRules, out = [];
+  s.items.forEach(function (t) {
+    if (t.key === 'island' || R.FAC[t.key] || t.key === 'style') { out.push(t); return; }
+    if (R.VEH[t.key]) { if (t.in !== 'depot') out.push(t); return; }
+    if (R.FURN[t.key]) { if (String(t.in || '').indexOf('room:') === 0) out.push(t); return; }
+    if (R.CLOTH[t.key]) { out.push(t); return; }
+    if (R.COLL[t.key]) { if (String(t.in || '').indexOf('case:') === 0) out.push(t); return; }
+    if (t.key === 'deco') { var d = { id: 'deco', key: 'deco', floors: [], papers: [] }; if (t.stair) { d.stairs = [t.stair]; d.stair = t.stair; }   // 只留現在用的樓梯（買過哪些不用給）
+      var used = {}; if (t.lift) used[t.lift] = 1; if (t.liftFl) Object.keys(t.liftFl).forEach(function (k) { used[t.liftFl[k]] = 1; });   // 電梯外觀（2026-12-08，每一層各自選）：只給現在用著的那幾款和每一層用哪款
+      var ul = Object.keys(used).map(Number).filter(function (v) { return v > 0; }); if (ul.length) d.lifts = ul; if (t.lift) d.lift = t.lift; if (t.liftFl) d.liftFl = t.liftFl;
+      out.push(d); return; }
+    // layout（佈置存檔）、diary（小日記）、gstat（扭過幾次）、倉庫裡的東西：不給
+  });
+  return { v: 1, items: out };
+}
+function visitBuild(key, lineId) {
+  var rec = findSave(lineId, 'xiaodao'), p = findPlayer(lineId);
+  if (!rec || !p) return { result: 'error', error: '找不到這座島', missing: true };
+  var pf = playerProfile(p.row), ir = isleRec(lineId), avatar = pf.avatar;
+  return { key: key, name: pf.nick || String(p.name || '旅人').slice(0, 20) || '旅人', avatar: avatar,
+    picture: !avatar && /^https:\/\//.test(p.picture || '') ? String(p.picture) : '',
+    save: visitSave(rec.data), worth: Math.max(0, Math.round(Number((rec.meta || {}).worth) || 0)),
+    isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay() },
+    rulesVer: typeof XIAODAO_RULES_VER === 'undefined' ? '' : XIAODAO_RULES_VER };
+}
+function islandVisit(input) {
+  if (typeof XiaodaoRules === 'undefined') return { result: 'error', error: '後端還沒有小島的規則（XiaodaoRules.gs）' };
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { result: 'unauthorized' };
+  var me = playerKey(lineId);
+  if (!VISIT_OPEN && visitTesters().indexOf(me) < 0) return { result: 'error', error: '拜訪小島還沒開放', closed: true };
+  if (overHourLimit('visit:' + lineId, VISIT_PER_HOUR)) return { result: 'error', error: '這小時逛太多座島了，休息一下再搭船' };
+  var want = String(input.key == null ? '' : input.key).trim().toLowerCase(), not = String(input.not || '').trim().toLowerCase();
+  var idx = visitIndex(false), key = '';
+  if (!want || want === 'random') {
+    var pick = function () { var all = Object.keys(idx).filter(function (k) { return k !== me; }), pool = all.filter(function (k) { return k !== not; }); return pool.length ? pool : all; };
+    var pool = pick();
+    if (!pool.length) { idx = visitIndex(true); pool = pick(); }
+    if (!pool.length) return { result: 'error', error: '附近海上還沒有別人的島', empty: true };
+    key = pool[Math.floor(Math.random() * pool.length)];
+  } else {
+    if (!/^[0-9a-f]{12}$/.test(want)) return { result: 'error', error: '這座島的代號不對', missing: true };
+    key = want;
+    if (!idx[key]) idx = visitIndex(true);   // 剛開的島還不在快取的對照表裡
+    if (!idx[key]) return { result: 'error', error: '找不到這座島（主人可能還沒上過島）', missing: true };
+  }
+  var data = visitCacheGet(key);
+  if (!data) {
+    data = visitBuild(key, idx[key]);
+    if (data.result) return data;
+    visitCachePut(key, data);
+  }
+  var out = { result: 'success', now: Date.now(), mine: key === me };
+  Object.keys(data).forEach(function (k) { out[k] = data[k]; });
+  if (key !== me && stealAllowed(lineId)) { try { out.exkey = !!stealKey(lineId); if (out.exkey) out.steal = stealState(me, key); } catch (e) { out.exkey = false; } }   // steal：這座島今天還能不能偷（ok／again 今天來過了／busy 這座島今天太多前夫了）   // 自己有沒有前夫的備份鑰匙（只給本人；不開放、不在名單就不給）
+  return out;
+}
+var VISIT_HEADERS = ['timestamp', 'id', 'day', 'host', 'guest', 'name', 'avatar', 'picture', 'msg', 'stamp', 'like', 'erased', 'updated'];
+var VISIT_MSG_MAX = 40;            // 留言最多幾個字
+var VISIT_ISLANDS_PER_DAY = 30;    // 一個人一天最多在幾座島蓋章／按好想住
+var VISIT_GUESTS_PER_DAY = 100;    // 一座島一天最多收幾位客人（防洗版）
+var VISIT_EDITS_PER_HOUR = 30;     // 改留言每人每小時幾次
+var VISIT_BOOK_PER_HOUR = 300;     // 看訪客簿每人每小時幾次
+var VISIT_BOOK_GUEST = 20, VISIT_BOOK_HOST = 50, VISIT_ADMIN_LIST = 100;
+var VISIT_BLOWN = '（這句被海風吹走了）';   // 像網址的整句換掉（照 mailName() 的精神：不放使用者給的連結）
+function visitsSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Visits');
+  if (!sheet) { sheet = ss.insertSheet('Visits'); sheet.appendRow(_w1(VISIT_HEADERS, 'visitsSheet')); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function visitRows() {
+  var sheet = visitsSheet(), n = sheet.getLastRow() - 1, out = [];
+  if (n < 1) return out;
+  var t = function (v) { return v instanceof Date ? v.getTime() : (Date.parse(v) || 0); }, str = function (v) { return String(v == null ? '' : v).replace(/^'/, ''); };
+  sheet.getRange(2, 1, n, VISIT_HEADERS.length).getValues().forEach(function (r, i) {
+    if (!r[1]) return;
+    out.push({ row: i + 2, at: t(r[0]), id: String(r[1]), day: str(r[2] instanceof Date ? Utilities.formatDate(r[2], 'Asia/Taipei', 'yyyy-MM-dd') : r[2]), host: str(r[3]), guest: str(r[4]), name: str(r[5]), avatar: str(r[6]), picture: str(r[7]),
+      msg: str(r[8]), stamp: r[9] === true || r[9] === 'TRUE', like: r[10] === true || r[10] === 'TRUE', erased: str(r[11]), updated: t(r[12]) });
+  });
+  return out;
+}
+function visitWrite(x) {
+  var vals = [new Date(x.at), x.id, x.day, x.host, x.guest, asText(x.name), x.avatar, x.picture, x.msg ? asText(x.msg) : '', !!x.stamp, !!x.like, x.erased || '', new Date()];
+  var sheet = visitsSheet();
+  if (x.row) sheet.getRange(x.row, 1, 1, vals.length).setValues(_wv([vals], 'visitWrite'));
+  else { sheet.appendRow(_w1(vals, 'visitWrite')); x.row = sheet.getLastRow(); sheet.getRange(x.row, 3).setNumberFormat('@'); }
+}
+function visitMsg(v, max) {   // max：明信片 60 字（CARD_MSG_MAX），訪客簿 40 字
+  max = max || VISIT_MSG_MAX;
+  var m = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (m.length > max) return { error: (max === VISIT_MSG_MAX ? '留言' : '明信片') + '最多 ' + max + ' 個字' };
+  if (/https?:|www\.|:\/\/|line\.me|lin\.ee|[a-z0-9-]+\.(com|net|org|tw|io|me|ly|cc|co|xyz|app|link|info|shop|top|gl|gg)\b/i.test(m)) m = VISIT_BLOWN;
+  return { msg: m };
+}
+function visitAllowed(lineId) { return VISIT_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+function visitGate(input, needHost) {
+  if (typeof XiaodaoRules === 'undefined') return { error: { result: 'error', error: '後端還沒有小島的規則（XiaodaoRules.gs）' } };
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { error: { result: 'unauthorized' } };
+  var me = playerKey(lineId);
+  if (!visitAllowed(lineId)) return { error: { result: 'error', error: '拜訪小島還沒開放', closed: true } };
+  var key = String(input.key == null ? '' : input.key).trim().toLowerCase();
+  if (!key) key = me;
+  if (!/^[0-9a-f]{12}$/.test(key)) return { error: { result: 'error', error: '這座島的代號不對', missing: true } };
+  if (needHost && key === me) return { error: { result: 'error', error: '自己的島不用蓋章啦', own: true } };
+  if (key !== me) { var idx = visitIndex(false); if (!idx[key]) idx = visitIndex(true); if (!idx[key]) return { error: { result: 'error', error: '找不到這座島', missing: true } }; }
+  return { lineId: lineId, me: me, key: key };
+}
+function visitWho(lineId) {
+  var p = findPlayer(lineId); if (!p) return { name: '旅人', avatar: '', picture: '' };
+  var pf = playerProfile(p.row);
+  return { name: (pf.nick || String(p.name || '旅人')).slice(0, 12) || '旅人', avatar: pf.avatar, picture: !pf.avatar && /^https:\/\//.test(p.picture || '') ? String(p.picture) : '' };
+}
+function visitData(host) {
+  var cache = CacheService.getScriptCache(), ck = 'vbook:v1:' + host, c = cache.get(ck);
+  if (c) { try { return JSON.parse(c); } catch (e) { } }
+  var today = wishDay(), rows = visitRows().filter(function (r) { return r.host === host; }), d = { host: host, list: [], likes: 0, last: 0, stamps: 0, today: {}, recent: [] }, idx = visitIndex(false);
+  rows.forEach(function (r) {
+    if (r.like) d.likes++;
+    if (r.stamp) { d.stamps++; d.last = Math.max(d.last, r.at); }
+    if (r.day === today) d.today[r.guest] = { stamp: r.stamp, like: r.like, msg: r.msg };
+  });
+  d.list = rows.filter(function (r) { return r.stamp; }).sort(function (a, b) { return b.at - a.at; }).slice(0, VISIT_BOOK_HOST)
+    .map(function (r) { return { id: r.id, at: r.at, day: r.day, name: r.name, avatar: r.avatar, picture: r.picture, msg: r.msg, like: r.like, erased: r.erased ? 1 : 0, guest: r.guest, vk: idx[r.guest] ? r.guest : '' }; });
+  d.recent = d.list.map(function (e) { return e.at; }).slice(0, 50);   // 島主進島時算「有 N 位客人來蓋過章」（比這支手機記的看過時間新的幾個）
+  var text = JSON.stringify(d);
+  if (text.length < 90000) { try { cache.put(ck, text, 60); } catch (e) { } }
+  return d;
+}
+function visitDrop(host) { CacheService.getScriptCache().remove('vbook:v1:' + host); }
+function visitSummary(host) { var d = visitData(host), c = cardRows().filter(function (r) { return r.host === host && !r.tossed; }); return { last: d.last, lastName: d.list.length ? String(d.list[0].name || '') : '', likes: d.likes, stamps: d.stamps, recent: d.recent || [], cards: c.length, cardRecent: c.map(function (r) { return r.at; }).sort(function (a, b) { return b - a; }).slice(0, CARD_BOX_MAX) }; }   // cards、cardRecent：信箱裡幾張、每張的時間（第三階段：家門口小旗子、進島紙條）
+function visitOut(d, owner, me, extra) {
+  var list = d.list.slice(0, owner ? VISIT_BOOK_HOST : VISIT_BOOK_GUEST + 1);
+  if (!owner) { var mi = -1; d.list.forEach(function (e, i) { if (mi < 0 && e.guest === me) mi = i; }); if (mi >= 0) list = [d.list[mi]].concat(d.list.filter(function (e, i) { return i !== mi; })).slice(0, VISIT_BOOK_GUEST); else list = list.slice(0, VISIT_BOOK_GUEST); }
+  var out = { result: 'success', owner: owner, likes: d.likes, stamps: d.stamps, last: d.last, max: VISIT_MSG_MAX,
+    entries: list.map(function (e) { var o = { at: e.at, day: e.day, name: e.name, avatar: e.avatar, picture: e.picture, msg: e.msg, like: e.like, vk: e.vk || '' }; if (owner) { o.id = e.id; o.erased = e.erased; } else if (e.guest === me) { o.mine = true; o.vk = ''; } return o; }) };
+  if (!owner) { var t = d.today[me] || {}; out.me = { stamped: !!t.stamp, liked: !!t.like, msg: t.msg || '' }; try { out.me.card = cardSentToday(d.host || '', me); } catch (e) { out.me.card = false; } }   // card：今天寄過明信片給這座島了沒（第三階段）
+  Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
+  return out;
+}
+function visitBook(input) {
+  var g = visitGate(input, false); if (g.error) return g.error;
+  if (overHourLimit('vbook:' + g.lineId, VISIT_BOOK_PER_HOUR)) return { result: 'error', error: '這小時翻太多次訪客簿了，休息一下' };
+  return visitOut(visitData(g.key), g.key === g.me, g.me);
+}
+function visitTodayRow(rows, host, guest, today) {
+  for (var i = 0; i < rows.length; i++) if (rows[i].day === today && rows[i].host === host && rows[i].guest === guest) return rows[i];
+  return null;
+}
+function visitNewRow(rows, g, today) {
+  if (rows.filter(function (r) { return r.day === today && r.guest === g.me; }).length >= VISIT_ISLANDS_PER_DAY) return { error: { result: 'error', error: '今天已經逛了 ' + VISIT_ISLANDS_PER_DAY + ' 座島，明天再搭船' } };
+  if (rows.filter(function (r) { return r.day === today && r.host === g.key; }).length >= VISIT_GUESTS_PER_DAY) return { error: { result: 'error', error: '這座島今天客人太多了，明天再來' } };
+  var who = visitWho(g.lineId);
+  return { row: 0, at: Date.now(), id: 'v' + Utilities.getUuid().replace(/-/g, '').slice(-12), day: today, host: g.key, guest: g.me, name: who.name, avatar: who.avatar, picture: who.picture, msg: '', stamp: false, like: false, erased: '' };
+}
+function visitDiary(hostKey, name) {
+  var hostId = visitIndex(false)[hostKey]; if (!hostId) return;
+  var rec = findSave(hostId, 'xiaodao'); if (!rec || !XiaodaoRules.diaryGuest) return;
+  rec = islandRec(hostId);
+  if (XiaodaoRules.diaryGuest(rec.data, Date.now(), name, Math.floor(Math.random() * 6))) writeIsland(hostId, rec);
+}
+function visitStamp(input) {
+  var g = visitGate(input, true); if (g.error) return g.error;
+  var m = visitMsg(input.msg); if (m.error) return { result: 'error', error: m.error };
+  return withLock(function () {
+    var today = wishDay(), rows = visitRows(), r = visitTodayRow(rows, g.key, g.me, today), edited = false, first = false;
+    if (r && r.stamp) {
+      if (r.msg === m.msg) return visitOut(visitData(g.key), false, g.me, { edited: false });
+      if (overHourLimit('vmsg:' + g.lineId, VISIT_EDITS_PER_HOUR)) return { result: 'error', error: '這小時改太多次留言了，休息一下' };
+      r.msg = m.msg; r.erased = ''; edited = true;
+    } else {
+      if (!r) { r = visitNewRow(rows, g, today); if (r.error) return r.error; }
+      var who = visitWho(g.lineId); r.name = who.name; r.avatar = who.avatar; r.picture = who.picture;
+      r.stamp = true; r.msg = m.msg; r.at = Date.now(); first = true;
+    }
+    visitWrite(r);
+    if (first) { try { visitDiary(g.key, r.name); } catch (e) { console.warn('小日記寫不進去：' + e); } }
+    visitDrop(g.key);
+    return visitOut(visitData(g.key), false, g.me, { edited: edited, stamped: first });
+  });
+}
+function visitLike(input) {
+  var g = visitGate(input, true); if (g.error) return g.error;
+  return withLock(function () {
+    var today = wishDay(), rows = visitRows(), r = visitTodayRow(rows, g.key, g.me, today);
+    if (r && r.like) return { result: 'error', error: '今天已經說過好想住了，明天再來' };
+    if (!r) { r = visitNewRow(rows, g, today); if (r.error) return r.error; }
+    r.like = true; visitWrite(r); visitDrop(g.key);
+    return visitOut(visitData(g.key), false, g.me, { liked: true });
+  });
+}
+function visitErase(input) {
+  var g = visitGate(input, false); if (g.error) return g.error;
+  var id = String(input.id || '');
+  return withLock(function () {
+    var r = visitRows().filter(function (x) { return x.id === id; })[0];
+    if (!r) return { result: 'error', error: '找不到這則留言' };
+    if (r.host !== g.me) return { result: 'error', error: '只能擦自己島上的留言' };
+    r.msg = ''; r.erased = 'host ' + new Date().toISOString(); visitWrite(r); visitDrop(r.host);
+    return visitOut(visitData(g.me), true, g.me, { erasedId: id });
+  });
+}
+var CARD_HEADERS = ['timestamp', 'id', 'day', 'host', 'sender', 'name', 'avatar', 'picture', 'design', 'msg', 'tossed'];
+var CARD_DESIGNS = ['night27', 'sunrise', 'boat', 'temple', 'julie', 'fireworks'];
+var CARD_MSG_MAX = 60, CARD_PER_DAY = 10, CARD_BOX_MAX = 60, CARD_ADMIN_LIST = 100;
+function cardsSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Postcards');
+  if (!sheet) { sheet = ss.insertSheet('Postcards'); sheet.appendRow(_w1(CARD_HEADERS, 'cardsSheet')); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function cardRows() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Postcards');   // 讀的時候沒有這張分頁就當沒有（不要為了讀去開分頁）
+  if (!sheet) return [];
+  var n = sheet.getLastRow() - 1, out = [];
+  if (n < 1) return out;
+  var t = function (v) { return v instanceof Date ? v.getTime() : (Date.parse(v) || 0); }, str = function (v) { return String(v == null ? '' : v).replace(/^'/, ''); };
+  sheet.getRange(2, 1, n, CARD_HEADERS.length).getValues().forEach(function (r, i) {
+    if (!r[1]) return;
+    out.push({ row: i + 2, at: t(r[0]), id: String(r[1]), day: str(r[2] instanceof Date ? Utilities.formatDate(r[2], 'Asia/Taipei', 'yyyy-MM-dd') : r[2]), host: str(r[3]), sender: str(r[4]),
+      name: str(r[5]), avatar: str(r[6]), picture: str(r[7]), design: str(r[8]), msg: str(r[9]), tossed: str(r[10]) });
+  });
+  return out;
+}
+function cardSetTossed(row, why) { cardsSheet().getRange(row, 11).setValue(_w1(why + ' ' + new Date().toISOString(), 'cardSetTossed')); }
+function cardSentToday(host, me) { var today = wishDay(), r = cardRows().filter(function (x) { return x.day === today && x.host === host && x.sender === me; })[0]; return r ? { design: r.design, msg: r.msg, day: r.day, at: r.at } : false; }
+function cardOut(host, extra) {
+  var idx = visitIndex(false);
+  var list = cardRows().filter(function (r) { return r.host === host && !r.tossed; }).sort(function (a, b) { return b.at - a.at || b.row - a.row; }).slice(0, CARD_BOX_MAX)
+    .map(function (r) { return { id: r.id, at: r.at, day: r.day, name: r.name, avatar: r.avatar, picture: r.picture, design: r.design, msg: r.msg, vk: idx[r.sender] ? r.sender : '' }; });
+  var out = { result: 'success', cards: list, max: CARD_MSG_MAX, box: CARD_BOX_MAX, to: extra && extra.to || '' };   // to：島主的名字（背面「寄給 ○○」，暱稱優先）
+  Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
+  return out;
+}
+function cardSend(input) {
+  var g = visitGate(input, true); if (g.error) return g.error.own ? { result: 'error', error: '自己的島不用寄明信片啦', own: true } : g.error;
+  var design = String(input.design || '');
+  if (CARD_DESIGNS.indexOf(design) < 0) return { result: 'error', error: '沒有這款明信片' };
+  var m = visitMsg(input.msg, CARD_MSG_MAX); if (m.error) return { result: 'error', error: m.error };
+  return withLock(function () {
+    var today = wishDay(), rows = cardRows();
+    if (rows.some(function (r) { return r.day === today && r.host === g.key && r.sender === g.me; })) return { result: 'error', error: '今天已經寄過一張給這座島了，明天再寄', sentToday: true };
+    if (rows.filter(function (r) { return r.day === today && r.sender === g.me; }).length >= CARD_PER_DAY) return { result: 'error', error: '今天已經寄了 ' + CARD_PER_DAY + ' 張明信片，郵差明天再來' };
+    var who = visitWho(g.lineId), id = 'c' + Utilities.getUuid().replace(/-/g, '').slice(-12);
+    var sheet = cardsSheet();
+    sheet.appendRow(_w1([new Date(Date.now()), id, today, g.key, g.me, asText(who.name), who.avatar, who.picture, design, m.msg ? asText(m.msg) : '', ''], 'cardSend'));
+    sheet.getRange(sheet.getLastRow(), 3).setNumberFormat('@');
+    // 信箱滿了：最舊的丟掉（只算還在信箱裡的）
+    var box = cardRows().filter(function (r) { return r.host === g.key && !r.tossed; }).sort(function (a, b) { return b.at - a.at || b.row - a.row; });
+    box.slice(CARD_BOX_MAX).forEach(function (r) { cardSetTossed(r.row, 'full'); });
+    visitDrop(g.key);
+    return { result: 'success', sent: true, id: id, design: design, msg: m.msg, me: { card: { design: design, msg: m.msg, day: today, at: Date.now() } } };
+  });
+}
+function cardList(input) {
+  var g = visitGate({ session: input.session }, false); if (g.error) return g.error;
+  if (overHourLimit('cardls:' + g.lineId, VISIT_BOOK_PER_HOUR)) return { result: 'error', error: '這小時翻太多次信箱了，休息一下' };
+  return cardOut(g.me, { to: visitWho(g.lineId).name });
+}
+function cardToss(input) {
+  var g = visitGate({ session: input.session }, false); if (g.error) return g.error;
+  var id = String(input.id || '');
+  return withLock(function () {
+    var r = cardRows().filter(function (x) { return x.id === id; })[0];
+    if (!r || r.tossed) return { result: 'error', error: '找不到這張明信片' };
+    if (r.host !== g.me) return { result: 'error', error: '只能丟掉自己信箱裡的明信片' };
+    cardSetTossed(r.row, 'host'); visitDrop(g.me);
+    return cardOut(g.me, { tossedId: id, to: visitWho(g.lineId).name });
+  });
+}
 var STEAL_OPEN = true;             // 2026-12-07 15:44 使用者說「上線」（要下架跟 xiaodao.html 的 STEAL_OPEN 一起改 false）。以前：關著的時候只有 VISIT_TESTERS 名單裡的人用得到；admin 發鑰匙不受開關限制
+var STEAL_HEADERS = ['timestamp', 'id', 'day', 'host', 'thief', 'fac', 'amount', 'perk'];
+var STEAL_MIN = 2000, STEAL_MAX = 5000, STEAL_FLOOR = 1000;   // 偷 $2,000～$5,000（不超過金庫）；金庫最多的那個不到 $1,000 就白跑一趟
+var STEAL_HOST_DAY = 3;            // 同一座島一天最多被偷幾次
+var STEAL_PER_HOUR = 30;           // 每人每小時最多按幾次
+var STEAL_FAC_NAME = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台', resort: '度假村' };   // 「從車庫的金庫摸到」用的
+var STEAL_RECENT = 20;             // 島主進島時回最近幾筆（只有時間、金額、設施）
+function stealSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Steals');
+  if (!sheet) { sheet = ss.insertSheet('Steals'); sheet.appendRow(_w1(STEAL_HEADERS, 'stealSheet')); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function stealRows() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Steals'), out = [];
+  if (!sheet) return out;
+  var n = sheet.getLastRow() - 1; if (n < 1) return out;
+  var t = function (v) { return v instanceof Date ? v.getTime() : (Date.parse(v) || 0); }, str = function (v) { return String(v == null ? '' : v).replace(/^'/, ''); };
+  sheet.getRange(2, 1, n, STEAL_HEADERS.length).getValues().forEach(function (r, i) {
+    if (!r[1]) return;
+    out.push({ row: i + 2, at: t(r[0]), id: String(r[1]), day: str(r[2] instanceof Date ? Utilities.formatDate(r[2], 'Asia/Taipei', 'yyyy-MM-dd') : r[2]), host: str(r[3]), thief: str(r[4]), fac: str(r[5]), amount: Number(r[6]) || 0, perk: str(r[7]) });
+  });
+  return out;
+}
+function stealState(me, hostKey) {
+  var today = wishDay(), rows = stealRows().filter(function (r) { return r.day === today && r.host === hostKey; });
+  return rows.some(function (r) { return r.thief === me; }) ? 'again' : rows.length >= STEAL_HOST_DAY ? 'busy' : 'ok';
+}
 function stealAllowed(lineId) { return STEAL_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+function stealKey(lineId) {
+  if (!SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Perks')) return null;
+  var lib = readLib(false);
+  return readPerks().filter(function (x) { return x.active && x.lineId === lineId && perkInfo(x.perk, lib).effect === 'exkey'; })[0] || null;
+}
+function stealSummary(hostKey) {
+  return stealRows().filter(function (r) { return r.host === hostKey; }).sort(function (a, b) { return b.at - a.at; }).slice(0, STEAL_RECENT)
+    .map(function (r) { return { at: r.at, amount: r.amount, k: r.fac }; });
+}
+function islandSteal(input) {
+  var g = visitGate(input, true);
+  if (g.error) { if (g.error.own) return { result: 'error', error: '自己的島不用偷啦，直接收租就好', own: true }; return g.error; }
+  if (!stealAllowed(g.lineId)) return { result: 'error', error: '備份鑰匙還沒開放', closed: true };
+  if (overHourLimit('steal:' + g.lineId, STEAL_PER_HOUR)) return { result: 'error', error: '這小時鑰匙轉太多次了，休息一下' };
+  var hostId = visitIndex(false)[g.key]; if (!hostId) return { result: 'error', error: '找不到這座島', missing: true };
+  return withLock(function () {
+    var key = stealKey(g.lineId);
+    if (!key) return { result: 'error', error: '你身上沒有備份鑰匙', nokey: true };
+    var today = wishDay(), rows = stealRows().filter(function (r) { return r.day === today && r.host === g.key; });
+    if (rows.some(function (r) { return r.thief === g.me; })) return { result: 'error', error: '今天已經摸進這座島一次了，明天再來', again: true };
+    if (rows.length >= STEAL_HOST_DAY) return { result: 'error', error: '這座島今天被前夫光顧太多次了', busy: true };
+    var R = XiaodaoRules, rec = islandRec(hostId), m = rec.meta, now = Date.now();
+    if (!rec.row) return { result: 'error', error: '找不到這座島', missing: true };
+    m.rent = R.rentSettle(m.rent, rec.data, now);   // 跟收租一樣：先照時間把金庫補到現在
+    var best = '', bank = 0;
+    Object.keys(m.rent).forEach(function (k) { if (!R.level(rec.data, k)) return; var b = Number(m.rent[k].bank) || 0; if (b > bank) { bank = b; best = k; } });
+    if (!best || bank < STEAL_FLOOR) return { result: 'success', empty: true, amount: 0 };   // 白跑一趟：不記、不算今天那一次
+    var amount = Math.min(Math.floor(bank), STEAL_MIN + Math.floor(Math.random() * (STEAL_MAX - STEAL_MIN + 1)));
+    var p = findPlayer(g.lineId); if (!p) return { result: 'unauthorized' };
+    // 島主：金庫扣掉、留腳印、小日記一行（不加存檔版本號，跟訪客簿的小日記一樣）
+    m.rent[best].bank = Math.max(0, (Number(m.rent[best].bank) || 0) - amount);
+    m.trace = m.trace || {}; var tr0 = m.trace[best]; m.trace[best] = { at: now, amt: (tr0 && typeof tr0 === 'object' ? Number(tr0.amt) || 0 : 0) + amount };   // 腳印：點了寫「從○○摸走 $X」（收那個設施的租就擦掉）
+    m.stolen = (m.stolen || 0) + amount;
+    if (R.diaryThief) R.diaryThief(rec.data, now, best, amount, Math.floor(Math.random() * 4));
+    writeIsland(hostId, rec);
+    // 小偷：錢進錢包（earned.steal，不算打工・榜、不算身價）
+    p.money = Math.min(WALLET_MAX, p.money + amount);
+    p.earned = addEarned(p.earned, { steal: { times: 1, total: amount, best: amount } });
+    writeWallet(p);
+    stealSheet().appendRow(_w1([new Date(now), 's' + Utilities.getUuid().replace(/-/g, '').slice(-12), today, g.key, g.me, best, amount, key.id], 'islandSteal'));
+    stealSheet().getRange(stealSheet().getLastRow(), 3).setNumberFormat('@');
+    return { result: 'success', amount: amount, k: best, fac: STEAL_FAC_NAME[best] || '', wallet: walletView(p) };
+  });
+}
 var ISLE_TIERS = [0, 10000, 50000, 200000, 1000000];   // 跟 assets/gongde.js 的 TIERS 一樣（路人、善信、功德主、大護法、活菩薩）
 var ISLE_FAIR = [0, 6666, 16888, 36888, 88888];         // 每階一天的廟會香油錢（使用者 2026-12-02 定的吉祥數）
 var ISLE_NAMES = ['路人', '善信', '功德主', '大護法', '活菩薩'];
@@ -3368,5 +3868,5 @@ function isleFair(input) {
     return isleOut(p, rec, { reward: reward });
   });
 }
-return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION, walletSync, lineLogin, lineLogout, profileSet, playersSheet, LINE_LOGIN_CHANNEL_ID, washLog, cleanLog, farmLog, wifiLog, zaocanLog, dessertLog, stackLog, mineLog, fishLog, shipLog, gongdeLog, bonusClaim, cleanBonusCode, jubaoDraw, JUBAO_HEADERS, JUBAO_GIFT_HEADERS, policyBuy, policyClaim, policyCancel, POLICY_HEADERS, stockMine, stockTrade, stockCancel, stockSync, stockMakeNews, stockSlotMs, STOCK_TRADE_HEADERS, coinMine, coinTrade, coinOpen, coinClose, coinAdd, coinSetTp, coinSlot, coinParse, coinOf, sportMine, sportBet, sportFetchTpvl, sportUpsert, sportNeedFetch, sportSettle, SPORT_MATCH_HEADERS, SPORT_BET_HEADERS, SPORT_RESULT_MS, SPORT_TPVL, addBooking, addReview, lookupBookings, cancelBooking, claimTicket, unclaimTicket, normalizePhone, cleanName, wishAdd, wishVote, WISH_HEADERS, companyLoad, companySave, companyInject, companyCashOut, companyPay, companyOvertime, isleLoad, isleBuild, isleFair, WASH_HEADERS, CLEAN_HEADERS, FARM_HEADERS, WIFI_HEADERS, ZAOCAN_HEADERS, DESSERT_HEADERS, STACK_HEADERS, MINE_HEADERS, FISH_HEADERS, SHIP_HEADERS, GONGDE_HEADERS };
+return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION, walletSync, lineLogin, lineLogout, profileSet, playersSheet, LINE_LOGIN_CHANNEL_ID, washLog, cleanLog, farmLog, wifiLog, zaocanLog, dessertLog, stackLog, mineLog, fishLog, shipLog, gongdeLog, bonusClaim, cleanBonusCode, jubaoDraw, JUBAO_HEADERS, JUBAO_GIFT_HEADERS, policyBuy, policyClaim, policyCancel, POLICY_HEADERS, stockMine, stockTrade, stockCancel, stockSync, stockMakeNews, stockSlotMs, STOCK_TRADE_HEADERS, coinMine, coinTrade, coinOpen, coinClose, coinAdd, coinSetTp, coinSlot, coinParse, coinOf, sportMine, sportBet, sportFetchTpvl, sportUpsert, sportNeedFetch, sportSettle, SPORT_MATCH_HEADERS, SPORT_BET_HEADERS, SPORT_RESULT_MS, SPORT_TPVL, addBooking, addReview, lookupBookings, cancelBooking, claimTicket, unclaimTicket, normalizePhone, cleanName, wishAdd, wishVote, WISH_HEADERS, companyLoad, companySave, companyInject, companyCashOut, companyPay, companyOvertime, isleLoad, isleBuild, isleFair, wishDay, islandLoad, islandAct, islandVisit, visitBuild, visitBook, visitStamp, visitLike, visitErase, cardSend, cardList, cardToss, islandSteal, playerKey, HOUSE_OPEN_MAX, VISIT_HEADERS, CARD_HEADERS, STEAL_HEADERS, ISLAND_LOG_HEADERS, WASH_HEADERS, CLEAN_HEADERS, FARM_HEADERS, WIFI_HEADERS, ZAOCAN_HEADERS, DESSERT_HEADERS, STACK_HEADERS, MINE_HEADERS, FISH_HEADERS, SHIP_HEADERS, GONGDE_HEADERS };
 }

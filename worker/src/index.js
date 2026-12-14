@@ -18,6 +18,7 @@ import * as coin from './d1/coin.js';
 import * as sport from './d1/sport.js';
 import * as guest from './d1/guest.js';
 import * as saves from './d1/saves.js';
+import * as island from './d1/island.js';
 
 // 已經搬過去的請求（改 Code.gs 的這幾個，要重跑 tools/gen_rules.mjs）
 const D1_POST = {
@@ -27,7 +28,7 @@ const D1_POST = {
   stockQuote: stock.stockQuote, stockMine: stock.stockMine, stockTrade: stock.stockTrade, stockCancel: stock.stockCancel,
   ...coin,
   sportQuote: sport.sportQuote, sportMine: sport.sportMine, sportBet: sport.sportBet,
-  ...guest, ...saves,
+  ...guest, ...saves, ...island,
 };
 const D1_GET = { bookings: read.bookings, getReviews: read.getReviews, getTicket: read.getTicket };
 const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : null);

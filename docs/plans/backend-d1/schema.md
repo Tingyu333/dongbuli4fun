@@ -34,7 +34,7 @@
 | News、NewsLines | `news`、`news_lines` | 0006 | 晚報一天兩則（兩檔各一則），主鍵 `(day, seq)`，seq 是當天第幾則（照原本列的順序）。第一版設計成一天一篇，真資料匯出來才發現 |
 | CoinTrades | `coin_trades` | 0006 | |
 | SportMatches、Bets | `sport_matches`、`bets` | 0007 | `Bets` 的封存分頁也一起匯 |
-| Saves | `saves` | 0008 | 整份一列 JSON，不用再切 7 格、加「~」；主鍵 `(game, line_id)` |
+| Saves | `saves` | 0008、0013 | 整份一列 JSON，不用再切 7 格、加「~」；主鍵 `(game, line_id)`。`ver` 是寫過幾次（防同時寫，試算表沒有這欄） |
 | IslandLog | `island_log` | 0008 | |
 | Visits、Postcards、Steals | `visits`、`postcards`、`steals` | 0008 | `host`、`guest`、`sender`、`thief` 是玩家的公開代號（12 碼），不是 LINE 代號；訪客簿 `(host, guest, day)`、前夫 `(thief, host, day)` 唯一 |
 | Wishes | `wishes` | 0009 | |

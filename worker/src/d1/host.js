@@ -2,6 +2,18 @@
 // 資料先從 D1 撈好，排成跟試算表一樣的列（欄位順序照 Code.gs 的說明），規則那邊完全不知道換了資料庫。
 import { createHmac } from 'node:crypto';
 import { makeRules, HOST } from '../rules.gen.js';
+import { XiaodaoRules, XIAODAO_RULES_VER } from '../xiaodao.gen.js';
+
+// 暖身：Worker 剛醒來第一次跑小島的規則要久一倍（算整張地圖、程式還沒編譯好），免費版一次請求只有 10 毫秒。
+// 啟動的時間另外算，所以先拿一座擺滿東西的假島跑幾十次。只算不存，跟玩家的資料無關。
+(function warmUp(R) {
+  let s = R.fresh(), n = 0;
+  s.items = s.items.filter(t => t.key !== 'house').concat({ id: 'f-house', key: 'house', lv: 5 });
+  R.ROOMS[5].forEach(f => f.rooms.forEach(r => { for (let y = 0; y < r.h; y += 2) for (let x = 0; x < r.w; x += 2) s.items.push({ id: 'u' + ++n, key: R.FURN_KEYS[n % R.FURN_KEYS.length], c: 0, in: 'room:' + r.id, at: [x, y], rot: 0 }); }));
+  R.FURN_KEYS.slice(0, 90).concat(R.COLL_KEYS).forEach(key => s.items.push({ key, c: 0, in: 'depot', qty: 2 }));
+  s = R.clean(s);
+  for (let i = 0; i < 40; i++) { const r = R.apply(s, i % 2 ? { t: 'buyf', k: R.FURN_KEYS[i], c: 0 } : { t: 'gacha', n: 1 }, 1e9, () => 0.5); if (r.ok) s = r.state; R.worth(s); R.rentSettle({}, s, 1); s = R.clean(JSON.parse(JSON.stringify(s))); }
+})(XiaodaoRules);
 
 const TW = 8 * 3600e3;   // 台灣沒有夏令時間
 const p2 = n => String(n).padStart(2, '0');
@@ -34,7 +46,7 @@ function fakeSheet(rows) {
 
 // CacheService 的替身：只留「每小時最多幾次」的計數，其他一律當作沒有（D1 很快，直接讀）。
 // 計數記在這個 Worker 的記憶體，重開就歸零、各地分開算：只是防網頁出錯時一直狂送，不用很準。
-const LIMIT = /^(walletSync|lineLogins|profile|policy|bonusTries|gate|stockops|coinops|sportops|wishVotes|company|[a-z]+Rows):/, counts = new Map();
+const LIMIT = /^(walletSync|lineLogins|profile|policy|bonusTries|gate|stockops|coinops|sportops|wishVotes|company|island|lim|[a-z]+Rows):/, counts = new Map();
 export const limitCache = {
   get: k => { const c = LIMIT.test(k) && counts.get(k); return c && c.until > Date.now() ? c.v : null; },
   put(k, v, sec) { if (!LIMIT.test(k)) return; if (counts.size > 2000) counts.clear(); counts.set(k, { v: String(v), until: Date.now() + (sec || 600) * 1000 }); },
@@ -47,7 +59,10 @@ export const limitCache = {
 export function rulesWith({ sheets = {}, props = {}, over = {}, cache, web } = {}) {
   const missing = name => () => { throw new Error('新後端沒有準備 ' + name); };
   const host = {
-    Utilities,
+    Utilities, XiaodaoRules, XIAODAO_RULES_VER,
+    // 資料庫一列放得下整份存檔，不用像試算表拆成很多格
+    saveSplit: text => [text].concat(Array(16).fill('')), saveJoin: v => String(v[5] ?? ''),
+    visitCacheGet: () => null, visitCachePut() {},
     CacheService: { getScriptCache: () => (cache ? { ...limitCache, get: k => cache(k) ?? limitCache.get(k), put(k, v, sec) { if (!cache.put?.(k, v, sec)) limitCache.put(k, v, sec); } } : limitCache) },
     UrlFetchApp: web || { fetch: missing('UrlFetchApp') },
     stockNow: () => new Date(), sportNow: () => new Date(),
@@ -77,5 +92,9 @@ export const toRow = {
   jubaoGifts: r => [date(r.created_at), r.line_id, r.n],
   matches: r => [r.id, r.no, r.date, r.time, r.start_at, r.venue, r.home, r.away, r.status, blank(r.home_sets), blank(r.away_sets), date(r.updated_at), r.manual],
   bets: r => [date(r.created_at), r.id, r.line_id, r.match_id, r.kind, r.pick, r.amount, r.status, r.payout, date(r.settled_at), r.result],
-  saves: r => [date(r.created_at), r.line_id, r.game, r.rev, date(r.updated_at), r.data, r.meta, r.name, r.stage, r.earned],
+  // ver 放在第 27 格：試算表版的存檔最多用到 Z（第 26 格），規則看不到它
+  saves: r => Object.assign([date(r.created_at), r.line_id, r.game, r.rev, date(r.updated_at), r.data, r.meta, r.name, r.stage, r.earned].concat(Array(16).fill('')), { 26: r.ver }),
+  visits: r => [date(r.created_at), r.id, r.day, r.host, r.guest, r.name, r.avatar, r.picture, r.msg, !!r.stamp, !!r.like_, r.erased, date(r.updated_at)],
+  postcards: r => [date(r.created_at), r.id, r.day, r.host, r.sender, r.name, r.avatar, r.picture, r.design, r.msg, r.tossed],
+  steals: r => [date(r.created_at), r.id, r.day, r.host, r.thief, r.fac, r.amount, r.perk],
 };
