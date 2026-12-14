@@ -34,11 +34,17 @@ var API_URL = "https://dongbuli-api.tingyu-wu-global.workers.dev/";
     API_URL += 'd1';
     window.BACKEND_TEST = true;
     document.addEventListener('DOMContentLoaded', function () {
+        // 平常只是貼在左邊的小標籤，點了才攤開「離開」。**不要放下面**：買賣面板、下注單的按鈕都在最下面，會被蓋住按不到（2026-12-14 踩過）
         var bar = document.createElement('div');
-        bar.setAttribute('style', 'position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 14px;white-space:nowrap;'
-            + 'border:1px solid rgb(var(--wabi-shu));border-radius:4px;background:rgb(var(--wabi-bg));color:rgb(var(--wabi-shu));font:12px/1.5 "Noto Sans TC",sans-serif;letter-spacing:.08em;box-shadow:0 2px 10px rgb(0 0 0 / .15)');
-        bar.innerHTML = '<span>測試後端・這裡的錢不是真的</span><button type="button" style="padding:8px 12px;border:0;border-radius:3px;background:rgb(var(--wabi-shu));color:rgb(var(--wabi-bg));font:inherit">離開</button>';
-        bar.querySelector('button').onclick = function () {
+        bar.setAttribute('style', 'position:fixed;left:0;top:38%;z-index:9998;display:flex;align-items:center;white-space:nowrap;'
+            + 'border:1px solid rgb(var(--wabi-shu));border-left:0;border-radius:0 4px 4px 0;background:rgb(var(--wabi-bg));color:rgb(var(--wabi-shu));font:11px/1.3 "Noto Sans TC",sans-serif;box-shadow:0 2px 10px rgb(0 0 0 / .15)');
+        bar.innerHTML = '<button type="button" aria-expanded="false" aria-label="測試後端" style="width:18px;padding:10px 0;border:0;background:none;color:inherit;font:inherit;writing-mode:vertical-rl;letter-spacing:.15em;display:flex;align-items:center;justify-content:center">測試後端</button>'
+            + '<span style="display:none;align-items:center;gap:10px;padding:8px 10px 8px 6px;font-size:12px;letter-spacing:.08em"><span>這裡的錢不是真的</span><button type="button" style="padding:8px 12px;border:0;border-radius:3px;background:rgb(var(--wabi-shu));color:rgb(var(--wabi-bg));font:inherit">離開</button></span>';
+        var tab = bar.firstChild, more = bar.lastChild;
+        var show = function (on) { more.style.display = on ? 'flex' : 'none'; tab.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+        tab.onclick = function () { show(more.style.display === 'none'); };
+        document.addEventListener('click', function (e) { if (!bar.contains(e.target)) show(false); }, true);
+        more.querySelector('button').onclick = function () {
             try { sessionStorage.removeItem(KEY); } catch (e) { }
             var u = new URL(location.href); u.searchParams.delete('backend'); location.replace(u.toString());
         };

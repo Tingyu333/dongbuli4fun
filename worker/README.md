@@ -87,7 +87,7 @@ cd worker && node tools/compare_market.mjs data/dongbuli-export-日期.json data
 
 ## 測試模式（`?backend=d1`）
 
-網站任何一頁網址後面加 `?backend=d1`（例如 `member.html?backend=d1`），這個分頁就改用新後端和測試資料庫，換頁也一直是，畫面下面有一條「測試後端・這裡的錢不是真的」，按「離開」就回來。寫在 `assets/api.js`：
+網站任何一頁網址後面加 `?backend=d1`（例如 `member.html?backend=d1`），這個分頁就改用新後端和測試資料庫，換頁也一直是，畫面左邊貼著一個小標籤「測試後端」，點它再按「離開」就回來（2026-12-14 從下面搬到左邊：放下面會蓋住買賣面板的「賣出」「全部賣掉」和運動的下注鈕，按不到）。寫在 `assets/api.js`：
 
 - 手機上的存檔整份分開（`localStorage` 每個名字前面加 `d1test:`），所以要重新 LINE 登入，真的錢包、存檔不會動到。
 - 錢是最後一次匯入那天的數字，重匯就蓋掉。
