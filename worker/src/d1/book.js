@@ -19,6 +19,7 @@ export class Sheet {
   getLastColumn() { return this.rows.reduce((m, r) => Math.max(m, r.now.length), this.head.length); }
   getDataRange() { return this.getRange(1, 1, this.getLastRow(), this.getLastColumn()); }
   setFrozenRows() {}
+  getMaxColumns() { return 26; }   // 夠寬了，規則不用自己加欄
   deleteRow(r) { this.gone.push(...this.rows.splice(r - 2, 1)); }
   appendRow(cells) { this.rows.push({ was: null, now: cells.map(clean) }); return this; }
   getRange(r, c, n = 1, m = 1) {
@@ -52,6 +53,8 @@ const COLS = {   // 試算表第幾欄 → [D1 欄位, 怎麼轉]
   Tickets: { 0: ['created_at', ms], 1: ['booking_id', text], 2: ['seat', whole], 3: ['name', text], 4: ['email', text] },
   Wishes: { 5: ['status', text], 6: ['reply', text], 7: ['voters', text], 8: ['hidden', v => (v ? 1 : 0)], 9: ['replied_at', ms] },
   Mails: { 0: ['created_at', ms], 1: ['kind', text], 2: ['subject', text], 3: ['body', text] },
+  // 存檔：整份一列。K～Z 是試算表放不下才拆的格子，這裡用不到
+  Saves: { 0: ['created_at', ms], 1: ['line_id', text], 2: ['game', text], 3: ['rev', whole], 4: ['updated_at', ms], 5: ['data', text], 6: ['meta', text], 7: ['name', text], 8: ['stage', whole], 9: ['earned', whole] },
   SportMatches: { 0: ['id', text], 1: ['no', text], 2: ['date', text], 3: ['time', text], 4: ['start_at', ms], 5: ['venue', text], 6: ['home', text], 7: ['away', text], 8: ['status', text], 9: ['home_sets', setsOf], 10: ['away_sets', setsOf], 11: ['updated_at', ms], 12: ['manual', text] },
   Bets: { 0: ['created_at', ms], 1: ['id', text], 2: ['line_id', text], 3: ['match_id', text], 4: ['kind', text], 5: ['pick', text], 6: ['amount', whole], 7: ['status', text], 8: ['payout', whole], 9: ['settled_at', ms], 10: ['result', text] },
 };
@@ -67,6 +70,8 @@ const TABLES = {
   SportMatches: { table: 'sport_matches', key: [0] },
   Bets: { table: 'bets', key: [1] },
   Mails: { table: 'mails' },
+  // 存檔：版本和帳本還是剛才讀到的才能蓋（「賺太快被退回」那次只改帳本、不加版本，所以兩個都看）
+  Saves: { table: 'saves', key: [2, 1], guard: [3, 6] },
   // 訂房：寫的那一刻還是沒有撞期才算，不然日期寫成 NULL 重來一次，就會看到撞期了
   Bookings: { table: 'bookings', key: [7], guard: [6], insert: (db, [at, room, guest, phone, from, to, status, id, guests, email]) => db.prepare(`INSERT INTO bookings (created_at, room_name, guest_name, phone, check_in, check_out, status, id, guests, email) VALUES (?1, ?2, ?3, ?4,
     CASE WHEN NOT EXISTS (SELECT 1 FROM bookings WHERE status <> 'cancelled' AND check_out > ?5 AND check_in < ?6) THEN ?5 END, ?6, ?7, ?8, ?9, ?10)`).bind(ms(at), text(room), text(guest), text(phone), text(from), text(to), status, id, whole(guests), text(email)) },

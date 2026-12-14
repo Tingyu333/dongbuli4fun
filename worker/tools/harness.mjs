@@ -45,7 +45,7 @@ function sheet(rows) {
       setValue: v => { while (rows.length < r) rows.push([]); rows[r - 1][c - 1] = clean(v); }, clearContent() {}, setNumberFormat() { return this; },
       createTextFinder: t => ({ matchEntireCell() { return this; }, findNext: () => { for (let i = 0; i < n; i++) if (String(rows[r - 1 + i]?.[c - 1]) === String(t)) return { getRow: () => r + i }; return null; } }),
     }),
-    appendRow: row => { rows.push(row.map(clean)); }, setFrozenRows() {}, deleteRow: r => rows.splice(r - 1, 1), getMaxRows: () => 1e4,
+    appendRow: row => { rows.push(row.map(clean)); }, setFrozenRows() {}, deleteRow: r => rows.splice(r - 1, 1), getMaxRows: () => 1e4, getMaxColumns: () => 26,
   };
   return self;
 }

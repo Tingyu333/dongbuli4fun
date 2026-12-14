@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-13a，393 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-13a，428 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail"];
@@ -3045,6 +3045,223 @@ var COMPANY_STAGES = [
   { seats: 12, base: 43.5, cost: 1300000, inject: 560000 },
   { seats: 20, base: 42.7, cost: 3300000, inject: 900000 }
 ];
+var COMPANY_SAVE_MAX = 45000;     // 存檔最多幾個字（Sheet 一格最多五萬字）
+var COMPANY_OPS_PER_HOUR = 1200;  // 一個玩家每小時最多幾次（手機有改過就 5 秒內存一次、沒改每分鐘一次）
+var COMPANY_RATE_K = 3;           // 速度上限＝每人每分鐘基本價 × 3 分鐘案子的倍數 3.5 × 60 × 位子 × 這個（各種加成全開也到不了）
+var COMPANY_BANK_HOURS = 24;      // 沒用到的額度最多留幾小時（最長的案子 12 小時，回來一次收也放得下）
+var COMPANY_OT_K = 2;             // 加班費每 $1 給幾塊額度（加班做完的案子，淨賺最多大約是加班費的 1.7 倍）
+var COMPANY_START_BANK = 5000;    // 新公司一開始的額度（教學案 $70）
+var COMPANY_GRAY = { gang: 1, loan: 1, club: 1, host: 1 }, COMPANY_GRAY_K = 1.6;
+var SAVE_CHUNK = 32000, SAVE_EXTRA_COL = 11, SAVE_EXTRA_N = 16, SAVES_W = SAVE_EXTRA_COL + SAVE_EXTRA_N - 1;   // SAVES_W：一列讀寫到第幾欄（Z = 26）
+function saveJoin(v) {   // v：整列（至少 SAVES_W 欄）
+  var f = v[5] == null ? '' : String(v[5]);
+  if (f.charAt(0) !== '~') return f;
+  var out = f.slice(1, -1);
+  for (var i = SAVE_EXTRA_COL - 1; i < SAVES_W; i++) { var c = v[i] == null ? '' : String(v[i]); if (!c) break; out += c.slice(1, -1); }
+  return out;
+}
+function savesSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName('Saves');
+  if (!sheet) {
+    sheet = ss.insertSheet('Saves');
+    sheet.appendRow(_w1(['created', 'line_id', 'game', 'rev', 'updated', 'data', 'meta', 'name', 'stage', 'earned'], 'savesSheet'));
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 2, 1000, 1).setNumberFormat('@');
+  }
+  if (sheet.getMaxColumns() < SAVES_W) sheet.insertColumnsAfter(sheet.getMaxColumns(), SAVES_W - sheet.getMaxColumns());   // 拆格要用到 Z 欄
+  return sheet;
+}
+function findSave(lineId, game) {
+  var sheet = savesSheet(), n = sheet.getLastRow() - 1;
+  if (n < 1) return null;
+  var keys = sheet.getRange(2, 2, n, 2).getValues();
+  for (var i = 0; i < keys.length; i++) {
+    if (String(keys[i][0]) !== lineId || String(keys[i][1]) !== game) continue;
+    var row = i + 2, v = sheet.getRange(row, 1, 1, SAVES_W).getValues()[0], data = null, meta = {};   // 一次讀整列（存檔可能拆到 K～Z）
+    try { data = JSON.parse(saveJoin(v) || 'null'); } catch (e) { }
+    try { meta = JSON.parse(v[6] || '{}') || {}; } catch (e) { }
+    return { row: row, rev: Number(v[3]) || 0, data: data, meta: meta, created: v[0] };
+  }
+  return null;
+}
+function writeSave(lineId, game, rec) {
+  var sheet = savesSheet(), now = new Date(), d = rec.data || {};
+  // A 欄成立時間：用帳本記的 meta.created（2026-11-30 修：以前每次存檔都被蓋成現在，排行榜的「第 N 天」永遠是 1）
+  var made = rec.meta && rec.meta.created ? new Date(rec.meta.created) : (rec.created || now);
+  var vals = [made, lineId, game, rec.rev, now, JSON.stringify(rec.data), JSON.stringify(rec.meta), String(d.name || ''), Number(d.stage) || 0, Math.round(rec.meta.E || 0)];
+  if (rec.row) sheet.getRange(rec.row, 1, 1, 10).setValues(_wv([vals], 'writeSave'));
+  else { sheet.appendRow(_w1(vals, 'writeSave')); rec.row = sheet.getLastRow(); sheet.getRange(rec.row, 2).setNumberFormat('@'); }
+}
+function cleanCompanySave(s) {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return null;
+  var text = JSON.stringify(s);
+  if (text.length > COMPANY_SAVE_MAX) return { error: '存檔太大了（' + text.length + ' 字）' };
+  if (cleanMoney(s.stage, 0, COMPANY_STAGES.length - 1) === null) return { error: '公司階段不對' };
+  if (cleanMoney(s.acct, -WALLET_MAX, WALLET_MAX) === null) return { error: '公司帳戶的數字不對' };
+  if (typeof s.name !== 'string' || !s.name.trim() || s.name.length > 24) return { error: '公司名字不對' };
+  if (!Array.isArray(s.jobs) || !Array.isArray(s.staff)) return { error: '存檔格式不對' };
+  return { save: JSON.parse(text) };
+}
+function companyRate(stage) {   // 每小時最多賺多少（寬鬆的上限）
+  var st = COMPANY_STAGES[stage] || COMPANY_STAGES[0];
+  return st.base * 3.5 * 60 * st.seats * COMPANY_RATE_K;
+}
+function companyMoves(stage) {  // 搬到這一階總共花掉多少
+  var n = 0;
+  for (var i = 1; i <= stage && i < COMPANY_STAGES.length; i++) n += COMPANY_STAGES[i].cost;
+  return n;
+}
+function companyEarned(save, meta) { return save.acct + (meta.out || 0) - (meta.inj || 0) + companyMoves(save.stage); }
+function companyGuard(input) {
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { error: { result: 'unauthorized' } };
+  var cache = CacheService.getScriptCache();
+  var key = 'company:' + lineId + ':' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var n = Number(cache.get(key) || 0);
+  if (n >= COMPANY_OPS_PER_HOUR) return { error: { result: 'error', error: '這小時跑公司太多次了，休息一下' } };
+  cache.put(key, String(n + 1), 3600);
+  return { lineId: lineId };
+}
+function companyOut(rec, extra) {
+  var out = { result: 'success', save: rec ? rec.data : null, rev: rec ? rec.rev : 0, now: Date.now() };
+  if (rec && rec.meta) { out.inject = { d: rec.meta.injD || '', amt: rec.meta.injAmt || 0 }; out.ledger = { inj: rec.meta.inj || 0, out: rec.meta.out || 0, ot: rec.meta.ot || 0 }; }   // ledger：會員中心錢包的帳用
+  Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
+  return out;
+}
+function companyAccept(lineId, input) {
+  var c = cleanCompanySave(input.save);
+  if (!c) return { fail: { result: 'error', error: '存檔格式不對' } };
+  if (c.error) return { fail: { result: 'error', error: c.error } };
+  var save = c.save, rec = findSave(lineId, 'company'), rev = cleanMoney(input.rev, 0, 1e9), now = Date.now();
+  if (rev === null) return { fail: { result: 'error', error: '版本號不對' } };
+  if (!rec) {
+    if (rev !== 0) return { fail: companyOut(null, { result: 'conflict' }) };   // 後端沒有這家公司（被主人刪了？）：手機重新開
+    rec = { row: 0, rev: 0, created: new Date(), data: null,
+      meta: { created: now, at: now, bank: COMPANY_START_BANK, Et: 0, E: 0, ot: 0, out: 0, inj: 0, stage: 0, injD: '', injAmt: 0, flags: 0 } };
+  } else if (rev !== rec.rev) {
+    return { fail: companyOut(rec, { result: 'conflict' }) };
+  }
+  var m = rec.meta, r = companyRate(m.stage || 0) * (COMPANY_GRAY[save.ind] ? COMPANY_GRAY_K : 1);
+  var hours = Math.max(0, Math.min(COMPANY_BANK_HOURS, (now - (m.at || now)) / 3600000));
+  m.bank = Math.min((m.bank || 0) + r * hours, (m.Et || 0) + r * COMPANY_BANK_HOURS);
+  m.at = now;
+  var E = companyEarned(save, m), Et = E - (m.ot || 0) * COMPANY_OT_K;
+  if (Et > m.bank + 1000) {
+    m.flags = (m.flags || 0) + 1; m.flagAt = now; m.flagOver = Math.round(Et - m.bank);
+    if (rec.row) writeSave(lineId, 'company', rec);
+    return { fail: rec.row ? companyOut(rec, { result: 'rejected' }) : { result: 'error', error: '新公司的帳不對' } };
+  }
+  m.Et = Et; m.E = E; m.stage = save.stage;
+  rec.data = save; rec.rev = (rec.rev || 0) + 1;
+  return { rec: rec };
+}
+function companyLoad(input) {
+  var g = companyGuard(input);
+  if (g.error) return g.error;
+  var founder = PropertiesService.getScriptProperties().getProperty('COMPANY_FOUNDER') || '';
+  return companyOut(findSave(g.lineId, 'company'), { founder: !!founder && founder === g.lineId });   // 創始執行長：公司頁只有他寫「創始執行長」，其他人寫「執行長」
+}
+function companySave(input) {
+  var g = companyGuard(input);
+  if (g.error) return g.error;
+  return withLock(function () {
+    var a = companyAccept(g.lineId, input);
+    if (a.fail) return a.fail;
+    writeSave(g.lineId, 'company', a.rec);
+    return companyOut(a.rec);
+  });
+}
+function companyInject(input) {
+  var g = companyGuard(input);
+  if (g.error) return g.error;
+  var amount = cleanMoney(input.amount, 1, WALLET_MAX);
+  if (amount === null) return { result: 'error', error: '金額不對' };
+  return withLock(function () {
+    var a = companyAccept(g.lineId, input);
+    if (a.fail) return a.fail;
+    var rec = a.rec, m = rec.meta, s = rec.data, day = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
+    if (m.injD !== day) { m.injD = day; m.injAmt = 0; }
+    var left = COMPANY_STAGES[s.stage].inject - m.injAmt;
+    if (amount > left) return { result: 'error', error: left > 0 ? '今天只能再增資 $' + left : '今天的增資額度用完了' };
+    var p = findPlayer(g.lineId);
+    if (!p) return { result: 'unauthorized' };
+    if (p.money < amount) return { result: 'error', error: '錢包不夠' };
+    p.money -= amount;          // 搬錢，不算花掉（跟保險一樣不加 spent）
+    s.acct += amount; m.inj = (m.inj || 0) + amount; m.injAmt += amount;
+    s.inject = { d: day, amt: m.injAmt };
+    m.E = companyEarned(s, m);  // 帳戶和增資一起加，累計淨賺不變
+    writeWallet(p);
+    writeSave(g.lineId, 'company', rec);
+    return companyOut(rec, { wallet: walletView(p), amount: amount });
+  });
+}
+function companyCashOut(input) {
+  var g = companyGuard(input);
+  if (g.error) return g.error;
+  var amount = cleanMoney(input.amount, 1, WALLET_MAX);
+  if (amount === null) return { result: 'error', error: '金額不對' };
+  return withLock(function () {
+    var a = companyAccept(g.lineId, input);
+    if (a.fail) return a.fail;
+    var rec = a.rec, m = rec.meta, s = rec.data;
+    if (amount > s.acct) return { result: 'error', error: '公司帳戶沒有那麼多' };
+    var p = findPlayer(g.lineId);
+    if (!p) return { result: 'unauthorized' };
+    s.acct -= amount; m.out = (m.out || 0) + amount;
+    m.E = companyEarned(s, m);
+    p.money = Math.min(WALLET_MAX, p.money + amount);
+    p.earned = addEarned(p.earned, { company: { times: 1, total: amount, best: amount } });
+    writeWallet(p);
+    writeSave(g.lineId, 'company', rec);
+    return companyOut(rec, { wallet: walletView(p), amount: amount });
+  });
+}
+function companyPay(input) {
+  var g = companyGuard(input);
+  if (g.error) return g.error;
+  var amount = cleanMoney(input.amount, 1, WALLET_MAX);
+  if (amount === null) return { result: 'error', error: '金額不對' };
+  return withLock(function () {
+    var a = companyAccept(g.lineId, input);
+    if (a.fail) return a.fail;
+    var rec = a.rec, s = rec.data;
+    var p = findPlayer(g.lineId);
+    if (!p) return { result: 'unauthorized' };
+    if (p.money < amount) return { result: 'error', error: '錢包不夠' };
+    p.money -= amount; p.spent += amount;
+    s.paid = (s.paid || 0) + amount;
+    writeWallet(p);
+    writeSave(g.lineId, 'company', rec);
+    return companyOut(rec, { wallet: walletView(p), amount: amount });
+  });
+}
+function companyOvertime(input) {
+  var g = companyGuard(input);
+  if (g.error) return g.error;
+  return withLock(function () {
+    var a = companyAccept(g.lineId, input);
+    if (a.fail) return a.fail;
+    var rec = a.rec, m = rec.meta, s = rec.data, id = String(input.job || ''), j = null;
+    for (var i = 0; i < s.jobs.length; i++) if (s.jobs[i] && s.jobs[i].id === id) j = s.jobs[i];
+    if (!j || j.fin) return { result: 'error', error: '這件已經做完了' };
+    var st = COMPANY_STAGES[s.stage], gross = cleanMoney(j.c && j.c.gross, 1, Math.ceil(st.base * 720 * st.seats * 3 / 0.7));
+    if (gross === null) return { result: 'error', error: '這件的價錢不對' };
+    // 剩下多少就付多少（2026-11-27）：案子的錢 × 還沒做完的比例（用後端的時間），最少一成、進位到十塊，不超過案子的錢。跟 assets/company-rules.js 的 overtimePrice 一樣
+    var span = Math.max(1, Number(j.end) - Number(j.start)), left = Math.min(1, Math.max(0, (Number(j.end) - Date.now()) / span));
+    if (!isFinite(left)) left = 1;
+    var price = Math.min(gross, Math.max(10, Math.ceil(gross * Math.max(0.1, left) / 10) * 10));
+    var p = findPlayer(g.lineId);
+    if (!p) return { result: 'unauthorized' };
+    if (p.money < price) return { result: 'error', error: '錢包不夠' };
+    p.money -= price; p.spent += price;
+    m.ot = (m.ot || 0) + price; s.paid = (s.paid || 0) + price;
+    j.end = Date.now();
+    writeWallet(p);
+    writeSave(g.lineId, 'company', rec);
+    return companyOut(rec, { wallet: walletView(p), job: id, price: price });
+  });
+}
 function companyBoard() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Saves'), out = {};
   if (!sheet || sheet.getLastRow() < 2) return out;
@@ -3080,5 +3297,76 @@ function visitTesters() {
 }
 var STEAL_OPEN = true;             // 2026-12-07 15:44 使用者說「上線」（要下架跟 xiaodao.html 的 STEAL_OPEN 一起改 false）。以前：關著的時候只有 VISIT_TESTERS 名單裡的人用得到；admin 發鑰匙不受開關限制
 function stealAllowed(lineId) { return STEAL_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
-return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION, walletSync, lineLogin, lineLogout, profileSet, playersSheet, LINE_LOGIN_CHANNEL_ID, washLog, cleanLog, farmLog, wifiLog, zaocanLog, dessertLog, stackLog, mineLog, fishLog, shipLog, gongdeLog, bonusClaim, cleanBonusCode, jubaoDraw, JUBAO_HEADERS, JUBAO_GIFT_HEADERS, policyBuy, policyClaim, policyCancel, POLICY_HEADERS, stockMine, stockTrade, stockCancel, stockSync, stockMakeNews, stockSlotMs, STOCK_TRADE_HEADERS, coinMine, coinTrade, coinOpen, coinClose, coinAdd, coinSetTp, coinSlot, coinParse, coinOf, sportMine, sportBet, sportFetchTpvl, sportUpsert, sportNeedFetch, sportSettle, SPORT_MATCH_HEADERS, SPORT_BET_HEADERS, SPORT_RESULT_MS, SPORT_TPVL, addBooking, addReview, lookupBookings, cancelBooking, claimTicket, unclaimTicket, normalizePhone, cleanName, wishAdd, wishVote, WISH_HEADERS, WASH_HEADERS, CLEAN_HEADERS, FARM_HEADERS, WIFI_HEADERS, ZAOCAN_HEADERS, DESSERT_HEADERS, STACK_HEADERS, MINE_HEADERS, FISH_HEADERS, SHIP_HEADERS, GONGDE_HEADERS };
+var ISLE_TIERS = [0, 10000, 50000, 200000, 1000000];   // 跟 assets/gongde.js 的 TIERS 一樣（路人、善信、功德主、大護法、活菩薩）
+var ISLE_FAIR = [0, 6666, 16888, 36888, 88888];         // 每階一天的廟會香油錢（使用者 2026-12-02 定的吉祥數）
+var ISLE_NAMES = ['路人', '善信', '功德主', '大護法', '活菩薩'];
+function isleEligible(p) {
+  var d = Number((p.gongde || {}).donated) || 0, t = 0;
+  for (var i = 0; i < ISLE_TIERS.length; i++) if (d >= ISLE_TIERS[i]) t = i;
+  return t;
+}
+function isleRec(lineId) {
+  var rec = findSave(lineId, 'gongdeyu');
+  if (!rec) return { row: 0, rev: 0, created: new Date(), data: { built: 0, stage: 0 }, meta: { created: Date.now(), fair: '', fairs: 0, E: 0 } };
+  var b = Math.round(Number((rec.data || {}).built) || 0);
+  rec.data = { built: Math.max(0, Math.min(4, b)), stage: 0 };
+  rec.data.stage = rec.data.built;
+  rec.meta = rec.meta || {};
+  return rec;
+}
+function isleOut(p, rec, extra) {
+  var built = rec.data.built, today = wishDay();
+  var out = { result: 'success', built: built, eligible: isleEligible(p), donated: Number((p.gongde || {}).donated) || 0,
+    fairToday: rec.meta.fair === today, fairAmount: ISLE_FAIR[built], fairs: rec.meta.fairs || 0, fairGot: rec.meta.E || 0,
+    tiers: ISLE_TIERS, fair: ISLE_FAIR, wallet: walletView(p) };
+  Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
+  return out;
+}
+function isleLoad(input) {
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { result: 'unauthorized' };
+  var p = findPlayer(lineId);
+  if (!p) return { result: 'unauthorized' };
+  return isleOut(p, isleRec(lineId));
+}
+var ISLE_OPEN = true;   // 2026-12-02 17:16 使用者：「上線」
+function isleBuild(input) {
+  if (!ISLE_OPEN) return { result: 'error', error: '功德・山還沒開放' };
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { result: 'unauthorized' };
+  var to = Math.round(Number(input.to));
+  if (!(to >= 1 && to <= 4)) return { result: 'error', error: '要蓋到哪一階看不懂' };
+  return withLock(function () {
+    var p = findPlayer(lineId);
+    if (!p) return { result: 'unauthorized' };
+    var rec = isleRec(lineId), el = isleEligible(p);
+    if (to !== rec.data.built + 1) return isleOut(p, rec, { result: 'error', error: '一次蓋一階就好（現在是第 ' + rec.data.built + ' 階）' });
+    if (to > el) return isleOut(p, rec, { result: 'error', error: '功德還不夠：要到「' + ISLE_NAMES[to] + '」才蓋得了' });
+    rec.data = { built: to, stage: to };
+    rec.rev = (rec.rev || 0) + 1;
+    writeSave(lineId, 'gongdeyu', rec);
+    return isleOut(p, rec, { builtNow: to });
+  });
+}
+function isleFair(input) {
+  if (!ISLE_OPEN) return { result: 'error', error: '功德・山還沒開放' };
+  var lineId = sessionUser(input.session);
+  if (!lineId) return { result: 'unauthorized' };
+  return withLock(function () {
+    var p = findPlayer(lineId);
+    if (!p) return { result: 'unauthorized' };
+    var rec = isleRec(lineId), today = wishDay(), built = rec.data.built;
+    if (built < 1) return isleOut(p, rec, { result: 'error', error: '山上還沒有廟，先擴建' });
+    if (rec.meta.fair === today) return isleOut(p, rec, { result: 'error', error: '今天的廟會辦過了，明天再來' });
+    var reward = ISLE_FAIR[built];
+    p.money = Math.min(WALLET_MAX, p.money + reward);
+    p.earned = addEarned(p.earned, { fair: { times: 1, total: reward, best: reward } });
+    writeWallet(p);
+    rec.meta.fair = today; rec.meta.fairs = (rec.meta.fairs || 0) + 1; rec.meta.E = (rec.meta.E || 0) + reward;
+    rec.rev = (rec.rev || 0) + 1;
+    writeSave(lineId, 'gongdeyu', rec);
+    return isleOut(p, rec, { reward: reward });
+  });
+}
+return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION, walletSync, lineLogin, lineLogout, profileSet, playersSheet, LINE_LOGIN_CHANNEL_ID, washLog, cleanLog, farmLog, wifiLog, zaocanLog, dessertLog, stackLog, mineLog, fishLog, shipLog, gongdeLog, bonusClaim, cleanBonusCode, jubaoDraw, JUBAO_HEADERS, JUBAO_GIFT_HEADERS, policyBuy, policyClaim, policyCancel, POLICY_HEADERS, stockMine, stockTrade, stockCancel, stockSync, stockMakeNews, stockSlotMs, STOCK_TRADE_HEADERS, coinMine, coinTrade, coinOpen, coinClose, coinAdd, coinSetTp, coinSlot, coinParse, coinOf, sportMine, sportBet, sportFetchTpvl, sportUpsert, sportNeedFetch, sportSettle, SPORT_MATCH_HEADERS, SPORT_BET_HEADERS, SPORT_RESULT_MS, SPORT_TPVL, addBooking, addReview, lookupBookings, cancelBooking, claimTicket, unclaimTicket, normalizePhone, cleanName, wishAdd, wishVote, WISH_HEADERS, companyLoad, companySave, companyInject, companyCashOut, companyPay, companyOvertime, isleLoad, isleBuild, isleFair, WASH_HEADERS, CLEAN_HEADERS, FARM_HEADERS, WIFI_HEADERS, ZAOCAN_HEADERS, DESSERT_HEADERS, STACK_HEADERS, MINE_HEADERS, FISH_HEADERS, SHIP_HEADERS, GONGDE_HEADERS };
 }

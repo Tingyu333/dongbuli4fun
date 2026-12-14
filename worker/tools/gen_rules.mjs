@@ -24,6 +24,7 @@ const ROOTS = [
   'coinMine', 'coinTrade', 'coinOpen', 'coinClose', 'coinAdd', 'coinSetTp', 'coinSlot', 'coinParse', 'coinOf',
   'sportMine', 'sportBet', 'sportFetchTpvl', 'sportUpsert', 'sportNeedFetch', 'sportSettle', 'SPORT_MATCH_HEADERS', 'SPORT_BET_HEADERS', 'SPORT_RESULT_MS', 'SPORT_TPVL',
   'addBooking', 'addReview', 'lookupBookings', 'cancelBooking', 'claimTicket', 'unclaimTicket', 'normalizePhone', 'cleanName', 'wishAdd', 'wishVote', 'WISH_HEADERS',
+  'companyLoad', 'companySave', 'companyInject', 'companyCashOut', 'companyPay', 'companyOvertime', 'isleLoad', 'isleBuild', 'isleFair',
   'WASH_HEADERS', 'CLEAN_HEADERS', 'FARM_HEADERS', 'WIFI_HEADERS', 'ZAOCAN_HEADERS', 'DESSERT_HEADERS', 'STACK_HEADERS', 'MINE_HEADERS', 'FISH_HEADERS', 'SHIP_HEADERS', 'GONGDE_HEADERS',
 ];
 // Worker 給的：Google 的服務、會讀寫試算表又不能照搬的
