@@ -375,6 +375,12 @@
                     <p class="mt-1">整份試算表（含封存的舊紀錄）下載成一個檔，拿去匯進新後端。<span class="text-wabi-shu">裡面有訂房的電話、Email：只放在自己電腦的 <code>worker/data/</code>，不要上傳、不要傳給別人。</span></p>
                     <button id="exportBtn" type="button" class="btn btn-line w-full mt-3">下載整份資料</button>
                     <p id="exportMsg" class="mt-2 text-stone-400"></p>
+                    <!-- 搬家・暫停（2026-12-14，切換夜用）：後端只收讀取。只有原本的後端（Apps Script）有，新後端沒有這一塊 -->
+                    <div id="moveBox" hidden class="mt-4 pt-3" style="border-top:1px solid rgb(var(--wabi-sub))">
+                        <p class="text-wabi-dark">搬家・暫停</p>
+                        <p id="moveMsg" class="mt-1"></p>
+                        <button id="moveBtn" type="button" class="btn btn-line w-full mt-3"></button>
+                    </div>
                 </div>
             </section>
         </section>
@@ -423,7 +429,7 @@
                 const r = JSON.parse(await res.text());
                 if (r.result !== 'success') throw new Error(/不認得的請求/.test(r.error || '') ? '後端還是舊版：部署新版本（2026-11-20a 以後）' : (r.error || '登入失敗'));
                 token = r.token; try { localStorage.setItem(TOKEN_KEY, token); } catch (e) { }
-                $('pw').value = ''; showApp(); loadPlayers(); loadWishes(); loadHealth();
+                $('pw').value = ''; showApp(); loadPlayers(); loadWishes(); loadHealth(); loadMove();
             } catch (err) { $('loginMsg').textContent = err.message || '登入失敗'; }
             $('loginBtn').disabled = false;
         });
@@ -689,7 +695,9 @@
         $('wageBtn').addEventListener('click', async () => {
             $('wageBtn').disabled = true; $('wageBody').innerHTML = '<p class="text-xs font-sans tracking-widest text-stone-400">讀紀錄中，可能要十幾秒……</p>';
             try {
-                const r = await call({ type: 'gaWage', days: Number($('wageDays').value) });
+                // 新後端一次算一款（more＝下一款），接起來就是整張；原本的後端一次全部給
+                const days = Number($('wageDays').value), r = { rows: [] };
+                for (let part = 0; part != null;) { const p = await call({ type: 'gaWage', days, part }); r.rows.push(...p.rows); part = p.more; }
                 const cols = [0, 1, 2, 3, 4, 5, 6, 8];   // 打工、模式、升級、輪數、人數、每分鐘、每輪、幾秒
                 const head = ['打工', '模式', '升級', '輪', '人', '每分鐘', '每輪', '秒'];
                 $('wageBody').innerHTML = r.rows.length ? `<div class="scroll-x"><table class="wage"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${r.rows.map(row => `<tr>${cols.map((c, i) => `<td>${i >= 5 && i <= 6 ? fmt(row[c]) : esc(row[c])}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="mt-2 text-[11px] font-sans tracking-wider text-stone-400">輪數少於 20 的那列參考就好。</p>` : '<p class="text-xs font-sans tracking-widest text-stone-400">這段期間沒有紀錄。</p>';
@@ -824,7 +832,7 @@
             $('bonusList').innerHTML = bonuses.map(bonusCard).join('');
         }
         // ===== 後端・況（2026-12-01 從預約後台搬來） =====
-        const BACKEND_EXPECT = '2026-12-14b';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
+        const BACKEND_EXPECT = '2026-12-14c';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
         const CRON_NAME = { cronNews: '20:58 晚報', cronSport: '00:00 運動派彩', cronBackup: '03:00 備份', cronMonthly: '每月 1 號 04:00 清舊注單、舊登入' };
         async function loadHealth() {
             const box = $('health');
@@ -1008,6 +1016,22 @@
                 msg.textContent = /舊版|不認得/.test(e.message || '') ? '後端還是舊版：部署新版本（2026-12-13a）才能匯出。' : (e.message || '匯出失敗');
             }
             btn.disabled = false; btn.textContent = '下載整份資料';
+        });
+
+        // 搬家・暫停：按了以後除了看月曆、留言、排行榜，其他都回「搬家中」，玩家的錢和紀錄先留在手機
+        let moved = 0;
+        function renderMove() {
+            $('moveBox').hidden = false;
+            $('moveMsg').innerHTML = moved ? `<span class="text-wabi-shu">網站暫停中（${new Date(moved).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })} 開始）。</span>只能看，不能改；過一分鐘就可以匯出。` : '要搬到新後端那一晚才按。按了以後網站只能看、不能改，玩家的錢和打工紀錄先留在手機。';
+            $('moveBtn').textContent = moved ? '恢復網站' : '暫停網站';
+        }
+        async function loadMove() { try { moved = (await call({ type: 'gaMove' })).moved; renderMove(); } catch (e) { $('moveBox').hidden = true; } }
+        $('moveBtn').addEventListener('click', async () => {
+            const btn = $('moveBtn'), on = !moved;
+            if (!confirm(on ? '要暫停網站嗎？大家都不能訂房、買賣、存檔，直到你按恢復。' : '要恢復網站嗎？已經搬到新後端的話不要按，這裡的資料是舊的。')) return;
+            btn.disabled = true; btn.textContent = '等一下……';
+            try { moved = (await call({ type: 'gaMove', on })).moved; showToast(on ? '網站暫停了' : '網站恢復了'); } catch (e) { showToast(e.message || '沒有成功'); }
+            btn.disabled = false; renderMove();
         });
 
         async function loadBonuses() {
@@ -1265,7 +1289,7 @@
             catch (err) { b.disabled = false; showToast(err.message); }
         });
 
-        if (token) { showApp(); loadPlayers(); loadWishes(); loadHealth(); } else showLogin('');
+        if (token) { showApp(); loadPlayers(); loadWishes(); loadHealth(); loadMove(); } else showLogin('');
     </script>
 </body>
 

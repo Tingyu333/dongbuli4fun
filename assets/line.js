@@ -92,9 +92,17 @@
     const q = location.search;
     if (/[?&](liffClientId|liff\.state)=/.test(q) || (/[?&]code=/.test(q) && /[?&]state=/.test(q))) showBusy(STEPS);
 
+    let movingTold = false;
     async function post(body, keepalive) {
         const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body), keepalive: !!keepalive });
-        return res.json();
+        const r = await res.json();
+        // 後端搬家中（2026-12-14）：當作沒連上，錢、存檔、小島排著的動作都留在手機、等一下自己再送；紙條一頁只跳一次
+        if (r && r.moving) {
+            if (!movingTold && window.showToast) showToast('後端搬家中・先記在手機，等等補上');
+            movingTold = true;
+            throw new Error(r.error || '後端搬家中');
+        }
+        return r;
     }
 
     // 拿 LINE 的 ID token 換網站的通行證

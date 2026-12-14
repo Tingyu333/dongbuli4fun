@@ -6,7 +6,7 @@
 
 | 檔案 | 是什麼 |
 | --- | --- |
-| `wrangler.toml` | Worker 的設定：名字、Apps Script 網址（`GAS_URL`）、後端開關（`BACKEND`）、測試用的 D1（`dongbuli-test`）、每 5 分鐘一次的排程 |
+| `wrangler.toml` | Worker 的設定：名字、Apps Script 網址（`GAS_URL`）、後端開關（`BACKEND`）、暫停（`PAUSE`，退回時用）、兩個 D1：測試用的 `dongbuli-test`（`DB`）和正式的 `dongbuli`（`LIVE`，2026-12-14 建的，`BACKEND` 是 `d1` 才會用到）、每 5 分鐘一次的排程 |
 | `src/index.js` | Worker 程式。平常收到什麼就原封不動轉給 Apps Script；網址是 `…/d1`（網頁的測試模式）或帶 `?backend=d1` 時，`D1_POST`、`D1_GET` 列的請求改用 D1；還沒搬的回「新後端還沒搬這個」，**不會轉給 Apps Script**，測試才不會動到真資料。回應的 `X-Backend` 標頭寫是誰回的 |
 | `src/d1/read.js` | 新後端的只讀請求（2026-12-13 第一批）：從 D1 撈資料 |
 | `src/d1/account.js` | LINE 登入、登出、暱稱頭像、錢包同步（2026-12-13 第二批） |
@@ -41,6 +41,8 @@
 | `tools/compare_market.mjs`、`compare_market_race.mjs` | 股市、紀念幣、運動的新舊比對：時間一直往前走兩百多天，用假的 TPVL 官網；第二支是同時按的測試，由第一支叫。`SEED=數字` 換一組亂數 |
 | `tools/compare_admin.mjs` | 兩個後台的新舊比對：隨機按每一種動作，寄給旅人的信也一字一字比；再測猜密碼、通行證過期、同時按、寄信斷線 |
 | `tools/test_cron.mjs` | 寄信、定時自動跑、備份的測試：斷線、重複寄、密鑰不對、十天沒人開網頁、備份跟資料庫一格一格比 |
+| `tools/check_import.mjs` | 切換夜的對帳（2026-12-14）：線上資料庫整份抓回來，一列一列跟匯出檔比，再把人數、錢、存檔直接從匯出檔加總一次。少一列、差一塊都會說 |
+| `tools/test_switch.mjs` | 暫停、匯入、退回整圈的測試（2026-12-14），步驟在 `docs/plans/backend-d1/switch.md` |
 | `tools/compare.mjs` | 只讀請求的新舊比對：同一份真資料、同一個時間，整份 `Code.gs` 和這個 Worker 各跑一次，回的內容要一字不差。不連網、不動線上資料 |
 
 ## 把試算表匯進 D1（本機先試）
@@ -114,6 +116,12 @@ cd worker && node tools/compare_admin.mjs data/dongbuli-export-日期.json data/
 cd worker && node tools/test_cron.mjs data/dongbuli-export-日期.json data/import.sql
 ```
 
+```bash
+cd worker && node tools/test_switch.mjs data/dongbuli-export-日期.json data/import.sql
+```
+
+多了分頁或欄位的話，`apps-script/Rollback.gs` 的對照表也要加（`test_switch` 會抓到）。
+
 算法會自己跟上；多了欄位、分頁、指令碼屬性的話，還要改 `migrations/`、`tools/sheets2sql.mjs`、`src/d1/`。
 
 部署先上預覽版（不接玩家的流量）測過再換正式：`npx wrangler@4 versions upload` 會給一個預覽網址，沒問題再 `npx wrangler@4 versions deploy 版本編號@100%`。改了 `wrangler.toml` 的排程要再跑一次 `npx wrangler@4 triggers deploy`。
@@ -156,6 +164,7 @@ cd /Users/elite-tu/dongbuli4fun/worker && npx --yes wrangler@4 secret put GAME_A
 - 手機上的存檔整份分開（`localStorage` 每個名字前面加 `d1test:`），所以要重新 LINE 登入，真的錢包、存檔不會動到。
 - 錢是最後一次匯入那天的數字，重匯就蓋掉。
 - 後台也有測試模式：`admin_login.html?backend=d1`、`admin.html?backend=d1`，要另外登入，改的是測試資料庫。按確認、取消不會寄信給旅人，會改寄給主人、標題有「（測試）」。**看左邊有沒有「測試後端」的標籤**，沒有就是真的後台。
+- 正式切換以後（`BACKEND` 是 `d1`）測試模式就關了：`/d1` 只剩 Apps Script 來拿備份，其他回「測試結束了」。
 - LINE bot 沒有測試模式：它問的是平常的網址（`?action=bookings`），切換以後自動變成新後端。
 - 測試模式訂房、取消也會寄通知信給主人，標題開頭有「（測試）」（兩邊都設好 `WORKER_KEY` 以後）。
 

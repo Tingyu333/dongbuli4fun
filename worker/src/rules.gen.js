@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-14b，560 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-14c，561 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin"];
@@ -51,7 +51,14 @@ var FISH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次魚缸�
 var FISH_ROWS_PER_HOUR = 2000;
 var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
 var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
-var BACKEND_VERSION = '2026-12-14b';
+var BACKEND_VERSION = '2026-12-14c';
+function movedAt() {
+  var cache = CacheService.getScriptCache(), hit = cache.get('moved');
+  if (hit !== null) return Number(hit) || 0;
+  var at = Number(PropertiesService.getScriptProperties().getProperty('D1_LIVE')) || 0;
+  cache.put('moved', String(at), 300);
+  return at;
+}
 function adminList() {
   var tickets = readTickets();
   var bookings = readBookings(bookingsSheet()).map(function (b) {
@@ -3187,6 +3194,7 @@ function cleanAnnounce(v) {
   return String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 function announceGet() {
+  if (movedAt()) return { result: 'success', text: '後端正在搬家，打工照常，錢先記在手機裡，搬好會自己補上。', at: '' };
   var cache = CacheService.getScriptCache(), hit = cache.get('announce:v1');
   if (hit) { var c = JSON.parse(hit); if (!c.until || new Date(c.until).getTime() > Date.now()) return { result: 'success', text: c.text, at: c.at }; return { result: 'success', text: '', at: '' }; }
   var a = readAnnounce(), out = announceLive(a) ? { text: a.text, at: a.at, until: a.until || '' } : { text: '', at: '', until: '' };

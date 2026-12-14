@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-14b';
+var BACKEND_VERSION = '2026-12-14c';
 
 var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -106,11 +106,38 @@ function logGate(kind, device, hour) {
   };
 }
 
+// ===== 搬家中：只能看（2026-12-14，後端搬家的切換夜用）=====
+// admin 後台「搬家・暫停」按下去，指令碼屬性 D1_LIVE 記下時間：這個後端只剩 MOVED_OK 這幾種請求會做事，其他一律回「搬家中」，什麼都不改；
+// 會改資料的排程也停。匯出、搬到新後端以後**一直開著**，舊網頁才不會把資料寫到這裡。要退回來再按一次「恢復」。
+// 網頁收到「搬家中」跟沒網路一樣：錢、打工紀錄留在手機，之後自己補送（moving: true 是給 assets/line.js 認的）。
+// 開關先看快取（每個請求都查指令碼屬性會用掉每天的次數），最多慢 5 分鐘；按按鈕的時候快取一起換，馬上生效。
+var MOVED_OK = { ping: 1, announce: 1, wishList: 1, leaderboard: 1, workerMail: 1, gameAdminLogin: 1, gaHealth: 1, gaExport: 1, gaMove: 1 };
+var MOVED_MSG = '後端搬家中，等一下再試（一直看到這句就重新整理）', MOVED_WAIT = 60000;   // 暫停以後等一分鐘才能匯出：還在路上的請求先做完
+function movedAt() {
+  var cache = CacheService.getScriptCache(), hit = cache.get('moved');
+  if (hit !== null) return Number(hit) || 0;
+  var at = Number(PropertiesService.getScriptProperties().getProperty('D1_LIVE')) || 0;
+  cache.put('moved', String(at), 300);
+  return at;
+}
+// { type: 'gaMove', token }：看開關；帶 on: true 暫停、on: false 恢復
+function gaMove(input) {
+  var props = PropertiesService.getScriptProperties();
+  if (typeof input.on === 'boolean') {
+    if (!input.on) props.deleteProperty('D1_LIVE');
+    else if (!props.getProperty('D1_LIVE')) props.setProperty('D1_LIVE', String(Date.now()));
+    Utilities.sleep(2000);   // 別的請求可能剛讀到舊的開關、正要寫進快取：等它寫完再換成新的
+    CacheService.getScriptCache().put('moved', String(Number(props.getProperty('D1_LIVE')) || 0), 300);
+  }
+  return { result: 'success', moved: movedAt(), now: Date.now(), wait: MOVED_WAIT };
+}
+
 function doPost(e) {
   try {
     var input = JSON.parse(e.postData.contents);
     var type = input.type || 'booking'; // 預設為 booking (相容舊版)
     countHit(type);
+    if (!MOVED_OK[type] && movedAt()) return json({ result: 'error', moving: true, error: MOVED_MSG });
     costStart();
     var out = LOCKED_TYPES[type] ? withLock(function () { return route(type, input); }) : route(type, input);
     costEnd(type);
@@ -220,6 +247,7 @@ function route(type, input) {
       if (type === 'gaBonusList') return bonusList();           // 發紅包 2026-11-21：admin 後台也能發（跟預約後台同一份 Bonuses，兩邊都看得到）
       if (type === 'gaBonusCreate') return bonusCreate(input);
       if (type === 'gaBonusClose') return bonusClose(input);
+      if (type === 'gaMove') return gaMove(input);               // 搬家・暫停（2026-12-14）
       if (type === 'gaExport') return gaExport();                // 整份匯出給新後端 D1（2026-12-11，搬家第 2 階段）
       if (type === 'gaHealth') return adminHealth();             // 後端・況（2026-12-01 從預約後台搬到 admin 後台）
       if (type === 'gaFund') return gaFund();                   // 國安基金（2026-11-26）：股市拉抬
@@ -518,6 +546,8 @@ function exportValues(sheet) {
 // 指令碼屬性只匯這幾個設定（2026-12-13）；密碼、信箱、資料夾 id 不匯。STOCK_SEED 是股價怎麼走的種子，新後端要接著用同一個
 var EXPORT_PROPS = ['ANNOUNCE', 'STOCK_FUNDS', 'STOCK_SEED', 'STOCK_NEWS2_DAY', 'COMPANY_FOUNDER', 'VISIT_TESTERS', 'sportFullAt', 'sportTriedAt', 'sportError'];
 function gaExport() {
+  var moved = movedAt();
+  if (moved && Date.now() - moved < MOVED_WAIT) return { result: 'error', error: '剛按暫停，等一分鐘再匯出' };
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheets = {}, archives = [];
   ss.getSheets().forEach(function (sh) { var n = sh.getName(); if (!EXPORT_SKIP[n]) sheets[n] = exportValues(sh); });
   var files = [];
@@ -4170,10 +4200,11 @@ function cronRun(fn, work) {
 function cronBoard() {
   try { flushTraffic(); } catch (e) { console.warn('流量統計寫不進去：' + e); }
   try { flushCost(); } catch (e) { console.warn('讀取量統計寫不進去：' + e); }
-  costStart();
-  var board = buildBoard();
-  boardCachePut(board);
-  costEnd('cron:cronBoard');
+  if (!movedAt()) {   // 搬到新後端以後不用算
+    costStart();
+    boardCachePut(buildBoard());
+    costEnd('cron:cronBoard');
+  }
   // 看門狗：每日排程該跑卻超過 15 分鐘沒跑（觸發器不見了），補排
   var props = PropertiesService.getScriptProperties(), now = Date.now();
   Object.keys(CRON_DAILY).forEach(function (fn) {
@@ -4182,18 +4213,21 @@ function cronBoard() {
   });
 }
 function cronNews() {
+  if (movedAt()) return cronRun('cronNews', function () { return { msg: '搬到新後端了，不用跑' }; });
   cronRun('cronNews', function () {
     var now = stockNow().getTime(), day = stockNewsDay(now + 30 * 60000);   // 20:58 跑：算的是 21:00 以後那份（明天的）
     return withLock(function () { stockSync(now); var have = stockReadNews(); stockMakeNews(day, have); return { msg: '第 ' + stockDayStr(day) + ' 的晚報好了' }; });
   });
 }
 function cronSport() {
+  if (movedAt()) return cronRun('cronSport', function () { return { msg: '搬到新後端了，不用跑' }; });
   cronRun('cronSport', function () { sportSync(Date.now(), true, false); return { msg: PropertiesService.getScriptProperties().getProperty('sportError') || 'OK' }; });
 }
-// 切換到新後端以後，在指令碼屬性加 D1_LIVE = 1，就改成備份新後端的資料
-function cronBackup() { cronRun('cronBackup', PropertiesService.getScriptProperties().getProperty('D1_LIVE') === '1' ? backupD1 : backupSheet); }
+// 搬到新後端以後（admin 後台按過「搬家・暫停」，指令碼屬性有 D1_LIVE）就改成備份新後端的資料
+function cronBackup() { cronRun('cronBackup', movedAt() ? backupD1 : backupSheet); }
 // 每月 1 號 04:00：運動舊注單搬家、舊通行證清掉。打工紀錄不封存（使用者 2026-11-18：資料量還不大，要的話在編輯器手動跑 archiveLogs）
 function cronMonthly() {
+  if (movedAt()) return cronRun('cronMonthly', function () { return { msg: '搬到新後端了，不用跑' }; });
   cronRun('cronMonthly', function () { var a = archiveBets(), b = pruneSessions(); return { msg: '運動注單搬走 ' + a + ' 張、通行證清掉 ' + b + ' 張' }; });
 }
 
@@ -4284,10 +4318,10 @@ function backupSheet() {
 //   2. 試算表「丼步喱資料（每天更新，只能看）」：給主人看的，每次整份重寫，改了也不會影響網站
 // 在編輯器選 backupD1 按「執行」可以馬上備份一次。裡面有電話、Email：不要分享給別人
 var WORKER_URL = 'https://dongbuli-api.tingyu-wu-global.workers.dev/d1', D1_BACKUP_PREFIX = '丼步喱新後端備份-', D1_MIRROR = '丼步喱資料（每天更新，只能看）';
-function workerExportPage(table, after) {
+function workerExportPage(table, after, full) {   // full：連通行證、錢包流水號一起拿，只有退回舊後端（Rollback.gs）用
   var key = PropertiesService.getScriptProperties().getProperty('WORKER_KEY');
   if (!key) throw new Error('指令碼屬性沒有 WORKER_KEY');
-  var res = UrlFetchApp.fetch(WORKER_URL, { method: 'post', contentType: 'text/plain', payload: JSON.stringify({ type: 'workerExport', key: key, table: table, after: after }), muteHttpExceptions: true });
+  var res = UrlFetchApp.fetch(WORKER_URL, { method: 'post', contentType: 'text/plain', payload: JSON.stringify({ type: 'workerExport', key: key, table: table || undefined, after: after, full: full }), muteHttpExceptions: true });
   if (res.getResponseCode() !== 200) throw new Error('跟 Worker 拿資料失敗 HTTP ' + res.getResponseCode());
   var r = JSON.parse(res.getContentText());
   if (r.result !== 'success') throw new Error(r.result === 'unauthorized' ? '密鑰跟 Worker 的不一樣' : r.error);
@@ -4962,6 +4996,7 @@ function cleanAnnounce(v) {
 }
 // 公開：{ type: 'announce' } → { text, at }（沒有就是空字串）
 function announceGet() {
+  if (movedAt()) return { result: 'success', text: '後端正在搬家，打工照常，錢先記在手機裡，搬好會自己補上。', at: '' };
   var cache = CacheService.getScriptCache(), hit = cache.get('announce:v1');
   if (hit) { var c = JSON.parse(hit); if (!c.until || new Date(c.until).getTime() > Date.now()) return { result: 'success', text: c.text, at: c.at }; return { result: 'success', text: '', at: '' }; }
   var a = readAnnounce(), out = announceLive(a) ? { text: a.text, at: a.at, until: a.until || '' } : { text: '', at: '', until: '' };

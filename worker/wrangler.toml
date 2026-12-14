@@ -10,13 +10,23 @@ compatibility_flags = ["nodejs_compat"]   # 玩家代號要用 node:crypto 的 H
 GAS_URL = "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpfbCoK2mffmpRootu2Hv2lYiASpDbb7n8COwnr_K/exec"
 # 後端開關：gas＝全部轉給 Apps Script（第 1 階段）；d1＝新後端（第 3 階段切換夜才改）
 BACKEND = "gas"
+# 新後端暫停："1"＝只能看（退回舊後端時，等資料寫回試算表用）。平常 "0"
+PAUSE = "0"
 
 # D1（2026-12-11 建的）：現在是測試用的 dongbuli-test，匯的是 admin 後台「搬家・匯出」的真資料，網址帶 ?backend=d1 才會用到（2026-12-13 起只讀的第一批）。
-# 切換夜再建正式的 dongbuli（或直接把這個改名留用），換掉下面的名字和 id。database_id 不是密碼，沒有登入 Cloudflare 帳號用不了。
+# database_id 不是密碼，沒有登入 Cloudflare 帳號用不了。
 [[d1_databases]]
 binding = "DB"
 database_name = "dongbuli-test"
 database_id = "0efe9d43-5fa0-49e7-aaa2-cc29a7cb2dac"
+migrations_dir = "migrations"
+
+# 正式的資料庫（2026-12-14 建的）：BACKEND = "d1" 的時候，所有請求和排程自動改用這個（src/index.js 的 pickDb）。
+# 切換以前裡面是預演用的舊資料，切換夜會整份重匯。
+[[d1_databases]]
+binding = "LIVE"
+database_name = "dongbuli"
+database_id = "495da20f-888e-440b-a5b9-a06dece4e88c"
 migrations_dir = "migrations"
 
 # 排程只有一個（免費帳號整個只能有 5 個，時間是 UTC），每一輪做什麼在 src/d1/cron.js 決定

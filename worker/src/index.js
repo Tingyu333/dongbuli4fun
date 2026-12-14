@@ -35,6 +35,12 @@ const D1_POST = {
   ...guest, ...saves, ...island, ...admin,
   workerExport,   // 只有 Apps Script 帶密鑰叫得到（每天備份）
 };
+// 新後端暫停（PAUSE = "1"，只有退回舊後端那一下會用到）：只收這幾種，其他回「搬家中」，網頁會把東西留在手機
+const READ_ONLY = new Set(['ping', 'announce', 'wishList', 'leaderboard', 'workerExport', 'gameAdminLogin', 'gaHealth']);
+const MOVING = { result: 'error', moving: true, error: '後端搬家中，等一下再試（一直看到這句就重新整理）' };
+// 正式用的是 dongbuli（LIVE），測試模式用 dongbuli-test（DB）：後面的程式都只認 env.DB
+const pickDb = env => (env.BACKEND === 'd1' ? { ...env, DB: env.LIVE } : env);
+const paused = env => env.BACKEND === 'd1' && env.PAUSE === '1';
 const MAILING = new Set(['booking', 'cancel']);   // 這兩種會留信給主人：回完網頁馬上寄，玩家不用等
 const D1_GET = { bookings: read.bookings, getReviews: read.getReviews, getTicket: read.getTicket };
 const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : null);
@@ -75,6 +81,9 @@ async function toD1(request, env, url, body, ctx) {
     try { input = JSON.parse(body); } catch (e) { return jsonOk({ result: 'error', error: String(e) }); }
     fn = input && typeof input === 'object' ? own(D1_POST, input.type || 'booking') : null;   // 訂房不帶 type（相容舊版）
   }
+  if (request.method === 'POST' && paused(env) && !READ_ONLY.has(input?.type)) return jsonOk(MOVING);
+  // 正式切換以後 …/d1 只剩 Apps Script 來拿備份用：還停在測試模式的分頁不能動到真資料
+  if (env.BACKEND === 'd1' && url.pathname.startsWith('/d1') && input?.type !== 'workerExport') return jsonOk({ result: 'error', error: '測試結束了，按左邊的「測試後端」離開' });
   if (!fn) return jsonOk({ result: 'error', error: '新後端還沒搬這個：' + String(input?.type || input?.action || 'booking').slice(0, 40) });
   try {
     const out = await fn(env, input);
@@ -100,7 +109,8 @@ async function toGas(request, env, body) {
 }
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env0, ctx) {
+    const env = pickDb(env0);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (request.method !== 'GET' && request.method !== 'POST') return jsonError('只收 GET、POST', 405);
     try {
@@ -113,5 +123,5 @@ export default {
     }
   },
   // 每 5 分鐘（wrangler.toml 的 crons）
-  async scheduled(event, env) { await cron(env, event.scheduledTime); },
+  async scheduled(event, env) { if (!paused(env)) await cron(pickDb(env), event.scheduledTime); },
 };

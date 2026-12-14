@@ -34,7 +34,7 @@ export const sheetsData = {};
 Object.entries(dump.sheets).forEach(([n, rows]) => { sheetsData[n] = rows.map(r => r.map(cell)); });
 (dump.archives || []).forEach(a => { if (sheetsData[a.sheet]) sheetsData[a.sheet].splice(1, 0, ...a.rows.slice(1).map(r => r.map(cell))); });   // 封存的接回最前面
 const clean = v => (v == null ? '' : typeof v === 'string' ? v.replace(/^'/, '') : v);   // 試算表會吃掉開頭的 '
-function sheet(rows) {
+function sheet(rows, name = '') {
   const grid = (r, c, n, m) => Array.from({ length: n }, (_, i) => Array.from({ length: m }, (_, j) => rows[r - 1 + i]?.[c - 1 + j] ?? ''));
   const self = {
     getLastRow: () => rows.length, getLastColumn: () => rows.reduce((m, r) => Math.max(m, r.length), 0),
@@ -45,11 +45,11 @@ function sheet(rows) {
       setValue: v => { while (rows.length < r) rows.push([]); rows[r - 1][c - 1] = clean(v); }, clearContent() {}, setNumberFormat() { return this; },
       createTextFinder: t => ({ matchEntireCell() { return this; }, findNext: () => { for (let i = 0; i < n; i++) if (String(rows[r - 1 + i]?.[c - 1]) === String(t)) return { getRow: () => r + i }; return null; } }),
     }),
-    appendRow: row => { rows.push(row.map(clean)); }, setFrozenRows() {}, deleteRow: r => rows.splice(r - 1, 1), getMaxRows: () => 1e4, getMaxColumns: () => 26,
+    appendRow: row => { rows.push(row.map(clean)); }, setFrozenRows() {}, deleteRow: r => rows.splice(r - 1, 1), getMaxRows: () => 1e4, getMaxColumns: () => 80, clearContents() { rows.length = 0; }, getName: () => name,
   };
   return self;
 }
-const book = { getSheetByName: n => (sheetsData[n] ? sheet(sheetsData[n]) : null), insertSheet: n => sheet(sheetsData[n] = []), getSheets: () => [] };
+const book = { getId: () => 'SHEET', getSheetByName: n => (sheetsData[n] ? sheet(sheetsData[n], n) : null), insertSheet: n => sheet(sheetsData[n] = [], n), getSheets: () => Object.keys(sheetsData).map(n => sheet(sheetsData[n], n)) };
 export const cache = new Map();
 // 舊後端寄的信（給主人的）收在這裡，不會真的寄
 export const mails = [];
@@ -67,12 +67,12 @@ const lineReply = token => { const u = lineUser(token); return { getResponseCode
 export const services = {
   SpreadsheetApp: { getActiveSpreadsheet: () => book, flush() {} }, CacheService: { getScriptCache: () => cacheApi },
   PropertiesService: { getScriptProperties: () => ({ getProperty: k => bag[k] ?? null, setProperty: (k, v) => { bag[k] = String(v); }, deleteProperty: k => { delete bag[k]; }, getProperties: () => ({ ...bag }) }) },
-  LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) }, Utilities,
+  LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) }, Utilities: Object.assign(Object.create(Utilities), { sleep() {} }),
   UrlFetchApp: { fetch: (url, o) => (url === VERIFY ? lineReply(o.payload.id_token) : url === TPVL ? { getResponseCode: () => web.tpvl().status, getContentText: () => web.tpvl().html } : { getResponseCode: () => 200, getContentText: () => coinFile(url) }) },
   ContentService: { createTextOutput: t => ({ text: t, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
   Logger: { log() {} }, MailApp: { sendEmail: m => mails.push(m) }, DriveApp: {}, ScriptApp: {},
 };
-export const gas = new Function(...Object.keys(services), fs.readFileSync(at('../../apps-script/XiaodaoRules.gs'), 'utf8') + '\n' + fs.readFileSync(at('../../apps-script/Code.gs'), 'utf8') + '\nreturn { doGet, doPost, backupD1 };')(...Object.values(services));
+export const gas = new Function(...Object.keys(services), fs.readFileSync(at('../../apps-script/XiaodaoRules.gs'), 'utf8') + '\n' + fs.readFileSync(at('../../apps-script/Code.gs'), 'utf8') + '\n' + fs.readFileSync(at('../../apps-script/Rollback.gs'), 'utf8') + '\nreturn { doGet, doPost, backupD1, rollbackFromD1, cronNews, cronSport, cronBoard, cronMonthly, cronBackup };')(...Object.values(services));
 
 // ===== 新後端：SQLite 當 D1 =====
 export const db = new DatabaseSync(':memory:');
@@ -94,6 +94,7 @@ async function batch(list) {
   try { const out = list.map(s => s.exec()); db.exec('COMMIT'); return out; } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
 export const env = { BACKEND: 'd1', GAS_URL: 'https://gas.invalid/', DB: { prepare: sql => stmt(sql), batch }};
+Object.defineProperty(env, 'LIVE', { enumerable: true, get: () => env.DB });   // 正式、測試在這裡是同一個（比對工具會換掉 DB）
 globalThis.fetch = async (url, o) => {
   if (url === VERIFY) { await pause(); const u = lineUser(o.body.get('id_token')); return new Response(JSON.stringify(u || {}), { status: u ? 200 : 400 }); }
   if (String(url).startsWith(env.GAS_URL)) { if (web.gas) return web.gas(o); throw new Error('測試模式不可以連到舊後端'); }
@@ -104,7 +105,7 @@ globalThis.fetch = async (url, o) => {
 // 兩邊各送一次同樣的請求
 export const askOld = (input, query) => JSON.parse((query ? gas.doGet({ parameter: query }) : gas.doPost({ postData: { contents: JSON.stringify(input) } })).text);
 export async function askNew(input, query) {
-  const res = await worker.fetch(new Request('https://w.invalid/d1' + (query ? '?' + new URLSearchParams(query) : ''), query ? {} : { method: 'POST', body: JSON.stringify(input) }), env);
+  const res = await worker.fetch(new Request('https://w.invalid/' + (env.BACKEND === 'd1' ? '' : 'd1') + (query ? '?' + new URLSearchParams(query) : ''), query ? {} : { method: 'POST', body: JSON.stringify(input) }), env);
   if (res.headers.get('X-Backend') !== 'd1') throw new Error('沒有走新後端');
   return res.json();
 }

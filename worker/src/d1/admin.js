@@ -113,15 +113,19 @@ const WAGE = (({ Washes: w, Cleans: c, Farms: f, Wifis: i, Zaocans: z, Ships: s,
     const cols = [...own, 'len', 'shop', ...(src.money || [])].filter(c => head.includes(c));
     return { sheet, cols, at: cols.indexOf('at'), sql: `SELECT json_group_array(json_array(${cols.map(c => (own.has(c) ? c : `coalesce(data ->> '${c}', '')`)).join(', ')}) ORDER BY id) j FROM work_logs WHERE game = '${game}' AND at >= ?` };
   });
+// 網頁帶 part（第幾款遊戲）就只算那一款，回 more＝下一款；一次全部算，紀錄多了會超過免費版的運算時間（2026-12-14）
 export const gaWage = game(async (env, input) => {
+  const part = Number.isInteger(input.part) ? Math.min(Math.max(input.part, 0), WAGE.length - 1) : -1, list = part < 0 ? WAGE : [WAGE[part]];
   const days = Math.floor(Number(input.days) || 0), since = days > 0 ? Date.now() - days * 864e5 : 0;
-  const got = await read(env, ...WAGE.map(w => [w.sql, since])), sheets = {};
-  WAGE.forEach((w, i) => {
+  const got = await read(env, ...list.map(w => [w.sql, since])), sheets = Object.fromEntries(WAGE.map(w => [w.sheet, []]));
+  list.forEach((w, i) => {
     const rows = [w.cols, ...JSON.parse(got[i][0].j)];
     for (let k = 1; k < rows.length; k++) rows[k][w.at] = new Date(rows[k][w.at]);
     sheets[w.sheet] = { getLastRow: () => rows.length, getDataRange: () => ({ getValues: () => rows }) };
   });
-  return rulesWith({ sheets }).gaWage(input);
+  const out = rulesWith({ sheets }).gaWage(input);
+  if (part >= 0 && part + 1 < WAGE.length) out.more = part + 1;
+  return out;
 });
 
 // ===== 許願池、公告 =====

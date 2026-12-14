@@ -151,13 +151,14 @@ H.Reviews = rows => body(rows).forEach(r => {
 });
 
 // 打工、魚缸、功德紀錄 → work_logs
+const HEADS = { Washes: RULES.WASH_HEADERS, Cleans: RULES.CLEAN_HEADERS, Farms: RULES.FARM_HEADERS, Wifis: RULES.WIFI_HEADERS, Zaocans: RULES.ZAOCAN_HEADERS, Desserts: RULES.DESSERT_HEADERS, Stacks: RULES.STACK_HEADERS, Ships: RULES.SHIP_HEADERS, Mines: RULES.MINE_HEADERS, Fishes: RULES.FISH_HEADERS, Gongde: RULES.GONGDE_HEADERS };
 const workRows = [];   // 先收齊（含封存的），照時間排好再給 id
 const boardBest = {};    // 遊戲 → line_id → 最佳成績（排行榜用，照 Code.gs 的 BOARD_SOURCES 併，封存的也算）
 function work(sheet, rows, from) {
-  const game = WORK[sheet], src = RULES.BOARD_SOURCES[sheet];
+  const game = WORK[sheet], src = RULES.BOARD_SOURCES[sheet], full = HEADS[sheet], head = rows[0].map((h, i) => (str(h).trim() ? h : full[i] || ''));   // 後來加的欄位有的沒寫標題（功德的 lamp）：照 Code.gs 的補
   if (src) body(rows).forEach(r => src.merge(boardBest[game] ||= {}, Array.from({ length: src.cols }, (_, i) => cell(r[i] ?? ''))));
   body(rows).forEach(r => {
-    const w = workRow(game, rows[0], r.map(cell));
+    const w = workRow(game, head, r.map(cell));
     if (w) workRows.push(w); else report.bad.push(`${from || sheet} 沒有時間的列`);
   });
 }

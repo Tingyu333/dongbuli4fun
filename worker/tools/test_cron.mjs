@@ -25,7 +25,7 @@ db.exec('DELETE FROM mails');
 
 // ===== 寄信 =====
 const book = async (d, name = '測試旅人') => {
-  const jobs = [], res = await worker.fetch(new Request('https://w.invalid/d1', { method: 'POST', body: JSON.stringify({ type: 'booking', guest_name: name, phone: '0900000000', email: 'guest@example.invalid', guests: 2, check_in: `2028-0${d}-01`, check_out: `2028-0${d}-02` }) }), env, { waitUntil: p => jobs.push(p) });
+  const jobs = [], res = await worker.fetch(new Request('https://w.invalid/', { method: 'POST', body: JSON.stringify({ type: 'booking', guest_name: name, phone: '0900000000', email: 'guest@example.invalid', guests: 2, check_in: `2028-0${d}-01`, check_out: `2028-0${d}-02` }) }), env, { waitUntil: p => jobs.push(p) });
   const out = await res.json(); await Promise.all(jobs); return out;
 };
 let r = await book(1);

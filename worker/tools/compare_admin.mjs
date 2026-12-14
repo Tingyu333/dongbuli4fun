@@ -164,6 +164,11 @@ ok('下一輪排程補寄，寄到了才記下來', mails.length === m + 2 && on
 id = await mk(720); m = mails.length; down = true; await askNew({ type: 'updateStatus', token: A, id, status: 'confirmed' }); down = false; clock.now += 1000;
 await askNew({ type: 'updateStatus', token: A, id, status: 'cancelled' });
 ok('確認信還沒寄出去就取消：只寄取消信，不寄「老闆准了」', mails.length === m + 2 && mails.slice(m).every(x => /取消了/.test(x.subject)) && one('SELECT count(*) FROM mails') === 0);
+{
+  const all = await askNew({ type: 'gaWage', token: B, days: 0 }), rows = [];
+  for (let part = 0; part != null;) { const p = await askNew({ type: 'gaWage', token: B, days: 0, part }); rows.push(...p.rows); part = p.more; }
+  ok('真人工資一款一款算，接起來跟一次算的一樣', rows.length > 10 && JSON.stringify(rows) === JSON.stringify(all.rows), rows.length + ' 列');
+}
 env.BACKEND = 'gas'; id = await mk(730); m = mails.length; r = await askNew({ type: 'updateStatus', token: A, id, status: 'confirmed' }); env.BACKEND = 'd1';
 ok('還在測試時：旅人的信改寄給主人、標題有「（測試）」', r.mailed === 2 && mails.slice(m).length === 2 && mails.slice(m).every(x => x.to === bag.OWNER_EMAIL && x.subject.startsWith('（測試）')));
 const push = (mailsIn, key = env.WORKER_KEY) => JSON.parse(gas.doPost({ postData: { contents: JSON.stringify({ type: 'workerMail', key, mails: mailsIn }) } }).text), good = { id: '12345678-1234-1234-1234-123456789012', check_in: '2028-01-01', check_out: '2028-01-02', guests: 2 };
