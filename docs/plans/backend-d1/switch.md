@@ -5,9 +5,9 @@
 
 ## 前一天要先有的
 
-- [ ] `Code.gs` 部署好 `2026-12-14c` 以後的版本；Apps Script 專案裡多一個檔 `Rollback.gs`（貼 `apps-script/Rollback.gs`，只是放著）。
-- [ ] 網頁都推上 GitHub（`line.js?v=20261214a` 以後，搬家中的紙條才會出來）。
-- [ ] 用最新的匯出檔預演過一次，對帳全過。
+- [x] `Code.gs` 部署好 `2026-12-14c` 以後的版本；Apps Script 專案裡多一個檔 `Rollback.gs`（貼 `apps-script/Rollback.gs`，只是放著）。
+- [x] 網頁都推上 GitHub（`line.js?v=20261214a` 以後，搬家中的紙條才會出來）。
+- [x] 用最新的匯出檔預演過一次，對帳全過（2026-12-14，見下面「預演」）。
 - [ ] 12/19 第 29 場在測試資料庫自動派彩過。
 - [ ] `node tools/gen_rules.mjs --check` 說是最新的，所有比對都過。
 - [ ] Cloudflare 儀表板看一天的請求數，離 10 萬很遠。
@@ -36,7 +36,7 @@ cd worker && npx wrangler@4 d1 export dongbuli --remote --output data/d1.sql
 cd worker && node tools/check_import.mjs data/匯出檔.json data/import.sql data/d1.sql
 ```
 
-5. **Claude**：把 `wrangler.toml` 的 `BACKEND` 改成 `"d1"`，先上傳預覽版，用預覽網址看月曆、留言、行情、排行榜、許願池、公告都讀得出來，再確認 `kv` 有 `STOCK_SEED`、`STOCK_NEWS2_DAY`、`VISIT_TESTERS`、`COMPANY_FOUNDER`、`ANNOUNCE`（只看有沒有，不要印出內容）。
+5. **Claude**：把 `wrangler.toml` 的 `BACKEND` 改成 `"d1"`，先上傳預覽版，用預覽網址看月曆、留言、行情、排行榜、許願池、公告都讀得出來，再確認 `kv` 有 `STOCK_SEED`、`STOCK_NEWS2_DAY`、`COMPANY_FOUNDER`、`STOCK_FUNDS`（只看有沒有，不要印出內容；`VISIT_TESTERS`、`ANNOUNCE` 沒設定過或清掉了就不會有，正常）。
 
 ```bash
 cd worker && npx wrangler@4 versions upload
@@ -68,6 +68,14 @@ cd worker && npx wrangler@4 versions deploy 版本編號@100% -y
 
 退回以後玩家的錢、存檔、紀錄都是新後端最後的樣子。不會帶回來的：新後端還沒寄出去的信、後台登入（要重新登入）。
 
+## 預演（2026-12-14 下午，當天 14:25 的真資料）
+
+- 轉換 1 秒、匯入 8 秒、抓回來 7 秒、對帳 1 秒，一共 17 秒。10,267 列一字不差，每個玩家的錢、15 份存檔都一樣。切換那晚大部分時間會花在人按按鈕和檢查。
+- 正式模式的預覽版跟線上原本的後端同時問：月曆、留言、許願池、公告、股市、紀念幣、運動、排行榜八種，內容完全一樣（股價也對上）。原本 3～8 秒，新的 0.8～1.6 秒。
+- 所有新舊比對和整圈退回測試，用這份資料重跑一次都過。
+- **匯入很吃寫入額度**：重匯一次算 4.1 萬列，免費版一天 10 萬列（台灣早上 8 點歸零）。切換那天最多匯兩次，白天不要先拿正式資料庫練習。
+- 正式資料庫裡現在放的是這份預演的資料，沒有人在用，切換那晚會整份重灌。
+
 ## 測過什麼（2026-12-14，`tools/test_switch.mjs`）
 
 用 12/11 的真資料在電腦上把整圈走一遍：原本的後端玩一陣子 → 暫停 → 匯出 → 匯入 → 新後端玩一陣子 → 暫停新後端 → 寫回試算表 → 原本的後端接著玩。
@@ -78,7 +86,7 @@ cd worker && npx wrangler@4 versions deploy 版本編號@100% -y
 - 三道檢查少一件都退不回去，試算表不會被動到。
 - 在手機大小的瀏覽器實際操作：暫停中賺錢、買地，恢復以後自動補進後端，金額對、沒有重複。
 
-**還沒試過**：`Rollback.gs` 在真的 Google 上跑（真的試算表一張一張寫，要幾分鐘、會不會碰到 6 分鐘的限制）。
+**還沒試過**：`Rollback.gs` 在真的 Google 上跑（會不會碰到一次 6 分鐘的限制）。拿資料和寫試算表的量跟每天備份 `backupD1` 差不多，那支 2026-12-14 在真的 Google 上跑完過。
 
 ## 已經知道的小地方
 

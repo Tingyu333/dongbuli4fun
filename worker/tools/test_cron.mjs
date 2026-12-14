@@ -66,6 +66,8 @@ const M5 = 300e3, twDay = t => Math.floor((t + 8 * 3600e3) / 864e5);
 web.tpvl = () => ({ status: 503, html: '' });
 const prices = () => db.prepare('SELECT * FROM stock_prices ORDER BY slot').all();
 let at = Math.ceil(clock.now / M5) * M5, gap = 0, late = 0;
+// 最新的資料可能剛好沒有人押著注（2026-12-14 踩過）：挑最早還沒打的那場，自己放兩注
+{ const m = db.prepare("SELECT id FROM sport_matches WHERE start_at > ? AND home_sets IS NULL ORDER BY start_at LIMIT 1").get(clock.now); if (!m) throw new Error('資料裡沒有還沒打的比賽'); const p = db.prepare('SELECT line_id FROM players LIMIT 2').all(); p.forEach((x, k) => db.prepare("INSERT INTO bets (id, line_id, match_id, kind, pick, amount, created_at) VALUES (?, ?, ?, 'win', 'home', 1000, ?)").run('Btest' + k, x.line_id, m.id, clock.now)); }
 const openBets = n("SELECT count(*) n FROM bets WHERE status = 'open'");
 for (let i = 0; i < 288 * 10; i++, at += M5) {
   await tick(at);
