@@ -50,7 +50,7 @@ function maintReply(env, url, body) {
   if (/^\/d1\/?$/.test(url.pathname) && env.BACKEND !== 'd1') return null;   // 測試資料庫，跟玩家無關
   let type = ''; try { type = JSON.parse(body)?.type; } catch (e) { }
   const t = new Date(Date.parse(env.MAINT_TO) + 288e5).toISOString().slice(11, 16);
-  if (type === 'announce') return jsonOk({ result: 'success', text: `後端搬家中，${t} 開。打工照常，錢和紀錄先記在手機，開了自己補上。`, at: '' });
+  if (type === 'announce') return jsonOk({ result: 'success', text: `搬家維護中，${t} 開。錢、紀錄、訂房都在，一樣也不會少。`, at: '' });
   if (MAINT_OK.has(type)) return null;
   return jsonOk({ result: 'error', moving: true, error: `後端搬家中，${t} 開`, note: `搬家中・${t} 開・先記在手機` });
 }
@@ -129,6 +129,8 @@ export default {
     try {
       const url = new URL(request.url), body = request.method === 'POST' ? await request.text() : null;
       // 網頁的測試模式用 …/d1（assets/api.js），手動試可以用 ?backend=d1
+      // 全站蓋板（assets/maint.js）來問現在是不是維護、幾點開
+      if (body == null && url.searchParams.get('action') === 'maint') return jsonOk({ result: 'success', now: Date.now(), from: Date.parse(env.MAINT_FROM) || 0, to: Date.parse(env.MAINT_TO) || 0, forced: paused(env) });
       const closed = body != null && maint(env) && maintReply(env, url, body);
       if (closed) return closed;
       const d1 = env.BACKEND === 'd1' || /^\/d1\/?$/.test(url.pathname) || url.searchParams.get('backend') === 'd1';

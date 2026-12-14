@@ -105,6 +105,7 @@ try {
     ok('時間一到自己關，說得出幾點開', shut.moving === true && shut.result === 'error' && shut.error.includes(t) && shut.note.includes(t) && money() === m0, shut.note);
     ok('維護中所有會寫的都擋住', (await Promise.all(types.filter(x => !OPEN.has(x) || x === 'workerMail').map(async type => (await hit('/', { type, session: S0, token: 'x' })).moving ? '' : type))).filter(Boolean).join(' ') === '');
     ok('維護中月曆、許願牆、排行榜看得到，公告換成搬家', Array.isArray(await hit('/?action=bookings', null, true)) && (await hit('/', { type: 'wishList' })).result === 'success' && (await hit('/', { type: 'leaderboard' })).result === 'success' && (await hit('/', { type: 'announce' })).text.includes(t));
+    const st = await hit('/?action=maint', null, true); ok('蓋板問得到幾點開', st.from === from && st.to === to && st.now === clock.now && st.forced === false);
     const early = await hit('/early', sync); ok('搶先入口：真的寫進去，公告是平常的', early.result === 'success' && money() === m0 + 100 && !(await hit('/early', { type: 'announce' })).text.includes('搬家'));
     env.BACKEND = 'gas'; const { web } = await import('./harness.mjs'); let toOld = 0; web.gas = async () => { toOld++; return new Response('{"result":"success"}'); };
     ok('還沒切換時：搶先入口也擋住，主人的暫停、匯出照常轉過去', (await hit('/early', sync)).moving === true && toOld === 0 && (await hit('/', { type: 'gaExport' })).result === 'success' && (await hit('/', { type: 'gaMove' })).result === 'success' && toOld === 2);
