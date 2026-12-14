@@ -27,8 +27,8 @@
 
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
-    <script src="assets/api.js?v=20261214a"></script>
-    <script src="assets/line.js?v=20261214a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
+    <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
     <style>
@@ -791,7 +791,7 @@
                     failed = /不認得的請求/.test(r.error || '') ? '排行榜還沒開張：後端要重新部署「新版本」。' : `讀不到排行榜（${r.error || r.result}）。`;
                 } else { players = withMe(r.players || []); at = r.at || ''; stale = false; saveLast(r.players || [], at); status = r.refreshed === undefined ? 'old' : r.refreshed ? 'fresh' : 'cached'; }
             } catch (e) {
-                failed = e && e.name === 'AbortError' ? '等了 25 秒後端都沒回，可能是網路不穩或 Google 在忙。' : '連不到後端，可能是網路不穩。';
+                failed = e && e.name === 'AbortError' ? '等了 25 秒後端都沒回，可能是網路不穩或 Google 在忙。' : offline('連不到後端，可能是網路不穩') + '。';
             }
             slow.forEach(clearTimeout);
             loading = false;

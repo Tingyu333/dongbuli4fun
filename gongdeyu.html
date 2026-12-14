@@ -24,8 +24,8 @@
 
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
-    <script src="assets/api.js?v=20261214a"></script>
-    <script src="assets/line.js?v=20261214a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
+    <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/gongde.js?v=20261211a"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b" defer></script>
@@ -215,7 +215,7 @@
                 A.push('<p class="text-xs text-stone-500 font-sans tracking-wider leading-relaxed">用 LINE 登入才能擴建廟、辦廟會。</p>');
                 A.push('<button type="button" class="btn btn-green" data-login>用 LINE 登入</button>');
             } else if (S.state === 'old') A.push('<p class="text-xs text-wabi-shu font-sans tracking-wider leading-relaxed">後端還沒更新，主人要把新版的後端部署上去，山才開得了。</p>');
-            else if (S.state === 'error') A.push('<p class="text-xs text-wabi-shu font-sans tracking-wider">連不到後端，可能是網路不穩。</p><button type="button" class="btn btn-line" data-retry>再試一次</button>');
+            else if (S.state === 'error') A.push('<p class="text-xs text-wabi-shu font-sans tracking-wider">' + offline('連不到後端，可能是網路不穩') + '。</p><button type="button" class="btn btn-line" data-retry>再試一次</button>');
             else {
                 if (S.eligible > S.built) A.push(`<button type="button" class="btn btn-line" id="buildGo" ${busy ? 'disabled' : ''}>擴建到 ${['', '壹', '貳', '參', '肆'][S.built + 1]}・${TEMPLE[S.built + 1]}（免費）</button>`);
                 else if (S.built < 4) A.push(`<p class="text-xs text-stone-500 font-sans tracking-wider leading-relaxed">下一階要到「${NAMES[S.built + 1]}」（累積捐 ${fmt(TIERS[S.built + 1])}，你捐了 ${fmt(S.donated)}）。<a href="gongde.html" class="text-wabi-shu">去功德・添 →</a></p>`);
@@ -264,7 +264,7 @@
                 if (r.result === 'success') { take(r); showToast(`擴建好了：${TEMPLE[S.built]}`); }
                 else if (r.built !== undefined) { take(r); showToast(r.error || '蓋不了'); }
                 else showToast(r.result === 'unauthorized' ? '登入過期了，再登入一次' : (r.error || '後端沒有回應'));
-            } catch (e) { showToast('連不到後端，可能是網路不穩'); }
+            } catch (e) { showToast(offline('連不到後端，可能是網路不穩')); }
             busy = false; render();
         }
 
@@ -277,7 +277,7 @@
                 if (r.result === 'success') { take(r); busy = false; render(); await sparkle(); showPop(r.reward); return; }
                 if (r.built !== undefined) take(r);
                 showToast(r.result === 'unauthorized' ? '登入過期了，再登入一次' : (r.error || '後端沒有回應'));
-            } catch (e) { showToast('連不到後端，可能是網路不穩'); }
+            } catch (e) { showToast(offline('連不到後端，可能是網路不穩')); }
             busy = false; render();
         }
 

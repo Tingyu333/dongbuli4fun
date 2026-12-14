@@ -4,6 +4,24 @@
 // 要退回就把下面這行換回 Apps Script 的網址（在 worker/wrangler.toml 的 GAS_URL），再把所有頁面的 api.js?v= 換新。
 var API_URL = "https://dongbuli-api.tingyu-wu-global.workers.dev/";
 
+// 後端搬家中（2026-12-14）：line.js 收到 moving 會把原因放在 window.BACKEND_DOWN，頁面寫「連不到」的地方改寫那一句
+function offline(text) { return window.BACKEND_DOWN || text; }
+// 打工紀錄在手機留幾筆：最近 50 筆，加上還沒送到後端的（最多 400，後端停幾個小時也不會掉）。list 是新的在前面
+function keepRecent(list, synced) { return list.filter(function (r, i) { return i < 50 || !synced || r.at > synced; }).slice(0, 400); }
+
+// 搶先入口（2026-12-15 搬家那天用）：網址加 ?backend=early，開服前就能用新後端。**是真的錢包、真的資料**，跟下面的測試模式不一樣；關掉分頁就沒了
+(function () {
+    var on = false;
+    try { if (/[?&]backend=early(?:&|$)/.test(location.search)) sessionStorage.setItem('dongbuli-early', '1'); on = sessionStorage.getItem('dongbuli-early') === '1'; } catch (e) { }
+    if (!on) return;
+    API_URL += 'early';
+    document.addEventListener('DOMContentLoaded', function () {
+        var tag = document.createElement('div'); tag.textContent = '搶先・真的';
+        tag.setAttribute('style', 'position:fixed;left:0;top:38%;z-index:9998;padding:8px 2px;pointer-events:none;writing-mode:vertical-rl;letter-spacing:.15em;border:1px solid rgb(var(--wabi-accent));border-left:0;border-radius:0 4px 4px 0;background:rgb(var(--wabi-bg));color:rgb(var(--wabi-accent));font:11px/1.3 "Noto Sans TC",sans-serif');
+        document.body.appendChild(tag);
+    });
+})();
+
 // 測試模式（2026-12-13，後端搬家第 2 階段）：網址加 ?backend=d1 就改用新後端（Worker＋D1 的測試資料庫），這個分頁裡換頁也一直是，直到按「離開」或關掉分頁。
 // **跟真的錢包完全分開**：localStorage 的每個名字前面都加 d1test:，所以通行證、錢包、各遊戲存檔都是另一份，
 // 測試時賺的錢不會送錯地方、平常的存檔也不會被蓋掉。沒辦法分開（瀏覽器不給用 localStorage）就不進測試模式。
@@ -11,7 +29,8 @@ var API_URL = "https://dongbuli-api.tingyu-wu-global.workers.dev/";
 (function () {
     var KEY = 'dongbuli-backend', m = /[?&]backend=(d1|gas)(?:&|$)/.exec(location.search), on = false;
     try {
-        if (m) sessionStorage.setItem(KEY, m[1]);
+        if (sessionStorage.getItem('dongbuli-early') === '1') sessionStorage.removeItem(KEY);   // 搶先入口優先
+        else if (m) sessionStorage.setItem(KEY, m[1]);
         on = sessionStorage.getItem(KEY) === 'd1';
     } catch (e) { }
     if (!on) return;

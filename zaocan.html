@@ -23,9 +23,9 @@
 
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
-    <script src="assets/api.js?v=20261214a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/line.js?v=20261214a"></script>
+    <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <style>
         /* 整塊都是要點、要拖的地方：不能捲動、長按不能跳系統選單、不能選字 */
@@ -1547,7 +1547,7 @@
                 specials: t.specials, menu, shop: Object.fromEntries(SHOP.map(u => [u.key, lv(u.key)]).filter(x => x[1])),
                 login: !!(window.Line && Line.loggedIn),
             });
-            st.recent = st.recent.slice(0, 50);
+            st.recent = keepRecent(st.recent, st.synced);
             try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (err) { }
             try { if (pay > Number(localStorage.getItem(BEST_KEY) || 0)) localStorage.setItem(BEST_KEY, String(pay)); } catch (err) { }
         }

@@ -41,6 +41,19 @@ const MOVING = { result: 'error', moving: true, error: '後端搬家中，等一
 // 正式用的是 dongbuli（LIVE），測試模式用 dongbuli-test（DB）：後面的程式都只認 env.DB
 const pickDb = env => (env.BACKEND === 'd1' ? { ...env, DB: env.LIVE } : env);
 const paused = env => env.BACKEND === 'd1' && env.PAUSE === '1';
+// 排好的維護時間（wrangler.toml 的 MAINT_FROM～MAINT_TO）：時間到自己關、自己開，不用有人按。
+// 這段時間只能看，兩種後端都一樣；只有主人搬家要用的（匯出、暫停）和「搶先入口」…/early（新後端開服前先試）照常。
+const maint = env => { const n = Date.now(); return n >= Date.parse(env.MAINT_FROM) && n < Date.parse(env.MAINT_TO); };
+const EARLY = /^\/early\/?$/, MAINT_OK = new Set([...READ_ONLY, 'gaMove', 'gaExport']);
+function maintReply(env, url, body) {
+  if (EARLY.test(url.pathname) && env.BACKEND === 'd1') return null;
+  if (/^\/d1\/?$/.test(url.pathname) && env.BACKEND !== 'd1') return null;   // 測試資料庫，跟玩家無關
+  let type = ''; try { type = JSON.parse(body)?.type; } catch (e) { }
+  const t = new Date(Date.parse(env.MAINT_TO) + 288e5).toISOString().slice(11, 16);
+  if (type === 'announce') return jsonOk({ result: 'success', text: `後端搬家中，${t} 開。打工照常，錢和紀錄先記在手機，開了自己補上。`, at: '' });
+  if (MAINT_OK.has(type)) return null;
+  return jsonOk({ result: 'error', moving: true, error: `後端搬家中，${t} 開`, note: `搬家中・${t} 開・先記在手機` });
+}
 const MAILING = new Set(['booking', 'cancel']);   // 這兩種會留信給主人：回完網頁馬上寄，玩家不用等
 const D1_GET = { bookings: read.bookings, getReviews: read.getReviews, getTicket: read.getTicket };
 const own = (map, key) => (Object.hasOwn(map, key) ? map[key] : null);
@@ -116,6 +129,8 @@ export default {
     try {
       const url = new URL(request.url), body = request.method === 'POST' ? await request.text() : null;
       // 網頁的測試模式用 …/d1（assets/api.js），手動試可以用 ?backend=d1
+      const closed = body != null && maint(env) && maintReply(env, url, body);
+      if (closed) return closed;
       const d1 = env.BACKEND === 'd1' || /^\/d1\/?$/.test(url.pathname) || url.searchParams.get('backend') === 'd1';
       return d1 ? await toD1(request, env, url, body, ctx) : await toGas(request, env, body);
     } catch (e) {

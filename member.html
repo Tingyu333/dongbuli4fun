@@ -25,8 +25,8 @@
 
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
-    <script src="assets/api.js?v=20261214a"></script>
-    <script src="assets/line.js?v=20261214a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
+    <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/gongde.js?v=20261211a"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
@@ -511,7 +511,7 @@
                 if (r.result === 'success') { saveMe(r.profile); closeProf(); renderWho(); showToast('改好了，排行榜一分鐘內會換'); }
                 else if (r.result === 'unauthorized') showToast('登入過期了，再登入一次');
                 else showToast(/不認得的請求/.test(r.error || '') ? '後端還是舊版，要重新部署「新版本」' : (r.error || '存不進去'));
-            } catch (e) { showToast('連不到後端，可能是網路不穩'); }
+            } catch (e) { showToast(offline('連不到後端，可能是網路不穩')); }
             btn.disabled = false; btn.textContent = '存起來';
         });
 

@@ -23,9 +23,9 @@
 
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
-    <script src="assets/api.js?v=20261214a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/line.js?v=20261214a"></script>
+    <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <style>
         /* 整塊都是「按住」的地方：不能捲動、長按不能跳系統選單、不能選字 */
@@ -1410,7 +1410,7 @@
                 mode: G.endless ? 'endless' : 'normal', season: G.endless ? G.season : 0, recovered: G.recovered, phones: G.phones, glances: G.glances, routers: G.routers, idle_end: !!G.idleEnd,
                 shop: Object.fromEntries(SHOP.map(u => [u.key, lv(u.key)]).filter(x => x[1])), breads: G.breadUsed, antenna: G.earn.antenna, fine: G.earn.fine, rices: G.rices,
             });
-            st.recent = st.recent.slice(0, 50);
+            st.recent = keepRecent(st.recent, st.synced);
             try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) { }
             try {
                 // 撐最久比的是真的連著 28 樓的時間（發呆、掛機不算），跟排行榜一樣

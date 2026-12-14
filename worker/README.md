@@ -6,7 +6,7 @@
 
 | 檔案 | 是什麼 |
 | --- | --- |
-| `wrangler.toml` | Worker 的設定：名字、Apps Script 網址（`GAS_URL`）、後端開關（`BACKEND`）、暫停（`PAUSE`，退回時用）、兩個 D1：測試用的 `dongbuli-test`（`DB`）和正式的 `dongbuli`（`LIVE`，2026-12-14 建的，`BACKEND` 是 `d1` 才會用到）、每 5 分鐘一次的排程 |
+| `wrangler.toml` | Worker 的設定：名字、Apps Script 網址（`GAS_URL`）、後端開關（`BACKEND`）、暫停（`PAUSE`，退回時用）、排好的維護時間（`MAINT_FROM`～`MAINT_TO`，時間到自己關、自己開，見 `docs/plans/backend-d1/switch.md`）、兩個 D1：測試用的 `dongbuli-test`（`DB`）和正式的 `dongbuli`（`LIVE`，2026-12-14 建的，`BACKEND` 是 `d1` 才會用到）、每 5 分鐘一次的排程 |
 | `src/index.js` | Worker 程式。平常收到什麼就原封不動轉給 Apps Script；網址是 `…/d1`（網頁的測試模式）或帶 `?backend=d1` 時，`D1_POST`、`D1_GET` 列的請求改用 D1；還沒搬的回「新後端還沒搬這個」，**不會轉給 Apps Script**，測試才不會動到真資料。回應的 `X-Backend` 標頭寫是誰回的 |
 | `src/d1/read.js` | 新後端的只讀請求（2026-12-13 第一批）：從 D1 撈資料 |
 | `src/d1/account.js` | LINE 登入、登出、暱稱頭像、錢包同步（2026-12-13 第二批） |
@@ -164,6 +164,7 @@ cd /Users/elite-tu/dongbuli4fun/worker && npx --yes wrangler@4 secret put GAME_A
 - 手機上的存檔整份分開（`localStorage` 每個名字前面加 `d1test:`），所以要重新 LINE 登入，真的錢包、存檔不會動到。
 - 錢是最後一次匯入那天的數字，重匯就蓋掉。
 - 後台也有測試模式：`admin_login.html?backend=d1`、`admin.html?backend=d1`，要另外登入，改的是測試資料庫。按確認、取消不會寄信給旅人，會改寄給主人、標題有「（測試）」。**看左邊有沒有「測試後端」的標籤**，沒有就是真的後台。
+- **搶先入口 `?backend=early`**（2026-12-14）跟測試模式不一樣：維護時間內、已經切到新後端時，開服前先用**真的錢包**試。平常沒有作用。
 - 正式切換以後（`BACKEND` 是 `d1`）測試模式就關了：`/d1` 只剩 Apps Script 來拿備份，其他回「測試結束了」。
 - LINE bot 沒有測試模式：它問的是平常的網址（`?action=bookings`），切換以後自動變成新後端。
 - 測試模式訂房、取消也會寄通知信給主人，標題開頭有「（測試）」（兩邊都設好 `WORKER_KEY` 以後）。

@@ -98,10 +98,12 @@
         const r = await res.json();
         // 後端搬家中（2026-12-14）：當作沒連上，錢、存檔、小島排著的動作都留在手機、等一下自己再送；紙條一頁只跳一次
         if (r && r.moving) {
-            if (!movingTold && window.showToast) showToast('後端搬家中・先記在手機，等等補上');
+            window.BACKEND_DOWN = r.error || '後端搬家中，等一下再試';
+            if (!movingTold && window.showToast) showToast(r.note || '後端搬家中・先記在手機，等等補上');
             movingTold = true;
-            throw new Error(r.error || '後端搬家中');
+            throw new Error(window.BACKEND_DOWN);
         }
+        window.BACKEND_DOWN = '';
         return r;
     }
 

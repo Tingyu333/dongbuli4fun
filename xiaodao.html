@@ -26,8 +26,8 @@
         rel="stylesheet">
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
-    <script src="assets/api.js?v=20261214a"></script>
-    <script src="assets/line.js?v=20261214a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
+    <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/xiaodao-rules.js?v=20261211g"></script>
     <script src="assets/xiaodao-draw.js?v=20261211a"></script>
@@ -1006,7 +1006,7 @@
             if (!Line.loggedIn) { try { await Line.ready; } catch (e) { } }
             if (!Line.loggedIn) return visitGate(VISIT_GATE(random, random ? '' : await ownerName(VISIT_Q)), true);
             let r = null; try { r = await Line.call({ type: 'islandVisit', key: random ? '' : VISIT_Q, not }); } catch (e) { }
-            if (!r) return gate('連不到後端，可能是網路不穩。', false);
+            if (!r) return gate(offline('連不到後端，可能是網路不穩') + '。', false);
             if (r.result === 'unauthorized') return visitGate('登入過期了，再登入一次。', true);
             if (r.result !== 'success') return stop(r);
             if (r.mine) { location.replace(selfUrl()); return; }   // 自己的船票：回自己的島
@@ -1037,7 +1037,7 @@
         async function loadIsland() {
             let r = null;
             try { await Wallet.settle(); r = await Line.call({ type: 'islandLoad' }); } catch (e) { }
-            if (!r) return { err: '連不到後端，可能是網路不穩。' };
+            if (!r) return { err: offline('連不到後端，可能是網路不穩') + '。' };
             if (r.result === 'unauthorized') return { err: '登入過期了，再登入一次。', login: true };
             if (r.result !== 'success') return { err: /不認得的請求/.test(r.error || '') ? '後端還是舊版，<br>要在 Apps Script 重新部署「新版本」。' : esc(r.error || '後端沒回應') };
             return { data: r };

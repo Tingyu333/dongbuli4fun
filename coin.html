@@ -23,8 +23,8 @@
         rel="stylesheet">
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
-    <script src="assets/api.js?v=20261214a"></script>
-    <script src="assets/line.js?v=20261214a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
+    <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/coin-face.js?v=20261127a"></script>
     <style>
@@ -833,7 +833,7 @@
                 if (r.result === 'moved') showToast('價格已經跳了好幾次，看一下新的價格再下單');
                 else if (r.result === 'unauthorized') showToast('登入過期了，再登入一次');
                 else showToast(/不認得的請求/.test(r.error || '') ? '後端還是舊版，要重新部署「新版本」' : (r.error || '櫃台沒回應'));
-            } catch (e) { showToast('連不到後端，可能是網路不穩'); }
+            } catch (e) { showToast(offline('連不到後端，可能是網路不穩')); }
             finally {
                 const left = 700 - (Date.now() - busySince); if (left > 0) await new Promise(res => setTimeout(res, left));
                 showBusy(false); busy = false;

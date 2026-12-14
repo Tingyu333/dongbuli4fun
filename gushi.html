@@ -23,8 +23,8 @@
         rel="stylesheet">
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
-    <script src="assets/api.js?v=20261214a"></script>
-    <script src="assets/line.js?v=20261214a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
+    <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <style>
         .num { font-family: 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; }
@@ -380,7 +380,7 @@
                     else if (/不認得的請求/.test(p.error || '')) state = 'old';
                     else { state = 'error'; errMsg = p.error || p.result; }
                 }
-            } catch (e) { if (!Q) { state = 'error'; errMsg = '連不到後端，可能是網路不穩'; } }
+            } catch (e) { if (!Q) { state = 'error'; errMsg = offline('連不到後端，可能是網路不穩'); } }
             render();
         }
 
@@ -649,7 +649,7 @@
                 if (r.result === 'moved') showToast('價格剛跳了，看一下新的價格再下單');
                 else if (r.result === 'unauthorized') showToast('登入過期了，再登入一次');
                 else showToast(/不認得的請求/.test(r.error || '') ? '後端還是舊版，要重新部署「新版本」' : (r.error || '號子沒回應'));
-            } catch (e) { showToast('連不到後端，可能是網路不穩'); }
+            } catch (e) { showToast(offline('連不到後端，可能是網路不穩')); }
             finally {
                 // 後端太快的話也讓委託書停一下（不然閃一下就不見）
                 if (w) { const left = 700 - (Date.now() - busySince); if (left > 0) await new Promise(res => setTimeout(res, left)); showBusy(false); }

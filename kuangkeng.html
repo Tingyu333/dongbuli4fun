@@ -24,9 +24,9 @@
         rel="stylesheet">
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
-    <script src="assets/api.js?v=20261214a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/line.js?v=20261214a"></script>
+    <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <style>
         /* 整塊都是要點的地方：長按不能跳系統選單、不能選字 */
@@ -637,7 +637,7 @@
             buff: Object.keys(G.buff).map(k => BUFF[k]).join(','), haul: r.haul, shop: { ...upg.lv },
             ms: Math.round((G.played || G.round) * 1000), len: Math.round(G.played || G.round), early: G.early || 0, final: r.win && r.lv >= LAST, login: !!(window.Line && Line.loggedIn),
           });
-          st.recent = st.recent.slice(0, 50);
+          st.recent = keepRecent(st.recent, st.synced);
           try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) { }
         }
         function deviceId() {

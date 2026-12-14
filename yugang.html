@@ -24,11 +24,11 @@
 
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
-    <script src="assets/api.js?v=20261214a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
     <script src="assets/yugang-draw.js?v=20261205a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/line.js?v=20261214a"></script>
+    <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <style>
         /* 魚缸：一直點，不能捲動頁面、長按不能跳出系統選單 */
@@ -346,7 +346,7 @@
             boss: !!G.bossDone, eggs: G.eggs, fish: alive().length, koi: alive().filter(f => f.k === 'koi').length, money: Math.round(G.money),
             pets: G.pets.join(','), owned: SAVE.pets.length, run_len: all ? Math.round(run.t) : 0, run_lost: all ? run.lost : 0, login: !!(window.Line && Line.loggedIn),
         });
-        st.recent = st.recent.slice(0, 50);
+        st.recent = keepRecent(st.recent, st.synced);
         try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) { }
         syncNote('紀錄存到雲端中……'); uploadRounds().then(showSync);
     }

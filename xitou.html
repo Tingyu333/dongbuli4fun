@@ -25,9 +25,9 @@
 
     <link rel="stylesheet" href="assets/theme.css?v=20261116d">
     <script src="assets/theme.js?v=20261117c"></script>
-    <script src="assets/api.js?v=20261214a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/line.js?v=20261214a"></script>
+    <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <style>
         /* 洗頭台：手指在上面搓、拉，不能捲動頁面，長按也不能跳出系統選單 */
@@ -1294,7 +1294,7 @@
             st.pokes.ear += rec.pokes.ear;
             bump(st.days, rec.at.slice(0, 10));
             Object.keys(st.days).sort().slice(0, -60).forEach(k => delete st.days[k]);
-            st.recent = [rec, ...st.recent].slice(0, 50);
+            st.recent = keepRecent([rec, ...st.recent], st.synced);
             try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) { }
             return st;
         }
