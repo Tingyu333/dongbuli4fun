@@ -209,7 +209,7 @@ D1 是照「列數」計算額度，不是照資料大小。整份存檔存成�
    - 退回：24 小時內發現大問題，開關切回 Apps Script；這段時間寫進 D1 的資料用反向匯出工具寫回試算表。
 5. **第 4 階段：收尾**
    - Apps Script 只留寄信（入口 2026-12-14 做好了）、每天備份（結果就是雲端硬碟裡的唯讀試算表）。
-   - LINE bot 改讀 Worker：**2026-12-14 提早改好了**（`line-bot/Code.gs` 的 `readBookedRanges()` 改問 `?action=bookings`）。三千組隨機訂房，卡片跟原本一字不差；斷線、回錯誤會說讀不到。等使用者部署 bot 專案。
+   - LINE bot 改讀 Worker：**2026-12-14 提早改好了**（`line-bot/Code.gs` 的 `readBookedRanges()` 改問 `?action=bookings`）。三千組隨機訂房，卡片跟原本一字不差；斷線、回錯誤會說讀不到。13:57 使用者部署好、在 LINE 試過，Worker 的紀錄看得到 bot 來問（約 3 秒）。
    - 兩週沒問題就拿掉「轉送給 Apps Script」的路；`CLAUDE.md`、`docs/api.md` 改成新架構。
 
 **搬家期間的規矩**：第 2 階段這幾週，後端的新功能先少做。每改一次 `Code.gs`，Worker 那邊就要跟著改一次，不然切換夜會少功能。
