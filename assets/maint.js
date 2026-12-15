@@ -9,7 +9,9 @@
     if (Math.abs(Date.now() - FROM) > DAY * 2) return;   // 前後兩天以外什麼都不做
     try { if (/[?&]backend=early(?:&|$)/.test(location.search) || sessionStorage.getItem('dongbuli-early') === '1') return; } catch (e) { }
 
-    var from = FROM, to = TO, off = 0, forced = false, el = null, left = null, asked = 0;
+    var from = FROM, to = TO, off = 0, forced = false, el = null, left = null, asked = 0, KEY = 'dongbuli-maint';
+    // 上次問到的答案（30 分鐘內）比寫死的準：提早開服時，重新整理後才不會又照寫死的時間蓋回去、一直重新整理（2026-12-15 踩到）
+    try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved && Date.now() - saved.at < 18e5) { from = saved.from; to = saved.to; forced = saved.forced; } } catch (e) { }
     var now = function () { return Date.now() + off; };
     var closed = function () { return forced || (now() >= from && now() < to); };
     var hm = function (t) { return new Date(t + 288e5).toISOString().slice(11, 16); };   // 台灣時間
@@ -20,6 +22,7 @@
         fetch(URL_, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (r) {
             if (!r || r.result !== 'success' || typeof r.now !== 'number') return;
             off = r.now - Date.now(); from = r.from || 0; to = r.to || 0; forced = !!r.forced;
+            try { localStorage.setItem(KEY, JSON.stringify({ from: from, to: to, forced: forced, at: Date.now() })); } catch (e) { }
             tick();
         }).catch(function () { });
     }
