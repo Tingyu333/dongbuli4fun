@@ -1,0 +1,93 @@
+# 新後端（Cloudflare Worker）自動部署（2026-12-15，使用者同意的做法）
+#
+# 推到 main、而且動到 worker/ 或 apps-script/ 時跑：
+#   1. 檢查規則是不是最新的（worker/tools/gen_rules.mjs --check）：Code.gs、XiaodaoRules.gs 改了卻沒重新產生，
+#      或 XiaodaoRules.gs 被換成快寫法的那幾段（FASTER）改過了，都會在這裡失敗、不部署。
+#   2. 動到 worker/src 裡自動產生以外的程式、或 worker/migrations（資料表結構）就停下來不部署：
+#      這種要在使用者自己的電腦跑 worker/README.md 的新舊比對（要用有個資的匯出檔，不能放上 GitHub），
+#      確認沒問題再自己部署，或到 GitHub 的 Actions 手動按「Run workflow」、勾選「已經在自己電腦比對過」。
+#   3. 都沒問題就 `wrangler deploy`。
+#
+# 要先在 GitHub repo 的 Settings → Secrets and variables → Actions 放兩個密鑰（步驟見 worker/README.md「GitHub 自動部署」）：
+#   CLOUDFLARE_API_TOKEN  只能部署 Worker 的金鑰
+#   CLOUDFLARE_ACCOUNT_ID Cloudflare 帳號編號
+# 金鑰只放在 GitHub 的密鑰裡，不要寫進這個檔或任何程式碼（repo 是公開的）。
+
+name: worker-deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - 'apps-script/Code.gs'
+      - 'apps-script/XiaodaoRules.gs'
+      - '.github/workflows/worker-deploy.yml'
+  workflow_dispatch:
+    inputs:
+      compared:
+        description: '已經在自己電腦跑過新舊比對（動到 worker/src 或資料表結構時才需要勾）'
+        type: boolean
+        default: false
+
+concurrency:
+  group: worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 檢查規則是不是最新的
+        working-directory: worker
+        run: node tools/gen_rules.mjs --check
+
+      - name: 手動執行要先勾「已經比對過」
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.compared != 'true'
+        run: |
+          echo "手動部署請勾選「已經在自己電腦跑過新舊比對」再執行。"
+          exit 1
+
+      - name: 看這次動到哪些檔
+        id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "risky=0" >> "$GITHUB_OUTPUT"; echo "changed=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then BEFORE="${GITHUB_SHA}~1"; fi
+          FILES=$(git diff --name-only "$BEFORE" "$GITHUB_SHA")
+          echo "這次動到的檔："; echo "$FILES"
+          RISKY=$(echo "$FILES" | grep -E '^worker/(src/|migrations/)' | grep -vE '^worker/src/(rules|xiaodao)\.gen\.js$' || true)
+          DEPLOYABLE=$(echo "$FILES" | grep -E '^worker/(src/|wrangler\.toml$)' || true)
+          if [ -n "$RISKY" ]; then echo "risky=1" >> "$GITHUB_OUTPUT"; echo "動到要先比對的檔："; echo "$RISKY"; else echo "risky=0" >> "$GITHUB_OUTPUT"; fi
+          if [ -n "$DEPLOYABLE" ]; then echo "changed=1" >> "$GITHUB_OUTPUT"; else echo "changed=0" >> "$GITHUB_OUTPUT"; fi
+
+      - name: 動到 worker/src 程式或資料表結構，停下來不部署
+        if: steps.scope.outputs.risky == '1'
+        run: |
+          echo "這次動到新後端自己的程式或資料表結構，不自動部署。"
+          echo "請在自己的電腦照 worker/README.md 跑新舊比對，沒問題再部署（或到 Actions 手動執行並勾選已經比對過）。"
+          echo "資料表結構有改的話，部署前還要先跑 d1 migrations apply。"
+          exit 1
+
+      - name: 沒有要部署的東西
+        if: steps.scope.outputs.changed == '0'
+        run: echo "這次只動到 apps-script，規則檢查過了，新後端沒有變，不用部署。"
+
+      - name: 部署 Worker
+        if: steps.scope.outputs.changed == '1' && steps.scope.outputs.risky != '1'
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "還沒在 GitHub 放 CLOUDFLARE_API_TOKEN 密鑰，不能部署（步驟見 worker/README.md「GitHub 自動部署」）"; exit 1; fi
+          npx --yes wrangler@4 deploy
