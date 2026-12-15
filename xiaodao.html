@@ -30,12 +30,12 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261211g"></script>
+    <script src="assets/xiaodao-rules.js?v=20261215a"></script>
     <script src="assets/xiaodao-draw.js?v=20261211a"></script>
     <script src="assets/xiaodao-fx.js?v=20261207s"></script>
-    <script src="assets/xiaodao-room.js?v=20261211d"></script>
-    <script src="assets/xiaodao-staff.js?v=20261211d"></script>
-    <script src="assets/xiaodao-iso.js?v=20261211f"></script>
+    <script src="assets/xiaodao-room.js?v=20261215a"></script>
+    <script src="assets/xiaodao-staff.js?v=20261215a"></script>
+    <script src="assets/xiaodao-iso.js?v=20261215a"></script>
     <script src="assets/xiaodao-door.js?v=20261211a"></script>
     <script src="assets/xiaodao-card.js?v=20261205b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
@@ -866,7 +866,7 @@
         const GROUP_ON = true;   // 2026-12-04 19:15 使用者說「可以上線」（後端已更新）；要下架改回 PREVIEW
         //   // 擺放的「多選」：一次搬一整組家具（2026-12-04 開始做）：還沒上線，只有試玩看得到；使用者說「上線」才改成 true
         const fnote = f => WALL2_ON ? f.note.replace('掛北牆', '掛牆') : f.note;   // 西牆開了以後，商店的說明不寫「北」
-        const furnShow = f => (FURN2_ON || !f.furn2) && (SCREEN_ON || !f.screen) && (STAFF_ON || !f.staff) && !((f.m6 || f.m7) && f.closed) && seasonShow(f.season, f);   // 商店看得到哪些家具（季節限定看檔期、一般家具擴充看 FURN2_ON）
+        const furnShow = f => (FURN2_ON || !f.furn2) && (SCREEN_ON || !f.screen) && (STAFF_ON || !f.staff && !f.staffGear) && (SET3_ON || !f.set3) && !((f.m6 || f.m7) && f.closed) && seasonShow(f.season, f);   // 商店看得到哪些家具（季節限定看檔期、一般家具擴充看 FURN2_ON）
         const BETA = /[?&]beta\b/.test(location.search);   // 開放前用真的錢包、LINE 帳號試（接好後端，2026-12-01）；開放之後不用加
         // 屏風一批（2026-12-07）：2026-12-08 開賣。開賣前只有 ?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人買）看得到；要下架跟後端 Code.gs 的 SCREEN_OPEN 一起關
         const SCREEN_ON = true;   // 2026-12-08 15:57 使用者說「上線」；要下架改回 PREVIEW || BETA（跟 Code.gs 的 SCREEN_OPEN 一起關）
@@ -874,7 +874,9 @@
         if (!SCREEN_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].screen) X.FURN[k].closed = 1; });
         // 雇員（2026-12-11 使用者：買「猛男」「美女」放在房間當服務生，會走動）：還沒開放，試玩（?preview）、?beta 才看得到；要上線改成 true，後端 Code.gs 的 STAFF_OPEN 一起開
         const STAFF_ON = PREVIEW || BETA;
-        if (!STAFF_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].staff) X.FURN[k].closed = 1; });   // 規則的 furnInfo 回「還沒開賣」   // 規則的 furnInfo 回「還沒開賣」
+        const SET3_ON = PREVIEW || BETA;   // 2026-12-14 補成套的家具（rules 裡 set3: 1）：還沒上線的只有試玩看得到。一件一件上線：把那件的 set3 拿掉，跑 rules_to_gas.sh 和 worker 的 gen_rules.mjs（後端 Code.gs 也會擋 set3）。2026-12-15 浣熊大王、雲朵、北歐、中式（字畫橫幅除外）25 件上線
+        if (!SET3_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].set3) X.FURN[k].closed = 1; });
+        if (!STAFF_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].staff || X.FURN[k].staffGear) X.FURN[k].closed = 1; });   // staffGear：跟雇員一起開的家具（救生員高腳監視椅，2026-12-15）   // 規則的 furnInfo 回「還沒開賣」   // 規則的 furnInfo 回「還沒開賣」
         // 拜訪小島（2026-12-05 第一階段：去別人的島逛逛，只能看）：還沒開放（使用者：做完不開放）。開放時把 VISIT_OPEN 改 true（後端 Code.gs 的 VISIT_OPEN 也要開）
         //   ?preview：用假資料（assets/xiaodao/visit-demo.json，tools/xiaodao/visit_demo.js 產生的）看作客畫面，不碰後端；&visitdemo=gate／closed 看還沒登入、還沒開放的畫面
         //   ?beta：接後端（後端關著的時候只有指令碼屬性 VISIT_TESTERS 裡的人叫得到，其他人看到「還沒開放」）
@@ -2647,7 +2649,7 @@
                 const list = X.placedIn(S, r.id);
                 if (y === -1) return list.find(t => X.FURN[t.key].kind === 'pic' && x >= t.at[0] && x < t.at[0] + X.FURN[t.key].w);
                 const hit = t => X.FURN[t.key].kind !== 'pic' && X.covers(t, x, y);   // L 型沙發（2026-12-10）：圍起來那塊點到的是裡面的東西
-                return list.filter(t => X.layerOf(t.key) === 'obj').find(hit) || list.filter(t => X.layerOf(t.key) === 'rug').find(hit);
+                return list.filter(t => X.layerOf(t.key) === 'ceil').find(hit) || list.filter(t => X.layerOf(t.key) === 'obj').find(hit) || list.filter(t => X.layerOf(t.key) === 'rug').find(hit);   // 掛天花板的（2026-12-15）畫在最上面，先點到它
             }
             // 放在哪一格：點的那格當家具的中間；貼牆的、掛畫的自動靠過去
             function aimAt(r, cx, cy) {
@@ -2668,11 +2670,11 @@
             }
             function checkGhost() {
                 const g = pm.ghost, chk = X.canPlace(S, g.room, pm.k, g.x, g.y, g.rot, pm.move || undefined);
-                g.bad = !chk.ok; if (chk.ok) g.rot = chk.rot; if (!chk.ok && X.FURN[pm.k] && X.FURN[pm.k].staff && /擠不下/.test(chk.why || '')) showToast(chk.why);   // 雇員一間最多 12 位 rHint(chk.ok ? (wallSwap() ? `掛${g.x === -1 ? '左' : '右'}邊的牆？按「放這裡」・也可以點另一面牆` : `「${X.FURN[pm.k].name}」放這裡？按「放這裡」`) : chk.why, !chk.ok);
+                g.bad = !chk.ok; if (chk.ok) g.rot = chk.rot; if (!chk.ok && X.FURN[pm.k] && X.FURN[pm.k].staff && /擠不下/.test(chk.why || '')) showToast(chk.why);   /* 雇員一間最多 12 位 */ rHint(chk.ok ? (wallSwap() ? `掛${g.x === -1 ? '左' : '右'}邊的牆？按「放這裡」・也可以點另一面牆` : `「${X.FURN[pm.k].name}」放這裡？按「放這裡」`) : chk.why, !chk.ok);
             }
             // 雇員講話的泡泡（2026-12-11）：跟著那一位的頭頂（他講話時停下來，3 秒後消失）
             // 第一輪審稿：左邊一張這位雇員的放大立繪（同一套畫法、他的髮型膚色），右邊名字和台詞；不蓋住右邊的＋／－／平
-            function staffSay(w) { staffBubble(w, X.FURN[w.key].name, XiaodaoStaff.talk(w, { guest: !!VISIT })); }
+            function staffSay(w) { staffBubble(w, X.FURN[w.key].name, XiaodaoStaff.talk(w, { guest: !!VISIT, butler: S.items.some(t => t.key === 'st4' && /^room:/.test(t.in || '')) })); }   // butler：這座島屋裡有沒有擺猛男管家（女將作客台詞看這個，2026-12-15）
             function staffBubble(w, name, line) {
                 let el = $('staffBub'); clearTimeout(bubT); cancelAnimationFrame(bubW && bubW.raf || 0);
                 if (!w) { if (el) el.hidden = true; bubW = null; return; }
@@ -2831,7 +2833,7 @@
                     body.innerHTML = `<div class="subk" style="flex-wrap:wrap">${cats.map(c => `<button type="button" class="stab ${c === fcat ? 'on' : ''}" data-fcat="${c}">${c}</button>`).join('')}</div>
                         <p class="sm" style="margin-top:6px">買了先放倉庫，進屋按「擺放」拿出來。一樣的會疊起來記數量。${fcat === '雇員' ? '簽了長約，包吃包住，不另外算薪水。擺在哪一格，就在那附近走來走去；點一下會講話。雇員也算在 600 件裡。' : fcat === '戶外' ? '擺在頂樓露台最好看，屋裡哪一間也都能擺。' : fcat === '更衣' ? '三樓衣帽間最搭，哪一間都能擺。' : fcat === '茶室' ? '擺在茶室最搭，哪一間都能擺。' : fcat === '庭園' ? '擺在和風庭園最好看，哪一間都能擺；錦鯉只能放進錦鯉池。' : ''}${fcat === '季節限定' ? '季節限定的家具只有當季買得到，買到的永遠留著，明年同一季再回來。' : ''}${X.level(S, 'house') < X.FURN_LUX_HOUSE ? `豪華的家具要先有「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」。` : ''}</p>` + keys.map(k => {
                         const f = X.FURN[k], c = fcol[k] || 0, i = X.furnInfo(S, k), have = S.items.filter(t => t.key === k).reduce((n, t) => n + (t.in === 'depot' ? t.qty : 1), 0), can = i.ok && money >= f.price;
-                        const label = !i.ok ? (i.nopond ? '要先有<br>錦鯉池' : f.tier === '豪華' && X.level(S, 'house') < X.FURN_LUX_HOUSE ? `要先有<br>「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」` : '買不了') : money < f.price ? '錢包不夠' : `${have ? '再買' : '買'}<br>${fmt(f.price)}`;
+                        const label = !i.ok ? (i.nopond ? '要先有<br>錦鯉池' : i.nosky ? '要先有<br>露台' : f.tier === '豪華' && X.level(S, 'house') < X.FURN_LUX_HOUSE ? `要先有<br>「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」` : '買不了') : money < f.price ? '錢包不夠' : `${have ? '再買' : '買'}<br>${fmt(f.price)}`;
                         return `<div class="row"><div class="thumb f">${furnImg(k, c, 66)}</div>
                             <div class="info"><p class="nm">${f.name}${have ? `<span class="sm" style="margin-left:6px">有 ${have}</span>` : ''}</p><p class="sm">${f.season ? X.SEASONS[f.season].name + '限定・' : ''}${f.tier}${f.note ? '・' + fnote(f) : ''}・${f.kind === 'pic' ? `寬 ${f.w} 格` : `${f.w}×${f.h} 格`}・${fmt(f.price)}</p>
                             ${f.colors.length > 1 ? `<p class="sm"><span class="cdots">${f.colors.map((cc, j) => `<button type="button" class="${j === c ? 'on' : ''}" style="background:${cc.sw}" data-fk="${k}" data-fc="${j}" aria-label="${cc.n}"></button>`).join('')}</span> ${f.colors[c].n}</p>` : ''}</div>
@@ -2928,7 +2930,7 @@
                 boat: { n: '船', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'dock'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
                 plane: { n: '飛機', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'airfield'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
                 rocket: { n: '火箭', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'launchpad'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
-                furn: { n: '家具', keys: () => X.FURN_KEYS.filter(k => ((FURN2_ON || !X.FURN[k].furn2) && (SCREEN_ON || !X.FURN[k].screen) && (STAFF_ON || !X.FURN[k].staff) && !((X.FURN[k].m6 || X.FURN[k].m7) && X.FURN[k].closed)) || S.items.some(t => t.key === k)), has: k => S.items.some(t => t.key === k), ico: k => furnImg(k, 0), how: '商店「家具」' },
+                furn: { n: '家具', keys: () => X.FURN_KEYS.filter(k => ((FURN2_ON || !X.FURN[k].furn2) && (SCREEN_ON || !X.FURN[k].screen) && (STAFF_ON || !X.FURN[k].staff && !X.FURN[k].staffGear) && (SET3_ON || !X.FURN[k].set3) && !((X.FURN[k].m6 || X.FURN[k].m7) && X.FURN[k].closed)) || S.items.some(t => t.key === k)), has: k => S.items.some(t => t.key === k), ico: k => furnImg(k, 0), how: '商店「家具」' },
                 cloth: { n: '衣服', keys: () => X.CLOTH_KEYS, has: k => S.items.some(t => t.key === k && t.qty > 0), ico: k => clIco(k, 0, 1), how: '商店「衣服」' },
                 coll: { n: '藏品', keys: () => X.COLL_KEYS, has: k => X.collCount(S, k) > 0, ico: k => coIco(k, 2), how: '扭蛋' },
             };

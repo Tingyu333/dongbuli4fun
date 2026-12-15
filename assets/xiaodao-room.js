@@ -210,11 +210,13 @@
     S.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; const ii = fl ? 8 - i : i; let col = ch === 't' ? fin : base; if (red.some(([jj, xx]) => jj === j && xx === i)) col = '#e0442e'; if (blk.some(([jj, xx]) => jj === j && xx === i)) col = '#2a2a2a'; P(a + ii, b + j, col); })); }
   // 雇員從正上方看（2026-12-11）：肩膀一圈制服的顏色、兩隻手、頭頂是髮色（sw）
   // 雇員從正上方看（2026-12-11；第一輪審稿：原本像一團深色橢圓）：頭頂一顆髮色的圓（左上亮、下緣露一點臉）＋兩邊肩膀制服的顏色（白、紅、黑、深藍看得出是哪一類），外面描一圈深色邊
+  // 光上身的猛男（2026-12-11 使用者要胸肌腹肌）：肩膀是膚色，加一點制服色看得出是誰（侍者白領子、調酒師兩邊黑背心、救生員下面露一點紅泳褲、管家黑燕尾服中間敞開）
+  const BARE_TOP = { st1: (dx, dy, sk) => dy < -.2 && Math.abs(dx) < 2.6 ? '#f6f3ec' : sk, st2: (dx, dy, sk) => Math.abs(dx) > 2.6 ? '#26282c' : sk, st3: (dx, dy, sk) => dy > 1.1 ? '#d2503a' : sk, st4: (dx, dy, sk) => Math.abs(dx) < 1.6 && dy > -.4 ? sk : '#26282c' };
   X.FURN_KEYS.forEach(k => { if (X.FURN[k].staff) FLAT6[k] = (R, w, h, sw) => { const S = root.XiaodaoStaff, p = S && S.ROLE[k] ? S.ROLE[k].pal : {}, v = X.FURN[k].colors.find(c => c.sw === sw) || X.FURN[k].colors[0], hair = v.hair || sw;
-    const body = p.V || p.T || '#f6f3ec', inHead = (x2, y) => { const dx = x2 + .5 - w / 2, dy = y + .5 - h * .5; return dx * dx + dy * dy <= 8.6; }, inBody = (x2, y) => { const dx = x2 + .5 - w / 2, dy = y + .5 - h * .56; return (dx / 4.7) ** 2 + (dy / 2.2) ** 2 <= 1; };
+    const body0 = p.V || p.T || '#f6f3ec', body = body0 === 'kimono' ? (v.kimono || '#5d6f86') : body0, inHead = (x2, y) => { const dx = x2 + .5 - w / 2, dy = y + .5 - h * .5; return dx * dx + dy * dy <= 8.6; }, inBody = (x2, y) => { const dx = x2 + .5 - w / 2, dy = y + .5 - h * .56; return (dx / 4.7) ** 2 + (dy / 2.2) ** 2 <= 1; };
     for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const dx = x2 + .5 - w / 2, dy = y + .5 - h / 2;
       if (inHead(x2, y)) R(x2, y, 1, 1, dy > 1.4 && Math.abs(dx) < 2 ? (v.skin || '#f2cfae') : dx + dy < -1.6 ? shade(hair, .3) : dx + dy > 1.6 ? shade(hair, -.15) : hair);   // 頭頂大一顆；下緣一點膚色（臉邊），第二輪審稿：救生員原本像紅色瓢蟲
-      else if (inBody(x2, y)) R(x2, y, 1, 1, dy < 0 ? shade(body, .1) : dx > 2 ? shade(body, -.14) : body);
+      else if (inBody(x2, y)) { const sk = v.skin || '#f2cfae', bc = BARE_TOP[k] ? BARE_TOP[k](dx, dy, sk) : body; R(x2, y, 1, 1, dy < 0 ? shade(bc, .1) : dx > 2 ? shade(bc, -.14) : bc); }
       else if ([[0, 1], [1, 0], [0, -1], [-1, 0]].some(([u, q]) => inHead(x2 + u, y + q) || inBody(x2 + u, y + q))) R(x2, y, 1, 1, '#3a2e26'); } }; });
   // 人工草皮從正上方看（跟斜看同一套顏色）：大片深淺、一根根草葉左上亮、右下一顆影子；ox、oy 是在畫布上的位置（顏色照畫布座標，才接得起來）
   function turfFlat(R, w, h, ox = 0, oy = 0) { for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const px = x2 + ox, py = y + oy, base = hash(Math.floor(px / 7) + 311, Math.floor(py / 7) + 97) > .62 ? '#667f3f' : '#6e8a46', hh = hash(px, py);
@@ -316,6 +318,7 @@
       const at = t => [r.x0 + t.at[0] * T, lay(t) === 'pic' ? 4 : TOP + t.at[1] * T];
       list.filter(t => lay(t) === 'rug').forEach(t => { const [a, b] = at(t); drawFurn(x, t.key, t.c, t.rot, a, b, night); });
       list.filter(t => lay(t) === 'obj' && !(opt.staff === 'anim' && X.FURN[t.key].staff)).sort((p, q) => p.at[1] - q.at[1] || (X.FURN[q.key].cells ? 1 : 0) - (X.FURN[p.key].cells ? 1 : 0)).forEach(t => { const [a, b] = at(t); drawFurn(x, t.key, t.c, t.rot, a, b, night, undefined, t.key === 'ot11' ? X.strJoin(s, r.id, t, opt.hide) : null); if (X.HOLD && X.HOLD[t.key] && X.HOLD[t.key].t === 'case') caseShow(x, s, t, a, b); });
+      list.filter(t => lay(t) === 'ceil').sort((p, q) => p.at[1] - q.at[1]).forEach(t => { const [a, b] = at(t); drawFurn(x, t.key, t.c, t.rot, a, b, night); });   // 掛天花板的（2026-12-15）：畫在地上的家具上面
       list.filter(t => lay(t) === 'pic').forEach(t => {
         if (X.picWest && X.picWest(t)) { const f = X.FURN[t.key], b = TOP + t.at[1] * T + 1, h = f.w * T - 2, col = (f.colors[t.c] || f.colors[0]).sw || '#b07f50'; x.fillStyle = '#3a3029'; x.fillRect(r.x0 - 1, b, 1, h); x.fillStyle = col; x.fillRect(r.x0, b, 2, h); x.fillStyle = 'rgba(255,255,255,.3)'; x.fillRect(r.x0, b, 2, 1); return; }   // 掛西牆的（2026-12-04）：平面圖從正上方看只看得到畫的側邊，畫成貼著西牆的一條
         const [a, b] = at(t); drawFurn(x, t.key, t.c, 0, a, b, night); });
