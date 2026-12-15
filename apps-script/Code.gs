@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-15a';
+var BACKEND_VERSION = '2026-12-15b';
 
 var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -1298,7 +1298,7 @@ function bonusClaim(input) {
 // Hongbao：A timestamp、B code、C sender（line_id）、D name、E avatar、F picture（發的時候的暱稱頭像）、G amount（總額）、H n（幾份）、I note、
 //          J left（還剩多少錢）、K left_n（還剩幾份）、L status（open／done 搶完／back 過期退回）、M expires、N refund（退回多少）、O mode（luck）
 // HongbaoClaims：A timestamp、B code、C line_id、D name、E avatar、F picture、G amount
-var HB_OPEN = false;
+var HB_OPEN = true;    // 2026-12-15 16:21 使用者說「上線，有問題再說」。改 false 就只有 VISIT_TESTERS 名單的人發得了（已經發出去的照樣能搶）
 var HB_HEADERS = ['timestamp', 'code', 'sender', 'name', 'avatar', 'picture', 'amount', 'n', 'note', 'left', 'left_n', 'status', 'expires', 'refund', 'mode'];
 var HB_CLAIM_HEADERS = ['timestamp', 'code', 'line_id', 'name', 'avatar', 'picture', 'amount'];
 var HB_MAX_N = 100;            // 一包最多分幾份

@@ -957,7 +957,7 @@
   - `rank.html` 的 `VISIT_OPEN = false`：關著的時候只有 `rank.html?preview` 才有「去逛逛」，連到 `xiaodao.html?visit=代號&beta`。
   - 後端 `apps-script/Code.gs` 的 `VISIT_OPEN = false`：關著的時候 `islandVisit` 只讓指令碼屬性 `VISIT_TESTERS` 裡的人過，其他人回「拜訪小島還沒開放」（`closed: true`）。
   - 開放時：三個都改 `true`，後端部署新版本；船票（分享連結）就不再帶 `&beta`。
-- **試玩名單 `VISIT_TESTERS`**：Apps Script 編輯器 →「專案設定」→「指令碼屬性」新增 `VISIT_TESTERS`，值是玩家代號（`playerKey()` 那 12 碼，admin 後台「玩家」每張卡片上「玩家代號」那串，可以用它搜尋），好幾個用逗號隔開（大寫、全形逗號、空白都認得）。不用重新部署，改了馬上生效。試的人用 `xiaodao.html?beta` 上自己的島，左上角就有「串門子」。
+- **試玩名單 `VISIT_TESTERS`**（**2026-12-15 搬到新後端以後在 D1 的 `kv` 表**：Cloudflare 後台 D1 → `dongbuli` → `kv` 表加一列 `key` = `VISIT_TESTERS`、`value` = 代號、`updated_at` 填個數字；改了馬上生效。以下是舊後端的做法）：Apps Script 編輯器 →「專案設定」→「指令碼屬性」新增 `VISIT_TESTERS`，值是玩家代號（`playerKey()` 那 12 碼，admin 後台「玩家」每張卡片上「玩家代號」那串，可以用它搜尋），好幾個用逗號隔開（大寫、全形逗號、空白都認得）。不用重新部署，改了馬上生效。試的人用 `xiaodao.html?beta` 上自己的島，左上角就有「串門子」。
 - **網址**：`xiaodao.html?visit=玩家代號`（`random` 或空的＝搭船隨便逛；`not=代號` 是換一座時不要又抽到的那座）。隨機抽到以後網址換成那座島的代號（`history.replaceState`），重新整理還是同一座。逛到自己的代號（自己的船票）直接回自己的島。
 - **入口三個**：
   - 身價・榜每個人右邊身價下面一顆「去逛逛」（至少 36px 高，自己那列沒有）。後端 `leaderboard` 的 `island` 多 `key`（玩家代號）。
