@@ -181,6 +181,25 @@ cd /Users/elite-tu/dongbuli4fun/worker && npx --yes wrangler@4 secret put GAME_A
 2. 把 `apps-script/Code.gs` 貼到 Apps Script，部署新版本（`2026-12-11a`）。admin 後台最下面「後端・況」會多出「寫入・量」和「D1 額度・試算」。
 3. 放著跑一週，看「D1 額度・試算」三行（請求數、讀取、寫入）是不是都沒變紅（一半以內）。
 
+## GitHub 自動部署（2026-12-15）
+
+`.github/workflows/worker-deploy.yml`：推到 `main`、動到 `worker/` 或 `apps-script/Code.gs`、`XiaodaoRules.gs` 時，GitHub 自己跑：
+
+1. `node tools/gen_rules.mjs --check`：`Code.gs`、`XiaodaoRules.gs` 改了卻沒重新產生，或快寫法那幾段（`FASTER`）要跟著改，就失敗、不部署。
+2. 動到 `worker/src` 裡自動產生（`rules.gen.js`、`xiaodao.gen.js`）以外的程式、或 `migrations/`，就**停下來不部署**：這種要在自己電腦跑上面「改了 `Code.gs` 之後」的新舊比對（要用有個資的匯出檔，不能放上 GitHub），沒問題再自己部署，或到 GitHub 的 Actions → `worker-deploy` → Run workflow，勾「已經在自己電腦跑過新舊比對」。資料表結構有改，部署前還要先跑 `d1 migrations apply`。
+3. 只改規則的資料（加家具、改價錢、開關）：重新產生的 `*.gen.js` 一起推上去，就自動 `wrangler deploy`。
+
+所以平常的流程：改 `Code.gs`／`xiaodao-rules.js` → `sh tools/xiaodao/rules_to_gas.sh`（小島規則才要）→ `cd worker && node tools/gen_rules.mjs` → 連同產生的檔一起 commit、push → 到 GitHub 的 Actions 看有沒有綠勾。
+
+### 第一次要設定的（只做一次，使用者做）
+
+1. Cloudflare 後台 → 右上角頭像 → My Profile → API Tokens → Create Token → 選範本「Edit Cloudflare Workers」→ 在 Permissions 多加一行「Account → D1 → Edit」（這個 Worker 綁了兩個 D1，範本預設沒有 D1 的權限，少了部署可能會失敗）→ Account Resources 選自己的帳號、Zone Resources 選 All zones → Continue → Create Token，**複製那串金鑰**（只顯示一次）。
+2. Cloudflare 後台 → Workers & Pages，右邊欄看得到 Account ID，複製。
+3. GitHub 的 `Tingyu333/dongbuli4fun` → Settings → Secrets and variables → Actions → New repository secret，放兩個：`CLOUDFLARE_API_TOKEN`（第 1 步的金鑰）、`CLOUDFLARE_ACCOUNT_ID`（第 2 步的編號）。
+4. 金鑰只放在 GitHub 的密鑰，**不要貼進程式碼、聊天或 issue**（repo 是公開的）。要作廢就回 Cloudflare 的 API Tokens 按 Roll 或 Delete。
+
+自己電腦部署（下面那段）照舊可以用，兩邊不衝突。
+
 ## 部署、重新部署
 
 改了 `src/index.js` 或 `wrangler.toml` 就要重新部署。wrangler 4 要 Node.js v22 以上（這台 Mac 2026-12-11 用 nvm 升到 v26 長期支援版，預設 `lts/*`）：
