@@ -119,6 +119,18 @@
         #sheet.on { opacity: 1; pointer-events: auto; }
         #sheet .sh { width: 100%; max-width: 28rem; max-height: 92vh; overflow-y: auto; overscroll-behavior: contain; background: rgb(var(--wabi-bg)); border-radius: .75rem .75rem 0 0; transform: translateY(100%); transition: transform .22s ease-out; }
         #sheet.on .sh { transform: none; }
+        /* 走勢圖放大（2026-12-15）：全螢幕，手指按住滑動看每個時間點 */
+        #big { position: fixed; inset: 0; z-index: 85; display: none; flex-direction: column; background: rgb(var(--wabi-bg)); padding: max(.9rem, env(safe-area-inset-top)) 0 max(.7rem, env(safe-area-inset-bottom)); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        #big.on { display: flex; }
+        #big .bh { display: flex; align-items: center; gap: .5rem; padding: 0 1rem; }
+        #big .bh p { margin: 0; }
+        #big .tabs { margin: .7rem 1rem 0; align-self: flex-start; }
+        #big .tabs button { padding: .35rem .6rem; }
+        #bRead { min-height: 2.4em; margin: .55rem 1rem 0; font-family: 'Noto Sans TC', sans-serif; font-size: .72rem; letter-spacing: .06em; line-height: 1.6; color: rgb(var(--wabi-text)); }
+        #bChart { flex: 1; min-height: 0; width: 100%; touch-action: none; cursor: crosshair; }
+        #big .hint { margin: .3rem 1rem 0; font-family: 'Noto Sans TC', sans-serif; font-size: .62rem; letter-spacing: .12em; color: rgb(var(--wabi-accent)); }
+        .zoom { display: block; margin: .15rem 0 0 auto; padding: .2rem 0; font-family: 'Noto Sans TC', sans-serif; font-size: .64rem; letter-spacing: .15em; color: rgb(var(--wabi-accent)); }
+        #chart { cursor: zoom-in; }
         .tabs { display: inline-flex; border: 1px solid rgb(var(--wabi-sub)); }
         .tabs button { padding: .3rem .75rem; font-family: 'Noto Sans TC', sans-serif; font-size: .68rem; letter-spacing: .12em; color: rgb(var(--wabi-accent)); }
         .tabs button.on { background: rgb(var(--wabi-dark)); color: rgb(var(--wabi-bg)); }
@@ -265,6 +277,18 @@
     </footer>
 
     <!-- 底部面板：一種紀念幣的走勢、買賣 -->
+    <div id="big" role="dialog" aria-modal="true" aria-label="走勢圖放大">
+        <div class="bh">
+            <canvas id="bCoin" style="width:28px;height:28px"></canvas>
+            <p id="bName" class="text-wabi-dark tracking-widest"></p>
+            <p id="bPx" class="num"></p>
+            <button type="button" data-big-close class="ml-auto text-xs font-sans tracking-widest text-stone-400 px-2 py-1">收起</button>
+        </div>
+        <div class="tabs"><button type="button" data-brange="h1">1 小時</button><button type="button" data-brange="h4">4 小時</button><button type="button" data-brange="d1" class="on">1 日</button><button type="button" data-brange="d7">7 日</button><button type="button" data-brange="d30">30 日</button></div>
+        <p id="bRead" class="num"></p>
+        <canvas id="bChart"></canvas>
+        <p class="hint">手指按住圖左右滑，看每個時間點的價格</p>
+    </div>
     <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sName">
         <div class="sh">
             <div class="px-5 pt-5 pb-3 border-b border-stone-200">
@@ -285,7 +309,8 @@
                     <div class="tabs"><button type="button" data-range="1" class="on">1 日</button><button type="button" data-range="7">7 日</button><button type="button" data-range="30">30 日</button></div>
                     <p id="sRange" class="ml-auto pl-3 text-[10px] font-sans tracking-widest text-stone-400 text-right"></p>
                 </div>
-                <canvas id="chart" class="mt-2 w-full" style="height:150px"></canvas>
+                <canvas id="chart" class="mt-2 w-full" style="height:150px" data-big-open></canvas>
+                <button type="button" class="zoom" data-big-open>放大看 ›</button>
             </div>
             <div id="sTrade" class="pt-2">
                 <div class="mode px-5"><button type="button" data-mode="spot" class="on">直接買</button><button type="button" data-mode="lev">放大倍數</button></div>
@@ -699,38 +724,149 @@
         }
 
         // ---- 底部面板 ----
-        async function chart() {
-            const key = cur; if (!key || !P[key] || !P[key].listed) return;
-            const c = coinMeta(key), i = P[key].idx, j = idx15(i);
-            // 1 日：每分鐘的檔、每 5 分鐘一點；7 日、30 日：15 分鐘的檔（最後補上現在的價格）
-            const a = range === 1 ? await closes(key, i - DAY, i, 5) : (await closes(key, j - range * 96, j, range === 7 ? 2 : 8, false)).concat(j >= 0 ? [P[key].price] : []);
-            if (key !== cur) return;
-            const cv = $('chart'), d = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
-            if (!w || a.length < 2) return;
-            cv.width = w * d; cv.height = h * d; const x = cv.getContext('2d'); x.scale(d, d);
-            const mine = M ? M.pos.filter(p => p.key === key) : [];
+        // 走勢圖的區間：fine＝1 分鐘的檔，不然是 15 分鐘的；step＝每幾根取一點
+        const RANGES = {
+            1: { m: DAY, fine: 1, step: 5, lb: '1 日', ago: '24 小時前' }, 7: { m: DAY * 7, step: 2, lb: '7 日', ago: '7 天前' }, 30: { m: DAY * 30, step: 8, lb: '30 日', ago: '30 天前' },
+            h1: { m: 60, fine: 1, step: 1, lb: '1 小時', ago: '1 小時前' }, h4: { m: 240, fine: 1, step: 1, lb: '4 小時', ago: '4 小時前' }, d1: { m: DAY, fine: 1, step: 2, lb: '1 日', ago: '24 小時前' },
+            d7: { m: DAY * 7, step: 1, lb: '7 日', ago: '7 天前', day: 1 }, d30: { m: DAY * 30, step: 4, lb: '30 日', ago: '30 天前', day: 1 },
+        };
+        // 一段走勢：v 價格、t 每一點的時間（毫秒）
+        async function series(key, r) {
+            const c = coinMeta(key), R = RANGES[r], i = P[key].idx, j = idx15(i);
+            if (R.fine) {
+                const v = await closes(key, i - R.m, i, R.step);
+                return { v, t: v.map((_, n) => idxMs(c, i - (v.length - 1 - n) * R.step)) };
+            }
+            const v = await closes(key, j - R.m / 15, j, R.step, false), t = v.map((_, n) => idxMs(c, (j - (v.length - 1 - n) * R.step) * 15 + 14));
+            if (j >= 0) { v.push(P[key].price); t.push(idxMs(c, i)); }
+            return { v, t };
+        }
+        const p2 = n => String(n).padStart(2, '0');
+        const tl = (ms, date, time = true) => { const d = new Date(ms); return (date ? `${d.getMonth() + 1}/${d.getDate()}` : '') + (date && time ? ' ' : '') + (time ? `${p2(d.getHours())}:${p2(d.getMinutes())}` : ''); };
+        // 自己的單、持有畫成橫線：[價格, 顏色, 字]
+        function myLines(key, big) {
+            const ink = themeColor('--wabi-accent'), out = [];
+            if (!M) return out;
+            M.pos.filter(p => p.key === key).forEach(p => { out.push([p.e, ink, '下單'], [p.liq, UP, '爆']); if (big && p.tp) out.push([p.tp, DOWN, '目標']); });
+            const h = big && M.hold.find(x => x.key === key);
+            if (h && h.u) { out.push([h.cost / h.u, ink, '成本']); if (h.tp) out.push([h.tp, DOWN, '目標']); }
+            return out;
+        }
+        // 畫走勢圖（小圖、放大的共用）；回傳排版給手指對位置用
+        function plot(cv, s, key, o = {}) {
+            const a = s.v, d = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight, big = !!o.big;
+            if (!w || !h || a.length < 2) return null;
+            if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+            const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, h);
             let lo = Math.min(...a), hi = Math.max(...a);
             const pad = (hi - lo) * 0.08 || hi * 0.01; lo -= pad; hi += pad;
-            const L = 46, B = h - 16, T = 6, Y = v => B - (v - lo) / (hi - lo) * (B - T), X = j => L + j / (a.length - 1) * (w - L - 4);
-            const ink = themeColor('--wabi-accent'), sub = themeColor('--wabi-sub');
-            x.font = '10px "Noto Sans TC", sans-serif'; x.fillStyle = ink; x.textAlign = 'right';
-            [hi - pad, (hi + lo) / 2, lo + pad].forEach(v => { x.fillText(pf(key, v), L - 5, Y(v) + 3); x.strokeStyle = sub; x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(w, Y(v)); x.stroke(); });
+            const ink = themeColor('--wabi-accent'), sub = themeColor('--wabi-sub'), txt = themeColor('--wabi-text');
+            x.font = `${big ? 11 : 10}px "Noto Sans TC", sans-serif`;
+            const nt = big ? 5 : 3, ticks = Array.from({ length: nt }, (_, n) => hi - pad - (hi - lo - 2 * pad) * n / (nt - 1));
+            const L = big ? Math.ceil(Math.max(...ticks.map(v => x.measureText(pf(key, v)).width))) + 14 : 46, RT = big ? 12 : 4;
+            const B = h - (big ? 22 : 16), T = big ? 14 : 6, Y = v => B - (v - lo) / (hi - lo) * (B - T), X = j => L + j / (a.length - 1) * (w - L - RT);
+            x.fillStyle = ink; x.textAlign = 'right';
+            ticks.forEach(v => { x.fillText(pf(key, v), L - 6, Y(v) + 3); x.strokeStyle = sub; x.lineWidth = 1; x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(w - RT, Y(v)); x.stroke(); });
             x.textAlign = 'center';
-            [[0, range === 1 ? '24 小時前' : `${range} 天前`], [a.length - 1, '現在']].forEach(([j, t]) => x.fillText(t, Math.min(Math.max(X(j), L + 24), w - 18), h - 3));
-            // 自己的單：下單價（虛線）、爆倉價（朱色虛線），在畫面範圍裡才畫
-            mine.forEach(p => [[p.e, ink, '下單'], [p.liq, UP, '爆']].forEach(([v, col, t]) => {
-                if (v < lo || v > hi) return;
-                x.setLineDash([3, 3]); x.strokeStyle = col; x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(w, Y(v)); x.stroke(); x.setLineDash([]);
-                x.fillStyle = col; x.textAlign = 'right'; x.fillText(t, w - 2, Y(v) - 3);
-            }));
+            if (big) {
+                const R = RANGES[o.r];
+                [0, 1 / 3, 2 / 3, 1].forEach(f => { const j = Math.round(f * (a.length - 1)); x.strokeStyle = sub; x.beginPath(); x.moveTo(X(j), T); x.lineTo(X(j), B); x.stroke(); x.fillText(f === 1 ? '現在' : tl(s.t[j], R.day, !R.day), Math.min(Math.max(X(j), L + 20), w - RT - 16), h - 6); });
+            } else[[0, RANGES[o.r].ago], [a.length - 1, '現在']].forEach(([j, t]) => x.fillText(t, Math.min(Math.max(X(j), L + 24), w - 18), h - 3));
+            // 自己的單：在畫面範圍裡才畫
+            // 放大的時候字墊一塊紙色的底，太靠近上一個字就改寫在左邊
+            const tags = [];
+            myLines(key, big).filter(([v]) => v >= lo && v <= hi).sort((p, q) => q[0] - p[0]).forEach(([v, col, t]) => {
+                x.setLineDash([3, 3]); x.strokeStyle = col; x.lineWidth = 1; x.beginPath(); x.moveTo(L, Y(v)); x.lineTo(w - RT, Y(v)); x.stroke(); x.setLineDash([]);
+                const tx = big ? `${t} ${pf(key, v)}` : t, tw = x.measureText(tx).width, ty = Y(v) - 3;
+                const left = big && tags.some(q => !q.left && Math.abs(q.y - ty) < 14), tx0 = left ? L + 4 : w - RT - 2 - tw;
+                tags.push({ y: ty, left, tx, tx0, tw, col });
+            });
+            const drawTags = () => tags.forEach(g => {
+                if (big) { x.fillStyle = themeColor('--wabi-bg'); x.globalAlpha = .85; x.fillRect(g.tx0 - 3, g.y - 11, g.tw + 6, 14); x.globalAlpha = 1; }
+                x.fillStyle = g.col; x.textAlign = 'left'; x.fillText(g.tx, g.tx0, g.y);
+            });
             const col = toneColor(a[a.length - 1] - a[0]) || ink;
             const g = x.createLinearGradient(0, T, 0, B); g.addColorStop(0, col + '33'); g.addColorStop(1, col + '00');
             x.beginPath(); a.forEach((v, j) => j ? x.lineTo(X(j), Y(v)) : x.moveTo(X(j), Y(v)));
             x.lineTo(X(a.length - 1), B); x.lineTo(X(0), B); x.closePath(); x.fillStyle = col.startsWith('#') ? g : 'transparent'; x.fill();
-            x.beginPath(); a.forEach((v, j) => j ? x.lineTo(X(j), Y(v)) : x.moveTo(X(j), Y(v))); x.strokeStyle = col; x.lineWidth = 1.6; x.stroke();
+            x.beginPath(); a.forEach((v, j) => j ? x.lineTo(X(j), Y(v)) : x.moveTo(X(j), Y(v))); x.strokeStyle = col; x.lineWidth = big ? 1.8 : 1.6; x.stroke();
             x.beginPath(); x.arc(X(a.length - 1), Y(a[a.length - 1]), 3.5, 0, 7); x.fillStyle = col; x.fill();
-            $('sRange').textContent = `${range} 日最高 ${pf(key, Math.max(...a))}・最低 ${pf(key, Math.min(...a))}`;
+            drawTags();
+            if (big) {
+                // 最高、最低點
+                const iH = a.indexOf(Math.max(...a)), iL = a.indexOf(Math.min(...a));
+                x.fillStyle = txt;
+                [[iH, '高', -6], [iL, '低', 13]].forEach(([j, t, dy]) => {
+                    const tx = `${t} ${pf(key, a[j])}`, tw = x.measureText(tx).width, px = Math.min(Math.max(X(j), L + tw / 2 + 2), w - RT - tw / 2 - 2);
+                    x.textAlign = 'center'; x.fillText(tx, px, Y(a[j]) + dy);
+                });
+                // 手指的位置
+                if (o.hover != null) {
+                    const j = o.hover, px = X(j), py = Y(a[j]);
+                    x.strokeStyle = txt; x.lineWidth = 1; x.beginPath(); x.moveTo(px, T); x.lineTo(px, B); x.stroke();
+                    x.setLineDash([2, 3]); x.beginPath(); x.moveTo(L, py); x.lineTo(w - RT, py); x.stroke(); x.setLineDash([]);
+                    x.beginPath(); x.arc(px, py, 4.5, 0, 7); x.fillStyle = col; x.fill(); x.strokeStyle = themeColor('--wabi-bg'); x.lineWidth = 1.5; x.stroke();
+                    const tx = pf(key, a[j]), tw = x.measureText(tx).width + 8;
+                    x.fillStyle = txt; x.fillRect(L - tw - 2, py - 8, tw, 16); x.fillStyle = themeColor('--wabi-bg'); x.textAlign = 'center'; x.fillText(tx, L - 2 - tw / 2, py + 4);
+                }
+            }
+            return { L, RT, w, n: a.length };
         }
+        async function chart() {
+            const key = cur; if (!key || !P[key] || !P[key].listed) return;
+            const s = await series(key, range);
+            if (key !== cur) return;
+            if (!plot($('chart'), s, key, { r: range })) return;
+            $('sRange').textContent = `${range} 日最高 ${pf(key, Math.max(...s.v))}・最低 ${pf(key, Math.min(...s.v))}`;
+        }
+        // ---- 放大的走勢圖 ----
+        let bigOn = false, bR = 'd1', bS = null, bLay = null, bHover = null;
+        function openBig() {
+            if (!cur || !P[cur] || !P[cur].listed) return;
+            bigOn = true; bHover = null; bS = null; $('big').classList.add('on');
+            $('bName').textContent = INFO[cur].name;
+            requestAnimationFrame(() => { coinDraw($('bCoin'), cur); bigChart(); });
+        }
+        function closeBig() { bigOn = false; bS = null; $('big').classList.remove('on'); }
+        async function bigChart() {
+            const key = cur; if (!bigOn || !key || !P[key] || !P[key].listed) return;
+            const p = P[key], c = chg(key);
+            $('bPx').innerHTML = `<span style="color:${toneColor(c)}">${pf(key, p.price)}</span> <span class="text-[11px]" style="color:${toneColor(c)}">${arrow(c)} ${Math.abs(c * 100).toFixed(2)}%</span>`;
+            const r = bR, s = await series(key, r);
+            if (!bigOn || key !== cur || r !== bR) return;
+            if (bHover != null && bS && bS.v.length !== s.v.length) bHover = null;
+            bS = s; drawBig();
+        }
+        function drawBig() {
+            if (!bS) return;
+            const key = cur, v = bS.v, R = RANGES[bR];
+            if (bHover != null) bHover = Math.min(bHover, v.length - 1);
+            bLay = plot($('bChart'), bS, key, { big: 1, r: bR, hover: bHover });
+            const f = q => (q >= 0 ? '+' : '−') + Math.abs(q * 100).toFixed(2) + '%', col = q => toneColor(q) || 'inherit';
+            if (bHover != null) {
+                const q = v[bHover] / v[0] - 1, q2 = v[v.length - 1] / v[bHover] - 1;
+                $('bRead').innerHTML = `<b>${tl(bS.t[bHover], true)}</b>　<b style="font-size:.85rem">${pf(key, v[bHover])}</b><br>比 ${R.ago} <span style="color:${col(q)}">${f(q)}</span>・到現在 <span style="color:${col(q2)}">${f(q2)}</span>`;
+            } else {
+                const q = v[v.length - 1] / v[0] - 1;
+                $('bRead').innerHTML = `${R.lb}　最高 <b>${pf(key, Math.max(...v))}</b>・最低 <b>${pf(key, Math.min(...v))}</b><br>這段 <span style="color:${col(q)}">${f(q)}</span>（${tl(bS.t[0], true)} 到現在）`;
+            }
+        }
+        function bigTouch(e) {
+            if (!bLay) return;
+            const r = $('bChart').getBoundingClientRect(), f = (e.clientX - r.left - bLay.L) / (bLay.w - bLay.L - bLay.RT);
+            const j = Math.round(Math.min(1, Math.max(0, f)) * (bLay.n - 1));
+            if (j !== bHover) { bHover = j; drawBig(); }
+        }
+        (() => {
+            const cv = $('bChart');
+            cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch (x) { } bigTouch(e); });
+            cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) bigTouch(e); });
+            const off = e => { if (bHover != null) { bHover = null; drawBig(); } };
+            cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') off(); });
+            cv.addEventListener('pointercancel', off);
+            cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') off(); });
+            cv.addEventListener('contextmenu', e => e.preventDefault());
+        })();
         const money = id => Math.max(0, Math.floor(Number(String($(id).value).replace(/[^\d.]/g, '')) || 0));
         function renderSheet() {
             const key = cur; if (!key) return;
@@ -781,10 +917,10 @@
             $('sCoin').dataset.key = '';
             $('sheet').classList.add('on'); renderSheet(); requestAnimationFrame(() => { chart(); coinDraw($('sCoin'), key); coinShine($('sCoin'), key, false); });
         }
-        function closeSheet() { $('sheet').classList.remove('on'); cur = null; }
+        function closeSheet() { closeBig(); $('sheet').classList.remove('on'); cur = null; }
         function render() {
             renderStatus(); renderSlips(); renderAcct(); renderBoard(); renderStmt();
-            if (cur) { renderSheet(); chart(); }
+            if (cur) { renderSheet(); chart(); if (bigOn) bigChart(); }
         }
         function bigStamp(text, sub, grey, boom) {
             const st = $('bigStamp'), s = st.querySelector('.s');
@@ -881,6 +1017,10 @@
             const t = e.target;
             if (t.closest('[data-login]')) return Line.login();
             const row = t.closest('.row[data-key]'); if (row) return openSheet(row.dataset.key);
+            if (t.closest('[data-big-close]')) return closeBig();
+            if (t.closest('[data-big-open]')) return openBig();
+            const br = t.closest('[data-brange]');
+            if (br) { bR = br.dataset.brange; bHover = null; document.querySelectorAll('[data-brange]').forEach(x => x.classList.toggle('on', x === br)); return bigChart(); }
             if (t.id === 'sheet' || t.closest('[data-close]')) return closeSheet();
             const rg = t.closest('[data-range]');
             if (rg) { range = Number(rg.dataset.range); document.querySelectorAll('[data-range]').forEach(x => x.classList.toggle('on', x === rg)); return chart(); }
@@ -919,7 +1059,7 @@
             document.querySelectorAll(`[data-add-amt="${inp.dataset.addAmt}"]`).forEach(el => { if (el !== inp) el.value = inp.value; });
         });
         $('mar').addEventListener('input', renderSheet);
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) closeSheet(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (bigOn) closeBig(); else if (cur) closeSheet(); } });
         Wallet.on(type => {
             if (type === 'login') { setTimeout(pull, 1500); render(); }
             else if (type === 'logout') { M = null; notes = []; try { localStorage.removeItem('dongbuli-coin'); } catch (e) { } render(); }
@@ -927,7 +1067,7 @@
         });
         document.addEventListener('visibilitychange', () => { if (!document.hidden && META) pull(); });
         window.addEventListener('pageshow', e => { if (e.persisted && META) pull(); });
-        window.addEventListener('resize', () => { if (META) { renderBoard(); if (cur) chart(); } });
+        window.addEventListener('resize', () => { if (META) { renderBoard(); if (cur) chart(); if (bigOn) drawBig(); } });
 
         render();
         // 字型載好之後重畫一次（丼幣的「丼」字要等 Noto Serif TC）
