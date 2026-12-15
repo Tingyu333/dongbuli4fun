@@ -75,9 +75,9 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-14c';
+var BACKEND_VERSION = '2026-12-15a';
 
-var LOCKED_TYPES = { jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
+var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
 function withLock(fn) {
   var lock = LockService.getScriptLock();
@@ -158,6 +158,10 @@ function route(type, input) {
     if (type === 'adminLogin') return adminLogin(input);
     if (type === 'bonusClaim') return bonusClaim(input);
     if (type === 'jubaoDraw') return jubaoDraw(input);
+    if (type === 'hbSend') return hbSend(input);   // 紅包・發（2026-12-15）
+    if (type === 'hbOpen') return hbOpen(input);
+    if (type === 'hbGrab') return hbGrab(input);
+    if (type === 'hbMine') return hbMine(input);
     if (type === 'jubaoStatus') return jubaoStatus(input);
     if (type === 'lineLogin') return lineLogin(input);
     if (type === 'lineLogout') return lineLogout(input);
@@ -1286,6 +1290,186 @@ function bonusClaim(input) {
   return out;
 }
 
+// --- 紅包・發（2026-12-15，玩家用自己錢包的錢發紅包，hongbao.html）---
+// 使用者定的：拼手氣（每份金額隨機）、一包不設上限（錢包有多少都能發）、發出去算「花掉」上花錢・榜；沒領完的 24 小時後退回發的人（使用者沒選，先這樣做）。
+// 發的時候錢直接從帳號扣（spent 也加），網頁拿回來的錢包 Wallet.adopt()；搶到的直接加進帳號（earned.hongbao）。退回的時候 spent 扣回來。
+// 自己不能搶自己的（不然發給自己就能刷花錢・榜）。一個 LINE 帳號一包只能搶一次。要 LINE 登入。
+// 還沒開放（HB_OPEN = false）的時候只有指令碼屬性 VISIT_TESTERS 名單的人發得了；連結拿到的人照樣搶得了（反正只有名單的人發得出來）。
+// Hongbao：A timestamp、B code、C sender（line_id）、D name、E avatar、F picture（發的時候的暱稱頭像）、G amount（總額）、H n（幾份）、I note、
+//          J left（還剩多少錢）、K left_n（還剩幾份）、L status（open／done 搶完／back 過期退回）、M expires、N refund（退回多少）、O mode（luck）
+// HongbaoClaims：A timestamp、B code、C line_id、D name、E avatar、F picture、G amount
+var HB_OPEN = false;
+var HB_HEADERS = ['timestamp', 'code', 'sender', 'name', 'avatar', 'picture', 'amount', 'n', 'note', 'left', 'left_n', 'status', 'expires', 'refund', 'mode'];
+var HB_CLAIM_HEADERS = ['timestamp', 'code', 'line_id', 'name', 'avatar', 'picture', 'amount'];
+var HB_MAX_N = 100;            // 一包最多分幾份
+var HB_HOURS = 24;             // 幾小時沒搶完就退回
+var HB_SEND_PER_HOUR = 30;     // 一個人每小時最多發幾包
+var HB_GRAB_PER_HOUR = 120;    // 一個人每小時最多搶幾次（含搶不到的）
+var HB_LIST = 20;              // 我的紅包：發的、搶到的各列最近幾包
+function hbSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Hongbao');
+  if (!sheet) { sheet = ss.insertSheet('Hongbao'); sheet.appendRow(_w1(HB_HEADERS, 'hbSheet')); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function hbClaimSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('HongbaoClaims');
+  if (!sheet) { sheet = ss.insertSheet('HongbaoClaims'); sheet.appendRow(_w1(HB_CLAIM_HEADERS, 'hbClaimSheet')); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function hbRows() {
+  var rows = hbSheet().getDataRange().getValues()._rc('hbRows'), out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i]; if (!r[1]) continue;
+    out.push({ row: i + 1, at: r[0], code: String(r[1]), sender: String(r[2]), name: String(r[3] || '旅人'), avatar: String(r[4] || ''), picture: String(r[5] || ''),
+      amount: Number(r[6]) || 0, n: Number(r[7]) || 1, note: String(r[8] || ''), left: Number(r[9]) || 0, leftN: Number(r[10]) || 0,
+      status: String(r[11] || 'open'), expires: r[12] instanceof Date ? r[12].getTime() : Number(r[12]) || 0, refund: Number(r[13]) || 0, mode: String(r[14] || 'luck') });
+  }
+  return out;
+}
+function hbClaimRows() {
+  var rows = hbClaimSheet().getDataRange().getValues()._rc('hbClaimRows'), out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i]; if (!r[1]) continue;
+    out.push({ at: r[0], code: String(r[1]), lineId: String(r[2]), name: String(r[3] || '旅人'), avatar: String(r[4] || ''), picture: String(r[5] || ''), amount: Number(r[6]) || 0 });
+  }
+  return out;
+}
+function hbIso(t) { return t instanceof Date ? t.toISOString() : t ? new Date(t).toISOString() : ''; }
+// 給網頁看的一包：不回任何人的 line_id。搶完了標手氣最佳（同額取先搶的）
+function hbView(h, claims, me) {
+  var list = claims.filter(function (c) { return c.code === h.code; });
+  var expired = h.status === 'open' && h.expires <= Date.now();
+  var best = -1;
+  if (h.status === 'done' && list.length > 1) list.forEach(function (c, i) { if (best < 0 || c.amount > list[best].amount) best = i; });
+  var mine = list.filter(function (c) { return me && c.lineId === me; })[0];
+  return { code: h.code, name: h.name, avatar: h.avatar, picture: h.picture, amount: h.amount, n: h.n, note: h.note, leftN: h.leftN,
+    status: expired ? 'expired' : h.status, at: hbIso(h.at), expires: hbIso(h.expires), refund: h.refund, own: !!me && h.sender === me,
+    mine: mine ? mine.amount : null,
+    claims: list.map(function (c, i) { return { name: c.name, avatar: c.avatar, picture: c.picture, amount: c.amount, at: hbIso(c.at), best: i === best, me: !!me && c.lineId === me }; }) };
+}
+function hbLimit(kind, lineId, max) {   // 每小時幾次；超過回 true
+  var cache = CacheService.getScriptCache(), key = 'lim:' + kind + ':' + lineId + ':' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var n = Number(cache.get(key) || 0);
+  if (n >= max) return true;
+  cache.put(key, String(n + 1), 3600);
+  return false;
+}
+function hbCanSend(lineId) { return HB_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 拼手氣：每次在 1 ～ 剩下平均的兩倍之間隨機（最後一份拿剩下的），每份至少 $1
+function hbShare(left, leftN) {
+  if (leftN <= 1) return left;
+  var cap = Math.floor(left / leftN * 2), share = Math.max(1, Math.floor(Math.random() * cap));
+  return Math.min(share, left - (leftN - 1));
+}
+// 過期沒搶完的：剩下的錢退回發的人（spent 扣回來），狀態改 back。回退了多少（沒退回 0）
+function hbExpire(h) {
+  if (h.status !== 'open' || h.expires > Date.now()) return 0;
+  var back = h.left, p = findPlayer(h.sender);
+  if (back > 0 && p) {
+    p.money = Math.min(WALLET_MAX, p.money + back);
+    p.spent = Math.max(0, p.spent - back);
+    writeWallet(p);
+  }
+  hbSheet().getRange(h.row, 10, 1, 3).setValues(_wv([[0, h.leftN, 'back']], 'hbExpire'));
+  hbSheet().getRange(h.row, 14).setValue(_w1(back, 'hbExpire'));
+  h.left = 0; h.status = 'back'; h.refund = back;
+  return back;
+}
+// 排程：全部過期的退回（舊後端的 cronBoard 叫；新後端在 worker 的排程一包一包叫 hbExpireCode）
+function hbExpireAll() {
+  var n = 0;
+  hbRows().forEach(function (h) { if (h.status === 'open' && h.expires <= Date.now()) { hbExpire(h); n++; } });
+  return n;
+}
+function hbExpireCode(code) {
+  var h = hbRows().filter(function (x) { return x.code === code; })[0];
+  return h ? hbExpire(h) : 0;
+}
+
+// 網頁：{ type: 'hbSend', session, amount（總額）, n（幾份）, note } → { result: 'success', code, hb, wallet }
+function hbSend(input) {
+  var lineId = input.session ? sessionUser(input.session) : null;
+  if (!lineId) return { result: 'unauthorized' };
+  if (!hbCanSend(lineId)) return { result: 'error', error: '紅包・發還沒開放' };
+  var amount = Math.floor(Number(input.amount)), n = Math.floor(Number(input.n));
+  var note = String(input.note == null ? '' : input.note).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 30);
+  if (!(n >= 1 && n <= HB_MAX_N)) return { result: 'error', error: '份數要 1 到 ' + HB_MAX_N };
+  if (!(amount >= n && amount <= WALLET_MAX)) return { result: 'error', error: '每份至少 $1，總額至少要跟份數一樣多' };
+  if (hbLimit('hbsend', lineId, HB_SEND_PER_HOUR)) return { result: 'error', error: '這小時發太多包了，晚點再發' };
+  var p = findPlayer(lineId);
+  if (!p) return { result: 'error', error: '找不到這個帳號的錢包，先去會員中心登入一次' };
+  if (p.money < amount) return { result: 'error', error: '錢包不夠', wallet: walletView(p) };
+  var who = visitWho(lineId), now = new Date();
+  var code = newBonusCode(hbRows().map(function (h) { return h.code; }));
+  p.money -= amount;
+  p.spent = Math.min(WALLET_MAX, p.spent + amount);
+  writeWallet(p);
+  var row = [now, code, lineId, asText(who.name), who.avatar, who.picture, amount, n, note ? asText(note) : '', amount, n, 'open', new Date(now.getTime() + HB_HOURS * 3600000), 0, 'luck'];
+  hbSheet().appendRow(_w1(row, 'hbSend'));
+  var h = { at: now, code: code, sender: lineId, name: who.name, avatar: who.avatar, picture: who.picture, amount: amount, n: n, note: note, left: amount, leftN: n, status: 'open', expires: now.getTime() + HB_HOURS * 3600000, refund: 0, mode: 'luck' };
+  return { result: 'success', code: code, hb: hbView(h, [], lineId), wallet: walletView(p) };
+}
+// 網頁：{ type: 'hbOpen', code, session? } → { result: 'success', hb } ／ missing。只讀，不用登入（先看是誰發的、剩幾份）
+function hbOpen(input) {
+  var code = cleanBonusCode(input.code), me = input.session ? sessionUser(input.session) : null;
+  var h = hbRows().filter(function (x) { return x.code === code; })[0];
+  if (!h) return { result: 'missing' };
+  return { result: 'success', hb: hbView(h, hbClaimRows(), me) };
+}
+// 網頁：{ type: 'hbGrab', session, code } → success { amount, hb, wallet } ／ claimed（搶過了）／ empty（搶完了）／ expired（過期退回了）／ self（自己發的）／ missing ／ error
+function hbGrab(input) {
+  var lineId = input.session ? sessionUser(input.session) : null;
+  if (!lineId) return { result: 'unauthorized' };
+  var code = cleanBonusCode(input.code);
+  if (hbLimit('hbgrab', lineId, HB_GRAB_PER_HOUR)) return { result: 'error', error: '這小時搶太多次了，晚點再來' };
+  var h = hbRows().filter(function (x) { return x.code === code; })[0];
+  if (!h) return { result: 'missing' };
+  var claims = hbClaimRows().filter(function (c) { return c.code === code; });
+  var view = function () { return hbView(h, claims, lineId); };
+  if (h.sender === lineId) return { result: 'self', hb: view() };
+  if (claims.some(function (c) { return c.lineId === lineId; })) return { result: 'claimed', hb: view() };
+  if (h.status === 'back' || (h.status === 'open' && h.expires <= Date.now())) return { result: 'expired', hb: view() };
+  if (h.status !== 'open' || h.leftN <= 0) return { result: 'empty', hb: view() };
+  var p = findPlayer(lineId);
+  if (!p) return { result: 'error', error: '找不到這個帳號的錢包，先去會員中心登入一次' };
+  var share = hbShare(h.left, h.leftN), who = visitWho(lineId), now = new Date();
+  h.left -= share; h.leftN -= 1; if (h.leftN <= 0) h.status = 'done';
+  hbSheet().getRange(h.row, 10, 1, 3).setValues(_wv([[h.left, h.leftN, h.status]], 'hbGrab'));
+  hbClaimSheet().appendRow(_w1([now, code, lineId, asText(who.name), who.avatar, who.picture, share], 'hbGrab'));
+  claims.push({ at: now, code: code, lineId: lineId, name: who.name, avatar: who.avatar, picture: who.picture, amount: share });
+  p.money = Math.min(WALLET_MAX, p.money + share);
+  p.earned = addEarned(p.earned, { hongbao: { times: 1, total: share, best: share } });
+  writeWallet(p);
+  return { result: 'success', amount: share, hb: view(), wallet: walletView(p) };
+}
+// 網頁：{ type: 'hbMine', session } → { result: 'success', sent: [hb…], got: [{ code, name, avatar, picture, note, amount, at }…], refunded, total（發出去總共，扣掉退回的）, open（發得了嗎）, wallet? }
+// 順便把自己過期的退回（refunded 退了多少；有退才回 wallet）
+function hbMine(input) {
+  var lineId = input.session ? sessionUser(input.session) : null;
+  if (!lineId) return { result: 'unauthorized' };
+  var all = hbRows(), claims = hbClaimRows(), refunded = 0;
+  all.filter(function (h) { return h.sender === lineId; }).forEach(function (h) { refunded += hbExpire(h); });
+  var byCode = {}; all.forEach(function (h) { byCode[h.code] = h; });
+  var sent = all.filter(function (h) { return h.sender === lineId; }).slice(-HB_LIST).reverse().map(function (h) { return hbView(h, claims, lineId); });
+  var got = claims.filter(function (c) { return c.lineId === lineId && byCode[c.code]; }).slice(-HB_LIST).reverse().map(function (c) {
+    var h = byCode[c.code];
+    return { code: c.code, name: h.name, avatar: h.avatar, picture: h.picture, note: h.note, amount: c.amount, at: hbIso(c.at) };
+  });
+  var total = all.reduce(function (t, h) { return t + (h.sender === lineId ? h.amount - h.refund : 0); }, 0);   // 發出去的總共（扣掉退回的），會員中心「花掉」拆帳用
+  var out = { result: 'success', sent: sent, got: got, refunded: refunded, total: total, open: hbCanSend(lineId) };
+  if (refunded > 0) { var p = findPlayer(lineId); if (p) out.wallet = walletView(p); }
+  return out;
+}
+// 花錢・榜：每個人發出去的紅包（扣掉退回的）。{ line_id: 金額 }
+function hbSpent() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Hongbao'), out = {};
+  if (!sheet || sheet.getLastRow() < 2) return out;
+  sheet.getRange(2, 1, sheet.getLastRow() - 1, 14).getValues()._rc('hbSpent').forEach(function (r) {
+    var id = String(r[2] || ''); if (id) out[id] = (out[id] || 0) + (Number(r[6]) || 0) - (Number(r[13]) || 0);
+  });
+  return out;
+}
+
 // --- 聚寶盆（2026-12-08）：有道具的人每天免費刮一張票價 $100,000 的刮刮樂 ---
 // 刮刮樂本身是純前端，但這張是白拿的，開獎放後端：一個帳號一天（台灣時間）一張，錢直接加進帳號（earned.jubao），網頁照開出來的獎金畫票面讓人刮。
 // 獎金表：回收率 88%（跟其他刮刮樂差不多），中獎率約 64%；表要跟 scratch.html 的 GAMES.jubao.table 一樣（網頁的獎金表、機率顯示用那份）。
@@ -2086,7 +2270,7 @@ function buildBoard() {
   var st = loadBoardState();
   var washBest = boardScan(st, 'Washes'), cleanBest = boardScan(st, 'Cleans'), wifis = boardScan(st, 'Wifis'), served = boardScan(st, 'Zaocans'), ships = boardScan(st, 'Ships'), desserts = boardScan(st, 'Desserts'), stacks = boardScan(st, 'Stacks'), mines = boardScan(st, 'Mines'), fishes = boardScan(st, 'Fishes');
   try { saveBoardState(st); } catch (e) { console.warn('Board 分頁存不進去：' + e); }
-  var rows = playersSheet().getDataRange().getValues()._rc('buildBoard'), out = [], cos = companyBoard(), isl = islandBoard();
+  var rows = playersSheet().getDataRange().getValues()._rc('buildBoard'), out = [], cos = companyBoard(), isl = islandBoard(), hbs = hbSpent();
   for (var i = 1; i < rows.length; i++) {
     var id = String(rows[i][1] || '');
     if (!id) continue;
@@ -2123,8 +2307,8 @@ function buildBoard() {
     try { gd = JSON.parse(rows[i][8] || '{}') || {}; } catch (e) { }
     try { shop = JSON.parse(rows[i][9] || '{}') || {}; } catch (e) { }
     var num = function (v) { v = Number(v); return isFinite(v) && v > 0 ? Math.round(v) : 0; };
-    var sp = { total: num(rows[i][5]), shop: num(shop.spent), donate: num(gd.donated), lamp: num(gd.lit), company: co ? co.paid : 0, island: il ? il.paid : 0 };
-    sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island);   // 小島用錢包買的也不算刮刮樂（2026-12-01）   // 公司用錢包付的（簽約金、設備、加班費…，存檔的 paid）不算刮刮樂（2026-11-26）
+    var sp = { total: num(rows[i][5]), shop: num(shop.spent), donate: num(gd.donated), lamp: num(gd.lit), company: co ? co.paid : 0, island: il ? il.paid : 0, hongbao: Math.max(0, hbs[id] || 0) };   // hongbao：發出去的紅包（2026-12-15）
+    sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island - sp.hongbao);   // 發紅包也不算刮刮樂（2026-12-15）   // 小島用錢包買的也不算刮刮樂（2026-12-01）   // 公司用錢包付的（簽約金、設備、加班費…，存檔的 paid）不算刮刮樂（2026-11-26）
     sp.won = num((earned.scratch || {}).total) + num((earned.caishen || {}).total);  // 刮中的（含財神加碼）
     if (!x.n && !c.n && !fm.n && !wf.n && !zc.n && !sh.n && !ds.n && !sk.n && !mn.n && !fi.n && x.best == null && c.best == null && !sp.total && !co && !il) continue;
     // 有暱稱、指定頭像就用它，沒有才用 LINE 的
@@ -5311,7 +5495,7 @@ function gaEcon() {
   };
 }
 var ECON_NAMES = { xitou: '坐洗・泡', clean: '房務・淨', farm: '菜園・拔', wifi: '蹭・網', zaocan: '早餐・煎', ship: '貨運・航', dessert: '甜點・轉', stack: '疊・巢', mine: '礦坑・挖', fish: '魚缸・養',
-  scratch: '刮刮樂', bonus: '紅包', caishen: '財神燈', insure: '保險', wish: '許願池', company: '公司・開', island: '小島收租', fair: '功德山廟會', steal: '前夫的外快', jubao: '聚寶盆' };
+  scratch: '刮刮樂', bonus: '紅包', caishen: '財神燈', insure: '保險', wish: '許願池', company: '公司・開', island: '小島收租', fair: '功德山廟會', steal: '前夫的外快', jubao: '聚寶盆', hongbao: '朋友的紅包' };
 
 // 真人工資：照紀錄分頁算（跟 econReport 一樣，但只回傳、不寫「對帳」分頁）。{ days?: 30 }
 function gaWage(input) {

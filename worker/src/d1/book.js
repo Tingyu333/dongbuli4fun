@@ -63,6 +63,9 @@ const COLS = {   // 試算表第幾欄 → [D1 欄位, 怎麼轉]
   Steals: { 0: ['created_at', ms], 1: ['id', text], 2: ['day', text], 3: ['host', text], 4: ['thief', text], 5: ['fac', text], 6: ['amount', whole], 7: ['perk', text] },
   SportMatches: { 0: ['id', text], 1: ['no', text], 2: ['date', text], 3: ['time', text], 4: ['start_at', ms], 5: ['venue', text], 6: ['home', text], 7: ['away', text], 8: ['status', text], 9: ['home_sets', setsOf], 10: ['away_sets', setsOf], 11: ['updated_at', ms], 12: ['manual', text] },
   Bets: { 0: ['created_at', ms], 1: ['id', text], 2: ['line_id', text], 3: ['match_id', text], 4: ['kind', text], 5: ['pick', text], 6: ['amount', whole], 7: ['status', text], 8: ['payout', whole], 9: ['settled_at', ms], 10: ['result', text] },
+  // 紅包・發（2026-12-15）
+  Hongbao: { 0: ['created_at', ms], 1: ['code', text], 2: ['sender', text], 3: ['name', text], 4: ['avatar', text], 5: ['picture', text], 6: ['amount', whole], 7: ['n', whole], 8: ['note', text], 9: ['left_amount', whole], 10: ['left_n', whole], 11: ['status', text], 12: ['expires_at', ms], 13: ['refund', whole], 14: ['mode', text] },
+  HongbaoClaims: { 0: ['created_at', ms], 1: ['code', text], 2: ['line_id', text], 3: ['name', text], 4: ['avatar', text], 5: ['picture', text], 6: ['amount', whole] },
 };
 // 玩家以外的分頁寫到哪張表。key：改舊的列時用哪幾欄找（沒寫的只能加新的列）；insert：加的時候要多檢查的；
 // guard：沒有跟著玩家的版本號一起擋的欄，寫的時候要還是剛才讀到的那個值，不然寫成 NULL 讓整包失敗、重讀（這幾欄都是 NOT NULL）
@@ -78,6 +81,9 @@ const TABLES = {
   // 道具庫：同名的還是剛才讀到的那幾個才能加
   PerkLib: { table: 'perk_lib', key: [1], insert: (db, v, sheet) => limited(db, 'perk_lib', 'PerkLib', v, sheet, [[2]]) },
   Bonuses: { table: 'bonuses', key: [1] },
+  // 紅包・發：剩多少錢、剩幾份、狀態寫的那一刻要還是剛才讀到的（很多人同時搶，第二個重讀就會拿到新的剩餘）；同一個人搶兩次撞唯一索引
+  Hongbao: { table: 'hongbao', key: [1], guard: [9, 10, 11] },
+  HongbaoClaims: { table: 'hongbao_claims' },
   Trades: { table: 'stock_trades' },
   CoinTrades: { table: 'coin_trades' },
   SportMatches: { table: 'sport_matches', key: [0] },

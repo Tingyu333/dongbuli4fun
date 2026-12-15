@@ -59,7 +59,7 @@ export async function wishList(env, input) {
 const BOARD_GAME = { Washes: 'wash', Cleans: 'clean', Wifis: 'wifi', Zaocans: 'zaocan', Ships: 'ship', Desserts: 'dessert', Stacks: 'stack', Mines: 'mine', Fishes: 'fish' };
 export async function leaderboard(env, input) {
   const me = input.session ? await sessionUser(env, input.session) : null;
-  const [p, e, b, s] = await env.DB.batch([
+  const [p, e, b, s, h] = await env.DB.batch([
     env.DB.prepare('SELECT line_id, name, picture, nick, avatar, money, spent, gongde, shop, created_at, updated_at FROM players ORDER BY rowid'),
     env.DB.prepare('SELECT line_id, kind, times, total, best FROM player_earned'),
     env.DB.prepare('SELECT game, line_id, best FROM board_best'),
@@ -67,12 +67,14 @@ export async function leaderboard(env, input) {
     env.DB.prepare(`SELECT game, line_id, rev, meta, name, stage, earned, created_at, updated_at,
       CASE WHEN game = 'company' THEN json_object('paid', json_extract(data, '$.paid'), 'ind', json_extract(data, '$.ind')) ELSE '{}' END AS data
       FROM saves WHERE game IN ('company', 'xiaodao') ORDER BY rowid`),
+    // 紅包・發（2026-12-15）：花錢・榜只要每個人發了多少、退回多少
+    env.DB.prepare('SELECT sender, sum(amount) AS amount, sum(refund) AS refund FROM hongbao GROUP BY sender'),
   ]);
   const earned = {}, best = {};
   rows(e).forEach(r => { (earned[r.line_id] ||= {})[r.kind] = { times: r.times, total: r.total, best: r.best }; });
   rows(b).forEach(r => { (best[r.game] ||= {})[r.line_id] = JSON.parse(r.best); });
   return rulesWith({
-    sheets: { Players: rows(p).map(r => toRow.players(r, earned[r.line_id])), Saves: rows(s).map(toRow.saves) },
+    sheets: { Players: rows(p).map(r => toRow.players(r, earned[r.line_id])), Saves: rows(s).map(toRow.saves), Hongbao: rows(h).map(r => Object.assign(Array(15).fill(''), { 2: r.sender, 6: r.amount, 13: r.refund })) },
     props: await props(env, 'COMPANY_FOUNDER'),
     over: { sessionUser: () => me, loadBoardState: () => ({}), saveBoardState() {}, boardCacheGet: () => null, boardCachePut() {}, boardScan: (st, name) => best[BOARD_GAME[name]] || {} },
   }).leaderboard(input);

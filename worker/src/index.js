@@ -20,6 +20,7 @@ import * as guest from './d1/guest.js';
 import * as saves from './d1/saves.js';
 import * as island from './d1/island.js';
 import * as admin from './d1/admin.js';
+import * as hongbao from './d1/hongbao.js';
 import { sendMails } from './d1/mail.js';
 import { cron } from './d1/cron.js';
 import { workerExport } from './d1/backup.js';
@@ -33,6 +34,7 @@ const D1_POST = {
   ...coin,
   sportQuote: sport.sportQuote, sportMine: sport.sportMine, sportBet: sport.sportBet,
   ...guest, ...saves, ...island, ...admin,
+  hbSend: hongbao.hbSend, hbOpen: hongbao.hbOpen, hbGrab: hongbao.hbGrab, hbMine: hongbao.hbMine,   // 紅包・發（2026-12-15）
   workerExport,   // 只有 Apps Script 帶密鑰叫得到（每天備份）
 };
 // 新後端暫停（PAUSE = "1"，只有退回舊後端那一下會用到）：只收這幾種，其他回「搬家中」，網頁會把東西留在手機

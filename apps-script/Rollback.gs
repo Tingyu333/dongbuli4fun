@@ -29,7 +29,10 @@ var ROLLBACK_PLAN = {
   Visits: ['visits', [['timestamp', 'created_at', 't'], ['id', 'id', 's'], ['day', 'day', 's'], ['host', 'host', 's'], ['guest', 'guest', 's'], ['name', 'name', 's'], ['avatar', 'avatar', 's'], ['picture', 'picture', 's'], ['msg', 'msg', 's'], ['stamp', 'stamp', 'b'], ['like', 'like_', 'b'], ['erased', 'erased', 's'], ['updated', 'updated_at', 't']]],
   Postcards: ['postcards', [['timestamp', 'created_at', 't'], ['id', 'id', 's'], ['day', 'day', 's'], ['host', 'host', 's'], ['sender', 'sender', 's'], ['name', 'name', 's'], ['avatar', 'avatar', 's'], ['picture', 'picture', 's'], ['design', 'design', 's'], ['msg', 'msg', 's'], ['tossed', 'tossed', 's']]],
   Steals: ['steals', [['timestamp', 'created_at', 't'], ['id', 'id', 's'], ['day', 'day', 's'], ['host', 'host', 's'], ['thief', 'thief', 's'], ['fac', 'fac', 's'], ['amount', 'amount', 'n'], ['perk', 'perk', 's']]],
-  Wishes: ['wishes', [['timestamp', 'created_at', 't'], ['id', 'id', 's'], ['line_id', 'line_id', 's'], ['kind', 'kind', 's'], ['text', 'text', 's'], ['status', 'status', 's'], ['reply', 'reply', 's'], ['voters', 'voters', 's'], ['hidden', 'hidden', 'b'], ['replied_at', 'replied_at', 't']]]
+  Wishes: ['wishes', [['timestamp', 'created_at', 't'], ['id', 'id', 's'], ['line_id', 'line_id', 's'], ['kind', 'kind', 's'], ['text', 'text', 's'], ['status', 'status', 's'], ['reply', 'reply', 's'], ['voters', 'voters', 's'], ['hidden', 'hidden', 'b'], ['replied_at', 'replied_at', 't']]],
+  // 紅包・發（2026-12-15）
+  Hongbao: ['hongbao', [['timestamp', 'created_at', 't'], ['code', 'code', 's'], ['sender', 'sender', 's'], ['name', 'name', 's'], ['avatar', 'avatar', 's'], ['picture', 'picture', 's'], ['amount', 'amount', 'n'], ['n', 'n', 'n'], ['note', 'note', 's'], ['left', 'left_amount', 'n'], ['left_n', 'left_n', 'n'], ['status', 'status', 's'], ['expires', 'expires_at', 't'], ['refund', 'refund', 'n'], ['mode', 'mode', 's']]],
+  HongbaoClaims: ['hongbao_claims', [['timestamp', 'created_at', 't'], ['code', 'code', 's'], ['line_id', 'line_id', 's'], ['name', 'name', 's'], ['avatar', 'avatar', 's'], ['picture', 'picture', 's'], ['amount', 'amount', 'n']]]
 };
 // 打工、功德紀錄：分頁 → [work_logs 的 game, 標題]
 var ROLLBACK_LOGS = {

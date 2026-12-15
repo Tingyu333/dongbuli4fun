@@ -333,3 +333,17 @@
 - 小島帳本：買雇員記成類別「雇員」（不是「家具」），賣出的品項後面寫「（雇員）」。
 - 上線：`STAFF_OPEN` 改 `true`，網頁 `xiaodao.html` 的 `STAFF_ON` 一起改 `true`；要下架兩個一起關。
 - 2026-12-11d（第一輪審稿）：`XiaodaoRules.gs` 加一間最多 12 位雇員（`STAFF_ROOM_MAX`，`canPlace` 擋「這間再多就擠不下了。」），`Code.gs` 只換版本號；要重新貼兩個檔案。
+
+## 2026-12-15 紅包・發（版本 `2026-12-15a`）
+
+玩家用自己錢包的錢發紅包（`hongbao.html`，說明 `docs/pages/hongbao.md`）。**還沒開放**：`HB_OPEN = false` 時只有 `VISIT_TESTERS` 名單的人發得了。新後端 `worker/src/d1/hongbao.js`。
+
+- `{ type: 'hbSend', session, amount（總額）, n（1～100）, note（30 字） }` → `{ result: 'success', code, hb, wallet }`。錢從帳號扣、`spent` 加；錢包不夠回 `error`（多帶 `wallet`）。每人每小時 30 包。紅包碼六碼（跟主人的紅包同一套字）。
+- `{ type: 'hbOpen', code, session? }` → `{ result: 'success', hb }` ／ `missing`。只讀、不用登入。
+- `{ type: 'hbGrab', session, code }` → `success { amount, hb, wallet }` ／ `claimed` ／ `empty` ／ `expired` ／ `self`（自己發的）／ `missing`，後面幾種也帶 `hb`。拼手氣：每份在 $1～剩下平均的兩倍之間隨機，最後一份拿剩下的。搶到的加進 `earned.hongbao`。每人每小時 120 次。
+- `{ type: 'hbMine', session }` → `{ result, sent: [hb…最近 20], got: [{ code, name, avatar, picture, note, amount, at }…最近 20], refunded, total, open, wallet? }`。順便把自己過期的退回（`refunded` 退了多少，有退才回 `wallet`）；`total` 發出去總共（扣掉退回的）；`open` 這個人發得了嗎。
+- `hb`：`{ code, name, avatar, picture, amount, n, note, leftN, status（open／done／back／expired）, at, expires, refund, own, mine（我搶到多少，沒搶是 null）, claims: [{ name, avatar, picture, amount, at, best（手氣最佳）, me }] }`。**不回任何人的 line_id**。
+- 過期退回：`hbExpire()`，錢回發的人、`spent` 扣回、狀態 `back`、`refund` 記退多少。新後端 `cron.js` 每一輪叫 `hbExpireDue()`（一輪最多 5 包，結果記在 `kv` 的 `job:hongbao`）；舊後端沒接排程（已經暫停）。
+- 排行榜：`spend.hongbao`（每個人發的總額減退回，`hbSpent()`），`spend.scratch` 也扣掉它。`ECON_NAMES.hongbao`＝「朋友的紅包」。
+- 分頁（舊後端）／資料表（新後端）：`Hongbao`／`hongbao`：A `timestamp`、B `code`、C `sender`、D `name`、E `avatar`、F `picture`（發的時候的暱稱頭像）、G `amount`、H `n`、I `note`、J `left`（`left_amount`）、K `left_n`、L `status`、M `expires`、N `refund`、O `mode`（`luck`）。`HongbaoClaims`／`hongbao_claims`：A `timestamp`、B `code`、C `line_id`、D `name`、E `avatar`、F `picture`、G `amount`；資料庫唯一索引 `(code, line_id)`。新後端搶的時候 `left_amount`、`left_n`、`status` 寫的那一刻要還是剛才讀到的（`book.js` 的 guard），很多人同時搶不會超發。
+

@@ -11,6 +11,7 @@
 | `src/d1/read.js` | 新後端的只讀請求（2026-12-13 第一批）：從 D1 撈資料 |
 | `src/d1/account.js` | LINE 登入、登出、暱稱頭像、錢包同步（2026-12-13 第二批） |
 | `src/d1/logs.js` | 十種打工、魚缸紀錄和功德紀錄（2026-12-13 第三批）：擋重送、寫進 `work_logs`、順手更新 `board_best` |
+| `src/d1/hongbao.js` | 紅包・發（2026-12-15）：發、看、搶、我的紅包，排程的過期退回 `hbExpireDue()`。搶的時候「這包剩多少」靠 `book.js` 的 guard 擋同時搶 |
 | `src/d1/money.js` | 領紅包、聚寶盆、保險（2026-12-13 第四批）。相關的表要跟玩家在同一個 batch 讀，原因寫在檔案最上面 |
 | `src/d1/stock.js` | 股市（2026-12-14 第五批）：行情、持股、買賣、取消委託。`stockReady()` 把股價、晚報、掛單成交補到現在（有人打開就補，排程每 15 分鐘也叫它）。要 `kv` 有 `STOCK_SEED`、`STOCK_NEWS2_DAY`，沒有就報錯，不會自己產生新的 |
 | `src/d1/coin.js` | 紀念幣（第五批）：行情、直接買賣、放大倍數、補錢、目標價。價格檔先抓好再算；查爆倉一定用有最高最低的完整檔，行情用只有收盤價的（省運算） |
@@ -34,6 +35,7 @@
 | `tools/harness.mjs` | 比對用的場地：假試算表跑整份 `Code.gs`，本機 SQLite 跑這個 Worker |
 | `tools/compare_wallet.mjs` | 登入、錢包的新舊比對：隨機送幾千包，最後每個玩家存進去的每一欄都比；再測同時送、重送、寫到一半失敗 |
 | `tools/compare_logs.mjs` | 打工、功德紀錄的新舊比對：中途一直比整個排行榜，最後比存進去的每一筆；再測同時送、隔很久重送 |
+| `tools/compare_hongbao.mjs` | 紅包・發的新舊比對（2026-12-15）：隨機發搶、過期退回（舊的靠「我的紅包」、新的靠排程）、同時發、很多人同時搶同一包、自己搶自己 |
 | `tools/compare_money.mjs` | 領紅包、聚寶盆、保險的新舊比對：亂數兩邊用同一顆種子；再測同時投保、同時領、搶紅包 |
 | `tools/compare_guest.mjs` | 訂房、入住券、留言、許願的新舊比對，連給主人的信的內容都比；後半是同時按的測試。`SEED=數字` 換一組亂數、`VERBOSE=1` 印出被拒絕的原因 |
 | `tools/compare_island.mjs` | 小島的新舊比對：先比快的規則跟原本的一不一樣，再隨機玩、互相串門子，後半是同時按的測試 |
@@ -70,7 +72,7 @@ npx wrangler@4 d1 execute dongbuli-test --local --file data/import.sql
 
 ## 改了 `Code.gs` 之後（搬家期間）
 
-已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`、`lineLogin`、`lineLogout`、`profile`、`walletSync`、`washLog` 等十種打工和魚缸紀錄、`gongdeLog`、`bonusClaim`、`jubaoDraw`、`policyBuy`、`policyClaim`、`policyCancel`、`stockMine`／`stockTrade`／`stockCancel`、`coinMine`／`coinTrade`／`coinOpen`／`coinClose`／`coinAdd`／`coinSetTp`、`sportMine`／`sportBet`、`booking`／`lookup`／`cancel`／`claim`／`unclaim`、`review`、`wishAdd`／`wishVote`、`companyLoad`／`companySave`／`companyInject`／`companyCashOut`／`companyPay`／`companyOvertime`、`isleLoad`／`isleBuild`／`isleFair`、`islandLoad`／`islandAct`／`islandVisit`／`islandSteal`、`visitBook`／`visitStamp`／`visitLike`／`visitErase`、`cardSend`／`cardList`／`cardToss`，兩個後台的 `adminLogin`、`adminList`、`updateStatus`、`bonusList`／`bonusCreate`／`bonusClose`、`gameAdminLogin` 和所有 `ga` 開頭的，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這幾行，再重新部署 Worker：
+已經搬過去的請求：`ping`、`announce`、`wishList`、`leaderboard`、`stockQuote`、`coinQuote`、`sportQuote`、`policyList`、`jubaoStatus`、`lineLogin`、`lineLogout`、`profile`、`walletSync`、`washLog` 等十種打工和魚缸紀錄、`gongdeLog`、`bonusClaim`、`hbSend`／`hbOpen`／`hbGrab`／`hbMine`、`jubaoDraw`、`policyBuy`、`policyClaim`、`policyCancel`、`stockMine`／`stockTrade`／`stockCancel`、`coinMine`／`coinTrade`／`coinOpen`／`coinClose`／`coinAdd`／`coinSetTp`、`sportMine`／`sportBet`、`booking`／`lookup`／`cancel`／`claim`／`unclaim`、`review`、`wishAdd`／`wishVote`、`companyLoad`／`companySave`／`companyInject`／`companyCashOut`／`companyPay`／`companyOvertime`、`isleLoad`／`isleBuild`／`isleFair`、`islandLoad`／`islandAct`／`islandVisit`／`islandSteal`、`visitBook`／`visitStamp`／`visitLike`／`visitErase`、`cardSend`／`cardList`／`cardToss`，兩個後台的 `adminLogin`、`adminList`、`updateStatus`、`bonusList`／`bonusCreate`／`bonusClose`、`gameAdminLogin` 和所有 `ga` 開頭的，和 GET 的 `bookings`、`getReviews`、`getTicket`（清單以 `src/index.js` 的 `D1_POST`、`D1_GET` 為準）。動到它們，或動到它們用的常數，跑這幾行，再重新部署 Worker：
 
 ```bash
 cd worker && node tools/gen_rules.mjs
@@ -90,6 +92,10 @@ cd worker && node tools/compare_logs.mjs data/dongbuli-export-日期.json data/i
 
 ```bash
 cd worker && node tools/compare_money.mjs data/dongbuli-export-日期.json data/import.sql
+```
+
+```bash
+cd worker && node tools/compare_hongbao.mjs data/dongbuli-export-日期.json data/import.sql
 ```
 
 ```bash

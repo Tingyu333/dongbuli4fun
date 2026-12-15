@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>紅包・發 | 丼步喱</title>
+    <!-- 分享到 LINE、FB 時的預覽（標題、介紹、圖片）。圖片要用完整網址 -->
+    <meta name="description" content="自己出錢包一包，丟進群組讓大家搶。手氣好壞，看緣分（遊戲幣，不能換現金）。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="丼步喱・絆">
+    <meta property="og:title" content="紅包・發｜丼步喱">
+    <meta property="og:description" content="二十七樓有人發紅包了。拼手氣，手慢就沒了（遊戲幣，不能換現金）。">
+    <meta property="og:image" content="https://tingyu333.github.io/dongbuli4fun/assets/og.png?v=2">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="1200">
+    <meta property="og:url" content="https://tingyu333.github.io/dongbuli4fun/hongbao.html">
+    <meta name="twitter:card" content="summary">
+    <!-- 引入日系字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/theme.css?v=20261116d">
+    <script src="assets/theme.js?v=20261117c"></script>
+    <script src="assets/maint.js?v=20261215a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
+    <script src="assets/line.js?v=20261214b"></script>
+    <script src="assets/wallet.js?v=20261120c"></script>
+    <script src="assets/avatar.js?v=20261207a"></script>
+    <style>
+        .line-btn {
+            min-height: 44px; padding: 0 1.4rem; border-radius: 6px; background: #06c755; color: #fff;
+            font-family: 'Noto Sans TC', sans-serif; font-weight: 500; font-size: 0.85rem; letter-spacing: 0.1em; touch-action: manipulation;
+        }
+        .btn {
+            min-height: 48px; padding: 0 1rem; font-family: 'Noto Sans TC', sans-serif; font-size: 0.85rem; letter-spacing: 0.2em;
+            touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: opacity .2s, transform .1s;
+        }
+        .btn:active { transform: scale(.98); }
+        .btn:disabled { opacity: .4; }
+        .btn-shu { background: rgb(var(--wabi-shu)); color: #fff; }
+        .btn-dark { background: rgb(var(--wabi-dark)); color: rgb(var(--wabi-bg)); }
+        .btn-line { border: 1px solid rgb(var(--wabi-sub)); color: rgb(var(--wabi-dark)); }
+
+        /* ===== 紅包（實物：紅紙、金色的「拆」，顏色固定，夜裡也一樣）===== */
+        .env {
+            position: relative; margin: 0 auto; width: 100%; max-width: 300px; aspect-ratio: 5 / 7;
+            border-radius: 14px; background: linear-gradient(170deg, #c8443a 0%, #b33a2f 55%, #a3332a 100%);
+            box-shadow: 0 10px 28px rgb(120 30 20 / 0.25); overflow: hidden; color: #f6e2b6;
+            user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+        }
+        /* 上面那片封口：往下彎的弧 */
+        .env::before {
+            content: ''; position: absolute; left: -12%; right: -12%; top: 0; height: 60%;
+            background: linear-gradient(175deg, #d24f43, #ba3e33); border-radius: 0 0 50% 50% / 0 0 28% 28%;
+            box-shadow: 0 3px 8px rgb(80 15 10 / 0.25);
+        }
+        .env-top { position: relative; z-index: 1; padding: 2.2rem 1.2rem 0; text-align: center; }
+        .env-face { width: 52px; height: 52px; margin: 0 auto; border-radius: 8px; object-fit: cover; background: #f6e2b6; border: 2px solid #f6e2b6; }
+        .env-face.is-text { display: flex; align-items: center; justify-content: center; color: #b33a2f; font-size: 1.4rem; font-weight: 600; }
+        .env-from { margin-top: 0.8rem; font-size: 1rem; letter-spacing: 0.12em; color: #fbecc9; }
+        .env-note { margin-top: 0.5rem; font-size: 1.15rem; line-height: 1.6; letter-spacing: 0.1em; color: #f6e2b6; word-break: break-word; }
+        .env-bottom { position: absolute; left: 0; right: 0; bottom: 1.2rem; z-index: 1; text-align: center; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: 0.15em; color: #f3d9a4; }
+        /* 金色的「拆」：剛好壓在封口的弧上 */
+        .open-coin {
+            position: absolute; left: 50%; top: 60%; z-index: 2; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 9999px;
+            background: radial-gradient(circle at 35% 30%, #fbe3a2, #e7b85c 55%, #c9953b); color: #5a3610;
+            font-size: 2.1rem; font-weight: 700; letter-spacing: 0; box-shadow: 0 4px 12px rgb(60 20 5 / 0.35), inset 0 -3px 0 rgb(150 95 30 / 0.35);
+            touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .12s;
+        }
+        .open-coin:active { transform: scale(.94); }
+        .open-coin.is-spin { animation: coinSpin .7s linear infinite; }
+        @keyframes coinSpin { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
+        .env-msg { position: absolute; left: 0; right: 0; top: 66%; z-index: 2; padding: 0 1.2rem; text-align: center; font-size: 0.95rem; line-height: 1.7; letter-spacing: 0.1em; color: #fbecc9; }
+        .env.is-opened::before { transition: transform .5s ease-in; transform: translateY(-62%); }
+        /* 搶到多少 */
+        .got-amt { font-family: 'Noto Sans TC', sans-serif; font-size: 2.5rem; font-weight: 500; letter-spacing: 0.02em; color: #fbe3a2; text-shadow: 0 2px 6px rgb(80 15 10 / 0.35); }
+        .got-amt.is-pop { animation: pop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+        @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* 誰搶到多少 */
+        .claim { display: flex; align-items: center; gap: 0.7rem; padding: 0.75rem 0; border-bottom: 1px solid rgb(var(--wabi-sub) / 0.7); }
+        .face { width: 34px; height: 34px; border-radius: 6px; flex-shrink: 0; object-fit: cover; border: 1px solid rgb(var(--wabi-sub)); }
+        .face.is-text { display: inline-flex; align-items: center; justify-content: center; font-size: 13px; color: rgb(var(--wabi-accent)); }
+        .best { flex-shrink: 0; padding: 0 5px; border: 1px solid rgb(var(--wabi-shu)); border-radius: 3px; font-family: 'Noto Sans TC', sans-serif; font-size: 10px; letter-spacing: 0.1em; color: rgb(var(--wabi-shu)); transform: rotate(-4deg); }
+
+        /* 包紅包 */
+        .field { width: 100%; min-height: 48px; padding: 0 0.2rem; border: 0; border-bottom: 1px solid rgb(var(--wabi-sub)); background: transparent; color: rgb(var(--wabi-dark)); font-size: 16px; letter-spacing: 0.05em; outline: none; border-radius: 0; }
+        .field:focus { border-bottom-color: rgb(var(--wabi-accent)); }
+        .field::placeholder { color: rgb(var(--wabi-accent) / 0.5); }
+        main section { scroll-margin-top: 6rem; }
+        .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+        .chips button { min-height: 34px; padding: 0 0.75rem; border: 1px solid rgb(var(--wabi-sub)); border-radius: 9999px; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: 0.08em; color: rgb(var(--wabi-text)); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+        .lbl { display: block; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: 0.2em; color: rgb(var(--wabi-accent)); }
+
+        /* 我的紅包 */
+        .tabs { display: flex; border-bottom: 1px solid rgb(var(--wabi-sub)); }
+        .tabs button { flex: 1; min-height: 44px; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: 0.2em; color: rgb(var(--wabi-accent)); border-bottom: 2px solid transparent; margin-bottom: -1px; touch-action: manipulation; }
+        .tabs button[aria-pressed="true"] { color: rgb(var(--wabi-dark)); border-bottom-color: rgb(var(--wabi-shu)); }
+        .row { display: flex; align-items: center; gap: 0.7rem; padding: 0.85rem 0; border-bottom: 1px solid rgb(var(--wabi-sub) / 0.7); color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+        .mini-env { width: 30px; height: 40px; flex-shrink: 0; border-radius: 4px; background: #b33a2f; position: relative; }
+        .mini-env::after { content: ''; position: absolute; left: 50%; top: 52%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 9999px; background: #e7b85c; }
+        .mini-env.is-off { opacity: .45; }
+
+        .share-box { border: 1px dashed rgb(var(--wabi-shu) / 0.6); padding: 1.1rem; }
+        @media (prefers-reduced-motion: reduce) { .open-coin.is-spin, .got-amt.is-pop { animation: none; } .env.is-opened::before { transition: none; } }
+    </style>
+    <link rel="stylesheet" href="assets/tailwind.css?v=20261204a">
+</head>
+
+<body class="bg-wabi-bg text-wabi-text font-serif antialiased min-h-screen flex flex-col">
+    <nav class="fixed top-0 w-full px-4 py-5 md:p-8 flex justify-between items-center z-40 bg-wabi-bg/90 backdrop-blur-sm border-b border-stone-100">
+        <a href="index.html" class="text-base md:text-xl font-bold tracking-[0.1em] md:tracking-widest-xl uppercase whitespace-nowrap hover:text-black transition-colors duration-300">DongBuLi</a>
+        <div class="flex gap-3 md:gap-8">
+            <a href="index.html" class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">首頁・歸</a>
+            <a href="reviews.html" class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">留言・絆</a>
+            <a href="about.html" class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">關於・絆</a>
+            <a href="member.html" class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">會員・我</a>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-md mx-auto pt-24 md:pt-32 pb-16 px-5 w-full">
+        <div class="text-center mb-6">
+            <span class="text-xs font-sans tracking-widest text-wabi-accent block mb-2">RED ENVELOPE</span>
+            <h1 class="text-3xl font-light text-wabi-dark tracking-widest">紅包・發</h1>
+            <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">自己出錢包一包，丟進群組讓大家搶。<br>每份多少，看各人的手氣。</p>
+        </div>
+
+        <!-- 看一包（網址帶 ?c=紅包碼） -->
+        <section id="view" class="hidden" aria-live="polite"></section>
+
+        <!-- 包紅包 -->
+        <section id="send" class="hidden mt-2" aria-labelledby="sendTitle">
+            <h2 id="sendTitle" class="text-sm tracking-[0.3em] text-wabi-dark mb-1">包一包</h2>
+            <p id="walletLine" class="text-[11px] font-sans tracking-wider text-stone-400">&nbsp;</p>
+            <div id="sendBody" class="mt-4"></div>
+        </section>
+
+        <!-- 我的紅包 -->
+        <section id="mine" class="hidden mt-10" aria-labelledby="mineTitle">
+            <h2 id="mineTitle" class="text-sm tracking-[0.3em] text-wabi-dark mb-3">我的紅包</h2>
+            <div class="tabs" role="group" aria-label="我的紅包">
+                <button type="button" data-tab="sent" aria-pressed="true">發出去的</button>
+                <button type="button" data-tab="got" aria-pressed="false">搶到的</button>
+            </div>
+            <div id="mineList"></div>
+        </section>
+    </main>
+
+    <footer class="text-center py-16 text-stone-300 text-xs font-sans tracking-widest mt-auto border-t border-stone-100">
+        <p>&copy; 2026 DONGBULI · 紅包・發</p>
+        <p class="mt-4 mx-auto max-w-xs px-6 text-[10px] leading-relaxed tracking-wider text-stone-400">網站裡的錢都是遊戲幣，不能儲值，也不能換成現金或任何獎品。</p>
+    </footer>
+
+    <script>
+        // 紅包・發（2026-12-15）：玩家用自己錢包的錢發紅包，拼手氣。後端 hbSend／hbOpen／hbGrab／hbMine（Code.gs、worker/src/d1/hongbao.js）
+        // 規則（使用者定的）：拼手氣、一包不設上限、發出去算花掉（上花錢・榜）；24 小時沒搶完退回。說明 docs/pages/hongbao.md
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const fmt = Wallet.fmt;
+        const CODE = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+        const MAX_N = 100;
+        const LEDGER = 'dongbuli-hongbao-ledger';   // 發出去總共多少：會員中心「花掉」拆帳用
+
+        async function api(body) {
+            try {
+                if (Line.loggedIn) return await Line.call(body);
+                const res = await fetch(Line.API_URL, { method: 'POST', body: JSON.stringify(body) });
+                return await res.json();
+            } catch (e) { return { result: 'error', error: '網路不太穩，等一下再試' }; }
+        }
+        const link = code => Line.liffUrl('hongbao.html?c=' + code);
+        const hhmm = iso => { const d = new Date(iso); return isNaN(d) ? '' : `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+        const leftTime = iso => { const ms = Date.parse(iso) - Date.now(); if (!(ms > 0)) return ''; const h = Math.floor(ms / 3600e3); return h >= 1 ? `${h} 小時後退回` : `${Math.max(1, Math.ceil(ms / 60e3))} 分鐘後退回`; };
+        function face(x, cls) {
+            const src = x.avatar && window.Avatar && Avatar.has(x.avatar) ? Avatar.url(x.avatar) : /^https:\/\//.test(x.picture || '') ? x.picture : '';
+            const ch = esc((x.name || '旅')[0]);
+            return src ? `<img class="${cls}" src="${esc(src)}" alt="" referrerpolicy="no-referrer">` : `<span class="${cls} is-text">${ch}</span>`;
+        }
+        function saveLedger(total) {
+            try { localStorage.setItem(LEDGER, JSON.stringify({ who: (localStorage.getItem('dongbuli-session') || '').slice(0, 8), sent: Math.max(0, Number(total) || 0) })); } catch (e) { }
+        }
+
+        // ===== 看一包 =====
+        let hb = null, viewNote = '', gotNow = null, polls = 0, pollTimer = null;
+        function claimedSum(h) { return h.claims.reduce((t, c) => t + c.amount, 0); }
+        function renderView() {
+            const box = $('view');
+            if (!CODE) { box.classList.add('hidden'); return; }
+            box.classList.remove('hidden');
+            if (hb === 'missing') { box.innerHTML = `<p class="py-10 text-center text-sm tracking-widest text-stone-500">找不到這包紅包。<br><span class="text-xs">連結可能少了幾個字，回去再點一次看看。</span></p>`; return; }
+            if (!hb) { box.innerHTML = `<p class="py-16 text-center text-xs font-sans tracking-widest text-stone-400">茱莉鴨把紅包叼過來⋯⋯</p>`; return; }
+            const h = hb, opened = h.mine != null || h.own || h.status !== 'open';
+            let center;
+            if (!opened && !Line.loggedIn) center = `<div class="env-msg"><button type="button" data-login class="line-btn">用 LINE 登入拆紅包</button></div>`;
+            else if (!opened) center = `<button type="button" id="grabBtn" class="open-coin" aria-label="拆紅包">拆</button>`;
+            else if (h.mine != null) center = `<div class="env-msg" style="top:60%"><p class="text-xs font-sans tracking-widest">你搶到</p><p class="got-amt ${gotNow != null ? 'is-pop' : ''}">${fmt(h.mine)}</p><p class="text-[11px] font-sans tracking-wider">放進你的丼步喱錢包了</p></div>`;
+            else center = `<div class="env-msg">${esc(viewNote || (h.own ? '你發的，看大家搶' : h.status === 'done' ? '手慢了，只剩紅包袋' : h.status === 'expired' || h.status === 'back' ? `過期了，剩下的退回給${h.name}` : ''))}</div>`;
+            const got = '';
+            const sum = claimedSum(h);
+            const head = h.status === 'done' ? `${h.n} 份・${fmt(h.amount)}，搶完了`
+                : h.status === 'back' ? `搶了 ${h.claims.length}／${h.n} 份・${fmt(sum)}，退回 ${fmt(h.refund)}`
+                : h.status === 'expired' ? `搶了 ${h.claims.length}／${h.n} 份・${fmt(sum)}，過期了`
+                : `已搶 ${h.claims.length}／${h.n} 份，搶走 ${fmt(sum)}（共 ${fmt(h.amount)}）${h.own ? `・${leftTime(h.expires)}` : ''}`;
+            box.innerHTML = `
+                <div class="env ${opened ? 'is-opened' : ''}">
+                    <div class="env-top">
+                        ${face(h, 'env-face')}
+                        <p class="env-from">${esc(h.name)}的紅包</p>
+                        <p class="env-note">${esc(h.note || '恭喜發財，大吉大利')}</p>
+                    </div>
+                    ${center}
+                    <p class="env-bottom">拼手氣・${h.n} 份</p>
+                </div>
+                ${got}
+                <div class="mt-8">
+                    <p class="text-[11px] font-sans tracking-widest text-stone-500 pb-2 border-b border-stone-200">${esc(head)}</p>
+                    ${h.claims.length ? h.claims.map(c => `<div class="claim">
+                        ${face(c, 'face')}
+                        <div class="min-w-0 flex-1"><p class="text-sm tracking-wider text-wabi-dark truncate">${esc(c.name)}${c.me ? '（我）' : ''}</p><p class="text-[11px] font-sans tracking-wider text-stone-400">${esc(hhmm(c.at))}</p></div>
+                        ${c.best ? '<span class="best">手氣最佳</span>' : ''}
+                        <span class="font-sans text-sm tracking-wider text-wabi-dark">${fmt(c.amount)}</span>
+                    </div>`).join('') : `<p class="py-6 text-center text-xs font-sans tracking-widest text-stone-400">還沒有人搶。浣熊大王在旁邊盯著。</p>`}
+                </div>
+                ${h.own && h.status === 'open' ? shareBox(h) : `<a href="hongbao.html" class="btn btn-line mt-6 w-full flex items-center justify-center">我也要發一包</a>`}`;
+            gotNow = null;
+        }
+        async function loadView() {
+            if (!CODE) return;
+            const r = await api({ type: 'hbOpen', code: CODE });
+            if (r.result === 'missing') hb = 'missing';
+            else if (r.result === 'success') hb = r.hb;
+            else if (!hb) { $('view').innerHTML = `<p class="py-10 text-center text-xs font-sans tracking-widest text-stone-500">${esc(r.error || '讀不到這包紅包，等一下再試')}</p>`; return; }
+            renderView();
+            // 還有人在搶：每 10 秒看一下（最多三分鐘）
+            clearTimeout(pollTimer);
+            if (hb && hb !== 'missing' && hb.status === 'open' && ++polls < 18) pollTimer = setTimeout(() => { if (!document.hidden) loadView(); else polls--; }, 10000);
+        }
+        async function grab() {
+            const btn = $('grabBtn'); if (!btn) return;
+            btn.disabled = true; btn.classList.add('is-spin');
+            await Wallet.settle();
+            const [r] = await Promise.all([api({ type: 'hbGrab', code: CODE }), new Promise(ok => setTimeout(ok, 900))]);   // 轉一下再開
+            if (r.result === 'unauthorized') { btn.disabled = false; btn.classList.remove('is-spin'); return Line.login(); }
+            if (r.hb) hb = r.hb;
+            if (r.result === 'success') { Wallet.adopt(r.wallet); gotNow = r.amount; viewNote = '拆開了'; }
+            else if (r.result === 'empty') viewNote = '手慢了，只剩紅包袋';
+            else if (r.result === 'expired') viewNote = '過期了，剩下的退回給發的人';   // 搶到的金額畫在紅包裡（renderView 看 hb.mine）
+            else if (r.result === 'self') viewNote = '自己發的不能搶';
+            else if (r.result === 'claimed') viewNote = '這包你搶過了';
+            else { btn.disabled = false; btn.classList.remove('is-spin'); showToast(r.error || '沒拆開，再按一次'); return; }
+            renderView();
+        }
+
+        // ===== 包紅包 =====
+        let mine = null, tab = 'sent', confirmUntil = 0, confirmTimer = null, lastSent = null;
+        const sendState = { amount: '', n: '5', note: '' };
+        function shareBox(h) {
+            return `<div class="share-box mt-6">
+                <p class="text-sm tracking-widest text-wabi-dark">紅包包好了，丟進群組吧</p>
+                <p class="mt-1 text-[11px] font-sans tracking-wider text-stone-400">${h.n} 份・${fmt(h.amount)}・${esc(leftTime(h.expires) || '24 小時後退回')}</p>
+                <p class="mt-3 text-[11px] font-sans text-stone-400 break-all select-all">${esc(link(h.code))}</p>
+                <div class="mt-3 grid grid-cols-2 gap-2">
+                    <button type="button" class="btn btn-shu" data-share="${esc(h.code)}">傳到 LINE</button>
+                    <button type="button" class="btn btn-line" data-copy="${esc(h.code)}">複製訊息</button>
+                </div>
+            </div>`;
+        }
+        const shareText = h => `${h.name}在丼步喱・絆發紅包了${h.note ? `「${h.note}」` : ''}\n${h.n} 份，拼手氣，手慢就沒了（遊戲幣）\n${link(h.code)}`;
+        function numOf(v) { const n = Number(String(v).replace(/[^\d]/g, '')); return Number.isFinite(n) ? n : 0; }
+        function renderSend() {
+            const sec = $('send'), body = $('sendBody');
+            if (CODE) { sec.classList.add('hidden'); return; }
+            sec.classList.remove('hidden');
+            $('walletLine').innerHTML = Line.loggedIn ? `錢包 ${fmt(Wallet.money)}` : '&nbsp;';
+            if (!Line.loggedIn) { body.innerHTML = `<button type="button" data-login class="line-btn w-full">用 LINE 登入才能發紅包</button>`; return; }
+            if (!mine) { body.innerHTML = `<p class="py-6 text-center text-xs font-sans tracking-widest text-stone-400">翻一下錢包⋯⋯</p>`; return; }
+            if (!mine.open) { body.innerHTML = `<p class="py-6 text-center text-sm tracking-widest text-stone-500 leading-relaxed">紅包袋還在印。<br><span class="text-xs">主人試包完就開放，先去搶別人的。</span></p>`; return; }
+            if (lastSent) { body.innerHTML = shareBox(lastSent) + `<button type="button" class="btn btn-line mt-3 w-full" data-again>再包一包</button>`; return; }
+            const amt = numOf(sendState.amount), n = numOf(sendState.n), ok = n >= 1 && n <= MAX_N && amt >= n && amt <= Wallet.money;
+            const hint = !amt ? '每份至少 $1，搶到多少看手氣'
+                : amt > Wallet.money ? `錢包只有 ${fmt(Wallet.money)}`
+                : !(n >= 1 && n <= MAX_N) ? `份數要 1 到 ${MAX_N}`
+                : amt < n ? '每份至少 $1，總額不能少於份數'
+                : `${n} 份，平均每份 ${fmt(Math.floor(amt / n))}`;
+            const confirming = confirmUntil > Date.now();
+            body.innerHTML = `
+                <label class="lbl" for="amt">總共包多少</label>
+                <input id="amt" class="field" inputmode="numeric" autocomplete="off" placeholder="例如 10000" value="${esc(sendState.amount)}">
+                <div class="chips">${[[10000, '1 萬'], [100000, '10 萬'], [1000000, '100 萬']].map(([v, t]) => `<button type="button" data-amt="${v}">${t}</button>`).join('')}<button type="button" data-amt="all">整個錢包</button></div>
+                <label class="lbl mt-6" for="cnt">分幾份</label>
+                <input id="cnt" class="field" inputmode="numeric" autocomplete="off" placeholder="1～${MAX_N}" value="${esc(sendState.n)}">
+                <label class="lbl mt-6" for="note">寫一句話（可以不寫）</label>
+                <input id="note" class="field" maxlength="30" autocomplete="off" placeholder="恭喜發財，大吉大利" value="${esc(sendState.note)}">
+                <p id="sendHint" class="mt-4 text-xs font-sans tracking-wider ${ok || !amt ? 'text-stone-500' : 'text-wabi-shu'}">${esc(hint)}</p>
+                <p class="mt-1 text-[11px] font-sans tracking-wider text-stone-400 leading-relaxed">24 小時沒搶完，剩下的原封退回。發出去的算花掉，花錢・榜會記你一筆。</p>
+                <button type="button" id="sendBtn" class="btn btn-shu mt-5 w-full" ${ok ? '' : 'disabled'}>${confirming ? `確定包 ${fmt(amt)}？再按一次` : '包紅包'}</button>`;
+        }
+        function updateHint() {   // 打字時只換提示和按鈕，不重畫（不然輸入框會跳掉）
+            const amt = numOf(sendState.amount), n = numOf(sendState.n), ok = n >= 1 && n <= MAX_N && amt >= n && amt <= Wallet.money;
+            const hint = !amt ? '每份至少 $1，搶到多少看手氣' : amt > Wallet.money ? `錢包只有 ${fmt(Wallet.money)}` : !(n >= 1 && n <= MAX_N) ? `份數要 1 到 ${MAX_N}` : amt < n ? '每份至少 $1，總額不能少於份數' : `${n} 份，平均每份 ${fmt(Math.floor(amt / n))}`;
+            const h = $('sendHint'), b = $('sendBtn');
+            if (h) { h.textContent = hint; h.className = `mt-4 text-xs font-sans tracking-wider ${ok || !amt ? 'text-stone-500' : 'text-wabi-shu'}`; }
+            if (b) { b.disabled = !ok; confirmUntil = 0; b.textContent = '包紅包'; }
+        }
+        async function send() {
+            const amt = numOf(sendState.amount), n = numOf(sendState.n);
+            if (confirmUntil < Date.now()) {   // 第一下：先確認（不設上限，按錯會很痛）
+                confirmUntil = Date.now() + 4000; renderSend();
+                clearTimeout(confirmTimer); confirmTimer = setTimeout(() => { confirmUntil = 0; renderSend(); }, 4100);
+                return;
+            }
+            clearTimeout(confirmTimer); confirmUntil = 0;
+            const btn = $('sendBtn'); btn.disabled = true; btn.textContent = '封口中⋯⋯';
+            await Wallet.settle();
+            const r = await api({ type: 'hbSend', amount: amt, n, note: sendState.note.trim() });
+            if (r.wallet) Wallet.adopt(r.wallet);
+            if (r.result === 'unauthorized') return Line.login();
+            if (r.result !== 'success') { showToast(r.error || '沒包成，再試一次'); renderSend(); return; }
+            lastSent = r.hb; sendState.amount = ''; sendState.note = '';
+            renderSend(); loadMine();
+            document.getElementById('send').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        async function share(code) {
+            const h = (lastSent && lastSent.code === code) ? lastSent : (hb && hb.code === code ? hb : (mine && mine.sent.find(x => x.code === code)));
+            if (!h) return;
+            location.href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText(h));
+        }
+        async function copy(code) {
+            const h = (lastSent && lastSent.code === code) ? lastSent : (hb && hb.code === code ? hb : (mine && mine.sent.find(x => x.code === code)));
+            if (!h) return;
+            try { await navigator.clipboard.writeText(shareText(h)); showToast('複製好了，貼到群組吧'); } catch (e) { showToast('複製不了，長按上面那行連結自己複製'); }
+        }
+
+        // ===== 我的紅包 =====
+        function statusOf(h) {
+            if (h.status === 'done') return '搶完了';
+            if (h.status === 'back') return h.refund ? `退回 ${fmt(h.refund)}` : '過期了';
+            if (h.status === 'expired') return '過期了';
+            return `搶了 ${h.claims.length}／${h.n}・${leftTime(h.expires)}`;
+        }
+        function renderMine() {
+            const sec = $('mine');
+            if (CODE || !Line.loggedIn || !mine) { sec.classList.add('hidden'); return; }
+            sec.classList.remove('hidden');
+            document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === tab)));
+            const list = tab === 'sent' ? mine.sent : mine.got;
+            if (!list.length) { $('mineList').innerHTML = `<p class="py-8 text-center text-xs font-sans tracking-widest text-stone-400">${tab === 'sent' ? '還沒發過紅包。' : '還沒搶到過。<br>去群組裡暗示一下。'}</p>`; return; }
+            $('mineList').innerHTML = list.map(h => tab === 'sent' ? `<a class="row" href="hongbao.html?c=${esc(h.code)}">
+                    <span class="mini-env ${h.status === 'open' ? '' : 'is-off'}"></span>
+                    <div class="min-w-0 flex-1"><p class="text-sm tracking-wider text-wabi-dark truncate">${esc(h.note || '恭喜發財，大吉大利')}</p><p class="text-[11px] font-sans tracking-wider text-stone-400">${esc(hhmm(h.at))}・${esc(statusOf(h))}</p></div>
+                    <span class="font-sans text-sm tracking-wider text-wabi-dark">${fmt(h.amount)}</span></a>`
+                : `<a class="row" href="hongbao.html?c=${esc(h.code)}">
+                    ${face(h, 'face')}
+                    <div class="min-w-0 flex-1"><p class="text-sm tracking-wider text-wabi-dark truncate">${esc(h.name)}的紅包</p><p class="text-[11px] font-sans tracking-wider text-stone-400">${esc(hhmm(h.at))}</p></div>
+                    <span class="font-sans text-sm tracking-wider text-wabi-shu">${fmt(h.amount)}</span></a>`).join('');
+        }
+        async function loadMine() {
+            if (CODE || !Line.loggedIn) { renderSend(); renderMine(); return; }
+            const r = await api({ type: 'hbMine' });
+            if (r.result === 'success') {
+                mine = r; saveLedger(r.total);
+                if (r.wallet) Wallet.adopt(r.wallet);
+                if (r.refunded > 0) showToast(`沒搶完的紅包退回 ${fmt(r.refunded)}，放回錢包了`);
+            } else if (r.result !== 'unauthorized') showToast(r.error || '讀不到我的紅包，等一下再試');
+            renderSend(); renderMine();
+        }
+
+        // ===== 事件 =====
+        document.addEventListener('click', e => {
+            const t = e.target;
+            if (t.closest('[data-login]')) return Line.login();
+            if (t.closest('#grabBtn')) return grab();
+            if (t.closest('#sendBtn')) return send();
+            const amtBtn = t.closest('[data-amt]');
+            if (amtBtn) { sendState.amount = amtBtn.dataset.amt === 'all' ? String(Wallet.money) : amtBtn.dataset.amt; confirmUntil = 0; renderSend(); return; }
+            const sh = t.closest('[data-share]'); if (sh) return share(sh.dataset.share);
+            const cp = t.closest('[data-copy]'); if (cp) return copy(cp.dataset.copy);
+            if (t.closest('[data-again]')) { lastSent = null; renderSend(); return; }
+            const tb = t.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; renderMine(); }
+        });
+        document.addEventListener('input', e => {
+            const id = e.target.id;
+            if (id === 'amt') { const v = e.target.value.replace(/[^\d]/g, '').slice(0, 13); if (v !== e.target.value) e.target.value = v; sendState.amount = v; updateHint(); }
+            if (id === 'cnt') { const v = e.target.value.replace(/[^\d]/g, '').slice(0, 3); if (v !== e.target.value) e.target.value = v; sendState.n = v; updateHint(); }
+            if (id === 'note') sendState.note = e.target.value;
+        });
+        Wallet.on(type => {
+            if (type === 'login') { mine = null; renderSend(); setTimeout(() => { loadView(); loadMine(); }, 800); }
+            else if (type === 'logout') { mine = null; renderSend(); renderMine(); renderView(); }
+            else if (type === 'server') { const w = $('walletLine'); if (w && Line.loggedIn) w.textContent = `錢包 ${fmt(Wallet.money)}`; }
+        });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && CODE && hb && hb !== 'missing' && hb.status === 'open') { polls = 0; loadView(); } });
+
+        renderView(); renderSend(); renderMine();
+        Line.ready.then(() => { loadView(); loadMine(); }, () => { loadView(); renderSend(); });
+    </script>
+</body>
+
+</html>

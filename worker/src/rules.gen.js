@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-14c，561 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-15a，585 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin"];
@@ -51,7 +51,7 @@ var FISH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次魚缸�
 var FISH_ROWS_PER_HOUR = 2000;
 var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
 var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
-var BACKEND_VERSION = '2026-12-14c';
+var BACKEND_VERSION = '2026-12-15a';
 function movedAt() {
   var cache = CacheService.getScriptCache(), hit = cache.get('moved');
   if (hit !== null) return Number(hit) || 0;
@@ -545,6 +545,161 @@ function bonusClaim(input) {
     writeWallet(p);
     out.credited = true; out.wallet = walletView(p);
   }
+  return out;
+}
+var HB_OPEN = false;
+var HB_HEADERS = ['timestamp', 'code', 'sender', 'name', 'avatar', 'picture', 'amount', 'n', 'note', 'left', 'left_n', 'status', 'expires', 'refund', 'mode'];
+var HB_CLAIM_HEADERS = ['timestamp', 'code', 'line_id', 'name', 'avatar', 'picture', 'amount'];
+var HB_MAX_N = 100;            // 一包最多分幾份
+var HB_HOURS = 24;             // 幾小時沒搶完就退回
+var HB_SEND_PER_HOUR = 30;     // 一個人每小時最多發幾包
+var HB_GRAB_PER_HOUR = 120;    // 一個人每小時最多搶幾次（含搶不到的）
+var HB_LIST = 20;              // 我的紅包：發的、搶到的各列最近幾包
+function hbSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Hongbao');
+  if (!sheet) { sheet = ss.insertSheet('Hongbao'); sheet.appendRow(_w1(HB_HEADERS, 'hbSheet')); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function hbClaimSheet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('HongbaoClaims');
+  if (!sheet) { sheet = ss.insertSheet('HongbaoClaims'); sheet.appendRow(_w1(HB_CLAIM_HEADERS, 'hbClaimSheet')); sheet.setFrozenRows(1); }
+  return sheet;
+}
+function hbRows() {
+  var rows = hbSheet().getDataRange().getValues(), out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i]; if (!r[1]) continue;
+    out.push({ row: i + 1, at: r[0], code: String(r[1]), sender: String(r[2]), name: String(r[3] || '旅人'), avatar: String(r[4] || ''), picture: String(r[5] || ''),
+      amount: Number(r[6]) || 0, n: Number(r[7]) || 1, note: String(r[8] || ''), left: Number(r[9]) || 0, leftN: Number(r[10]) || 0,
+      status: String(r[11] || 'open'), expires: r[12] instanceof Date ? r[12].getTime() : Number(r[12]) || 0, refund: Number(r[13]) || 0, mode: String(r[14] || 'luck') });
+  }
+  return out;
+}
+function hbClaimRows() {
+  var rows = hbClaimSheet().getDataRange().getValues(), out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var r = rows[i]; if (!r[1]) continue;
+    out.push({ at: r[0], code: String(r[1]), lineId: String(r[2]), name: String(r[3] || '旅人'), avatar: String(r[4] || ''), picture: String(r[5] || ''), amount: Number(r[6]) || 0 });
+  }
+  return out;
+}
+function hbIso(t) { return t instanceof Date ? t.toISOString() : t ? new Date(t).toISOString() : ''; }
+function hbView(h, claims, me) {
+  var list = claims.filter(function (c) { return c.code === h.code; });
+  var expired = h.status === 'open' && h.expires <= Date.now();
+  var best = -1;
+  if (h.status === 'done' && list.length > 1) list.forEach(function (c, i) { if (best < 0 || c.amount > list[best].amount) best = i; });
+  var mine = list.filter(function (c) { return me && c.lineId === me; })[0];
+  return { code: h.code, name: h.name, avatar: h.avatar, picture: h.picture, amount: h.amount, n: h.n, note: h.note, leftN: h.leftN,
+    status: expired ? 'expired' : h.status, at: hbIso(h.at), expires: hbIso(h.expires), refund: h.refund, own: !!me && h.sender === me,
+    mine: mine ? mine.amount : null,
+    claims: list.map(function (c, i) { return { name: c.name, avatar: c.avatar, picture: c.picture, amount: c.amount, at: hbIso(c.at), best: i === best, me: !!me && c.lineId === me }; }) };
+}
+function hbLimit(kind, lineId, max) {   // 每小時幾次；超過回 true
+  var cache = CacheService.getScriptCache(), key = 'lim:' + kind + ':' + lineId + ':' + Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyyMMddHH');
+  var n = Number(cache.get(key) || 0);
+  if (n >= max) return true;
+  cache.put(key, String(n + 1), 3600);
+  return false;
+}
+function hbCanSend(lineId) { return HB_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+function hbShare(left, leftN) {
+  if (leftN <= 1) return left;
+  var cap = Math.floor(left / leftN * 2), share = Math.max(1, Math.floor(Math.random() * cap));
+  return Math.min(share, left - (leftN - 1));
+}
+function hbExpire(h) {
+  if (h.status !== 'open' || h.expires > Date.now()) return 0;
+  var back = h.left, p = findPlayer(h.sender);
+  if (back > 0 && p) {
+    p.money = Math.min(WALLET_MAX, p.money + back);
+    p.spent = Math.max(0, p.spent - back);
+    writeWallet(p);
+  }
+  hbSheet().getRange(h.row, 10, 1, 3).setValues(_wv([[0, h.leftN, 'back']], 'hbExpire'));
+  hbSheet().getRange(h.row, 14).setValue(_w1(back, 'hbExpire'));
+  h.left = 0; h.status = 'back'; h.refund = back;
+  return back;
+}
+function hbExpireCode(code) {
+  var h = hbRows().filter(function (x) { return x.code === code; })[0];
+  return h ? hbExpire(h) : 0;
+}
+function hbSend(input) {
+  var lineId = input.session ? sessionUser(input.session) : null;
+  if (!lineId) return { result: 'unauthorized' };
+  if (!hbCanSend(lineId)) return { result: 'error', error: '紅包・發還沒開放' };
+  var amount = Math.floor(Number(input.amount)), n = Math.floor(Number(input.n));
+  var note = String(input.note == null ? '' : input.note).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 30);
+  if (!(n >= 1 && n <= HB_MAX_N)) return { result: 'error', error: '份數要 1 到 ' + HB_MAX_N };
+  if (!(amount >= n && amount <= WALLET_MAX)) return { result: 'error', error: '每份至少 $1，總額至少要跟份數一樣多' };
+  if (hbLimit('hbsend', lineId, HB_SEND_PER_HOUR)) return { result: 'error', error: '這小時發太多包了，晚點再發' };
+  var p = findPlayer(lineId);
+  if (!p) return { result: 'error', error: '找不到這個帳號的錢包，先去會員中心登入一次' };
+  if (p.money < amount) return { result: 'error', error: '錢包不夠', wallet: walletView(p) };
+  var who = visitWho(lineId), now = new Date();
+  var code = newBonusCode(hbRows().map(function (h) { return h.code; }));
+  p.money -= amount;
+  p.spent = Math.min(WALLET_MAX, p.spent + amount);
+  writeWallet(p);
+  var row = [now, code, lineId, asText(who.name), who.avatar, who.picture, amount, n, note ? asText(note) : '', amount, n, 'open', new Date(now.getTime() + HB_HOURS * 3600000), 0, 'luck'];
+  hbSheet().appendRow(_w1(row, 'hbSend'));
+  var h = { at: now, code: code, sender: lineId, name: who.name, avatar: who.avatar, picture: who.picture, amount: amount, n: n, note: note, left: amount, leftN: n, status: 'open', expires: now.getTime() + HB_HOURS * 3600000, refund: 0, mode: 'luck' };
+  return { result: 'success', code: code, hb: hbView(h, [], lineId), wallet: walletView(p) };
+}
+function hbOpen(input) {
+  var code = cleanBonusCode(input.code), me = input.session ? sessionUser(input.session) : null;
+  var h = hbRows().filter(function (x) { return x.code === code; })[0];
+  if (!h) return { result: 'missing' };
+  return { result: 'success', hb: hbView(h, hbClaimRows(), me) };
+}
+function hbGrab(input) {
+  var lineId = input.session ? sessionUser(input.session) : null;
+  if (!lineId) return { result: 'unauthorized' };
+  var code = cleanBonusCode(input.code);
+  if (hbLimit('hbgrab', lineId, HB_GRAB_PER_HOUR)) return { result: 'error', error: '這小時搶太多次了，晚點再來' };
+  var h = hbRows().filter(function (x) { return x.code === code; })[0];
+  if (!h) return { result: 'missing' };
+  var claims = hbClaimRows().filter(function (c) { return c.code === code; });
+  var view = function () { return hbView(h, claims, lineId); };
+  if (h.sender === lineId) return { result: 'self', hb: view() };
+  if (claims.some(function (c) { return c.lineId === lineId; })) return { result: 'claimed', hb: view() };
+  if (h.status === 'back' || (h.status === 'open' && h.expires <= Date.now())) return { result: 'expired', hb: view() };
+  if (h.status !== 'open' || h.leftN <= 0) return { result: 'empty', hb: view() };
+  var p = findPlayer(lineId);
+  if (!p) return { result: 'error', error: '找不到這個帳號的錢包，先去會員中心登入一次' };
+  var share = hbShare(h.left, h.leftN), who = visitWho(lineId), now = new Date();
+  h.left -= share; h.leftN -= 1; if (h.leftN <= 0) h.status = 'done';
+  hbSheet().getRange(h.row, 10, 1, 3).setValues(_wv([[h.left, h.leftN, h.status]], 'hbGrab'));
+  hbClaimSheet().appendRow(_w1([now, code, lineId, asText(who.name), who.avatar, who.picture, share], 'hbGrab'));
+  claims.push({ at: now, code: code, lineId: lineId, name: who.name, avatar: who.avatar, picture: who.picture, amount: share });
+  p.money = Math.min(WALLET_MAX, p.money + share);
+  p.earned = addEarned(p.earned, { hongbao: { times: 1, total: share, best: share } });
+  writeWallet(p);
+  return { result: 'success', amount: share, hb: view(), wallet: walletView(p) };
+}
+function hbMine(input) {
+  var lineId = input.session ? sessionUser(input.session) : null;
+  if (!lineId) return { result: 'unauthorized' };
+  var all = hbRows(), claims = hbClaimRows(), refunded = 0;
+  all.filter(function (h) { return h.sender === lineId; }).forEach(function (h) { refunded += hbExpire(h); });
+  var byCode = {}; all.forEach(function (h) { byCode[h.code] = h; });
+  var sent = all.filter(function (h) { return h.sender === lineId; }).slice(-HB_LIST).reverse().map(function (h) { return hbView(h, claims, lineId); });
+  var got = claims.filter(function (c) { return c.lineId === lineId && byCode[c.code]; }).slice(-HB_LIST).reverse().map(function (c) {
+    var h = byCode[c.code];
+    return { code: c.code, name: h.name, avatar: h.avatar, picture: h.picture, note: h.note, amount: c.amount, at: hbIso(c.at) };
+  });
+  var total = all.reduce(function (t, h) { return t + (h.sender === lineId ? h.amount - h.refund : 0); }, 0);   // 發出去的總共（扣掉退回的），會員中心「花掉」拆帳用
+  var out = { result: 'success', sent: sent, got: got, refunded: refunded, total: total, open: hbCanSend(lineId) };
+  if (refunded > 0) { var p = findPlayer(lineId); if (p) out.wallet = walletView(p); }
+  return out;
+}
+function hbSpent() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Hongbao'), out = {};
+  if (!sheet || sheet.getLastRow() < 2) return out;
+  sheet.getRange(2, 1, sheet.getLastRow() - 1, 14).getValues().forEach(function (r) {
+    var id = String(r[2] || ''); if (id) out[id] = (out[id] || 0) + (Number(r[6]) || 0) - (Number(r[13]) || 0);
+  });
   return out;
 }
 var JUBAO_TABLE = [[30000000, 0.0005], [5000000, 0.002], [1000000, 0.01], [500000, 0.02], [200000, 0.06], [100000, 0.15], [50000, 0.2], [30000, 0.2]];
@@ -1061,7 +1216,7 @@ function buildBoard() {
   var st = loadBoardState();
   var washBest = boardScan(st, 'Washes'), cleanBest = boardScan(st, 'Cleans'), wifis = boardScan(st, 'Wifis'), served = boardScan(st, 'Zaocans'), ships = boardScan(st, 'Ships'), desserts = boardScan(st, 'Desserts'), stacks = boardScan(st, 'Stacks'), mines = boardScan(st, 'Mines'), fishes = boardScan(st, 'Fishes');
   try { saveBoardState(st); } catch (e) { console.warn('Board 分頁存不進去：' + e); }
-  var rows = playersSheet().getDataRange().getValues(), out = [], cos = companyBoard(), isl = islandBoard();
+  var rows = playersSheet().getDataRange().getValues(), out = [], cos = companyBoard(), isl = islandBoard(), hbs = hbSpent();
   for (var i = 1; i < rows.length; i++) {
     var id = String(rows[i][1] || '');
     if (!id) continue;
@@ -1098,8 +1253,8 @@ function buildBoard() {
     try { gd = JSON.parse(rows[i][8] || '{}') || {}; } catch (e) { }
     try { shop = JSON.parse(rows[i][9] || '{}') || {}; } catch (e) { }
     var num = function (v) { v = Number(v); return isFinite(v) && v > 0 ? Math.round(v) : 0; };
-    var sp = { total: num(rows[i][5]), shop: num(shop.spent), donate: num(gd.donated), lamp: num(gd.lit), company: co ? co.paid : 0, island: il ? il.paid : 0 };
-    sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island);   // 小島用錢包買的也不算刮刮樂（2026-12-01）   // 公司用錢包付的（簽約金、設備、加班費…，存檔的 paid）不算刮刮樂（2026-11-26）
+    var sp = { total: num(rows[i][5]), shop: num(shop.spent), donate: num(gd.donated), lamp: num(gd.lit), company: co ? co.paid : 0, island: il ? il.paid : 0, hongbao: Math.max(0, hbs[id] || 0) };   // hongbao：發出去的紅包（2026-12-15）
+    sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island - sp.hongbao);   // 發紅包也不算刮刮樂（2026-12-15）   // 小島用錢包買的也不算刮刮樂（2026-12-01）   // 公司用錢包付的（簽約金、設備、加班費…，存檔的 paid）不算刮刮樂（2026-11-26）
     sp.won = num((earned.scratch || {}).total) + num((earned.caishen || {}).total);  // 刮中的（含財神加碼）
     if (!x.n && !c.n && !fm.n && !wf.n && !zc.n && !sh.n && !ds.n && !sk.n && !mn.n && !fi.n && x.best == null && c.best == null && !sp.total && !co && !il) continue;
     // 有暱稱、指定頭像就用它，沒有才用 LINE 的
@@ -3453,7 +3608,7 @@ function gaEcon() {
   };
 }
 var ECON_NAMES = { xitou: '坐洗・泡', clean: '房務・淨', farm: '菜園・拔', wifi: '蹭・網', zaocan: '早餐・煎', ship: '貨運・航', dessert: '甜點・轉', stack: '疊・巢', mine: '礦坑・挖', fish: '魚缸・養',
-  scratch: '刮刮樂', bonus: '紅包', caishen: '財神燈', insure: '保險', wish: '許願池', company: '公司・開', island: '小島收租', fair: '功德山廟會', steal: '前夫的外快', jubao: '聚寶盆' };
+  scratch: '刮刮樂', bonus: '紅包', caishen: '財神燈', insure: '保險', wish: '許願池', company: '公司・開', island: '小島收租', fair: '功德山廟會', steal: '前夫的外快', jubao: '聚寶盆', hongbao: '朋友的紅包' };
 function gaWage(input) {
   var days = Math.floor(Number(input.days) || 0);
   var r = econCompute(days > 0 ? days : 0);
@@ -4368,5 +4523,5 @@ function isleFair(input) {
     return isleOut(p, rec, { reward: reward });
   });
 }
-return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION, walletSync, lineLogin, lineLogout, profileSet, playersSheet, LINE_LOGIN_CHANNEL_ID, washLog, cleanLog, farmLog, wifiLog, zaocanLog, dessertLog, stackLog, mineLog, fishLog, shipLog, gongdeLog, bonusClaim, cleanBonusCode, jubaoDraw, JUBAO_HEADERS, JUBAO_GIFT_HEADERS, policyBuy, policyClaim, policyCancel, POLICY_HEADERS, stockMine, stockTrade, stockCancel, stockSync, stockMakeNews, stockSlotMs, STOCK_TRADE_HEADERS, coinMine, coinTrade, coinOpen, coinClose, coinAdd, coinSetTp, coinSlot, coinParse, coinOf, sportMine, sportBet, sportFetchTpvl, sportUpsert, sportNeedFetch, sportSettle, SPORT_MATCH_HEADERS, SPORT_BET_HEADERS, SPORT_RESULT_MS, SPORT_TPVL, addBooking, addReview, lookupBookings, cancelBooking, claimTicket, unclaimTicket, normalizePhone, cleanName, wishAdd, wishVote, WISH_HEADERS, companyLoad, companySave, companyInject, companyCashOut, companyPay, companyOvertime, isleLoad, isleBuild, isleFair, wishDay, islandLoad, islandAct, islandVisit, visitBuild, visitBook, visitStamp, visitLike, visitErase, cardSend, cardList, cardToss, islandSteal, playerKey, HOUSE_OPEN_MAX, VISIT_HEADERS, CARD_HEADERS, STEAL_HEADERS, ISLAND_LOG_HEADERS, WASH_HEADERS, CLEAN_HEADERS, FARM_HEADERS, WIFI_HEADERS, ZAOCAN_HEADERS, DESSERT_HEADERS, STACK_HEADERS, MINE_HEADERS, FISH_HEADERS, SHIP_HEADERS, GONGDE_HEADERS, adminList, updateStatus, guestMailTo, bonusList, bonusCreate, bonusClose, gaPlayers, gaPerkGrant, gaPerkRevoke, gaLibSave, gaLibRetire, gaJubaoGift, gaFounderSet, gaEcon, gaWage, ECON_SOURCES, gaVisitList, gaVisitErase, gaCardList, gaCardToss, gaStealList, gaIslandLog, adminWishes, adminWishSet, gaAnnounce, gaAnnounceSet, gaFund, gaFundStart, gaFundEnd, PERK_HEADERS, LIB_HEADERS, VISIT_ADMIN_LIST, CARD_ADMIN_LIST, LOGIN_FAILS_LIMIT, ADMIN_TOKEN_SECONDS, MAIL_LIMITS };
+return { readReviews, readBookings, bookingsSheet, getTicket, announceGet, wishList, leaderboard, BOARD_SOURCES, stockQuoteData, stockSlotAt, stockNewsDay, stockSlotDay, STOCK_SLOTS, STOCK_HISTORY_DAYS, STOCKS, coinQuoteData, coinIdx, COINS, COIN_META, COIN_DATA_URL, COIN_DAY, sportQuoteData, sportReadMatchesSheet, sportReadBetsSheet, SPORT_SHOW_PAST_MS, SPORT_SHOW_NEXT_MS, policyBook, jubaoStatus, clampGuests, BACKEND_VERSION, walletSync, lineLogin, lineLogout, profileSet, playersSheet, LINE_LOGIN_CHANNEL_ID, washLog, cleanLog, farmLog, wifiLog, zaocanLog, dessertLog, stackLog, mineLog, fishLog, shipLog, gongdeLog, bonusClaim, cleanBonusCode, jubaoDraw, JUBAO_HEADERS, JUBAO_GIFT_HEADERS, policyBuy, policyClaim, policyCancel, POLICY_HEADERS, stockMine, stockTrade, stockCancel, stockSync, stockMakeNews, stockSlotMs, STOCK_TRADE_HEADERS, coinMine, coinTrade, coinOpen, coinClose, coinAdd, coinSetTp, coinSlot, coinParse, coinOf, sportMine, sportBet, sportFetchTpvl, sportUpsert, sportNeedFetch, sportSettle, SPORT_MATCH_HEADERS, SPORT_BET_HEADERS, SPORT_RESULT_MS, SPORT_TPVL, addBooking, addReview, lookupBookings, cancelBooking, claimTicket, unclaimTicket, normalizePhone, cleanName, wishAdd, wishVote, WISH_HEADERS, companyLoad, companySave, companyInject, companyCashOut, companyPay, companyOvertime, isleLoad, isleBuild, isleFair, wishDay, islandLoad, islandAct, islandVisit, visitBuild, visitBook, visitStamp, visitLike, visitErase, cardSend, cardList, cardToss, islandSteal, playerKey, HOUSE_OPEN_MAX, VISIT_HEADERS, CARD_HEADERS, STEAL_HEADERS, ISLAND_LOG_HEADERS, WASH_HEADERS, CLEAN_HEADERS, FARM_HEADERS, WIFI_HEADERS, ZAOCAN_HEADERS, DESSERT_HEADERS, STACK_HEADERS, MINE_HEADERS, FISH_HEADERS, SHIP_HEADERS, GONGDE_HEADERS, adminList, updateStatus, guestMailTo, bonusList, bonusCreate, bonusClose, gaPlayers, gaPerkGrant, gaPerkRevoke, gaLibSave, gaLibRetire, gaJubaoGift, gaFounderSet, gaEcon, gaWage, ECON_SOURCES, gaVisitList, gaVisitErase, gaCardList, gaCardToss, gaStealList, gaIslandLog, adminWishes, adminWishSet, gaAnnounce, gaAnnounceSet, gaFund, gaFundStart, gaFundEnd, hbSend, hbOpen, hbGrab, hbMine, hbExpireCode, HB_HEADERS, HB_CLAIM_HEADERS, PERK_HEADERS, LIB_HEADERS, VISIT_ADMIN_LIST, CARD_ADMIN_LIST, LOGIN_FAILS_LIMIT, ADMIN_TOKEN_SECONDS, MAIL_LIMITS };
 }

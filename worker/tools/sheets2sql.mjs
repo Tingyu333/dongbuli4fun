@@ -169,6 +169,14 @@ H.Bonuses = rows => body(rows).forEach(r => put('bonuses', ['code', 'amount', 'n
 }));
 H.BonusClaims = rows => body(rows).forEach(r => put('bonus_claims', ['code', 'device', 'created_at'], ['code', 'device'], { code: str(r[1]), device: str(r[2]), created_at: ms(r[0]) ?? now }));
 
+// 紅包・發（2026-12-15）
+H.Hongbao = rows => body(rows).forEach(r => put('hongbao', ['code', 'sender', 'name', 'avatar', 'picture', 'amount', 'n', 'note', 'left_amount', 'left_n', 'status', 'expires_at', 'refund', 'mode', 'created_at'], ['code'], {
+  code: str(r[1]), sender: str(r[2]), name: str(r[3]), avatar: str(r[4]), picture: str(r[5]), amount: int(r[6]), n: int(r[7]), note: str(r[8]), left_amount: int(r[9]), left_n: int(r[10]),
+  status: str(r[11]) || 'open', expires_at: ms(r[12]) ?? now, refund: int(r[13]), mode: str(r[14]) || 'luck', created_at: ms(r[0]) ?? now,
+}));
+H.HongbaoClaims = rows => body(rows).forEach(r => put('hongbao_claims', ['id', 'code', 'line_id', 'name', 'avatar', 'picture', 'amount', 'created_at'], ['id'], {
+  id: (tables.hongbao_claims?.rows.length || 0) + 1, code: str(r[1]), line_id: str(r[2]), name: str(r[3]), avatar: str(r[4]), picture: str(r[5]), amount: int(r[6]), created_at: ms(r[0]) ?? now,
+}, [{ cols: ['code', 'line_id'] }]));
 H.Jubao = rows => body(rows).forEach(r => put('jubao', ['id', 'line_id', 'day', 'prize', 'kind', 'created_at'], ['id'], {
   id: (tables.jubao?.rows.length || 0) + 1, line_id: str(r[2]), day: day(r[1]), prize: int(r[3]), kind: str(r[4]), created_at: ms(r[0]) ?? now,
 }, [{ cols: ['line_id', 'day'], when: x => x.kind === '' }]));
@@ -302,7 +310,7 @@ function pieces(s) {
   return out;
 }
 const order = ['players', 'player_earned', 'wallet_syncs', 'sessions', 'perk_lib', 'perks', 'bookings', 'tickets', 'reviews', 'work_logs', 'board_best',
-  'bonuses', 'bonus_claims', 'jubao', 'jubao_gifts', 'policies', 'stock_prices', 'stock_trades', 'news', 'news_lines', 'coin_trades',
+  'bonuses', 'bonus_claims', 'hongbao', 'hongbao_claims', 'jubao', 'jubao_gifts', 'policies', 'stock_prices', 'stock_trades', 'news', 'news_lines', 'coin_trades',
   'sport_matches', 'bets', 'saves', 'island_log', 'visits', 'postcards', 'steals', 'wishes', ...(dump.props ? ['kv'] : [])];
 // 新後端自己的表：試算表沒有，重匯就清空（測試時待寄的信才不會在切換後寄出去）
 const own = ['mails', 'limits'];

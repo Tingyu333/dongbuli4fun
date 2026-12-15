@@ -99,4 +99,6 @@ export const toRow = {
   visits: r => [date(r.created_at), r.id, r.day, r.host, r.guest, r.name, r.avatar, r.picture, r.msg, !!r.stamp, !!r.like_, r.erased, date(r.updated_at)],
   postcards: r => [date(r.created_at), r.id, r.day, r.host, r.sender, r.name, r.avatar, r.picture, r.design, r.msg, r.tossed],
   steals: r => [date(r.created_at), r.id, r.day, r.host, r.thief, r.fac, r.amount, r.perk],
+  hongbao: r => [date(r.created_at), r.code, r.sender, r.name, r.avatar, r.picture, r.amount, r.n, r.note, r.left_amount, r.left_n, r.status, date(r.expires_at), r.refund, r.mode],
+  hongbaoClaims: r => [date(r.created_at), r.code, r.line_id, r.name, r.avatar, r.picture, r.amount],
 };

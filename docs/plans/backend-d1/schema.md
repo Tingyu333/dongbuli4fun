@@ -27,6 +27,7 @@
 | Board | `board_best`、`board_cache` | 0004 | 不再記「讀到第幾列」；匯入時 `sheets2sql.mjs` 用同一套比法從整份紀錄（含封存的）重算；寫紀錄時順手更新每人每遊戲的最佳成績，`best` JSON 形狀跟現在 `BOARD_SOURCES` 算出來的一樣 |
 | 封存的舊紀錄（另一份試算表，`archiveLogs()` 搬過去的） | `work_logs` | 0004 | 匯入時一起匯，D1 有 500 MB，不用再封存 |
 | Bonuses、BonusClaims | `bonuses`、`bonus_claims` | 0005 | 主鍵 `(code, device)`＝一台裝置只能領一次 |
+| Hongbao、HongbaoClaims | `hongbao`、`hongbao_claims` | 0014 | 紅包・發（2026-12-15）。搶一次的唯一索引 `(code, line_id)` |
 | Jubao、JubaoGifts | `jubao`、`jubao_gifts` | 0005 | 每天那張用部分唯一索引 `(line_id, day) WHERE kind = ''` |
 | Policies | `policies` | 0005 | |
 | Prices | `stock_prices` | 0006 | 一個時段一列，十檔價錢放 JSON |

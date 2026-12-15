@@ -31,6 +31,7 @@ const ROOTS = [
   'adminList', 'updateStatus', 'guestMailTo', 'bonusList', 'bonusCreate', 'bonusClose',
   'gaPlayers', 'gaPerkGrant', 'gaPerkRevoke', 'gaLibSave', 'gaLibRetire', 'gaJubaoGift', 'gaFounderSet', 'gaEcon', 'gaWage', 'ECON_SOURCES', 'gaVisitList', 'gaVisitErase', 'gaCardList', 'gaCardToss', 'gaStealList', 'gaIslandLog',
   'adminWishes', 'adminWishSet', 'gaAnnounce', 'gaAnnounceSet', 'gaFund', 'gaFundStart', 'gaFundEnd',
+  'hbSend', 'hbOpen', 'hbGrab', 'hbMine', 'hbExpireCode', 'HB_HEADERS', 'HB_CLAIM_HEADERS',
   'PERK_HEADERS', 'LIB_HEADERS', 'VISIT_ADMIN_LIST', 'CARD_ADMIN_LIST', 'LOGIN_FAILS_LIMIT', 'ADMIN_TOKEN_SECONDS', 'MAIL_LIMITS',
 ];
 // Worker 給的：Google 的服務、會讀寫試算表又不能照搬的
