@@ -9,7 +9,7 @@ compatibility_flags = ["nodejs_compat"]   # 玩家代號要用 node:crypto 的 H
 # 現在的後端（Apps Script）網址，跟 assets/api.js 搬家前的網址一樣
 GAS_URL = "https://script.google.com/macros/s/AKfycbz6TWDms090u7iS_Xk0lmbbz6mlpfbCoK2mffmpRootu2Hv2lYiASpDbb7n8COwnr_K/exec"
 # 後端開關：gas＝全部轉給 Apps Script（第 1 階段）；d1＝新後端（第 3 階段切換夜才改）
-BACKEND = "gas"
+BACKEND = "d1"
 # 新後端暫停："1"＝只能看（退回舊後端時，等資料寫回試算表用）。平常 "0"
 PAUSE = "0"
 # 排好的維護時間（台灣）：這段時間網站只能看、不能改，時間到自己恢復。不用的時候兩個都留空字串
