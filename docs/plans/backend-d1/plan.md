@@ -4,6 +4,8 @@
 
 > 給之後的 Claude：開始搬家的任何一步前先讀完這份，也要照 `CLAUDE.md` 的規則（回覆只用繁體中文、密碼只放 Worker secret 和 Apps Script 指令碼屬性、repo 是公開的）。
 
+> **進度（2026-12-15）**：第 3 階段做完，9:39 正式切到新後端（Worker＋D1），資料對帳 10,312 列全對。還沒做的：兩週後（12/29 前後）拿掉轉送 Apps Script 的路和 `Rollback.gs`。切換紀錄在 `switch.md` 最後面。
+
 ## 摘要
 
 建議把後端從 Apps Script＋Google Sheets 搬到 Cloudflare Workers＋D1，分五個階段做，全程用免費方案。實測 12/9 一整天讀了試算表 55,711 列，只佔 D1 免費額度（一天 500 萬列）的 1.1%，讀取量不是問題。

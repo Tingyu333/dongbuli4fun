@@ -2,6 +2,8 @@
 
 # API 約定（Google Apps Script）
 
+> 2026-12-15 起正式後端是 Cloudflare Worker＋D1（`worker/`），請求和回傳的格式照這份不變；資料表對照在 `docs/plans/backend-d1/schema.md`。下面寫的「Sheet」「分頁」現在對應 D1 的資料表；排程在 `worker/src/d1/cron.js`。
+
 - Sheet `Bookings` 欄位：A `timestamp`、B `room_name`、C `guest_name`、D `phone`、E `check_in`、F `check_out`、G `status`、H `id`、I `guests`（1～8，舊資料空白當 1 人）、J `email`（選填）、K `confirm_mailed`（確認信寄出的時間，有值就不再寄）。`Tickets`（入住券，沒有這個分頁後端會自動建）：A `timestamp`、B `booking_id`、C `seat`（第幾張，1 是訂房人，訂房時自動寫入）、D `name`、E `email`（選填）。`Reviews`：A `timestamp`、B `name`、C `rating`、D `message`。
 - `status`：`pending`（待確認，新訂房預設）/ `confirmed`（已確認，舊資料沒填也當作這個）/ `cancelled`（已取消，不佔日期）。
 - `GET API_URL` → 公開的訂房陣列，只有 `{ check_in, check_out, status }`（首頁月曆用），日期是台灣時間 `yyyy-MM-dd`。
