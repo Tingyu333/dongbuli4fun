@@ -26,3 +26,5 @@
 **資料怎麼來**：`.github/workflows/coin-data.yml`（GitHub Actions，改了 `tools/coin/` 推上去就自己跑，或手動 Run workflow）：`tools/coin/download.sh` 下載 Binance 公開的每月 15 分鐘 K 線 zip（`data.binance.vision`，2019～2026）；`tools/coin/process.mjs analyze` 印出每檔每段 3 年的倍數、最高最低、最大回檔（挑時段用），有 `tools/coin/windows.json` 就跑 `build`：產出 `assets/coin/<key>/<k>.json`（每 2976 根＝31 天一個檔，`{ c: 收盤（第一個整數價、後面是差）, h: 最高−收盤, l: 收盤−最低 }`，價格＝整數 ÷ 10^digits）和 `assets/coin/meta.json`，再自己 commit 回 repo（約 5MB）。**改了 `windows.json` 的 `launch`、`digits`、`pre`、`n` 要一起改後端的 `COIN_META`／`COINS`**。Claude 的工作環境連不到 Binance，所以用 Actions 抓。
 
 **之後的**：紀念幣排行榜（爆最多次、賺最多）、admin 後台空投、3 年播完之後接什麼，都還沒做。
+
+**會員中心錢包那一行**（2026-12-15，使用者說紀念幣的花費、收入在錢包裡看不到）：跟股市一樣，紀念幣的賺賠、手續費不算進錢包的「賺／花掉」帳；這頁每次拿到帳（`take()`）就把 `{ who（通行證前 8 碼）, pl, fee, boom, lost, hold（幾種）, pos（幾張單）}` 存在這支手機的 `dongbuli-coin`，登出清掉。會員中心「看全部」在股市下面寫一行「紀念幣：賺／賠 $X（已賣掉、收回、爆掉的），付過手續費 $Y，爆過 N 次（$Z 歸零），手上 A 種、B 張放大倍數的單」；`who` 跟現在登入的不一樣就不顯示。

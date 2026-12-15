@@ -443,8 +443,12 @@
             let gs = null;
             try { gs = Line.loggedIn ? JSON.parse(localStorage.getItem('dongbuli-gushi') || 'null') : null; } catch (e) { }
             if (gs && (gs.pl || gs.fee || gs.n)) rows.push(`<div class="flex gap-3"><dt class="w-16 shrink-0 text-stone-400">股市</dt><dd class="flex-1">${gs.pl > 0 ? '賺' : gs.pl < 0 ? '賠' : '打平'} ${fmt(Math.abs(gs.pl))}（已賣掉的），付過手續費 ${fmt(gs.fee)}${gs.n ? `，手上 ${gs.n} 檔` : ''}</dd></div>`);
+            // 紀念幣（2026-12-15）：跟股市一樣損益不算進錢包的帳，紀念幣頁最後一次看到的存在這支手機（換了帳號就不顯示）
+            let cn = null;
+            try { const c = JSON.parse(localStorage.getItem('dongbuli-coin') || 'null'); cn = Line.loggedIn && c && c.who === (localStorage.getItem('dongbuli-session') || '').slice(0, 8) ? c : null; } catch (e) { }
+            if (cn && (cn.pl || cn.fee || cn.hold || cn.pos)) rows.push(`<div class="flex gap-3"><dt class="w-16 shrink-0 text-stone-400">紀念幣</dt><dd class="flex-1">${cn.pl > 0 ? '賺' : cn.pl < 0 ? '賠' : '打平'} ${fmt(Math.abs(cn.pl))}（已賣掉、收回、爆掉的），付過手續費 ${fmt(cn.fee)}${cn.boom ? `，爆過 ${cn.boom} 次（${fmt(cn.lost)} 歸零）` : ''}${cn.hold || cn.pos ? `，手上 ${[cn.hold ? `${cn.hold} 種` : '', cn.pos ? `${cn.pos} 張放大倍數的單` : ''].filter(Boolean).join('、')}` : ''}</dd></div>`);
             $('tierTag').textContent = gd.donated ? tier.name : '';
-            // 前三行（賺最多的三種）一直看得到，其他（含花掉、功德、股市）收在「看全部」裡
+            // 前三行（賺最多的三種）一直看得到，其他（含花掉、功德、股市、紀念幣）收在「看全部」裡
             const SHOW = 3, more = rows.length - SHOW;
             $('ledger').innerHTML = !rows.length ? '<p class="text-stone-400">還沒賺過錢。先去坐洗部洗一顆頭。</p>'
                 : rows.slice(0, more > 1 ? SHOW : rows.length).join('') + (more > 1 ? (ledgerOpen ? rows.slice(SHOW).join('') : '') + `<button type="button" class="ledger-more" data-ledger aria-expanded="${ledgerOpen}">${ledgerOpen ? '收起來' : `看全部（還有 ${more} 項）`}</button>` : '');

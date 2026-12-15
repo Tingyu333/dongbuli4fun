@@ -415,6 +415,8 @@
         async function pub() { const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ type: 'coinQuote' }) }); return r.json(); }
         function take(q, m) {
             Q = q; if (m !== undefined) M = m;
+            // 會員中心錢包「看全部」的紀念幣那一行（2026-12-15）：跟股市一樣，損益不算進錢包的帳，這頁最後一次看到的存在這支手機
+            if (m) try { localStorage.setItem('dongbuli-coin', JSON.stringify({ who: (localStorage.getItem('dongbuli-session') || '').slice(0, 8), pl: m.pl, fee: m.fee, boom: m.boom || 0, lost: m.lost || 0, hold: m.hold.length, pos: m.pos.length })); } catch (e) { }
             // 校時：手機時鐘通常是準的，只有跟後端差超過 30 分鐘（手機時鐘明顯錯）才用後端的時間。
             // 舊版後端回的 now 是快取裡的、會慢好幾分鐘（2026-11-27 紀念幣顯示「現在是 11:53 的價格」其實已經 11:59）
             const d = q.now - Date.now(); offset = Math.abs(d) > 30 * 60000 ? d : 0;
@@ -920,7 +922,7 @@
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) closeSheet(); });
         Wallet.on(type => {
             if (type === 'login') { setTimeout(pull, 1500); render(); }
-            else if (type === 'logout') { M = null; notes = []; render(); }
+            else if (type === 'logout') { M = null; notes = []; try { localStorage.removeItem('dongbuli-coin'); } catch (e) { } render(); }
             else { renderAcct(); if (cur) renderSheet(); }
         });
         document.addEventListener('visibilitychange', () => { if (!document.hidden && META) pull(); });
