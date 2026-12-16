@@ -27,7 +27,7 @@
     <script src="assets/theme.js?v=20261117c"></script>
     <script src="assets/maint.js?v=20261215a"></script>
     <script src="assets/api.js?v=20261214b"></script>
-    <script src="assets/line.js?v=20261214b"></script>
+    <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/gongde.js?v=20261211a"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
@@ -543,6 +543,7 @@
             if (type === 'login') showToast(d.isNew ? `登入了，這支手機的 ${fmt(d.left)} 存進帳號了` : `歡迎回來，${d.name}`);
             if (type === 'logout') showToast(d && d.expired ? '登入過期了，再登入一次' : '登出了');
         });
+        Line.on(type => { if (type === 'profile') render(); });   // 換了 LINE 大頭貼（2026-12-16）：馬上換新的照片
         // 回到這一頁（例如剛洗完頭）時重新讀錢包
         window.addEventListener('pageshow', render);
         document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
