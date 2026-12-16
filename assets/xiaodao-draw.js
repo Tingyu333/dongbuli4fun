@@ -55,6 +55,8 @@
   // 整平的地邊角是圓的（occ 先模糊）；草的雜點少一點、小花一叢一叢；南岸加一層低頻起伏（設施附近不加）；
   // 沙灘寬一點、岩岸是一片石頭（不是一串）、遠海不撒白點，近岸零星 2×1 的小浪
   let ISL = null;   // 中間小島買了的話 [cx, cy, r]（render 設，terrain 用）
+  let PADS = [];   // 一定是陸地的方框 [x0, y0, x1, y1]（世界座標）：捌的別館院子蓋到世界邊邊那塊 53（買不到、規則當成海，2026-12-16），圖底下補成陸地、海岸線繞著院子長
+  const HOUSE_PAD = { 8: [0, 84, 144, 152] };   // 家的圖裡的座標（別館院子＋竹籬外面一點）
   let HILL = null;  // 功德・山的山腳 [[cx, cy, rx, ry], …]（第一個是山底下）（小島頁傳 opt.hill；2026-12-02「地塊沒有融合得很好」→ 山底下一定是陸地，海岸線繞著山長出沙灘和浪）
   function terrain(B, land, occ, seed) {
     const W = B.W, H = B.H, GW = X.GW, m = new Float32Array(W * H);
@@ -62,6 +64,7 @@
     blur(m, W, H, 9); blur(m, W, H, 9);
     // 中間小島（群島）：格子拼的圓看起來方方的（第三輪審稿），買了的話這一圈改成真的圓：半徑內是陸地，往外 5 顆慢慢變成海
     if (ISL) { const [cx, cy, r] = ISL; for (let j = Math.max(0, cy - r - 16); j < Math.min(H, cy + r + 16); j++) for (let i = Math.max(0, cx - r - 16); i < Math.min(W, cx + r + 16); i++) { const d = Math.hypot(i - cx, j - cy) + (vnoise(i, j, 14, 61) - .5) * 6; if (d < r + 16) m[j * W + i] = Math.max(0, Math.min(1, (r - 2 - d) / 5 + .5)); } }
+    PADS.forEach(([x0, y0, x1, y1]) => { for (let j = Math.max(0, y0 - 16); j < Math.min(H, y1 + 16); j++) for (let i = Math.max(0, x0 - 16); i < Math.min(W, x1 + 16); i++) { const o = Math.hypot(Math.max(0, x0 - i, i - x1), Math.max(0, y0 - j, j - y1)) + (vnoise(i, j, 10, 71) - .5) * 4; m[j * W + i] = Math.max(m[j * W + i], Math.max(0, Math.min(1, (9 - o) / 6))); } });
     if (HILL) HILL.forEach(([cx, cy, rx, ry]) => { for (let j = Math.max(0, Math.floor(cy - ry * 1.4)); j < Math.min(H, cy + ry * 1.4); j++) for (let i = Math.max(0, Math.floor(cx - rx * 1.4)); i < Math.min(W, cx + rx * 1.4); i++) { const d = Math.hypot((i - cx) / rx, (j - cy) / ry) + (vnoise(i, j, 12, 67) - .5) * .18; m[j * W + i] = Math.max(m[j * W + i], Math.max(0, Math.min(1, (1.28 - d) * 3.2))); } });
     const inner = Float32Array.from(m); blur(inner, W, H, 22);
     const occS = Float32Array.from(occ); blur(occS, W, H, 11);   // 整平的地往外慢慢降下來，梯田的邊才會繞著設施彎，不會沿著設施的邊變成一條直線
@@ -404,6 +407,7 @@
         if (tgt[hit] === 2) { const k = built.find(k => { const d = doorOf(k, X.level(s, k)); return cAt(d[0], d[1]) === hit; }); if (k) pts[pts.length - 1] = doorOf(k, X.level(s, k)); }
         links.push(pts); smooth(pts).forEach(([a, b]) => fill(a - rr - 3, b - rr - 3, a + rr + 4, b + rr + 4)); })); }
     HILL = opt.hill || null;
+    PADS = []; { const hl = X.level(s, 'house'), hp = HOUSE_PAD[hl]; if (hp) { const r = X.rect('house', hl); PADS.push([r.x + hp[0], r.y + hp[1], r.x + hp[2], r.y + hp[3]]); } }
     if (opt.trail) smooth(opt.trail).forEach(([a, c]) => fill(a - 4, c - 4, a + 5, c + 5));
     if (HILL) { const [cx, cy, rx, ry] = HILL[0]; for (let v = Math.max(0, Math.floor(cy - ry * 1.3)); v < Math.min(HH, cy + ry * 1.3); v++) for (let u = Math.max(0, Math.floor(cx - rx * 1.3)); u < Math.min(WW, cx + rx * 1.3); u++) if (((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 < 1.5) occ[v * WW + u] = 1; }   // 山底下和外圈整平、不長樹（梯田的石邊在山前就收掉）
     ISL = X.ISLET && own.has(Wd.islet) ? [X.ISLET[0], X.ISLET[1], X.ISLET[2] - 3] : null;
@@ -418,6 +422,8 @@
     const same = (a, b) => a >= 0 && b >= 0 && Wd.lots.of[a] && Wd.lots.of[a] === Wd.lots.of[b];
     plotEdges(M, Wd.id, (a, b) => isBuy.has(a) && isBuy.has(b) && !same(a, b), 'rgba(215,208,196,.35)', 6);
     plotEdges(M, Wd.id, (a, b) => (isBuy.has(a) && !isBuy.has(b) && !own.has(b)) || (isBuy.has(b) && !isBuy.has(a) && !own.has(a)), 'rgba(215,208,196,.75)', 6);
+    // 捌的別館院子底下補出來的陸地（PADS）不是能買的地：旁邊那塊（54）的淡色、虛線不畫到這塊陸地上（2026-12-16 美術審稿）；一般的島 PADS 是空的，畫法不變
+    PADS.forEach(([x0, y0, x1, y1]) => { for (let v = Math.max(0, y0 - 16); v < Math.min(HH, y1 + 16); v++) for (let u = Math.max(0, x0 - 16); u < Math.min(WW, x1 + 16); u++) { const k = v * WW + u; if (T.F[k] >= .25) M.d[k * 4 + 3] = 0; } });
     if (opt.locks !== false) { const done = new Set(); buyable.forEach(p => { const g = Wd.lots.of[p]; if (g) { if (done.has(g)) return; done.add(g); } const [cx, cy] = lockAt(s, p); lockIcon(M, Math.round(cx), Math.round(cy)); }); }
     const trees = forest(B, T, occ, seed);
     // 工地記號：還沒蓋、可以蓋（或只差地）的設施——跟畫面上原本的白框同一個條件
@@ -449,10 +455,12 @@
       const im = IMG[k + X.level(s, k)], r = sites[k]; if (im) x.drawImage(im, r.x, r.y);
       if (opt.xmas && k === 'house' && im) xmasHouse(x, im, r, doorOf('house', X.level(s, 'house')), xbulbs, X.level(s, 'house'));
       if (opt.cny && k === 'house' && im) cnyHouse(x, r, doorOf('house', X.level(s, 'house')), xbulbs, X.level(s, 'house'));
-      if (opt.duanwu && k === 'house' && im) duanwuHouse(x, r, X.level(s, 'house'), xbulbs);
-      if (opt.qixi && k === 'house' && im) qixiHouse(x, r, xbulbs, X.level(s, 'house'));
-      if (opt.zhongqiu && k === 'house' && im) zhongqiuHouse(x, r, xbulbs, X.level(s, 'house'));
-      if (opt.halloween && k === 'house' && im) halloweenHouse(x, r, xbulbs, X.level(s, 'house'));
+      // 捌的別館（2026-12-16 使用者：四個節都補）：同一套裝飾再擺一份在別館北面的玄關（表裡的 'a8'）
+      const hlv = X.level(s, 'house'), hls = k === 'house' && DOOR2[hlv] ? [hlv, 'a' + hlv] : [hlv];
+      if (opt.duanwu && k === 'house' && im) hls.forEach(l => duanwuHouse(x, r, l, xbulbs));
+      if (opt.qixi && k === 'house' && im) hls.forEach(l => qixiHouse(x, r, xbulbs, l));
+      if (opt.zhongqiu && k === 'house' && im) hls.forEach(l => zhongqiuHouse(x, r, xbulbs, l));
+      if (opt.halloween && k === 'house' && im) hls.forEach(l => halloweenHouse(x, r, xbulbs, l));
       // 平房的曬衣繩：晾你有的衣服（最多四件；設計圖原本那四塊的位置和大小）。
       // 2026-11-26：沒有衣服就連桿子和繩子都不畫（只剩一條線像斷掉的電線），有衣服才在這裡畫。
       // 座標是設計圖 house-stages.html 的，圖從設計圖的 (30, 18) 開始裁（tools/xiaodao/sprites.json 的 house3 ox／oy）
@@ -477,13 +485,16 @@
   // 每一階家的屋頂輪廓（家的圖裡的座標，2026-12-03 量的；原本照圖的外框抓，前簷、別墅中段會斷掉）：燈沿著這一圈掛
   // 陸、柒（2026-12-08）：島上的圖 104 顆高，ROOF 是低棟＋高棟的外框，DOOR 是甲板往沙灘的木階梯（柒的主屋在圖裡往右 90 顆）
   const ROOF = { 1: [[44, 16], [76, 16], [76, 50], [44, 50]], 2: [[40, 2], [110, 2], [110, 46], [40, 46]], 3: [[31, 1], [110, 1], [110, 49], [31, 49]],
-    4: [[45, 1], [114, 1], [114, 20], [142, 20], [142, 71], [104, 71], [104, 48], [45, 48]], 5: [[24, 7], [90, 7], [90, 1], [152, 1], [152, 53], [24, 53]], 6: [[22, 10], [94, 10], [94, 1], [193, 1], [193, 54], [22, 54]], 7: [[112, 10], [184, 10], [184, 1], [283, 1], [283, 54], [112, 54]] };   // 別墅右半邊高一截（第三版審稿）；陸、柒的高棟 2026-12-11 往東加寬 24 顆（頂樓露台 20×12）
+    4: [[45, 1], [114, 1], [114, 20], [142, 20], [142, 71], [104, 71], [104, 48], [45, 48]], 5: [[24, 7], [90, 7], [90, 1], [152, 1], [152, 53], [24, 53]], 6: [[22, 10], [94, 10], [94, 1], [193, 1], [193, 54], [22, 54]], 7: [[112, 10], [184, 10], [184, 1], [283, 1], [283, 54], [112, 54]], 8: [[112, 10], [184, 10], [184, 1], [283, 1], [283, 54], [112, 54]] };   // 別墅右半邊高一截（第三版審稿）；陸、柒的高棟 2026-12-11 往東加寬 24 顆（頂樓露台 20×12）
+  // 捌（2026-12-16）：主屋照抄柒；別館另外一圈（ROOF2，入母屋頂的外框，圖裡 x 4～133、y 100～135），新春的春聯掛在別館北面的玄關（DOOR2：門中間 x、門上緣 y、高、半寬；兩邊有春日燈籠，不另外掛紅燈籠）
+  const ROOF2 = { 8: [[4, 100], [133, 100], [133, 135], [4, 135]] }, DOOR2 = { 8: [78, 97, 4, 3] };
   const XCOL = ['#e8473c', '#f2c94c', '#5fa0e6', '#76c27a', '#f08ad0'];
   function xmasHouse(x, im, r, door, out, lv) {
-    const poly = ROOF[lv]; if (!poly) return; let n = 0, k = 0;
+    const poly0 = ROOF[lv]; if (!poly0) return; let n = 0, k = 0;
+    [poly0, ROOF2[lv]].forEach(poly => { if (!poly) return;
     for (let i = 0; i < poly.length; i++) { const [a0, b0] = poly[i], [a1, b1] = poly[(i + 1) % poly.length], L = Math.max(Math.abs(a1 - a0), Math.abs(b1 - b0));
       for (let t = 0; t < L; t++) { const px = r.x + Math.round(a0 + (a1 - a0) * t / L), py = r.y + Math.round(b0 + (b1 - b0) * t / L);
-        if (k++ % 3 === 0) { const cc = XCOL[n++ % XCOL.length]; x.fillStyle = cc; x.fillRect(px, py, 1, 1); out.push([px, py, cc]); } else { x.fillStyle = '#2f4a33'; x.fillRect(px, py, 1, 1); } } }
+        if (k++ % 3 === 0) { const cc = XCOL[n++ % XCOL.length]; x.fillStyle = cc; x.fillRect(px, py, 1, 1); out.push([px, py, cc]); } else { x.fillStyle = '#2f4a33'; x.fillRect(px, py, 1, 1); } } } });
     if (!door) return;
     const off = { 5: [18, 2] }[lv] || [-20, 2], a = Math.round(door[0]) + off[0], b = Math.round(door[1]) + off[1];   // 別墅：門口左邊是椰子樹，改放路燈右邊   // 門口左邊一棵小聖誕樹（第二版：大一點、頂上一顆星、離路燈遠一點）
     x.fillStyle = 'rgba(30,40,30,.25)'; x.fillRect(a - 4, b, 10, 2);
@@ -495,21 +506,23 @@
   }
   // 新春（2026-12-03 新春系列：過年期間家自動掛）：屋簷前面兩個角各掛一顆紅燈籠（晚上亮），門兩邊貼春聯、門上一條橫批
   // 每一階家的門（家的圖裡的座標：門中間 x、門上緣 y、門的高、半寬；2026-12-03 量的），春聯貼門兩邊、燈籠夾著門掛
-  const DOOR = { 1: [60, 45, 10, 6], 2: [75, 45, 9, 5], 3: [71, 50, 7, 8], 4: [80, 48, 8, 5], 5: [66, 84, 6, 8], 6: [81, 90, 6, 7], 7: [171, 90, 6, 7] };   // 別墅：橫批原本貼在遮陽傘下面，往下挪到階梯口
-  function cnyHouse(x, r, door, out, lv) {   // 第二版（審稿：燈籠太小、春聯包住整扇門、別墅的跑到泳池邊）
-    const D0 = DOOR[lv]; if (!D0) return; const [cx, ty, hh, hw] = D0, a = r.x + cx, b = r.y + ty;
+  const DOOR = { 1: [60, 45, 10, 6], 2: [75, 45, 9, 5], 3: [71, 50, 7, 8], 4: [80, 48, 8, 5], 5: [66, 84, 6, 8], 6: [81, 90, 6, 7], 7: [171, 90, 6, 7], 8: [171, 90, 6, 7], a8: [78, 97, 4, 3] };   // a8：捌的別館玄關（端午、七夕、中秋、萬聖節用；新春另外走 DOOR2，只貼春聯）   // 別墅：橫批原本貼在遮陽傘下面，往下挪到階梯口
+  function cnyHouse(x, r, door, out, lv, D1) {   // 第二版（審稿：燈籠太小、春聯包住整扇門、別墅的跑到泳池邊）；D1：別館的玄關（只貼春聯、橫批）
+    if (!D1 && DOOR2[lv]) cnyHouse(x, r, door, out, lv, DOOR2[lv]);
+    const D0 = D1 || DOOR[lv]; if (!D0) return; const [cx, ty, hh, hw] = D0, a = r.x + cx, b = r.y + ty;
     [-1, 1].forEach(sd => { const lx = a + sd * (hw + 9), ly = b - 2;   // 第三版：燈籠往外挪，不擋春聯
+      if (!D1) {
       x.fillStyle = '#4a3020'; x.fillRect(lx, ly - 2, 1, 2); x.fillStyle = '#c9982f'; x.fillRect(lx - 1, ly, 3, 1);
       [[1, 1], [2, 2], [3, 3], [3, 4], [3, 5], [2, 6], [1, 7]].forEach(([w, yy]) => { for (let xx = -w; xx <= w; xx++) { x.fillStyle = xx <= -w + 1 ? '#e05a4c' : xx >= w - 1 ? '#a8322a' : '#c8432f'; x.fillRect(lx + xx, ly + yy, 1, 1); } });
       x.fillStyle = '#c9982f'; x.fillRect(lx - 1, ly + 8, 3, 1); x.fillStyle = '#e8c35a'; x.fillRect(lx, ly + 9, 1, 3);
-      out.push([lx, ly + 4, '#ff9a5a'], [lx, ly + 3, '#ffb070']);
-      const sx = a + sd * (hw + 2) - (sd < 0 ? 1 : 0); x.fillStyle = '#c8432f'; x.fillRect(sx, b, 2, hh); x.fillStyle = '#d4a83c'; [1, 3, 5].forEach(k => { if (k < hh - 1) x.fillRect(sx + (k % 2), b + k, 1, 1); }); });
-    x.fillStyle = '#c8432f'; x.fillRect(a - hw + 1, b - 3, hw * 2 - 1, 2); x.fillStyle = '#d4a83c'; for (let k = -hw + 2; k < hw; k += 2) x.fillRect(a + k, b - 2, 1, 1);
+      out.push([lx, ly + 4, '#ff9a5a'], [lx, ly + 3, '#ffb070']); }
+      const sx = a + sd * (hw + 2) - (sd < 0 ? 1 : 0); x.fillStyle = '#c8432f'; x.fillRect(sx, b, 2, hh); x.fillStyle = '#d4a83c'; [1, 3, 5].forEach(k => { if (k < hh - 1) x.fillRect(sx + (k % 2), b + k, 1, 1); }); if (D1) x.fillRect(sx + 1, b + hh - 2, 1, 1); });   // 別館的春聯短，每條多一顆金點（2026-12-16 審稿）
+    x.fillStyle = '#c8432f'; x.fillRect(a - hw + 1, b - 3, hw * 2 - 1, 2); x.fillStyle = '#d4a83c'; for (let k = -hw + 2; k < hw; k += 2) x.fillRect(a + k, b - 2, 1, 1); if (D1) x.fillRect(a, b - 3, 1, 1);
   }
   // 端午（2026-12-03 端午系列：端午前後家自動掛）：門框兩側各掛一束艾草菖蒲（紅紙綁著、離開地面），束下面吊香包：左邊紅心香包＋一顆小粽子、右邊黃葫蘆香包＋一盞小紅燈籠（晚上亮）
   // 第二版（三位審稿）：艾草菖蒲像盆栽、太高 → 掛在門框上、縮小；別墅掛在棧台樓梯那一段
   // 第三版（三位審稿：門上那串香包疊在深色的門洞上，看起來像墨鏡、面具，晚上兩顆亮點像眼睛）：門上不掛了，香包改吊在兩束艾草菖蒲下面，每顆描自己的深色外形；晚上只有右邊的小燈籠亮
-  const DW_DOOR = { 5: [66, 81, 6, 8], 6: [81, 87, 6, 7], 7: [171, 87, 6, 7] }, DW_SIDE = { 3: [2, 0] };   // 別墅：原本的門（樓梯底下）在沙灘上、往上又壓到陽傘，改掛在樓梯那一段；紅瓦平房：左邊那束往右挪，不碰花圃
+  const DW_DOOR = { 5: [66, 81, 6, 8], 6: [81, 87, 6, 7], 7: [171, 87, 6, 7], 8: [171, 87, 6, 7], a8: [78, 91, 4, 3] }, DW_SIDE = { 3: [2, 0], a8: [1, -1] };   // 別墅：原本的門（樓梯底下）在沙灘上、往上又壓到陽傘，改掛在樓梯那一段；紅瓦平房：左邊那束往右挪，不碰花圃
   function duanwuHouse(x, r, lv, out) {
     const D0 = DW_DOOR[lv] || DOOR[lv]; if (!D0) return; const [cx, ty, hh, hw] = D0, a = r.x + cx, b = r.y + ty, sd0 = DW_SIDE[lv] || [0, 0], DK = '#3d2a1a';
     const pouch = (x0, y0, sp, P) => { const on = (c2, r2) => r2 >= 0 && r2 < sp.length && c2 >= 0 && c2 < sp[0].length && sp[r2][c2] !== '.';
@@ -527,7 +540,7 @@
   }
   // 七夕（2026-12-03 七夕系列：七夕前後家自動掛）：門上一條自然下垂的電線掛小星星燈（晚上亮，丟進 out.xbulbs），一隻喜鵲站在電線上（只放一隻、不對稱，不然兩隻鳥加一排燈像一張臉）
   // 第二版（三位審稿：喜鵲太小像蒼蠅、浮在牆上；電線像兩段直條）：電線一條連續的弧，喜鵲放大（白肚子、長尾巴）、腳踩在電線上，洋房、別墅改站左邊（不壓窗戶、不坐在泳池上）
-  const QX_LEFT = { 4: 1, 5: 1, 6: 1, 7: 1 };
+  const QX_LEFT = { 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, a8: 1 };
   function qixiHouse(x, r, out, lv) {
     const D0 = DW_DOOR[lv] || DOOR[lv]; if (!D0) return; const [cx, ty, hh, hw] = D0, a = r.x + cx, b = r.y + ty, n = hw + 3;
     const yAt = k => Math.round(b - 4 + Math.sin((k + n) / (2 * n) * Math.PI) * 2.5);
@@ -535,11 +548,11 @@
     x.fillStyle = '#4a4642'; x.fillRect(a - n, yAt(-n) - 1, 1, 2); x.fillRect(a + n, yAt(n) - 1, 1, 2);
     for (let k = -n + 3; k <= n - 3; k += 4) { const y = yAt(k) + 2; x.fillStyle = '#c9982f'; x.fillRect(a + k, y - 1, 1, 1); x.fillRect(a + k - 1, y, 3, 1); x.fillRect(a + k - 1, y + 1, 1, 1); x.fillRect(a + k + 1, y + 1, 1, 1); x.fillStyle = '#fff1b0'; x.fillRect(a + k, y, 1, 1); out.push([a + k, y, '#fff1c0']); }
     const lf = !!QX_LEFT[lv], k = lf ? -n + 2 : n - 2, M = ['.kk......', 'kkkk.....', '.kWbkk...', '..wwkkkkk', '...k.k..k'], w = M[0].length, y0 = yAt(k) - M.length + 1;
-    M.forEach((row, j) => [...row].forEach((ch, i) => { const c2 = row[lf ? w - 1 - i : i]; if (c2 === '.') return; x.fillStyle = c2 === 'w' || c2 === 'W' ? '#f6f3ec' : c2 === 'b' ? '#4a5c8a' : '#30353a'; x.fillRect(a + k - (lf ? w - 3 : 2) + i, y0 + j, 1, 1); }));
+    M.forEach((row, j) => [...row].forEach((ch, i) => { const c2 = row[lf ? w - 1 - i : i]; if (c2 === '.') return; x.fillStyle = c2 === 'w' || c2 === 'W' ? (lv === 'a8' ? '#ffffff' : '#f6f3ec') : c2 === 'b' ? '#4a5c8a' : '#30353a'; x.fillRect(a + k - (lf ? w - 3 : 2) + i, y0 + j, 1, 1); }));
   }
   // 中秋（2026-12-03 中秋系列：中秋前後家自動擺）：門口右邊一台小烤肉爐（晚上炭火亮，丟進 out.xbulbs，飄一縷煙），左邊一籃柚子；左右不一樣、只有一個亮點（不要像一張臉）
   // 第二版（審稿）：別墅擺到空的棧台上（烤肉爐在泳池右邊、柚子籃在躺椅左邊，離躺椅和泳池兩格以上）；帳篷的烤肉爐往右一格；紅瓦平房兩樣都往下一格（不壓花圃、不壓石板路）；柚子改成梨形、有蒂頭
-  const ZQ_AT = { 1: { g: [5, 7] }, 3: { g: [9, 11], p: [0, 9] }, 5: { G: [81, 90], P: [52, 90] }, 6: { G: [94, 87], P: [60, 88] }, 7: { G: [184, 87], P: [150, 88] } };   // 第三版（審稿）：帳篷的爐子往下到沙地；紅瓦平房的籃子再往下、爐子往右下躲開步道；別墅兩樣都靠樓梯口兩側
+  const ZQ_AT = { 1: { g: [5, 7] }, 3: { g: [9, 11], p: [0, 9] }, 5: { G: [81, 90], P: [52, 90] }, 6: { G: [94, 87], P: [60, 88] }, 7: { G: [184, 87], P: [150, 88] }, 8: { G: [184, 87], P: [150, 88] }, a8: { G: [99, 97], P: [36, 98] } };   /* a8：別館玄關兩旁，春日燈籠外面 */   // 第三版（審稿）：帳篷的爐子往下到沙地；紅瓦平房的籃子再往下、爐子往右下躲開步道；別墅兩樣都靠樓梯口兩側
   function zhongqiuHouse(x, r, out, lv) {
     const D0 = DW_DOOR[lv] || DOOR[lv]; if (!D0) return; const [cx, ty, hh, hw] = D0, a = r.x + cx, b = r.y + ty, gy0 = lv === 5 ? b + 2 : b + hh + 2, at = ZQ_AT[lv] || {};
     const gx = at.G ? r.x + at.G[0] : a + hw + 5 + (at.g ? at.g[0] : 0), gy = at.G ? r.y + at.G[1] : gy0 + (at.g ? at.g[1] : 0);   // 烤肉爐：黑色長方爐身、四隻細腳，網上兩條香腸
@@ -558,7 +571,7 @@
   // 左右不一樣、只有一張臉一組亮點（南瓜燈本來就有臉，兩邊都放會讓整個門口像一張大臉）
   // 第二版（審稿：南瓜是方塊、豬鼻子）：扁圓南瓜 9 × 7（四角削兩顆）、兩條深橘瓣紋、左上亮右下暗、頂上綠蒂往右彎；刻臉的是兩個三角眼加上下交錯的鋸齒嘴。顏色調飽和一點，晚上才保留一點橘
   // 位置：帳篷往左上靠（不碰帳篷布）、紅瓦平房跟中秋一樣、別墅改放在棧台上（樓梯頂左邊放南瓜燈、躺椅左邊的空棧台放稻草堆；樓梯右邊太靠泳池放不下）
-  const HW_AT = { 1: { g: [1, 4] }, 3: { g: [-4, 9], p: [-2, 8] }, 5: { G: [53, 83], P: [24, 84] }, 6: { G: [94, 87], P: [56, 86] }, 7: { G: [184, 87], P: [146, 86] } };   // 第三版：別墅南瓜燈往上一格（整顆在棧台上）、稻草堆也往上一點；紅瓦平房兩件往門口靠、南瓜燈到步道旁
+  const HW_AT = { 1: { g: [1, 4] }, 3: { g: [-4, 9], p: [-2, 8] }, 5: { G: [53, 83], P: [24, 84] }, 6: { G: [94, 87], P: [56, 86] }, 7: { G: [184, 87], P: [146, 86] }, 8: { G: [184, 87], P: [146, 86] }, a8: { G: [99, 98], P: [32, 97] } };   // 第三版：別墅南瓜燈往上一格（整顆在棧台上）、稻草堆也往上一點；紅瓦平房兩件往門口靠、南瓜燈到步道旁
   // 刻臉的那顆，臉那幾列不畫瓣紋（第二版瓣紋跟眼睛黏在一起，像腫起來）
   function hwPump(x, cx, by, w, h, face, out, rim) {
     const x0 = cx - (w >> 1), y0 = by - h + 1, cut = (j, k) => (j === 0 || j === h - 1) ? (k ? 1 : 2) : (j === 1 || j === h - 2) ? 1 : 0;

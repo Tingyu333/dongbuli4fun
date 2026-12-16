@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-15c';
+var BACKEND_VERSION = '2026-12-16b';
 
 var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5838,10 +5838,10 @@ var ISLAND_SAVE_MAX = SAVE_CHUNK * (SAVE_EXTRA_N + 1);   // 存檔最多幾個�
 var RESORT_OPEN = false;
 function resortAllowed(lineId) { return RESORT_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）。
-//   5：陸、柒都關；6：陸開、柒關；7：都開。指令碼屬性 VISIT_TESTERS（逗號分隔的玩家代號）名單裡的人一路到 7。網頁 xiaodao.html 的 HOUSE_OPEN_MAX 要一樣。
+//   5：陸、柒都關；6：陸開、柒關；7：柒也開；8：捌「客滿莊園」也開（2026-12-16 做好、還沒開放）。指令碼屬性 VISIT_TESTERS（逗號分隔的玩家代號）名單裡的人一路到 8。網頁 xiaodao.html 的 HOUSE_OPEN_MAX 要一樣。
 //   規則 setHouseMax()：FAC.house.closedFrom、電梯外觀後面十款（跟陸）、陸的家具和地板壁紙（m6）、柒的（m7，例如苔庭）。已經蓋到、買到的照常收租、算身價、擺
 var HOUSE_OPEN_MAX = 6;   // 2026-12-10 18:06 使用者說「上線」：陸開、柒照舊關著
-function houseMaxFor(lineId) { return visitTesters().indexOf(playerKey(lineId)) >= 0 ? 7 : HOUSE_OPEN_MAX; }
+function houseMaxFor(lineId) { return visitTesters().indexOf(playerKey(lineId)) >= 0 ? 8 : HOUSE_OPEN_MAX; }
 // 屏風一批（2026-12-07，規則 XiaodaoRules.gs 的 FURN 裡帶 screen: 1）：2026-12-08 15:57 使用者說「上線」開賣；改 false 就只有 VISIT_TESTERS 名單的人買得到，網頁 xiaodao.html 的 SCREEN_ON 一起改。已經買了的照常擺
 var SCREEN_OPEN = true;
 // 雇員（2026-12-11，規則 XiaodaoRules.gs 的 FURN 裡帶 staff: 1）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說上線就改 true，網頁 xiaodao.html 的 STAFF_ON 一起改
@@ -6252,14 +6252,16 @@ function visitData(host) {
   return d;
 }
 function visitDrop(host) { CacheService.getScriptCache().remove('vbook:v1:' + host); }
-function visitSummary(host) { var d = visitData(host), c = cardRows().filter(function (r) { return r.host === host && !r.tossed; }); return { last: d.last, lastName: d.list.length ? String(d.list[0].name || '') : '', likes: d.likes, stamps: d.stamps, recent: d.recent || [], cards: c.length, cardRecent: c.map(function (r) { return r.at; }).sort(function (a, b) { return b - a; }).slice(0, CARD_BOX_MAX) }; }   // cards、cardRecent：信箱裡幾張、每張的時間（第三階段：家門口小旗子、進島紙條）
+// 睡著的朋友（捌「客滿莊園」，2026-12-16）：蓋章那天整天、到隔天 06:00 還在睡的客人（最多兩位：名字、頭像），規則 XiaodaoRules.sleepGuests；島主的 islandLoad（book.sleep）、作客的 visitBook（sleep）都給
+function visitSleep(d) { try { return XiaodaoRules.sleepGuests ? XiaodaoRules.sleepGuests(d.list, Date.now()) : []; } catch (e) { return []; } }
+function visitSummary(host) { var d = visitData(host), c = cardRows().filter(function (r) { return r.host === host && !r.tossed; }); return { sleep: visitSleep(d), last: d.last, lastName: d.list.length ? String(d.list[0].name || '') : '', likes: d.likes, stamps: d.stamps, recent: d.recent || [], cards: c.length, cardRecent: c.map(function (r) { return r.at; }).sort(function (a, b) { return b - a; }).slice(0, CARD_BOX_MAX) }; }   // cards、cardRecent：信箱裡幾張、每張的時間（第三階段：家門口小旗子、進島紙條）
 // 回給網頁的：島主看得到 id（擦掉用）、最多 50 筆；客人最多 20 筆、沒有 id，自己那筆 mine: true 排最上面。
 // 回訪（第二階段第一輪審稿）：每筆多 vk＝那位客人的島的代號（有島才給、沒島是空的）。用的就是玩家代號：有島的人的代號本來就在排行榜 leaderboard 的 island.key 公開，
 //   多給在這裡不會多洩漏什麼；沒島的人不給（他的代號不會因為來蓋章被公開）。拿得到代號也只能「去逛」，islandVisit 一樣要登入、要開放或在試玩名單。
 function visitOut(d, owner, me, extra) {
   var list = d.list.slice(0, owner ? VISIT_BOOK_HOST : VISIT_BOOK_GUEST + 1);
   if (!owner) { var mi = -1; d.list.forEach(function (e, i) { if (mi < 0 && e.guest === me) mi = i; }); if (mi >= 0) list = [d.list[mi]].concat(d.list.filter(function (e, i) { return i !== mi; })).slice(0, VISIT_BOOK_GUEST); else list = list.slice(0, VISIT_BOOK_GUEST); }
-  var out = { result: 'success', owner: owner, likes: d.likes, stamps: d.stamps, last: d.last, max: VISIT_MSG_MAX,
+  var out = { result: 'success', owner: owner, likes: d.likes, stamps: d.stamps, last: d.last, max: VISIT_MSG_MAX, sleep: visitSleep(d),
     entries: list.map(function (e) { var o = { at: e.at, day: e.day, name: e.name, avatar: e.avatar, picture: e.picture, msg: e.msg, like: e.like, vk: e.vk || '' }; if (owner) { o.id = e.id; o.erased = e.erased; } else if (e.guest === me) { o.mine = true; o.vk = ''; } return o; }) };
   if (!owner) { var t = d.today[me] || {}; out.me = { stamped: !!t.stamp, liked: !!t.like, msg: t.msg || '' }; try { out.me.card = cardSentToday(d.host || '', me); } catch (e) { out.me.card = false; } }   // card：今天寄過明信片給這座島了沒（第三階段）
   Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
@@ -6287,7 +6289,10 @@ function visitDiary(hostKey, name) {
   var hostId = visitIndex(false)[hostKey]; if (!hostId) return;
   var rec = findSave(hostId, 'xiaodao'); if (!rec || !XiaodaoRules.diaryGuest) return;
   rec = islandRec(hostId);
-  if (XiaodaoRules.diaryGuest(rec.data, Date.now(), name, Math.floor(Math.random() * 6))) writeIsland(hostId, rec);
+  var wrote = XiaodaoRules.diaryGuest(rec.data, Date.now(), name, Math.floor(Math.random() * 6));
+  if (XiaodaoRules.diarySleep && XiaodaoRules.diarySleep(rec.data, Date.now())) wrote = true;   // 捌：第一次有朋友住下來（家是捌、客房裡有床；2026-12-16）
+  if (XiaodaoRules.diaryNoBed && XiaodaoRules.diaryNoBed(rec.data, Date.now())) wrote = true;   // 捌：朋友想住下來、客房卻沒有床（一天最多一次；2026-12-16）
+  if (wrote) writeIsland(hostId, rec);
 }
 // { type: 'visitStamp', session, key, msg? }：蓋章（今天第一次）或改留言（今天蓋過了）
 function visitStamp(input) {

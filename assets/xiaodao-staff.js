@@ -30,6 +30,9 @@
       b: ['', '', '.....hhhhh.....', '....hhhhhhhh...', '...hhHHHHhhhh..', '..hhhhhhhhhhhh.', '..hhhhhhhhhhhh.', '..hhhhhhhhhhhh.', '..ghhhhhhhhhhg.', '...gghhhhhhgg..', '....gggggggg...'] },
     pony: { f: ['', '', '.....hhhhh.....', '....hhhhhhhhh..', '...hHHhhhhhhhh.', '...hhhhhhhhhhhh', '...hsssssshhhhh'],
       b: ['', '', '.....hhhhh.....', '....hhhhhhhh...', '...hhhhhhhhhh..', '...hhhhhhhhhh..', '...hhhhhhhhhh..', '...Shhhhhhhhh..', '...shhhhhhhhh..', '....hhhhhhhh...', '.....sshhsss...'] },
+    // 低髮髻（2026-12-15 第三批，女將紅褐那款）：頭頂平整、沒有頂髻；髮髻盤在後腦低處（正面看在右後方露出一塊，背面在後頸上面一顆大圓）
+    lowbun: { f: ['', '', '.....hhhhh.....', '....hhhhhhhh...', '...hHHhhhhhhh..', '...hhhhhhhhhh..', '...hssssshhhh..'],
+      b: ['', '', '.....hhhhh.....', '....hhhhhhhh...', '...hhHHhhhhhh..', '...hhhhhhhhhh..', '...hhhhhhhhhh..', '...hhhHHhhhhh..', '..hhhHhhhhhhhh.', '...hhhhhhhhhh..', '....hhhhhhhh...'] },
     bun: { f: ['.........hhh...', '........hhhhh..', '.....hhhhhhhh..', '....hhhhhhhhh..', '...hHHhhhhhhh..', '...hhhhhhhhhh..', '...hssssshhhh..'],
       b: ['.......hhh.....', '......hhhhh....', '.....hhHhhh.....', '....hhhhhhhh...', '...hhhhhhhhhh..', '...hhhhhhhhhh..', '...hhhhhhhhhh..', '...Shhhhhhhhh..', '...shhhhhhhhh..', '....hhhhhhhh...', '.....ssssss....'] },
   };
@@ -38,6 +41,7 @@
     long: { f: [[7, 2, 2], [8, 2, 2], [9, 2, 2], [10, 2, 3], [11, 2, 3], [12, 2, 3], [13, 2, 2], [14, 2, 2], [7, 13, 13], [8, 12, 13], [9, 10, 13], [10, 9, 13], [11, 9, 13], [12, 11, 13], [13, 12, 13], [14, 12, 13], [15, 12, 13], [16, 12, 13], [17, 12, 13], [18, 12, 12]],
       b: [[11, 4, 10], [12, 4, 10], [13, 4, 10], [14, 4, 10], [15, 5, 9], [16, 5, 9], [17, 5, 9], [18, 6, 8], [19, 7, 7]] },   // 長髮（2026-12-11 使用者：頭髮怪）：臉旁一撮垂到肩膀前面，另一邊大波浪到胸口下；背面整片蓋在背上
     pony: { f: [[9, 10, 11], [10, 10, 11], [7, 12, 14], [8, 12, 14], [9, 12, 14], [10, 12, 13], [11, 12, 13], [12, 12, 13], [13, 12, 12]], b: [[11, 6, 8], [12, 6, 8], [13, 6, 8], [14, 7, 7]] },
+    lowbun: { f: [[9, 13, 13], [10, 13, 13]], b: [] },   // 低髮髻：正面看，後腦低處的髮髻只在右後方露一點邊（第二輪審稿：原本露一大塊，跟側面頭髮接成一團像短捲髮）；髮簪頭露在耳後
     bob: { f: [[7, 2, 2], [8, 2, 2], [9, 2, 2], [10, 3, 3], [7, 13, 13], [8, 12, 13], [9, 10, 13], [10, 9, 12]], b: [] },   // 鮑伯：兩側到下巴、髮尾往內收
   };
   // ---------- 身體（第 11～22 排）、腳（第 23～33 排）----------
@@ -122,7 +126,7 @@
     // 女將（2026-12-15 成套家具第二批第 8 項）：和服（款式色，直筒到腳踝、袖子垂下來）、腰上一條寬腰帶（x）和細帶締（w），前面一條白圍裙（A），白足袋（o）；盤髮（包頭）插一支髮簪（紅珠、金簪腳），端茶托盤（茶壺、茶杯）
     //   走路是小碎步（legs: 'kim'：和服蓋到腳踝，只有腳掌在動）；背面是腰帶打的結
     st9: { g: 'f', legs: 'kim', walk: 3, pal: { T: 'kimono', K: 'kimono', a: 'kimono', q: 'kimono', b: 'kimono', B: 'kimono', u: 'kimono', l: 'kimono', c: '#f6f3ec', A: '#f6f3ec', x: 'obi', w: '#c0392f', o: '#f6f3ec' },
-      dress: (G, fr, flip) => {
+      dress: (G, fr, flip, v) => { const low = v && v.hs === 'lowbun';   // 低髮髻：髮簪插在後腦的髮髻上
         for (let r = 15; r <= 19; r++) for (let c2 = 5; c2 <= 9; c2++) G.put(r, c2, 'T');   // 和服是直筒，腰不收
         for (let r = 20; r <= 31; r++) for (let c2 = 4; c2 <= 10; c2++) G.put(r, c2, r === 31 ? 'Q' : 'q');   // 下擺蓋到腳踝
         G.box(20, 0, 31, 3, 'q'); G.box(20, 11, 31, 14, 'q');   // 碎步時腳張開的那幾顆也收進下擺
@@ -130,9 +134,9 @@
         G.row(17, 5, 9, 'x'); G.row(18, 5, 9, 'x'); G.row(19, 5, 9, 'x'); G.row(18, 5, 9, 'w');   // 寬腰帶、中間一條紅帶締
         if (fr) { G.set(12, 6, 'c'); G.set(12, 7, 's'); G.set(12, 8, 'c'); G.set(13, 7, 'c'); [14, 15, 16].forEach(r => G.set(r, 8, 'd'));   // 白半襟（V 領）、右前襟壓左前襟一條暗線
           for (let r = 20; r <= 29; r++) for (let c2 = 5; c2 <= 9; c2++) G.put(r, c2, 'A');   // 白圍裙（到小腿，下面露兩排和服）
-          G.put(0, 12, 'I'); G.put(1, 13, 'O');   // 髮簪：紅珠、金簪腳
+          if (low) { G.put(7, 13, 'I'); G.put(8, 13, 'O'); } else { G.put(0, 12, 'I'); G.put(1, 13, 'O'); }   // 髮簪：紅珠、金簪腳
           G.set(9, 5, 's'); }   // 第二輪審稿：嘴巴只留一顆紅（腮紅照舊一顆淡粉）
-        else { for (let r = 13; r <= 16; r++) for (let c2 = 4; c2 <= 9; c2++) G.put(r, c2, 'X'); for (let c2 = 4; c2 <= 10; c2++) G.put(17, c2, 'w'); G.row(18, 5, 9, 'x'); G.row(19, 5, 9, 'x'); G.put(0, 10, 'I'); G.put(1, 10, 'O'); } },   // 背面（第二輪審稿）：腰帶上面一個往外凸的太鼓結（6 × 4，比腰帶亮一階），下緣一條紅帶締穿過
+        else { for (let r = 13; r <= 16; r++) for (let c2 = 4; c2 <= 9; c2++) G.put(r, c2, 'X'); for (let c2 = 4; c2 <= 10; c2++) G.put(17, c2, 'w'); G.row(18, 5, 9, 'x'); G.row(19, 5, 9, 'x'); if (low) { G.put(7, 10, 'O'); G.put(6, 11, 'O'); G.put(5, 12, 'I'); } else { G.put(0, 10, 'I'); G.put(1, 10, 'O'); } } },   // 背面（第二輪審稿）：腰帶上面一個往外凸的太鼓結（6 × 4，比腰帶亮一階），下緣一條紅帶締穿過
       hold: 'teatray' },
   };
   // 手上的東西（正面、朝左；用格子座標 [排, 欄0, 欄1, 字]）：托盤（銀盤＋一杯水）、雪克杯、救生圈、文件夾、救生浮條
@@ -181,7 +185,7 @@
     }
     const tail = HAIR_TAIL[hs] && HAIR_TAIL[hs][view]; if (tail) tail.forEach(([r, c0, c1]) => { for (let c2 = c0; c2 <= c1; c2++) { const o = G.g[r + drop][c2 + lean]; if (o === '.' || !front && !'Kan'.includes(o)) G.put(r + drop, c2 + lean, front && r >= 9 && (c0 > 7 && c2 === c1 || c1 < 7 && c2 === c0) ? 'g' : 'h'); } });   // 正面只畫在空格（身體後面）；背面蓋在背上（手臂除外）；外緣暗一階（g）
     const D = Object.assign(Object.create(G), { set: (r, c2, ch) => G.set(r + drop, c2, ch), put: (r, c2, ch) => G.put(r + drop, c2, ch), row: (r, a, b, ch) => G.row(r + drop, a, b, ch), col: (r0, r1, c2, ch) => G.col(r0 + drop, r1 + drop, c2, ch), box: (r0, c0, r1, c1, ch) => G.box(r0 + drop, c0, r1 + drop, c1, ch), skirt: (r0, r1, ch) => G.skirt(r0 + drop, r1 + drop, ch) });
-    R.dress(D, front, flip);
+    R.dress(D, front, flip, v);
     if (sit) for (let c2 = 4; c2 <= 10; c2++) if (G.g[27][c2] === '.' && c2 > 4 && c2 < 10) G.put(27, c2, 'u');   // 坐著：腰下面那排（比基尼中間空的那顆）補滿，接上大腿
     const m = gd === 'm', fa0 = m ? 17 : 15, fa1 = m ? 20 : 18;   // 前臂、手那幾排（男 17～20、女 15～18）
     const clearArms = (left, right) => { for (let r = fa0; r <= fa1; r++) for (let c2 = 0; c2 < GW; c2++) if ((left && c2 < 5 || right && c2 > 9) && 'ancs'.includes(G.g[r + drop][c2])) G.put(r + drop, c2, '.'); };

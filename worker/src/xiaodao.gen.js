@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：c040e94ae1（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'c040e94ae1';
+// 版本：2c675ce6d8（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '2c675ce6d8';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -31,15 +31,18 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
   const FAC = {
     house: {
       name: '家', mode: 'br', ax: 380, ay: COAST, door: 'r',
-      levels: ['帳篷', '木屋', '紅瓦平房', '兩層洋房', '海景別墅', '三層豪宅', '山海莊園'],
-      prices: [0, 8000, 40000, 150000, 300000, 800000, 3000000],
-      sprites: [[133,87], [133,92], [142,96], [182,106], [184,94,93], [200,104,103], [290,104,103]],
+      levels: ['帳篷', '木屋', '紅瓦平房', '兩層洋房', '海景別墅', '三層豪宅', '山海莊園', '客滿莊園'],
+      prices: [0, 8000, 40000, 150000, 300000, 800000, 3000000, 4000000],
+      sprites: [[133,87], [133,92], [142,96], [182,106], [184,94,93], [200,104,103], [290,104,103], [290,153,103]],
       // 陸、柒（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：圖 104 顆高（不壓到家後面功德・山的小山，最下面 y 373）；
       // 晚上的燈照名單亮（壹～伍沒有名單，照舊自動猜；圖是 tools/xiaodao/dump_mansion.js 從設計圖匯出的，名單一起印出來）
       // closedFrom：還沒開放的時候網頁、後端設成 6（還沒蓋到陸的人看到「已經是最高級了」、不能蓋；已經是陸的照常升柒）
+      // 捌「客滿莊園」（2026-12-16，企劃 docs/plans/jiayuan/mansion/lv8.md）：圖 290 × 153，頂端照舊在 y 377，往南多 49 顆（庭園南邊的別館 29×8 格和院子；院子底下島上補陸地）；
+      //   燈的名單 = 柒的名單＋別館 12 盞（松的障子 6、小浴室 1、竹的玻璃窗 2、玄關 1、飛石兩頭的春日燈籠 2）＋竹的兩片玻璃窗整片暖黃（'P'，xiaodao-fx.js）
       lights: [null, null, null, null, null,
         [[114,22,'e'],[123,22,'e'],[132,22,'e'],[140,34,'w'],[168,36,'w'],[102,5,'e'],[102,48,'e'],[112,5,'e'],[112,48,'e'],[122,5,'e'],[122,48,'e'],[132,5,'e'],[132,48,'e'],[142,5,'e'],[142,48,'e'],[152,5,'e'],[152,48,'e'],[162,5,'e'],[162,48,'e'],[172,5,'e'],[172,48,'e'],[99,18,'e'],[182,18,'e'],[99,28,'e'],[182,28,'e'],[99,38,'e'],[182,38,'e'],[27,74,'w'],[14,88,'e'],[36,88,'e'],[58,88,'e'],[80,88,'e'],[102,88,'e'],[124,88,'e'],[146,88,'e'],[168,88,'e'],[60,32,'F'],[140,30,'F']],
-        [[78,40,'w'],[84,40,'w'],[90,40,'w'],[64,40,'e'],[46,55,'w'],[55,68,'w'],[103,44,'w'],[45,34,'w'],[204,22,'e'],[213,22,'e'],[222,22,'e'],[230,34,'w'],[258,36,'w'],[192,5,'e'],[192,48,'e'],[202,5,'e'],[202,48,'e'],[212,5,'e'],[212,48,'e'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[262,5,'e'],[262,48,'e'],[189,18,'e'],[272,18,'e'],[189,28,'e'],[272,28,'e'],[189,38,'e'],[272,38,'e'],[117,74,'w'],[104,88,'e'],[126,88,'e'],[148,88,'e'],[170,88,'e'],[192,88,'e'],[214,88,'e'],[236,88,'e'],[258,88,'e'],[150,32,'F'],[230,30,'F'],[30,57,'e'],[16,52,'F'],[76,72,'F']]],
+        [[78,40,'w'],[84,40,'w'],[90,40,'w'],[64,40,'e'],[46,55,'w'],[55,68,'w'],[103,44,'w'],[45,34,'w'],[204,22,'e'],[213,22,'e'],[222,22,'e'],[230,34,'w'],[258,36,'w'],[192,5,'e'],[192,48,'e'],[202,5,'e'],[202,48,'e'],[212,5,'e'],[212,48,'e'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[262,5,'e'],[262,48,'e'],[189,18,'e'],[272,18,'e'],[189,28,'e'],[272,28,'e'],[189,38,'e'],[272,38,'e'],[117,74,'w'],[104,88,'e'],[126,88,'e'],[148,88,'e'],[170,88,'e'],[192,88,'e'],[214,88,'e'],[236,88,'e'],[258,88,'e'],[150,32,'F'],[230,30,'F'],[30,57,'e'],[16,52,'F'],[76,72,'F']],
+        [[78,40,'w'],[84,40,'w'],[90,40,'w'],[64,40,'e'],[46,55,'w'],[55,68,'w'],[103,44,'w'],[45,34,'w'],[204,22,'e'],[213,22,'e'],[222,22,'e'],[230,34,'w'],[258,36,'w'],[192,5,'e'],[192,48,'e'],[202,5,'e'],[202,48,'e'],[212,5,'e'],[212,48,'e'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[262,5,'e'],[262,48,'e'],[189,18,'e'],[272,18,'e'],[189,28,'e'],[272,28,'e'],[189,38,'e'],[272,38,'e'],[117,74,'w'],[104,88,'e'],[126,88,'e'],[148,88,'e'],[170,88,'e'],[192,88,'e'],[214,88,'e'],[236,88,'e'],[258,88,'e'],[150,32,'F'],[230,30,'F'],[30,57,'e'],[16,52,'F'],[76,72,'F'],[13,137,'w'],[19,137,'w'],[32,137,'w'],[38,137,'w'],[51,137,'w'],[57,137,'w'],[78,137,'e'],[102,137,'w'],[122,137,'w'],[78,98,'e'],[46,94,'w'],[88,94,'w'],[97,136,'P',10,3],[117,136,'P',10,3]]],
     },
     garage: {
       name: '車庫', mode: 'bl', ax: 550, ay: 440, door: 'b',
@@ -301,7 +304,7 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
     zs6: { name: '翹頭案', cat: '桌椅', tier: '高級', note: '兩頭翹起來的長條案，上面一個青花瓶插梅花、一座小座鐘。家裡最重要的東西都放這裡，包括阿嬤的老花眼鏡', w: 3, h: 1, kind: 'wall', price: 12000, colors: [{ n: '紅木', sw: '#7a3a2a' },{ n: '黃花梨', sw: '#b07a42' }] },
     zs3: { name: '宮燈', cat: '燈', tier: '高級', note: '木架上一盞六角宮燈，下面垂三串紅流蘇，晚上絹布透光。古裝劇裡每一場密談都在它旁邊', w: 1, h: 1, kind: 'one', price: 5800, colors: [{ n: '紅絹', sw: '#c8432f' },{ n: '米絹', sw: '#f2e6cc' }] },
     zs4: { name: '回紋地毯', cat: '地毯', tier: '高級', note: '地板層・一圈回紋框，正中一朵團花。走路要繞著團花走，好像那是什麼重要的地方', w: 4, h: 3, kind: 'rug', price: 7800, colors: [{ n: '藏青', sw: '#3b5078' },{ n: '米黃', sw: '#e3d2a8' }] },
-    zs5: { name: '字畫橫幅', cat: '掛畫', set3: 1, tier: '平價', note: '掛北牆・書法寫「太平」兩個大字，要從右邊讀。從左邊讀的客人都念成「平太」，聽起來像在叫人。山水款是遠山加一艘小船', w: 3, h: 0, kind: 'pic', price: 3200, colors: [{ n: '書法', sw: '#f3ecd8' },{ n: '山水', sw: '#dfe4dc' }] },
+    zs5: { name: '字畫橫幅', cat: '掛畫', set3: 1, tier: '平價', note: '掛北牆・書法款寫「招財進寶」四個大字，山水款是遠山加一艘小船。掛上去以後，財還沒來，帳單每個月都準時到', w: 4, h: 0, kind: 'pic', price: 3200, colors: [{ n: '書法', sw: '#f3ecd8' },{ n: '山水', sw: '#dfe4dc' }] },
     // 和室系列（跟和室被褥 bed5、和紙立燈 lamp4、榻榻米墊 rug4、和室矮桌 table11、和紙格子屏風 scr1、竹簾屏風 scr2 同一套原木、和紙米白、藍綠）
     ws1: { name: '桐木衣櫃', cat: '收納', set3: 1, tier: '高級', note: '靠牆・一格格抽屜、鐵把手，上面站一隻木頭小娃娃。桐木防潮，所以主人把海苔也收在裡面', w: 2, h: 1, kind: 'wall', price: 8800, colors: [{ n: '桐木', sw: '#e3cfa8' },{ n: '焦茶', sw: '#8a5a36' }] },
     ws2: { name: '月見掛軸', cat: '掛畫', set3: 1, tier: '平價', note: '掛北牆・月兔款是滿月下一隻兔子在芒草裡，富士款是滿月掛在富士山頂，一年四季都能掛。兔子看了一整晚，主人只看了手機裡的月亮', w: 1, h: 0, kind: 'pic', price: 1800, colors: [{ n: '月兔', sw: '#4e5a7a' },{ n: '富士', sw: '#7e90a8' }] },
@@ -314,12 +317,16 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
     ot13: { name: '柚木戶外餐桌椅', cat: '戶外', m6: 1, set3: 1, tier: '高級', note: '柚木長桌配四張帆布導演椅，桌上一盤烤肉串、一罐蠟燭，晚上會亮。最後一串永遠沒人敢拿', w: 3, h: 2, kind: 'two', price: 9800, colors: [{ n: '米白帆布', sw: '#e8dfcc' },{ n: '藍帆布', sw: '#34476e' }] },
     ot14: { name: '啤酒冰桶推車', cat: '戶外', m6: 1, set3: 1, tier: '平價', note: '鐵皮冰桶裝滿冰塊和啤酒，下面兩個輪子。推到哪裡，人就聚到哪裡', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '鐵皮', sw: '#b8bec0' },{ n: '紅漆', sw: '#c8432f' }] },
     // 2026-12-15 成套家具第二批：救生員高腳監視椅（staffGear：跟雇員一起開賣，雇員沒開放前一樣藏著；perch：救生員 st3、st8 走到前面那格（正面是泳池就從旁邊）會爬上去坐，晚上坐著打哈欠，見 xiaodao-staff.js；sky：只能擺在露天的房間，canPlace 擋）
-    ot15: { name: '救生員高腳監視椅', cat: '戶外', set3: 1, staffGear: 1, perch: 1, sky: 1, tier: '高級', note: '白色高腳椅，頂上一把小陽傘，旁邊掛一個救生圈。擺在泳池邊，救生員會自己爬上去坐；沒有救生員，就只是一張很高的椅子。只能擺在頂樓露台、庭園這種露天的地方。', w: 1, h: 1, kind: 'four', price: 5800, colors: [{ n: '紅白陽傘', sw: '#d8402f' },{ n: '藍白陽傘', sw: '#3a6ea5' }] },
+    ot15: { name: '救生員高腳監視椅', cat: '戶外', set3: 1, staffGear: 1, perch: 1, sky: 1, tier: '高級', note: '白色高腳椅，頂上一把小陽傘，旁邊掛一個救生圈。擺在泳池邊，救生員會自己爬上去坐；沒有救生員，就只是一張很高的椅子。只能擺在頂樓露台、庭園這種露天的地方。', w: 1, h: 1, kind: 'four', price: 5800, colors: [{ n: '紅白傘', sw: '#d8402f' },{ n: '藍白傘', sw: '#3a6ea5' },{ n: '原木綠傘', sw: '#5e8a5a', frame: '#c9a072' }] },   // 第三批（2026-12-15）：加一款原木椅架（frame：椅架的顏色，沒寫就是白漆）
+    // 2026-12-15 成套家具第三批：泳池毛巾架（頂樓戶外，跟柚木餐桌那組一樣 m6）
+    ot16: { name: '泳池毛巾架', cat: '戶外', m6: 1, set3: 1, tier: '平價', note: '柚木架子掛兩條條紋浴巾，下層捲好三條備用。泳池旁邊最常被借走的東西，排第二的是拖鞋', w: 1, h: 1, kind: 'four', price: 1800, colors: [{ n: '藍白條紋', sw: '#3a6ea5' },{ n: '黃白條紋', sw: '#e0b84a' }] },
     // 浴室小物（跟洗手台 bath1、雙人洗手台 cl8 同一套白瓷、鍍鉻、淺木）
     bt1: { name: '毛巾架', cat: '浴室', set3: 1, tier: '平價', note: '靠牆・木梯架掛三條毛巾。每一條都說是自己的，沒有一條是乾的', w: 1, h: 1, kind: 'wall', price: 600, colors: [{ n: '白', sw: '#f6f3ec' },{ n: '米', sw: '#e6d8bc' },{ n: '灰藍', sw: '#9fb0c0' }] },
     bt2: { name: '浴櫃', cat: '浴室', set3: 1, tier: '高級', note: '靠牆・白色收納櫃，上面一疊捲好的毛巾和一瓶香氛。毛巾捲得像飯店，只有客人來的那天', w: 2, h: 1, kind: 'wall', price: 6800, colors: [{ n: '白', sw: '#efe9df' },{ n: '原木檯面', sw: '#c9a072' }] },
     bt3: { name: '浴室踏墊', cat: '浴室', set3: 1, tier: '平價', note: '地板層・毛巾布踏墊，踩上去軟軟的。洗完澡第一腳的幸福，第二腳就濕了', w: 2, h: 1, kind: 'rug', price: 500, colors: [{ n: '白', sw: '#f6f3ec' },{ n: '米', sw: '#e6d8bc' },{ n: '灰藍', sw: '#9fb0c0' }] },
     bt4: { name: '香氛蠟燭托盤', cat: '浴室', set3: 1, tier: '平價', note: '小木凳上一個木托盤，三罐蠟燭、一瓶藤枝香氛，晚上會亮。點了蠟燭，泡澡就變成一種儀式。儀式進行到一半，手機就響了', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原木', sw: '#c9a072' }] },
+    // 2026-12-15 成套家具第三批：髒衣籃（浴室，跟毛巾架、浴櫃同一套）
+    bt5: { name: '髒衣籃', cat: '浴室', set3: 1, tier: '平價', note: '籃子上面堆的永遠比裡面多。掛在外面那件 T 恤，已經掛了一個禮拜', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '藤編', sw: '#b8905a' },{ n: '灰麻布', sw: '#a8a196' }] },
     // 零散（魚缸、電視、樂器、吊盆）；吊盆 ceil：掛天花板，可以掛在家具正上方（見 layerOf）
     pet4: { name: '魚缸', cat: '寵物', set3: 1, tier: '高級', note: '木櫃上一個長魚缸，養了幾隻會游的小魚，晚上開燈。魚不用遛，只要記得餵', w: 2, h: 1, kind: 'two', price: 6800, colors: [{ n: '原木', sw: '#b07f50' },{ n: '白', sw: '#efe9df' }] },
     tv8: { name: '小液晶電視', cat: '電視', set3: 1, tier: '平價', note: '小桌上一台小電視，晚上會亮。轉來轉去都是重播', w: 1, h: 1, kind: 'four', price: 1500, colors: [{ n: '原木', sw: '#c9a072' },{ n: '白', sw: '#efe9df' }] },
@@ -335,6 +342,10 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
     // 豪華款（豪華要先有兩層洋房）：水晶吊燈 ceil 掛天花板
     lamp8: { name: '水晶吊燈', cat: '燈', set3: 1, ceil: 1, tier: '豪華', note: '掛天花板・最適合在餐桌、茶几上方，兩圈金框掛滿水晶，晚上整間都在閃。打掃一次要三天，所以從來沒打掃過', w: 2, h: 2, kind: 'one', price: 88000, colors: [{ n: '金框', sw: '#d4a83c' },{ n: '銀框', sw: '#c3c8c9' }] },
     store12: { name: '大理石床頭櫃', cat: '收納', set3: 1, tier: '豪華', note: '大理石檯面、金色細腳，上面一盞金色檯燈，晚上會亮。抽屜裡只放了一支充電線', w: 1, h: 1, kind: 'four', price: 38000, colors: [{ n: '白大理石', sw: '#f0ece6' },{ n: '黑大理石', sw: '#5a5a62' }] },
+    // 2026-12-15 成套家具第三批：豪華款補三件（跟大理石長餐桌、總裁書桌同一套用色：大理石、金、酒紅絨）；一格約 60 公分、一顆約 5.6 公分
+    store13: { name: '大理石餐具邊櫃', cat: '收納', set3: 1, tier: '豪華', note: '大理石檯面配三扇櫃門、金色細腳，上面一對燭台、一盤橘子、一瓶紅酒，晚上燭台會亮。大理石櫃門打開，裡面是一疊外送附的免洗筷', w: 3, h: 1, kind: 'wall', price: 58000, colors: [{ n: '白大理石', sw: '#f0ece6' },{ n: '黑大理石', sw: '#5a5a62' }] },
+    store14: { name: '玻璃酒櫃', cat: '收納', set3: 1, tier: '豪華', note: '玻璃門裡，下層一格一格躺著紅酒，上層站著酒瓶和高腳杯，晚上櫃裡的燈會亮。最貴的那瓶，標籤朝裡面', w: 2, h: 1, kind: 'wall', price: 68000, colors: [{ n: '胡桃木', sw: '#6e4a2e' },{ n: '黑漆', sw: '#4f4a50' }] },
+    store15: { name: '圖書館書櫃', cat: '收納', set3: 1, tier: '豪華', note: '一整面牆的書櫃，頂上一條金色橫桿掛著一把移動梯。梯子很好玩，爬上去拍照的次數比拿書多', w: 4, h: 1, kind: 'wall', price: 48000, colors: [{ n: '桃花心木', sw: '#7a4028' },{ n: '黑胡桃', sw: '#5e4030' }] },
     rug5: { name: '波斯手織地毯', cat: '地毯', set3: 1, tier: '豪華', note: '地板層・深紅配藏青，滿滿的花紋，兩頭流蘇。手織了兩年，踩上去不用兩秒', w: 6, h: 5, kind: 'rug', price: 58000, colors: [{ n: '深紅', sw: '#8f2c24' },{ n: '藏青', sw: '#2f3f66' }] },
     pic8: { name: '浣熊大王翻越阿爾卑斯山', cat: '掛畫', set3: 1, tier: '豪華', note: '掛北牆・金框油畫，浣熊大王騎著白馬、披風往後飄。其實他怕高，畫家幫他畫勇敢一點', w: 3, h: 0, kind: 'pic', price: 68000, colors: [{ n: '金框', sw: '#d4a83c' }] },
     plant10: { name: '室內櫻花樹', cat: '盆栽', set3: 1, tier: '豪華', note: '大理石盆裡一棵櫻花樹，花瓣一直慢慢飄下來。一年四季都在開，訪客都問是不是假的。主人說是真的，其實也不確定', w: 2, h: 2, kind: 'one', price: 48000, colors: [{ n: '粉櫻', sw: '#f4b8c8' },{ n: '白櫻', sw: '#f6eef0' }] },
@@ -414,7 +425,7 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
     st7: { name: '美女接待', cat: '雇員', staff: 1, tier: '高級', note: '海軍藍無袖上衣、A 字短裙、絲巾、名牌、高跟鞋。擺在一樓大門旁、玄關、大廳，訪客登記簿是她自己寫滿的', w: 1, h: 1, kind: 'four', price: 10000, colors: [{ n: '金色鮑伯・白皙', sw: '#c8a060', hair: '#c8a060', skin: '#f2cfae', hs: 'bob' },{ n: '黑髮包頭・深膚', sw: '#2a2622', hair: '#2a2622', skin: '#8a5a3c', hs: 'bun' },{ n: '黑長髮・白皙', sw: '#2a2622', hair: '#2a2622', skin: '#f2cfae', hs: 'long' },{ n: '栗色馬尾・小麥', sw: '#7a5236', hair: '#7a5236', skin: '#dcaa80', hs: 'pony' }], say: ['您好，請問有預約嗎？沒有也沒關係，這裡平常沒人來。', '訪客登記簿已經寫滿了，都是我在練字。', '電話一天響一次，是我設的鬧鐘。', '請稍候，我幫您通報主人。主人就是您。'], sayGuest: ['歡迎光臨，請在訪客簿蓋章。', '您好，請問有預約嗎？沒有也沒關係，您是今天第一位客人。', '訪客登記簿已經寫滿了，都是我在練字。', '電話一天響一次，是我設的鬧鐘。'] },
     st8: { name: '美女救生員', cat: '雇員', staff: 1, tier: '高級', note: '紅色比基尼、白短外套綁在腰上、救生浮條。泳池很平靜，她也是。擺在泳池邊會沿著池子巡', w: 1, h: 1, kind: 'four', price: 9800, colors: [{ n: '黑色鮑伯・深膚', sw: '#2a2622', hair: '#2a2622', skin: '#8a5a3c', hs: 'bob' },{ n: '紅棕長髮・古銅', sw: '#8a3f2a', hair: '#8a3f2a', skin: '#b98058', hs: 'long' },{ n: '黑髮包頭・小麥', sw: '#2a2622', hair: '#2a2622', skin: '#dcaa80', hs: 'bun' },{ n: '栗色馬尾・白皙', sw: '#7a5236', hair: '#7a5236', skin: '#f2cfae', hs: 'pony' }], say: ['我負責看泳池，泳池負責很平靜。', '哨子是用來叫大家吃飯的。', '浮條是紅色的，因為粉紅色的被火鶴拿走了。', '沒人下水的日子，我就數磁磚。目前四百二十塊。'] },
     // 2026-12-15 成套家具第二批第 8 項：女將（和服、白圍裙、盤髮插簪、端茶托盤；colors 多 kimono 和服色、obi 腰帶色；butlerAlt：作客時島上屋裡沒有猛男管家，講到管家那句換成這句；畫法 xiaodao-staff.js 的 ROLE.st9）
-    st9: { name: '女將', cat: '雇員', staff: 1, set3: 1, tier: '高級', note: '日式旅館的老闆娘。和服配白圍裙，盤髮插一支簪子，端著茶托盤。擺在茶室、和室、庭園，你還沒坐下，茶已經倒好了', w: 1, h: 1, kind: 'four', price: 12000, colors: [{ n: '灰藍和服・黑髮・白皙', sw: '#5d6f86', kimono: '#5d6f86', obi: '#c9a24a', hair: '#2a2622', skin: '#f2cfae', hs: 'bun' },{ n: '紫和服・黑髮・小麥', sw: '#6e4f78', kimono: '#6e4f78', obi: '#e0c9a0', hair: '#2a2622', skin: '#dcaa80', hs: 'bun' },{ n: '抹茶綠和服・栗色髮・白皙', sw: '#7d8a4a', kimono: '#7d8a4a', obi: '#d9b8b0', hair: '#7a5236', skin: '#f2cfae', hs: 'bun' },{ n: '紅褐和服・黑髮・深膚', sw: '#7a3a32', kimono: '#7a3a32', obi: '#c9a24a', hair: '#2a2622', skin: '#8a5a3c', hs: 'bun' }], say: ['茶倒好了。主人說要等一下，所以我也等一下。', '榻榻米我每天擦，擦得比主人的鏡子還亮。','今天的茶點是羊羹，切得跟昨天一樣厚。', '庭園的石頭我昨天轉了個方向，主人沒發現。'], butlerAlt: '歡迎光臨，鞋子請脫在這裡。', sayGuest: ['歡迎光臨。管家說不用脫鞋，在我這裡要脫。', '茶倒好了，請慢用。茶點只有一塊，主人數過。', '遠道而來辛苦了。這裡沒有溫泉，熱茶倒是很多。', '庭園的石頭請不要踩，那是主人昨天才排好的。'] },
+    st9: { name: '女將', cat: '雇員', staff: 1, set3: 1, tier: '高級', note: '日式旅館的老闆娘。和服配白圍裙，盤髮插一支簪子，端著茶托盤。擺在茶室、和室、庭園，你還沒坐下，茶已經倒好了', w: 1, h: 1, kind: 'four', price: 12000, colors: [{ n: '灰藍和服・黑髮・白皙', sw: '#5d6f86', kimono: '#5d6f86', obi: '#c9a24a', hair: '#2a2622', skin: '#f2cfae', hs: 'bun' },{ n: '紫和服・黑髮・小麥', sw: '#6e4f78', kimono: '#6e4f78', obi: '#e0c9a0', hair: '#2a2622', skin: '#dcaa80', hs: 'bun' },{ n: '抹茶綠和服・栗色髮・白皙', sw: '#7d8a4a', kimono: '#7d8a4a', obi: '#d9b8b0', hair: '#7a5236', skin: '#f2cfae', hs: 'bun' },{ n: '紅褐和服・黑髮・深膚', sw: '#7a3a32', kimono: '#7a3a32', obi: '#c9a24a', hair: '#2a2622', skin: '#8a5a3c', hs: 'lowbun' }], say: ['茶倒好了。主人說要等一下，所以我也等一下。', '榻榻米我每天擦，擦得比主人的鏡子還亮。','今天的茶點是羊羹，切得跟昨天一樣厚。', '庭園的石頭我昨天轉了個方向，主人沒發現。'], butlerAlt: '歡迎光臨，鞋子請脫在這裡。', sayGuest: ['歡迎光臨。管家說不用脫鞋，在我這裡要脫。', '茶倒好了，請慢用。茶點只有一塊，主人數過。', '遠道而來辛苦了。這裡沒有溫泉，熱茶倒是很多。', '庭園的石頭請不要踩，那是主人昨天才排好的。'] },
     cl8: { name: '雙人洗手台', cat: '浴室', m6: 1, tier: '高級', note: '兩個洗臉盆、兩面鏡子。早上不用排隊，吵架照吵', w: 3, h: 1, kind: 'wall', price: 16800, colors: [{ n: '白石', sw: '#efe9df' },{ n: '胡桃木', sw: '#6e4a30' }] },
     // 2026-12-10 柒「山海莊園」的家具（企劃第五節；使用者：開始做柒）：m7 跟著家最高開放到第幾階（setHouseMax），沒開到柒的時候一般人買不到、商店看不到，試玩看得到。
     //   茶室（分類「茶室」）、庭園（分類「庭園」）；錦鯉（koi）只能放進錦鯉池（整隻在池子裡），浮在水上
@@ -441,6 +452,20 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
     koi1: { name: '錦鯉・紅白', cat: '庭園', m7: 1, koi: 1, float: 1, tier: '平價', note: '只能放進錦鯉池（家要蓋到山海莊園）。養得起錦鯉，養不起自己', w: 1, h: 1, kind: 'four', price: 500, colors: [{ n: '紅白', sw: '#e0442e' }] },
     koi2: { name: '錦鯉・大正三色', cat: '庭園', m7: 1, koi: 1, float: 1, tier: '平價', note: '只能放進錦鯉池（家要蓋到山海莊園）。三種顏色，一種脾氣', w: 1, h: 1, kind: 'four', price: 600, colors: [{ n: '大正三色', sw: '#2a2a2a' }] },
     koi3: { name: '錦鯉・黃金', cat: '庭園', m7: 1, koi: 1, float: 1, tier: '平價', note: '只能放進錦鯉池（家要蓋到山海莊園）。全池最亮的一隻，餵飼料都先游過來', w: 1, h: 1, kind: 'four', price: 800, colors: [{ n: '黃金', sw: '#f0c24a' }] },
+    // 2026-12-16 捌「客滿莊園」的家具（企劃 lv8.md 第七節，名字、價錢、說明照草案）：m8 跟著家最高開放到第幾階（setHouseMax），沒開到捌的時候一般人買不到、商店看不到，試玩看得到。
+    //   健身（分類「健身」）、地下室（分類「地下室」，影音和酒窖合成一個）
+    gym1: { name: '跑步機', cat: '健身', m8: 1, tier: '高級', note: '買來第一個月每天跑，之後變成最貴的衣架', w: 4, h: 2, kind: 'four', price: 18800, colors: [{ n: '黑', sw: '#3d4246' }] },
+    gym2: { name: '重訓架＋臥推椅', cat: '健身', m8: 1, tier: '高級', note: '槓鈴比主人重，所以一直放在架子上', w: 3, h: 3, kind: 'four', price: 26800, colors: [{ n: '黑', sw: '#2a2e31' }] },
+    gym3: { name: '啞鈴架', cat: '健身', m8: 1, tier: '平價', note: '一對一對排好，最常拿的是最輕那對', w: 2, h: 1, kind: 'wall', price: 6800, colors: [{ n: '銀', sw: '#8e9396' }] },
+    gym4: { name: '瑜伽墊', cat: '健身', m8: 1, tier: '平價', note: '地板層。鋪開來就算運動過了', w: 1, h: 2, kind: 'rug', price: 900, colors: [{ n: '鼠尾草綠', sw: '#7d9a8c' },{ n: '藕粉', sw: '#c99a9a' }] },
+    gym5: { name: '拳擊沙袋', cat: '健身', m8: 1, tier: '平價', note: '金庫被前夫摸走的時候打一下', w: 1, h: 1, kind: 'one', price: 3800, colors: [{ n: '紅', sw: '#a8382c' }] },
+    th1: { name: '爆米花機', cat: '地下室', m8: 1, tier: '平價', note: '晚上會亮。電影還沒開始，爆米花已經吃完', w: 1, h: 1, kind: 'one', price: 4200, colors: [{ n: '紅', sw: '#b33a2f' }] },
+    sp1: { name: '落地喇叭一對', cat: '地下室', m8: 1, tier: '高級', note: '開到最大聲，院子裡的錦鯉都在跳', w: 2, h: 1, kind: 'four', price: 12800, colors: [{ n: '黑', sw: '#2a2e31' }] },
+    bb1: { name: '豆袋沙發', cat: '地下室', m8: 1, tier: '平價', note: '坐著坐著就滑到地上，電影是躺著看完的', w: 1, h: 1, kind: 'one', price: 2600, colors: [{ n: '芥末黃', sw: '#d4a83c' },{ n: '深藍', sw: '#2f4166' },{ n: '酒紅', sw: '#7a2a2e' }] },
+    pt1: { name: '電影海報框', cat: '地下室', m8: 1, tier: '平價', note: '掛牆。片名是自己取的，片還沒拍', w: 1, h: 0, kind: 'pic', price: 1800, colors: [{ n: '夕陽', sw: '#f08a4a' }] },
+    wc1: { name: '橡木桶品酒桌', cat: '地下室', m8: 1, tier: '高級', note: '每瓶都說要等特別的日子開，特別的日子一直沒來', w: 1, h: 1, kind: 'one', price: 8800, colors: [{ n: '橡木', sw: '#8a5a36' }] },
+    wb1: { name: '木酒箱', cat: '地下室', m8: 1, tier: '平價', note: '箱子比酒好看，所以箱子也留著', w: 1, h: 1, kind: 'one', price: 1600, colors: [{ n: '原木', sw: '#b89470' }] },
+    gl1: { name: '酒杯吊架', cat: '地下室', m8: 1, tier: '平價', note: '掛牆。杯子倒掛著，看起來很專業。其實是櫃子放不下', w: 2, h: 0, kind: 'pic', price: 2400, colors: [{ n: '原木', sw: '#8a5a36' }] },
     // 2026-12-03 聖誕系列 21 件（使用者：完整系列、湊 20 件，審稿後加一款 4×3 大地毯；12 月整個月賣、明年 12 月再回來；買到的永遠留著）：season: 'xmas'，商店「聖誕」分頁只有 12 月看得到，買的時候照台灣日期檢查（seasonOpen）
     xmas1: { name: '大聖誕樹', cat: '聖誕', season: 'xmas', tier: '高級', note: '晚上彩燈會亮', w: 2, h: 2, kind: 'one', price: 12000, colors: [{ n: '綠・彩燈', sw: '#4f7a3e' },{ n: '綠・暖白燈', sw: '#5e8a46' },{ n: '白・金', sw: '#efe9df' }] },
     xmas2: { name: '桌上小聖誕樹', cat: '聖誕', season: 'xmas', tier: '平價', note: '小圓桌上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '綠', sw: '#5e8a46' },{ n: '白', sw: '#efe9df' }] },
@@ -606,7 +631,7 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
   const zodiacOf = y => (y - 2020 + 1200) % 12;   // 2020 鼠 → 0；2027 羊 → 7
   const seasonOpen = (k, now, f) => { if (!k || !SEASONS[k]) return true; if (k === 'cny') { const y = cnyYear(now); return !!y && (f == null || f.zodiac == null || zodiacOf(y) === f.zodiac); } if (SEASONS[k].lunar) return !!lunarYear(k, now); return twMonth(now) === SEASONS[k].month; };
   // 地板、壁紙：木地板、米色條紋送的，其他買一次就每一間都能用
-  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }, { n: '燒杉木地板', p: 4000, season: 'halloween' }, { n: '南瓜格子磚', p: 3000, season: 'halloween' }, { n: '浴室防滑磚', p: 3500, furn2: 1 }, { n: '水泥粉光', p: 3000, furn2: 5 }, { n: '黑白棋盤磁磚', p: 3500, furn2: 5 }, { n: '地毯式', p: 4000, furn2: 5 }, { n: '苔庭', p: 6000, m7: 1 }, { n: '柚木甲板', p: 6800, m6: 1 }, { n: '榻榻米・八疊', p: 6000, m7: 1, heri: 1 }];
+  const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }, { n: '燒杉木地板', p: 4000, season: 'halloween' }, { n: '南瓜格子磚', p: 3000, season: 'halloween' }, { n: '浴室防滑磚', p: 3500, furn2: 1 }, { n: '水泥粉光', p: 3000, furn2: 5 }, { n: '黑白棋盤磁磚', p: 3500, furn2: 5 }, { n: '地毯式', p: 4000, furn2: 5 }, { n: '苔庭', p: 6000, m7: 1 }, { n: '柚木甲板', p: 6800, m6: 1 }, { n: '榻榻米・八疊', p: 6000, m7: 1, heri: 1 }, { n: '橡膠地墊', p: 3800, m8: 1 }, { n: '酒窖石板', p: 5200, m8: 1 }];   // 25、26：捌的健身房、酒窖（2026-12-16）
   // 樓梯樣式（2026-12-04）：整棟一起換（一樓樓梯、二樓樓梯口同一款），跟壁紙地板一樣買一次永久有；存在 deco 的 stairs（買過的）、stair（現在用的），沒有就是 0 原木
   const STAIRS = [{ n: '原木', p: 0 }, { n: '古早磨石子', p: 6800 }, { n: '和風檜木', p: 12000 }, { n: '鋼琴鍵', p: 18000 }, { n: '鐵件懸浮', p: 22000 }, { n: '書牆', p: 26000 }, { n: '黑鐵旋轉', p: 28000 }, { n: '溜滑梯', p: 36000 }, { n: '大理石', p: 48000 }, { n: '浣熊大王城堡石階', p: 66000 }];
   const PAPERS = [{ n: '米色條紋', p: 0 }, { n: '薄荷綠', p: 1500 }, { n: '金點', p: 3500 }, { n: '深藍', p: 2500 }, { n: '和紙', p: 5000 }, { n: '紅磚', p: 4000 }, { n: '聖誕格紋', p: 3000, season: 'xmas' }, { n: '雪花', p: 3000, season: 'xmas' }, { n: '朱紅祥雲', p: 3000, season: 'cny' }, { n: '米金回紋', p: 3000, season: 'cny' }, { n: '青海波', p: 3000, season: 'duanwu' }, { n: '竹林', p: 3000, season: 'duanwu' }, { n: '銀河', p: 3500, season: 'qixi' }, { n: '藕粉雲紋', p: 3000, season: 'qixi' }, { n: '桂花', p: 3000, season: 'zhongqiu' }, { n: '秋夜', p: 3500, season: 'zhongqiu' }, { n: '紫夜蝙蝠', p: 3500, season: 'halloween' }, { n: '障子紅葉', p: 4000, season: 'halloween' }, { n: '白磁磚', p: 3000, furn2: 1 }, { n: '清水模', p: 3500, furn2: 5 }, { n: '木格柵', p: 4000, furn2: 5 }, { n: '黑板漆', p: 3000, furn2: 5 }, { n: '大理石牆', p: 8800, m6: 1 }];
@@ -632,7 +657,19 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
       RF = { n: '頂樓', rooms: [{ id: 'roof', name: '露台', w: 20, h: 12, open: 1, block: [LIFT, [1, 1, 9, 4, 'pool']] }] },
       GD = { n: '庭園', rooms: [{ id: 'garden', name: '和風庭園', w: 13, h: 12, open: 1, moss: 1, block: [[1, 5, 5, 4, 'koi'], [8, 7, 5, 5, 'kare']] },
         { id: 'tea', name: '茶室', w: 8, h: 8, wa: 1, noWin: 1, eDoor: 1, block: [[0, 0, 4, 1, 'toko'], [4, 4, 2, 2, 'ro']] }] };
-    ROOMS.push([F1, F2, F3, RF], [F1, F2, F3, RF, GD]); }
+    // 捌「客滿莊園」（2026-12-16，企劃 lv8.md 第五節）：柒的五層再加「別館」「地下室」，舊的樓層順序、房間 id 都不變（升上來不收家具，refit 試算過）。
+    //   2026-12-16 使用者：「空間要大，不要給的太小氣」→ 六間都放大（別館 17×6 → 29×8，院子底下補陸地；地下室島上看不到，直接放大）。
+    //   別館：客房・松 14×8（使用者：松竹梅松最高級，松是大的那間；tatG 十四疊榻榻米、wa2 西牆兩扇障子、oshi 北牆跟牆面齊平的壁櫥 [起, 迄]，不佔格）｜玄關・湯 5×8（北邊兩排土間＋上框、南邊三排小浴室）｜客房・竹 10×8 洋室。
+    //     三間的門都在 y 3～4（doorMid），土間、小浴室都不擋門。
+    //   地下室（b1：不分白天晚上，一直開著燈；cinema 影音室一直是放映中的暗燈）：影音室 16×14（電梯照舊在 [9, 6]、樓層顯示 B1；三排階梯座位 [0, 6, 9, 7]、北牆寬銀幕跟座位一樣寬）、
+    //     酒窖 12×14（北牆整面酒架、西牆只到 y 4，影音室進來的門 y 6～7 空著）、健身房 14×14（gym 北牆一整面鏡子）。
+    //   別館不接電梯（從庭園走過去）。
+    const AN = { n: '別館', rooms: [{ id: 'guest1', name: '客房・松', w: 14, h: 8, tatG: 1, wa2: 1, noWin: 1, oshi: [9, 13], block: [[0, 0, 4, 1, 'toko']] },
+        { id: 'hall', name: '玄關・湯', w: 5, h: 8, noWin: 1, block: [[0, 0, 5, 2, 'genkan'], [0, 5, 5, 3, 'ofuro']] }, { id: 'guest2', name: '客房・竹', w: 10, h: 8 }] },
+      B1 = { n: '地下室', rooms: [{ id: 'theater', name: '影音室', w: 16, h: 14, b1: 1, noWin: 1, cinema: 1, block: [LIFT, [0, 6, 9, 7, 'seats']] },   /* 2026-12-16 放大審稿：三排座位、每排 9 張，貼著西牆、電梯東邊留小前廳；布幕跟著座位寬 8 格（北牆一半） */
+        { id: 'cellar', name: '酒窖', w: 12, h: 14, b1: 1, noWin: 1, block: [[0, 0, 12, 1, 'wine'], [0, 1, 1, 4, 'wine']] },
+        { id: 'gym', name: '健身房', w: 14, h: 14, b1: 1, noWin: 1, gym: 1 }] };
+    ROOMS.push([F1, F2, F3, RF], [F1, F2, F3, RF, GD], [F1, F2, F3, RF, GD, AN, B1]); }
   // 頂樓露台 13×12 → 20×12（2026-12-11 使用者：太小）：往東長，蓋到套房加衣帽間的上面；泳池 [1, 1, 9, 4]、電梯都不動，多出來的地方都給家具
   // 衣帽間 7×6 → 7×12（2026-12-11 使用者：太小）：往南長，用掉衣帽間下面那半塊二樓屋頂；主浴照舊 7×6，下面照舊是屋頂。
   //   套房 ↔ 衣帽間的門照舊在第 3 格（doors），不照兩間都 12 深算出來的第 6 格：舊存檔衣帽間西牆掛到最南邊（第 5 格）的畫會碰到第 6 格的門，載入時會被收回倉庫。
@@ -643,7 +680,7 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
   // 兩間相鄰的門開在共用那一段牆的中間（矮的那間深度的一半）；沒有隔壁就是自己深度的一半。屋內斜看、平面圖、掛畫擋門都用這個
   //   房間可以寫 doors: { 隔壁的 id: 第幾格 } 指定那一扇門（兩邊哪一間寫都算）；衣帽間用到（見上面）
   const doorMid = (r, nb) => { const d = !nb ? null : r.doors && r.doors[nb.id] != null ? r.doors[nb.id] : nb.doors && nb.doors[r.id] != null ? nb.doors[r.id] : null; return d != null ? d : Math.floor(Math.min(r.h, nb ? nb.h : r.h) / 2); };
-  const BLOCK_NAME = { lift: '電梯', pool: '泳池', koi: '錦鯉池', kare: '枯山水', toko: '床之間', ro: '地爐' };   // 點了跳「房子附的，不能搬」用；沒有種類的是樓梯
+  const BLOCK_NAME = { lift: '電梯', pool: '泳池', koi: '錦鯉池', kare: '枯山水', toko: '床之間', ro: '地爐', seats: '階梯座位', wine: '酒架', genkan: '玄關', ofuro: '浴室' };   // 點了跳「房子附的，不能搬」用；沒有種類的是樓梯
   const blockAt = (room, x, y) => (room && room.block || []).find(([bx, by, bw, bh]) => x >= bx && x < bx + bw && y >= by && y < by + bh) || null;
   // ---------- 衣服、藏品（第五批） ----------
   // 衣服：clothes.html 的 20 款（tools/xiaodao/dump_items.js → assets/xiaodao/clothes.png，colors[].d 是圖裡的位置）。一模一樣的（同款同色）疊在同一格記數量
@@ -719,7 +756,7 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
     { name: '貳', n: 11, cap: { house: 3, garage: 3, dock: 3, airfield: 2, launchpad: 0, resort: 0 } },
     { name: '參', n: 14, cap: { house: 4, garage: 4, dock: 4, airfield: 3, launchpad: 0, resort: 5 } },
     { name: '肆', n: 18, cap: { house: 5, garage: 5, dock: 5, airfield: 4, launchpad: 0, resort: 5 } },
-    { name: '伍', n: 23, cap: { house: 7, garage: 5, dock: 5, airfield: 5, launchpad: 3, resort: 5 } },
+    { name: '伍', n: 23, cap: { house: 8, garage: 5, dock: 5, airfield: 5, launchpad: 3, resort: 5 } },
   ];
   // 第 n 塊買的地（不算送的）：$2,000 × 1.1ⁿ，取到百位（第 1 塊 $2,200、第 10 塊約 $5,200、第 20 塊約 $1.35 萬、第 27 塊（到伍）約 $2.6 萬，買到伍加起來約 27 萬）
   // 2026-11-21 使用者說「土地太貴了」，從 $1,500 × 1.2ⁿ（買到伍約 123 萬、最後一塊 $20 萬）降成這個
@@ -818,7 +855,7 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
     for (let y = Math.floor(y0 / C); y < Math.ceil(y1 / C); y++) for (let x = Math.floor(r.x / C); x < Math.ceil((r.x + r.w) / C); x++) {
       const cx = (x + .5) * C, cy = (y + .5) * C;
       if (cx < r.x + 3 || cx > r.x + r.w - 3 || cy < y0 || cy > y1 - 1) continue;
-      const p = W.id[y * GW + x]; if (p >= 0) out.add(p); else bad.push([x, y]);
+      const p = W.id[y * GW + x]; if (p >= 0 && !W.border[p]) out.add(p); else bad.push([x, y]);   // 世界邊邊那圈（買不到）當成海（2026-12-16，捌的圖蓋到 53；企劃 lv9-10.md 第三節）
     }
     return { plots: [...out].sort((a, b) => a - b), bad };
   }
@@ -1132,7 +1169,7 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
   const furnCount = s => s.items.reduce((n, t) => n + (FURN[t.key] ? (t.in === 'depot' ? t.qty : 1) : 0), 0);
   const deco = s => s.items.find(t => t.key === 'deco') || { floors: [], papers: [] };
   // 沒換過的房間用的預設（2026-11-27 審稿，使用者同意）：廚房格子磁磚、臥室淺色木，其他木地板；壁紙都是第 0 種
-  const STYLE_NEW = { suite: [12, 19], closet: [12, 0], bath: [18, 18], roof: [2, 0], garden: [22, 0], tea: [5, 4] };   // 陸、柒的新房間（2026-12-08）：海景套房人字拼＋清水模、衣帽間人字拼、主浴防滑磚＋白磁磚、頂樓深色木、庭園苔庭、茶室榻榻米＋和紙
+  const STYLE_NEW = { suite: [12, 19], closet: [12, 0], bath: [18, 18], roof: [2, 0], garden: [22, 0], tea: [5, 4], guest1: [5, 4], hall: [0, 4], guest2: [0, 0], theater: [21, 3], cellar: [26, 5], gym: [25, 19] };   // 捌（2026-12-16）：松 榻榻米＋和紙、玄關・湯 淺色木＋和紙、竹 淺色木＋米色條紋、影音室 地毯式＋深藍、酒窖 酒窖石板＋紅磚、健身房 橡膠地墊＋清水模   // 陸、柒的新房間（2026-12-08）：海景套房人字拼＋清水模、衣帽間人字拼、主浴防滑磚＋白磁磚、頂樓深色木、庭園苔庭、茶室榻榻米＋和紙
   const styleDefault = (s, rid) => STYLE_NEW[rid] ? { floor: STYLE_NEW[rid][0], paper: STYLE_NEW[rid][1] } : ({ floor: rid === 'kitchen' ? 3 : rid === 'bed' ? 0 : STYLE0.floor, paper: STYLE0.paper });
   const styleOf = (s, rid) => { const t = s.items.find(q => q.key === 'style' && q.room === rid); return t ? { floor: t.floor, paper: t.paper } : styleDefault(s, rid); };
   // 第 0 種壁紙在帳篷裡畫成帆布、小木屋畫成圓木牆（跟外面一樣），名字跟著換
@@ -1162,14 +1199,14 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
     { n: '小吳鴨書櫃門', p: 42000, d: '書都是精裝的，小吳鴨疊的，不要抽。' },
   ];
   const LIFT_BASE = 3;
-  // 家最高開放到第幾階（2026-12-09 使用者：「柒先緩緩，先準備陸」）：網頁 xiaodao.html、後端 Code.gs 各有一個 HOUSE_OPEN_MAX（數字要一樣），試玩名單、?preview 是 7。
-  //   5：陸、柒都關；6：陸開、柒關；7：都開。跟著開的：陸（m6）→ 電梯外觀後面十款、陸的家具和地板壁紙；柒（m7）→ 苔庭等。已經蓋到的照常（只擋新蓋、新買）
+  // 家最高開放到第幾階（2026-12-09 使用者：「柒先緩緩，先準備陸」）：網頁 xiaodao.html、後端 Code.gs 各有一個 HOUSE_OPEN_MAX（數字要一樣），試玩名單、?preview 是 8（2026-12-16 起）。
+  //   5：陸、柒都關；6：陸開、柒關；7：柒也開；8：捌也開（2026-12-16）。跟著開的：陸（m6）→ 電梯外觀後面十款、陸的家具和地板壁紙；柒（m7）→ 苔庭等；捌（m8）→ 健身、地下室的家具和兩種地板。已經蓋到的照常（只擋新蓋、新買）
   function setHouseMax(n) {
-    n = Math.max(5, Math.min(7, Math.floor(Number(n) || 5)));
-    FAC.house.closedFrom = n < 7 ? n + 1 : 0;   // facInfo：還沒到 closedFrom 的人看到「已經是最高級了」
+    n = Math.max(5, Math.min(8, Math.floor(Number(n) || 5)));
+    FAC.house.closedFrom = n < 8 ? n + 1 : 0;   // facInfo：還沒到 closedFrom 的人看到「已經是最高級了」
     LIFTS.closed = n < 6;
-    FURN_KEYS.forEach(k => { const f = FURN[k]; if (f.m6) f.closed = n < 6 ? 1 : 0; if (f.m7) f.closed = n < 7 ? 1 : 0; });
-    [FLOORS, PAPERS].forEach(L => L.forEach(x => { if (x.m6) x.closed = n < 6 ? 1 : 0; if (x.m7) x.closed = n < 7 ? 1 : 0; }));
+    FURN_KEYS.forEach(k => { const f = FURN[k]; if (f.m6) f.closed = n < 6 ? 1 : 0; if (f.m7) f.closed = n < 7 ? 1 : 0; if (f.m8) f.closed = n < 8 ? 1 : 0; });
+    [FLOORS, PAPERS].forEach(L => L.forEach(x => { if (x.m6) x.closed = n < 6 ? 1 : 0; if (x.m7) x.closed = n < 7 ? 1 : 0; if (x.m8) x.closed = n < 8 ? 1 : 0; }));
     return n;
   }   // 前三款跟陸、柒一起；後面十款也跟著陸、柒的開關（沒開放時網頁只列前三款、後端擋）
   const liftHouse = s => floorsOf(s).some(fl => fl.rooms.some(r => (r.block || []).some(b => b[4] === 'lift')));
@@ -1242,7 +1279,7 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
   // 島上的大事自己寫進存檔：items 裡一筆 { id: 'diary', key: 'diary', e: [[分鐘, 代號, 參數…], …], f: [寫過的「第一次」] }
   // 存檔只放代號，字是畫面照代號寫（之後改文案不用動存檔）。只記第一次和大事，最多留 DIARY_MAX 條（舊的先丟）。
   const DIARY_MAX = 60;
-  const DIARY_CODES = ['plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests', 'thief', 'resortok'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章；thief：前夫的備份鑰匙（2026-12-07）
+  const DIARY_CODES = ['sleep1', 'nobed', 'plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests', 'thief', 'resortok'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章；thief：前夫的備份鑰匙（2026-12-07）
   function diaryOf(s) { TIDY.delete(s); let d = s.items.find(t => t.key === 'diary'); if (!d) { d = { id: 'diary', key: 'diary', e: [], f: [] }; s.items.push(d); } if (!Array.isArray(d.e)) d.e = []; if (!Array.isArray(d.f)) d.f = []; return d; }
   // 有朋友來蓋章（拜訪小島第二階段，2026-12-05，後端 visitStamp 叫）：同一天前 3 位各寫一行 ['guest', 名字, 第幾種寫法]，
   // 第 4 位起合併成同一天一行 ['guests', 又來了幾位]（拿掉舊的那行、放到最新），不洗版。同一天同一個名字只記一次（後端也只在那天第一次蓋章時叫）
@@ -1509,7 +1546,7 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
   // 收租（2026-12-01，企劃 docs/plans/jiayuan/rent.md）：蓋好的設施每小時自己有收入，各自存在自己的金庫，最多存 RENT_CAP_H 小時。
   // 每小時 ＝ 設施這一級的 RENT ＋ 停在這個設施位子上的車船飛機買價的萬分之 1.5（停在寄放處的、free 的（熱氣球、飛艇、火箭）不算）。
   // rent 是 { 設施: { at: 上次結算的毫秒, bank: 金庫裡的錢（可以有小數） } }；網頁試玩存在這支手機、正式存在後端（後端的時鐘）
-  const RENT = { house: [240, 600, 1350, 2700, 4500, 9000, 15000], garage: [120, 360, 750, 1500, 2850], dock: [120, 360, 900, 1950, 3600], airfield: [900, 2100, 3900, 6600, 9000], launchpad: [6000, 10500, 15000], resort: [9000, 15000, 24000, 36000, 52000] };
+  const RENT = { house: [240, 600, 1350, 2700, 4500, 9000, 15000, 21000], garage: [120, 360, 750, 1500, 2850], dock: [120, 360, 900, 1950, 3600], airfield: [900, 2100, 3900, 6600, 9000], launchpad: [6000, 10500, 15000], resort: [9000, 15000, 24000, 36000, 52000] };
   const RENT_NAME = { house: '民宿房租', garage: '代客停車', dock: '遊艇出租', airfield: '觀光飛行', launchpad: '太空旅遊', resort: '度假村' };
   const RENT_VEH = 0.00015, RENT_CAP_H = 12, RENT_TAG_H = 1;
   function rentRate(s, k, lv) {   // 每小時多少；lv 給了就算「蓋到那一級」的（升級卡片用，車船照現在停的）
@@ -1555,7 +1592,41 @@ var XIAODAO_RULES_VER = 'c040e94ae1';
   }
   const worth = s => worthParts(s).total;
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  // ---------- 睡著的朋友（捌「客滿莊園」，2026-12-16，企劃 lv8.md 第六節）----------
+  // 有朋友在訪客簿蓋章：蓋章那天（台灣日期）整天，留到隔天早上 06:00。別館兩間客房裡擺著的床（任何床，包括和室被褥；吊床不算）一張睡一位，最多兩位，床不夠就只睡得下床的數量。
+  // 後端 Code.gs 的訪客簿（visitData 的 list：at、guest、name、avatar、erased）算出還在睡的人 sleepGuests()，跟著 islandLoad 的 book、visitBook 回給網頁；網頁用 sleepersOf() 分床。
+  // 沒有全身圖的角色（雅鴨、伊藤開晴）和沒挑頭像的人：被子蓋過頭（'none'），不拿別的角色代替。
+  const SLEEP_MAX = 2, SLEEP_ROOMS = ['guest1', 'guest2'], SLEEP_DRAW = ['julie', 'appleduck', 'raccoon', 'captain', 'cat', 'dog', 'mole', 'nugget', 'xiaowu'];
+  const sleepBed = k => !!FURN[k] && FURN[k].cat === '床' && k !== 'bed6';
+  const sleepWho = av => SLEEP_DRAW.includes(av) ? av : 'none';
+  // 從哪個時間以後蓋的章還在睡：現在過了今天 06:00 → 今天 00:00 以後；還沒到 06:00 → 昨天 00:00 以後（台灣時間）
+  function sleepCut(now) { const tw = 8 * 3600e3, d0 = Math.floor((now + tw) / 864e5) * 864e5 - tw; return now >= d0 + 6 * 3600e3 ? d0 : d0 - 864e5; }
+  function sleepGuests(list, now) {
+    const cut = sleepCut(now), seen = new Set(), out = [];
+    (list || []).filter(e => e && e.at >= cut && e.at <= now + 60e3).sort((a, b) => b.at - a.at).forEach(e => { const k = e.guest || e.name; if (out.length >= SLEEP_MAX || seen.has(k)) return; seen.add(k); out.push({ name: String(e.name || '旅人').slice(0, 12), avatar: String(e.avatar || '') }); });
+    return out;
+  }
+  // 床排好（先客房・松再客房・竹，由北往南、由西往東），一張床一位：[{ id: 床的家具代號, room, name, avatar, who: 畫哪個角色（'none' 是被子蓋過頭） }]
+  function sleepersOf(s, guests) {
+    if (level(s, 'house') < 8 || !guests || !guests.length) return [];
+    const beds = []; SLEEP_ROOMS.forEach(rid => placedIn(s, rid).filter(t => sleepBed(t.key)).sort((a, b) => a.at[1] - b.at[1] || a.at[0] - b.at[0]).forEach(t => beds.push({ id: t.id, room: rid })));
+    return beds.slice(0, Math.min(SLEEP_MAX, guests.length)).map((b, i) => Object.assign(b, { name: guests[i].name, avatar: guests[i].avatar, who: sleepWho(guests[i].avatar) }));
+  }
+  // 第一次有朋友住下來（客人蓋章時後端叫）：家是捌、客房裡有床，而且以前沒寫過，小日記多一行 ['sleep1']
+  function diarySleep(s, now) {
+    const d = diaryOf(s); if (level(s, 'house') < 8 || d.f.includes('sleep1')) return false;
+    if (!SLEEP_ROOMS.some(rid => placedIn(s, rid).some(t => sleepBed(t.key)))) return false;
+    d.f.push('sleep1'); d.e.push([Math.floor((now || Date.now()) / 60000), 'sleep1']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
+  }
+  // 有朋友來蓋章、可是兩間客房都沒有床（第三輪審稿，2026-12-16）：家是捌才寫，小日記多一行 ['nobed']，一天最多一次（台灣日期），不洗版
+  function diaryNoBed(s, now) {
+    const d = diaryOf(s), m = Math.floor((now || Date.now()) / 60000), day = x => Math.floor((x + 480) / 1440);
+    if (level(s, 'house') < 8 || SLEEP_ROOMS.some(rid => placedIn(s, rid).some(t => sleepBed(t.key)))) return false;
+    if (d.e.some(x => x[1] === 'nobed' && day(x[0]) === day(m))) return false;
+    d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
+  }
+
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(ROOT);   // 後端（Apps Script）用 globalThis

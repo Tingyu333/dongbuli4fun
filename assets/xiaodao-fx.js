@@ -119,6 +119,10 @@
       const L = lightsOf(im, !!(X.FAC[k].lights && X.FAC[k].lights[X.level(s, k) - 1]));
       x.globalCompositeOperation = 'lighter'; L.glows.forEach(([a, b2, rr, t]) => glow2(x, r.x + a, r.y + b2, rr, t === 'c' ? COOL : WARM, t === 'c' ? .2 : .36));
       x.globalCompositeOperation = 'source-over'; x.drawImage(L.mask, r.x, r.y); });
+    // 一整塊亮的窗（燈的名單裡 [x, y, 'P', 寬, 高]，2026-12-16 捌的客房・竹）：整片暖黃、比障子亮一點，中間的窗框、一道斜斜的反光；蓋在上面那層玻璃的冷光上
+    Object.keys(out.sites).forEach(k => { const lv = X.level(s, k), LL = X.FAC[k].lights && X.FAC[k].lights[lv - 1], r = out.sites[k]; if (!LL) return;
+      LL.forEach(([a, b2, t, w, h]) => { if (t !== 'P') return; const X0 = r.x + a, Y0 = r.y + b2; x.globalCompositeOperation = 'lighter'; glow2(x, X0 + w / 2, Y0 + h / 2, w * .9, WARM, .3); x.globalCompositeOperation = 'source-over';
+        x.fillStyle = '#ffd98a'; x.fillRect(X0, Y0, w, h); x.fillStyle = '#c9a46a'; x.fillRect(X0 + Math.floor(w / 2), Y0, 1, h); x.fillStyle = '#fff3d0'; x.fillRect(X0 + 1, Y0, 1, 1); x.fillRect(X0 + 2, Y0 + 1, 1, 1); }); });
     // 路燈（燈柱白天就畫在圖裡了，xiaodao-draw.js 的 lampPost）：燈頭點亮＋光暈；家門口那盞多一塊暖暖的地面光（原本是屋頂中間一團光）
     const lamps = out.lamps || [], home = out.sites.house ? D.doorOf('house', X.level(s, 'house')) : null;
     x.globalCompositeOperation = 'lighter'; lamps.forEach(([a, b2]) => glow2(x, a + 1, b2 - 4, 12, WARM, .34)); if (home) glow(x, home[0] - 4, home[1] + 2, 16, WARM, .22);
