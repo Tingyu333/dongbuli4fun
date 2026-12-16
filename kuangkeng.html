@@ -850,8 +850,47 @@
             c.restore();
           },
         };
-        // 礦工：浣熊大王（使用者 2026-11-20 把主角從鼴鼠換成浣熊）。灰色身體、環紋尾巴、黑眼罩，戴工地帽，帽子正面貼一個小金皇冠
+        // 新美術試作（2026-12-16）：Gemini 生圖、去背後放在 assets/kuangkeng/；先只有 ?preview 看得到，圖沒載入就用原本的畫法
+        const ART = PREVIEW;
+        const SPR = {};
+        if (ART) ['gold_a', 'gold_b', 'rock_a', 'rock_b', 'diamond', 'skull', 'bone', 'bag', 'barrel', 'nugget', 'cat', 'claw', 'raccoon_idle', 'raccoon_pull', 'bg']
+          .forEach(n => { const im = new Image(); im.src = `assets/kuangkeng/${n}.webp`; SPR[n] = im; });
+        const ok = n => !!(SPR[n] && SPR[n].complete && SPR[n].naturalWidth);
+        // 以 (x, y) 為錨點畫一張圖：寬 w，ay 是錨點在圖高的哪裡（0 頂、0.5 中、1 底）
+        function sprite(n, x, y, w, flip, ay, rot) {
+          const im = SPR[n], h = w * im.naturalHeight / im.naturalWidth;
+          ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (flip) ctx.scale(-1, 1);
+          ctx.drawImage(im, -w / 2, -h * (ay ?? 0.5), w, h); ctx.restore();
+        }
+        // 每種東西用哪張圖、畫多寬（碰撞半徑的幾倍）；碰撞範圍不變
+        const ART_OF = {
+          gold: o => [Math.floor(o.seed || 0) % 2 ? 'gold_b' : 'gold_a', 2.5, (o.rot || 0) * 0.35],
+          rock: o => [o.k === 'rock2' ? 'rock_b' : 'rock_a', 2.35, (o.rot || 0) * 0.25],
+          diamond: () => ['diamond', 2.9], skull: () => ['skull', 2.3], bone: () => ['bone', 2.5, -0.2],
+          bag: () => ['bag', 2.4], barrel: () => ['barrel', 2.1], nugget: () => ['nugget', 2.3], cat: () => ['cat', 3.1],
+        };
+        if (ART) Object.keys(ART_OF).forEach(k => {
+          const old = DRAW[k];
+          DRAW[k] = (o, x, y, carried) => {
+            const [n, m, rot] = ART_OF[k](o);
+            if (!ok(n)) return old(o, x, y, carried);
+            if (!carried) shadow(x, y + 2, o.r);
+            const walking = KIND[o.k] && KIND[o.k].walk && !carried;
+            const hop = walking ? -Math.abs(Math.sin(performance.now() / 180 + (o.seed || 0))) * 2.5 : 0;
+            const flip = k === 'cat' ? o.vx > 0 : k === 'nugget' ? o.vx < 0 : false;   // 貓圖朝左、雞塊圖朝右
+            sprite(n, x, y + hop, o.r * m, flip, 0.5, rot);
+          };
+        });
+        // 礦工：新美術的浣熊大王（臉朝右看絞盤），拉的時候換成拉繩子的姿勢
         function raccoon(x, y, s, tug) {
+          const n = tug ? 'raccoon_pull' : 'raccoon_idle';
+          if (!ART || !ok(n)) return raccoonOld(x, y, s, tug);
+          const im = SPR[n], h = 88 * s, w = h * im.naturalWidth / im.naturalHeight;
+          const bob = tug ? Math.sin(performance.now() / 70) * 0.04 : 0;
+          sprite(n, x - 10 * s, y + 31 * s, w, true, 1, bob);
+        }
+        // 礦工：浣熊大王（使用者 2026-11-20 把主角從鼴鼠換成浣熊）。灰色身體、環紋尾巴、黑眼罩，戴工地帽，帽子正面貼一個小金皇冠
+        function raccoonOld(x, y, s, tug) {
           c.save(); c.translate(x, y); c.rotate(tug * 0.12); c.scale(s, s); c.lineJoin = 'round'; c.lineCap = 'round';
           c.fillStyle = 'rgba(60,35,20,.2)'; c.beginPath(); c.ellipse(0, 30, 28, 6, 0, 0, TAU); c.fill();
           // 環紋尾巴（在身體後面，拉的時候翹起來）
@@ -937,6 +976,11 @@
         }
         function scene() {
           const night = document.documentElement.classList.contains('night');   // 夜間模式：天空換成 27 樓的夜景
+          if (ART && !night && ok('bg')) {   // 新美術背景；越深的關，土越暗
+            c.drawImage(SPR.bg, 0, 0, W, H);
+            const dk = (G.lv - 1) / 9; if (dk > 0) { c.fillStyle = `rgba(40,22,10,${(0.3 * dk).toFixed(3)})`; c.fillRect(0, GROUND + 6, W, H - GROUND - 6); }
+            winch(); return;
+          }
           let g = c.createLinearGradient(0, 0, 0, GROUND);
           if (night) { g.addColorStop(0, '#18213a'); g.addColorStop(1, '#3a4766'); } else { g.addColorStop(0, '#d9e7ef'); g.addColorStop(1, '#eef3f2'); }
           c.fillStyle = g; c.fillRect(0, 0, W, GROUND);
@@ -955,6 +999,9 @@
           c.strokeStyle = 'rgba(255,255,255,.07)'; c.lineWidth = 6; [190, 300, 430].forEach(y => { c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(120, y - 16, 240, y + 16, 360, y - 4); c.stroke(); });
           c.fillStyle = 'rgba(60,35,20,.18)'; for (let i = 0; i < 80; i++) { const x = (i * 97.3) % W, y = GROUND + 10 + (i * 53.7) % (H - GROUND - 14); c.beginPath(); c.arc(x, y, 1 + (i % 3) * .6, 0, TAU); c.fill(); }
           c.fillStyle = night ? '#4f5f3e' : '#8fa36a'; c.fillRect(0, GROUND - 4, W, 6); c.fillStyle = night ? '#3f4d31' : '#7a8f58'; c.fillRect(0, GROUND + 1, W, 2);
+          winch();
+        }
+        function winch() {
           c.fillStyle = '#9b7550'; c.fillRect(200, GROUND - 26, 30, 4); c.fillRect(212, GROUND - 40, 6, 38);
           c.strokeStyle = '#7b5a3c'; c.lineWidth = 3; c.beginPath(); c.arc(215, GROUND - 36, 11, 0, TAU); c.stroke();
           [0, 1, 2].forEach(i => { const a = i * TAU / 3 + G.winch; c.beginPath(); c.moveTo(215, GROUND - 36); c.lineTo(215 + Math.cos(a) * 11, GROUND - 36 + Math.sin(a) * 11); c.stroke(); });
@@ -967,9 +1014,12 @@
           if (h.item) { const o = h.item, d = o.r * 0.85; DRAW[KIND[o.k].draw](o, p.x + Math.sin(h.ang) * d, p.y + Math.cos(h.ang) * d, true); }
           c.save(); c.translate(p.x, p.y); c.rotate(-h.ang);
           const open = h.item ? 0.35 : 1;
-          c.strokeStyle = '#6d6a66'; c.lineWidth = 3; c.lineCap = 'round';
-          c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-13 * open - 4, 4, -10 * open - 2, 16); c.moveTo(0, 0); c.quadraticCurveTo(13 * open + 4, 4, 10 * open + 2, 16); c.stroke();
-          c.fillStyle = '#6d6a66'; c.beginPath(); c.arc(0, 0, 3.4, 0, TAU); c.fill();
+          if (ART && ok('claw')) { c.save(); c.scale(h.item ? 0.72 : 1, 1); sprite('claw', 0, -4, 30, false, 0.16); c.restore(); }
+          else {
+            c.strokeStyle = '#6d6a66'; c.lineWidth = 3; c.lineCap = 'round';
+            c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-13 * open - 4, 4, -10 * open - 2, 16); c.moveTo(0, 0); c.quadraticCurveTo(13 * open + 4, 4, 10 * open + 2, 16); c.stroke();
+            c.fillStyle = '#6d6a66'; c.beginPath(); c.arc(0, 0, 3.4, 0, TAU); c.fill();
+          }
           if (val('magnet')) {   // 磁力夾：關節上一顆紅色馬蹄磁鐵，伸出去時旁邊一圈淡淡的磁場
             c.strokeStyle = '#c0392b'; c.lineWidth = 3; c.lineCap = 'butt'; c.beginPath(); c.arc(0, -3, 5, Math.PI * 0.1, Math.PI * 0.9, true); c.stroke();
             c.fillStyle = '#e8e6e2'; c.fillRect(-6.5, -4, 3, 3); c.fillRect(3.5, -4, 3, 3);
