@@ -4790,7 +4790,7 @@
         [[.62, 1.54], [1.54, 2.46], [2.46, W - .62]].forEach(([u0, u1]) => { const sc = B(u0 + .02, .66, u1 - .02, H - .12, 6.6, 9, sh(vel, .06), { grain: false }); T(sc, u0 + .06, .7, u1 - .06, .84, vl); D(sc, '+v', u0 + .02, u1 - .02, 6.6, 7.2, vd); T(sc, u1 - .06, .66, u1 - .02, H - .12, vd); });
         const bk = B(.1, .1, W - .1, .66, 6.6, zB, vel, { grain: false }); D(bk, '+v', .62, W - .62, zB - 4.4, zB - 1, vl); D(bk, '+v', .62, W - .62, zB - 2, zB - 1, vh); ['+v', '-v'].forEach(fc => D(bk, fc, .1, W - .1, zB - 1, zB, gd)); ['+u', '-u'].forEach(fc => D(bk, fc, .1, .66, zB - 1, zB, gk));
         const bt = B(.08, .08, W - .08, .68, zB, zB + .8, vl, { grain: false }); T(bt, .08, .08, W - .08, .2, vh); D(bt, '+v', .08, W - .08, zB, zB + .8, gd);
-        FN(W / 2, .4, zB + .8, 5, (x, a, b2) => bufO(x, a, b2, put => ['.YYY...YYY.', 'Y...YLY...Y', 'YY.......YY'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 5, j - 2, ch === 'L' ? gl : i < 5 ? gl : gd); })), '#6e4a18'));
+        FN(W / 2, .4, zB + .8, 5, (x, a, b2) => bufO(x, a, b2, put => ['..YYY..L..YYY..', '.Y...Y.L.Y...Y.', 'YY...........YY'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 7, j - 2, ch === 'L' ? gl : i < 7 ? gl : gd); })), '#6e4a18'));
         [[.06, .6, '-u'], [W - .6, W - .06, '+u']].forEach(([u0, u1, out]) => { const ar = B(u0, .12, u1, H - .1, 6.6, zA, vel, { grain: false }); D(ar, '+v', u0, u1, 6.6, zA, sh(vel, .04));
           [out].forEach(fc => { D(ar, fc, .2, H - .2, zA - 1, zA, gd); D(ar, fc, .2, H - .2, 7.4, 8.4, gd); D(ar, fc, .2, .3, 8.4, zA - 1, gd); D(ar, fc, H - .3, H - .2, 8.4, zA - 1, gd); });
           const rl = B(u0 - .04, .1, u1 + .04, H - .06, zA, zA + 1.8, vl, { grain: false }); T(rl, u0 - .04, .1, u0 + .14, H - .06, vh); D(rl, '+v', u0 - .04, u1 + .04, zA, zA + 1.8, vel); D(rl, '+v', (u0 + u1) / 2 - .12, (u0 + u1) / 2 + .12, zA + .3, zA + 1.5, vd); D(rl, '+v', (u0 + u1) / 2 - .05, (u0 + u1) / 2 + .05, zA + .6, zA + 1.2, gd); });
@@ -4898,7 +4898,7 @@
       // ---- 暴富系列補成整套（2026-12-17）：餐桌椅、書桌椅、床；跟第三版（貴氣）同一套：金只用在細框、雕花、腳，款式色絨布、白大理石 ----
       case 'bf11': case 'bf12': {   // 金框餐桌椅（4×3，直放橫放，跟北歐餐桌椅同一套擺法）／金框大班桌椅（3×2，四個方向，書桌靠牆在 -v、椅子在前面朝桌子，跟北歐書桌椅同一套擺法）
         const gd = '#d4a83c', gl = '#f2d58a', gk = '#a77f25', vel = f.colors[c].sw, vl = sh(vel, .16), mb = '#f0ece6', vein = '#c9c4bc';
-        const crest = (u, v, z) => FN(u, v, z, 5, (x, a, b2) => bufO(x, a, b2, put => ['.YYY...YYY.', 'Y...YLY...Y', 'YY.......YY'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 5, j - 2, ch === 'L' ? gl : i < 5 ? gl : gd); })), '#6e4a18'));   // 金色捲紋（第五版審稿：原本的尖葉像小皇冠，跟浣熊大王撞）：兩個往外、往下捲的小 C 形背對背、中間一顆小圓點，寬 11 高 3，像巴洛克椅背的捲紋
+        const crest = (u, v, z) => FN(u, v, z, 5, (x, a, b2) => bufO(x, a, b2, put => ['..YYY..L..YYY..', '.Y...Y.L.Y...Y.', 'YY...........YY'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 7, j - 2, ch === 'L' ? gl : i < 7 ? gl : gd); })), '#6e4a18'));   // 金色捲紋（第五版審稿：原本的尖葉像小皇冠；第六版：兩個 C 碰在一起像蝴蝶結）：兩個往外、往下捲的小 C 形，中間各空一顆、正中一片往上的小葉子，兩端再往外捲一顆，寬 15 高 3
         // 絨布高背椅：金色細腳、絨布坐面（前緣一條細金線）、高椅背（兩邊一顆寬的金框、正面一條亮一點的絨布），椅背頂一朵金色捲草雕花
         const bfChair = (u, v, face, zB = 21, arms = false) => { const st0 = parts.length;
           legs(u + .14, v + .14, u + .86, v + .86, 6.6, gd, .07);
@@ -4950,11 +4950,11 @@
             ps.push({ pts: [P(ua, v0, zh), P(ua, v0, za), P(ub, v0, zc), P(ub, v0, zh)], col: vd, d: dep([P(ua, v0, 0), P(ub, v0, 0)]) - .01 }); }
           ps.sort((p1, p2) => p1.d - p2.d).forEach(q => poly(x, q.pts, q.col));
           for (let ia = Math.ceil(.2 * 12); ia < Math.floor((W - .2) * 12); ia++) for (let iz = zh; iz < zh + 13; iz++) { const u = (ia + .5) / 12; if (iz > arch(u) - 2) continue; const tt = tuftAt(ia, iz); if (!tt) continue; const q = P(u, v1, iz + .5).map(Math.round); x.fillStyle = tt === 2 ? vl : vd; x.fillRect(q[0], q[1], 1, 1); } } });
-        FN(W / 2, v1, zh + 12.6, 5, (x, a, b2) => bufO(x, a, b2, put => ['.YYY...YYY.', 'Y...YLY...Y', 'YY.......YY'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 5, j - 2, ch === 'L' ? gl : i < 5 ? gl : gd); })), '#6e4a18'));
+        FN(W / 2, v1, zh + 12.6, 5, (x, a, b2) => bufO(x, a, b2, put => ['..YYY..L..YYY..', '.Y...Y.L.Y...Y.', 'YY...........YY'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 7, j - 2, ch === 'L' ? gl : i < 7 ? gl : gd); })), '#6e4a18'));
         sparkle([[W / 2 - .1, v1, zh + 15]]);
         break;
       }
-      case 'bf14': {   // 金框床頭櫃（1×1，四個方向，正面朝 +v；2026-12-17 配金框絨布大床）：四隻金色細腳；款式色絨面兩格抽屜（外緣一圈金色細框、中間一條金線、各一顆金把手），白大理石檯面（灰紋、前緣亮邊、下緣一條金線）
+      case 'bf14': {   // 金框床頭櫃（1×1，四個方向，正面朝 +v；2026-12-17 配金框絨布大床）：四隻金色細腳；款式色絨面兩格抽屜（外緣一圈金色細框、中間一條金線、各一顆金把手），白大理石檯面（灰紋、前緣亮邊、下緣一條金線），檯面上一個金色小鬧鐘
         const gd = '#d4a83c', gl = '#f2d58a', gk = '#a77f25', vel = f.colors[c].sw, zt = 11.4;
         [[.14, .18], [.78, .18], [.14, .78], [.78, .78]].forEach(([u, v]) => { B(u, v, u + .07, v + .07, 0, 3.4, gd); B(u - .01, v - .01, u + .08, v + .08, 0, .6, gk); });
         const bx = B(.12, .14, .88, .88, 3.4, zt - 1.2, vel, { grain: false });
@@ -4962,6 +4962,9 @@
         [5.6, 9].forEach(z => { D(bx, '+v', .44, .56, z - .5, z + .5, gl); });
         const tp = B(.08, .1, .92, .92, zt - 1.2, zt + .6, '#f0ece6', { grain: false }); D(tp, '+v', .08, .92, zt - 1.2, zt - .2, gd); D(tp, '+u', .1, .92, zt - 1.2, zt - .2, gk); D(tp, '+v', .08, .92, zt - .2, zt + .6, '#ffffff');
         [[.2, .3, .62, .36], [.4, .58, .84, .64], [.18, .72, .4, .78]].forEach(([u0, v0, u1, v1]) => T(tp, u0, v0, u1, v1, '#b8b0a2'));
+        // 檯面上一個金色小鬧鐘（第六版：跟豪華款大理石床頭櫃 store12 的檯燈分開）：頂上兩顆鈴（中間一根小鎚）、白鐘面、黑指針、兩隻小腳；腳印範圍跟檯面一樣大，前後順序才不會跟四隻腳打結（第五版的玻璃小物就是這樣被蓋掉）
+        const CLK = ['GG.L.GG', '.gGGGg.', 'gWWkWWg', 'gWWkkWg', 'gWWWWWg', '.gGGGg.', 'k.....k'], CC = { g: gk, G: gd, W: '#fbf7ec', k: '#3a3330', L: gl };
+        parts.push({ t: 'fn', u0: .08, v0: .1, u1: .92, v1: .92, z0: zt + .6, z1: zt + 6, u: .5, v: .46, z: zt + .6, draw: (x, a, b2) => bufO(x, Math.round(a), Math.round(b2), put => { CLK.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 3, j - 6, CC[ch]); })); put(-3, -6, gl); }, '#6e4a18') });
         break;
       }
       case 'ot15': {   // 救生員高腳監視椅（1×1，四個方向，正面朝 +v）：白漆木頭高腳椅，四根直腳、正面一道爬梯（三根橫桿，中間那根加寬當踏板）、兩邊和後面各一根斜撐；椅面 17、矮扶手、椅背上一條款式色（紅／藍）；椅背中間一根白桿撐一把小陽傘（八片，款式色跟白色一片一片交錯）；右邊（+u）掛一個救生圈（橘紅、四段白）。救生員 st3、st8 會走到正面那格爬上去坐（見 xiaodao-staff.js）
