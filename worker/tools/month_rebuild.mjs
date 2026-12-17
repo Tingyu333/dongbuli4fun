@@ -18,7 +18,14 @@ if (!/^\d{4}-\d{2}$/.test(MONTH || '') || !['--remote', '--local', '--dry'].incl
 }
 const where = MODE === '--local' ? '--local' : '--remote';
 const DB = process.env.D1_NAME || 'dongbuli';
-const d1 = (args) => JSON.parse(execFileSync('npx', ['wrangler@4', 'd1', 'execute', DB, where, '--json', ...args], { encoding: 'utf8', maxBuffer: 1 << 28 }));
+// 用 --file 的時候，wrangler 會在 JSON 前面印上傳進度（├ Checking if file…），從單獨一行的 [ 開始讀（2026-12-17）
+const d1 = (args) => {
+  const out = execFileSync('npx', ['wrangler@4', 'd1', 'execute', DB, where, '--json', ...args], { encoding: 'utf8', maxBuffer: 1 << 28 }), at = out.search(/^\[/m);
+  if (at < 0) throw new Error('看不懂 wrangler 回的：' + out.slice(0, 300));
+  const r = JSON.parse(out.slice(at));
+  if (r.some(x => x.success === false)) throw new Error('資料庫說沒有成功');
+  return r;
+};
 const query = sql => d1(['--command', sql])[0].results;
 
 const from = monthStart(MONTH), to = monthStart(shiftMonth(MONTH, 1)), acc = { best: {}, top: {} };
