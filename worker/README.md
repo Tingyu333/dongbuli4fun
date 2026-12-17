@@ -212,7 +212,7 @@ cd /Users/elite-tu/dongbuli4fun/worker && npx --yes wrangler@4 secret put GAME_A
 
 ## 月榜（2026-12-17）
 
-打工・榜、無盡・榜多了「本月」（後端也算得出上個月，網頁沒放），每個月打工・榜「全部」賺最多的第一名拿「X月打工王」稱號（永久收藏）。網頁藏在 `MONTH_OPEN = false` 後面（`rank.html?month`、`member.html?month` 看得到），上線時兩頁一起改 `true`。
+打工・榜、無盡・榜多了「本月」（後端也算得出上個月，網頁沒放），每個月打工・榜「全部」賺最多的第一名拿「X月打工王」稱號（永久收藏）。2026-12-17 15:27 正式開放（`rank.html`、`member.html` 的 `MONTH_OPEN`，要下架兩個一起改 `false`）。
 
 - **這個月賺多少、做幾次**＝錢包現在的 `player_earned` − 月初抄的 `earned_base`。月初第一輪排程（台灣時間 1 號 00:00 以後，最多晚 5 分鐘）把 `player_earned` 整份抄成新月份的底，同一批 SQL 把上個月的打工王寫進 `titles`（上個月沒有底就不發，不然會拿總數當成一個月）。`kv` 的 `boardMonth` 記現在是哪個月，0015 一開始就寫 `2026-12`。
 - **這個月的最高分、無盡**：`board_month`，寫打工紀錄時跟 `board_best` 一起更新，看**後端收到的時間**算哪個月。比法是 `Code.gs` 的 `BOARD_SOURCES`（跟總榜同一份）；`top` 是這個月一輪賺最多，菜園、早餐、甜點的最高分用它（總榜讀錢包的 `best`）。

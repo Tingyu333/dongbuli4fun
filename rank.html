@@ -464,8 +464,8 @@
         let stale = false;         // 現在畫的是上次存在手機裡的榜，後端還沒回來
         let players = null, at = '', book = 'work', metric = 'money', dept = 'all', cat = 'all', edept = 'wifi', emetric = 'far', loading = false, failed = '';
         try { const s = JSON.parse(sessionStorage.getItem('dongbuli-rank-tab') || '{}'); if (s.book) book = s.book; if (s.metric) metric = s.metric; if (s.dept) dept = s.dept; if (s.cat) cat = s.cat; if (s.edept) edept = s.edept; if (s.emetric) emetric = s.emetric; } catch (e) { }
-        // 月榜（2026-12-17，使用者：打工・榜、無盡・榜要有月榜和總榜）。還沒開放：只有 rank.html?month 看得到；開放時 MONTH_OPEN 改 true
-        const MONTH_OPEN = false || /[?&]month\b/.test(location.search);
+        // 月榜（2026-12-17，使用者：打工・榜、無盡・榜要有月榜和總榜）。2026-12-17 15:27 使用者說「上線」；要下架把 MONTH_OPEN 改 false（member.html 一起）
+        const MONTH_OPEN = true;
         let period = 'all';
         try { const s = JSON.parse(sessionStorage.getItem('dongbuli-rank-tab') || '{}'); if (MONTH_OPEN && ['all', 'now'].includes(s.period)) period = s.period; } catch (e) { }
         if (MONTH_OPEN && location.hash === '#month') { book = 'work'; period = 'now'; }
