@@ -401,7 +401,7 @@
     // 雇員走動（2026-12-11 審稿：平面圖跟斜看同一套規則走 XiaodaoStaff.walkGrid／walker）：雇員不跟家具一起畫，另一層一格一格走
     let staffAnim = null;
     if (opt.staff === 'anim' && root.XiaodaoStaff) { const SF = root.XiaodaoStaff, walkers = [];
-      L.rooms.forEach(r => { const st = X.placedIn(s, r.id).filter(t => X.FURN[t.key].staff && t.id !== opt.hide); if (!st.length) return; const grid = SF.walkGrid(s, r, fi), group = new Map(); st.forEach(t => { const w = SF.walker(t, grid, { night, group }); w.rx = r.x0; walkers.push(w); }); });
+      L.rooms.forEach(r => { const st = X.placedIn(s, r.id).filter(t => X.FURN[t.key].staff && t.id !== opt.hide); if (!st.length) return; const grid = SF.walkGrid(s, r, fi), group = new Map(); st.forEach(t => { const w = SF.walker(t, grid, { night, group, keep: opt.staffKeep }); w.rx = r.x0; walkers.push(w); }); });
       if (walkers.length) { const base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height; base.getContext('2d').drawImage(cv, 0, 0);
         staffAnim = { flat: true, z, walkers, base, night, prev: [], last: null, shown: [] }; staffAnim.frame = (ctx, t, mid) => staffFrameFlat(staffAnim, ctx, t, mid); staffAnim.hit = (px, py) => (staffAnim.shown || []).slice().reverse().find(o => px >= o.x0 && px < o.x0 + T && py >= o.y0 && py < o.y0 + T) || null; } }
     return { canvas: cv, layout: L, z, staffAnim };

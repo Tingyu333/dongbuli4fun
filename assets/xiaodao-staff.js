@@ -257,7 +257,19 @@
     const w = { t, key: t.key, c: t.c, cells, goals, ok: kk => seen.has(kk), i: ax + .5, j: ay + .5, dir: ROT_DIR[(t.rot | 0) & 3], path: [], wait: .6 + sd * 2.4, pose: '', poseT: 0, ph: sd * 4, seed: sd, n: 0, say: -1, sayT: 0, block: 0,
       night: !!opt.night, group: opt.group || new Map(), claims: [], env: { pool: grid.hasPool, koi: grid.hasKoi },
       perches: guard ? (grid.perches || []).map(p => { const e = p.entries.find(([x, y]) => seen.has(ck(x, y)) && grid.free(x, y)); return e && Object.assign({}, p, { fx: e[0], fy: e[1] }); }).filter(Boolean) : [], seat: null, goSeat: null, seatT: 0 };   // 救生員：走得到的高腳椅，從正面爬；正面是泳池或擋住了，就從旁邊（再不行從後面）
+    keepFrom(w, opt.keep && opt.keep.get(t.id), seen);
     claim(w); return w;
+  }
+  // 重畫房間（放大縮小、畫面大小變了、晝夜切換）時接著上一次的位置和動作，不要每個人都跳回原處（2026-12-17 使用者回報）
+  //   同一件（id 一樣）、沒被搬走（擺的格子一樣）、站的那格新的格子圖也走得到，才接著用；坐著的高腳椅還在才繼續坐
+  function keepFrom(w, o, seen) {
+    if (!o || o.key !== w.key || !o.t || !o.t.at || o.t.at[0] !== w.t.at[0] || o.t.at[1] !== w.t.at[1]) return;
+    const seatOk = o.seat && w.perches.some(p => p.id === o.seat.id);
+    if (!seatOk && !seen.has(ck(Math.floor(o.i), Math.floor(o.j)))) return;
+    ['i', 'j', 'dir', 'wait', 'pose', 'poseT', 'n', 'say', 'sayT', 'block', 'seatT'].forEach(k => { w[k] = o[k]; });
+    w.path = (o.path || []).filter(([x, y]) => seen.has(ck(Math.floor(x), Math.floor(y))));
+    if (w.path.length !== (o.path || []).length) w.path = [];
+    w.seat = seatOk ? o.seat : null; w.goSeat = seatOk || !o.goSeat || !w.perches.some(p => p.id === o.goSeat.id) ? null : o.goSeat;
   }
   const mine = (w, kk) => { const o = w.group.get(kk); return !o || o === w; };
   function claim(w) {   // 身體碰到的格子（±.3）＋下一步要去的那格
