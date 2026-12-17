@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>更新・誌 | 丼步喱</title>
+    <!-- 分享到 LINE、FB 時的預覽（標題、介紹、圖片）。圖片要用完整網址 -->
+    <meta name="description" content="二十七樓又多了什麼，都記在這本帳上。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="丼步喱・絆">
+    <meta property="og:title" content="更新・誌｜丼步喱">
+    <meta property="og:description" content="二十七樓又多了什麼，都記在這本帳上。">
+    <meta property="og:image" content="https://tingyu333.github.io/dongbuli4fun/assets/og.png?v=2">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="1200">
+    <meta property="og:url" content="https://tingyu333.github.io/dongbuli4fun/news.html">
+    <meta name="twitter:card" content="summary">
+    <!-- 引入日系字體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/theme.css?v=20261116d">
+    <script src="assets/theme.js?v=20261117c"></script>
+    <script src="assets/maint.js?v=20261215a"></script>
+    <style>
+        /* 一個月一本，點開看；最新的月份預設打開 */
+        .month { border-top: 1px solid rgb(var(--wabi-sub)); }
+        .month summary { list-style: none; cursor: pointer; display: flex; align-items: baseline; justify-content: space-between; padding: 1rem 0; -webkit-tap-highlight-color: transparent; }
+        .month summary::-webkit-details-marker { display: none; }
+        .month summary .arrow { display: inline-block; font-family: 'Noto Sans TC', sans-serif; font-size: 0.7rem; color: rgb(var(--wabi-accent)); transition: transform 0.3s; }
+        .month[open] summary .arrow { transform: rotate(90deg); }
+        .entry { display: grid; grid-template-columns: 2.6rem 1fr; gap: 0 0.75rem; padding: 0.7rem 0; border-top: 1px dashed rgb(var(--wabi-sub)); }
+        .entry:first-child { border-top: 0; padding-top: 0; }
+        .entry .d { font-family: 'Noto Sans TC', sans-serif; font-size: 0.7rem; letter-spacing: 0.05em; color: rgb(var(--wabi-accent)); padding-top: 0.2rem; }
+        .entry .t { color: rgb(var(--wabi-dark)); font-size: 0.95rem; letter-spacing: 0.1em; line-height: 1.6; }
+        .entry .x { margin-top: 0.15rem; font-family: 'Noto Sans TC', sans-serif; font-size: 0.75rem; letter-spacing: 0.05em; line-height: 1.7; color: rgb(120 113 108); }
+    </style>
+    <!-- 先打包好的 Tailwind（CDN 被擋或太慢時排版也不會跑掉；放在 head 最後，跟 CDN 插入的位置一樣） -->
+    <link rel="stylesheet" href="assets/tailwind.css?v=20261204a">
+</head>
+
+<body
+    class="text-wabi-text font-serif leading-loose antialiased selection:bg-wabi-accent selection:text-white min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- 導航 -->
+    <nav
+        class="fixed top-0 w-full px-4 py-5 md:p-8 flex justify-between items-center z-40 bg-wabi-bg/90 backdrop-blur-sm border-b border-stone-100">
+        <a href="index.html"
+            class="text-base md:text-xl font-bold tracking-[0.1em] md:tracking-widest-xl uppercase whitespace-nowrap hover:text-black transition-colors duration-300">DongBuLi</a>
+        <div class="flex gap-3 md:gap-8">
+            <a href="index.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">首頁・歸</a>
+            <a href="reviews.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">留言・絆</a>
+            <a href="about.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">關於・絆</a>
+            <a href="member.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">會員・我</a>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-md mx-auto pt-28 md:pt-36 pb-16 px-6 w-full">
+        <div class="text-center mb-10">
+            <span class="text-xs font-sans tracking-widest text-wabi-accent block mb-3">UPDATES</span>
+            <h1 class="text-3xl font-light text-wabi-dark tracking-widest">更新・誌</h1>
+            <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">二十七樓又多了什麼，<br>都記在這本帳上。</p>
+        </div>
+
+        <div id="book"></div>
+
+        <p class="mt-10 text-center text-[11px] font-sans tracking-widest text-stone-400 leading-relaxed">遊戲裡的錢都是遊戲幣，<br>不能儲值，也不能換現金或獎品。<br>刮刮樂、運動・押跟台灣彩券、<br>運動彩券、TPVL 都沒有關係。</p>
+        <p class="mt-6 text-center"><a href="member.html" class="text-xs font-sans tracking-widest text-wabi-accent border-b border-wabi-accent/40 pb-0.5">回會員・我</a></p>
+    </main>
+
+    <footer
+        class="text-center py-16 text-stone-300 text-xs font-sans tracking-widest mt-auto border-t border-stone-100">
+        <p>&copy; 2026 DONGBULI · 更新・誌</p>
+    </footer>
+
+    <script>
+        // 給玩家看的更新紀錄（2026-12-17，使用者：玩家看的精簡版、從開站補起、入口放會員中心最不起眼的地方、不用提醒）。
+        // 只寫已經上線、玩家感覺得到的；還沒開放的（試玩、?preview、開關關著的）上線那天再加。新的加在最上面：['日期', '標題', '一兩句說明']
+        // 開發用的流水帳在 changelog/，那份有部署步驟、程式名稱，不要直接搬過來。
+        const NEWS = [
+            ['2026-12-17', '月榜、打工王', '打工・榜、無盡・榜多了「本月」，每個月 1 號重新開始。每月打工賺最多的第一名，月底拿一枚「打工王」朱色小章，永遠留著。'],
+            ['2026-12-16', '換了 LINE 大頭貼，網站跟著換', '從 LINE 打開網站時發現照片換了，就自動換新；舊照片載不到時，先顯示名字的第一個字。'],
+            ['2026-12-15', '紅包・發', '用錢包裡的遊戲幣發紅包，丟到 LINE 群組讓朋友搶，拼手氣。24 小時沒搶完的退回來。'],
+            ['2026-12-15', '小島新家具 25 件', '浣熊大王、雲朵、北歐、中式四套成套家具。王座和金幣寶箱都有。'],
+            ['2026-12-15', '網站搬新家', '網站搬到新的地方，存檔、排行榜都變快了。搬家那天早上維護了幾個小時，謝謝大家等。'],
+            ['2026-12-15', '紀念幣走勢圖可以放大', '會員中心的錢包明細也多了一行紀念幣的賺賠。'],
+            ['2026-12-11', '人工草皮地墊', '小島戶外多四種大小的草皮，越大塊每格越便宜。'],
+            ['2026-12-10', '小島：三層豪宅', '家可以蓋到三層樓，有電梯（十三款外觀可以換）、頂樓露台，還有 20 件新家具。'],
+            ['2026-12-08', '小島屏風開賣', '一批屏風，隔出房間裡的小角落。'],
+            ['2026-12-08', '刮刮樂「聚寶盆」', '主人送的道具。拿到的人每天可以免費刮一張面額十萬的聚寶盆。'],
+            ['2026-12-07', '拜訪小島', '搭船去朋友的島作客：蓋章留言、按好想住、寄明信片，對方也能回訪。'],
+            ['2026-12-07', '新頭像：伊藤開晴', '刮刮樂中頭獎以後的土撥鼠。公司・開也請得到他。'],
+            ['2026-12-07', '公司・開：案子可以拉長', '派人時可以把案子拉成 8 小時、12 小時，睡前派一件，起床收錢。'],
+            ['2026-12-05', '魚缸・養', '大廳的魚缸開張：撒飼料、等魚長大吐錢，買齊三張換缸券過關。四缸全過有結業證書，排行榜多了魚缸部，比誰養最快。'],
+            ['2026-12-04', '保險・存可以多買幾張', '同時最多 10 張保單，每張最多一百萬。'],
+            ['2026-12-04', '小島季節限定家具', '新春、端午、七夕、中秋、萬聖節、聖誕，各自的節日才買得到，買了就是你的。另外加了一批一般家具，樓梯也能換樣式。'],
+            ['2026-12-03', '新頭像：雅鴨', '坐洗部的老闆娘。'],
+            ['2026-12-03', '身價・榜', '排行榜多一本：比誰的小島身價最高。'],
+            ['2026-12-03', '公司・開：灰色產業', '酒店經營、浣熊強盜集團、地下錢莊，各有自己的風格和玩法。'],
+            ['2026-12-03', '小島佈置存檔', '房間擺好的樣子可以存起來，想換回來一鍵就好。聖誕家具也上架了。'],
+            ['2026-12-02', '功德・山', '家後面的山上有一間廟，跟著功德位階長大，每天辦一次廟會收香油錢。'],
+            ['2026-12-02', '刮刮樂調高中獎率', '每一種票，刮到比票價還多的機率都調高了。'],
+            ['2026-12-02', '公司・開：產業別、名片', '公司可以選產業，案子跟著換；還可以發一張自己公司的名片。'],
+            ['2026-12-01', '我的小島', '買地、蓋家、車庫、碼頭、停機坪、發射台，屋裡擺家具、轉扭蛋，設施會收租。家門口還有一本小日記。'],
+            ['2026-12-01', '早餐・煎：茱莉鴨的照片', '新道具。貼在牆上，前夫看到就掉頭走，不來搗亂。'],
+            ['2026-11-27', '紀念幣：目標價、加碼救單', '漲到目標價自動賣；快爆了可以從錢包加碼撐住。價格改成每分鐘跳一次。'],
+            ['2026-11-26', '公司・開', '從車庫開始接案：請員工、派人做事、收錢、搬家，最後搬進自己的大樓。排行榜多了公司・榜。'],
+            ['2026-11-26', '紀念幣・炒', '五種二十七樓紀念幣，走勢借用虛擬貨幣過去的歷史重播，不是現在的行情。可以直接買，也可以開放大倍數，但是會爆。'],
+            ['2026-11-26', '國安基金進場', '股市跌太兇的時候，主人會叫國安基金出來拉一把，報紙會出號外。'],
+            ['2026-11-24', '股市：買股票不限額', '錢包有多深，就能買多少。'],
+            ['2026-11-21', '其他打工全部加薪', '洗頭、房務一場大約九千塊，其他打工也跟著調高。'],
+            ['2026-11-21', '會員・我改版', '遊戲兩個一排比較好找，最上面多了公告跑馬燈。另外，礦坑多了磁力夾、貨運多了探照燈。'],
+            ['2026-11-20', '礦坑・挖', '浣熊大王下礦坑：放鉤子抓金塊，十關，有礦坑商店、結局和結業證書。排行榜多了礦坑部，比誰挖最深。'],
+            ['2026-11-20', '頭像變精緻', '浣熊大王、青江菜船長、店貓、坐洗部的狗、鼴鼠、雞塊全部重畫。'],
+            ['2026-11-19', '許願・池', '有什麼想玩的，丟進池子裡。每天許的第一個願有紅包，主人會回覆。'],
+            ['2026-11-18', '疊・巢', '幫小吳鴨疊精裝書，六十秒疊越高越值錢，也有無盡模式。'],
+            ['2026-11-18', '排行榜可以刷新', '等不及的話自己按刷新，馬上重算。'],
+            ['2026-11-17', '運動・押', '押排球比賽，猜對的人分遊戲幣彩池。跟運動彩券、TPVL 都沒有關係。'],
+            ['2026-11-17', '甜點・轉', '蘋果鴨的甜點店，轉著轉盤出餐，店面可以升級。'],
+            ['2026-11-17', '股市・炒', '十檔股票，其中三檔是妖股。每天晚上有晚報，可以掛單。'],
+            ['2026-11-17', '暱稱和角色頭像', '排行榜上可以用暱稱，頭像從網站的角色裡挑。'],
+            ['2026-11-17', '網站變快', '手機打開快很多，玩久了也不燙手。'],
+            ['2026-11-16', '貨運・航', '開長蘿號出海撈蘿蔔，有船廠可以升級。也有無盡模式，排行榜多了無盡・榜。'],
+            ['2026-11-16', '早餐・煎', '早餐店開張：煎、夾、配飲料，客人會等，但不會等太久。店面可以升級。'],
+            ['2026-11-16', '蹭網無盡模式', '茱莉鴨不轉頭你就一直蹭，看誰撐最久。茱莉鴨也從人變成了鴨子。'],
+            ['2026-11-16', '刮刮樂可以分享', '刮完的票做成一張圖，可以存起來或分享。'],
+            ['2026-11-15', '蹭・網', '趁茱莉鴨不注意，偷用二十八樓的 Wi-Fi。被抓到三次就收工。'],
+            ['2026-11-15', '菜園農具店', '七種農具可以升級，蘿蔔拔得更快。'],
+            ['2026-11-14', '菜園・拔', '頂樓種蘿蔔，鬆土、使力拔。拔到巨無霸，二十七樓的大家會來幫忙。'],
+            ['2026-11-14', '保險・存', '丼步喱人壽的儲蓄險，放三、五、七天，到期多拿一點。'],
+            ['2026-11-14', '打工・榜、花錢・榜', '誰賺最多、誰最會花，前三名有金銀銅。'],
+            ['2026-11-14', '房務・淨', '旅人退房後打掃房間：照台灣的規矩分垃圾、擦桌子、鋪床，順便撿到奇怪的失物。'],
+            ['2026-11-14', '功德・添', '捐香油錢升功德位階，點光明燈、財神燈、太歲燈、文昌燈、月老燈。'],
+            ['2026-11-14', '坐洗・泡多了店面和狗客人', '洗頭店可以升級，偶爾會有狗來洗頭。'],
+            ['2026-11-13', '會員・我、LINE 登入、錢包', '用 LINE 登入，打工賺的錢存在同一個錢包，換手機也還在。'],
+            ['2026-11-13', '刮刮樂「27 樓彩券行」', '十種刮刮樂，用遊戲幣刮，可以自己挑號碼。'],
+            ['2026-11-13', '第一份打工：坐洗・泡', '幫客人洗頭賺工資。'],
+            ['2026-11-12', 'LINE bot 會更多事', '油價、隨機貓狗照片、股價、TPVL 賽程和戰績。'],
+            ['2026-11-06', 'LINE bot 會分帳', '出去玩回來，算誰該給誰多少。'],
+            ['2026-11-04', 'LINE bot', '在 LINE 問空房、抽籤、看天氣，下面有一排選單。還有幾個隱藏指令。'],
+            ['2026-11-02', '入住券', '訂房可以填幾個人，訂好的入住券可以分享給同行的人。'],
+            ['2026-11-01', '擲杯', '有事拿不定主意，問一下。'],
+            ['2026-10-31', '夜之絆', '晚上十點到早上六點自動換成夜間模式。也多了房況月曆，可以自己查預約。'],
+            ['2026-10-30', '留言・絆、御神籤', '住過的人可以留言。首頁多了御神籤，手機搖一搖就抽；關於・絆多了紅線，點兩下乾杯。'],
+            ['2026-01-23', '開站', '二十七樓的「絆」房間有了自己的網頁。'],
+        ];
+
+        const ZN = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+        const year = y => String(y).split('').map(c => ZN[c]).join('');
+        const MONTH = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+        const groups = [];
+        NEWS.forEach(([d, t, x]) => {
+            const ym = d.slice(0, 7);
+            if (!groups.length || groups[groups.length - 1].ym !== ym) groups.push({ ym, list: [] });
+            groups[groups.length - 1].list.push({ d, t, x });
+        });
+        document.getElementById('book').innerHTML = groups.map((g, i) => `
+            <details class="month"${i === 0 ? ' open' : ''}>
+                <summary>
+                    <span class="text-wabi-dark tracking-widest">${year(g.ym.slice(0, 4))}年${MONTH[+g.ym.slice(5, 7) - 1]}</span>
+                    <span class="font-sans text-[11px] tracking-widest text-stone-400 whitespace-nowrap">${g.list.length} 條 <span class="arrow">▸</span></span>
+                </summary>
+                <div class="pb-5">
+                    ${g.list.map(e => `<div class="entry"><span class="d">${+e.d.slice(5, 7)}/${+e.d.slice(8, 10)}</span><div><p class="t">${e.t}</p><p class="x">${e.x}</p></div></div>`).join('')}
+                </div>
+            </details>`).join('') + '<div class="month"></div>';
+    </script>
+</body>
+
+</html>
