@@ -30,12 +30,12 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261216h"></script>
+    <script src="assets/xiaodao-rules.js?v=20261217a"></script>
     <script src="assets/xiaodao-draw.js?v=20261216f"></script>
     <script src="assets/xiaodao-fx.js?v=20261216f"></script>
-    <script src="assets/xiaodao-room.js?v=20261216h"></script>
+    <script src="assets/xiaodao-room.js?v=20261217a"></script>
     <script src="assets/xiaodao-staff.js?v=20261215a"></script>
-    <script src="assets/xiaodao-iso.js?v=20261216h"></script>
+    <script src="assets/xiaodao-iso.js?v=20261217a"></script>
     <script src="assets/xiaodao-door.js?v=20261216f"></script>
     <script src="assets/xiaodao-card.js?v=20261205b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
@@ -875,7 +875,7 @@
         // 雇員（2026-12-11 使用者：買「猛男」「美女」放在房間當服務生，會走動）：還沒開放，試玩（?preview）、?beta 才看得到；要上線改成 true，後端 Code.gs 的 STAFF_OPEN 一起開
         const STAFF_ON = PREVIEW || BETA;
         const SET3_ON = PREVIEW || BETA;   // 2026-12-14 補成套的家具（rules 裡 set3: 1）：還沒上線的只有試玩看得到。一件一件上線：把那件的 set3 拿掉，跑 rules_to_gas.sh 和 worker 的 gen_rules.mjs（後端 Code.gs 也會擋 set3）。2026-12-15 浣熊大王、雲朵、北歐、中式（字畫橫幅除外）25 件上線
-        if (!SET3_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].set3) X.FURN[k].closed = 1; });
+        if (!SET3_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].set3) X.FURN[k].closed = 1; X.FURN[k].colors.forEach(cc => { if (cc.set3) cc.closed = 1; }); });   // 顏色也有 set3（已經上線的家具加新款，2026-12-17）：還沒上線的那款商店不列、規則買不到
         if (!STAFF_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].staff || X.FURN[k].staffGear) X.FURN[k].closed = 1; });   // staffGear：跟雇員一起開的家具（救生員高腳監視椅，2026-12-15）   // 規則的 furnInfo 回「還沒開賣」   // 規則的 furnInfo 回「還沒開賣」
         // 拜訪小島（2026-12-05 第一階段：去別人的島逛逛，只能看）：還沒開放（使用者：做完不開放）。開放時把 VISIT_OPEN 改 true（後端 Code.gs 的 VISIT_OPEN 也要開）
         //   ?preview：用假資料（assets/xiaodao/visit-demo.json，tools/xiaodao/visit_demo.js 產生的）看作客畫面，不碰後端；&visitdemo=gate／closed 看還沒登入、還沒開放的畫面
@@ -2855,7 +2855,7 @@
                         const label = !i.ok ? (i.nopond ? '要先有<br>錦鯉池' : i.nosky ? '要先有<br>露台' : f.tier === '豪華' && X.level(S, 'house') < X.FURN_LUX_HOUSE ? `要先有<br>「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」` : '買不了') : money < f.price ? '錢包不夠' : `${have ? '再買' : '買'}<br>${fmt(f.price)}`;
                         return `<div class="row"><div class="thumb f">${furnImg(k, c, 66)}</div>
                             <div class="info"><p class="nm">${f.name}${have ? `<span class="sm" style="margin-left:6px">有 ${have}</span>` : ''}</p><p class="sm">${f.season ? X.SEASONS[f.season].name + '限定・' : ''}${f.tier}${f.note ? '・' + fnote(f) : ''}・<span style="white-space:nowrap">${f.kind === 'pic' ? `寬 ${f.w} 格` : `${f.w}×${f.h} 格`}</span>・<span style="white-space:nowrap">${fmt(f.price)}</span></p>
-                            ${f.colors.length > 1 ? `<p class="sm"><span class="cdots">${f.colors.map((cc, j) => `<button type="button" class="${j === c ? 'on' : ''}" style="background:${cc.sw}" data-fk="${k}" data-fc="${j}" aria-label="${cc.n}"></button>`).join('')}</span> ${f.colors[c].n}</p>` : ''}</div>
+                            ${f.colors.length > 1 ? `<p class="sm"><span class="cdots">${f.colors.map((cc, j) => cc.closed ? '' : `<button type="button" class="${j === c ? 'on' : ''}" style="background:${cc.sw}" data-fk="${k}" data-fc="${j}" aria-label="${cc.n}"></button>`).join('')}</span> ${f.colors[c].n}</p>` : ''}</div>
                             <button type="button" class="buy" data-buyf="${k}" ${can ? '' : 'disabled'}>${label}</button></div>`;
                     }).join('') + LEGAL;
                     body.querySelectorAll('[data-fcat]').forEach(b => b.onclick = () => { fcat = b.dataset.fcat; renderSheet(); });
