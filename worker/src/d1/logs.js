@@ -4,6 +4,7 @@ import { rulesWith, limitCache } from './host.js';
 import { Sheet, attempt } from './book.js';
 import { sessionUser } from './read.js';
 import { workRow, WORK_GAMES, WORK_COLS } from './worklog.js';
+import { monthOf } from './month.js';
 
 const R0 = rulesWith();
 const INSERT = `INSERT INTO work_logs (${WORK_COLS.join(', ')}) SELECT ${WORK_COLS.map((_, i) => '?' + (i + 1)).join(', ')} WHERE NOT EXISTS (SELECT 1 FROM work_logs WHERE game = ?1 AND device = ?3 AND at = ?4)`;
@@ -16,9 +17,11 @@ const log = (type, sheetName, head) => async (env, input) => {
   let sent = null;   // 這小時送了幾次：重試不要重複算
 
   return attempt(env, async () => {
-    const [had, best] = (await db.batch([
+    const month = monthOf(Date.now());   // 月榜看後端收到的時間算哪個月（2026-12-17）
+    const [had, best, mbest] = (await db.batch([
       db.prepare('SELECT at FROM work_logs WHERE game = ? AND device = ? AND at IN (SELECT value FROM json_each(?))').bind(game, device, JSON.stringify(ats)),
       db.prepare('SELECT best FROM board_best WHERE game = ? AND line_id = ?').bind(game, me || ''),
+      db.prepare('SELECT best, top FROM board_month WHERE month = ? AND game = ? AND line_id = ?').bind(month, game, me || ''),
     ])).map(r => r.results);
     const seen = new Set(had.map(r => r.at)), sheet = new Sheet(R0[head]);
     const logGate = (kind, dev, hour) => {
@@ -37,6 +40,15 @@ const log = (type, sheetName, head) => async (env, input) => {
       // 同時有人先更新了：舊的對不上就寫 NULL，整包失敗、重讀重算（跟 players.rev 同一招）
       if (now && !old) sql.push(db.prepare('INSERT INTO board_best (game, line_id, best, updated_at) VALUES (?, ?, ?, ?)').bind(game, me, now, Date.now()));
       else if (now && now !== old) sql.push(db.prepare('UPDATE board_best SET best = CASE WHEN best = ? THEN ? END, updated_at = ? WHERE game = ? AND line_id = ?').bind(old, now, Date.now(), game, me));
+    }
+    // 月榜：同一招再算一份「這個月的」。top 是這個月一輪賺最多（菜園、早餐、甜點的最高分），所有遊戲都記
+    if (rows.length && me && game !== 'gongde') {
+      const m0 = mbest[0], mall = m0 && m0.best !== '{}' ? { [me]: JSON.parse(m0.best) } : {};
+      if (src) rows.forEach(r => src.merge(mall, r));
+      const mnow = mall[me] ? JSON.stringify(mall[me]) : '{}';
+      const top = Math.max(m0 ? m0.top : 0, ...rows.map(r => Math.round(Number(r[sheet.head.indexOf('total')]) || 0)));
+      if (!m0) sql.push(db.prepare('INSERT INTO board_month (month, game, line_id, best, top, updated_at) VALUES (?, ?, ?, ?, ?, ?)').bind(month, game, me, mnow, top, Date.now()));
+      else if (mnow !== m0.best || top !== m0.top) sql.push(db.prepare('UPDATE board_month SET best = CASE WHEN best = ? THEN ? END, top = max(top, ?), updated_at = ? WHERE month = ? AND game = ? AND line_id = ?').bind(m0.best, mnow, top, Date.now(), month, game, me));
     }
     return { out, sql };
   });

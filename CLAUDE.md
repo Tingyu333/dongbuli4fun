@@ -71,7 +71,8 @@
 | `yugang.html` | 魚缸・養：大廳的魚缸（照「怪怪水族館」原作：撒飼料、魚長大吐硬幣、買齊三張換缸券過關，四缸；魚媽媽、食人魚、紅龍；壞人店貓、大隻店貓、浣熊大王、坐洗部的狗、青江菜船長；每缸一隻王；擺設可以點；過缸挑寵物、帶三隻；四缸全過有結業證書）。**2026-12-05 01:25 正式開放**（使用者說「上線」；頁內 `OPEN = true`，改 `false` 會蓋「還在養水」；`?preview` 照舊是試玩，不進錢包、不記錄），工資進共用錢包（`earned.fish`）、每缸送一筆 `fishLog`；入口在會員中心打工區最後一格；排行榜打工・榜魚缸部（養最快，`rank.html` 的 `FISH_OPEN`）；畫法 `assets/yugang-draw.js`（角色借 `Avatar.art`）；企劃和樣張 `docs/plans/yugang/` | `docs/pages/yugang.md` |
 | `hongbao.html` | 紅包・發：玩家用自己錢包的錢發紅包（拼手氣、一包不設上限、算進花錢・榜、24 小時沒搶完退回），丟 LINE 群組讓朋友搶。**2026-12-15 16:21 正式開放**（後端 `HB_OPEN = true`，改 `false` 就只有 `VISIT_TESTERS` 名單的人發得了；名單在新後端是 D1 `kv` 表那一列），入口在會員中心「貳 錢的去處」最後一格；新後端 `worker/src/d1/hongbao.js` | `docs/pages/hongbao.md` |
 | `company.html` | 公司・開：接案經營（請員工、派人、收款、搬家，車庫 → 自己的大樓）。**2026-11-26 正式開放**（`OPEN = true`；要先 LINE 登入，真的錢包、存檔在後端 `Saves`；`?preview` 照舊是試玩錢包、存在這支手機），入口在會員中心打工區第一格，排行榜有公司・榜；**改了 `company.html` 要把頁內 `PAGE_VER` 和 `assets/company-ver.txt` 換成同一個新字串**（手機拿到舊頁面會自己重新載入）；灰色產業（酒店經營、浣熊強盜集團、地下錢莊，各有主題風格和玩法）2026-12-03 上線，主題在 `assets/company-themes.js`；規則 `assets/company-rules.js`、辦公室畫法 `assets/company-office.js`、角色圖 `assets/company/`；企劃和樣張在 `docs/plans/company/` | `docs/pages/company.md` |
-| `rank.html` | 排行・榜：打工・榜、花錢・榜、無盡・榜、身價・榜（小島接好後端才出現） | `docs/pages/rank.md` |
+| `news.html` | 更新・誌：給玩家看的版本更新紀錄（2026-12-17），入口只有會員中心頁尾的小字。**功能上線那天在頁內 `NEWS` 最上面加一條**（還沒開放的不寫） | `docs/pages/news.md` |
+| `rank.html` | 排行・榜：打工・榜、花錢・榜、無盡・榜、身價・榜（小島接好後端才出現）；打工・榜、無盡・榜的月榜和「X月打工王」稱號（**2026-12-17 15:27 正式開放**，只有總榜和本月；開關 `MONTH_OPEN` 在 `rank.html`、`member.html`，要下架兩個一起改 `false`；只有新後端有，見 `worker/README.md`「月榜」） | `docs/pages/rank.md` |
 | `baoxian.html` | 保險・存：儲蓄險（後端算） | `docs/pages/baoxian.md` |
 | `gushi.html` | 股市・炒：十檔（含三檔妖股）、晚報、掛單、國安基金號外（admin 後台叫進場） | `docs/pages/gushi.md` |
 | `coin.html` | 紀念幣・炒：五種二十七樓紀念幣（真實虛擬貨幣的歷史走勢，照真實時間播，每分鐘一個價）、直接買、放大倍數（看漲看跌 2～100 倍、會爆）。價格檔 `assets/coin/` 是 GitHub Actions `coin-data` 產的（`tools/coin/`） | `docs/pages/coin.md` |

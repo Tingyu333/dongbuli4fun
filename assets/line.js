@@ -1,7 +1,8 @@
 // LINE 登入（LIFF）：網站各頁共用。
 // 網頁跟 LINE 拿 ID token → 送到後端 → 後端自己去問 LINE 是不是真的、是誰 → 發一張網站的通行證（session）。
 // 網頁從頭到尾不知道 LINE 的使用者代號，也不跟 LINE 要 Email。
-// 用法：Line.loggedIn、Line.profile（{ name, picture }）、Line.login()、Line.logout()、Line.on(fn)、Line.call(body)
+// 用法：Line.loggedIn、Line.profile（{ name, picture, sub }）、Line.login()、Line.logout()、Line.on(fn)、Line.call(body)
+// Line.on 的事件：login、logout、profile（換了 LINE 大頭貼或名字，2026-12-16）
 (function () {
     const LIFF_ID = '2012419790-otENqBBj';
     const API_URL = window.API_URL;   // 在 assets/api.js（每頁要先載 api.js 才載這支）
@@ -10,6 +11,16 @@
     const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
     const listeners = [];
+
+    // LINE 大頭貼載不到（本人換了照片、舊網址失效，2026-12-16）：換成一張寫名字第一個字的小方塊，不要留一個破圖或空白。
+    // 名字從 data-initial 拿（排行榜有寫），沒有就寫「旅」。只管 LINE 的照片網址，其他圖片不動。
+    document.addEventListener('error', e => {
+        const img = e.target;
+        if (!img || img.tagName !== 'IMG' || img.dataset.lineFallback || !/^https:\/\/[^/]*(line-scdn\.net|line\.me)\//.test(img.currentSrc || img.src || '')) return;
+        img.dataset.lineFallback = '1';
+        const ch = String(img.dataset.initial || '旅').slice(0, 1).replace(/[<>&"']/g, '');
+        setTimeout(() => { if (img.isConnected) img.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#ece7e1"/><text x="32" y="42" font-size="28" text-anchor="middle" fill="#8e8070" font-family="serif">${ch}</text></svg>`); }, 0);   // 等頁面自己的處理先跑（排行榜會換成字），還在畫面上才換
+    }, true);
     let available = false;
 
     function emit(type, data) {
@@ -123,13 +134,40 @@
                 return false;
             }
             set(K.session, r.session);
-            set(K.profile, JSON.stringify({ name: r.player.name, picture: r.player.picture }));
+            set(K.profile, JSON.stringify({ name: r.player.name, picture: r.player.picture, sub: tokenSub() }));
             emit('login', r);
             hideBusy(r.player.name ? `歡迎，${r.player.name}` : '登入好了');
             return true;
         })().catch(e => { console.warn(e); hideBusy(); if (window.showToast) showToast('LINE 登入失敗，等一下再試'); return false; })
             .finally(() => { exchanging = null; });
         return exchanging;
+    }
+
+    function tokenSub() { try { const t = liff.getDecodedIDToken(); return (t && t.sub) || ''; } catch (e) { return ''; } }
+
+    // 換了 LINE 大頭貼、名字（2026-12-16，有人換大頭貼以後網站上的照片不見了）：網站存的是登入那時候的照片網址，
+    // LINE 換照片以後舊網址就失效。從 LINE 打開、已經登入的人：ID token 裡的照片或名字跟存的不一樣，就默默再登入一次拿新的
+    // （不蓋讀取畫面、不動錢包；後端 lineLogin 會把 Players 的名字、照片改掉）。只在確定是同一個 LINE 帳號時才換：
+    // 存過 sub 就比 sub；以前登入的沒存 sub，就只有名字一樣（只換照片）才換。一個分頁同一組照片名字只試一次，失敗不重試。
+    async function refreshProfile() {
+        try {
+            const t = liff.getDecodedIDToken(), idToken = liff.getIDToken();
+            if (!t || !idToken || !(t.exp * 1000 > Date.now() + 60000)) return;
+            const p = Line.profile || {}, pic = t.picture || '', name = t.name || '';
+            if (pic === (p.picture || '') && name === (p.name || '')) {
+                if (!p.sub && t.sub) set(K.profile, JSON.stringify({ ...p, sub: t.sub }));   // 舊的補記 sub
+                return;
+            }
+            if (p.sub ? p.sub !== t.sub : name !== (p.name || '')) return;
+            const tried = 'dongbuli-pf-try', mark = t.sub + '|' + pic + '|' + name;
+            try { if (sessionStorage.getItem(tried) === mark) return; sessionStorage.setItem(tried, mark); } catch (e) { }
+            const session = get(K.session);
+            const r = await post({ type: 'lineLogin', idToken });
+            if (r.result !== 'success' || get(K.session) !== session) return;   // 這段時間登出或換人了，不要蓋
+            set(K.session, r.session);
+            set(K.profile, JSON.stringify({ ...p, name: r.player.name, picture: r.player.picture, sub: t.sub }));
+            emit('profile', r);
+        } catch (e) { console.warn('更新 LINE 頭貼失敗', e); }
     }
 
     function forget() {
@@ -193,6 +231,7 @@
             // 從 LINE 點進來，或剛從 LINE 登入頁跳回來：自動登入（自己按過登出的不會）
             if (liff.isLoggedIn() && !get(K.session) && !get(K.off)) await exchange();
             else if (!exchanging) hideBusy();
+            if (liff.isLoggedIn() && get(K.session) && !get(K.off)) refreshProfile();   // 不等它，頁面照常開
         } catch (e) {
             console.warn('LIFF 用不了', e);
             hideBusy();

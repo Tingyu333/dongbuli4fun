@@ -6,6 +6,7 @@ import { sportReady } from './sport.js';
 import { sendMails } from './mail.js';
 import { props } from './read.js';
 import { hbExpireDue } from './hongbao.js';
+import { monthRoll } from './month.js';
 
 const DAY = 864e5, TW = 8 * 3600e3;
 const KV = 'INSERT INTO kv (key, value, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at';
@@ -31,7 +32,7 @@ const TURNS = [['stock', stockReady], ['sport', sportReady], ['clean', clean]];
 export async function cron(env, at = Date.now()) {
   const turn = TURNS[Math.floor(at / 300e3) % 3], notes = [];
   // 一件壞掉不影響另一件；結果記在 kv 的 job:名字（時間在 updated_at）
-  for (const [name, work] of [turn, ['mail', sendMails], ['hongbao', hbExpireDue]]) {   // 紅包・發過期退回（2026-12-15）：每一輪都看，沒有就不記
+  for (const [name, work] of [['month', monthRoll], turn, ['mail', sendMails], ['hongbao', hbExpireDue]]) {   // month：換月抄月榜的底、發打工王（2026-12-17），每一輪都看，沒換月就不記   // 紅包・發過期退回（2026-12-15）：每一輪都看，沒有就不記
     let msg;
     try { msg = await work(env, Date.now()); } catch (e) { msg = '失敗：' + (e?.message || e); console.error('排程 ' + name, e); }
     if (msg !== null) notes.push(env.DB.prepare(KV).bind('job:' + name, String(msg || 'OK').slice(0, 200), Date.now()));

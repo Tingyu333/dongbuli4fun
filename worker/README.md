@@ -20,9 +20,10 @@
 | `src/d1/island.js` | 我的小島（2026-12-14 第八批）：自己的島、拜訪、訪客簿、明信片、備份鑰匙。客人蓋章、前夫偷租會同時動到兩個人，都在同一筆交易寫；存檔靠 `saves.ver`（寫過幾次）擋同時寫 |
 | `src/d1/saves.js` | 公司・開、功德・山（2026-12-14 第七批）：存檔整份一列（`saves`）。會動到錢的，錢包和存檔同一筆交易寫；`companySave` 玩的時候 5 秒一次，不撈錢包 |
 | `src/d1/mail.js` | 寄信（2026-12-14 第九批）：帶密鑰請 Apps Script 用主人的 Gmail 寄（`Code.gs` 的 `workerMail`）。給主人的只會寄到 `OWNER_EMAIL`；給旅人的只有確認信、取消信，內容由 Apps Script 照固定模板寫，**還沒切換以前一律改寄給主人**。存好馬上寄，沒寄成的留著，排程每 5 分鐘再試；寄完整列刪掉。還沒切換以前標題會加「（測試）」 |
-| `src/d1/admin.js` | 兩個後台（2026-12-14 第十批）：登入、預約狀態、紅包、玩家、道具、許願、公告、國安基金、小島、經濟體檢、後端・況。每個動作都包在 `front()`（預約後台）或 `game()`（admin 後台）裡檢查通行證，**新加的也一定要包**。通行證、登入錯幾次記在 `limits` 表 |
+| `src/d1/admin.js` | 兩個後台（2026-12-14 第十批；2026-12-17 加了 admin 後台的「遊戲紀錄」`gaPlayLog`，只有新後端有）：登入、預約狀態、紅包、玩家、道具、許願、公告、國安基金、小島、經濟體檢、後端・況。每個動作都包在 `front()`（預約後台）或 `game()`（admin 後台）裡檢查通行證，**新加的也一定要包**。通行證、登入錯幾次記在 `limits` 表 |
 | `src/d1/cron.js` | 定時自動跑（第九批）：每 5 分鐘一輪，錯開做：補股價和晚報、爬比分和派彩、每天凌晨四點後清舊資料。結果記在 `kv` 的 `job:名字` |
 | `src/d1/backup.js` | 給 Apps Script 每天來拿的備份（第九批），要帶密鑰，一次一頁 |
+| `src/d1/month.js` | 月榜和打工王稱號（2026-12-17）：月初的底 `earned_base`、這個月的最佳成績 `board_month`（`logs.js` 寫紀錄時順手更新）、換月時排程抄底和發稱號 `monthRoll()`、會員中心看自己的稱號 `titles`。只有新後端有，`Code.gs` 沒有對應的 |
 | `src/d1/worklog.js` | 試算表的一列 → `work_logs` 的一列，匯入工具和新後端共用 |
 | `src/d1/book.js` | 會寫資料的請求共用的：撈資料 → 跑 `Code.gs` 原本的函式 → 有變的格子換成 SQL，一筆交易寫進 D1。兩支手機同時寫靠 `players.rev` 版本號，撞到就重讀重算。**所有會改 `players` 的程式都要經過這裡** |
 | `src/d1/host.js` | 把 D1 的列排成試算表的樣子，餵給 `rules.gen.js` |
@@ -45,6 +46,10 @@
 | `tools/test_cron.mjs` | 寄信、定時自動跑、備份的測試：斷線、重複寄、密鑰不對、十天沒人開網頁、備份跟資料庫一格一格比 |
 | `tools/check_import.mjs` | 切換夜的對帳（2026-12-14）：線上資料庫整份抓回來，一列一列跟匯出檔比，再把人數、錢、存檔直接從匯出檔加總一次。少一列、差一塊都會說 |
 | `tools/test_switch.mjs` | 暫停、匯入、退回整圈的測試（2026-12-14），步驟在 `docs/plans/backend-d1/switch.md` |
+| `tools/test_playlog.mjs` | admin 後台「遊戲紀錄」（`gaPlayLog`，2026-12-17，只跑新後端）的測試：各種時間、遊戲、分頁查出來的，跟直接從 `work_logs` 算的一筆一筆比；沒通行證、亂給代號要擋；回的東西不能有 LINE 帳號 |
+| `tools/test_month.mjs` | 月榜、稱號的測試（2026-12-17，只跑新後端）：一場一場合的月最佳成績跟整個月重算的一樣、賺多少＝現在 − 月初、總榜照舊、換月發稱號（同分都發、不重發、上個月沒有底不發） |
+| `tools/month_base.mjs` | 從舊後端的試算表備份（.xlsx）抓每個人的錢包，寫成某個月的底（只有 2026-12 要用） |
+| `tools/month_rebuild.mjs` | 從 `work_logs` 整個月重算 `board_month`（2026-12 要補一次；哪個月算錯了也可以重跑） |
 | `tools/compare.mjs` | 只讀請求的新舊比對：同一份真資料、同一個時間，整份 `Code.gs` 和這個 Worker 各跑一次，回的內容要一字不差。不連網、不動線上資料 |
 
 ## 把試算表匯進 D1（本機先試）
@@ -205,6 +210,48 @@ cd /Users/elite-tu/dongbuli4fun/worker && npx --yes wrangler@4 secret put GAME_A
 4. 金鑰只放在 GitHub 的密鑰，**不要貼進程式碼、聊天或 issue**（repo 是公開的）。要作廢就回 Cloudflare 的 API Tokens 按 Roll 或 Delete。
 
 自己電腦部署（下面那段）照舊可以用，兩邊不衝突。
+
+## 月榜（2026-12-17）
+
+打工・榜、無盡・榜多了「本月」（後端也算得出上個月，網頁沒放），每個月打工・榜「全部」賺最多的第一名拿「X月打工王」稱號（永久收藏）。2026-12-17 15:27 正式開放（`rank.html`、`member.html` 的 `MONTH_OPEN`，要下架兩個一起改 `false`）。
+
+- **這個月賺多少、做幾次**＝錢包現在的 `player_earned` − 月初抄的 `earned_base`。月初第一輪排程（台灣時間 1 號 00:00 以後，最多晚 5 分鐘）把 `player_earned` 整份抄成新月份的底，同一批 SQL 把上個月的打工王寫進 `titles`（上個月沒有底就不發，不然會拿總數當成一個月）。`kv` 的 `boardMonth` 記現在是哪個月，0015 一開始就寫 `2026-12`。
+- **這個月的最高分、無盡**：`board_month`，寫打工紀錄時跟 `board_best` 一起更新，看**後端收到的時間**算哪個月。比法是 `Code.gs` 的 `BOARD_SOURCES`（跟總榜同一份）；`top` 是這個月一輪賺最多，菜園、早餐、甜點的最高分用它（總榜讀錢包的 `best`）。
+- **算榜**：`leaderboard` 帶 `month: 'now' | 'prev'`，用 `Code.gs` 同一支 `leaderboard()`，只是錢包換成這個月的、最佳成績換成 `board_month`；花錢、公司、小島給 `null`。回的多 `month`（2026-12）、`from`、`to`，還沒有資料是 `none: true`。
+- **稱號**：總榜、月榜每個有稱號的人多 `title: { month: 最新的月份, n: 收了幾個 }`（沒有就沒這欄，所以跟舊後端比對照樣一樣，直到 2027-01 發出第一個）。會員中心 `{ type: 'titles', session }` → `{ titles: [{ month, kind, amount }] }`，新的在前。
+- 退回舊後端的話月榜、稱號會不見（試算表沒有這幾張），總榜照舊。
+
+**第一次上線（使用者在自己的 Mac 做）**：動到 `src`、`migrations`，GitHub 不會自動部署。
+
+```bash
+cd worker && node tools/test_month.mjs data/匯出檔.json data/import.sql
+```
+
+```bash
+npx wrangler@4 d1 migrations apply dongbuli --remote
+```
+
+```bash
+npx wrangler@4 deploy
+```
+
+12 月的底：到雲端硬碟「丼步喱備份」下載 `丼步喱備份-2026-12-01-0300.xlsx`（12/1 凌晨三點的，最接近月初）放進 `worker/data/`：
+
+```bash
+node tools/month_base.mjs data/丼步喱備份-2026-12-01-0300.xlsx 2026-12 data/base-2026-12.sql
+```
+
+```bash
+npx wrangler@4 d1 execute dongbuli --remote --file data/base-2026-12.sql -y
+```
+
+12 月部署以前的那幾天的最佳成績（要在部署之後跑）：
+
+```bash
+node tools/month_rebuild.mjs 2026-12 --remote
+```
+
+12/1 00:00～03:00 賺的錢會算在 11 月（底是三點抄的），差一點點。
 
 ## 部署、重新部署
 
