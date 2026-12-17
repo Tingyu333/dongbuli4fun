@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：00f90b4cc4（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '00f90b4cc4';
+// 版本：b0fc9220f7（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'b0fc9220f7';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -231,7 +231,7 @@ var XIAODAO_RULES_VER = '00f90b4cc4';
     store8: { name: '衣帽架', cat: '收納', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '淺木・米', sw: '#d8c7a8' },{ n: '胡桃木・綠', sw: '#7a9a55' },{ n: '黑・灰', sw: '#8e9396' }] },
     table9: { name: '搖椅', cat: '桌椅', tier: '高級', note: '', w: 1, h: 2, kind: 'four', price: 5000, colors: [{ n: '淺木・米', sw: '#d8c7a8' },{ n: '胡桃木・綠', sw: '#7a9a55' },{ n: '白・藍', sw: '#6f8fa8' },{ n: '淺木・粉紅', sw: '#e3a3b1' },{ n: '胡桃木・奶茶', sw: '#c9a98a' },{ n: '白・薰衣草', sw: '#a99cc9' }] },
     table10: { name: '梳妝台', cat: '桌椅', tier: '高級', note: '附鏡子', w: 2, h: 1, kind: 'wall', price: 7500, colors: [{ n: '白', sw: '#efe9df' },{ n: '淺木', sw: '#c48d5c' },{ n: '胡桃木', sw: '#8a5a34' }] },
-    table16: { name: '梳妝凳', cat: '桌椅', set3: 1, tier: '平價', note: '跟梳妝台同一套木頭，圓圓的軟坐墊。化妝坐五分鐘，找耳環蹲二十分鐘', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '白', sw: '#efe9df' },{ n: '淺木', sw: '#c48d5c' },{ n: '胡桃木', sw: '#8a5a34' }] },   // 2026-12-17 配梳妝台 table10（同三款木頭）
+    table16: { name: '梳妝凳', cat: '桌椅', set3: 1, thumbZ: 3, tier: '平價', note: '跟梳妝台同一套木頭，圓圓的軟坐墊。化妝坐五分鐘，找耳環蹲二十分鐘', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '白', sw: '#efe9df' },{ n: '淺木', sw: '#c48d5c' },{ n: '胡桃木', sw: '#8a5a34' }] },   // 2026-12-17 配梳妝台 table10（同三款木頭）；thumbZ：商店小圖放大到 3 倍（審稿：太小看不到坐墊的鈕扣和滾邊）
     sofa6: { name: '懶骨頭', cat: '沙發', tier: '平價', note: '', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '朱', sw: '#b33a2f' },{ n: '藍', sw: '#6f8fa8' },{ n: '綠', sw: '#7a9a55' },{ n: '米', sw: '#d8c7a8' },{ n: '灰', sw: '#8e9396' },{ n: '粉紅', sw: '#e3a3b1' },{ n: '奶茶', sw: '#c9a98a' },{ n: '薰衣草', sw: '#a99cc9' }] },
     tv3: { name: '映像管電視', cat: '電視', tier: '高級', note: '附遊戲機', w: 2, h: 1, kind: 'wall', free: 1, price: 6500, colors: [{ n: '胡桃木', sw: '#8a5a34' },{ n: '淺木', sw: '#c48d5c' }] },
     rug4: { name: '榻榻米墊', cat: '地毯', tier: '平價', note: '地板層', w: 3, h: 2, kind: 'rug', price: 1800, colors: [{ n: '原色・黑', sw: '#3d4246' },{ n: '原色・綠', sw: '#7a9a55' },{ n: '原色・朱', sw: '#b33a2f' }] },
@@ -288,10 +288,10 @@ var XIAODAO_RULES_VER = '00f90b4cc4';
     cd5: { name: '雲朵地毯', cat: '地毯', tier: '高級', note: '地板層・長毛，整塊是一朵雲。光腳踩上去，今天就不想出門了', w: 4, h: 3, kind: 'rug', price: 4800, colors: [{ n: '米白', sw: '#efe9df' },{ n: '奶茶', sw: '#c9a98a' },{ n: '灰藍', sw: '#8aa0b8' }] },
     cd6: { name: '彩虹雲掛畫', cat: '掛畫', tier: '平價', note: '掛北牆・藍天、彩虹、兩朵雲。下雨天看了最有用', w: 2, h: 0, kind: 'pic', price: 1500, colors: [{ n: '白框', sw: '#f6f3ec' },{ n: '木框', sw: '#c9a072' }] },
     // 2026-12-17 雲朵系列補餐桌椅、書桌椅（set3，同三色）
-    cd7: { name: '雲朵餐桌椅', cat: '桌椅', set3: 1, tier: '高級', note: '雲朵形的桌面配四張雲朵椅背的小椅子，桌上一壺牛奶、一盤鬆餅。吃飽就想睡午覺，所以只在早上吃', w: 4, h: 3, kind: 'two', price: 13800, colors: [{ n: '米白', sw: '#efe9df' },{ n: '奶茶', sw: '#c9a98a' },{ n: '灰藍', sw: '#8aa0b8' }] },
+    cd7: { name: '雲朵餐桌椅', cat: '桌椅', set3: 1, tier: '高級', note: '雲朵形的桌面配四張雲朵椅背的小椅子，桌上一壺牛奶、一盤鬆餅。鬆餅疊成一朵雲，淋上糖漿就下雨了', w: 4, h: 3, kind: 'two', price: 13800, colors: [{ n: '米白', sw: '#efe9df' },{ n: '奶茶', sw: '#c9a98a' },{ n: '灰藍', sw: '#8aa0b8' }] },
     cd8: { name: '雲朵書桌椅', cat: '桌椅', set3: 1, tier: '高級', note: '圓角書桌，抽屜把手是小雲朵，桌上一盞月亮小夜燈，晚上會亮；配一張雲朵靠背的椅子。坐上去軟軟的，作業寫一行就想趴下', w: 3, h: 2, kind: 'four', price: 9800, colors: [{ n: '米白', sw: '#efe9df' },{ n: '奶茶', sw: '#c9a98a' },{ n: '灰藍', sw: '#8aa0b8' }] },
     rk6: { name: '浣熊大王的衣櫃', cat: '收納', tier: '豪華', note: '三扇門，中間是金框鏡子、頂上一頂皇冠。打開來掛的全是同一件披風，大王說這叫品牌形象', w: 3, h: 1, kind: 'wall', price: 78000, colors: [{ n: '紅絨', sw: '#a8322a' },{ n: '紫絨', sw: '#5a3a6a' }] },
-    rk7: { name: '國王的書桌', cat: '桌椅', set3: 1, tier: '豪華', note: '金腳紅木書桌，桌面鋪一塊絨布，上面一捲聖旨、羽毛筆和墨水瓶、一小疊金幣。配王座剛好。聖旨每天只寫一件事：今天晚餐吃什麼', w: 3, h: 1, kind: 'four', price: 48000, colors: [{ n: '紅絨', sw: '#a8322a' },{ n: '紫絨', sw: '#5a3a6a' }] },   // 2026-12-17 浣熊大王系列補一張桌子（配王座 rk1）
+    rk7: { name: '浣熊大王的書桌', cat: '桌椅', set3: 1, tier: '豪華', note: '金腳紅木書桌，桌面鋪一塊絨布，上面一張聖旨、羽毛筆和墨水瓶、兩疊金幣。配王座最好看。聖旨每天只寫一件事：今天晚餐吃什麼', w: 3, h: 1, kind: 'four', price: 48000, colors: [{ n: '紅絨', sw: '#a8322a' },{ n: '紫絨', sw: '#5a3a6a' }] },   // 2026-12-17 浣熊大王系列補一張桌子（配王座 rk1）
     // 北歐系列（跟北歐木條屏風 scr4 同一種淺橡木）：淺木、白、灰、霧色
     nd1: { name: '北歐平台床', cat: '床', tier: '高級', note: '淺橡木矮床、木條床頭，床尾一條針織毯。睡起來很有質感，起床還是一樣難', w: 3, h: 4, kind: 'four', price: 9800, colors: [{ n: '白', sw: '#efebe4' },{ n: '霧灰', sw: '#b9b8b3' },{ n: '霧藍', sw: '#9fb0bc' }] },
     nd2: { name: '北歐布沙發', cat: '沙發', tier: '高級', note: '淺橡木細腳，扶手上搭一條毯子。坐起來跟型錄一模一樣，只是少了照片裡那隻狗', w: 3, h: 2, kind: 'four', price: 6800, colors: [{ n: '燕麥', sw: '#d9cdb8' },{ n: '霧灰', sw: '#a8acae' },{ n: '鼠尾草綠', sw: '#a9b5a0' }] },
@@ -300,7 +300,7 @@ var XIAODAO_RULES_VER = '00f90b4cc4';
     nd5: { name: '北歐低櫃', cat: '收納', tier: '平價', note: '兩扇推門、上面一瓶乾燥花。乾燥花不用澆水，主人終於養活一樣東西', w: 2, h: 1, kind: 'wall', price: 2200, colors: [{ n: '白', sw: '#efebe4' },{ n: '霧灰', sw: '#b9b8b3' },{ n: '原木', sw: '#d8b98a' }] },
     nd6: { name: '北歐菱格地毯', cat: '地毯', tier: '平價', note: '地板層・米白底、灰色菱格，兩頭短流蘇。掉在上面的餅乾屑一眼就看得到', w: 4, h: 3, kind: 'rug', price: 2000, colors: [{ n: '米白', sw: '#ece5d8' },{ n: '霧灰', sw: '#c9c8c3' }] },
     nd7: { name: '北歐圓角茶几', cat: '桌椅', tier: '平價', note: '圓角橡木桌面、細細的腳，上面一本雜誌和一杯咖啡。雜誌永遠翻在同一頁，那頁是家具型錄', w: 2, h: 1, kind: 'two', price: 1600, colors: [{ n: '原木', sw: '#d8b98a' },{ n: '白', sw: '#efebe4' }] },
-    nd8: { name: '北歐書桌椅', cat: '桌椅', set3: 1, tier: '高級', note: '淺橡木桌面、細細的腳，旁邊一個小抽屜櫃，配一張叉骨椅。桌上一台筆電、一盆小仙人掌。筆電開著，主人在滑手機', w: 3, h: 2, kind: 'four', price: 7800, colors: [{ n: '白', sw: '#efebe4' },{ n: '霧灰', sw: '#b9b8b3' },{ n: '霧藍', sw: '#9fb0bc' }] },   // 2026-12-17 北歐系列補書桌椅（set3；款式色是抽屜櫃）
+    nd8: { name: '北歐書桌椅', cat: '桌椅', set3: 1, tier: '高級', note: '淺橡木桌面、細細的腳，旁邊一個小抽屜櫃，配一張叉骨椅。桌上一台筆電、一盆小仙人掌。筆電開了二十個分頁，都是別人家的北歐風', w: 3, h: 2, kind: 'four', price: 7800, colors: [{ n: '白', sw: '#efebe4' },{ n: '霧灰', sw: '#b9b8b3' },{ n: '霧藍', sw: '#9fb0bc' }] },   // 2026-12-17 北歐系列補書桌椅（set3；款式色是抽屜櫃）
     // 中式古早系列（跟雕花紅眠床 bed8、中藥百子櫃 store10、中式雕花屏風 scr6、黑漆螺鈿屏風 scr13、刺繡花鳥座屏 scr14 同一套紅木、金、米白絹）
     zs1: { name: '八仙桌', cat: '桌椅', tier: '高級', note: '方桌、束腰雕花牙板，桌上一壺茶兩個杯子。八仙沒來過，來的都是鄰居', w: 2, h: 2, kind: 'one', price: 16000, colors: [{ n: '紅木', sw: '#7a3a2a' },{ n: '黃花梨', sw: '#b07a42' }] },
     zs2: { name: '官帽太師椅', cat: '桌椅', tier: '高級', note: '官帽一樣翹起來的椅背頂、藤編坐面，沒有坐墊。坐久了會不自覺挺直腰桿', w: 1, h: 1, kind: 'four', price: 6800, colors: [{ n: '紅木', sw: '#7a3a2a' },{ n: '黃花梨', sw: '#b07a42' }] },
@@ -354,7 +354,7 @@ var XIAODAO_RULES_VER = '00f90b4cc4';
     plant10: { name: '室內櫻花樹', cat: '盆栽', set3: 1, tier: '豪華', note: '大理石盆裡一棵櫻花樹，花瓣一直慢慢飄下來。一年四季都在開，訪客都問是不是假的。主人說是真的，其實也不確定', w: 2, h: 2, kind: 'one', price: 48000, colors: [{ n: '粉櫻', sw: '#f4b8c8' },{ n: '白櫻', sw: '#f6eef0' }] },
     table14: { name: '大理石長餐桌', cat: '桌椅', set3: 1, tier: '豪華', note: '白大理石長桌配八張絨布椅，中間一座金燭台，晚上會亮。椅子太重，每次吃飯都要先拉兩分鐘', w: 5, h: 3, kind: 'two', price: 88000, colors: [{ n: '酒紅絨', sw: '#8f2c38' },{ n: '深藍絨', sw: '#34476e' }] },
     table15: { name: '總裁書桌', cat: '桌椅', set3: 1, tier: '豪華', note: '胡桃木大書桌、高背皮椅，桌上一盞綠罩檯燈、一顆地球儀。坐上去就想說「這件事我再考慮看看」', w: 3, h: 2, kind: 'four', price: 68000, colors: [{ n: '咖啡皮', sw: '#7a4a32' },{ n: '黑皮', sw: '#4a4246' }] },
-    sofa10: { name: '拉扣皮沙發', cat: '沙發', set3: 1, tier: '豪華', note: '整張菱形拉扣、捲邊扶手、金色獅爪腳，跟大理石長餐桌、總裁書桌同一套。坐下去會「噗」一聲，大家都假裝是皮在叫', w: 4, h: 2, kind: 'four', price: 78000, colors: [{ n: '咖啡皮', sw: '#7a4a32' },{ n: '酒紅絨', sw: '#8f2c38' },{ n: '深藍絨', sw: '#34476e' }] },   // 2026-12-17 豪華款補一張成套的沙發
+    sofa10: { name: '拉扣沙發', cat: '沙發', set3: 1, tier: '豪華', note: '整張菱形拉扣、捲邊扶手、金色獅爪腳，跟大理石長餐桌、總裁書桌同一套。坐下去會「噗」一聲，大家都假裝是沙發在叫', w: 4, h: 2, kind: 'four', price: 78000, colors: [{ n: '咖啡皮', sw: '#7a4a32' },{ n: '酒紅絨', sw: '#8f2c38' },{ n: '深藍絨', sw: '#34476e' }] },   // 2026-12-17 豪華款補一張成套的沙發
     lamp5: { name: '鹽燈', cat: '燈', furn2: 3, tier: '平價', note: '晚上透橘粉色暖光', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原色', sw: '#f0a07a' }] },
     lamp6: { name: '熔岩燈', cat: '燈', furn2: 3, tier: '平價', note: '晚上泡泡會亮', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '橘紅', sw: '#e86a3a' },{ n: '紫', sw: '#a068c8' },{ n: '綠', sw: '#6ac87a' }] },
     lamp7: { name: '攝影三腳燈', cat: '燈', furn2: 3, tier: '高級', note: '晚上會亮', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '黑', sw: '#5a5650' },{ n: '白', sw: '#efe9df' }] },

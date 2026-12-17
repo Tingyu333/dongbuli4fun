@@ -30,12 +30,12 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261217a"></script>
+    <script src="assets/xiaodao-rules.js?v=20261217b"></script>
     <script src="assets/xiaodao-draw.js?v=20261216f"></script>
     <script src="assets/xiaodao-fx.js?v=20261216f"></script>
     <script src="assets/xiaodao-room.js?v=20261217a"></script>
     <script src="assets/xiaodao-staff.js?v=20261215a"></script>
-    <script src="assets/xiaodao-iso.js?v=20261217a"></script>
+    <script src="assets/xiaodao-iso.js?v=20261217b"></script>
     <script src="assets/xiaodao-door.js?v=20261216f"></script>
     <script src="assets/xiaodao-card.js?v=20261205b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
@@ -2599,7 +2599,7 @@
                 const u = layImgs.get(key); return u ? `<img src="${u}" alt="">` : '';
             }
             // 家具小圖（2026-11-23 改成斜看的，跟屋內一樣）：塞進大約 50 顆的格子
-            function furnImg(k, c, box = 46) { const t = RI.thumb(k, c), z = Math.min(2, box / Math.max(t.w, t.h), 58 / t.h); return `<img src="${t.url}" alt="" style="width:${Math.round(t.w * z)}px;height:${Math.round(t.h * z)}px;image-rendering:pixelated">`; }
+            function furnImg(k, c, box = 46) { const t = RI.thumb(k, c), z = Math.min(X.FURN[k].thumbZ || 2, box / Math.max(t.w, t.h), 58 / t.h);   /* thumbZ：很小的家具（梳妝凳）商店小圖放大一點，2026-12-17 */ return `<img src="${t.url}" alt="" style="width:${Math.round(t.w * z)}px;height:${Math.round(t.h * z)}px;image-rendering:pixelated">`; }
             function furnImgStyle(k) { const f = X.FURN[k], w = f.w * 10, h = f.kind === 'pic' ? 16 : f.h * 10, z = Math.min(2, 46 / Math.max(w, h)); return `width:${Math.round(w * z)}px;height:${Math.round(h * z)}px;image-rendering:pixelated`; }
             // 取消：回到進這個模式之前（擺放、換地板壁紙都可以整個還原；花掉的錢也退回）
             function snap() { rsnap = { s: JSON.stringify(S), money, q: queue.length }; }
