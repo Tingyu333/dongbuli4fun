@@ -340,11 +340,10 @@
         </div>
 
         <section class="bg-white border border-stone-100 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] rounded-sm px-4 pt-5 pb-3">
-            <!-- 總榜／本月／上個月（2026-12-17，打工・榜、無盡・榜才有） -->
+            <!-- 總榜／本月（2026-12-17，打工・榜、無盡・榜才有；使用者：留總榜跟本月就好，上個月拿掉） -->
             <div id="periodSeg" class="seg mb-3 hidden" role="group" aria-label="哪一段時間">
                 <button type="button" data-period="all" aria-pressed="true">總榜</button>
                 <button type="button" data-period="now" aria-pressed="false">本月</button>
-                <button type="button" data-period="prev" aria-pressed="false">上個月</button>
             </div>
             <div id="workCtl">
             <div class="seg" role="group" aria-label="比什麼">
@@ -468,14 +467,14 @@
         // 月榜（2026-12-17，使用者：打工・榜、無盡・榜要有月榜和總榜）。還沒開放：只有 rank.html?month 看得到；開放時 MONTH_OPEN 改 true
         const MONTH_OPEN = false || /[?&]month\b/.test(location.search);
         let period = 'all';
-        try { const s = JSON.parse(sessionStorage.getItem('dongbuli-rank-tab') || '{}'); if (MONTH_OPEN && ['all', 'now', 'prev'].includes(s.period)) period = s.period; } catch (e) { }
+        try { const s = JSON.parse(sessionStorage.getItem('dongbuli-rank-tab') || '{}'); if (MONTH_OPEN && ['all', 'now'].includes(s.period)) period = s.period; } catch (e) { }
         if (MONTH_OPEN && location.hash === '#month') { book = 'work'; period = 'now'; }
         const MONTH_NAME = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
-        const twMonth = d => { const t = new Date(Date.now() + 8 * 3600e3); t.setUTCDate(1); t.setUTCMonth(t.getUTCMonth() + d); return t.toISOString().slice(0, 7); };   // 台灣時間的 2026-12
+        const twMonth = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 7);   // 台灣時間的 2026-12
         const monthName = m => MONTH_NAME[Number(String(m).slice(5, 7)) - 1] || '';
         const zh = n => n <= 10 ? ZN[n] : n < 20 ? '十' + (n % 10 ? ZN[n % 10] : '') : ZN[Math.floor(n / 10)] + '十' + (n % 10 ? ZN[n % 10] : '');   // 31 → 三十一
         const titleName = t => t && t.month ? monthName(t.month) + '打工王' : '';
-        const MB = { now: null, prev: null };   // 月榜：{ list, month, none, at, failed, loading }
+        const MB = { now: null };   // 月榜：{ list, month, none, at, failed, loading }
         const usingMonth = () => MONTH_OPEN && period !== 'all' && (book === 'work' || book === 'endless');
         if (metric === 'alive') { book = 'endless'; edept = 'wifi'; emetric = 'far'; metric = 'best'; }  // 以前「撐最久」在打工・榜，現在搬到無盡・榜
         if (!['work', 'spend', 'endless', 'company'].includes(book)) book = 'work';
@@ -701,11 +700,9 @@
             document.querySelectorAll('[data-book]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.book === book)));
             const B = BOOKS[book];
             $('title').textContent = B.title; $('tagline').innerHTML = B.tag;
-            // 總榜／本月／上個月：月份照台灣時間寫（十二月、十一月）
             $('periodSeg').classList.toggle('hidden', !MONTH_OPEN || (book !== 'work' && book !== 'endless'));
             document.querySelectorAll('[data-period]').forEach(b => {
                 b.setAttribute('aria-pressed', String(b.dataset.period === period));
-                if (b.dataset.period !== 'all') b.textContent = monthName(twMonth(b.dataset.period === 'now' ? 0 : -1));
             });
             const M = usingMonth() ? MB[period] : null, L = usingMonth() ? (M && M.list) || null : players;
             $('workCtl').classList.toggle('hidden', book !== 'work'); $('spendCtl').classList.toggle('hidden', book !== 'spend'); $('endCtl').classList.toggle('hidden', book !== 'endless');
@@ -731,17 +728,17 @@
                 ? (dept === 'farm' ? '菜園比的是一輪賣最多少錢（單位跟坐洗、房務不同，「全部」那頁不算菜園）。' : dept === 'zaocan' ? '早餐店比的是一天賺最多少錢（單位跟坐洗、房務不同，「全部」那頁不算早餐店）。' : dept === 'dessert' ? '甜點店比的是一輪賺最多少錢（單位跟坐洗、房務不同，「全部」那頁不算甜點店）。' : dept === 'mine' ? '礦坑比的是挖最深：過到第幾關（十關挖完叫破關），一樣深比那時累積的兩多。要用 LINE 登入，收工後最多五分鐘上榜（或按刷新）。' : dept === 'fish' ? '魚缸比的是養最快：四缸全過最快的一輪（結業證書上的時間），一樣快比送走的魚少；還沒全過的排在後面，寫過到第幾缸。要用 LINE 登入，最多五分鐘上榜（或按刷新）。' : dept === 'stack' ? '疊・巢比的是一般模式一場賺最多少錢（無盡模式在「無盡・榜」；單位跟坐洗、房務不同，「全部」那頁不算疊巢）。' : dept === 'ship' ? '貨運比的是一般模式一趟賺最多少錢（無盡模式在「無盡・榜」；單位跟坐洗、房務不同，「全部」那頁不算貨運）。' : dept === 'wifi' ? '蹭網比的是一般模式一輪省最多少錢（無盡模式在「無盡・榜」；單位跟坐洗、房務不同，「全部」那頁不算蹭網）。' : '一場的最高分（爽度、乾淨度都是滿分 100），同分比誰快。從洗完、打掃完存到雲端開始算。')
                 : metric === 'money' ? '打工賺的錢加起來（工資、小費、失物招領、加成都算）。' : '洗幾顆頭、打掃幾間、拔幾輪、蹭幾輪、開幾天早餐店、跑幾趟貨運、轉幾輪甜點店、疊幾場書、挖幾關礦' + (FISH_OPEN ? '、養幾缸魚。' : '。');
             if (usingMonth()) {
-                const mn = monthName(twMonth(period === 'now' ? 0 : -1));
-                // 文案照專家審稿（2026-12-17）：寫清楚幾點結算、上個月不會再動
-                const days = new Date(Date.UTC(+twMonth(0).slice(0, 4), +twMonth(0).slice(5, 7), 0)).getUTCDate();
-                $('boardNote').textContent = (period === 'now' ? `${mn}一日起算，${zh(days)}日晚上十二點結算。` : `${mn}的榜，已經寫定，不會再動。`)
-                    + (period === 'now' && book === 'work' && metric === 'money' && dept === 'all' ? `月底「全部」第一名（同分都算），得一枚『${mn}打工王』，永遠留著。` : '')
-                    + (period === 'now' && book === 'endless' ? '打工王的稱號只看打工・榜。' : '')
+                const tm = twMonth(), mn = monthName(tm);
+                // 文案照專家審稿（2026-12-17）：寫清楚幾點結算
+                const days = new Date(Date.UTC(+tm.slice(0, 4), +tm.slice(5, 7), 0)).getUTCDate();
+                $('boardNote').textContent = `${mn}一日起算，${zh(days)}日晚上十二點結算。`
+                    + (book === 'work' && metric === 'money' && dept === 'all' ? `月底「全部」第一名（同分都算），得一枚『${mn}打工王』，永遠留著。` : '')
+                    + (book === 'endless' ? '打工王的稱號只看打工・榜。' : '')
                     + $('boardNote').textContent;
             }
             const box = $('board');
             if (M && M.none) {
-                box.innerHTML = `<p class="py-10 text-center text-xs font-sans tracking-wider text-stone-400 leading-relaxed">${monthName(twMonth(-1))}，牆上還是空的。<br>月榜從十二月才開始寫。</p>`;
+                box.innerHTML = `<p class="py-10 text-center text-xs font-sans tracking-wider text-stone-400 leading-relaxed">${monthName(twMonth())}的榜，紙才剛貼上牆。<br>過幾分鐘再來看。</p>`;
                 $('boardAt').textContent = '';
                 return;
             }
@@ -842,7 +839,7 @@
             return status;
         }
 
-        // 月榜（2026-12-17）：切到「本月／上個月」才讀，讀過的留著；回傳 'fresh'／'fail'
+        // 月榜（2026-12-17）：切到「本月」才讀，讀過的留著；回傳 'fresh'／'fail'
         async function loadMonth(per) {
             const M = MB[per] || (MB[per] = { list: null });
             if (M.loading) return 'busy';
