@@ -322,17 +322,21 @@
   // 現在這一張：走路時腳 0→1→0→2 輪流；打哈欠時頭上飄 z（zz：往上飄幾顆，沒有就 null）
   function frameOf(w) { const walking = w.path.length > 0 && !(w.sayT > 0) && !w.block; return { dir: w.dir, step: walking ? [0, 1, 0, 2][Math.floor(w.ph * 6) % 4] : 0, pose: w.pose, sit: !!w.seat, zz: w.pose === 'yawn' && w.poseT < 1.8 ? Math.floor((1.8 - w.poseT) * 5) : null, zz2: w.pose === 'yawn' && w.poseT < 1.1 ? Math.floor((1.1 - w.poseT) * 5) : null }; }
   // 點一下：講一句（每一位輪流講自己那款的台詞；作客的時候講作客版；晚上偷懶被抓到講偷懶的那句）
-  const NIGHT_SAY = { yawn: '（打哈欠）長約的意思是，加班費也一起簽掉了嗎？', phone: '（趕快收起手機）我在查主人的身價，又漲了。', phoneGuest: '（趕快收起手機）你什麼都沒看到。', koi: '這個池子的魚不需要我。', perch: '坐高一點看得比較遠。看到的還是同一個泳池。', doze: '（醒來）我沒睡，我在閉眼看泳池。' };   // perch：坐在救生員高腳監視椅上被點（2026-12-15）
+  const NIGHT_SAY = { yawn: '（打哈欠）長約的意思是，加班費也一起簽掉了嗎？', yawnGuest: '（打哈欠）這麼晚了，還有客人？', phone: '（趕快收起手機）我在查主人的身價，又漲了。', phoneGuest: '（趕快收起手機）你什麼都沒看到。', koi: '這個池子的魚不需要我。', perch: '坐高一點看得比較遠。看到的還是同一個泳池。', doze: '（醒來）我沒睡，我在閉眼看泳池。' };   // perch：坐在救生員高腳監視椅上被點（2026-12-15）
   const HOST_WORDS = /主人|房租|租金|金庫|身價/;
+  // 這一款要講的台詞（o.guest：作客，有 sayGuest 就整份照講（是寫給客人的），沒有的才從 say 篩掉講到主人、房租、金庫的）；斜看、平面圖、點家具跳的紙條都用這一份（2026-12-17 上線前：平面圖的紙條作客時還在講自己家的台詞）
+  function linesFor(key, o = {}) { const f = X.FURN[key] || {}, ls = (o.guest && f.sayGuest) || (o.guest ? (f.say || []).filter(l => !HOST_WORDS.test(l)) : f.say); return ls && ls.length ? ls : ['……']; }
+  function fixLine(key, line, o = {}) { const f = X.FURN[key]; return o.guest && f && f.butlerAlt && !o.butler && /管家/.test(line) ? f.butlerAlt : line; }   // 女將作客講到管家那句：島上屋裡沒擺猛男管家就換一句（o.butler 由網頁給）
+  function pickLine(key, o = {}, r = Math.random()) { const ls = linesFor(key, o); return fixLine(key, ls[Math.min(ls.length - 1, Math.floor(r * ls.length))], o); }   // 隨便挑一句（點家具跳的紙條）
   function talk(w, o = {}) {
-    const f = X.FURN[w.key], R = ROLE[w.key] || {}, lines = (o.guest && f.sayGuest) || (o.guest ? ((f && f.say) || []).filter(l => !HOST_WORDS.test(l)) : (f && f.say)) || ['……'];   // 作客：有 sayGuest 就整份照講（是寫給客人的）；沒有的才從 say 篩掉講到主人、房租、金庫的
+    const R = ROLE[w.key] || {}, lines = linesFor(w.key, o);
     let line;
     if (w.seat && w.night && (w.pose === 'yawn' || rnd(w) < .5)) line = NIGHT_SAY.doze;   // 晚上坐在高腳椅上打瞌睡被點（第二輪審稿）
-    else if (w.pose === 'yawn') line = NIGHT_SAY.yawn; else if (w.pose === 'phone') line = o.guest ? NIGHT_SAY.phoneGuest : NIGHT_SAY.phone;
+    else if (w.pose === 'yawn') line = o.guest ? NIGHT_SAY.yawnGuest : NIGHT_SAY.yawn; else if (w.pose === 'phone') line = o.guest ? NIGHT_SAY.phoneGuest : NIGHT_SAY.phone;
     else if (w.seat && rnd(w) < .4) line = NIGHT_SAY.perch;   // 坐在高腳椅上
     else if (R.walk === 'guard' && !w.env.pool && w.env.koi && rnd(w) < .4) line = NIGHT_SAY.koi;   // 救生員擺在只有錦鯉池的房間
     else { if (w.say < 0) w.say = Math.floor(w.seed * lines.length) - 1; w.say = (w.say + 1) % lines.length; line = lines[w.say]; }
-    if (o.guest && f && f.butlerAlt && !o.butler && /管家/.test(line)) line = f.butlerAlt;   // 女將作客講到管家那句：島上屋裡沒擺猛男管家就換一句（o.butler 由網頁給）
+    line = fixLine(w.key, line, o);
     w.pose = ''; w.path = []; w.block = 0; w.goSeat = null; if (!w.seat) { w.i = Math.floor(w.i) + .5; w.j = Math.floor(w.j) + .5; w.dir = w.dir === 1 || w.dir === 2 ? 1 : 0; } w.sayT = 3; claim(w); return line;   // 停在格子中間、轉過來面向你
   }
   // 話框左邊的放大立繪（同一套畫法放大 sc 倍，白天、正面）：回 dataURL
@@ -344,5 +348,5 @@
     const u = cv.toDataURL(); portCache.set(id, u); return u;
   }
 
-  root.XiaodaoStaff = { ROT_DIR, SEAT_Z, pixels, walkGrid, walker, tick, frameOf, talk, portrait, ROLE, GW, GH, ZZ, NIGHT_SAY };
+  root.XiaodaoStaff = { ROT_DIR, SEAT_Z, pixels, walkGrid, walker, tick, frameOf, talk, linesFor, pickLine, portrait, ROLE, GW, GH, ZZ, NIGHT_SAY, HOST_WORDS };
 })(typeof window !== 'undefined' ? window : globalThis);

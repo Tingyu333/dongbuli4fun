@@ -327,7 +327,7 @@
 
 - `HOUSE_OPEN_MAX` 改 `6`（2026-12-10 18:06 使用者說「上線」）：所有人都能把家升到陸「三層豪宅」，十款電梯外觀、陸的 20 件新家具和柚木甲板、大理石牆一起開賣。柒「山海莊園」照舊只有 `VISIT_TESTERS` 名單的人能蓋。網頁 `xiaodao.html` 的 `HOUSE_OPEN_MAX` 一起改 `6`。
 
-### 雇員（2026-12-11，`BACKEND_VERSION` `2026-12-11c`，還沒開放）
+### 雇員（2026-12-11，`BACKEND_VERSION` `2026-12-11c`；**2026-12-17 開放**，`2026-12-17b` 起 `STAFF_OPEN = true`）
 
 - 新增 `STAFF_OPEN`（`false`）、`staffAllowed()`（關著時只有 `VISIT_TESTERS` 名單的人買得到）；`islandAct` 每次照名單設 `XiaodaoRules.FURN[k].closed`（`staff: 1` 的八款），規則的 `furnInfo` 回「還沒開賣」。已經買了的照常擺、移、收、賣。
 - 小島帳本：買雇員記成類別「雇員」（不是「家具」），賣出的品項後面寫「（雇員）」。

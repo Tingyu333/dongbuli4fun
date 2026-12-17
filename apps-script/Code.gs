@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-17a';
+var BACKEND_VERSION = '2026-12-17b';
 
 var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5844,8 +5844,8 @@ var HOUSE_OPEN_MAX = 6;   // 2026-12-10 18:06 使用者說「上線」：陸開�
 function houseMaxFor(lineId) { return visitTesters().indexOf(playerKey(lineId)) >= 0 ? 8 : HOUSE_OPEN_MAX; }
 // 屏風一批（2026-12-07，規則 XiaodaoRules.gs 的 FURN 裡帶 screen: 1）：2026-12-08 15:57 使用者說「上線」開賣；改 false 就只有 VISIT_TESTERS 名單的人買得到，網頁 xiaodao.html 的 SCREEN_ON 一起改。已經買了的照常擺
 var SCREEN_OPEN = true;
-// 雇員（2026-12-11，規則 XiaodaoRules.gs 的 FURN 裡帶 staff: 1）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說上線就改 true，網頁 xiaodao.html 的 STAFF_ON 一起改
-var STAFF_OPEN = false;
+// 雇員（2026-12-11，規則 XiaodaoRules.gs 的 FURN 裡帶 staff: 1，跟著開的家具帶 staffGear: 1）：2026-12-17 使用者說上線（「我想上 僱員」）；改 false 就只有 VISIT_TESTERS 名單的人買得到，網頁 xiaodao.html 的 STAFF_ON 一起改。已經買了的照常擺
+var STAFF_OPEN = true;
 function staffAllowed(lineId) { return STAFF_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 function screenAllowed(lineId) { return SCREEN_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 

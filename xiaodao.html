@@ -30,14 +30,14 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261214b"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261217n"></script>
-    <script src="assets/xiaodao-draw.js?v=20261216f"></script>
-    <script src="assets/xiaodao-fx.js?v=20261216f"></script>
-    <script src="assets/xiaodao-room.js?v=20261217c"></script>
-    <script src="assets/xiaodao-staff.js?v=20261217c"></script>
-    <script src="assets/xiaodao-iso.js?v=20261217n"></script>
-    <script src="assets/xiaodao-door.js?v=20261216f"></script>
-    <script src="assets/xiaodao-card.js?v=20261205b"></script>
+    <script src="assets/xiaodao-rules.js?v=20261217o"></script>
+    <script src="assets/xiaodao-draw.js?v=20261217o"></script>
+    <script src="assets/xiaodao-fx.js?v=20261217o"></script>
+    <script src="assets/xiaodao-room.js?v=20261217o"></script>
+    <script src="assets/xiaodao-staff.js?v=20261217o"></script>
+    <script src="assets/xiaodao-iso.js?v=20261217o"></script>
+    <script src="assets/xiaodao-door.js?v=20261217o"></script>
+    <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
@@ -872,8 +872,8 @@
         const SCREEN_ON = true;   // 2026-12-08 15:57 使用者說「上線」；要下架改回 PREVIEW || BETA（跟 Code.gs 的 SCREEN_OPEN 一起關）
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
         if (!SCREEN_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].screen) X.FURN[k].closed = 1; });
-        // 雇員（2026-12-11 使用者：買「猛男」「美女」放在房間當服務生，會走動）：還沒開放，試玩（?preview）、?beta 才看得到；要上線改成 true，後端 Code.gs 的 STAFF_OPEN 一起開
-        const STAFF_ON = PREVIEW || BETA;
+        // 雇員（2026-12-11 使用者：買「猛男」「美女」放在房間當服務生，會走動）：要下架改回 PREVIEW || BETA，後端 Code.gs 的 STAFF_OPEN 一起關
+        const STAFF_ON = true;   // 2026-12-17 使用者說上線（「我想上 僱員」）；跟雇員一起開的家具（staffGear）也跟著開
         const SET3_ON = PREVIEW || BETA;   // 2026-12-14 補成套的家具（rules 裡 set3: 1）：還沒上線的只有試玩看得到。一件一件上線：把那件的 set3 拿掉，跑 rules_to_gas.sh 和 worker 的 gen_rules.mjs（後端 Code.gs 也會擋 set3）。2026-12-15 浣熊大王、雲朵、北歐、中式（字畫橫幅除外）25 件上線
         if (!SET3_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].set3) X.FURN[k].closed = 1; X.FURN[k].colors.forEach(cc => { if (cc.set3) cc.closed = 1; }); });   // 顏色也有 set3（已經上線的家具加新款，2026-12-17）：還沒上線的那款商店不列、規則買不到
         if (!STAFF_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].staff || X.FURN[k].staffGear) X.FURN[k].closed = 1; });   // staffGear：跟雇員一起開的家具（救生員高腳監視椅，2026-12-15）   // 規則的 furnInfo 回「還沒開賣」   // 規則的 furnInfo 回「還沒開賣」
@@ -2693,7 +2693,8 @@
             }
             // 雇員講話的泡泡（2026-12-11）：跟著那一位的頭頂（他講話時停下來，3 秒後消失）
             // 第一輪審稿：左邊一張這位雇員的放大立繪（同一套畫法、他的髮型膚色），右邊名字和台詞；不蓋住右邊的＋／－／平
-            function staffSay(w) { staffBubble(w, X.FURN[w.key].name, XiaodaoStaff.talk(w, { guest: !!VISIT, butler: S.items.some(t => t.key === 'st4' && /^room:/.test(t.in || '')) })); }   // butler：這座島屋裡有沒有擺猛男管家（女將作客台詞看這個，2026-12-15）
+            function staffOpt() { return { guest: !!VISIT, butler: S.items.some(t => t.key === 'st4' && /^room:/.test(t.in || '')) }; }   // guest：在別人島上作客（講作客版、不叫客人主人）；butler：這座島屋裡有沒有擺猛男管家（女將作客台詞看這個，2026-12-15）
+            function staffSay(w) { staffBubble(w, X.FURN[w.key].name, XiaodaoStaff.talk(w, staffOpt())); }
             function staffBubble(w, name, line) {
                 let el = $('staffBub'); clearTimeout(bubT); cancelAnimationFrame(bubW && bubW.raf || 0);
                 if (!w) { if (el) el.hidden = true; bubW = null; return; }
@@ -2713,7 +2714,7 @@
                 const bb = rcv.getBoundingClientRect(), hid = rio ? rio.hit((e.clientX - bb.left) / rscale, (e.clientY - bb.top) / rscale) : null, hitT = hid ? S.items.find(q => q.id === hid) : null;
                 if (rmode === 'group') { groupTap(hitT); return; }
                 if (rmode === 'view' && roomStaff) { const h = roomStaff.hit((e.clientX - bb.left) / rscale, (e.clientY - bb.top) / rscale); if (h) { staffSay(h.w); return; } }   // 點雇員：停下來講一句
-                if (rmode === 'view' && hitT && X.FURN[hitT.key].staff) { const ln = X.FURN[hitT.key].say || []; showToast(`${X.FURN[hitT.key].name}：「${ln[Math.floor(Math.random() * ln.length)] || '……'}」`); return; }   // 平面圖：紙條講一句
+                if (rmode === 'view' && hitT && X.FURN[hitT.key].staff) { showToast(`${X.FURN[hitT.key].name}：「${XiaodaoStaff.pickLine(hitT.key, staffOpt())}」`); return; }   // 沒在走動的雇員：紙條講一句（2026-12-17 上線前修：作客時跟會走的那位一樣講作客版）
                 if (rmode === 'view') { const t = rio ? hitT : furnAt(at.r, at.x, at.y), zz = t && sleepNow().find(q => q.id === t.id); if (zz) { rHint(sleepLine(zz)); return; } if (t && X.HOLD[t.key]) openHold(t.id); else if (t) showToast(`${X.FURN[t.key].name}・${X.FURN[t.key].colors[t.c].n}`); else fixtureTap(at); return; }
                 // 擺放：點到擺好的家具 → 拿起來移動；不然把選好的那件放在這格
                 const t = (!pm.k || pm.move) ? (rio ? hitT : furnAt(at.r, at.x, at.y)) : null;
