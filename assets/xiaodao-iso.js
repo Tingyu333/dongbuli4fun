@@ -1142,21 +1142,23 @@
   const HALO = { cny18: 1, cny19: 1 };
   // 暴富系列第八版（2026-12-17，使用者：「土財主那種大金色傢俱」「西式全金暴發戶」「亮金、會閃」「純金加劇」）：金是主體，四階金（本色、亮、高光、暗）做立體，左上亮右下暗
   const AU = { d: '#d4a83c', l: '#f6d77a', h: '#fff6d0', k: '#a77f25', kk: '#7a5418', o: '#6e4a18' };
-  // 金面上的浮雕：凸起的線畫亮金、左上邊一顆高光、右下一顆暗金當影子（雕花才清楚，不要糊成一片顆粒）
-  const AU_SC = ['.YY...YY.', 'Y..Y.Y..Y', 'Y.YY.YY.Y', '.Y..Y..Y.'];   // 寬的面：兩個往內捲的小渦捲、中間一顆小點，一排排重複
-  const AU_LZ = ['..Y..', '.Y.Y.', 'Y...Y', '.Y.Y.'];                    // 窄的面：一串小菱形
-  function auMask(i, j, W, H, o) {   // i 從畫面左邊數、j 從上面數（單位是畫面上的一顆）；回傳這一顆是不是凸起的線
-    if (i < 0 || j < 0 || i >= W || j >= H) return false;
-    if (W >= 7 && H >= 7 && (((i === 1 || i === W - 2) && j >= 1 && j <= H - 2) || ((j === 1 || j === H - 2) && i >= 1 && i <= W - 2))) return true;   // 一圈框
-    if (o.motif === 'none') return false;
-    const wide = W >= 15, T = wide ? AU_SC : AU_LZ, gap = wide && H >= 12 ? 3 : 2, iw = W - gap * 2, ih = H - gap * 2, tw = T[0].length, th = T.length;
-    if (iw < tw || ih < th) return false;
-    const pw = tw + 1, ph = th + 1, nx = Math.floor((iw + 1) / pw), ny = Math.floor((ih + 1) / ph), a = i - gap - Math.floor((iw - (nx * pw - 1)) / 2), b = j - gap - Math.floor((ih - (ny * ph - 1)) / 2);
-    if (a < 0 || b < 0 || a >= nx * pw - 1 || b >= ny * ph - 1) return false;
-    return a % pw < tw && b % ph < th && T[b % ph][a % pw] === 'Y';
+  // 金面上的雕花（第九版審稿：方格回紋像鐵窗）：外框是凸起的線（亮金、右下一顆暗金當影子）；裡面是刻進去的彎線——S 形、C 形捲草和葉子，暗金線、中間一兩顆亮金點，不要直角
+  const AU_SC = ['.KK.....', 'K..K..L.', '....K..K', '.L...KK.'];   // 寬的面：一路接下去的 S 形捲草（上一個彎、下一個彎），兩片小葉子（亮金點）
+  const AU_LZ = ['.KK.', 'K..L', 'K...', '.KK.'];                     // 窄的面：一串小 C 形捲草，中間一顆亮金點
+  function auMask(i, j, W, H, o) {   // i 從畫面左邊數、j 從上面數（單位是畫面上的一顆）；回傳 0 沒有、1 凸起的框、2 刻進去的線、3 亮金點
+    if (i < 0 || j < 0 || i >= W || j >= H) return 0;
+    const rg = o.ring || 1, e = Math.min(i, j, W - 1 - i, H - 1 - j);
+    if (W >= 7 && H >= 7 && e >= 1 && e <= rg) return 1;   // 一圈框（o.ring：幾顆寬）
+    if (o.motif === 'none') return 0;
+    const wide = W >= 15, T = wide ? AU_SC : AU_LZ, gap = rg + (wide && H >= 12 ? 2 : 1), iw = W - gap * 2, ih = H - gap * 2, tw = T[0].length, th = T.length;
+    if (iw < tw || ih < th) return 0;
+    const pw = wide ? tw : tw + 1, ph = th + 1, nx = Math.floor((iw + (wide ? 0 : 1)) / pw), ny = Math.floor((ih + 1) / ph), a = i - gap - Math.floor((iw - (nx * pw - (wide ? 0 : 1))) / 2), b = j - gap - Math.floor((ih - (ny * ph - 1)) / 2);
+    if (a < 0 || b < 0 || a >= nx * pw || b >= ny * ph - 1) return 0;
+    const ch = a % pw < tw && b % ph < th ? T[b % ph][a % pw] : '.'; return ch === 'K' ? 2 : ch === 'L' ? 3 : 0;
   }
-  function auEmboss(x, sx, sy, mk, i, j, lit) {   // mk(i, j)：凸起的線（j 往下數）；凸起的線畫亮金，正下方、正右邊一顆暗金當影子（光從左上來）；lit：亮的那一面（畫面左前方）
-    let col = null; if (mk(i, j)) col = lit ? AU.l : AU.d; else if (mk(i, j - 1) || mk(i - 1, j)) col = lit ? AU.k : AU.kk;
+  function auEmboss(x, sx, sy, mk, i, j, lit) {   // lit：亮的那一面（畫面左前方）
+    const v = mk(i, j); let col = null;
+    if (v === 1) col = lit ? AU.l : AU.d; else if (v === 2) col = lit ? AU.k : AU.kk; else if (v === 3) col = lit ? AU.h : AU.l; else if (mk(i, j - 1) === 1 || mk(i - 1, j) === 1) col = lit ? AU.k : AU.kk;
     if (col) { x.fillStyle = col; x.fillRect(sx, sy, 1, 1); }
   }
   function auCarve(x, P, bx, fc, o) {   // 盒子 bx 的 fc 那一面整面雕花（o.a0、a1、z0、z1 只雕一塊；o.knobs：[[a, z]] 金把手）；背對畫面的那一面不畫；一格一格投到畫面上（跟床頭一樣），線才不會斷成一排點
@@ -1538,8 +1540,8 @@
     const GB = (u0, v0, u1, v1, z0, z1, col = AU.d, o = {}) => { const b = B(u0, v0, u1, v1, z0, z1, col, Object.assign({ grain: false }, o)); ['+v', '-v'].forEach(fc => auGlow(b, fc, u0, u1, z0, z1)); ['+u', '-u'].forEach(fc => auGlow(b, fc, v0, v1, z0, z1)); return b; };
     const AUF = ['+v', '-v', '+u', '-u'];
     const carve = (b, fcs, o = {}) => [].concat(fcs).forEach(fc => parts.push({ t: 'fn', u0: b.u0, v0: b.v0, u1: b.u1, v1: b.v1, z0: b.z0, z1: b.z1, u: (b.u0 + b.u1) / 2, v: (b.v0 + b.v1) / 2, z: b.z0, draw: (x, a, b2, n2, P) => auCarve(x, P, b, fc, o) }));   // 跟盒子一樣大，接在盒子後面畫
-    const paw = (u, v, s, h) => { const ft = GB(u - .03, v - .03, u + s + .03, v + s + .03, 0, Math.min(h, 1.4)); AUF.forEach(fc => { const [m0, m1] = fc[1] === 'v' ? [u - .03, u + s + .03] : [v - .03, v + s + .03], st = (m1 - m0) / 3; if (s >= .18) for (let n = 1; n < 3; n++) D(ft, fc, m0 + st * n - .04, m0 + st * n + .04, 0, .9, AU.kk); D(ft, fc, m0, m1, Math.min(h, 1.4) - .5, Math.min(h, 1.4), AU.l); });   // 獅爪：一圈腳趾（兩條暗縫）、上緣一條亮
-      if (h <= 1.4) return ft; const lg = GB(u, v, u + s, v + s, 1.4, h); D(lg, '+v', u, u + Math.max(.08, s * .4), 1.4, h, AU.l); D(lg, '+u', v + s * .6, v + s, 1.4, h, AU.k); return lg; };
+    const paw = (u, v, s, h, o = {}) => { const ft = GB(u - .03, v - .03, u + s + .03, v + s + .03, 0, Math.min(h, 1.4), AU.d, o); AUF.forEach(fc => { const [m0, m1] = fc[1] === 'v' ? [u - .03, u + s + .03] : [v - .03, v + s + .03], st = (m1 - m0) / 3; if (s >= .18) for (let n = 1; n < 3; n++) D(ft, fc, m0 + st * n - .04, m0 + st * n + .04, 0, .9, AU.kk); D(ft, fc, m0, m1, Math.min(h, 1.4) - .5, Math.min(h, 1.4), AU.l); });   // 獅爪：一圈腳趾（兩條暗縫）、上緣一條亮
+      if (h <= 1.4) return ft; const lg = GB(u, v, u + s, v + s, 1.4, h, AU.d, o); D(lg, '+v', u, u + Math.max(.08, s * .4), 1.4, h, AU.l); D(lg, '+u', v + s * .6, v + s, 1.4, h, AU.k); return lg; };
     const CREST = ['..YYY..L..YYY..', '.Y...Y.L.Y...Y.', 'YY...........YY'], CREST_S = ['.YY.L.YY.', 'Y.Y.L.Y.Y', 'YY.....YY'];   // 捲紋頂飾（第六版）：兩個往外往下捲的 C、中間各空一顆、正中一片往上的小葉子；椅背窄用小款（第七版）
     // 頂飾、桌上的小東西：腳印用底下那塊的大小（fp），前後順序才不會跟遠處的腳繞圈（腳印太小，x 先比就會被排到腳後面）
     const onTop = (fp, z, h, u, v, draw) => parts.push({ t: 'fn', u0: fp[0], v0: fp[1], u1: fp[2], v1: fp[3], z0: z, z1: z + h, u, v, z, draw });
@@ -4831,7 +4833,7 @@
         break;
       }
       // ---- 2026-12-17 暴富系列（set3）：伊藤開晴中頭獎以後亂買的一整套。土豪金（金 #d4a83c、亮金 #f6d77a、閃光 #fff6d0、暗金 #a77f25），配大紅、豹紋；金的東西左上亮右下暗、邊上撒幾顆閃光 ----
-      case 'bf1': {   // 純金雕花沙發（4×2，四個方向，正面朝 +v；第八版：使用者要「西式全金暴發戶」）：整張金色雕花框——四隻金色獅爪腳、金色底座（正面、兩側一圈浮雕框）、整片金色高椅背（浮雕框裡一排渦捲雕花，頂上一條亮金頂飾、中間一朵捲紋、兩邊各一朵小的），兩頭金色扶手（浮雕框、頂上一條亮金捲邊、正面一朵小捲紋）；絨布只剩三塊坐墊、兩顆抱枕和椅背中間一塊；閃光五顆
+      case 'bf1': {   // 純金雕花沙發（4×2，四個方向，正面朝 +v；第八版：使用者要「西式全金暴發戶」）：整張金色雕花框——四隻金色獅爪腳、金色底座（正面、兩側一圈浮雕框）、整片金色高椅背（浮雕框裡一排渦捲雕花，頂上一條亮金頂飾、中間一朵捲紋、兩邊各一朵小的），兩頭金色扶手（浮雕框、頂上一條亮金捲邊、正面一朵小捲紋）；絨布只剩三塊坐墊、兩顆抱枕和椅背中間一塊；閃光三顆（第九版：放在三朵捲紋上）
         const vel = f.colors[c].sw, vl = sh(vel, .14), vh = sh(vel, .26), vd = sh(vel, -.2), zS = 7.6, zA = 14, zB = 19;
         [[.14, .16], [W - .38, .16], [.14, H - .38], [W - .38, H - .38]].forEach(([u, v]) => paw(u, v, .24, 2.4));
         const base = GB(.08, .1, W - .08, H - .08, 2.4, zS); carve(base, AUF, { motif: 'none' });
@@ -4844,45 +4846,45 @@
           const rl = GB(u0 - .04, .1, u1 + .04, H - .06, zA, zA + 1.6, AU.l); D(rl, '+v', u0 - .04, u1 + .04, zA, zA + .6, AU.k);
           crestFN((u0 + u1) / 2, H - .06, zA - 2.6, 1, ['.YYY.', 'Y.L.Y', 'Y.YY.'], [u0, .12, u1, H - .06]); });   // 扶手正面一朵小捲紋
         [[.74, 1.14], [W - 1.14, W - .74]].forEach(([u0, u1]) => { const pl2 = B(u0, .66, u1, .9, zS + 2.4, zS + 5.8, vd, { grain: false }); T(pl2, u0, .66, u1, .9, vel); D(pl2, '+v', u0, u1, zS + 5.2, zS + 5.8, vel); D(pl2, '+v', (u0 + u1) / 2 - .05, (u0 + u1) / 2 + .05, zS + 3.6, zS + 4.4, AU.l); });
-        sparkle([[W / 2, .25, zB + 4.6], [.3, H - .06, zA + 1.6], [W - .3, H - .06, zA + 1.6], [.2, H - .1, 1.4], [W - .4, .4, zB - 1]]);
+        sparkle([[W / 2, .25, zB + 2, 0, -4], [.7, .25, zB, 0, -4], [W - .7, .25, zB, 0, -4]]);   // 第九版：大件三顆，放在最高的捲紋上
         break;
       }
-      case 'bf2': {   // 金條茶几（2×2）：三層、每層兩根金條整齊交錯疊成底座（每根外面一圈暗金、頂面中間一條亮金）；第八版：四個角加金色獅爪桌腳、桌面下一圈金色桌緣，上面一塊白大理石桌面（淡灰紋、前緣亮邊）；桌上一張藍色鈔票當杯墊、上面一杯咖啡；閃光三顆
-        const gd = AU.d, gl = AU.l, gk = AU.k, gkk = AU.kk, mb = '#f0ece6', vein = '#c9c4bc', zt = 11.4;   // 第八版：桌面墊高，前面那隻桌腳兩邊才看得到底下的金條
-        for (let L2 = 0; L2 < 3; L2++) { const z0 = L2 * 3.4, alongU = L2 % 2 === 0;
+      case 'bf2': {   // 金條茶几（2×2）：第九版（審稿：桌面太高像餐桌、看不到金條）：四隻金色獅爪桌腳、一圈金色細桌框（中間空的），上面一片透明玻璃桌面（淡藍、邊上一條亮的反光），從上面看得到底下三層金條（兩根一層、一層橫一層直，每根外面一圈暗金、頂面中間一條亮金，兩根中間一條暗縫）；玻璃上一張藍色鈔票當杯墊、上面一杯咖啡；閃光兩顆
+        const gd = AU.d, gl = AU.l, gk = AU.k, gkk = AU.kk, zt = 8.4;
+        for (let L2 = 0; L2 < 3; L2++) { const z0 = L2 * 2.4, alongU = L2 % 2 === 0;
+          alongU ? B(.48, .94, 1.52, 1.02, z0, z0 + 2.3, gkk, { grain: false }) : B(.94, .48, 1.02, 1.52, z0, z0 + 2.3, gkk, { grain: false });   // 兩根金條中間的暗縫
           for (let i = 0; i < 2; i++) { const g0 = .48 + i * .54, [u0, v0, u1, v1] = alongU ? [.48, g0, 1.52, g0 + .46] : [g0, .48, g0 + .46, 1.52];
-            const br = GB(u0, v0, u1, v1, z0, z0 + 3.3); T(br, u0, v0, u1, v1, gkk); T(br, u0 + .06, v0 + .06, u1 - .06, v1 - .06, gk); alongU ? T(br, u0 + .2, v0 + .14, u1 - .2, v1 - .14, gl) : T(br, u0 + .14, v0 + .2, u1 - .14, v1 - .2, gl);
-            ['+v', '+u'].forEach(fc => { const [a0, a1] = fc === '+v' ? [u0, u1] : [v0, v1]; D(br, fc, a0, a1, z0, z0 + .6, gkk); D(br, fc, a0, a0 + .08, z0, z0 + 3.3, gkk); D(br, fc, a0 + .08, a1, z0 + 2.6, z0 + 3.3, gl); }); } }
+            const br = GB(u0, v0, u1, v1, z0, z0 + 2.3); T(br, u0, v0, u1, v1, gkk); T(br, u0 + .06, v0 + .06, u1 - .06, v1 - .06, gk); alongU ? T(br, u0 + .2, v0 + .14, u1 - .2, v1 - .14, gl) : T(br, u0 + .14, v0 + .2, u1 - .14, v1 - .2, gl);
+            ['+v', '+u'].forEach(fc => { const [a0, a1] = fc === '+v' ? [u0, u1] : [v0, v1]; D(br, fc, a0, a1, z0, z0 + .6, gkk); D(br, fc, a0, a0 + .08, z0, z0 + 2.3, gkk); D(br, fc, a0 + .08, a1, z0 + 1.7, z0 + 2.3, gl); }); } }
         [[.06, .06], [W - .24, .06], [.06, H - .24], [W - .24, H - .24]].forEach(([u, v]) => paw(u, v, .18, zt - 1));
-        const ap = GB(.04, .04, W - .04, H - .04, zt - 1, zt); D(ap, '+v', .04, W - .04, zt - .4, zt, gl);
-        const tp = B(.02, .02, W - .02, H - .02, zt, zt + 1.6, mb, { grain: false, topPanel: true }); D(tp, '+v', .02, W - .02, zt + .8, zt + 1.6, '#ffffff'); D(tp, '+u', .02, H - .02, zt, zt + 1.6, '#dcd6cc');   // topPanel：桌面一定最後畫（不然金條會畫到桌面上面）
-        [[.3, .4, .9, .46], [1.1, 1.3, 1.8, 1.36], [.5, 1.5, .9, 1.56], [1.2, .7, 1.5, .76]].forEach(([u0, v0, u1, v1]) => T(tp, u0, v0, u1, v1, vein));
-        const bill = B(1.05, .42, 1.65, .74, zt + 1.6, zt + 1.7, '#8fb4d8', { grain: false, topPanel: true }); T(bill, 1.05, .42, 1.65, .5, '#6e96c0'); T(bill, 1.42, .52, 1.58, .66, '#c8dcec');
-        const cp = B(1.22, .48, 1.42, .68, zt + 1.7, zt + 3.6, '#fbf9f4', { grain: false, topPanel: true }); T(cp, 1.25, .51, 1.39, .65, '#6e4a30');
-        sparkle([[.15, H - .04, zt - 1], [W - .04, H - .3, zt - 1], [1.3, 1.52, 5]]);
+        [[.04, .04, W - .04, .16], [.04, H - .16, W - .04, H - .04], [.04, .16, .16, H - .16], [W - .16, .16, W - .04, H - .16]].forEach(([u0, v0, u1, v1]) => { const fr = GB(u0, v0, u1, v1, zt - 1, zt); T(fr, u0, v0, u1, v1, gl); });   // 一圈金色細桌框，中間空的
+        const gs = B(.02, .02, W - .02, H - .02, zt, zt + .8, '#cfe6ee', { grain: false, glass: true, frost: .22, topPanel: true }); T(gs, .1, .1, .5, .16, '#ffffff'); T(gs, .1, .16, .16, .5, '#ffffff');   // 玻璃桌面（topPanel：一定最後畫，底下的金條透上來）
+        const bill = B(1.05, .42, 1.65, .74, zt + .8, zt + .9, '#8fb4d8', { grain: false, topPanel: true }); T(bill, 1.05, .42, 1.65, .5, '#6e96c0'); T(bill, 1.42, .52, 1.58, .66, '#c8dcec');
+        const cp = B(1.22, .48, 1.42, .68, zt + .9, zt + 2.8, '#fbf9f4', { grain: false, topPanel: true }); T(cp, 1.25, .51, 1.39, .65, '#6e4a30');
+        sparkle([[.15, H - .04, zt - 1], [W - .04, .15, zt - 1]]);
         break;
       }
-      case 'bf5': {   // 金招財貓（1×1）：紅絨坐墊（金邊）上坐一尊大金招財貓——圓頭、紅色耳朵裡、瞇瞇眼、紅臉頰、粉鼻子、金鬍鬚；紅項圈掛一顆金鈴鐺；右手（畫面右邊）抱一枚寫了字的金小判；左手（畫面左邊）舉起來一直招（動畫：照魚缸、櫻花那套，'mask' 那一次把手揮的範圍塗綠色，動起來的那一層只畫在綠色那幾顆上）；第八版：坐墊下加一塊金色雕花底座，閃光四顆（都不在揮手的範圍裡）
+      case 'bf5': {   // 金招財貓（1×1）：紅絨坐墊（金邊）上坐一尊大金招財貓——圓頭、紅色耳朵裡、瞇瞇眼、紅臉頰、粉鼻子、金鬍鬚；紅項圈掛一顆金鈴鐺；右手（畫面右邊）抱一枚寫了字的金小判；左手（畫面左邊）舉起來一直招（動畫：照魚缸、櫻花那套，'mask' 那一次把手揮的範圍塗綠色，動起來的那一層只畫在綠色那幾顆上）；第八版：坐墊下加一塊金色雕花底座，閃光兩顆（都不在揮手的範圍裡）
         const pd = GB(.08, .08, .92, .92, 0, 1.6); carve(pd, AUF, { motif: 'none' });
         const cushion = B(.12, .12, .88, .88, 1.6, 3.6, '#7a2232', { grain: false }); T(cushion, .12, .12, .88, .2, '#94384a'); D(cushion, '+v', .12, .88, 1.6, 2.2, '#561622'); ['+v', '+u'].forEach(fc => D(cushion, fc, .12, .88, 3, 3.6, AU.d));
         FN(.5, .5, 3.6, 26, (x, a, b2) => bufO(x, a, b2, put => catBody(put), '#5e3c10'));
         parts.push({ t: 'fn', u0: .52, v0: .52, u1: .53, v1: .53, z0: 3.6, z1: 29, u: .53, v: .53, z: 3.6, draw: (x, a, b2, n2, P) => {   // 舉起來的那隻手：'mask' 時塗綠色（會動的範圍）、動畫的底圖不畫、其他時候畫舉直的樣子；位置跟身體同一個點
           const q = P(.5, .5, 3.6).map(Math.round); if (TANK_MODE === 'mask') { x.fillStyle = '#00ff00'; x.fillRect(q[0] - 12, q[1] - 25, 13, 18); return; } if (TANK_MODE === 'empty') return;
           bufO(x, q[0], q[1], put => catPaw(put, 0), '#5e3c10'); } });
-        sparkle([[.5, .5, 3.6, 6, -22], [.5, .5, 3.6, 8, -11], [.5, .5, 3.6, 3, -4], [.9, .9, 1.6]]);
+        sparkle([[.5, .5, 3.6, 6, -22], [.9, .9, 1.6]]);
         break;
       }
-      case 'bf6': {   // 金葉盆栽（1×1）：第八版：金色圓盆（左上亮右下暗、盆緣一圈亮金、盆身一圈浮雕框），一根深褐樹幹，頂上一團葉子，一半以上是金箔葉（亮金、暗金兩階、兩顆兩顆一片），其他深綠；閃光三顆
+      case 'bf6': {   // 金葉盆栽（1×1）：第八版：金色圓盆（左上亮右下暗、盆緣一圈亮金、盆身一圈浮雕框），一根深褐樹幹，頂上一團葉子，一半以上是金箔葉（亮金、暗金兩階、兩顆兩顆一片），其他深綠；閃光兩顆
         const pt = GB(.26, .26, .74, .74, 0, 5); T(pt, .26, .26, .74, .34, AU.l); D(pt, '+v', .26, .74, 0, .7, AU.k); carve(pt, AUF, { motif: 'none' });
         const rim = GB(.22, .22, .78, .78, 5, 5.8, AU.l); T(rim, .28, .28, .72, .72, '#5e3c22');
         B(.46, .46, .54, .54, 5.8, 12.6, '#6e4528'); B(.5, .48, .54, .52, 5.8, 12.6, '#5a3820');
         FN(.5, .5, 11.6, 16, (x, a, b2) => bufO(x, a, b2, put => { const cl = [[0, -6, 6], [-4, -4, 4], [4, -4, 4], [-2, -10, 3.6], [3, -10, 3.4]];
           for (let dy = -15; dy <= 1; dy++) for (let dx = -10; dx <= 10; dx++) { const m = Math.min(...cl.map(([cx, cy, r]) => Math.hypot(dx - cx, (dy - cy) * 1.1) / r)); if (m > 1) continue; const lt = dx + dy + 6, gold = hash((dx + 20) >> 1, (dy + 40) >> 1) > .4;   /* 第八版：金葉一半以上，兩顆兩顆一片 */
             put(dx, dy, gold ? (lt < -4 ? AU.h : lt < 2 ? AU.l : lt < 8 ? AU.d : AU.k) : m > .78 && lt > 0 ? '#1f4a2a' : lt < -5 ? '#4f7a46' : '#2f5e36'); } }, '#1a3020'));
-        sparkle([[.5, .5, 11.6, -4, -14], [.5, .5, 11.6, 5, -8], [.3, .74, 3]]);
+        sparkle([[.5, .5, 11.6, -4, -14], [.3, .74, 3]]);
         break;
       }
-      case 'bf7': {   // 塞爆的保險箱（1×1，四個方向，正面朝 +v）：第八版：整個亮金大保險箱（四隻金色獅爪短腳、頂面亮一階、兩側浮雕框、正面上緣一塊暗金銘牌），門往左打開九十度立著（門裡面那面朝 +u：一圈銀色螺栓、一個銀色轉盤密碼鎖、一根亮金把手）；箱子裡面是暗的，兩層：下層一疊金條、上層一堆金幣，還多到從門口掉出來幾枚在地上；閃光四顆
+      case 'bf7': {   // 塞爆的保險箱（1×1，四個方向，正面朝 +v）：第八版：整個亮金大保險箱（四隻金色獅爪短腳、頂面亮一階、兩側浮雕框、正面上緣一塊暗金銘牌），門往左打開九十度立著（門裡面那面朝 +u：一圈銀色螺栓、一個銀色轉盤密碼鎖、一根亮金把手）；箱子裡面是暗的，兩層：下層一疊金條、上層一堆金幣，還多到從門口掉出來幾枚在地上；閃光兩顆
         const ir = AU.d, il = AU.l, ik = '#141418', gd = AU.d, gl = AU.l;
         [[.12, .12], [.78, .12], [.12, .48], [.78, .48]].forEach(([u, v]) => paw(u, v, .1, 1));
         const bd = GB(.08, .08, .92, .6, 1, 17, ir); T(bd, .08, .08, .92, .16, AU.h); D(bd, '+v', .08, .92, 16.2, 17, il); carve(bd, ['+u', '-u', '-v'], { motif: 'none' });
@@ -4897,10 +4899,10 @@
           glow: x => { if (!gP) return; x.save(); x.globalCompositeOperation = 'lighter'; clipPts(x, [gP(.18, .6, 2.4), gP(.82, .6, 2.4), gP(.82, .6, 14.2), gP(.18, .6, 14.2)]); const [ga, gb] = gP(.5, .6, 6); const gr = x.createRadialGradient(ga, gb, 0, ga, gb, 14); gr.addColorStop(0, 'rgba(255,214,120,.38)'); gr.addColorStop(1, 'rgba(255,214,120,.04)'); x.fillStyle = gr; x.fillRect(ga - 16, gb - 16, 32, 32); x.restore();
             for (let z = 2; z < 15; z += 1) { const q = gP(.165, .6, z).map(Math.round); x.fillStyle = 'rgba(255,226,150,.5)'; x.fillRect(q[0], q[1], 1, 1); }
             } }); }
-        sparkle([[.1, .6, 17], [.9, .1, 17], [.5, .82, 0, 2, -1], [.16, 1, 12]]);
+        sparkle([[.1, .6, 17], [.5, .82, 0, 2, -1]]);
         break;
       }
-      case 'bf8': {   // 金紋絨毯（3×2，地板層；第八版：金色為主）：外圈一條款式色絨布細邊（酒紅／墨綠），往內一圈寬的金色花邊（一串亮金小珠、兩條暗金細線），中間滿版金色菱格花紋、正中一個大金色團花、四個角各一塊金色角花，花紋中間露出款式色的底；一顆一顆反推回地毯座標畫；晚上金色那幾顆留一層反光
+      case 'bf8': {   // 金紋地毯（3×2，地板層；第八版金色為主；第九版審稿：金紋太滿）：外圈一條款式色絨布細邊（酒紅／墨綠），往內一圈寬的金色花邊（一串亮金小珠、兩條暗金細線），中間露出款式色的絨布底，正中一個大金色菱形團花；一顆一顆反推回地毯座標畫；晚上金色那幾顆留一層反光
         const vel = f.colors[c].sw, vl = sh(vel, .1), vd = sh(vel, -.18), gpx = [];
         parts.push({ t: 'fn', u0: 0, v0: 0, u1: W, v1: H, z0: 0, z1: .6, u: W / 2, v: H / 2, z: 0, draw: (x, a, b2, n2, P) => { gpx.length = 0;
           const O = P(0, 0, .6), Eu = P(1, 0, .6), Ev = P(0, 1, .6), au = Eu[0] - O[0], bu = Eu[1] - O[1], av = Ev[0] - O[0], bv = Ev[1] - O[1], det = au * bv - av * bu;
@@ -4909,17 +4911,15 @@
             if (u < 0 || v < 0 || u > W || v > H) continue; const ed = Math.min(u, v, W - u, H - v), lt = u + v < 1.6 ? 1 : u + v > 3.4 ? -1 : 0; let col, g = 0;
             if (ed < .04) col = vd; else if (ed < .12) col = vel;
             else if (ed < .36) { const p = (Math.min(v, H - v) <= Math.min(u, W - u) ? u : v) * 6, bead = Math.hypot(p - Math.round(p), (ed - .24) * 6) < .3; g = 1; col = ed < .16 || ed >= .32 ? AU.k : bead ? (lt > 0 ? AU.h : AU.l) : AU.d; }
-            else { const cu = Math.abs(u - W / 2), cv = Math.abs(v - H / 2), m = cu / 1 + cv / .62, cq = (W / 2 - .36 - cu) / .5 + (H / 2 - .36 - cv) / .36, la = ((u + v) * 2.6) % 1, lb = ((u - v + 10) * 2.6) % 1;
+            else { const cu = Math.abs(u - W / 2), cv = Math.abs(v - H / 2), m = cu / 1 + cv / .62;
               if (m < 1) { g = 1; col = m < .22 ? AU.h : m >= .56 && m < .7 ? vel : m >= .84 ? AU.k : lt > 0 ? AU.l : AU.d; }
-              else if (cq < 1) { g = 1; col = cq >= .62 && cq < .76 ? vel : lt > 0 ? AU.l : AU.d; }
-              else if (la < .22 || lb < .22) { g = 1; col = la < .22 && lb < .22 ? AU.l : AU.d; }
               else col = lt > 0 ? vl : lt < 0 ? vd : vel; }
             if (g) gpx.push([sx, sy]); x.fillStyle = col; x.fillRect(sx, sy, 1, 1); } },
           glow: x => { x.save(); x.globalCompositeOperation = 'lighter'; x.fillStyle = 'rgba(255,207,106,.22)'; gpx.forEach(([sx, sy]) => x.fillRect(sx, sy, 1, 1)); x.restore(); } });
-        sparkle([[W / 2, H / 2, .6], [.24, .24, .6], [W - .24, H - .24, .6]]);
+        sparkle([[W / 2, H / 2, .6], [.24, H - .24, .6]]);
         break;
       }
-      case 'bf9': {   // 金馬桶（靠牆、正面朝 +v；跟白瓷馬桶 bath2 同一個形狀）：整個純金，水箱正面一枚亮金錢紋、兩側浮雕框；蓋子掀開靠在水箱前面（金色圓蓋、一圈暗金邊），座圈是白色的、裡面一點淺藍的水；第八版：閃光四顆
+      case 'bf9': {   // 金馬桶（靠牆、正面朝 +v；跟白瓷馬桶 bath2 同一個形狀）：整個純金，水箱正面一枚亮金錢紋、兩側浮雕框；蓋子掀開靠在水箱前面（金色圓蓋、一圈暗金邊），座圈是白色的、裡面一點淺藍的水；第九版：閃光兩顆
         const gd = AU.d, gl = AU.l, gk = AU.k;
         B(.3, .1, .7, .36, 0, 5, gk, { grain: false });
         const tk = GB(.2, .06, .8, .36, 5, 13.4); const tl = GB(.17, .04, .83, .38, 13.4, 14.6, gl); T(tl, .17, .04, .83, .09, gk); D(tk, '+v', .25, .37, 11.4, 12.2, AU.h); D(tk, '+v', .42, .58, 7.6, 10.4, gl); D(tk, '+v', .47, .53, 8.4, 9.6, gk); carve(tk, ['+u', '-u'], { motif: 'none' });
@@ -4929,10 +4929,10 @@
           const sr = (pts, lite, dark) => { const xs = pts.map(p => p[0]), mn = Math.min(...xs), w = Math.max(...xs) - mn; poly(g, pts, lite); g.save(); g.beginPath(); g.rect(mn + w * .58, -9999, 99999, 99999); g.clip(); poly(g, pts, dark); g.restore(); g.save(); g.beginPath(); g.rect(mn + w * .1, -9999, Math.max(1, w * .12), 99999); g.clip(); poly(g, pts, '#ffffff'); g.restore(); };
           sr(ring(Q, .5, .64, .3, .31, 9.4), '#f6f3ec', '#d8d2c6'); const hole = ring(Q, .5, .66, .19, .2, 9.4); poly(g, hole, '#b8c8cc'); g.save(); clipPts(g, hole); poly(g, ring(Q, .5, .7, .19, .19, 7.6), '#8cc4d4'); poly(g, ring(Q, .46, .72, .07, .05, 7.6), '#b8e0ea'); g.restore(); }) });
         parts.push({ t: 'fn', u0: .22, v0: .36, u1: .78, v1: .42, z0: 10, z1: 22, u: .5, v: .39, z: 15.6, draw: (x, a, b2, n2, P) => wallDisc(x, P, .5, .39, 15.6, 6.4, 6.4, (ex, ez, e, front) => e > .8 ? '#5e3c10' : !front ? gk : e > .5 ? (ex - ez < -.3 ? AU.h : ex - ez > .5 ? gk : gd) : gl) });
-        sparkle([[.5, .39, 21.4], [.2, .38, 14.6], [.3, .97, 4.4], [.8, .06, 9]]);
+        sparkle([[.5, .39, 21.4], [.2, .38, 14.6]]);
         break;
       }
-      case 'bf10': {   // 金枝吊燈（2×2，掛天花板，跟水晶吊燈同一個掛法）：天花板垂下一條兩顆寬的金鍊到金頂蓋、一根金色中柱（下面一顆金球）；第八版（更多金枝、更大）：下層八根金色彎枝（先往下彎、再往外往上翹，下緣一圈暗金），每根尾端一個金燈杯、一根白蠟燭、一顆亮黃燭火（晚上亮）；中間八根短的捲枝、上層六根往上捲的小枝，尾端各一顆亮金小球；沒有水晶（跟水晶吊燈 lamp8 分開）；正下方一大圈暖光照到茶几和沙發；閃光四顆
+      case 'bf10': {   // 金枝吊燈（2×2，掛天花板，跟水晶吊燈同一個掛法）：天花板垂下一條兩顆寬的金鍊到金頂蓋、一根金色中柱（下面一顆金球）；第八版（更多金枝、更大）：下層八根金色彎枝（先往下彎、再往外往上翹，下緣一圈暗金），每根尾端一個金燈杯、一根白蠟燭、一顆亮黃燭火（晚上亮）；中間八根短的捲枝、上層六根往上捲的小枝，尾端各一顆亮金小球；沒有水晶（跟水晶吊燈 lamp8 分開）；正下方一大圈暖光照到茶几和沙發；閃光三顆
         const gd = AU.d, gl = AU.l, gk = AU.k, cu = 1, cv = 1, flames = []; let lP = null;
         parts.push({ t: 'fn', u0: .1, v0: .1, u1: 1.9, v1: 1.9, z0: 26, z1: 44, u: cu, v: cv, z: 30, hit: hitR(.1, .1, 1.9, 1.9, 44), draw: (x, a, b2, n2, P) => { lP = P; flames.length = 0;
           const r2 = p => p.map(Math.round), top = r2(P(cu, cv, 44)), cap = r2(P(cu, cv, 39.6)), zc = 33, R0 = .9;
@@ -4955,53 +4955,54 @@
           glow: x => { flames.forEach(([bx, by]) => { x.save(); x.globalCompositeOperation = 'lighter'; const g2 = x.createRadialGradient(bx + .5, by + .5, 0, bx + .5, by + .5, 5); g2.addColorStop(0, 'rgba(255,220,140,.42)'); g2.addColorStop(1, 'rgba(255,220,140,0)'); x.fillStyle = g2; x.fillRect(bx - 5, by - 5, 11, 11); x.restore(); x.fillStyle = '#fff6d0'; x.fillRect(bx, by, 1, 1); });
             if (!lP) return; const [ga, gb] = lP(cu, cv, 9); x.save(); x.globalCompositeOperation = 'lighter'; x.translate(ga, gb); x.scale(1, .55); const gr = x.createRadialGradient(0, 0, 0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,206,120,.46)'); gr.addColorStop(.5, 'rgba(255,206,120,.2)'); gr.addColorStop(1, 'rgba(255,206,120,0)'); x.fillStyle = gr; x.fillRect(-64, -64, 128, 128); x.restore(); } });
         L(cu, cv, 33, 'chand'); L(cu, cv, 30, 'warm');
-        sparkle([[cu, cv, 39.6, -3, 0], [cu + .36 * Math.cos(Math.PI * .58), cv + .36 * Math.sin(Math.PI * .58), 40], [cu + .52, cv, 37.2], [cu, cv, 29, 0, 3]]);
+        sparkle([[cu, cv, 39.6, -3, 0], [cu + .36 * Math.cos(Math.PI * .58), cv + .36 * Math.sin(Math.PI * .58), 40], [cu, cv, 29, 0, 3]]);
         break;
       }
       // ---- 暴富系列補成整套（2026-12-17）：餐桌椅、書桌椅、床、床頭櫃；第八版（使用者：「西式全金暴發戶」「純金加劇」）：框、腳、椅背、床頭都是整塊亮金加浮雕，絨布只當坐墊、靠墊，大理石只當檯面 ----
       case 'bf11': case 'bf12': {   // 純金餐桌椅（4×3，直放橫放，跟北歐餐桌椅同一套擺法）／純金大班桌椅（3×2，四個方向，書桌靠牆在 -v、椅子在前面朝桌子，跟北歐書桌椅同一套擺法）
         const vel = f.colors[c].sw, vl = sh(vel, .16), vd = sh(vel, -.2), mb = '#f0ece6', vein = '#c9c4bc';
         const crest = (u, v, z, fp) => crestFN(u, v, z, 1, CREST_S, fp);   // 椅背頂的捲紋：椅背窄，用寬 9 的小款（第七版），加描邊跟椅背一樣寬
-        // 純金高背椅：四隻金色獅爪細腳、金色座框、款式色絨布坐墊；整片金色高椅背（浮雕框、一串小菱形），中間一小塊絨布；老闆椅多兩邊金扶手
+        // 純金高背椅：四隻金色獅爪細腳、金色座框、款式色絨布坐墊；金色高椅背（外框一圈兩顆寬的浮雕），正中一塊絨布軟包（正面背面都有）；老闆椅多兩邊金扶手
         const bfChair = (u, v, face, zB = 21, arms = false) => { const st0 = parts.length;
-          [[.12, .12], [.76, .12], [.12, .76], [.76, .76]].forEach(([a, b]) => paw(u + a, v + b, .12, 6));
-          GB(u + .1, v + .1, u + .9, v + .9, 6, 7.2);
+          const CH = { dk: -.3 };   // 第九版：椅子的金暗面比桌子暗一階，前後才分得開
+          [[.12, .12], [.76, .12], [.12, .76], [.76, .76]].forEach(([a, b]) => paw(u + a, v + b, .12, 6, CH));
+          GB(u + .1, v + .1, u + .9, v + .9, 6, 7.2, AU.d, CH);
           const cs = B(u + .14, v + .14, u + .86, v + .86, 7.2, 8.6, vel, { grain: false }); T(cs, u + .2, v + .2, u + .8, v + .8, vl); D(cs, '+v', u + .14, u + .86, 7.2, 7.8, vd);
           const ax = face === '+v' || face === '-v', bk = { '+v': v + .08, '-v': v + .78, '+u': u + .08, '-u': u + .78 }[face], lo = ax ? u : v;
-          const bb = ax ? GB(lo + .1, bk, lo + .9, bk + .14, 7.2, zB) : GB(bk, lo + .1, bk + .14, lo + .9, 7.2, zB); carve(bb, AUF);
-          const [p0, p1] = { '+v': [bk + .14, bk + .19], '-v': [bk - .05, bk], '+u': [bk + .14, bk + .19], '-u': [bk - .05, bk] }[face];   // 椅背中間那塊絨布貼在坐的那一面
-          const pn = ax ? B(lo + .34, p0, lo + .66, p1, 10.4, zB - 3.4, vel, { grain: false }) : B(p0, lo + .34, p1, lo + .66, 10.4, zB - 3.4, vel, { grain: false }); (ax ? ['+v', '-v'] : ['+u', '-u']).forEach(fc => D(pn, fc, lo + .34, lo + .66, zB - 4.4, zB - 3.4, vl));
-          if (arms) [[lo + .02, lo + .14], [lo + .86, lo + .98]].forEach(([a0, a1]) => { const ar = ax ? GB(a0, v + .2, a1, v + .86, 7.2, 12.4) : GB(u + .2, a0, u + .86, a1, 7.2, 12.4); ax ? T(ar, a0, v + .2, a1, v + .86, AU.l) : T(ar, u + .2, a0, u + .86, a1, AU.l); });
+          const bb = ax ? GB(lo + .1, bk, lo + .9, bk + .14, 7.2, zB, AU.d, CH) : GB(bk, lo + .1, bk + .14, lo + .9, 7.2, zB, AU.d, CH); carve(bb, AUF, { motif: 'none', ring: 2 });   // 第九版（審稿：前排椅背糊成一塊金板）：雕花只留外框一圈兩顆寬
+          const pan = (q0, q1) => { const pn = ax ? B(lo + .3, q0, lo + .7, q1, 10.2, zB - 3, vel, { grain: false }) : B(q0, lo + .3, q1, lo + .7, 10.2, zB - 3, vel, { grain: false }); (ax ? ['+v', '-v'] : ['+u', '-u']).forEach(fc => { D(pn, fc, lo + .3, lo + .7, zB - 4, zB - 3, vl); D(pn, fc, lo + .3, lo + .7, 10.2, 11, vd); }); };
+          pan(bk - .05, bk); pan(bk + .14, bk + .19);   // 椅背正中一塊絨布軟包（約一半），正面背面都有
+          if (arms) [[lo + .02, lo + .14], [lo + .86, lo + .98]].forEach(([a0, a1]) => { const ar = ax ? GB(a0, v + .2, a1, v + .86, 7.2, 12.4, AU.d, CH) : GB(u + .2, a0, u + .86, a1, 7.2, 12.4, AU.d, CH); ax ? T(ar, a0, v + .2, a1, v + .86, AU.l) : T(ar, u + .2, a0, u + .86, a1, AU.l); });
           const [cu, cv] = ax ? [lo + .5, bk + .07] : [bk + .07, lo + .5]; crest(cu, cv, zB, [bb.u0, bb.v0, bb.u1, bb.v1]);
           gid++; parts.slice(st0).forEach(p => { p.grp = gid; }); };
         if (k === 'bf11') {   // 餐桌：四隻金色獅爪桌腳、一圈金色雕花桌裙（浮雕框），白大理石長桌面（淡灰紋、前緣亮邊、下緣一條金色桌緣）；桌子正中一座三叉金燭台（米白蠟燭，晚上亮）；四張純金高背椅
           const zt = 13.2;
-          [[.6, .94], [W - .78, .94], [.6, H - 1.12], [W - .78, H - 1.12]].forEach(([u, v]) => paw(u, v, .16, zt - 7));
-          const tp = GB(.5, .88, W - .5, H - .88, zt - 7, zt); carve(tp, AUF, { motif: 'none' }); T(tp, .58, .96, W - .58, H - .96, mb);   // 金色桌裙＋桌緣一整塊，桌面鋪一塊白大理石（分成兩塊的話，桌上的燭台會讓前後順序繞圈，大理石被桌裙蓋掉）
+          [[.6, 1.04], [W - .78, 1.04], [.6, H - 1.22], [W - .78, H - 1.22]].forEach(([u, v]) => paw(u, v, .16, zt - 7));
+          const tp = GB(.5, .98, W - .5, H - .98, zt - 7, zt); carve(tp, AUF, { motif: 'none' }); T(tp, .58, 1.06, W - .58, H - 1.06, mb);   // 第九版：桌子跟椅子之間留一條縫   // 金色桌裙＋桌緣一整塊，桌面鋪一塊白大理石（分成兩塊的話，桌上的燭台會讓前後順序繞圈，大理石被桌裙蓋掉）
           [[.8, 1.0, 1.6, 1.05], [2.0, 1.5, 3.2, 1.55], [2.6, 1.08, 3.1, 1.13], [1.1, 1.8, 1.6, 1.85]].forEach(([u0, v0, u1, v1]) => T(tp, u0, v0, u1, v1, vein));
-          onTop([.46, .84, W - .46, H - .84], zt, 8, W / 2, 1.5, (x, a, b2, n2, P) => { const [bx, by] = P(W / 2, 1.5, zt).map(Math.round), R = (px, py, w, h, cc) => { x.fillStyle = cc; x.fillRect(bx + px, by + py, w, h); };   // 三叉金燭台（一張小圖，整張桌面當腳印）
+          onTop([.5, .98, W - .5, H - .98], zt, 8, W / 2, 1.5, (x, a, b2, n2, P) => { const [bx, by] = P(W / 2, 1.5, zt).map(Math.round), R = (px, py, w, h, cc) => { x.fillStyle = cc; x.fillRect(bx + px, by + py, w, h); };   // 三叉金燭台（一張小圖，整張桌面當腳印）
             R(-2, -1, 5, 1, AU.k); R(-2, -2, 5, 1, AU.d); R(-2, -2, 2, 1, AU.l); R(0, -5, 1, 3, AU.d); R(1, -5, 1, 3, AU.k); R(-3, -6, 7, 1, AU.d); R(-3, -6, 3, 1, AU.l);
             [-3, 0, 3].forEach(d => { R(d, -7, 1, 1, AU.d); R(d, -10, 1, 3, '#f6efe0'); R(d, -11, 1, 1, n2 ? '#fff4c0' : '#f2c94c'); }); });
           [-.23, 0, .23].forEach(du => L(W / 2 + du, 1.5, zt + 7.4, 'tiny'));
           bfChair(1, 0, '+v'); bfChair(2, 0, '+v'); bfChair(1, 2, '-v'); bfChair(2, 2, '-v');
-          sparkle([[.62, H - .9, zt - 1.2], [W - .62, H - .9, zt - 1.2], [1.5, .15, 22.4], [W / 2 + .26, 1.53, zt + 4.1], [.6, H - .96, 1.4]]);
+          sparkle([[1.5, .15, 21, 0, -4], [2.5, .15, 21, 0, -4], [1.5, 2.85, 21, 0, -4]]);   // 第九版：大件三顆，放在椅背最高的捲紋上
         } else {   // 大班桌：整張金（兩邊雕花抽屜櫃、每格浮雕框和一顆金把手、底下金色獅爪腳、中間雕花擋板），金桌面中間鋪一塊白大理石；桌上一盞金色檯燈（米白燈罩，晚上亮）、一台計算機；前面一張純金老闆椅（絨布坐墊、金扶手）
           const zt = 13;
-          [[.06, .96], [W - .96, W - .06]].forEach(([u0, u1]) => { [[u0 + .04, .12], [u1 - .2, .12], [u0 + .04, .74], [u1 - .2, .74]].forEach(([u, v]) => paw(u, v, .16, 1.4));
-            const pd = GB(u0, .08, u1, .94, 1.4, zt - 1); [[1.4, 6.6], [6.6, zt - 1]].forEach(([z0, z1]) => carve(pd, '+v', { a0: u0, a1: u1, z0, z1, motif: 'none', knobs: [[(u0 + u1) / 2, (z0 + z1) / 2 + .5]] })); carve(pd, ['+u', '-u', '-v']); });
+          [[.06, .96], [W - .96, W - .06]].forEach(([u0, u1]) => { [[u0 + .04, .12], [u1 - .2, .12], [u0 + .04, .66], [u1 - .2, .66]].forEach(([u, v]) => paw(u, v, .16, 1.4));
+            const pd = GB(u0, .08, u1, .86, 1.4, zt - 1); [[1.4, 6.6], [6.6, zt - 1]].forEach(([z0, z1]) => carve(pd, '+v', { a0: u0, a1: u1, z0, z1, motif: 'none', knobs: [[(u0 + u1) / 2, (z0 + z1) / 2 + .5]] })); carve(pd, ['+u', '-u', '-v']); });
           const mp = GB(.96, .1, W - .96, .24, 4, zt - 1); carve(mp, ['+v', '-v']);
-          const tp = GB(.02, .04, W - .02, .98, zt - 1, zt); D(tp, '+v', .02, W - .02, zt - .4, zt, AU.l); T(tp, .3, .18, W - .3, .86, AU.l); T(tp, .38, .26, W - .38, .78, mb); T(tp, .7, .4, 1.4, .44, vein);
-          onTop([.02, .04, W - .02, .98], zt, 8, .33, .33, (x, a, b2, n2, P) => { const [bx, by] = P(.33, .33, zt).map(Math.round), R = (px, py, w, h, cc) => { x.fillStyle = cc; x.fillRect(bx + px, by + py, w, h); };   // 金色檯燈、計算機（一張小圖，整張桌面當腳印）
-            const cq = [P(W - .72, .44, zt + .7), P(W - .4, .44, zt + .7), P(W - .4, .8, zt + .7), P(W - .72, .8, zt + .7)]; poly(x, cq, '#3d3a38'); poly(x, [P(W - .68, .48, zt + .7), P(W - .44, .48, zt + .7), P(W - .44, .56, zt + .7), P(W - .68, .56, zt + .7)], '#a8b89a');
-            [[.6, .64], [.68, .72]].forEach(([v0, v1]) => [W - .66, W - .56, W - .47].forEach(u0 => { const q = P(u0, (v0 + v1) / 2, zt + .7).map(Math.round); x.fillStyle = '#c3c8c9'; x.fillRect(q[0], q[1], 1, 1); }));
+          const tp = GB(.02, .04, W - .02, .9, zt - 1, zt); D(tp, '+v', .02, W - .02, zt - .4, zt, AU.l); T(tp, .3, .16, W - .3, .8, AU.l); T(tp, .38, .24, W - .38, .72, mb); T(tp, .7, .4, 1.4, .44, vein);   // 第九版：桌子淺一點，跟老闆椅之間留一條縫
+          onTop([.02, .04, W - .02, .9], zt, 8, .33, .33, (x, a, b2, n2, P) => { const [bx, by] = P(.33, .33, zt).map(Math.round), R = (px, py, w, h, cc) => { x.fillStyle = cc; x.fillRect(bx + px, by + py, w, h); };   // 金色檯燈、計算機（一張小圖，整張桌面當腳印）
+            const cq = [P(W - .72, .4, zt + .7), P(W - .4, .4, zt + .7), P(W - .4, .76, zt + .7), P(W - .72, .76, zt + .7)]; poly(x, cq, '#3d3a38'); poly(x, [P(W - .68, .44, zt + .7), P(W - .44, .44, zt + .7), P(W - .44, .52, zt + .7), P(W - .68, .52, zt + .7)], '#a8b89a');
+            [[.56, .6], [.64, .68]].forEach(([v0, v1]) => [W - .66, W - .56, W - .47].forEach(u0 => { const q = P(u0, (v0 + v1) / 2, zt + .7).map(Math.round); x.fillStyle = '#c3c8c9'; x.fillRect(q[0], q[1], 1, 1); }));
             R(-2, -1, 4, 1, AU.k); R(-2, -2, 4, 1, AU.d); R(-2, -2, 2, 1, AU.l); R(0, -7, 1, 5, AU.d); R(-3, -10, 6, 3, '#f6efe0'); R(-3, -10, 2, 3, '#fbf7ec'); R(-3, -8, 6, 1, AU.d); });
           L(.33, .33, zt + 5.6, 'warm');
           bfChair(1.0, 1.02, '-v', 22, true);
-          sparkle([[.06, .98, zt], [W - .06, .98, zt], [.33, .33, zt + 5], [1.5, 1.1, 22.4]]);
+          sparkle([[1.5, 1.87, 22, 0, -4], [.06, .86, zt - 1], [W - .06, .86, zt - 1]]);   // 第九版：大件三顆（老闆椅的捲紋、兩邊抽屜櫃的上角）
         }
         break;
       }
-      case 'bf13': {   // 純金雕花大床（3×4，四個方向，床頭朝 -v，跟北歐平台床一樣大）：四隻金色獅爪腳、金床框；白床墊、白被子、兩顆白枕頭；床尾一條款式色絨布床旗；金色雕花床尾板（浮雕框、一排渦捲，頂上一條亮金橫桿、兩端金球）；第八版：高高的圓拱床頭整片亮金（沿著拱一圈浮雕框、裡面一排排渦捲雕花），拱頂一大朵兩倍大的捲紋；閃光五顆；睡著的朋友照一般的床畫（床面高 10.8）
+      case 'bf13': {   // 純金雕花大床（3×4，四個方向，床頭朝 -v，跟北歐平台床一樣大）：四隻金色獅爪腳、金床框；白床墊、白被子、兩顆白枕頭；床尾一條款式色絨布床旗；金色雕花床尾板（浮雕框、一排渦捲，頂上一條亮金橫桿、兩端金球）；第八版：高高的圓拱床頭整片亮金（沿著拱一圈浮雕框、裡面一排排渦捲雕花），拱頂一朵捲紋（第九版：一倍大、兩個上角各一朵往外往下捲的小捲草），正中一塊絨布軟包；閃光三顆；睡著的朋友照一般的床畫（床面高 10.8）
         const vel = f.colors[c].sw, vl = sh(vel, .16), vd = sh(vel, -.22), wh = '#f6f3ec';
         [[.08, .28], [W - .32, .28], [.08, H - .3], [W - .32, H - .3]].forEach(([u, v]) => paw(u, v, .24, 2.2));
         const fr = GB(.06, .26, W - .06, H - .26, 2.2, 5); D(fr, '+v', .06, W - .06, 4.4, 5, AU.l);
@@ -5014,9 +5015,11 @@
         crestFN(W / 2, H - .16, 12.2, 1, CREST, [.0, H - .28, W, H - .04]);
         const zh = 16, v0 = .04, v1 = .26, arch = u => { const t = (u - .02) / (W - .04); return zh + 13 * Math.sqrt(Math.max(0, 1 - ((t - .5) / .5) ** 2)); };
         GB(.02, v0, W - .02, v1, 2.2, zh);
-        const Wp = Math.round((W - .04) * 12), hbM = (ia, iz) => { if (ia < 0 || ia >= Wp) return false; const u = .02 + (ia + .5) / 12, top = Math.floor(arch(u)), tN = Math.min(Math.floor(arch(u - 1 / 12)), Math.floor(arch(u + 1 / 12))); if (iz < 3 || iz > top - 2) return false;   // 床頭的浮雕：一圈框沿著拱、裡面一排排渦捲（ia 從左一顆一顆、iz 是高度）
-          if (ia === 2 || ia === Wp - 3) return true; if (ia < 2 || ia > Wp - 3) return false; if (iz === 3 || (iz <= top - 2 && iz >= Math.min(top, tN) - 2)) return true;
-          if (ia < 5 || ia > Wp - 6 || iz < 6 || iz > top - 5) return false; const a = (ia - 5) % 10, b = (zh + 12 - iz) % 5; return a < 9 && b < 4 && AU_SC[b][a] === 'Y'; };
+        const Wp = Math.round((W - .04) * 12), pa0 = Math.round(Wp * .24), pa1 = Wp - 1 - pa0, pz0 = 6, pz1 = zh + 5, inPan = (ia, iz) => ia > pa0 && ia < pa1 && iz > pz0 && iz < pz1;   // 第九版：床頭正中一塊絨布軟包（約一半），外面一圈凸起的金框
+        const hbM = (ia, iz) => { if (ia < 0 || ia >= Wp) return 0; const u = .02 + (ia + .5) / 12, top = Math.floor(arch(u)), tN = Math.min(Math.floor(arch(u - 1 / 12)), Math.floor(arch(u + 1 / 12))); if (iz < 3 || iz > top - 2) return 0;   // 床頭的雕花：一圈凸起的框沿著拱、軟包外一圈框，其他地方刻 S 形捲草（ia 從左一顆一顆、iz 是高度）
+          if (ia === 2 || ia === Wp - 3) return 1; if (ia < 2 || ia > Wp - 3) return 0; if (iz === 3 || (iz <= top - 2 && iz >= Math.min(top, tN) - 2)) return 1;
+          if (((ia === pa0 || ia === pa1) && iz >= pz0 && iz <= pz1) || ((iz === pz0 || iz === pz1) && ia >= pa0 && ia <= pa1)) return 1; if (inPan(ia, iz)) return 0;
+          if (ia < 4 || ia > Wp - 5 || iz < 5 || iz > top - 4) return 0; const a = (ia - 4) % 8, b = (zh + 12 - iz) % 5; return b < 4 ? ({ K: 2, L: 3 })[AU_SC[b][a]] || 0 : 0; };
         let fronts = [];
         parts.push({ t: 'fn', u0: .02, v0, u1: W - .02, v1, z0: zh, z1: zh + 14, u: W / 2, v: (v0 + v1) / 2, z: zh, draw: (x, a3, b3, n2, P) => { const N = 40, ps = [], dep = pts => pts.reduce((m, q) => m + q[1], 0) / pts.length; fronts = [];   // 圓拱：照拱的高度一段一段畫（頂面看坡度決定亮暗、正面一條亮金沿著拱）
           const vis = P(W / 2, v1 + .3, zh)[1] > P(W / 2, v1, zh)[1], dir = P(W - .02, v1, zh)[0] > P(.02, v1, zh)[0], lit = (P(W - .02, v1, zh)[1] - P(.02, v1, zh)[1]) * (dir ? 1 : -1) > 0, fc = lit ? AU.d : sh(AU.d, -.16);
@@ -5027,22 +5030,25 @@
             ps.push({ pts: [P(ua, v0, zh), P(ua, v0, za), P(ub, v0, zc), P(ub, v0, zh)], col: AU.k, d: dep([P(ua, v0, 0), P(ub, v0, 0)]) - .01 }); }
           ps.sort((p1, p2) => p1.d - p2.d).forEach(q => poly(x, q.pts, q.col));
           if (!vis) return; const mk = (ia, iz) => hbM(dir ? ia : Wp - 1 - ia, iz);
-          for (let ia = 0; ia < Wp; ia++) for (let iz = 3; iz < zh + 13; iz++) { const ra = dir ? ia : Wp - 1 - ia, q = P(.02 + (ra + .5) / 12, v1, iz + .5).map(Math.round); auEmboss(x, q[0], q[1], (i, j) => mk(i, -j), ia, -iz, lit); } },
+          for (let ia = 0; ia < Wp; ia++) for (let iz = 3; iz < zh + 13; iz++) { const ra = dir ? ia : Wp - 1 - ia, q = P(.02 + (ra + .5) / 12, v1, iz + .5).map(Math.round);
+            if (inPan(ra, iz)) { const t1 = ((ra + iz) % 4 + 4) % 4 === 0 && ((ra - iz) % 4 + 4) % 4 === 0; x.fillStyle = t1 ? vd : ra + (pz1 - iz) < pa0 + 6 ? vl : vel; x.fillRect(q[0], q[1], 1, 1); continue; }   // 軟包：拉扣一顆一顆、左上角亮一點
+            auEmboss(x, q[0], q[1], (i, j) => mk(i, -j), ia, -iz, lit); } },
           glow: x => { x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .34; fronts.forEach(fp => poly(x, fp, '#ffcf6a')); x.restore(); } });
-        crestFN(W / 2, v1, zh + 13, 2, CREST, [.02, v0, W - .02, v1]);
-        sparkle([[W / 2, v1, zh + 19.4], [.15, H - .16, 14], [W - .15, H - .16, 14], [.3, v1, zh + 6], [W - .3, v1, zh + 6]]);
+        const zq = arch(.24) - 1.4;   // 第九版（審稿：兩邊捲得像一對牛角）：頂上的捲紋縮成一倍大，最高點只留正中間；兩個上角各貼一朵往外、往下捲的小捲草
+        crestFN(W / 2, v1, zh + 13, 1, CREST, [.02, v0, W - .02, v1]); crestFN(.24, v1, zq, 1, ['.YYY', 'Y...', 'Y.L.', '.YY.'], [.02, v0, W - .02, v1]); crestFN(W - .24, v1, zq, 1, ['YYY.', '...Y', '.L.Y', '.YY.'], [.02, v0, W - .02, v1]);
+        sparkle([[W / 2, v1, zh + 13, 0, -4], [.24, v1, zq, -1, -5], [W - .24, v1, zq, 1, -5]]);
         break;
       }
-      case 'bf14': {   // 純金床頭櫃（1×1，四個方向，正面朝 +v；配純金雕花大床）：四隻金色獅爪短腳；整個金色雕花櫃身（正面兩格抽屜，各一圈浮雕框、一顆金把手；兩側浮雕框），白大理石檯面（灰紋、前緣亮邊），檯面上一個金色小鬧鐘；閃光三顆
+      case 'bf14': {   // 純金床頭櫃（1×1，四個方向，正面朝 +v；配純金雕花大床）：四隻金色獅爪短腳；整個金色雕花櫃身（正面兩格抽屜，各一圈浮雕框、一顆金把手；兩側浮雕框），白大理石檯面（灰紋、前緣亮邊），檯面上一個金色小鬧鐘；第九版：抽屜面是絨布；閃光兩顆
         const zt = 12.4;
         [[.12, .14], [.74, .14], [.12, .74], [.74, .74]].forEach(([u, v]) => paw(u, v, .12, 2.4));
-        const bx = GB(.1, .12, .9, .9, 2.4, zt - 1.2); [[2.4, 6.6], [6.6, zt - 1.2]].forEach(([z0, z1]) => carve(bx, '+v', { a0: .1, a1: .9, z0, z1, motif: 'none', knobs: [[.5, (z0 + z1) / 2 + .5]] })); carve(bx, ['+u', '-u', '-v'], { motif: 'none' });
+        const bx = GB(.1, .12, .9, .9, 2.4, zt - 1.2); [[2.4, 6.6], [6.6, zt - 1.2]].forEach(([z0, z1]) => { D(bx, '+v', .24, .76, z0 + 1, z1 - 1, f.colors[c].sw); D(bx, '+v', .24, .76, z1 - 1.6, z1 - 1, sh(f.colors[c].sw, .14)); carve(bx, '+v', { a0: .1, a1: .9, z0, z1, motif: 'none', knobs: [[.5, (z0 + z1) / 2 + .5]] }); }); carve(bx, ['+u', '-u', '-v'], { motif: 'none' });   // 第九版：抽屜面是絨布，外面一圈金框
         const tp = B(.06, .08, .94, .94, zt - 1.2, zt, '#f0ece6', { grain: false }); D(tp, '+v', .06, .94, zt - .6, zt, '#ffffff'); D(tp, '+u', .08, .94, zt - 1.2, zt, '#dcd6cc');
         [[.2, .3, .62, .36], [.4, .58, .84, .64], [.18, .72, .4, .78]].forEach(([u0, v0, u1, v1]) => T(tp, u0, v0, u1, v1, '#b8b0a2'));
         // 檯面上一個金色小鬧鐘（第六版：跟豪華款大理石床頭櫃 store12 的檯燈分開）：頂上兩顆鈴（中間一根小鎚）、白鐘面、黑指針、兩隻小腳；腳印範圍跟檯面一樣大，前後順序才不會跟四隻腳打結（第五版的玻璃小物就是這樣被蓋掉）
         const CLK = ['GG.L.GG', '.gGGGg.', 'gWWkWWg', 'gWWkkWg', 'gWWWWWg', '.gGGGg.', 'k.....k'], CC = { g: AU.k, G: AU.d, W: '#fbf7ec', k: '#3a3330', L: AU.l };
         parts.push({ t: 'fn', u0: .06, v0: .08, u1: .94, v1: .94, z0: zt, z1: zt + 6, u: .5, v: .46, z: zt, draw: (x, a, b2) => bufO(x, Math.round(a), Math.round(b2), put => { CLK.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 3, j - 6, CC[ch]); })); put(-3, -6, AU.h); }, AU.o) });
-        sparkle([[.5, .46, zt, -3, -7], [.1, .9, zt - 1.2], [.9, .12, 6]]);
+        sparkle([[.5, .46, zt, -3, -7], [.1, .9, zt - 1.2]]);
         break;
       }
       case 'ot15': {   // 救生員高腳監視椅（1×1，四個方向，正面朝 +v）：白漆木頭高腳椅，四根直腳、正面一道爬梯（三根橫桿，中間那根加寬當踏板）、兩邊和後面各一根斜撐；椅面 17、矮扶手、椅背上一條款式色（紅／藍）；椅背中間一根白桿撐一把小陽傘（八片，款式色跟白色一片一片交錯）；右邊（+u）掛一個救生圈（橘紅、四段白）。救生員 st3、st8 會走到正面那格爬上去坐（見 xiaodao-staff.js）
