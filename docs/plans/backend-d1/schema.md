@@ -24,6 +24,7 @@
 | Tickets | `tickets` | 0003 | 主鍵 `(booking_id, seat)` |
 | Reviews | `reviews` | 0003 | |
 | Washes、Cleans、Farms、Wifis、Zaocans、Desserts、Stacks、Ships、Mines、Fishes、Gongde | `work_logs` | 0004 | 多一欄 `game`；共同欄位（`line_id`、`device`、`at`、`total`、`grade`、`mode`、`ms`）拉成欄，其他放 `data` JSON，key 照原本的欄位標題；0011 多一個索引給擋重送用（遊戲＋手機＋時間） |
+| （新後端才有） | `earned_base`、`board_month`、`titles` | 0015 | 月榜和打工王稱號（2026-12-17）：月初的錢包底、這個月的最佳成績、稱號。試算表沒有對應的分頁，退回舊後端會不見，見 `worker/README.md`「月榜」 |
 | Board | `board_best`、`board_cache` | 0004 | 不再記「讀到第幾列」；匯入時 `sheets2sql.mjs` 用同一套比法從整份紀錄（含封存的）重算；寫紀錄時順手更新每人每遊戲的最佳成績，`best` JSON 形狀跟現在 `BOARD_SOURCES` 算出來的一樣 |
 | 封存的舊紀錄（另一份試算表，`archiveLogs()` 搬過去的） | `work_logs` | 0004 | 匯入時一起匯，D1 有 500 MB，不用再封存 |
 | Bonuses、BonusClaims | `bonuses`、`bonus_claims` | 0005 | 主鍵 `(code, device)`＝一台裝置只能領一次 |

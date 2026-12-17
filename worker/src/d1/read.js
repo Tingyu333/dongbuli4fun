@@ -1,6 +1,7 @@
 // 新後端：只讀的請求（2026-12-13，第一批；股市、紀念幣、運動的行情搬到 stock.js、coin.js、sport.js）。資料從 D1 撈，怎麼算用 rules.gen.js（從 Code.gs 抽的）。
 // 每個函式：(env, input) → 回給網頁的物件，格式要跟 Code.gs 一字不差（用 tools/compare.mjs 比）。
 import { rulesWith, toRow, Utilities } from './host.js';
+import { monthOf, shiftMonth, monthStart, titleMap } from './month.js';
 
 const R0 = rulesWith();   // 只拿常數和純計算（不碰資料的）
 const rows = res => res.results;
@@ -58,6 +59,7 @@ export async function wishList(env, input) {
 // 最佳成績讀 board_best（以後寫打工紀錄時順手更新），不用掃整張紀錄表，所以每次都當場算、不用快取
 const BOARD_GAME = { Washes: 'wash', Cleans: 'clean', Wifis: 'wifi', Zaocans: 'zaocan', Ships: 'ship', Desserts: 'dessert', Stacks: 'stack', Mines: 'mine', Fishes: 'fish' };
 export async function leaderboard(env, input) {
+  if (input.month === 'now' || input.month === 'prev') return monthBoard(env, input);
   const me = input.session ? await sessionUser(env, input.session) : null;
   const [p, e, b, s, h] = await env.DB.batch([
     env.DB.prepare('SELECT line_id, name, picture, nick, avatar, money, spent, gongde, shop, created_at, updated_at FROM players ORDER BY rowid'),
@@ -73,11 +75,61 @@ export async function leaderboard(env, input) {
   const earned = {}, best = {};
   rows(e).forEach(r => { (earned[r.line_id] ||= {})[r.kind] = { times: r.times, total: r.total, best: r.best }; });
   rows(b).forEach(r => { (best[r.game] ||= {})[r.line_id] = JSON.parse(r.best); });
-  return rulesWith({
+  let board = null;
+  const out = rulesWith({
     sheets: { Players: rows(p).map(r => toRow.players(r, earned[r.line_id])), Saves: rows(s).map(toRow.saves), Hongbao: rows(h).map(r => Object.assign(Array(15).fill(''), { 2: r.sender, 6: r.amount, 13: r.refund })) },
     props: await props(env, 'COMPANY_FOUNDER'),
-    over: { sessionUser: () => me, loadBoardState: () => ({}), saveBoardState() {}, boardCacheGet: () => null, boardCachePut() {}, boardScan: (st, name) => best[BOARD_GAME[name]] || {} },
+    over: { sessionUser: () => me, loadBoardState: () => ({}), saveBoardState() {}, boardCacheGet: () => null, boardCachePut(b) { board = b; }, boardScan: (st, name) => best[BOARD_GAME[name]] || {} },
   }).leaderboard(input);
+  return addTitles(out, board, await titleMap(env));
+}
+
+// 稱號（2026-12-17）：月打工王。Code.gs 回的名單沒有 line_id，用算榜時的那份（順序一樣）對回去；有稱號的人才多 title 這欄
+function addTitles(out, board, map) {
+  if (!board || !out.players) return out;
+  out.players.forEach((p, i) => { const t = map[board.players[i]?.id]; if (t) p.title = t; });
+  return out;
+}
+
+// ===== 月榜（2026-12-17）=====
+// { type: 'leaderboard', month: 'now' | 'prev', session? }：只有打工・榜、無盡・榜用得到。
+// 用 Code.gs 同一支 leaderboard() 算，只是把錢包換成「這個月的」（現在 − 月初的底），最佳成績換成 board_month；
+// 花錢、公司、小島都不給（月榜沒有這幾本）。菜園、早餐、甜點的最高分（總榜讀錢包的 best）換成這個月一輪賺最多。
+const TOP_KINDS = { farm: 'farm', zaocan: 'zaocan', dessert: 'dessert' };
+export async function monthBoard(env, input) {
+  const me = input.session ? await sessionUser(env, input.session) : null;
+  const cur = monthOf(Date.now()), month = input.month === 'prev' ? shiftMonth(cur, -1) : cur, next = shiftMonth(month, 1);
+  const head = { result: 'success', month, from: monthStart(month), to: Math.min(Date.now(), monthStart(next)), at: new Date().toISOString(), refreshed: true };
+  // 上個月的「月底」是這個月的底；這個月的月底還沒到，用現在的錢包
+  const endSql = month === cur ? 'SELECT line_id, kind, times, total FROM player_earned' : 'SELECT line_id, kind, times, total FROM earned_base WHERE month = ?2';
+  const [p, start, end, b, any] = await env.DB.batch([
+    env.DB.prepare('SELECT line_id, name, picture, nick, avatar, 0 AS money, 0 AS spent, NULL AS gongde, NULL AS shop, created_at, updated_at FROM players ORDER BY rowid'),
+    env.DB.prepare('SELECT line_id, kind, times, total FROM earned_base WHERE month = ?1').bind(month),
+    month === cur ? env.DB.prepare(endSql) : env.DB.prepare(endSql).bind(month, next),
+    env.DB.prepare('SELECT game, line_id, best, top FROM board_month WHERE month = ?').bind(month),
+    env.DB.prepare('SELECT count(*) AS n FROM earned_base WHERE month = ?2').bind(month, next),
+  ]);
+  // 這個月沒有底（還沒開始記月榜），或上個月的月底還沒抄（換月第一輪排程還沒跑）：寫「還沒有」，不要拿總數充數
+  if (!rows(start).length || (month !== cur && !rows(any)[0].n)) return { ...head, none: true, players: [] };
+  const base = {};
+  rows(start).forEach(r => { base[r.line_id + '|' + r.kind] = r; });
+  const earned = {}, best = {}, top = {};
+  rows(b).forEach(r => { (best[r.game] ||= {})[r.line_id] = JSON.parse(r.best); (top[r.line_id] ||= {})[r.game] = r.top; });
+  rows(end).forEach(r => {
+    const o = base[r.line_id + '|' + r.kind] || { times: 0, total: 0 }, times = r.times - o.times, total = r.total - o.total;
+    if (times <= 0 && total <= 0) return;
+    (earned[r.line_id] ||= {})[r.kind] = { times: Math.max(0, times), total: Math.max(0, total), best: TOP_KINDS[r.kind] ? (top[r.line_id]?.[r.kind] || 0) : 0 };
+  });
+  let board = null;
+  const out = rulesWith({
+    sheets: { Players: rows(p).map(r => toRow.players(r, earned[r.line_id])), Saves: [], Hongbao: [] },
+    props: {},
+    over: { sessionUser: () => me, loadBoardState: () => ({}), saveBoardState() {}, boardCacheGet: () => null, boardCachePut(x) { board = x; }, boardScan: (st, name) => best[BOARD_GAME[name]] || {} },
+  }).leaderboard({});
+  addTitles(out, board, await titleMap(env));
+  // 月榜只有打工、無盡：花錢、公司、小島拿掉
+  out.players.forEach(x => { x.spend = null; x.company = null; x.island = null; });
+  return { ...out, ...head, players: out.players };
 }
 
 // ===== 保險、聚寶盆（自己的）=====

@@ -251,6 +251,8 @@
             .row.top .rank { transform: rotate(-6deg); }
         }
 
+        /* 月打工王的稱號（2026-12-17）：朱色實心小章，跟「我」的空心框分得開 */
+        .ttag { display: inline-block; margin-right: 0.35rem; padding: 0 0.3rem; background: rgb(var(--wabi-shu)); color: #fff; font-family: 'Noto Sans TC', var(--fb), sans-serif; font-size: 0.6rem; letter-spacing: 0.08em; line-height: 1.6; border-radius: 1px; white-space: nowrap; }
         .me-tag {
             display: inline-block;
             margin-left: 0.35rem;
@@ -338,6 +340,12 @@
         </div>
 
         <section class="bg-white border border-stone-100 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] rounded-sm px-4 pt-5 pb-3">
+            <!-- 總榜／本月／上個月（2026-12-17，打工・榜、無盡・榜才有） -->
+            <div id="periodSeg" class="seg mb-3 hidden" role="group" aria-label="哪一段時間">
+                <button type="button" data-period="all" aria-pressed="true">總榜</button>
+                <button type="button" data-period="now" aria-pressed="false">本月</button>
+                <button type="button" data-period="prev" aria-pressed="false">上個月</button>
+            </div>
             <div id="workCtl">
             <div class="seg" role="group" aria-label="比什麼">
                 <button type="button" data-metric="money" aria-pressed="true">賺最多</button>
@@ -457,6 +465,18 @@
         let stale = false;         // 現在畫的是上次存在手機裡的榜，後端還沒回來
         let players = null, at = '', book = 'work', metric = 'money', dept = 'all', cat = 'all', edept = 'wifi', emetric = 'far', loading = false, failed = '';
         try { const s = JSON.parse(sessionStorage.getItem('dongbuli-rank-tab') || '{}'); if (s.book) book = s.book; if (s.metric) metric = s.metric; if (s.dept) dept = s.dept; if (s.cat) cat = s.cat; if (s.edept) edept = s.edept; if (s.emetric) emetric = s.emetric; } catch (e) { }
+        // 月榜（2026-12-17，使用者：打工・榜、無盡・榜要有月榜和總榜）。還沒開放：只有 rank.html?month 看得到；開放時 MONTH_OPEN 改 true
+        const MONTH_OPEN = false || /[?&]month\b/.test(location.search);
+        let period = 'all';
+        try { const s = JSON.parse(sessionStorage.getItem('dongbuli-rank-tab') || '{}'); if (MONTH_OPEN && ['all', 'now', 'prev'].includes(s.period)) period = s.period; } catch (e) { }
+        if (MONTH_OPEN && location.hash === '#month') { book = 'work'; period = 'now'; }
+        const MONTH_NAME = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+        const twMonth = d => { const t = new Date(Date.now() + 8 * 3600e3); t.setUTCDate(1); t.setUTCMonth(t.getUTCMonth() + d); return t.toISOString().slice(0, 7); };   // 台灣時間的 2026-12
+        const monthName = m => MONTH_NAME[Number(String(m).slice(5, 7)) - 1] || '';
+        const zh = n => n <= 10 ? ZN[n] : n < 20 ? '十' + (n % 10 ? ZN[n % 10] : '') : ZN[Math.floor(n / 10)] + '十' + (n % 10 ? ZN[n % 10] : '');   // 31 → 三十一
+        const titleName = t => t && t.month ? monthName(t.month) + '打工王' : '';
+        const MB = { now: null, prev: null };   // 月榜：{ list, month, none, at, failed, loading }
+        const usingMonth = () => MONTH_OPEN && period !== 'all' && (book === 'work' || book === 'endless');
         if (metric === 'alive') { book = 'endless'; edept = 'wifi'; emetric = 'far'; metric = 'best'; }  // 以前「撐最久」在打工・榜，現在搬到無盡・榜
         if (!['work', 'spend', 'endless', 'company'].includes(book)) book = 'work';
         if (!['wifi', 'ship', 'stack'].includes(edept)) edept = 'wifi';
@@ -681,6 +701,13 @@
             document.querySelectorAll('[data-book]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.book === book)));
             const B = BOOKS[book];
             $('title').textContent = B.title; $('tagline').innerHTML = B.tag;
+            // 總榜／本月／上個月：月份照台灣時間寫（十二月、十一月）
+            $('periodSeg').classList.toggle('hidden', !MONTH_OPEN || (book !== 'work' && book !== 'endless'));
+            document.querySelectorAll('[data-period]').forEach(b => {
+                b.setAttribute('aria-pressed', String(b.dataset.period === period));
+                if (b.dataset.period !== 'all') b.textContent = monthName(twMonth(b.dataset.period === 'now' ? 0 : -1));
+            });
+            const M = usingMonth() ? MB[period] : null, L = usingMonth() ? (M && M.list) || null : players;
             $('workCtl').classList.toggle('hidden', book !== 'work'); $('spendCtl').classList.toggle('hidden', book !== 'spend'); $('endCtl').classList.toggle('hidden', book !== 'endless');
             [$('go1'), $('go2'), $('go3'), $('go4'), $('go5'), $('go6'), $('go7'), $('go8'), $('go9'), $('go10')].forEach((a, i) => {   // 新增部門：這裡和上面的 <a id="goN"> 都要加
                 const g = B.go[i]; a.classList.toggle('hidden', !g);
@@ -689,13 +716,13 @@
             });
             $('goBox').className = `mt-6 grid ${B.go.length === 3 ? 'grid-cols-3' : 'grid-cols-2'} gap-2`;  // 三顆排一排，其他兩顆一排
             // 後端還是舊版：回來的人身上沒有 endless 這個欄位（新版沒成績是 null）
-            const endOld = book === 'endless' && players && players.length && players.every(p => !p[edept] || !('endless' in p[edept]));
-            const zcOld = dept === 'zaocan' && players && players.length && players.every(p => !('zaocan' in p));
-            const shipOld = dept === 'ship' && players && players.length && players.every(p => !('ship' in p));
-            const dsOld = dept === 'dessert' && players && players.length && players.every(p => !('dessert' in p));
-            const skOld = dept === 'stack' && players && players.length && players.every(p => !('stack' in p));
-            const mnOld = dept === 'mine' && players && players.length && players.every(p => !('mine' in p));
-            const fiOld = dept === 'fish' && players && players.length && players.every(p => !('fish' in p));
+            const endOld = book === 'endless' && L && L.length && L.every(p => !p[edept] || !('endless' in p[edept]));
+            const zcOld = dept === 'zaocan' && L && L.length && L.every(p => !('zaocan' in p));
+            const shipOld = dept === 'ship' && L && L.length && L.every(p => !('ship' in p));
+            const dsOld = dept === 'dessert' && L && L.length && L.every(p => !('dessert' in p));
+            const skOld = dept === 'stack' && L && L.length && L.every(p => !('stack' in p));
+            const mnOld = dept === 'mine' && L && L.length && L.every(p => !('mine' in p));
+            const fiOld = dept === 'fish' && L && L.length && L.every(p => !('fish' in p));
             $('boardNote').textContent = book === 'company' ? '開公司以來累計淨賺多少（扣完員工薪水；執行長增資、轉進錢包不算，搬家花掉的照算）。牌子是現在的辦公室：紙名片、木牌、拉絲銀牌、黑底金字、黑漆金框。要用 LINE 登入，最多五分鐘上榜。'
                 : book === 'worth' ? '我的小島上的地、設施、車船飛機火箭、家具、地板壁紙、衣服、藏品，照買的價錢加起來（一開始送的不算）。要用 LINE 登入，最多五分鐘上榜。'
                 : book === 'spend' ? CATS[cat].note
@@ -703,15 +730,30 @@
                 : shipOld ? '後端還是舊版，看不到貨運部：要把 Code.gs 貼上去、重新部署（新版本）。' : dsOld ? '後端還是舊版，看不到甜點部：要把 Code.gs 貼上去、重新部署（新版本）。' : skOld ? '後端還是舊版，看不到疊巢部：要把 Code.gs 貼上去、重新部署（新版本）。' : mnOld ? '後端還是舊版，看不到礦坑部：要把 Code.gs 貼上去、重新部署（新版本）。' : fiOld ? '後端還是舊版，看不到魚缸部：要把 Code.gs 貼上去、重新部署（新版本）。' : metric === 'layers' ? '疊・巢一般模式一場疊最高幾層（無盡模式在「無盡・榜」），一樣高比「正」多、再比賺多。要用 LINE 登入，剛收工最多一分鐘才會上榜。' : metric === 'served' && dept === 'dessert' ? '甜點店一輪出餐最多幾盤，同樣多比誰氣走的少、再比報廢少。要用 LINE 登入，剛打烊最多一分鐘才會上榜。' : metric === 'combo' ? '貨運一般模式一趟裡最長的連撈（連續撈到好東西、中間沒撈到垃圾也沒撞到），一樣長比運費多。要用 LINE 登入，剛靠港最多一分鐘才會上榜。' : zcOld ? '後端還是舊版，看不到早餐部：要把 Code.gs 貼上去、重新部署（新版本）。' : metric === 'served' ? '早餐店一天出餐最多幾位客人，同樣多比誰氣走的少。要用 LINE 登入，剛打烊最多一分鐘才會上榜。' : metric === 'best'
                 ? (dept === 'farm' ? '菜園比的是一輪賣最多少錢（單位跟坐洗、房務不同，「全部」那頁不算菜園）。' : dept === 'zaocan' ? '早餐店比的是一天賺最多少錢（單位跟坐洗、房務不同，「全部」那頁不算早餐店）。' : dept === 'dessert' ? '甜點店比的是一輪賺最多少錢（單位跟坐洗、房務不同，「全部」那頁不算甜點店）。' : dept === 'mine' ? '礦坑比的是挖最深：過到第幾關（十關挖完叫破關），一樣深比那時累積的兩多。要用 LINE 登入，收工後最多五分鐘上榜（或按刷新）。' : dept === 'fish' ? '魚缸比的是養最快：四缸全過最快的一輪（結業證書上的時間），一樣快比送走的魚少；還沒全過的排在後面，寫過到第幾缸。要用 LINE 登入，最多五分鐘上榜（或按刷新）。' : dept === 'stack' ? '疊・巢比的是一般模式一場賺最多少錢（無盡模式在「無盡・榜」；單位跟坐洗、房務不同，「全部」那頁不算疊巢）。' : dept === 'ship' ? '貨運比的是一般模式一趟賺最多少錢（無盡模式在「無盡・榜」；單位跟坐洗、房務不同，「全部」那頁不算貨運）。' : dept === 'wifi' ? '蹭網比的是一般模式一輪省最多少錢（無盡模式在「無盡・榜」；單位跟坐洗、房務不同，「全部」那頁不算蹭網）。' : '一場的最高分（爽度、乾淨度都是滿分 100），同分比誰快。從洗完、打掃完存到雲端開始算。')
                 : metric === 'money' ? '打工賺的錢加起來（工資、小費、失物招領、加成都算）。' : '洗幾顆頭、打掃幾間、拔幾輪、蹭幾輪、開幾天早餐店、跑幾趟貨運、轉幾輪甜點店、疊幾場書、挖幾關礦' + (FISH_OPEN ? '、養幾缸魚。' : '。');
+            if (usingMonth()) {
+                const mn = monthName(twMonth(period === 'now' ? 0 : -1));
+                // 文案照專家審稿（2026-12-17）：寫清楚幾點結算、上個月不會再動
+                const days = new Date(Date.UTC(+twMonth(0).slice(0, 4), +twMonth(0).slice(5, 7), 0)).getUTCDate();
+                $('boardNote').textContent = (period === 'now' ? `${mn}一日起算，${zh(days)}日晚上十二點結算。` : `${mn}的榜，已經寫定，不會再動。`)
+                    + (period === 'now' && book === 'work' && metric === 'money' && dept === 'all' ? `月底「全部」第一名（同分都算），得一枚『${mn}打工王』，永遠留著。` : '')
+                    + (period === 'now' && book === 'endless' ? '打工王的稱號只看打工・榜。' : '')
+                    + $('boardNote').textContent;
+            }
             const box = $('board');
-            if (!players) {
-                box.innerHTML = failed
-                    ? `<p class="py-8 text-center text-xs font-sans tracking-wider text-stone-500 leading-relaxed">${esc(failed)}</p><div class="text-center pb-4"><button type="button" data-retry class="min-h-[44px] px-6 border border-stone-300 text-xs font-sans tracking-widest text-wabi-dark">再試一次</button></div>`
+            if (M && M.none) {
+                box.innerHTML = `<p class="py-10 text-center text-xs font-sans tracking-wider text-stone-400 leading-relaxed">${monthName(twMonth(-1))}，牆上還是空的。<br>月榜從十二月才開始寫。</p>`;
+                $('boardAt').textContent = '';
+                return;
+            }
+            if (!L) {
+                const fl = usingMonth() ? (M && M.failed) || '' : failed;
+                box.innerHTML = fl
+                    ? `<p class="py-8 text-center text-xs font-sans tracking-wider text-stone-500 leading-relaxed">${esc(fl)}</p><div class="text-center pb-4"><button type="button" data-retry class="min-h-[44px] px-6 border border-stone-300 text-xs font-sans tracking-widest text-wabi-dark">再試一次</button></div>`
                     : `<p class="py-10 text-center text-xs font-sans tracking-widest text-stone-400">${waitMsg}</p>`;
                 $('boardAt').textContent = '';
                 return;
             }
-            const list = players.map(p => ({ p, e: entry(p) })).filter(r => r.e)
+            const list = L.map(p => ({ p, e: entry(p) })).filter(r => r.e)
                 .sort((a, b) => b.e.v - a.e.v || (a.e.tie || 0) - (b.e.tie || 0));
             // 同分（最高分還要同秒）同名次
             let rank = 0;
@@ -734,7 +776,7 @@
                         ${r.e.co ? `<span class="flex items-center min-w-0"><span class="cplate cp${r.e.co.stage + 1}">${fbHtml(r.e.co.name)}</span></span>${COMPANY_IND[r.e.co.ind] ? `<span class="block mt-1 text-[11px] font-sans tracking-[0.15em] leading-snug text-wabi-accent">${COMPANY_IND[r.e.co.ind]}</span>` : ''}`
                         : `<span class="flex items-baseline text-sm text-wabi-dark tracking-wider"><span class="truncate min-w-0 ${place ? 'gname' : ''}">${fbHtml(r.p.name)}</span>${r.p.me ? '<span class="me-tag shrink-0">我</span>' : ''}</span>`}
                         ${r.e.co ? `<span class="flex items-end gap-2 mt-1"><span class="flex-1 min-w-0 text-[11px] font-sans tracking-wide leading-snug text-stone-400">${r.e.co.founder ? '<span class="founder">創始執行長</span>' : ''}${esc(r.e.sub)}${r.p.me ? '<span class="me-tag">我</span>' : ''}</span><span class="shrink-0 font-sans text-sm ${place ? 'gval' : 'text-wabi-dark'}">${esc(r.e.main)}</span></span>`
-                            : `<span class="block text-[11px] font-sans tracking-wide leading-snug text-stone-400">${r.e.parts ? r.e.parts.map(x => `<span class="nw">${esc(x)}</span>`).join('・') : esc(r.e.sub)}</span>`}
+                            : `<span class="block text-[11px] font-sans tracking-wide leading-snug text-stone-400">${MONTH_OPEN && r.p.title ? `<span class="ttag">${titleName(r.p.title)}</span>` : ''}${r.e.parts ? r.e.parts.map(x => `<span class="nw">${esc(x)}</span>`).join('・') : esc(r.e.sub)}</span>`}
                     </span>
                     ${r.e.co ? '' : book === 'worth' && VISIT_ON && r.p.island && r.p.island.key && !r.p.me ? `<span class="shrink-0 vcol"><span class="font-sans ${place ? 'gval' : 'text-wabi-dark'} text-sm">${esc(r.e.main)}</span><a class="visit-go" href="${esc(visitHref(r.p.island.key))}">去逛逛</a></span>`
                         : `<span class="shrink-0 font-sans ${place ? 'gval' : 'text-wabi-dark'} ${book === 'work' && metric === 'best' ? 'text-xl font-light' : book === 'endless' ? 'text-base' : 'text-sm'}">${esc(r.e.main)}</span>`}
@@ -742,13 +784,13 @@
             }).join('') : `<p class="py-10 text-center text-xs font-sans tracking-wider text-stone-400 leading-relaxed">${
                 book === 'company' ? '還沒有公司賺到錢。<br>車庫的鐵捲門開著。'
                 : book === 'worth' ? '還沒有人買地蓋房子。<br>第一座島在等你。'
-                : book === 'spend' ? (players.length && !players.some(p => p.spend) ? '花錢・榜要等後端重新部署「新版本」才有。' : CATS[cat].empty)
-                : book === 'endless' ? (players.length && players.every(p => !p[edept] || !('endless' in p[edept])) ? '無盡・榜要等後端重新部署「新版本」才有。' : `${DEPT[edept]}還沒有人玩過無盡模式。<br>第一名在等你。`)
-                : dept === 'zaocan' && players.length && players.every(p => !('zaocan' in p)) ? '早餐部要等後端重新部署「新版本」才有。'
-                : dept === 'ship' && players.length && players.every(p => !('ship' in p)) ? '貨運部要等後端重新部署「新版本」才有。'
-                : dept === 'dessert' && players.length && players.every(p => !('dessert' in p)) ? '甜點部要等後端重新部署「新版本」才有。'
-                : dept === 'stack' && players.length && players.every(p => !('stack' in p)) ? '疊巢部要等後端重新部署「新版本」才有。'
-                : dept === 'mine' && players.length && players.every(p => !('mine' in p)) ? '礦坑部要等後端重新部署「新版本」才有。'
+                : book === 'spend' ? (L.length && !L.some(p => p.spend) ? '花錢・榜要等後端重新部署「新版本」才有。' : CATS[cat].empty)
+                : book === 'endless' ? (L.length && L.every(p => !p[edept] || !('endless' in p[edept])) ? '無盡・榜要等後端重新部署「新版本」才有。' : `${DEPT[edept]}還沒有人玩過無盡模式。<br>第一名在等你。`)
+                : dept === 'zaocan' && L.length && L.every(p => !('zaocan' in p)) ? '早餐部要等後端重新部署「新版本」才有。'
+                : dept === 'ship' && L.length && L.every(p => !('ship' in p)) ? '貨運部要等後端重新部署「新版本」才有。'
+                : dept === 'dessert' && L.length && L.every(p => !('dessert' in p)) ? '甜點部要等後端重新部署「新版本」才有。'
+                : dept === 'stack' && L.length && L.every(p => !('stack' in p)) ? '疊巢部要等後端重新部署「新版本」才有。'
+                : dept === 'mine' && L.length && L.every(p => !('mine' in p)) ? '礦坑部要等後端重新部署「新版本」才有。'
                 : `${DEPT[dept] || '二十七樓'}還沒有人上榜。<br>第一名在等你。`}</p>`;
             box.querySelectorAll('img.avatar').forEach(img => img.addEventListener('error', () => {
                 badPic.add(img.getAttribute('src'));
@@ -757,8 +799,8 @@
             if (Line.loggedIn && list.length && !mine) {
                 box.insertAdjacentHTML('beforeend', `<p class="pt-3 text-center text-[11px] font-sans tracking-wider text-stone-400">你還沒上這個榜：${book === 'company' ? '去接一件案子' : book === 'worth' ? '去小島買一塊地' : book === 'spend' ? '去花一點錢' : book === 'endless' ? '去玩一次無盡模式' : '去打一次工'}，最多五分鐘就會出現，也可以按下面的「刷新」。</p>`);
             }
-            const d = at ? new Date(at) : null;
-            $('boardAt').textContent = (d && !isNaN(d) ? `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')} 寫的榜` : '') + (stale && loading ? '・更新中…' : stale && failed ? '・連不到後端，這是上次的' : '');
+            const atS = usingMonth() ? M.at : at, d = atS ? new Date(atS) : null;
+            $('boardAt').textContent = (d && !isNaN(d) ? `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')} 寫的榜` : '') + (usingMonth() ? (M.loading ? '・更新中…' : '') : stale && loading ? '・更新中…' : stale && failed ? '・連不到後端，這是上次的' : '');
         }
 
         function renderJoin() {
@@ -800,6 +842,27 @@
             return status;
         }
 
+        // 月榜（2026-12-17）：切到「本月／上個月」才讀，讀過的留著；回傳 'fresh'／'fail'
+        async function loadMonth(per) {
+            const M = MB[per] || (MB[per] = { list: null });
+            if (M.loading) return 'busy';
+            M.loading = true; M.failed = '';
+            if (usingMonth() && MB[period] === M) renderBoard();
+            let status = 'fail';
+            try {
+                let session = '';
+                try { session = localStorage.getItem('dongbuli-session') || ''; } catch (e) { }
+                const r = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ type: 'leaderboard', month: per, session: session || undefined }) })).json();
+                if (r.result !== 'success') M.failed = `月榜一時讀不到，晚點再來（${r.error || r.result}）。`;
+                else if (!r.month) M.failed = '後端還沒有月榜：要部署新版本。';
+                else { M.list = r.players || []; M.none = !!r.none; M.at = r.at || ''; status = 'fresh'; }
+            } catch (e) { M.failed = offline('連不到後端，可能是網路不穩') + '。'; }
+            M.loading = false;
+            if (usingMonth() && MB[period] === M) renderBoard();
+            return status;
+        }
+        const needMonth = () => { if (usingMonth() && !(MB[period] && (MB[period].list || MB[period].none || MB[period].loading))) loadMonth(period); };
+
         // ===== 刷新：後端當場重抄榜單＋蓋板。同一支手機一分鐘只能按一次（記在 localStorage，重新整理也一樣） =====
         const FRESH_GAP = 60000, FRESH_KEY = 'dongbuli-rank-fresh';
         const BUSY_LINES = ['蘋果鴨在重抄榜單…', '浣熊大王想偷改名次，被請出去了…', '茱莉鴨在數誰被抓最多次…', '青江菜船長在核對貨單…', '店貓趴在榜單上，正在搬開…', '墨還沒乾，吹一下…'];
@@ -822,7 +885,7 @@
             try { localStorage.setItem(FRESH_KEY, String(lastFresh)); } catch (e) { }
             $('refreshBtn').disabled = true;
             showBusy(true);
-            const t0 = Date.now(), r = await load(true);
+            const t0 = Date.now(), r = usingMonth() ? await loadMonth(period) : await load(true);
             await sleep(Math.max(0, 1200 - (Date.now() - t0)));   // 太快回來也讓人看一下
             clearInterval(busyTimer);
             if (r === 'fresh') { $('bbMsg').textContent = '抄好了'; $('boardBusy').classList.add('done'); await sleep(750); }
@@ -840,22 +903,24 @@
         document.querySelectorAll('[data-cat]').forEach(b => b.addEventListener('click', () => { cat = b.dataset.cat; save(); renderBoard(); }));
         document.querySelectorAll('[data-edept]').forEach(b => b.addEventListener('click', () => { edept = b.dataset.edept; save(); renderBoard(); }));
         document.querySelectorAll('[data-emetric]').forEach(b => b.addEventListener('click', () => { emetric = b.dataset.emetric; save(); renderBoard(); }));
+        document.querySelectorAll('[data-period]').forEach(b => b.addEventListener('click', () => { period = b.dataset.period; save(); renderBoard(); needMonth(); }));
         document.querySelectorAll('[data-book]').forEach(b => b.addEventListener('click', () => {
-            book = b.dataset.book; save(); renderBoard();
+            book = b.dataset.book; save(); renderBoard(); needMonth();
             try { history.replaceState(null, '', '#' + book); } catch (e) { }
         }));
-        function save() { try { sessionStorage.setItem('dongbuli-rank-tab', JSON.stringify({ book, metric, dept, cat, edept, emetric })); } catch (e) { } }
-        $('board').addEventListener('click', e => { if (e.target.closest('[data-retry]')) load(); });
+        function save() { try { sessionStorage.setItem('dongbuli-rank-tab', JSON.stringify({ book, metric, dept, cat, edept, emetric, period })); } catch (e) { } }
+        $('board').addEventListener('click', e => { if (e.target.closest('[data-retry]')) { if (usingMonth()) loadMonth(period); else load(); } });
         $('join').addEventListener('click', e => { if (e.target.closest('[data-login]')) Line.login(); });
         Wallet.on(type => {
             if (type === 'login' || type === 'logout') { renderJoin(); setTimeout(load, 2000); }  // 等錢包同步完再讀
         });
-        document.addEventListener('visibilitychange', () => { if (!document.hidden && players) load(); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && players) { load(); if (usingMonth() && MB[period]) loadMonth(period); } });
 
         renderJoin();
         loadLast();
         renderBoard();
         load();
+        needMonth();
     </script>
 </body>
 
