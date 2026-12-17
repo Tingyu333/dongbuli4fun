@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：9d5b65262d（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '9d5b65262d';
+// 版本：9f684d7a82（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '9f684d7a82';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -365,11 +365,11 @@ var XIAODAO_RULES_VER = '9d5b65262d';
     cp3: { name: '舷窗鏡', cat: '掛畫', set3: 1, tier: '平價', note: '掛牆・圓圓的舷窗框，照起來像在看窗外。窗外那個人還沒梳頭', w: 1, h: 0, kind: 'pic', price: 1600, colors: [{ n: '黃銅', sw: '#d4a83c' },{ n: '銀', sw: '#c3c8c9' }] },
     cp4: { name: '船錨衣帽架', cat: '收納', set3: 1, tier: '平價', note: '錨爪在下面當腳，上面的橫桿掛著船長帽和一件黃色雨衣。下錨以後，船長才肯把帽子脫下來', w: 1, h: 1, kind: 'one', price: 1800, colors: [{ n: '海軍藍', sw: '#34476e' },{ n: '原木', sw: '#b07f50' }] },
     cp5: { name: '航海圖', cat: '掛畫', set3: 1, tier: '平價', note: '掛牆・泛黃的海圖，一條虛線航線。終點的 × 畫在自己家。船長出海三天，繞了島一圈', w: 3, h: 0, kind: 'pic', price: 2200, colors: [{ n: '羊皮紙', sw: '#e9d8b0' }] },
-    cp6: { name: '蘿蔔貨箱', cat: '收納', set3: 1, tier: '平價', note: '兩個疊起來的木條箱，蓋著一個朱色印章，箱縫冒出幾根白蘿蔔。撈回來的蘿蔔還沒拿去賣，放太久已經發芽了', w: 2, h: 1, kind: 'two', price: 1200, colors: [{ n: '原木', sw: '#c9a072' },{ n: '漆藍', sw: '#4f6a94' }] },
+    cp6: { name: '蘿蔔貨箱', cat: '收納', set3: 1, tier: '平價', note: '兩個疊起來的木條箱，側面蓋一個朱色印章，箱縫冒出幾根白蘿蔔。撈回來的蘿蔔還沒拿去賣，放太久已經發芽了', w: 2, h: 1, kind: 'two', price: 1200, colors: [{ n: '原木', sw: '#c9a072' },{ n: '漆藍', sw: '#4f6a94' }] },
     cp7: { name: '繩結地毯', cat: '地毯', set3: 1, tier: '平價', note: '地板層・一條粗麻繩一圈一圈盤成圓地毯，最外圈是海軍藍。船長說全部是同一條繩子。線頭在哪裡，船長自己也找不到', w: 3, h: 3, kind: 'rug', price: 1800, colors: [{ n: '麻繩', sw: '#c9ad7a' }] },
-    cp8: { name: '黃銅望遠鏡', cat: '娛樂', set3: 1, tier: '高級', note: '木頭三腳架上一支黃銅望遠鏡，擺在窗前斜斜朝上。說在看海，其實在看對面頂樓有沒有在烤肉', w: 1, h: 1, kind: 'one', price: 6800, colors: [{ n: '黃銅', sw: '#d4a83c' },{ n: '銀', sw: '#c3c8c9' }] },
-    cp9: { name: '黃銅船燈', cat: '燈', set3: 1, tier: '高級', note: '煤油燈造型，黃銅框、玻璃罩，裡面一小團火，晚上會亮。其實是插電的，船長說海上不能有明火', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '黃銅', sw: '#d4a83c' },{ n: '銀', sw: '#c3c8c9' }] },
-    cp10: { name: '航海箱', cat: '收納', set3: 1, tier: '高級', note: '黃銅包角、兩條皮帶扣，擺床尾當凳子、打開當收納。裡面收的全是船長的帽子，一模一樣的十二頂', w: 2, h: 1, kind: 'four', price: 6800, colors: [{ n: '海軍藍', sw: '#34476e' },{ n: '原木', sw: '#b07f50' }] },
+    cp8: { name: '航海望遠鏡', cat: '娛樂', set3: 1, tier: '高級', note: '木頭三腳架上一支望遠鏡，擺在窗前斜斜朝上。說在看海，其實在看對面頂樓有沒有在烤肉', w: 1, h: 1, kind: 'one', price: 6800, colors: [{ n: '黃銅', sw: '#d4a83c' },{ n: '銀', sw: '#c3c8c9' }] },
+    cp9: { name: '船燈', cat: '燈', set3: 1, tier: '高級', note: '煤油燈造型，金屬框、玻璃罩，裡面一小團火，晚上會亮。其實是插電的，船長說海上不能有明火', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '黃銅', sw: '#d4a83c' },{ n: '銀', sw: '#c3c8c9' }] },
+    cp10: { name: '航海箱', cat: '收納', set3: 1, tier: '高級', note: '黃銅包角、兩條皮帶扣，擺床尾當凳子、打開當收納。裡面是船長的寶藏：一整盒暈船藥', w: 2, h: 1, kind: 'four', price: 6800, colors: [{ n: '海軍藍', sw: '#34476e' },{ n: '原木', sw: '#b07f50' }] },
     lamp5: { name: '鹽燈', cat: '燈', furn2: 3, tier: '平價', note: '晚上透橘粉色暖光', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原色', sw: '#f0a07a' }] },
     lamp6: { name: '熔岩燈', cat: '燈', furn2: 3, tier: '平價', note: '晚上泡泡會亮', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '橘紅', sw: '#e86a3a' },{ n: '紫', sw: '#a068c8' },{ n: '綠', sw: '#6ac87a' }] },
     lamp7: { name: '攝影三腳燈', cat: '燈', furn2: 3, tier: '高級', note: '晚上會亮', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '黑', sw: '#5a5650' },{ n: '白', sw: '#efe9df' }] },

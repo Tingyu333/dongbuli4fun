@@ -1121,21 +1121,23 @@
         return lt < -1 ? '#fbf9f4' : '#efe8da'; }
       if (k === 'cp3') {   // 舷窗鏡（2026-12-17 青江菜船長）：圓的金屬框兩顆半寬（左上亮右下暗、最外一圈深色描邊），框上一圈八顆等距的鉚釘；鏡面上半淡天空、下半海（看起來是鏡子：一條左上到右下的斜白反光、一條細的）
         const cx = (nW - 1) / 2, cz = hZ / 2, rx = nW / 2, rz = hZ / 2, ex = (gx - cx) / rx, ez = (dz - cz) / rz, e = Math.hypot(ex, ez); if (e > 1) return null;
-        const M = c === 1 ? ['#f2f4f5', '#c3c8c9', '#8e9396'] : ['#f6e3a0', '#d4a83c', '#a77f25'], lt = ex - ez, an = Math.atan2(ez, ex);
+        const M = c === 1 ? ['#b8bec2', '#9aa1a6', '#6e757a'] : ['#f6e3a0', '#d4a83c', '#a77f25'], lt = ex - ez, an = Math.atan2(ez, ex);   // 銀款（審稿：跟鏡面一樣淡像冰塊）：框比鏡面深一階灰、鉚釘白色亮點
         if (e > .93) return sh(M[2], -.2);
-        if (e > .62) { for (let k2 = 0; k2 < 8; k2++) { const a2 = k2 * Math.PI / 4; if (Math.hypot(ex - Math.cos(a2) * .78, ez - Math.sin(a2) * .78) < .1) return sh(M[2], -.25); } return lt < -.45 ? M[0] : lt > .45 ? M[2] : M[1]; }
+        if (e > .62) { for (let k2 = 0; k2 < 8; k2++) { const a2 = k2 * Math.PI / 4; if (Math.hypot(ex - Math.cos(a2) * .78, ez - Math.sin(a2) * .78) < .1) return c === 1 ? '#ffffff' : sh(M[2], -.25); } return lt < -.45 ? M[0] : lt > .45 ? M[2] : M[1]; }
         if (e > .55) return '#5e6a70';
         const s0 = ex + ez; if (Math.abs(s0 + .2) < .16 || Math.abs(s0 + .72) < .06) return '#f4f8f9';
         return ez > .05 ? (ez > .32 ? '#d6ecf6' : '#c2e2f2') : ez > -.12 ? '#6fa8c8' : '#4f88ac'; }
-      if (k === 'cp5') {   // 航海圖（2026-12-17 青江菜船長；第二版：小圖只有十幾顆高，東西要大塊）：泛黃羊皮紙（一顆寬的深邊、四個角缺一顆），下半淡藍的海；左邊一座綠色小島（起點，外面一圈沙色），右邊一棟小樓（終點，灰牆朱色屋頂），小樓右上一個朱色 ×；一條深咖啡虛線航線從小島拱起來繞到小樓
+      if (k === 'cp5') {   // 航海圖（2026-12-17 青江菜船長；第三版審稿）：泛黃羊皮紙（一顆寬的深邊、四個角缺一顆），下半淡藍的海加兩條淺波紋；左邊一座綠色小島（起點，外面一圈沙色）；一條深咖啡虛線（一顆寬、隔一顆一點）從小島拱成一條弧線到右邊的終點：一個 3×3 的朱色 ×，旁邊一塊 2×3 的灰色小樓
         const Lf = gx === 0, Rt = gx === nW - 1, Tp = dz > hZ - 1.2, Bt = dz < 1.2;
         if ((Lf || Rt) && (Tp || Bt)) return null; if (Lf || Rt || Tp || Bt) return '#a8875a';
-        const iX = Math.round(nW * .2), hX = Math.round(nW * .74), base = hZ * .32;
+        const iX = Math.round(nW * .18), xX = Math.round(nW * .78), base = hZ * .34, zi = Math.round(base);
         const di = Math.hypot(gx - iX, (dz - base) * 1.1); if (di < 1.6) return '#5f8a45'; if (di < 2.7) return '#e3cf98';
-        if (gx >= hX - 1 && gx <= hX + 1 && dz > base - 1.6 && dz < base + 2.6) return dz > base + 1.4 ? '#b33a2f' : gx === hX + 1 ? '#8e9396' : '#c3c8c9';
-        const xX = hX + 3.4, xZ = base + 4.4; if (Math.abs(gx - xX) <= 1.2 && Math.abs(dz - xZ) <= 1.3 && (Math.abs((gx - xX) - (dz - xZ)) < .7 || Math.abs((gx - xX) + (dz - xZ)) < .7)) return '#b33a2f';
-        if (gx > iX + 2 && gx < hX - 2) { const t = (gx - iX) / (hX - iX), zr = base + 1 + Math.sin(t * Math.PI) * (hZ * .42); if (Math.abs(dz - zr) < .7 && Math.floor(gx / 2) % 2 === 0) return '#5e3c22'; }
-        return dz < hZ * .56 ? ((gx + Math.round(dz * 2)) % 9 === 0 ? '#b9d4cc' : '#cfe2da') : '#e9d8b0'; }
+        const row = Math.round(dz - .5);
+        if (Math.abs(gx - xX) <= 1 && Math.abs(row - zi) <= 1 && (gx - xX === row - zi || gx - xX === zi - row)) return '#b33a2f';
+        if ((gx === xX + 3 || gx === xX + 4) && row >= zi - 1 && row <= zi + 1) return gx === xX + 4 ? '#8e9396' : '#b8bec2';
+        if (gx > iX + 2 && gx < xX - 1 && gx % 2 === 0) { const t = (gx - iX) / (xX - iX), zr = base + Math.sin(t * Math.PI) * (hZ * .4); if (row === Math.round(zr - .5)) return '#5e3c22'; }
+        if (dz < hZ * .56) { if ((row === Math.round(hZ * .14) && gx % 6 > 1 && gx % 6 < 4) || (row === Math.round(hZ * .44) && (gx + 3) % 7 > 1 && (gx + 3) % 7 < 4 && gx > iX + 3)) return '#a9cbd8'; return '#cfe2da'; }
+        return '#e9d8b0'; }
       if (k === 'cd6') {   // 彩虹雲掛畫（2026-12-14 set3）：白框／木框（左上亮右下暗），藍天上下兩階，一道五色彩虹、兩頭各一朵白雲
         const fr = c === 1 ? ['#e0b887', '#c9a072', '#9a6a40'] : ['#ffffff', '#f3efe6', '#cfc8bb'];
         if (gx === 0 || dz > hZ - 1.2) return fr[0]; if (gx === nW - 1 || dz < 1.2) return fr[2];
@@ -4687,18 +4689,21 @@
         FN(W - .06, H - .1, 3.4, 4, (x, a, b2) => bufO(x, a, b2, put => { [[0, 0], [1, 0], [2, 0], [2, -1]].forEach(([i, j]) => put(i, j, '#fbf9f4')); [[3, -1], [4, -2], [3, -2]].forEach(([i, j]) => put(i, j, '#5fa85a')); }, '#5a5650'));
         break;
       }
-      case 'cp7': {   // 繩結地毯（3×3，地板層）：一條粗麻繩一圈一圈盤成圓形——每圈之間一條暗縫，每圈裡面亮暗兩色的短斜段交錯（擰起來的繩子），每一圈的斜段錯開，不會排成放射狀；最外圈是海軍藍的繩子；正中間一個繩頭
-        // 第二版（自己看：第一版像編織籃）：圈加粗、圈和圈之間一條暗縫、每圈斜段的起點錯開
-        const jt = ['#dcc392', '#b8975e'], nv = ['#55699a', '#2f3f66'];
+      case 'cp7': {   // 繩結地毯（3×3，地板層；第三版審稿：像草蓆、餅乾）：五圈同心的粗麻繩，每圈約兩顆寬；圈和圈之間一條一顆寬的暗縫，順著圓繞一整圈不斷；每一圈裡面亮暗兩色的斜紋（同一圈方向一致，像擰起來的繩子）；最外圈海軍藍；正中間一個繩頭
+        // 一顆一顆畫：畫面上每一顆反推回地毯上的位置（P 是平的、線性的，用三個點求反矩陣），算離圓心多遠、在第幾圈
+        const jt = ['#dcc392', '#b8975e'], nv = ['#55699a', '#2f3f66'], seam = '#6e5a3a', R = 1.46, NR = 5, step = R / (NR + .4);
         parts.push({ t: 'fn', u0: 0, v0: 0, u1: W, v1: H, z0: 0, z1: .6, u: W / 2, v: H / 2, z: 0, draw: (x, a, b2, n2, P) => {
-          const cu = W / 2, cv = H / 2, R = 1.46, step = .17, ann = (r0, r1, a0, a1, col) => { const pts = [], n = 6; for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; pts.push(P(cu + Math.cos(t) * r0, cv + Math.sin(t) * r0, .6)); } for (let i = n; i >= 0; i--) { const t = a0 + (a1 - a0) * i / n + .1; pts.push(P(cu + Math.cos(t) * r1, cv + Math.sin(t) * r1, .6)); } poly(x, pts, col); };
-          ann(R + .05, 0, 0, Math.PI * 2, '#6e5a3a');
-          for (let r = R, ring = 0; r > .1; r -= step, ring++) { const r1 = Math.max(.02, r - step + .035), cols = ring === 0 ? nv : jt, N = Math.max(6, Math.round(r * 30)), ph = ring * .9;
-            for (let k2 = 0; k2 < N; k2++) { const a0 = ph + k2 / N * Math.PI * 2, a1 = ph + (k2 + 1) / N * Math.PI * 2; ann(r, r1, a0, a1, cols[k2 % 2]); } }
-          const ce = P(cu, cv, .6).map(Math.round); x.fillStyle = '#efdcb0'; x.fillRect(ce[0] - 1, ce[1] - 1, 3, 2); x.fillStyle = '#8a6e44'; x.fillRect(ce[0] + 1, ce[1], 1, 1); } });
+          const O = P(0, 0, .6), Eu = P(1, 0, .6), Ev = P(0, 1, .6), au = Eu[0] - O[0], bu = Eu[1] - O[1], av = Ev[0] - O[0], bv = Ev[1] - O[1], det = au * bv - av * bu;
+          const toUV = (sx, sy) => { const dx = sx - O[0], dy = sy - O[1]; return [(dx * bv - dy * av) / det, (au * dy - bu * dx) / det]; };
+          const ringOf = (sx, sy) => { const [u, v] = toUV(sx + .5, sy + .5), r = Math.hypot(u - W / 2, v - H / 2); return r > R ? -1 : Math.min(NR, Math.floor((R - r) / step)); };
+          const cs = [P(0, 0, .6), P(W, 0, .6), P(0, H, .6), P(W, H, .6)], x0 = Math.floor(Math.min(...cs.map(q => q[0]))), x1 = Math.ceil(Math.max(...cs.map(q => q[0]))), y0 = Math.floor(Math.min(...cs.map(q => q[1]))), y1 = Math.ceil(Math.max(...cs.map(q => q[1])));
+          for (let sy = y0; sy <= y1; sy++) for (let sx = x0; sx <= x1; sx++) { const rg = ringOf(sx, sy); if (rg < 0) continue;
+            const edge = ringOf(sx, sy - 1) !== rg || ringOf(sx - 1, sy) !== rg || ringOf(sx + 1, sy) < 0 || ringOf(sx, sy + 1) < 0;
+            if (rg >= NR) { x.fillStyle = (sx + sy) % 3 ? '#efdcb0' : '#8a6e44'; x.fillRect(sx, sy, 1, 1); continue; }
+            const cols = rg === 0 ? nv : jt; x.fillStyle = edge ? (rg === 0 && (ringOf(sx + 1, sy) < 0 || ringOf(sx, sy + 1) < 0) ? '#1e2a44' : seam) : cols[((sx + 2 * sy + rg * 2) % 4 + 4) % 4 < 2 ? 0 : 1]; x.fillRect(sx, sy, 1, 1); } } });
         break;
       }
-      case 'cp8': {   // 黃銅望遠鏡（1×1）：三根原木腳張開的三腳架（頂上一顆深色接頭）；上面一支往右上斜的黃銅望遠鏡，分三節一節比一節細（三顆、兩顆半、兩顆粗，接縫深一階），鏡口一圈深色、目鏡端一小截黑
+      case 'cp8': {   // 航海望遠鏡（1×1；審稿改名，有銀款）：三根原木腳張開的三腳架（頂上一顆深色接頭）；上面一支往右上斜的黃銅望遠鏡，分三節一節比一節細（三顆、兩顆半、兩顆粗，接縫深一階），鏡口一圈深色、目鏡端一小截黑
         const M = c === 1 ? ['#f2f4f5', '#c3c8c9', '#8e9396'] : ['#f6e3a0', '#d4a83c', '#a77f25'], wd = '#b07f50';
         FN(.5, .5, 0, 18, (x, a, b2, nt2, P) => { const tp = P(.5, .5, 15).map(Math.round);
           [[.5, .1, sh(wd, -.22)], [.12, .82, wd], [.88, .82, sh(wd, -.1)]].forEach(([u, v, cc]) => { const ft = P(u, v, 0).map(Math.round); line(x, ft[0], ft[1], tp[0], tp[1], cc); line(x, ft[0] + 1, ft[1], tp[0] + 1, tp[1], cc); });
@@ -4708,7 +4713,7 @@
             for (let i = 0; i < n; i++) { const joint = Math.abs(t - 7) < .3 || Math.abs(t - 1) < .3, end = t >= 13.5, eye = t <= -4.5; x.fillStyle = end || eye ? '#2a2622' : joint ? M[2] : i === 0 ? M[0] : i === n - 1 ? M[2] : M[1]; x.fillRect(px, top + i, 1, 1); } } });
         break;
       }
-      case 'cp9': {   // 黃銅船燈（1×1）：煤油燈造型——金屬底座、鼓起來的玻璃罩（三根直的金屬護條）、罩裡一小團火（白天也看得到、晚上整個罩子亮暖黃）、上面一頂金屬帽、頂上一個提環
+      case 'cp9': {   // 船燈（1×1；審稿改名，有銀款）：煤油燈造型——金屬底座、鼓起來的玻璃罩（三根直的金屬護條）、罩裡一小團火（白天也看得到、晚上整個罩子亮暖黃）、上面一頂金屬帽、頂上一個提環
         const M = c === 1 ? ['#f2f4f5', '#c3c8c9', '#8e9396'] : ['#f6e3a0', '#d4a83c', '#a77f25'];
         const bs = B(.32, .32, .68, .68, 0, 1.6, M[2], { grain: false }); T(bs, .32, .32, .68, .4, M[1]);
         FN(.5, .5, 1.6, 20, (x, a, b2) => bufO(x, a, b2, put => { const W2 = [5, 7, 9, 9, 9, 9, 7, 5];
