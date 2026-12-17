@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：4e8beda718（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '4e8beda718';
+// 版本：8d53c5dc0a（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '8d53c5dc0a';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -368,16 +368,16 @@ var XIAODAO_RULES_VER = '4e8beda718';
     cp9: { name: '船燈', cat: '燈', set3: 1, tier: '高級', note: '煤油燈造型，金屬框、玻璃罩，裡面一小團火，晚上會亮。其實是插電的，船長說海上不能有明火', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '黃銅', sw: '#d4a83c' },{ n: '銀', sw: '#c3c8c9' }] },
     cp10: { name: '航海箱', cat: '收納', set3: 1, tier: '高級', note: '黃銅包角、兩條皮帶扣，擺床尾當凳子、打開當收納。裡面是船長的寶藏：一整盒暈船藥', w: 2, h: 1, kind: 'four', price: 6800, colors: [{ n: '海軍藍', sw: '#34476e' },{ n: '原木', sw: '#b07f50' }] },
     // 2026-12-17 暴富系列（set3；伊藤開晴中頭獎以後搬進豪宅亂買的一整套）：故意俗氣、閃到刺眼的土豪金，跟豪華款（大理石、金、酒紅絨，有品味的有錢人）相反；價錢一律 8 結尾、比豪華款貴
-    bf1: { name: '金元寶沙發', cat: '沙發', set3: 1, tier: '豪華', note: '整張做成一個大金元寶，兩頭翹起來當扶手，中間鼓起來當椅背。坐起來不舒服，但坐著拍照很舒服', w: 4, h: 2, kind: 'four', price: 388888, colors: [{ n: '豹紋', sw: '#d9a85a' },{ n: '大紅絨', sw: '#b3242a' }] },
+    bf1: { name: '金元寶沙發', cat: '沙發', set3: 1, tier: '豪華', note: '整張做成一個大金元寶，兩頭翹起來當扶手，中間鼓起來當椅背。坐起來不舒服，但坐著拍照很舒服', w: 4, h: 2, kind: 'four', price: 388888, colors: [{ n: '豹紋', sw: '#c8782a' },{ n: '大紅絨', sw: '#b3242a' }] },
     bf2: { name: '金條茶几', cat: '桌椅', set3: 1, tier: '豪華', note: '一疊金條，上面壓一片玻璃當桌面。杯墊是一張千元鈔，因為比較近', w: 2, h: 2, kind: 'one', price: 168888, colors: [{ n: '金', sw: '#d4a83c' }] },
-    bf3: { name: '頭獎刮刮樂框', cat: '掛畫', set3: 1, tier: '豪華', note: '掛牆・裱起來的 27 樓彩券行頭獎刮刮樂。刮開的那一面朝外，背面寫著兌獎期限已過', w: 2, h: 0, kind: 'pic', price: 88888, colors: [{ n: '金框', sw: '#d4a83c' }] },
-    bf4: { name: '伊藤開晴肖像', cat: '掛畫', set3: 1, tier: '豪華', note: '掛牆・金色雕花畫框裡一幅油畫，土撥鼠穿金西裝、戴墨鏡。畫家說這是寫實派', w: 2, h: 0, kind: 'pic', price: 128888, colors: [{ n: '金框', sw: '#d4a83c' }] },
-    bf5: { name: '金招財貓', cat: '娛樂', set3: 1, tier: '豪華', note: '一尊大金招財貓坐在紅坐墊上，舉起來的手一直在招。手招了三年，錢都招給了電費', w: 1, h: 1, kind: 'one', price: 98888, colors: [{ n: '金', sw: '#d4a83c' }] },
+    bf3: { name: '頭獎刮刮樂框', cat: '掛畫', set3: 1, tier: '豪華', note: '掛牆・裱起來的 27 樓彩券行頭獎刮刮樂，刮開的那一面朝外。裱框的錢，已經比獎金還多', w: 2, h: 0, kind: 'pic', price: 88888, colors: [{ n: '金框', sw: '#d4a83c' }] },
+    bf4: { name: '伊藤開晴肖像', cat: '掛畫', set3: 1, tier: '豪華', note: '掛牆・金色雕花畫框裡一幅油畫，土撥鼠穿金西裝、戴墨鏡。畫了三個月，模特兒每天換一副墨鏡', w: 2, h: 0, kind: 'pic', price: 128888, colors: [{ n: '金框', sw: '#d4a83c' }] },
+    bf5: { name: '金招財貓', cat: '娛樂', set3: 1, tier: '豪華', note: '一尊大金招財貓坐在紅坐墊上，舉起來的手一直在招。中獎以後，招來的都是好幾年沒聯絡的親戚', w: 1, h: 1, kind: 'one', price: 98888, colors: [{ n: '金', sw: '#d4a83c' }] },
     bf6: { name: '金幣紅包樹', cat: '盆栽', set3: 1, tier: '豪華', note: '金盆裡一棵樹，掛滿金幣和紅包。每天澆水，因為聽說會長出錢', w: 1, h: 1, kind: 'one', price: 68888, colors: [{ n: '金盆', sw: '#d4a83c' }] },
-    bf7: { name: '塞爆的保險箱', cat: '收納', set3: 1, tier: '豪華', note: '大鐵保險箱，門半開，裡面的金條和金幣多到關不起來。密碼是生日，誰的生日忘了', w: 1, h: 1, kind: 'four', price: 188888, colors: [{ n: '鐵灰', sw: '#4a5058' }] },
-    bf8: { name: '豹紋地毯', cat: '地毯', set3: 1, tier: '豪華', note: '地板層・一整塊豹紋，外面一圈金邊。豹沒有同意', w: 3, h: 2, kind: 'rug', price: 78888, colors: [{ n: '豹紋', sw: '#d9a85a' },{ n: '虎紋', sw: '#e8902a' }] },
-    bf9: { name: '金馬桶', cat: '浴室', set3: 1, tier: '豪華', note: '靠牆・純金馬桶，整間最貴的一件。太冰了，冬天不想坐', w: 1, h: 1, kind: 'wall', price: 888888, colors: [{ n: '金', sw: '#d4a83c' }] },
-    bf10: { name: '金元寶吊燈', cat: '燈', set3: 1, ceil: 1, tier: '豪華', note: '掛天花板・一圈金元寶當燈，正中間吊一個大的，晚上整串發亮', w: 2, h: 2, kind: 'one', price: 288888, colors: [{ n: '金', sw: '#d4a83c' }] },
+    bf7: { name: '塞爆的保險箱', cat: '收納', set3: 1, tier: '豪華', note: '大鐵保險箱，金條和金幣塞到門關不上。前夫的備份鑰匙終於用不到了，門本來就開著', w: 1, h: 1, kind: 'four', price: 188888, colors: [{ n: '鐵灰', sw: '#4a5058' }] },
+    bf8: { name: '猛獸紋地毯', cat: '地毯', set3: 1, tier: '豪華', note: '地板層・一整塊豹紋或虎紋，外面一圈金邊。豹跟老虎都沒有同意', w: 3, h: 2, kind: 'rug', price: 78888, colors: [{ n: '豹紋', sw: '#c8782a' },{ n: '虎紋', sw: '#e8902a' }] },
+    bf9: { name: '金馬桶', cat: '浴室', set3: 1, thumbZ: 3, tier: '豪華', note: '靠牆・純金馬桶，整間最貴的一件。太冰了，冬天不想坐', w: 1, h: 1, kind: 'wall', price: 888888, colors: [{ n: '金', sw: '#d4a83c' }] },
+    bf10: { name: '金元寶吊燈', cat: '燈', set3: 1, ceil: 1, tier: '豪華', note: '掛天花板・一圈金元寶當燈，正中間吊一個大的，晚上整串發亮。亮到鄰居以為樓下開了銀樓', w: 2, h: 2, kind: 'one', price: 288888, colors: [{ n: '金', sw: '#d4a83c' }] },
     lamp5: { name: '鹽燈', cat: '燈', furn2: 3, tier: '平價', note: '晚上透橘粉色暖光', w: 1, h: 1, kind: 'one', price: 600, colors: [{ n: '原色', sw: '#f0a07a' }] },
     lamp6: { name: '熔岩燈', cat: '燈', furn2: 3, tier: '平價', note: '晚上泡泡會亮', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '橘紅', sw: '#e86a3a' },{ n: '紫', sw: '#a068c8' },{ n: '綠', sw: '#6ac87a' }] },
     lamp7: { name: '攝影三腳燈', cat: '燈', furn2: 3, tier: '高級', note: '晚上會亮', w: 1, h: 1, kind: 'one', price: 4800, colors: [{ n: '黑', sw: '#5a5650' },{ n: '白', sw: '#efe9df' }] },
