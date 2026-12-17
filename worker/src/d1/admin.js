@@ -6,6 +6,7 @@ import { rulesWith, toRow, Utilities } from './host.js';
 import { all, props } from './read.js';
 import { stockReady } from './stock.js';
 import { deliver } from './mail.js';
+import { WORK_GAMES } from './worklog.js';
 
 const R0 = rulesWith(), unauthorized = { result: 'unauthorized' };
 const hash = v => createHash('sha256').update(String(v)).digest();
@@ -168,6 +169,37 @@ export const gaIslandLog = game(async (env, input) => {
   const key = String(input.key ?? '').trim().toLowerCase(), limit = Math.max(1, Math.min(1000, Math.floor(Number(input.limit) || 200)));
   const rows = await all(env, `SELECT * FROM island_log ${key ? 'WHERE line_id = ?1' : 'WHERE ?1 = ?1'} ORDER BY id DESC LIMIT ?2`, key, limit);
   return rulesWith({ sheets: { IslandLog: new Sheet(R0.ISLAND_LOG_HEADERS, rows.reverse().map(toRow.islandLog)) } }).gaIslandLog(input);
+});
+
+// ===== 玩家的遊戲紀錄（2026-12-17，使用者：admin 後台查看玩家遊戲紀錄、要有時間篩選）=====
+// 只有新後端有（Code.gs 沒有對應的）。十種打工的每一場，照後端收到的時間篩，新的在前。
+// { key: 玩家代號（12 碼）, game: '' 或 wash…fish, from, to: 毫秒（後端收到的時間，to 不含）, before: 上一頁最後一筆的 id, limit }
+// → { list: [{ id, game, at, got, money, score, sec, grade, mode, device, data }], sum: { 遊戲: { n, money, sec } }, total, more }
+// 一場賺多少：坐洗、房務的 total 是爽度、乾淨度，錢照 ECON_SOURCES 的那幾欄加；其他的 total 就是錢。玩多久：坐洗、房務、蹭網看 ms，其他看 len（沒記用 fallback）
+const PLAY_GAMES = Object.fromEntries(Object.entries(WORK_GAMES).filter(([, g]) => g !== 'gongde').map(([sheet, g]) => [g, R0.ECON_SOURCES.find(s => s.sheet === sheet)]));
+const PLAY_IN = Object.keys(PLAY_GAMES).map(g => `'${g}'`).join(',');
+const PLAY_MONEY = `CASE game ${Object.entries(PLAY_GAMES).filter(([, s]) => s.money).map(([g, s]) => `WHEN '${g}' THEN ${s.money.map(c => `coalesce(data ->> '${c}', 0)`).join(' + ')}`).join(' ')} ELSE total END`;
+const PLAY_SEC = `CASE game ${Object.entries(PLAY_GAMES).map(([g, s]) => `WHEN '${g}' THEN ${s.dur === 'ms' ? 'ms / 1000.0' : `coalesce(data ->> 'len', ${s.fallback})`}`).join(' ')} END`;
+export const gaPlayLog = game(async (env, input) => {
+  const key = String(input.key || '').trim().toLowerCase();
+  if (!/^[0-9a-f]{12}$/.test(key)) return { result: 'error', error: '要選一個玩家' };
+  const who = (await all(env, 'SELECT line_id, name, nick FROM players')).find(p => R0.playerKey(p.line_id) === key);
+  if (!who) return { result: 'error', error: '找不到這個玩家' };
+  const g = String(input.game || ''), games = PLAY_GAMES[g] ? `'${g}'` : PLAY_IN;
+  const from = Math.max(0, Math.floor(Number(input.from) || 0)), to = Math.floor(Number(input.to) || 0) || 8.64e15;
+  const before = Math.floor(Number(input.before) || 0) || 9e15, limit = Math.max(1, Math.min(300, Math.floor(Number(input.limit) || 100)));
+  const where = `game IN (${games}) AND line_id = ?1 AND created_at >= ?2 AND created_at < ?3`;
+  const [rows, sums] = await read(env,
+    [`SELECT id, game, at, created_at, total, grade, mode, ms, device, data, ${PLAY_MONEY} AS money, ${PLAY_SEC} AS sec FROM work_logs WHERE ${where} AND id < ?4 ORDER BY id DESC LIMIT ?5`, who.line_id, from, to, before, limit + 1],
+    [`SELECT game, count(*) AS n, sum(${PLAY_MONEY}) AS money, sum(${PLAY_SEC}) AS sec, min(created_at) AS first, max(created_at) AS last FROM work_logs WHERE ${where} GROUP BY game`, who.line_id, from, to]);
+  const more = rows.length > limit;
+  const list = rows.slice(0, limit).map(r => {
+    const d = JSON.parse(r.data || '{}');
+    return { id: r.id, game: r.game, at: r.at, got: r.created_at, money: Math.round(r.money || 0), score: PLAY_GAMES[r.game].money ? r.total : null, sec: Math.round(r.sec || 0), grade: r.grade, mode: r.mode, device: String(r.device || '').slice(0, 6), data: d };
+  });
+  const sum = {};
+  sums.forEach(r => { sum[r.game] = { n: r.n, money: Math.round(r.money || 0), sec: Math.round(r.sec || 0), first: r.first, last: r.last }; });
+  return { result: 'success', key, name: who.nick || who.name, names: Object.fromEntries(Object.entries(PLAY_GAMES).map(([g2, s2]) => [g2, s2.name])), list, sum, more, from, to: to > 8e15 ? 0 : to };
 });
 
 // ===== 後端・況、匯出 =====
