@@ -27,6 +27,8 @@ const bd = diff(askOld({ type: 'leaderboard' }), await askNew({ type: 'leaderboa
 ok('總榜跟舊後端一樣（還沒人有稱號）', !bd.length, bd.slice(0, 3).join(' / '));
 
 // ===== 1. 打工一個月 =====
+// 匯出檔裡這個月本來就有的打工紀錄先清掉（只清測試用的暫時資料庫）：這裡假裝現在是月初、月榜從零開始，留著的話重算會多算那幾場（2026-12-17）
+db.prepare('DELETE FROM work_logs WHERE created_at >= ?').run(monthStart(M));
 const TYPES = { washLog: 'WASH', cleanLog: 'CLEAN', farmLog: 'FARM', wifiLog: 'WIFI', zaocanLog: 'ZAOCAN', dessertLog: 'DESSERT', stackLog: 'STACK', shipLog: 'SHIP', mineLog: 'MINE', fishLog: 'FISH' };
 const KIND = { washLog: 'xitou', cleanLog: 'clean', farmLog: 'farm', wifiLog: 'wifi', zaocanLog: 'zaocan', dessertLog: 'dessert', stackLog: 'stack', shipLog: 'ship', mineLog: 'mine', fishLog: 'fish' };
 function rec(type, at) {
