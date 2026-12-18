@@ -46,6 +46,9 @@
         /* 左下的晝夜鈕會蓋到行程卡片，這頁藏起來（夜間模式照樣照時間、手機設定自動切） */
         .theme-toggle { display: none !important; }
 
+        .stage { position: sticky; z-index: 30; top: 64px; box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .18); }
+        .stage.still { position: static; }
+        .note b { font-weight: 500; }
         #cv { display: block; width: 100%; height: auto; border-radius: 3px; }
 
         .tags { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -68,10 +71,10 @@
         .up { color: rgb(var(--wabi-dark)); }
         .dn { color: rgb(var(--wabi-shu)); }
 
-        .grp { font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .12em; color: rgb(var(--wabi-accent)); margin: .8rem 0 .3rem; }
-        .acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+        .grp { font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .12em; color: rgb(var(--wabi-accent)); margin: .6rem 0 .25rem; }
+        .acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
         .act {
-            min-height: 62px; padding: .35rem .2rem; border: 1px solid rgb(var(--wabi-sub)); background: transparent;
+            min-height: 56px; padding: .3rem .2rem; border: 1px solid rgb(var(--wabi-sub)); background: transparent;
             color: rgb(var(--wabi-dark)); font-family: 'Noto Sans TC', sans-serif; line-height: 1.35;
             touch-action: manipulation; -webkit-tap-highlight-color: transparent; text-align: center;
         }
@@ -166,15 +169,13 @@
 
             <!-- 養的時候 -->
             <section id="raise" hidden>
-                <div class="card px-4 pt-4 pb-4">
-                    <div class="flex items-baseline justify-between gap-2">
+                <!-- 小孩和房間：選行程、事件的時候黏在上面，往下滑也看得到（2026-12-18 使用者：往下滑選選項就看不到圖） -->
+                <div id="stage" class="stage card px-3 pt-2 pb-2">
+                    <div class="flex items-baseline justify-between gap-2 px-1">
                         <p class="ink tracking-widest"><span id="kidName" class="text-lg"></span> <span id="kidNick" class="tiny sub sans"></span></p>
                         <p class="num ink text-sm" id="ageLine"></p>
                     </div>
-                    <canvas id="cv" class="mt-2" width="600" height="300" aria-label="孤兒院的房間"></canvas>
-                    <div class="tags mt-3" id="tags"></div>
-                    <div class="stats mt-3" id="stats"></div>
-                    <div class="money mt-3" id="moneyLine"></div>
+                    <canvas id="cv" class="mt-1" width="600" height="300" aria-label="孤兒院的房間"></canvas>
                 </div>
 
                 <p id="note" class="note mt-3 px-1"></p>
@@ -196,6 +197,13 @@
                     <div class="who"><img id="msgWho" alt=""><p class="say" id="msgText"></p></div>
                     <button type="button" class="btn wide mt-4" id="msgOk">知道了</button>
                 </section>
+
+                <!-- 個性、屬性、花了多少 -->
+                <div id="statCard" class="card px-4 pt-4 pb-4 mt-3">
+                    <div class="tags" id="tags"></div>
+                    <div class="stats mt-3" id="stats"></div>
+                    <div class="money mt-3" id="moneyLine"></div>
+                </div>
             </section>
 
             <!-- 畢業 -->
@@ -313,6 +321,7 @@
     function render() {
         $('door').hidden = !!G; $('raise').hidden = !G; $('done').hidden = !G || G.phase !== 'done';
         if (G && G.phase === 'done') { show(''); $('note').hidden = true; } else $('note').hidden = false;
+        $('stage').classList.toggle('still', !G || G.phase === 'done');
         renderGrads();
         if (!G) { speaker($('doorJulie'), 'julie'); $('adoptFee').textContent = money(R.ADOPT); drawKid(null); return; }
         renderKid();
@@ -337,6 +346,19 @@
             speaker($('msgWho'), G.msg.who || 'julie');
             $('msgText').textContent = tx(G.msg.text);
         } else if (G.phase === 'done') renderDone();
+        if (acted && G.phase !== 'done') requestAnimationFrame(keepInView);
+        acted = false;
+    }
+    // 黏住的圖：top 對齊導覽列下緣（導覽列高度照實際量）
+    let acted = false;
+    function stickTop() { const n = document.querySelector('nav'); if (n) $('stage').style.top = n.offsetHeight + 'px'; }
+    stickTop(); addEventListener('resize', stickTop);
+    // 提示被圖蓋住、或掉到畫面下面太多，就捲到圖的下面
+    function keepInView() {
+        const st = $('stage').getBoundingClientRect(), n = $('note').getBoundingClientRect();
+        if (n.top < st.bottom - 2 || n.top > innerHeight - 160) {
+            window.scrollBy({ top: n.top - st.bottom - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
     }
 
     // ================= 流程 =================
@@ -351,6 +373,11 @@
         save(); render();
     }
     function note(t) { $('note').textContent = t ? tx(t) : ''; }
+    // 這一步加減了哪些屬性（屬性卡在下面，選的時候看不到，寫在提示後面）
+    function deltaText() {
+        return R.STATS.concat('rebel').filter(k => Math.abs(delta[k] || 0) >= 0.5).map(k => `${R.STAT_NAME[k]} ${delta[k] > 0 ? '+' : ''}${Math.round(delta[k])}`).join('、');
+    }
+    function noteD(t) { const d = deltaText(); note(t + (d ? '（' + d + '）' : '')); }
     function snap() { return Object.assign({}, G.kid.stats); }
     function diff(before) { delta = {}; Object.keys(before).forEach(k => { delta[k] = G.kid.stats[k] - before[k]; }); }
     function doAct(key) {
@@ -358,9 +385,9 @@
         const real = R.doAct(k, key, rnd);
         diff(b);
         if (real === 'sick') note(`${k.name}這半年感冒好了又感冒，哪裡都沒去成。看醫生花了 ${money(k.spent - spent)}。`);
-        else if (real === 'netcafe') note(R.NETCAFE_SAY(k.name, key));
-        else if (real === 'free') { const up = Object.entries(delta).filter(([s, v]) => s !== 'rebel' && v >= 0.5).map(([s]) => R.STAT_NAME[s]).join('、'); note(up ? `放他自己去玩。回來以後${up}長了一點。` : '放他自己去玩。回來以後什麼都沒變，只是曬黑了。'); }
-        else note(`${R.ACTS[real].name}：` + (k.earned > earned ? `賺了 ${money(k.earned - earned)}。` : k.spent > spent ? `花了 ${money(k.spent - spent)}。` : '不用錢。'));
+        else if (real === 'netcafe') noteD(R.NETCAFE_SAY(k.name, key));
+        else if (real === 'free') { const up = Object.entries(delta).filter(([s, v]) => s !== 'rebel' && v >= 0.5).map(([s]) => R.STAT_NAME[s]).join('、'); noteD(up ? `放他自己去玩。回來以後${up}長了一點。` : '放他自己去玩。回來以後什麼都沒變，只是曬黑了。'); }
+        else noteD(`${R.ACTS[real].name}：` + (k.earned > earned ? `賺了 ${money(k.earned - earned)}。` : k.spent > spent ? `花了 ${money(k.spent - spent)}。` : '不用錢。'));
         k.half++;
         if (k.half >= 2) startEvents(); else render();
         save();
@@ -379,7 +406,7 @@
         G.queue.shift();
         let text = say;
         if (k.friend !== fr) text = (text ? text + '\n' : '') + `從今天起，他的死黨是${R.FRIENDS[k.friend].name}。`;
-        note(`選了「${e[side].label}」` + (e[side].cost ? `，花了 ${money(e[side].cost)}。` : e[side].earn ? `，賺了 ${money(e[side].earn)}。` : '。'));
+        noteD(`選了「${e[side].label}」` + (e[side].cost ? `，花了 ${money(e[side].cost)}。` : e[side].earn ? `，賺了 ${money(e[side].earn)}。` : '。'));
         if (text) { G.phase = 'msg'; G.msg = { who: SPEAKER[e.id] || 'julie', text, next: 'event' }; }
         else afterEvent();
         save(); render();
@@ -467,10 +494,11 @@
 
     // ================= 按鈕 =================
     $('adoptBtn').addEventListener('click', adopt);
-    $('acts').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b && G && G.phase === 'act') doAct(b.dataset.act); });
-    $('evChoice').addEventListener('click', ev => { const b = ev.target.closest('[data-side]'); if (b && G && G.phase === 'event') pickSide(b.dataset.side); });
+    $('acts').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b && G && G.phase === 'act') { acted = true; doAct(b.dataset.act); } });
+    $('evChoice').addEventListener('click', ev => { const b = ev.target.closest('[data-side]'); if (b && G && G.phase === 'event') { acted = true; pickSide(b.dataset.side); } });
     $('msgOk').addEventListener('click', () => {
         if (!G || G.phase !== 'msg') return;
+        acted = true;
         const next = G.msg.next; G.msg = null;
         if (next === 'event') afterEvent(); else G.phase = 'act';
         if (G.phase !== 'done') { save(); render(); }
