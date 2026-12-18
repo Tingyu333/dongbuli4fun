@@ -12,6 +12,10 @@ const load = p => askNew({ type: 'fishLoad', session: p.session });
 const save = (p, s, reset) => askNew({ type: 'fishSave', session: p.session, save: s, reset });
 const fish = (p, recs) => askNew({ type: 'fishLog', device: 'dev-' + p.line_id.slice(-6), session: p.session, recs });
 
+// 匯出檔裡的玩家本來就玩過魚缸：先清掉（只清這支測試用的暫時資料庫），才是「沒存過」的樣子
+db.prepare("DELETE FROM work_logs WHERE game = 'fish'").run();
+db.prepare("DELETE FROM saves WHERE game = 'fish'").run();
+
 let r = await load(A);
 ok('沒存過：雲端是空的', r.result === 'success' && r.save === null && r.logs.clears === 0 && r.logs.pets.length === 0);
 ok('沒登入擋掉', (await askNew({ type: 'fishLoad' })).result === 'unauthorized' && (await askNew({ type: 'fishSave', save: S(1, [], 1) })).result === 'unauthorized');
