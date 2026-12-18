@@ -1,0 +1,61 @@
+// 囝仔・養模擬：幾種玩家各跑幾千場，看結局分布、花多少、拿回多少（node tools/ginna/sim.mjs [場數]）
+import { createRequire } from 'node:module';
+const R = createRequire(import.meta.url)('../../assets/ginna-rules.js');
+const N = Number(process.argv[2]) || 4000;
+let seed = 1218; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+const pickR = a => a[Math.floor(rnd() * a.length)];
+const ACT_KEYS = Object.keys(R.ACTS);
+
+// 離某個結局還差多少（叛逆上限也算）
+const gap = (s, need) => Object.entries(need).reduce((a, [k, v]) => a + (v < 0 ? Math.max(0, s[k] - -v) : Math.max(0, v - s[k])), 0);
+function after(kid, fx) { const s = { ...kid.stats }; Object.entries(fx || {}).forEach(([k, v]) => { s[k] = Math.max(0, Math.min(100, s[k] + v)); }); return s; }
+// 朝某個結局排行程：選讓差距變最小的；叛逆偏高先壓
+function aim(target) {
+  return {
+    act(kid) {
+      if (kid.stats.rebel > 58) return kid.stats.body < 60 ? 'team' : 'temple';
+      let best = 'free', bg = Infinity;
+      for (const k of ACT_KEYS) { if (k === 'free') continue; const g = gap(after(kid, R.ACTS[k].fx), target.need) + R.ACTS[k].cost / 2000; if (g < bg) { bg = g; best = k; } }
+      return best;
+    },
+    ev(kid, e) { return gap(after(kid, e.a.fx), target.need) <= gap(after(kid, e.b.fx), target.need) ? 'a' : 'b'; },
+  };
+}
+// 聰明的人：看個性挑一個最近的菁英；12 歲知道天分再換一次
+function smart(tiers, route) {
+  let tgt = null;
+  const choose = kid => {
+    const P = R.PERSONA[kid.persona], T = kid.age >= R.TALENT_AGE ? R.TALENT[kid.talent] : null;
+    const score = e => -gap(kid.stats, e.need) + Object.keys(e.need).reduce((a, k) => a + ((P.mul[k] || 1) - 1) * 40 + (T && T.stat === k ? 25 : 0), 0);
+    tgt = R.ENDS.filter(e => tiers.includes(e.tier) && e.need && (!route || e.route === route)).sort((a, b) => score(b) - score(a))[0];
+  };
+  return {
+    start(kid) { tgt = null; choose(kid); },
+    act(kid) { if (kid.age === R.TALENT_AGE && kid.half === 0) choose(kid); return aim(tgt).act(kid); },
+    ev(kid, e) { return aim(tgt).ev(kid, e); },
+  };
+}
+const PLAYERS = {
+  '亂玩': { act: () => pickR(ACT_KEYS), ev: () => pickR(['a', 'b']) },
+  '全放生': { act: () => 'free', ev: () => pickR(['a', 'b']) },
+  '只送補習': { act: k => (k.stats.rebel > 58 ? 'team' : rnd() < .5 ? 'tutor' : 'cram'), ev: () => 'b' },
+  '走 8+9 路線': smart([2]),
+  '認真拚菁英': smart([3]),
+};
+for (const [k, v] of Object.entries(R.ROUTES)) PLAYERS['路線・' + v] = smart([3, 2], k);
+function play(P) {
+  const kid = R.newKid(rnd); P.start && P.start(kid);
+  for (kid.age = R.AGE_FROM; kid.age <= R.AGE_TO; kid.age++) {
+    for (kid.half = 0; kid.half < 2; kid.half++) R.doAct(kid, P.act(kid), rnd);
+    for (let n = rnd() < 0.3 ? 2 : 1; n > 0; n--) { const e = R.pickEvent(kid, rnd); if (e) R.doEvent(kid, e, P.ev(kid, e), rnd); }
+  }
+  return { kid, ...R.graduate(kid, rnd) };
+}
+for (const [name, P] of Object.entries(PLAYERS)) {
+  const tiers = [0, 0, 0, 0, 0], ends = {}, avg = {}; let spent = 0, got = 0, net = 0;
+  for (let i = 0; i < N; i++) { const r = play(P); tiers[r.tier]++; for (const k in r.kid.stats) avg[k] = (avg[k] || 0) + r.kid.stats[k] / N; ends[r.end.name] = (ends[r.end.name] || 0) + 1; spent += r.kid.spent; got += r.pay + r.kid.earned; net += r.net; }
+  const pct = x => (x / N * 100).toFixed(0).padStart(3) + '%';
+  console.log(`${name.padEnd(9)} 傳說${pct(tiers[4])} 菁英${pct(tiers[3])} 翻身${pct(tiers[2])} 普通${pct(tiers[1])} 複製${pct(tiers[0])}｜花 $${Math.round(spent / N).toLocaleString()}　拿回 $${Math.round(got / N).toLocaleString()}　淨 ${net >= 0 ? '+' : ''}$${Math.round(net / N).toLocaleString()}`);
+  console.log('         平均屬性 ' + Object.entries(avg).map(([k, v]) => `${R.STAT_NAME[k]}${Math.round(v)}`).join(' '));
+  console.log('         ' + Object.entries(ends).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k} ${(v / N * 100).toFixed(0)}%`).join('、'));
+}
