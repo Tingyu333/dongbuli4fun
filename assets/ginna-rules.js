@@ -115,7 +115,7 @@
     const NETCAFE_SAY = (name, act) => act === 'lan' ? `${name}包台包到忘記回家，院長去網咖把他拎回來。` : `說要去${ACTS[act].name}，結果在網咖被院長抓到。`;
 
     // pay：孝親費（使用者 2026-12-18 選「養得好會賺」）
-    // 結局：tier 3 菁英、2 台味翻身、1 普普通通、0 階級複製。need 全部要到（負的是上限）；route 是哪條路線
+    // 結局：tier 3 菁英、2 台味翻身、1 平凡是福、0 人生照舊。need 全部要到（負的是上限）；route 是哪條路線
     const ROUTES = { study: '讀書', sport: '運動', craft: '職人', biz: '生意', temple: '宮廟', troupe: '陣頭', stage: '演藝', game: '電競', duty: '公職' };
     const ENDS = [
         // 菁英
@@ -142,7 +142,7 @@
         { id: 'variety', tier: 2, route: 'stage', name: '綜藝咖', need: { charm: 72, net: 45 }, line: '什麼節目都上過，台語最標準。' },
         { id: 'champion', tier: 2, route: 'game', name: '電競世界冠軍', need: { craft: 66, study: 22 }, line: '網咖練出來的，捧著獎盃回網咖請大家上機。' },
         { id: 'detective', tier: 2, route: 'duty', name: '刑警隊長', need: { body: 62, loyal: 62, study: 40, rebel: -40 }, line: '小時候常被院長抓去罰站，現在換他抓人。路上的兄弟都叫他學長。' },
-        // 普普通通
+        // 平凡是福
         { id: 'teacher', tier: 1, route: 'study', name: '補習班名師', need: { study: 60 }, line: '上課第一句：「這題不會的，放學給我留下來。」' },
         { id: 'esports', tier: 1, route: 'game', name: '電競選手', need: { craft: 50, rebel: 50 }, line: '打職業以後，終於不用再騙院長說在補習。' },
         { id: 'influencer', tier: 1, route: 'stage', name: '網紅', need: { charm: 48, net: 30 }, line: '拍「廟口少年的一天」系列，二十萬訂閱。' },
@@ -155,7 +155,7 @@
         { id: 'coach', tier: 1, route: 'sport', name: '健身教練', need: { body: 62, charm: 30 }, line: '教課很兇，下課請大家喝蛋白飲。' },
         { id: 'courier', tier: 1, route: 'sport', name: '外送員', need: { body: 50 }, line: '外送接單王，全城的巷子他都熟，從來沒送錯過。' },
         { id: 'firefighter', tier: 1, route: 'duty', name: '消防員', need: { body: 58, loyal: 45, rebel: -50 }, line: '救火很拚，休假還是去廟口幫忙。' },
-        // 階級複製（什麼都沒到就看哪一項最高）
+        // 人生照舊（玩家提案叫「階級複製」；什麼都沒到就看哪一項最高）
         { id: 'troupe', tier: 0, route: 'troupe', name: '陣頭全職', top: 'loyal', line: '每個週末都在廟口，平日在等週末。' },
         { id: 'apprentice', tier: 0, route: 'craft', name: '改車行學徒', top: 'craft', line: '排氣管越改越大聲。' },
         { id: 'betel', tier: 0, route: 'biz', name: '檳榔攤接班', top: 'net', line: '接了巷口阿伯的檳榔攤，招牌燈換成跑馬燈。' },
@@ -173,8 +173,8 @@
         { id: 'jackpot', tier: 4, route: 'biz', name: '刮中頭獎', line: '十八歲生日，院長帶他去二十七樓彩券行刮了一張，刮中頭獎。伊藤開晴拍拍他：「運氣用完了，以後要靠自己。」' },
     ];
     const TIER = [
-        { name: '階級複製', pay: [200, 800] },
-        { name: '普普通通', pay: [3000, 8000] },
+        { name: '人生照舊', pay: [200, 800] },
+        { name: '平凡是福', pay: [3000, 8000] },
         { name: '台味翻身', pay: [8000, 14000] },
         { name: '菁英', pay: [25000, 40000] },
         { name: '傳說', pay: [40000, 60000] },
