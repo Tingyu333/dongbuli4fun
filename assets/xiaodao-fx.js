@@ -118,7 +118,8 @@
       if (k === 'resort') { const ov = D.IMG['resort' + X.level(s, k) + 'n']; if (ov) x.drawImage(ov, r.x, r.y); return; }   // 度假村：設計圖晚上的那一層直接疊（窗、燈籠、倒影、暖簾、泳池、風呂），不用猜顏色
       const L = lightsOf(im, !!(X.FAC[k].lights && X.FAC[k].lights[X.level(s, k) - 1]));
       x.globalCompositeOperation = 'lighter'; L.glows.forEach(([a, b2, rr, t]) => glow2(x, r.x + a, r.y + b2, rr, t === 'c' ? COOL : WARM, t === 'c' ? .2 : .36));
-      x.globalCompositeOperation = 'source-over'; x.drawImage(L.mask, r.x, r.y); });
+      x.globalCompositeOperation = 'source-over'; x.drawImage(L.mask, r.x, r.y);
+      if (k === 'house' && X.level(s, k) > 8) { const ov = D.IMG['house' + X.level(s, k) + 'n']; if (ov) x.drawImage(ov, r.x, r.y); } });   // 家的玖、拾（2026-12-18）：窗、天窗、圓頂、溫室另外疊晚上那層（house9n.png、house10n.png），照度假村
     // 一整塊亮的窗（燈的名單裡 [x, y, 'P', 寬, 高]，2026-12-16 捌的客房・竹）：整片暖黃、比障子亮一點，中間的窗框、一道斜斜的反光；蓋在上面那層玻璃的冷光上
     Object.keys(out.sites).forEach(k => { const lv = X.level(s, k), LL = X.FAC[k].lights && X.FAC[k].lights[lv - 1], r = out.sites[k]; if (!LL) return;
       LL.forEach(([a, b2, t, w, h]) => { if (t !== 'P') return; const X0 = r.x + a, Y0 = r.y + b2; x.globalCompositeOperation = 'lighter'; glow2(x, X0 + w / 2, Y0 + h / 2, w * .9, WARM, .3); x.globalCompositeOperation = 'source-over';

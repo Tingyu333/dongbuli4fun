@@ -56,7 +56,7 @@
   // 沙灘寬一點、岩岸是一片石頭（不是一串）、遠海不撒白點，近岸零星 2×1 的小浪
   let ISL = null;   // 中間小島買了的話 [cx, cy, r]（render 設，terrain 用）
   let PADS = [];   // 一定是陸地的方框 [x0, y0, x1, y1]（世界座標）：捌的別館院子蓋到世界邊邊那塊 53（買不到、規則當成海，2026-12-16），圖底下補成陸地、海岸線繞著院子長
-  const HOUSE_PAD = { 8: [0, 84, 144, 152] };   // 家的圖裡的座標（別館院子＋竹籬外面一點）
+  const HOUSE_PAD = { 8: [[0, 84, 144, 152]], 9: [[0, 84, 144, 152], [92, 150, 140, 226]], 10: [[30, 84, 174, 152], [122, 150, 170, 226], [0, 223, 32, 335], [32, 223, 166, 317]] };   // 家的圖裡的座標（別館院子＋竹籬外面一點）；玖、拾（2026-12-18）：南翼東段（溫室）底下的內灣、拾的大宅西翼底下世界邊邊那塊（58）、大宅南邊的石露台（60 南邊是海）也補成陸地
   let HILL = null;  // 功德・山的山腳 [[cx, cy, rx, ry], …]（第一個是山底下）（小島頁傳 opt.hill；2026-12-02「地塊沒有融合得很好」→ 山底下一定是陸地，海岸線繞著山長出沙灘和浪）
   function terrain(B, land, occ, seed) {
     const W = B.W, H = B.H, GW = X.GW, m = new Float32Array(W * H);
@@ -228,7 +228,7 @@
 
   // ---------- 小路：從家門口走到每個設施的門口（只走自己的陸地，繞開設施） ----------
   function doorOf(k, lv) {
-    const r = X.rect(k, lv), d = X.FAC[k].door;
+    const r = X.rect(k, k === 'house' && lv > 8 ? 8 : lv), d = X.FAC[k].door;   // 家的玖、拾：主屋的門跟捌一樣（新蓋的在庭園南邊、半島上）
     if (d === 'r') return [r.x + r.w + 2, r.y + r.h * .55];
     if (d === 't') return [r.x + r.w / 2, (r.shore != null ? r.shore : r.y) - 14];
     return [r.x + r.w / 2, r.y + r.h + 2];
@@ -236,7 +236,7 @@
   // 群島（2026-11-26）：兩頭的地塊都買了的橋，小路可以從橋的這頭跳到那頭；回傳每一段 segs（land＝要畫彎彎的路，bridge＝直直的橋）
   function paths(s, landCell) {
     const GW = X.GW, GH = X.GH, built = X.FAC_KEYS.filter(k => X.level(s, k)), block = new Uint8Array(GW * GH);
-    built.forEach(k => { const r = X.rect(k, X.level(s, k)); for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const cx = (x + .5) * C, cy = (y + .5) * C; if (cx > r.x && cx < r.x + r.w && cy > r.y && cy < r.y + r.h) block[y * GW + x] = 1; } });
+    built.forEach(k => X.boxesOf(k, X.level(s, k)).forEach(r => { for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const cx = (x + .5) * C, cy = (y + .5) * C; if (cx > r.x && cx < r.x + r.w && cy > r.y && cy < r.y + r.h) block[y * GW + x] = 1; } }));   // 家的玖、拾照小框擋（2026-12-18）
     const cellAt = ([px, py]) => [Math.max(0, Math.min(GW - 1, Math.floor(px / C))), Math.max(0, Math.min(GH - 1, Math.floor(py / C)))];
     const ok = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && landCell[y * GW + x] && !block[y * GW + x];
     const jump = new Map(), cid = p => { const [x, y] = cellAt(p); return y * GW + x; };
@@ -372,7 +372,7 @@
   const IMG = {}; let loading = null;
   function load(base = 'assets/xiaodao/', ver = '') {
     if (loading) return loading;
-    const list = []; X.FAC_KEYS.forEach(k => X.FAC[k].levels.forEach((n, i) => { list.push(k + (i + 1)); if (k === 'resort') list.push(k + (i + 1) + 'n'); }));   // 度假村：晚上疊的那一層（resort<級>n.png）
+    const list = []; X.FAC_KEYS.forEach(k => X.FAC[k].levels.forEach((n, i) => { list.push(k + (i + 1)); if (k === 'resort' || (k === 'house' && i >= 8)) list.push(k + (i + 1) + 'n'); }));   // 度假村、家的玖拾（2026-12-18）：晚上疊的那一層（resort<級>n.png、house9n.png）
     (X.VEH_KEYS || []).forEach(k => list.push('v/' + k));   // 車、船（第二批）
     loading = Promise.all(list.map(n => new Promise(ok => { const im = new Image(); im.onload = () => { IMG[n] = im; ok(); }; im.onerror = () => ok(); im.src = base + n + '.png' + (ver ? '?v=' + ver : ''); })));
     return loading;
@@ -387,6 +387,7 @@
     const built = X.FAC_KEYS.filter(k => X.level(s, k)), sites = {};
     built.forEach(k => { const r = X.rect(k, X.level(s, k)); sites[k] = r;
       if (k === 'resort') { fill(r.x, r.shoreS, r.x + r.w, r.y + r.h); return; }   // 度假村：只整平圖底下那塊（沙地外面原本的樹留著，當一圈綠籬）
+      if (X.FAC[k].hit && X.FAC[k].hit[X.level(s, k)]) { X.boxesOf(k, X.level(s, k)).forEach(q => fill(q.x - 8, q.y - 8, q.x + q.w + 8, q.y + q.h + 8)); return; }   // 家的玖、拾：只整平真的蓋了東西的小框（2026-12-18，大方框會把度假村、內灣都算進來）
       fill(r.x - 8 - (k === 'house' && X.level(s, k) === 3 ? 14 : 0), r.y - 8,   // 平房左邊留給曬衣繩
        r.x + r.w + 8, (r.shore != null ? r.shore : r.y + r.h) + 8); });
     const tier = X.tierOf(s);
@@ -398,7 +399,7 @@
     // 橋頭接路（第二輪審稿）：大島那頭的橋頭，用小路接到最近的路或設施門口（BFS 只走自己的陸地、繞開設施）
     const links = [];
     { const GW = X.GW, GH = X.GH, blockC = new Uint8Array(GW * GH), tgt = new Uint8Array(GW * GH), cAt = (a, b) => Math.max(0, Math.min(GH - 1, Math.floor(b / C))) * GW + Math.max(0, Math.min(GW - 1, Math.floor(a / C)));
-      built.forEach(k => { const r = sites[k]; for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const cx = (x + .5) * C, cy = (y + .5) * C; if (cx > r.x && cx < r.x + r.w && cy > r.y && cy < r.y + r.h) blockC[y * GW + x] = 1; } });
+      built.forEach(k => X.boxesOf(k, X.level(s, k)).forEach(r => { for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const cx = (x + .5) * C, cy = (y + .5) * C; if (cx > r.x && cx < r.x + r.w && cy > r.y && cy < r.y + r.h) blockC[y * GW + x] = 1; } }));
       road.forEach(p => p.dots.forEach(([a, b]) => { const c = cAt(a, b); if (land[c]) tgt[c] = 1; })); built.forEach(k => { const d = doorOf(k, X.level(s, k)); tgt[cAt(d[0], d[1])] = 2; });
       brs.forEach(br => [[br.x1, br.y1, br.a], [br.x2, br.y2, br.b]].forEach(([ex, ey, pl]) => { if (pl === Wd.islet) return; const c0 = cAt(ex, ey); if (tgt[c0]) return;
         const prev = new Int32Array(GW * GH).fill(-2), q = [c0]; prev[c0] = -1; let hit = -1;
@@ -407,7 +408,7 @@
         if (tgt[hit] === 2) { const k = built.find(k => { const d = doorOf(k, X.level(s, k)); return cAt(d[0], d[1]) === hit; }); if (k) pts[pts.length - 1] = doorOf(k, X.level(s, k)); }
         links.push(pts); smooth(pts).forEach(([a, b]) => fill(a - rr - 3, b - rr - 3, a + rr + 4, b + rr + 4)); })); }
     HILL = opt.hill || null;
-    PADS = []; { const hl = X.level(s, 'house'), hp = HOUSE_PAD[hl]; if (hp) { const r = X.rect('house', hl); PADS.push([r.x + hp[0], r.y + hp[1], r.x + hp[2], r.y + hp[3]]); } }
+    PADS = []; { const hl = X.level(s, 'house'), hp = HOUSE_PAD[hl]; if (hp) { const r = X.rect('house', hl); hp.forEach(q => PADS.push([r.x + q[0], r.y + q[1], r.x + q[2], r.y + q[3]])); } }
     if (opt.trail) smooth(opt.trail).forEach(([a, c]) => fill(a - 4, c - 4, a + 5, c + 5));
     if (HILL) { const [cx, cy, rx, ry] = HILL[0]; for (let v = Math.max(0, Math.floor(cy - ry * 1.3)); v < Math.min(HH, cy + ry * 1.3); v++) for (let u = Math.max(0, Math.floor(cx - rx * 1.3)); u < Math.min(WW, cx + rx * 1.3); u++) if (((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 < 1.5) occ[v * WW + u] = 1; }   // 山底下和外圈整平、不長樹（梯田的石邊在山前就收掉）
     ISL = X.ISLET && own.has(Wd.islet) ? [X.ISLET[0], X.ISLET[1], X.ISLET[2] - 3] : null;
@@ -453,14 +454,16 @@
     const xbulbs = [];   // 聖誕（opt.xmas）：屋簷的燈泡、門口小樹的燈，晚上 xiaodao-fx.js 再亮一層
     built.slice().sort((a, b) => (sites[a].y + sites[a].h) - (sites[b].y + sites[b].h)).forEach(k => {
       const im = IMG[k + X.level(s, k)], r = sites[k]; if (im) x.drawImage(im, r.x, r.y);
-      if (opt.xmas && k === 'house' && im) xmasHouse(x, im, r, doorOf('house', X.level(s, 'house')), xbulbs, X.level(s, 'house'));
-      if (opt.cny && k === 'house' && im) cnyHouse(x, r, doorOf('house', X.level(s, 'house')), xbulbs, X.level(s, 'house'));
+      // 家的玖、拾（2026-12-18）：主屋、別館照捌的表掛（拾的圖往西多 30 顆，方框跟著往右挪回捌的位置）
+      const hlv0 = X.level(s, 'house'), hlv = k === 'house' && hlv0 > 8 ? 8 : hlv0, hr = k === 'house' && hlv0 > 8 ? Object.assign({}, r, { x: r.x + r.w - 290 }) : r;
+      if (opt.xmas && k === 'house' && im) xmasHouse(x, im, hr, doorOf('house', hlv0), xbulbs, hlv);
+      if (opt.cny && k === 'house' && im) cnyHouse(x, hr, doorOf('house', hlv0), xbulbs, hlv);
       // 捌的別館（2026-12-16 使用者：四個節都補）：同一套裝飾再擺一份在別館北面的玄關（表裡的 'a8'）
-      const hlv = X.level(s, 'house'), hls = k === 'house' && DOOR2[hlv] ? [hlv, 'a' + hlv] : [hlv];
-      if (opt.duanwu && k === 'house' && im) hls.forEach(l => duanwuHouse(x, r, l, xbulbs));
-      if (opt.qixi && k === 'house' && im) hls.forEach(l => qixiHouse(x, r, xbulbs, l));
-      if (opt.zhongqiu && k === 'house' && im) hls.forEach(l => zhongqiuHouse(x, r, xbulbs, l));
-      if (opt.halloween && k === 'house' && im) hls.forEach(l => halloweenHouse(x, r, xbulbs, l));
+      const hls = k === 'house' && DOOR2[hlv] ? [hlv, 'a' + hlv] : [hlv];
+      if (opt.duanwu && k === 'house' && im) hls.forEach(l => duanwuHouse(x, hr, l, xbulbs));
+      if (opt.qixi && k === 'house' && im) hls.forEach(l => qixiHouse(x, hr, xbulbs, l));
+      if (opt.zhongqiu && k === 'house' && im) hls.forEach(l => zhongqiuHouse(x, hr, xbulbs, l));
+      if (opt.halloween && k === 'house' && im) hls.forEach(l => halloweenHouse(x, hr, xbulbs, l));
       // 平房的曬衣繩：晾你有的衣服（最多四件；設計圖原本那四塊的位置和大小）。
       // 2026-11-26：沒有衣服就連桿子和繩子都不畫（只剩一條線像斷掉的電線），有衣服才在這裡畫。
       // 座標是設計圖 house-stages.html 的，圖從設計圖的 (30, 18) 開始裁（tools/xiaodao/sprites.json 的 house3 ox／oy）

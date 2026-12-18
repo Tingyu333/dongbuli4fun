@@ -30,13 +30,13 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261217o"></script>
-    <script src="assets/xiaodao-draw.js?v=20261217o"></script>
-    <script src="assets/xiaodao-fx.js?v=20261217o"></script>
+    <script src="assets/xiaodao-rules.js?v=20261218d"></script>
+    <script src="assets/xiaodao-draw.js?v=20261218d"></script>
+    <script src="assets/xiaodao-fx.js?v=20261218d"></script>
     <script src="assets/xiaodao-room.js?v=20261217o"></script>
     <script src="assets/xiaodao-staff.js?v=20261217o"></script>
     <script src="assets/xiaodao-iso.js?v=20261218c"></script>
-    <script src="assets/xiaodao-door.js?v=20261217o"></script>
+    <script src="assets/xiaodao-door.js?v=20261218d"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -891,10 +891,10 @@
         const RESORT_ON = RESORT_OPEN || PREVIEW || BETA;
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
-        //   5：陸、柒都關；6：陸開、柒關；7：柒也開；8：捌「客滿莊園」也開（2026-12-16 做好、還沒開放）。後端 Code.gs 的 HOUSE_OPEN_MAX 要一樣。?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人蓋）一路到 8。
+        //   5：陸、柒都關；6：陸開、柒關；7：柒也開；8：捌「客滿莊園」也開（2026-12-16 做好、還沒開放）；9、10：玖「望樓宅邸」、拾「絆・大宅」（2026-12-18 接進遊戲、還沒開放，9 起島多一級「陸」）。後端 Code.gs 的 HOUSE_OPEN_MAX 要一樣。?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人蓋）一路到 8。
         //   跟著陸開的：電梯外觀後面十款、陸的家具和地板壁紙；跟著柒開的：苔庭等。規則 setHouseMax() 設好 closedFrom、closed（已經蓋到、買到的照常）
         const HOUSE_OPEN_MAX = 6;   // 2026-12-10 18:06 使用者說「上線」：陸開、柒照舊關著
-        const HOUSE_MAX = X.setHouseMax(PREVIEW || BETA ? 8 : HOUSE_OPEN_MAX);
+        const HOUSE_MAX = X.setHouseMax(PREVIEW || BETA ? 10 : HOUSE_OPEN_MAX);   // 2026-12-18：試玩看得到玖、拾（還沒開放，HOUSE_OPEN_MAX 照舊）
         const VISIT_Q = VISIT_ON ? new URLSearchParams(location.search).get('visit') : null;   // 網址 ?visit=玩家代號（random 或空的＝搭船隨便逛）
         // 這一頁的網址（帶著試玩、beta、試玩的季節）：visit 給了就是去那座島，not 是換一座時不要又抽到的那座
         function selfUrl(visit, not) {
@@ -911,7 +911,7 @@
         const hideToasts = () => document.querySelectorAll('body > .toast').forEach(e => e.remove());   // 打開小窗、卡片時先把紙條收掉   // 小島頁（2026-12-04 審稿）：新的紙條出來先把舊的收掉，不要好幾張疊成一團（共用的 theme.js 不動）
         if (PREVIEW) { const m = /[?&]season=(xmas|cny|duanwu|qixi|zhongqiu|halloween)\b/.exec(location.search); if (m) X.setNow(Date.parse({ cny: '2027-02-01T12:00:00+08:00', duanwu: '2027-06-01T12:00:00+08:00', qixi: '2027-08-01T20:00:00+08:00', zhongqiu: '2027-09-08T20:00:00+08:00', halloween: '2027-10-15T20:00:00+08:00' }[m[1]] || '2026-12-15T12:00:00+08:00')); }   // 試玩：網址加 &season=cny 假裝是過年、&season=duanwu 假裝是端午前（2027-06-01）、&season=qixi 假裝是七夕前（2027-08-01）、&season=zhongqiu 假裝是中秋前（2027-09-08）、&season=halloween 假裝是萬聖節的 10 月（2027-10-15）（只影響這支手機的試玩）
         const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
-        const NUM = ['', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌'];
+        const NUM = ['', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖', '拾'];
         const short = n => n >= 1e8 ? (n / 1e8).toFixed(n >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + ' 億' : n >= 1e4 ? Math.floor(n / 1e4).toLocaleString('en-US') + ' 萬' : '$' + Math.round(n).toLocaleString('en-US');
         const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
         if (!OPEN && !PREVIEW && !BETA) { $('teaser').hidden = false; }
@@ -1229,7 +1229,7 @@
                     let near = null; for (let d = 2; d < 120 && !near; d += 2) for (let a = 0; a < 16 && !near; a++) { const x = door[0] + Math.cos(a * Math.PI / 8) * d, y = door[1] + Math.sin(a * Math.PI / 8) * d; if (owned(x, y)) near = [x, y]; }
                     if (near) door = near;
                 }
-                let best = null; const blocks = X.FAC_KEYS.filter(q => X.level(S, q)).map(q => X.rect(q, X.level(S, q)));
+                let best = null; const blocks = X.FAC_KEYS.filter(q => X.level(S, q)).flatMap(q => X.boxesOf(q, X.level(S, q)));
                 for (let a = 0; a < 48; a++) {
                     const dx = Math.cos(a * Math.PI / 24), dy = Math.sin(a * Math.PI / 24); let d = 0;
                     const land = (x, y) => owned(x, y) && !X.inSea(x, y) && !X.inSea(x + dx * 8, y + dy * 8 + 4);   // 離水邊留一點（浪花那一圈不踩）；度假村南邊的沙灘不是地塊，照畫出來的陸地走
@@ -1693,7 +1693,7 @@
                 { const va = fx && fx.visitorAt && fx.visitorAt(); if (va && Math.hypot(wx - va[0], wy - va[1]) < Math.max(6, 22 / cam.s)) { showToast(VISIT ? '你在沙灘上躺了一下，差點不想搭船回家' : `${resortVisitor()} 在沙灘上睡著了，說不想搭船回去`); return; } }   // 度假村沙灘上那位客人（點的範圍跟著縮放，手指至少 22px）
                 if (!VISIT && sitetagOn && sitetagAt && Math.hypot(wx - sitetagAt[0], wy - sitetagAt[1]) < Math.max(5, 18 / cam.s)) { sel = { t: 'fac', k: 'resort' }; openFac('resort'); draw(); focusFac('resort'); return; }
                 // 設施（蓋好的、或可以蓋的工地）
-                const hit = X.FAC_KEYS.slice().reverse().find(k => { const lv = X.level(S, k); if (!lv && !siteVisible(k)) return false; const r = siteR(k); return wx >= r.x && wx < r.x + r.w && wy >= r.y && wy < (r.shore != null && !lv ? r.shore : r.y + r.h); });
+                const hit = X.FAC_KEYS.slice().reverse().find(k => { const lv = X.level(S, k); if (!lv && !siteVisible(k)) return false; if (lv && X.FAC[k].hit && X.FAC[k].hit[lv]) return X.boxesOf(k, lv).some(r => wx >= r.x && wx < r.x + r.w && wy >= r.y && wy < r.y + r.h); const r = siteR(k); return wx >= r.x && wx < r.x + r.w && wy >= r.y && wy < (r.shore != null && !lv ? r.shore : r.y + r.h); });   // 家的玖、拾照小框點（2026-12-18：點內灣的水不會跳出家的卡片）
                 if (hit && !(VISIT && !X.level(S, hit))) { sel = { t: 'fac', k: hit }; openFac(hit); draw(); focusFac(hit); return; }   // 作客：只有蓋好的設施點得到
                 if (VISIT) { closeCard(); return; }   // 作客：地不能買
                 const cx = Math.floor(wx / X.C), cy = Math.floor(wy / X.C);
