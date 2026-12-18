@@ -73,7 +73,7 @@
                  font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .06em; color: rgb(var(--wabi-accent)); line-height: 1.7; }
         .trial button { text-decoration: underline; text-underline-offset: 3px; }
     </style>
-    <link rel="stylesheet" href="assets/tailwind.css?v=20261204a">
+    <link rel="stylesheet" href="assets/tailwind.css?v=20261218a">
 </head>
 
 <body
@@ -191,14 +191,69 @@
     const U_HUNGRY = 22, U_STARVE = 120;               // 紅龍（餓死 60 → 120 秒：以前一分鐘沒買到食人魚就死，$5,000 白花）
     const BIRTH = [0, 24, 17];                         // 魚媽媽中、大：幾秒生一條小孔雀魚（吃飽的時候才生）
 
-    // ---------- 存檔（試玩：第幾缸、有哪些寵物、帶哪幾隻，存在這支手機）----------
+    // ---------- 存檔（第幾缸、有哪些寵物、帶哪幾隻）：先存這支手機；正式又有登入的，再存一份到後端（2026-12-18，換手機接得上）----------
     const KEY = PREVIEW ? 'dongbuli-yugang-preview' : 'dongbuli-yugang';   // 試玩跟正式分開存
-    let SAVE = { tank: 0, pets: [], bring: [], best: 0, run: { t: 0, lost: 0 } };
+    let SAVE = { tank: 0, pets: [], bring: [], best: 0, run: { t: 0, lost: 0 }, upd: 0 };   // upd：這份存檔最後改的時間（跟雲端比誰新）
     try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s.tank === 'number') SAVE = Object.assign(SAVE, s); } catch (e) {}
     SAVE.pets = SAVE.pets.filter(p => PETS[p]); SAVE.bring = (SAVE.bring || []).filter(p => SAVE.pets.includes(p)).slice(0, BRING_MAX);
     const qTank = /[?&]tank=(\d)/.exec(location.search);
     if (qTank) SAVE.tank = Math.max(0, Math.min(TANKS.length - 1, +qTank[1] - 1));
-    const store = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+    const store = (reset) => { SAVE.upd = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} cloudPush(reset); };
+    // ---------- 雲端存檔（2026-12-18，使用者：換裝置玩寵物會不見；「有玩過就不要有沒寵物的情形」；新後端 fishLoad／fishSave）----------
+    // 寵物：這支手機、雲端、打工紀錄裡帶過的，全部合起來；過了幾缸就至少有幾隻（最多六隻），不夠的照 PET_ORDER 補（第一缸固定給鼴鼠）。
+    // 第幾缸、這一輪的時間：看手機和雲端哪一份比較新（upd）；兩邊都沒有、打工紀錄有過缸的，接在最後過的那一缸後面。
+    const cloudOn = () => REAL && window.Line && Line.loggedIn;
+    let pushT = null, pushReset = false;
+    function cloudPush(reset) {
+        if (!cloudOn()) return;
+        if (reset) pushReset = true;
+        clearTimeout(pushT);
+        pushT = setTimeout(async () => {
+            const r0 = pushReset; pushReset = false;
+            try {
+                const r = await Line.call({ type: 'fishSave', save: SAVE, reset: r0 || undefined });
+                if (r.result === 'success' && r.save) addPets(r.save.pets);   // 別支手機挑過的寵物，雲端那份比較多
+            } catch (e) { if (r0) pushReset = true; }
+        }, reset ? 0 : 1200);
+    }
+    function addPets(list, need = 0) {
+        const pets = SAVE.pets.slice();
+        (list || []).forEach(p => { if (PETS[p] && !pets.includes(p)) pets.push(p); });
+        for (const p of PET_ORDER) { if (pets.length >= Math.min(PET_ORDER.length, need)) break; if (!pets.includes(p)) pets.push(p); }
+        if (pets.length === SAVE.pets.length) return false;
+        SAVE.pets = pets;
+        try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {}
+        afterCloud();
+        return true;
+    }
+    function afterCloud() {
+        if (G && G.phase === 'title') startTank(SAVE.tank); else renderTrial();   // 還在開始卡片就重新擺好；玩到一半只改說明那行，下一缸才用
+    }
+    let pulled = false, cloudOK = false;
+    async function cloudPull() {
+        if (!cloudOn() || pulled) return;
+        pulled = true;
+        let r;
+        try { r = await Line.call({ type: 'fishLoad' }); } catch (e) { pulled = false; return; }
+        if (r.result !== 'success') { pulled = false; return; }   // 後端還沒部署新版本：照舊只存手機
+        cloudOK = true;
+        const C = r.save, L = SAVE, logs = r.logs || { pets: [], clears: 0, last: 0 };
+        const fresh = !L.upd && !L.pets.length && !L.tank && !L.best && !(L.run && L.run.t);
+        let base = C && C.upd > (L.upd || 0) ? C : L;
+        if (base === L && fresh && logs.clears) base = { tank: logs.all || logs.last >= TANKS.length ? 0 : logs.last, bring: [], best: logs.last, run: { t: 0, lost: 0 } };   // 這支手機沒玩過：接在最後過的那一缸後面
+        const pets = L.pets.slice();
+        [C ? C.pets : [], logs.pets].forEach(list => (list || []).forEach(p => { if (PETS[p] && !pets.includes(p)) pets.push(p); }));
+        const before = JSON.stringify([L.tank, L.pets, L.bring, L.best]);
+        SAVE = Object.assign({}, L, { tank: Math.max(0, Math.min(TANKS.length - 1, base.tank | 0)), bring: (base.bring || []).slice(), best: Math.max(L.best || 0, C ? C.best : 0, logs.last || 0), run: base.run || L.run, pets });
+        for (const p of PET_ORDER) { if (SAVE.pets.length >= Math.min(PET_ORDER.length, logs.clears)) break; if (!SAVE.pets.includes(p)) SAVE.pets.push(p); }
+        SAVE.bring = SAVE.bring.filter(p => SAVE.pets.includes(p)).slice(0, BRING_MAX);
+        const changed = JSON.stringify([SAVE.tank, SAVE.pets, SAVE.bring, SAVE.best]) !== before;
+        if (base !== L) SAVE.upd = base.upd || Date.now();   // 照打工紀錄接回來的，也算是新的一份（比只存在手機、沒有時間的舊存檔新）
+        try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {}
+        if (!changed) renderTrial();
+        if (changed) { afterCloud(); if (SAVE.pets.length > JSON.parse(before)[1].length) flash('寵物從雲端接回來了'); }
+        cloudPush();   // 這支手機有的（以前只存在手機的）也送上去
+    }
     const bringList = () => { if (SAVE.pets.length <= BRING_MAX) return SAVE.pets.slice(); const b = SAVE.bring.filter(p => SAVE.pets.includes(p)); return b.length ? b : SAVE.pets.slice(0, BRING_MAX); };
 
     // ---------- 畫布 ----------
@@ -297,10 +352,12 @@
     function flash(text) { if (G) { G.banner = text; G.bannerT = 1.8; } }
     function renderTrial() {
         const pets = SAVE.pets.length ? SAVE.pets.map(p => PETS[p].name).join('、') : '還沒有';
+        const where = cloudOK ? '進度跟著 LINE 帳號存在雲端，換手機也接得上' : window.Line && Line.loggedIn ? '進度存在這支手機' : '進度存在這支手機（用 LINE 登入，換手機也接得上）';   // 雲端真的讀到了才說存在雲端（後端還沒部署新版本時照舊）
         $('trial').innerHTML = PREVIEW
             ? `試玩版：不發工資、不記錄。進度存在這支手機：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><button type="button" id="resetBtn">從第一缸重新開始</button>`
-            : `進度存在這支手機：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><span id="syncNote">${window.Line && Line.loggedIn ? '' : '用 LINE 登入才上排行榜。'}</span><a href="rank.html#fish" class="ml-1 underline underline-offset-2">看魚缸部排行榜</a><br><button type="button" id="resetBtn">從第一缸重新開始</button>`;
-        $('resetBtn').onclick = () => { SAVE = { tank: 0, pets: [], bring: [], best: 0, run: { t: 0, lost: 0 } }; store(); $('cert').classList.add('hidden'); startTank(0); };
+            : `${where}：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><span id="syncNote">${window.Line && Line.loggedIn ? '' : '用 LINE 登入才上排行榜。'}</span><a href="rank.html#fish" class="ml-1 underline underline-offset-2">看魚缸部排行榜</a><br><button type="button" id="resetBtn">從第一缸重新開始（寵物留著）</button>`;
+        // 正式的寵物留著，只回到第一缸、這一輪的時間重算（2026-12-18 使用者定的：有玩家按了整排寵物不見）；試玩版才全部清掉
+        $('resetBtn').onclick = () => { SAVE = REAL ? Object.assign({}, SAVE, { tank: 0, run: { t: 0, lost: 0 } }) : { tank: 0, pets: [], bring: [], best: 0, run: { t: 0, lost: 0 }, upd: 0 }; store(true); $('cert').classList.add('hidden'); startTank(0); };
     }
 
     // ---------- 過關、結束 ----------
@@ -1139,6 +1196,7 @@
 
     startTank(SAVE.tank);
     startLoop();
+    if (REAL && window.Line) { Line.ready.then(cloudPull, () => { }); Line.on(type => { if (type === 'login') { pulled = false; cloudPull(); } }); }   // 雲端存檔：打開頁面、剛登入都拉一次
     if (REAL) setTimeout(() => uploadRounds().then(r => { if (!r.ok || r.saved) showSync(r); }), 1500);   // 上次沒送成功的補送
     if (PREVIEW) window.__yg = { get G() { return G; }, update, draw, startTank, enterEnemy, dropCoin, newFish, pickPet, hurtBoss, tapDecor, DECOR, TANKS, PETS, get SAVE() { return SAVE; } };
     else window.__yg = { get G() { return G; } };   // 2026-12-07 使用者：寫輔助腳本用（只給讀狀態；以前要在 DevTools 下條件中斷點，畫面會卡）
