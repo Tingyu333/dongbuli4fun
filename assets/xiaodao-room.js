@@ -86,7 +86,7 @@
       if (kind === 'koi') for (let k = 0; k < 3; k++) for (let m = 0; m < 3 - k; m++) { const fl = '#7a9a52'; [[a + m, b + k], [a + w - 1 - m, b + k], [a + m, b + h - 1 - k], [a + w - 1 - m, b + h - 1 - k]].forEach(([u, v]) => B.P(u, v, fl)); }   // 四個角磨圓（跟斜看一樣是圓角的長方形）
       return; }
     if (kind === 'kare') { B.R(a, b, w, h, '#a39b8e'); for (let j = 1; j < h - 1; j++) B.R(a + 1, b + j, w - 2, 1, j % 2 ? '#cfc6b1' : '#ddd5c2');
-      [[.3, .3, 4], [.72, .45, 3], [.45, .75, 2]].forEach(([u, v, r]) => { const cx = a + Math.round(u * w), cy = b + Math.round(v * h); B.R(cx - r, cy - r, r * 2, r * 2, '#8b8377'); B.R(cx - r, cy - r, r, r, '#b5ad9f'); B.R(cx - r, cy + r - 1, r * 2, 1, '#6f8f4a'); }); return; }
+      [[.3, .3, 4], [.72, .45, 3], [.45, .75, 2]].concat(w >= 70 ? [[.86, .2, 2], [.14, .78, 2]] : []).forEach(([u, v, r]) => { const cx = a + Math.round(u * w), cy = b + Math.round(v * h); B.R(cx - r, cy - r, r * 2, r * 2, '#8b8377'); B.R(cx - r, cy - r, r, r, '#b5ad9f'); B.R(cx - r, cy + r - 1, r * 2, 1, '#6f8f4a'); }); return; }
     if (kind === 'toko') { B.R(a, b, w, h, '#2a2622'); B.R(a + 1, b, w - 2, h - 2, '#c9a072'); B.R(a + w - 3, b, 3, h, '#9a7a52'); B.R(a + Math.round(w * .7), b + 2, 2, 3, '#a8b060'); B.P(a + Math.round(w * .7), b + 1, '#c4462e'); return; }
     // 捌（2026-12-16）房子附的東西：玄關・湯的土間＋上框（北牆一扇格子拉門）、小浴室（霧面拉門、磁磚、檜木泡澡桶、小木凳）；影音室的階梯座位；酒窖的整面酒架
     if (kind === 'genkan') { B.R(a, b, w, h, '#8b8780'); for (let k = 0; k < 14; k++) B.P(a + 1 + Math.floor(hash(k, 61) * (w - 2)), b + 1 + Math.floor(hash(61, k) * (h - 4)), '#a39f98');

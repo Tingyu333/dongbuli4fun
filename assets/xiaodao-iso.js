@@ -6378,7 +6378,7 @@
       glow: '255,210,150' },
   };
   // 茶室的榻榻米：八疊、祝儀敷き（四個角不會碰在同一點），每疊 2 × 4 格，長邊有布邊（疊緣）
-  const TATAMI = X.TATAMI;   // 鋪法在規則裡（點前畳 [6, 2, 2, 4]、炉畳 [2, 4, 4, 2]），平面圖也用同一份
+  const TATAMI = X.TATAMI_TEA || X.TATAMI;   // 鋪法在規則裡（2026-12-18 茶室放大成 12×10 十五疊：點前畳 [10, 2, 2, 4]、炉畳 [8, 4, 2, 4]），平面圖也用同一份
   // 捌・影音室的布幕：跟著階梯座位，正對座位、寬到座位兩邊各縮半格（座位 9 格 → 布幕 8 格，北牆一半），高 3～43
   let SLEEPERS = null;   // 這次畫的房間裡，床上睡著誰（render 的 opt.sleepers）
   const cinemaScreen = r => { const b = (r.block || []).find(q => q[4] === 'seats') || [3, 6, 4, 5]; return { a0: b[0] + .5, a1: b[0] + b[2] - .5, z0: 3, z1: 43 }; };
@@ -6458,7 +6458,7 @@
         for (let t = a0 + .33; t < a1 - .05; t += .33) R2(at, t - .02, t + .02, z0, z1, '#b89c74'); for (let zz = z0 + 4; zz < z1; zz += 4) R2(at, a0, a1, zz, zz + .5, '#b89c74');
         if (night) MX.shoji.push(at((a0 + a1) / 2, (z0 + z1) / 2));   // 行燈旁邊的障子晚上淡淡亮（柒第一輪審稿）
         if (night) MX.lit.push(xx => { xx.save(); xx.globalAlpha = .28; R2(at, a0, a1, z0, z1, '#d8c49a'); xx.globalAlpha = .35; for (let t = a0 + .33; t < a1 - .05; t += .33) R2(at, t - .02, t + .02, z0, z1, '#b8955c'); for (let zz = z0 + 4; zz < z1; zz += 4) R2(at, a0, a1, zz, zz + .5, '#b8955c'); xx.restore(); }); };   // 晚上只淡淡反一點屋內的光（比行燈暗）
-      if (r.wa) { shoji(onN, 4.7, 7.3, 13, 31); R2(onN, 4.5, 7.5, 33, 34, '#6e4f34'); shoji(onWl, .9, 2.7, 10, 28); shoji(onWl, 5.3, 7.1, 10, 28); return; }   // 北牆：床之間旁邊一扇障子窗；西牆（朝庭園）：兩扇障子，中間是躙口；茶道口在東牆（前牆，留缺口）
+      if (r.wa) { const nA = Math.max(4.7, r.w / 2 + .1), nB = nA + 2.6; shoji(onN, nA, nB, 13, 31); R2(onN, nA - .2, nB + .2, 33, 34, '#6e4f34'); shoji(onWl, .9, 2.7, 10, 28); shoji(onWl, 5.3, 7.1, 10, 28); if (r.h >= 10) shoji(onWl, 7.6, 9.4, 10, 28); return; }   /* 2026-12-18 茶室 12×10：北牆的障子窗挪到牆的正中偏東，西牆多一扇 */   // 北牆：床之間旁邊一扇障子窗；西牆（朝庭園）：兩扇障子，中間是躙口；茶道口在東牆（前牆，留缺口）
       if (r.seaWin) {   // 海景套房：北牆一整面落地窗，看出去是海
         const a0 = .6, a1 = r.w - .6, z0 = 2, z1 = 42, hz = 17;
         R2(onN, a0 - .12, a1 + .12, z0 - 1.5, z1 + 1.5, '#5a5f63');
@@ -6654,7 +6654,7 @@
         if (night && !KM) o.emit(xx => { const [a, c] = iso(bx + 2.5, by + 2, -.6); glowOn(xx, a, c, 30, '120,200,210', .18, true); });
         return true; }
       if (kind === 'kare') {   // 枯山水：白砂（2 顆一條耙紋）、石頭旁邊兩三圈、三顆直立的石頭（左上亮、底下長苔）、一圈石框
-        const I1 = bx + bw, J1 = by + bh, rocks = [[bx + 1.6, by + 1.6, .55, 9, 1], [bx + 3.6, by + 2.4, .4, 6, 2], [bx + 2.2, by + 3.8, .3, 4, 3]];
+        const I1 = bx + bw, J1 = by + bh, rocks = [[bx + bw * .32, by + bh * .32, .55, 9, 1], [bx + bw * .72, by + bh * .48, .4, 6, 2], [bx + bw * .44, by + bh * .76, .3, 4, 3]].concat(bw >= 7 ? [[bx + bw * .86, by + bh * .2, .26, 4, 4], [bx + bw * .14, by + bh * .78, .22, 3, 5]] : []);   // 2026-12-18 枯山水放大成 8×6：石頭照比例擺，多兩顆小的（五石）
         box(bx, by, I1, J1, 0, .6, '#a39b8e', '#8b8377'); top(bx + .1, by + .1, I1 - .1, J1 - .1, .5, '#ddd5c2');
         for (let jj = by + .2; jj < J1 - .1; jj += .16) for (let ii = bx + .15; ii < I1 - .15; ii += .05) { const m = Math.min(...rocks.map(([i, j, rr]) => Math.hypot(ii - i, jj - j) - rr)); if (m < 1) continue; const [a, c] = iso(ii, jj, .5); if ((Math.round((jj - by) / .16)) % 2) P(a, c, '#cfc6b1'); }
         rocks.forEach(([i, j, rr]) => { for (let k = 1; k <= 3; k++) { const R2 = rr + k * .22, pts = []; for (let t = 0; t < 40; t++) { const a = t / 40 * Math.PI * 2; pts.push(iso(i + Math.cos(a) * R2, j + Math.sin(a) * R2, .5)); } x.strokeStyle = '#c4bba5'; x.lineWidth = 1; x.beginPath(); pts.forEach((p, n) => n ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.stroke(); } });

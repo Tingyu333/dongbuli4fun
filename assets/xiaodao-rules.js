@@ -718,8 +718,13 @@
       F2 = { n: '二樓', rooms: [{ id: 'bed', name: '主臥', w: 12, h: 12, block: [LIFT] }, { id: 'study', name: '書房', w: 9, h: 12 }, { id: 'guest', name: '客房', w: 9, h: 12 }] },
       F3 = { n: '三樓', rooms: [{ id: 'suite', name: '海景套房', w: 12, h: 12, seaWin: 1, block: [LIFT] }, { id: 'closet', name: '衣帽間', w: 7, h: 12, noWin: 1, doors: { suite: 3 } }, { id: 'bath', name: '主浴', w: 7, h: 6 }] },
       RF = { n: '頂樓', rooms: [{ id: 'roof', name: '露台', w: 20, h: 12, open: 1, block: [LIFT, [1, 1, 9, 4, 'pool']] }] },
-      GD = { n: '庭園', rooms: [{ id: 'garden', name: '和風庭園', w: 13, h: 12, open: 1, moss: 1, block: [[1, 5, 5, 4, 'koi'], [8, 7, 5, 5, 'kare']] },
-        { id: 'tea', name: '茶室', w: 8, h: 8, wa: 1, noWin: 1, eDoor: 1, block: [[0, 0, 4, 1, 'toko'], [4, 4, 2, 2, 'ro']] }] };
+      GD = { n: '庭園', rooms: [{ id: 'garden', name: '和風庭園', w: 20, h: 14, open: 1, moss: 1, doors: { tea: 4 }, block: [[1, 5, 5, 4, 'koi'], [8, 8, 8, 6, 'kare']] },
+        { id: 'tea', name: '茶室', w: 12, h: 10, wa: 1, noWin: 1, eDoor: 1, eMid: 4, block: [[0, 0, 4, 1, 'toko'], [8, 4, 2, 2, 'ro']] }] };
+    // 庭園層放大（2026-12-18 使用者：柒上線前照「房間要大」）：和風庭園 13×12 → 20×14、茶室 8×8 → 12×10（一層 32 寬），往東、往南長，舊的格子位子都不動。
+    //   舊存檔擺過家具的格子新的房子附的東西都不能蓋：錦鯉池照舊 [1, 5, 5, 4]（往哪邊長都會蓋到以前可以擺的格子，池裡的錦鯉也要整隻在池裡）；
+    //   枯山水 [8, 7, 5, 5] → [8, 8, 8, 6]（只長進新的地方、貼著南邊的竹籬）；床之間照舊 [0, 0, 4, 1]；地爐挪到 [8, 4, 2, 2]（新的地方，點前畳旁邊）。
+    //   兩間之間的躙口釘在第 4 格（doors，照舊），茶道口（eDoor）也在第 4 格（eMid），不照新的深度算；舊的天花板家具、西牆的畫才不會碰到門。
+    //   貼著舊東牆、舊南牆的貼牆家具載入時跟著挪到新的牆（GROWN）。
     // 捌「客滿莊園」（2026-12-16，企劃 lv8.md 第五節）：柒的五層再加「別館」「地下室」，舊的樓層順序、房間 id 都不變（升上來不收家具，refit 試算過）。
     //   2026-12-16 使用者：「空間要大，不要給的太小氣」→ 六間都放大（別館 17×6 → 29×8，院子底下補陸地；地下室島上看不到，直接放大）。
     //   別館：客房・松 14×8（使用者：松竹梅松最高級，松是大的那間；tatG 十四疊榻榻米、wa2 西牆兩扇障子、oshi 北牆跟牆面齊平的壁櫥 [起, 迄]，不佔格）｜玄關・湯 5×8（北邊兩排土間＋上框、南邊三排小浴室）｜客房・竹 10×8 洋室。
@@ -753,10 +758,13 @@
   // 茶室的榻榻米（第一段審稿）：八疊、祝儀敷き（四個角不會碰在同一點），每疊 2 × 4 格，[x, y, 寬, 深]。
   //   東牆茶道口（門在 y 3.4～4.6）正前方一張直的 [6, 2, 2, 4] 是主人坐的「點前畳」；地爐 [4, 4, 2, 2] 整個落在 [2, 4, 4, 2] 這張（炉畳）裡，跟門中間隔著點前畳兩格。
   //   點前畳固定以後，符合祝儀敷き的鋪法只剩這一種。斜看（xiaodao-iso.js）、平面圖（xiaodao-room.js）都照這份畫。
-  const TATAMI = [[6, 2, 2, 4], [0, 0, 4, 2], [4, 0, 4, 2], [0, 2, 2, 4], [2, 2, 4, 2], [2, 4, 4, 2], [0, 6, 4, 2], [4, 6, 4, 2]];
+  const TATAMI = [[6, 2, 2, 4], [0, 0, 4, 2], [4, 0, 4, 2], [0, 2, 2, 4], [2, 2, 4, 2], [2, 4, 4, 2], [0, 6, 4, 2], [4, 6, 4, 2]];   // 八疊（現在給「榻榻米・八疊」地板的花樣用，每 8 格重複）
+  // 茶室放大成 12×10（2026-12-18）：十五疊，一樣祝儀敷き。點前畳 [10, 2, 2, 4] 正對東牆茶道口（第 4 格，跟以前一樣在點前畳偏北那半）；
+  //   地爐 [8, 4, 2, 2] 落在直的炉畳 [8, 4, 2, 4] 北半，緊貼點前畳（跟以前一樣在點前畳南半旁邊）。點前畳、炉畳這樣定，符合祝儀敷き的鋪法只有這一種（/home/claude/work/lv7big/tatami.py 算的）
+  const TATAMI_TEA = [[10, 2, 2, 4], [0, 0, 4, 2], [4, 0, 4, 2], [8, 0, 4, 2], [0, 2, 2, 4], [2, 2, 4, 2], [6, 2, 4, 2], [2, 4, 2, 4], [4, 4, 4, 2], [8, 4, 2, 4], [0, 6, 2, 4], [4, 6, 4, 2], [10, 6, 2, 4], [2, 8, 4, 2], [6, 8, 4, 2]];
   // 兩間相鄰的門開在共用那一段牆的中間（矮的那間深度的一半）；沒有隔壁就是自己深度的一半。屋內斜看、平面圖、掛畫擋門都用這個
   //   房間可以寫 doors: { 隔壁的 id: 第幾格 } 指定那一扇門（兩邊哪一間寫都算）；衣帽間用到（見上面）
-  const doorMid = (r, nb) => { const d = !nb ? null : r.doors && r.doors[nb.id] != null ? r.doors[nb.id] : nb.doors && nb.doors[r.id] != null ? nb.doors[r.id] : null; return d != null ? d : Math.floor(Math.min(r.h, nb ? nb.h : r.h) / 2); };
+  const doorMid = (r, nb) => { const d = !nb ? (r.eMid != null ? r.eMid : null) : r.doors && r.doors[nb.id] != null ? r.doors[nb.id] : nb.doors && nb.doors[r.id] != null ? nb.doors[r.id] : null; return d != null ? d : Math.floor(Math.min(r.h, nb ? nb.h : r.h) / 2); };
   const BLOCK_NAME = { lift: '電梯', pool: '泳池', koi: '錦鯉池', kare: '枯山水', toko: '床之間', ro: '地爐', seats: '階梯座位', wine: '酒架', genkan: '玄關', ofuro: '浴室', books: '整面書牆', fount: '噴水池', spiral: '旋轉樓梯', gstairL: '大樓梯', gstairR: '大樓梯', fire: '壁爐', model: '島的模型', water: '水', moor: '繫船柱' };   // 玖、拾（2026-12-18）   // 點了跳「房子附的，不能搬」用；沒有種類的是樓梯
   const blockAt = (room, x, y) => (room && room.block || []).find(([bx, by, bw, bh]) => x >= bx && x < bx + bw && y >= by && y < by + bh) || null;
   // ---------- 衣服、藏品（第五批） ----------
@@ -990,9 +998,10 @@
   //   衣帽間（2026-12-11，7×6 → 7×12）：舊南牆 y 6，朝北（rot 2）的挪到 y = 12 − 深
   //   頂樓露台（2026-12-11，13×12 → 20×12）：舊東牆 x 13，朝西（rot 1）的挪到 x = 20 − 寬
   //   新規則底下貼牆家具朝北只能貼在 y ＋ 深 = 新的深、朝西只能貼在 x ＋ 寬 = 新的寬，所以碰到舊的牆的一定是舊存檔，重複跑也不會挪錯
-  const GROWN = { closet: { old: 6, axis: 1, rot: 2 }, roof: { old: 13, axis: 0, rot: 1 } };
+  //   庭園（2026-12-18，13×12 → 20×14）：舊東牆 x 13 朝西、舊南牆 y 12 朝北的；茶室（8×8 → 12×10）：舊東牆 x 8、舊南牆 y 8
+  const GROWN = { closet: { old: 6, axis: 1, rot: 2 }, roof: { old: 13, axis: 0, rot: 1 }, garden: [{ old: 13, axis: 0, rot: 1 }, { old: 12, axis: 1, rot: 2 }], tea: [{ old: 8, axis: 0, rot: 1 }, { old: 8, axis: 1, rot: 2 }] };
   function grownWall(rid, k, at, rot) {
-    const g = GROWN[rid], f = FURN[k]; if (!g || !f || f.kind !== 'wall' || f.free || rot !== g.rot) return at;
+    const gs = GROWN[rid], f = FURN[k]; if (!gs || !f || f.kind !== 'wall' || f.free) return at; const g = [].concat(gs).find(q => q.rot === rot); if (!g) return at;
     const room = (ROOMS[ROOMS.length - 1] || []).flatMap(fl => fl.rooms).find(r => r.id === rid); if (!room) return at;
     const len = fpOf(k, rot)[g.axis], size = g.axis ? room.h : room.w;
     if (!(size > g.old) || at[g.axis] + len !== g.old) return at;
@@ -1714,7 +1723,7 @@
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis
