@@ -30,13 +30,13 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261218d"></script>
+    <script src="assets/xiaodao-rules.js?v=20261218e"></script>
     <script src="assets/xiaodao-draw.js?v=20261218d"></script>
     <script src="assets/xiaodao-fx.js?v=20261218d"></script>
-    <script src="assets/xiaodao-room.js?v=20261217o"></script>
+    <script src="assets/xiaodao-room.js?v=20261218e"></script>
     <script src="assets/xiaodao-staff.js?v=20261217o"></script>
-    <script src="assets/xiaodao-iso.js?v=20261218c"></script>
-    <script src="assets/xiaodao-door.js?v=20261218d"></script>
+    <script src="assets/xiaodao-iso.js?v=20261218e"></script>
+    <script src="assets/xiaodao-door.js?v=20261218e"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -2261,7 +2261,7 @@
             let rview = 'iso', rri = 0, rio = null; try { if (localStorage.getItem('dongbuli-xiaodao-rview') === 'flat') rview = 'flat'; } catch (e) { }
             let tabScroll = false, stTry = null;   // 樓梯試穿中的那款（2026-12-04，還沒買，只畫不存）；陸以上是電梯外觀（2026-12-08）
             // 陸、柒的新房間（2026-12-08）：第一次出現時分頁旁邊一個朱色「新」，看過就消失（存在這支手機）
-            const NEW_ROOMS = ['suite', 'closet', 'bath', 'roof', 'garden', 'tea', 'guest1', 'hall', 'guest2', 'theater', 'cellar', 'gym'];
+            const NEW_ROOMS = ['suite', 'closet', 'bath', 'roof', 'garden', 'tea', 'guest1', 'hall', 'guest2', 'theater', 'cellar', 'gym', 'library', 'banquet', 'glass', 'tower', 'gsuite', 'grand', 'den', 'pier'];   // 玖、拾的新房間（2026-12-18）也掛
             // 捌「客滿莊園」・睡著的朋友（2026-12-16，企劃 lv8.md 第六節）：朋友在訪客簿蓋章那天，客房的床上多一個睡著的朋友，留到隔天 06:00（後端 book.sleep／visitBook 的 sleep，規則 sleepGuests、sleepersOf）
             //   點了床：房間圖下面那行換成「○○（角色）蓋完章就不走了」；有人睡的客房分頁掛朱色「客」，點過就消失（存在這支手機）；那天進屋直接開到那間
             const SLEEP_NAME = { julie: '茱莉鴨', appleduck: '蘋果鴨', raccoon: '浣熊大王', captain: '青江菜船長', cat: '店貓', dog: '坐洗部的狗', mole: '鼴鼠', nugget: '雞塊', xiaowu: '小吳鴨', yaya: '雅鴨', ito: '伊藤開晴' };
@@ -2482,7 +2482,7 @@
                 // 畫的時候放大 RZ 倍（一格 10 顆 × RZ），手指放大看展示櫃裡的藏品才清楚；圖最寬約 2400 顆
                 let o; const stKeep = roomStaff && roomStaff.walkers ? new Map(roomStaff.walkers.map(w => [w.t.id, w])) : null;   // 雇員：重畫（放大縮小、畫面大小變了、晝夜切換）時接著上一次的位置，不要跳回原處（2026-12-17 使用者回報）
                 if (rview === 'iso') { const rid = fls[rfl].rooms[rri].id, info = RI.roomInfo(S, rfl, rid); RZ = Math.max(2, Math.min(6, Math.floor(2000 / info.W)));
-                    o = rio = RI.render(S, rfl, rid, { canvas: rcv, z: RZ, night: isNight(), sleepers: sleepMap(), koi: rmode === 'view' && KOI_ANIM ? 'anim' : undefined, staff: rmode === 'view' && STAFF_ANIM ? 'anim' : undefined, staffKeep: stKeep, ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, sel: rmode === 'group' && gm ? gm.ids : null, group: rmode === 'group' && gm && gm.prev ? gm.prev : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined, see: STAIR_ON && (rmode === 'place' || rmode === 'group') }); }
+                    o = rio = RI.render(S, rfl, rid, { canvas: rcv, z: RZ, night: isNight(), sleepers: sleepMap(), visit: !!VISIT, koi: rmode === 'view' && KOI_ANIM ? 'anim' : undefined, staff: rmode === 'view' && STAFF_ANIM ? 'anim' : undefined, staffKeep: stKeep, ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, sel: rmode === 'group' && gm ? gm.ids : null, group: rmode === 'group' && gm && gm.prev ? gm.prev : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined, see: STAIR_ON && (rmode === 'place' || rmode === 'group') }); }
                 else { const L0 = RM.layout(S, rfl); RZ = Math.max(2, Math.min(6, Math.floor(2400 / L0.W))); rio = null;
                     o = RM.render(S, rfl, { canvas: rcv, z: RZ, night: isNight(), sleepers: sleepMap(), staff: rmode === 'view' && STAFF_ANIM ? 'anim' : undefined, staffKeep: stKeep, ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined }); }
                 rlay = o.layout; $('rzView').textContent = rview === 'iso' ? '平' : '斜';
@@ -2654,7 +2654,7 @@
             }
             let rmoved = false;
             // 房子附的東西（陸、柒的電梯、泳池、錦鯉池、枯山水、床之間、地爐，2026-12-08）：點了跳「房子附的，不能搬」
-            function fixtureTap(at) { const room = at && at.r && X.roomOf(S, at.r.id), b = room && X.blockAt && at.y >= 0 && X.blockAt(room, at.x, at.y); if (!b || !b[4]) return false; showToast(b[4] === 'lift' ? '電梯・房子附的，不能搬（外觀在「地板壁紙」換）' : `${X.BLOCK_NAME[b[4]]}・房子附的，不能搬`); return true; }
+            function fixtureTap(at) { const room = at && at.r && X.roomOf(S, at.r.id), b = room && X.blockAt && at.y >= 0 && X.blockAt(room, at.x, at.y); if (!b || !b[4]) return false; showToast(b[4] === 'lift' ? '電梯・房子附的，不能搬（外觀在「地板壁紙」換）' : b[4] === 'spiral' ? '電梯到不了，請爬 128 階。' : `${X.BLOCK_NAME[b[4]]}・房子附的，不能搬`); return true; }   // 玖・塔頂的旋轉樓梯口（2026-12-18）：電梯不多一站
             // 點房間：哪一間、哪一格（北牆那條是 y = -1，給掛畫）
             function cellAt(e) {
                 const b = rcv.getBoundingClientRect(), px = (e.clientX - b.left) / rscale, py = (e.clientY - b.top) / rscale;

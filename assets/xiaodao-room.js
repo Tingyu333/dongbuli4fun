@@ -57,7 +57,8 @@
     ['#f4f6f8', '#ffffff', '#b8c2c8', (m, a, b, w, h, cx) => { m(cx - 2, b + h / 2 - 2, '#e8ecef', 4, 3); m(cx + 1, b + h / 2 - 3, '#e0442e'); }], ['#6b7368', '#8a928a', '#3d4a42', (m, a, b) => m(a + 4, b + 3, '#8a5a3a', 2, 2)], ['#fbfbf8', '#ffffff', '#c9c9c2'], ['#c48d2b', '#f6d77a', '#9a7a2a', (m, a, b, w, h, cx) => { m(cx - 3, b + 2, '#f6d77a', 7, 2); m(cx - 3, b + 1, '#f6d77a'); m(cx, b + 1, '#fff1b8'); m(cx + 3, b + 1, '#f6d77a'); }], ['#6e4528', '#8a5a36', '#4e3220']];
   const LIFT_PL = [['#c3c8c9', '#e1e5e6', '#8e9396'], ['#a8784a', '#c99a66', '#6e4528'], ['#d4a83c', '#f2d27a', '#9a7a2a'],
     ['#26282c', '#4a4f56', '#0c0d0f'], ['#ece8e0', '#f6f2ea', '#b8913a'], ['#cfe6ec', '#ffffff', '#6f787d'], ['#5e3c22', '#f6f0e0', '#4e3220'], ['#7d888e', '#c3ccd0', '#4a5358'], ['#f4f6f8', '#ffffff', '#9aa3a8'], ['#5e584c', '#a39a86', '#3d3a33'], ['#f4f4f0', '#ffffff', '#c9c9c2'], ['#7a1f2b', '#d4b05a', '#5e1620'], ['#4e3220', '#8a5a36', '#3d2a1a']];   // 第 3～12 款（2026-12-08）;
-  function fixture(B, kind, a, b, w, h, sty) {
+  function fixture(B, kind, a, b, w, h, sty, west) {
+    if (fixture9(B, kind, a, b, w, h, west)) return;   // 玖、拾（2026-12-18）
     if (kind === 'lift') {   // 電梯（從正上方看）：頂全棟一樣是銀灰色（第一輪審稿：電梯井和電梯廂全棟只有一個），每一層換的是門和門框＝靠門口那一條（下緣）的顏色和花樣
       const P2 = LIFT_PL[sty] || LIFT_PL[0], hh = Math.round(h / 2), y0 = b + hh - 5, cx = a + Math.floor(w / 2), m = (x, y, c, ww = 1, hh2 = 1) => B.R(x, y, ww, hh2, c);
       const RFT = LIFT_ROOF[sty] || LIFT_ROOF[0];   // 頂跟著款式（2026-12-10）
@@ -106,6 +107,41 @@
         const px = along ? a + t : a + u, py = along ? b + u : b + t; B.R(px, py, 2, 2, amber ? '#b0782a' : green ? '#2f4a32' : '#5a1f2a'); B.P(px, py, amber ? '#f0c27a' : green ? '#6f9a6a' : '#a8505a'); }
       if (along) B.R(a, b + h - 1, w, 1, '#6e4528'); else B.R(a + w - 1, b, 1, h, '#6e4528'); return; }
     if (kind === 'ro') { const m = Math.round(w * .2); B.R(a + m, b + m, w - m * 2, h - m * 2, '#6e4528'); B.R(a + m + 2, b + m + 2, w - m * 2 - 4, h - m * 2 - 4, '#cfc8bb'); B.R(a + w / 2 - 3, b + h / 2 - 3, 6, 6, '#3d4246'); B.R(a + w / 2 - 2, b + h / 2 - 2, 2, 2, '#6b7075'); return; }
+  }
+  // 玖、拾（2026-12-18）房子附的東西，從正上方看：書牆、噴水池、旋轉樓梯口、雙曲大樓梯、壁爐、島的模型、棧橋兩邊的水、繫船柱
+  function fixture9(B, kind, a, b, w, h, west) {   // west：貼著西牆的那一塊（棧橋西邊的水：木樁在東邊）
+    if (kind === 'books') { B.R(a, b, w, h, '#4a2e1c'); const along = w >= h, n = along ? w : h, d = along ? h : w;   // 整面書牆：深色木框，一本本書背（往房間那一邊），每格之間一條木隔板
+      for (let t = 1; t < n - 1; t++) { if (t % T === 0) continue; const c = PL_BOOKS[Math.floor(hash(t, 17) * PL_BOOKS.length)], hh = d - 3 - Math.floor(hash(17, t) * 2); if (along) B.R(a + t, b + d - 1 - hh, 1, hh, c); else B.R(a + d - 1 - hh, b + t, hh, 1, c); }
+      if (along) B.R(a, b + h - 1, w, 1, '#6e4528'); else B.R(a + w - 1, b, 1, h, '#6e4528'); return true; }
+    if (kind === 'fount') { const cx = a + w / 2, cy = b + h / 2, R0 = Math.min(w, h) / 2;   // 噴水池：一圈苔地、石頭池邊、水、中間噴泉
+      for (let y = b; y < b + h; y++) for (let x2 = a; x2 < a + w; x2++) { const d = Math.hypot(x2 + .5 - cx, (y + .5 - cy) * 1), n = hash(x2, y); if (d > R0) continue; B.P(x2, y, d > R0 - 3 ? (n > .5 ? '#7a9a52' : '#6a8a46') : d > R0 - 6 ? (d > R0 - 4 ? '#d6d0c2' : '#b8b1a2') : d < 3 ? (d < 1.6 ? '#e2f4f6' : '#d6d0c2') : n > .93 ? '#e2f4f6' : '#5fb3c4'); } return true; }
+    if (kind === 'spiral') { const cx = a + w / 2, cy = b + h / 2, R0 = Math.min(w, h) / 2 - 1;   // 旋轉樓梯口：圓洞裡一片片扇形踏板往下（越裡面越暗）、中間一根柱子、外面一圈黑鐵欄杆
+      for (let y = b; y < b + h; y++) for (let x2 = a; x2 < a + w; x2++) { const dx = x2 + .5 - cx, dy = y + .5 - cy, d = Math.hypot(dx, dy); if (d > R0 + 1) continue; if (d > R0) { B.P(x2, y, '#2e3236'); continue; } if (d < 1.6) { B.P(x2, y, '#3d4246'); continue; }
+        const k = Math.floor(((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2)) * 10) % 10; B.P(x2, y, k % 2 ? '#8a6a48' : '#a8845a'); if (Math.abs(((Math.atan2(dy, dx) + Math.PI) / (Math.PI * 2)) * 10 % 1) < .08) B.P(x2, y, '#5e3c22'); } return true; }
+    if (kind === 'gstairL' || kind === 'gstairR') { const L = kind === 'gstairL', N = 12, sw = Math.round(w * .6), cv = w - sw - 2;   // 雙曲大樓梯：一階一階往北（上面）越來越靠牆，白石階、酒紅地毯、兩邊金色欄杆
+      for (let k = 0; k < N; k++) { const t = k / (N - 1), e = Math.sin(t * Math.PI / 2), x0 = Math.round(L ? a + cv * (1 - e) : a + 2 + cv * e), y1 = b + h - Math.round(h * k / N), y0 = b + h - Math.round(h * (k + 1) / N);
+        B.R(x0, y0, sw, y1 - y0, k % 2 ? '#f6f3ec' : '#e9e3d6'); B.R(x0 + 3, y0, sw - 6, y1 - y0, k % 2 ? '#7a2e38' : '#6e2a34'); B.R(x0, y1 - 1, sw, 1, '#c4bcab'); B.R(x0, y0, 1, y1 - y0, '#c9a24a'); B.R(x0 + sw - 1, y0, 1, y1 - y0, '#c9a24a'); }
+      const x0 = Math.round(L ? a + cv : a + 2); B.R(x0 - 1, b + h - 3, 3, 3, '#c9a24a'); B.R(x0 + sw - 2, b + h - 3, 3, 3, '#c9a24a'); return true; }
+    if (kind === 'fire') { B.R(a - 2, b, w + 4, h, '#b8b1a2'); B.R(a - 1, b, w + 2, h - 2, '#cfc8b8'); B.R(a + 3, b + 1, w - 6, h - 4, '#2a2220');   // 壁爐：石砌爐台、爐口裡的火、前面一條木頭壁爐台
+      for (let k = 0; k < 4; k++) B.R(a + 4 + k * Math.max(1, Math.floor((w - 8) / 4)), b + 3 + (k % 2), 2, 2, k % 2 ? '#f08a2c' : '#f6c24e'); B.R(a - 2, b + h - 2, w + 4, 2, '#6e4528'); return true; }
+    if (kind === 'model') { B.R(a + 1, b + 1, w - 2, h - 2, '#6e4528'); B.R(a + 2, b + 2, w - 4, h - 4, '#4fa3b8');   // 島的模型：木頭矮桌、海、一座小島（沙、草、兩棵樹、木頭屋頂的小房子），玻璃罩一條亮邊
+      const cx = a + w / 2, cy = b + h / 2; for (let y = b + 2; y < b + h - 2; y++) for (let x2 = a + 2; x2 < a + w - 2; x2++) { const d = Math.hypot(x2 + .5 - cx + 1, y + .5 - cy); if (d < 6) B.P(x2, y, d < 4.6 ? '#8fb35a' : '#e6d3a3'); }
+      B.R(cx - 3, cy - 3, 2, 2, '#4a6634'); B.R(cx - 2, cy + 1, 2, 2, '#4a6634'); B.R(cx + 1, cy - 2, 3, 3, '#f3f1ec'); B.R(cx + 1, cy - 2, 3, 1, '#7c5230'); B.R(a + 2, b + 2, w - 4, 1, 'rgba(255,255,255,.55)'); return true; }
+    if (kind === 'water') { for (let y = b; y < b + h; y++) for (let x2 = a; x2 < a + w; x2++) { const n = hash(x2, y); B.P(x2, y, n > .96 ? '#e8f6f8' : (y + Math.floor(x2 / 3)) % 9 === 0 ? '#7fc6d2' : '#4fb0c4'); }   // 棧橋兩邊的水：海、浪花；靠步道那邊一排木樁＋繩子
+      const ex = west ? a + w - 2 : a; for (let y = b; y < b + h; y++) B.P(ex + 1, y, '#c9b48a'); for (let y = b; y < b + h; y += T) B.R(ex, y, 3, 3, '#7c5230'); return true; }
+    if (kind === 'moor') { const cx = a + w / 2, cy = b + h / 2; B.R(cx - 2, cy - 2, 4, 4, '#3d4246'); B.R(cx - 1, cy - 1, 2, 2, '#5a5f63');   // 繫船柱、旁邊一個橘白救生圈
+      for (let k = 0; k < 16; k++) { const t = k / 16 * Math.PI * 2; B.P(a + 1 + Math.cos(t) * 2.6 + 2, b + 1 + Math.sin(t) * 2.6 + 2, Math.floor(k / 2) % 2 ? '#f6f4ef' : '#e8833a'); } return true; }
+    return false;
+  }
+  // 玖、拾（2026-12-18）的北牆：宴會廳四扇半圓拱高窗＋酒紅帷幔、溫室花園整面玻璃、絆之大廳正中大門＋朱色「絆」匾；書牆的房間北牆看到的是書櫃頂
+  function wall9(B, r, w, night) {
+    const a = r.x0, y0 = 5, y1 = TOP - 1;
+    if (r.ballWin) [.5, 1.5, 2.5, 3.5].forEach(k => { const c = Math.round(a + w * k / 4), hw = 8; B.R(c - hw - 4, y0 - 1, 3, y1 - y0 + 1, '#7a2e38'); B.R(c + hw + 1, y0 - 1, 3, y1 - y0 + 1, '#7a2e38'); B.R(c - hw - 1, y0, hw * 2 + 2, y1 - y0, '#efe7d6');
+      for (let y = y0 + 1; y < y1; y++) for (let x2 = c - hw; x2 < c + hw; x2++) { const t = y - y0 - 1, top = t < 4 && Math.abs(x2 + .5 - c) > Math.sqrt(Math.max(0, 16 - (4 - t) ** 2)) * 2; if (!top) B.P(x2, y, night ? '#2a3550' : y < y0 + 5 ? '#cfe6ef' : '#9fd0e0'); }
+      B.R(c, y0 + 1, 1, y1 - y0 - 1, '#efe7d6'); B.R(c - hw - 4, y0 + 7, 3, 1, '#c9a24a'); B.R(c + hw + 1, y0 + 7, 3, 1, '#c9a24a'); });
+    if (r.glass) { for (let y = 4; y < TOP; y++) for (let x2 = a; x2 < a + w; x2++) B.P(x2, y, night ? (y < 12 ? '#1b2a4a' : '#1d3a34') : y < 9 ? '#cfe6ef' : y < 14 ? '#9cc49a' : '#7fa86a'); for (let x2 = a; x2 < a + w; x2 += T) B.R(x2, 4, 1, TOP - 4, '#f6f6f2'); B.R(a, 11, w, 1, '#f6f6f2'); if (night) for (let x2 = a + 3; x2 < a + w; x2 += 5) B.P(x2, 5, '#ffe3a0'); }
+    if (r.grand) { const c = Math.round(a + w / 2); B.R(c - 13, y0, 26, y1 - y0, '#efe7d6'); B.R(c - 11, y0 + 4, 10, y1 - y0 - 4, '#5e3c22'); B.R(c + 1, y0 + 4, 10, y1 - y0 - 4, '#5e3c22'); B.P(c - 2, y0 + 9, '#d4b04a'); B.P(c + 1, y0 + 9, '#d4b04a');
+      B.R(c - 6, y0 - 1, 12, 5, '#c9a24a'); B.R(c - 5, y0, 10, 3, '#b33a2f'); B.R(c - 1, y0 + 1, 2, 1, '#f6efe0'); [c - 20, c + 18].forEach(x2 => { B.R(x2, y0 + 1, 2, 3, night ? '#ffe3a0' : '#f3efe6'); B.R(x2, y0, 2, 1, '#c9a24a'); }); }
   }
   function stairs(B, a, b, w, h, sty) {
     if (!sty || sty < 0 || sty > 9) { B.R(a, b, w, h, '#9a6a40'); for (let j = 0; j < h; j += 4) { B.R(a, b + j, w, 1, '#c48d5c'); B.R(a, b + j + 3, w, 1, '#6e4528'); } B.R(a, b, 1, h, '#5e3c22'); B.R(a + w - 1, b, 1, h, '#5e3c22'); return; }
@@ -354,13 +390,14 @@
       if (r.open) openNorth(B, r.x0 - 4, w + 8, !!r.moss, night); else northWall(B, r.x0 - 4, w + 8, st.paper, X.level(s, 'house'));
       if (r.seaWin) seaWall(B, r.x0, w, night);
       annexWall(B, r, w, nightOf(r));   // 捌（2026-12-16）：影音室的布幕、健身房的鏡牆、客房・松的壁櫥
+      wall9(B, r, w, nightOf(r));   // 玖、拾（2026-12-18）：拱窗、玻璃牆、大門和絆匾
       if (!(r.wa && st.floor === 5 && tatamiFloor(B, r.x0, TOP, w, h)) && !(r.tatG && st.floor === 5 && tatamiFloor(B, r.x0, TOP, w, h, 6))) floor(B, r.x0, TOP, w, h, st.floor, X.level(s, 'house'));
       if (r.h * T < L.H - TOP - 4 - (fi === 0 ? 6 : 0)) { const y0 = TOP + h + 4, hh = L.H - 4 - (fi === 0 ? 6 : 0) - y0; under(B, r.x0 - 4, y0, w + 8, hh, L.rooms.some(q => q.moss), X.level(s, 'house')); hWall(B, r.x0 - 4, TOP + h, w + 8); }   // 比較矮的房間（衣帽間、主浴、茶室）下面：不是房間（點不到、不能擺），畫成外面
       // 窗：每 6 格一扇，有掛畫的地方不開窗
       const pics = X.placedIn(s, r.id).filter(t => X.FURN[t.key].kind === 'pic' && !(X.picWest && X.picWest(t))).map(t => [t.at[0], t.at[0] + X.FURN[t.key].w]);
       { const n = Math.max(1, Math.floor((r.w + 2) / 6)), gap = (r.w - 2 * n) / (n + 1);   // 窗平均分佈（跟斜看一樣）
         if (X.level(s, 'house') > 1 && !r.open && !r.noWin && !r.seaWin) for (let k = 0; k < n; k++) { const c = gap + k * (2 + gap); if (!pics.some(([a, b]) => c < b + 0.5 && a < c + 2.5)) windowN(B, Math.round(r.x0 + c * T + 2), 2 * T - 4, night); } }
-      (r.block || []).forEach(([bx, by, bw, bh, kind]) => kind ? fixture(B, kind, r.x0 + bx * T, TOP + by * T, bw * T, bh * T, opt.lift != null ? opt.lift : X.liftOf ? X.liftOf(s, fi) : 0) : stairs(B, r.x0 + bx * T, TOP + by * T, bw * T, bh * T, opt.stair != null ? opt.stair : X.stairOf ? X.stairOf(s) : 0));
+      (r.block || []).forEach(([bx, by, bw, bh, kind]) => kind ? fixture(B, kind, r.x0 + bx * T, TOP + by * T, bw * T, bh * T, opt.lift != null ? opt.lift : X.liftOf ? X.liftOf(s, fi) : 0, bx === 0) : stairs(B, r.x0 + bx * T, TOP + by * T, bw * T, bh * T, opt.stair != null ? opt.stair : X.stairOf ? X.stairOf(s) : 0));
     });
     // 牆：左右外牆、房間之間（中間留門）、下面（一樓客廳留大門）
     vWall(B, 0, 0, L.H - (fi === 0 ? 6 : 0)); vWall(B, L.W - 4, 0, L.H - (fi === 0 ? 6 : 0));
