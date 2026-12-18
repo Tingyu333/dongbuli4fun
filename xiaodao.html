@@ -897,7 +897,7 @@
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
         if (!SCREEN_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].screen) X.FURN[k].closed = 1; });
         // 雇員（2026-12-11 使用者：買「猛男」「美女」放在房間當服務生，會走動）：要下架改回 PREVIEW || BETA，後端 Code.gs 的 STAFF_OPEN 一起關
-        const CLEAR_ON = PREVIEW || BETA;   // 佈置的「全部收回」（2026-12-18）：還沒開放，試玩才有；使用者說「上線」改 true，後端 Code.gs 的 CLEAR_OPEN 一起改
+        const CLEAR_ON = true;   // 佈置的「全部收回」（2026-12-18 22:39 使用者說「上線」）；要下架改回 PREVIEW || BETA，後端 Code.gs 的 CLEAR_OPEN 一起改 false
         const STAFF_ON = true;   // 2026-12-17 使用者說上線（「我想上 僱員」）；跟雇員一起開的家具（staffGear）也跟著開
         const SET3_ON = PREVIEW || BETA;   // 2026-12-14 補成套的家具（rules 裡 set3: 1）：還沒上線的只有試玩看得到。一件一件上線：把那件的 set3 拿掉，跑 rules_to_gas.sh 和 worker 的 gen_rules.mjs（後端 Code.gs 也會擋 set3）。2026-12-15 浣熊大王、雲朵、北歐、中式（字畫橫幅除外）25 件上線
         if (!SET3_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].set3) X.FURN[k].closed = 1; X.FURN[k].colors.forEach(cc => { if (cc.set3) cc.closed = 1; }); });   // 顏色也有 set3（已經上線的家具加新款，2026-12-17）：還沒上線的那款商店不列、規則買不到
