@@ -27,7 +27,7 @@
     <script src="assets/maint.js?v=20261215a"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/ginna-rules.js?v=20261218a"></script>
+    <script src="assets/ginna-rules.js?v=20261218b"></script>
     <style>
         .card {
             background: rgb(var(--wabi-bg));
@@ -222,7 +222,7 @@
 
             <div id="trial" class="trial mt-6"></div>
 
-            <p class="mt-6 text-[11px] text-stone-400 font-sans tracking-widest leading-relaxed text-center">遊戲幣只在網站裡用，不能儲值，也不能換成現金或獎品。<br>故事、人物都是虛構的。</p>
+            <p class="mt-6 text-[11px] text-stone-400 font-sans tracking-widest leading-relaxed text-center">遊戲幣只在網站裡用，不能儲值，也不能換成現金或獎品；跟台灣彩券沒有關係。<br>故事、人物都是虛構的。</p>
         </div>
     </main>
 
@@ -241,14 +241,14 @@
 
     // 名字、綽號（男生名，事件裡寫「他」）
     const NAMES = ['阿凱', '阿翔', '阿豪', '小志', '阿傑', '阿哲', '阿宏', '阿昌', '阿偉', '阿賢', '阿龍', '阿彬', '阿誠', '小胖', '阿祥', '阿峰'];
-    const NICKS = ['猴子', '豆芽', '小炮', '阿肥', '黑輪', '米糕', '狗蛋', '芭樂', '鐵蛋', '布丁', '飛機', '大頭', '香腸', '貢丸'];
+    const NICKS = ['猴子', '豆芽', '肉圓', '阿肥', '黑輪', '米糕', '土豆', '芭樂', '鐵蛋', '布丁', '飛機', '大頭', '香腸', '貢丸'];
     const CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八'];
     // 誰來講這件事：預設院長茱莉鴨；學校的事雅鴨老師；廟、陣頭浣熊大王；改車阿伯青江菜船長
     const WHO = { julie: '院長茱莉鴨', yaya: '雅鴨老師', raccoon: '浣熊大王', captain: '青江菜船長', ito: '伊藤開晴' };
     const SPEAKER = {
-        visit: 'yaya', flyer: 'yaya', talent: 'yaya', leader: 'yaya', fair: 'yaya', math: 'yaya', exam: 'yaya', debate: 'yaya', uniform: 'yaya', transfer: 'yaya', esports: 'yaya',
-        palanquin: 'raccoon', santaizi: 'raccoon', godson: 'raccoon', jiaobei: 'raccoon', taunt: 'raccoon', towed: 'raccoon', bro_call: 'raccoon',
-        scooter: 'captain', bike2: 'captain', bike3: 'captain', uncle: 'captain', mech_shop: 'captain', contest: 'captain', ticket: 'captain',
+        visit: 'yaya', flyer: 'yaya', talent: 'yaya', leader: 'yaya', fair: 'yaya', math: 'yaya', exam: 'yaya', debate: 'yaya', uniform: 'yaya', transfer: 'yaya', ev_esports: 'yaya',
+        palanquin: 'raccoon', ev_santaizi: 'raccoon', godson: 'raccoon', jiaobei: 'raccoon', taunt: 'raccoon', towed: 'raccoon', bro_call: 'raccoon',
+        ev_scooter: 'captain', bike2: 'captain', bike3: 'captain', uncle: 'captain', mech_shop: 'captain', contest: 'captain', ticket: 'captain',
     };
     const face = key => Avatar.url(key, 80);
 
@@ -457,9 +457,9 @@
         const k = G.kid, b = snap(), spent = k.spent, earned = k.earned;
         const real = R.doAct(k, key, rnd);
         diff(b);
-        if (real === 'sick') note(`${k.name}生病了，在床上躺了半年。看醫生花了 ${money(k.spent - spent)}。`);
-        else if (real === 'netcafe') note(R.NETCAFE_SAY);
-        else if (real === 'free') note(`放他自己去玩。回來的時候${Object.entries(delta).filter(([s, v]) => s !== 'rebel' && v > 0).map(([s]) => R.STAT_NAME[s]).join('、') || '什麼都沒變'}。`);
+        if (real === 'sick') note(`${k.name}這半年感冒好了又感冒，哪裡都沒去成。看醫生花了 ${money(k.spent - spent)}。`);
+        else if (real === 'netcafe') note(R.NETCAFE_SAY(k.name, key));
+        else if (real === 'free') { const up = Object.entries(delta).filter(([s, v]) => s !== 'rebel' && v >= 0.5).map(([s]) => R.STAT_NAME[s]).join('、'); note(up ? `放他自己去玩。回來以後${up}長了一點。` : '放他自己去玩。回來以後什麼都沒變，只是曬黑了。'); }
         else note(`${R.ACTS[real].name}：` + (k.earned > earned ? `賺了 ${money(k.earned - earned)}。` : k.spent > spent ? `花了 ${money(k.spent - spent)}。` : '不用錢。'));
         k.half++;
         if (k.half >= 2) startEvents(); else render();
@@ -575,7 +575,7 @@
         if (next === 'event') afterEvent(); else G.phase = 'act';
         if (G.phase !== 'done') { save(); render(); }
     });
-    $('certBtn').addEventListener('click', async () => { if (certFile) await SaveImg.save(certFile, { title: '丼步喱・絆 孤兒院畢業證書', text: `我在丼步喱的孤兒院把${G.kid.name}養大了，他長大是${endOf(G.res.id).name}。` }); });
+    $('certBtn').addEventListener('click', async () => { if (certFile) await SaveImg.save(certFile, { title: '丼步喱・絆 孤兒院畢業證書', text: `我在丼步喱的孤兒院把${G.kid.name}養大了，他長大以後是「${endOf(G.res.id).name}」。` }); });
     $('againBtn').addEventListener('click', () => { G = null; save(); try { localStorage.removeItem(KEY); } catch (e) { } note(''); render(); window.scrollTo(0, 0); });
 
     // ================= 試玩區 =================
