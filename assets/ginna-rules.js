@@ -128,7 +128,7 @@
         { id: 'ceo', tier: 3, route: 'biz', name: '上市公司老闆', need: { net: 78, study: 55 }, line: '尾牙請了三團陣頭，股東會變廟會。' },
         { id: 'architect', tier: 3, route: 'craft', name: '建築師', need: { study: 66, craft: 66 }, line: '設計的大樓，頂樓留了一個小廟的位子。' },
         { id: 'chairman', tier: 3, route: 'temple', name: '廟方主委', need: { net: 82, loyal: 72, rebel: -40 }, line: '廟裡大小事都要他點頭，遶境那幾天手機沒停過。' },
-        { id: 'singer', tier: 3, route: 'stage', name: '金曲歌王', need: { charm: 88, craft: 45 }, line: '得獎感言最後一句：「孤兒院的大家，我愛你們。」' },
+        { id: 'singer', tier: 3, route: 'stage', name: '金曲歌王', nameF: '金曲歌后', need: { charm: 88, craft: 45 }, line: '得獎感言最後一句：「孤兒院的大家，我愛你們。」' },
         { id: 'racer', tier: 3, route: 'craft', name: '職業賽車手', need: { craft: 62, body: 50 }, req: ['racer'], line: '從回收場那台機車開始，一路開到賽道上。' },
         // 台味翻身
         { id: 'heritage', tier: 2, route: 'troupe', name: '國家文化資產傳承人', need: { loyal: 64, body: 52, study: 16 }, line: '八家將跳成人間國寶，帶著令旗去國外巡演。' },
@@ -187,7 +187,8 @@
         const s = {};
         STATS.forEach(k => { s[k] = 5 + Math.floor(rnd() * 14); });
         s.rebel = 20 + Math.floor(rnd() * 20);
-        return { age: AGE_FROM, half: 0, stats: s, persona: pickKey(PERSONA, rnd), talent: pickKey(TALENT, rnd), friend: pickKey(FRIENDS, rnd),
+        // sex：m 男生、f 女生（2026-12-18 使用者問「只有男生？」→ 一半一半；只影響名字、畫法、文字裡的他／她，不影響屬性）
+        return { sex: rnd() < 0.5 ? 'm' : 'f', age: AGE_FROM, half: 0, stats: s, persona: pickKey(PERSONA, rnd), talent: pickKey(TALENT, rnd), friend: pickKey(FRIENDS, rnd),
             luck: rnd(), flags: [], seen: [], spent: ADOPT, earned: 0 };
     }
     // 加屬性：乘上 GAIN、個性、天分、死黨、±30% 隨機；越高越難長
@@ -271,6 +272,9 @@
         return { end, tier: end.tier, pay, net: pay + kid.earned - kid.spent };
     }
 
-    const API = { ROUTES, STATS, STAT_NAME, ADOPT, AGE_FROM, AGE_TO, ACTS, NETCAFE, NETCAFE_SAY, PERSONA, TALENT, TALENT_AGE, FRIENDS, EVENTS, ENDS, RARE, TIER, has, newKid, grow, doAct, pickEvent, doEvent, graduate, meets };
+    // 女生的文字：他 → 她、契子 → 契女（規則裡的字一律寫男生的「他」，畫面上再換）
+    const P = (kid, t) => kid && kid.sex === 'f' ? String(t).replace(/他/g, '她').replace(/契子/g, '契女') : String(t);
+    const endName = (kid, e) => kid && kid.sex === 'f' && e.nameF ? e.nameF : e.name;
+    const API = { P, endName, ROUTES, STATS, STAT_NAME, ADOPT, AGE_FROM, AGE_TO, ACTS, NETCAFE, NETCAFE_SAY, PERSONA, TALENT, TALENT_AGE, FRIENDS, EVENTS, ENDS, RARE, TIER, has, newKid, grow, doAct, pickEvent, doEvent, graduate, meets };
     if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.GinnaRules = API;
 })(typeof window !== 'undefined' ? window : globalThis);

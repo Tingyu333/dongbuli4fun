@@ -6,11 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>囝仔・養 | 丼步喱</title>
     <meta name="robots" content="noindex">
-    <meta name="description" content="二十七樓開了一間孤兒院。收養一個囝仔，從六歲養到十八歲，看他長大以後變成什麼人。">
+    <meta name="description" content="二十七樓開了一間孤兒院。收養一個囝仔，從六歲養到十八歲，看囝仔長大以後變成什麼人。">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="丼步喱・絆">
     <meta property="og:title" content="囝仔・養｜丼步喱">
-    <meta property="og:description" content="二十七樓開了一間孤兒院。收養一個囝仔，從六歲養到十八歲，看他長大以後變成什麼人。">
+    <meta property="og:description" content="二十七樓開了一間孤兒院。收養一個囝仔，從六歲養到十八歲，看囝仔長大以後變成什麼人。">
     <meta property="og:image" content="https://tingyu333.github.io/dongbuli4fun/assets/og.png?v=2">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="1200">
@@ -27,7 +27,8 @@
     <script src="assets/maint.js?v=20261215a"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/ginna-rules.js?v=20261218c"></script>
+    <script src="assets/ginna-rules.js?v=20261218d"></script>
+    <script src="assets/ginna-draw.js?v=20261218b"></script>
     <style>
         .card {
             background: rgb(var(--wabi-bg));
@@ -45,6 +46,9 @@
         /* 左下的晝夜鈕會蓋到行程卡片，這頁藏起來（夜間模式照樣照時間、手機設定自動切） */
         .theme-toggle { display: none !important; }
 
+        .stage { position: sticky; z-index: 30; top: 64px; box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .18); }
+        .stage.still { position: static; }
+        .note b { font-weight: 500; }
         #cv { display: block; width: 100%; height: auto; border-radius: 3px; }
 
         .tags { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -67,10 +71,10 @@
         .up { color: rgb(var(--wabi-dark)); }
         .dn { color: rgb(var(--wabi-shu)); }
 
-        .grp { font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .12em; color: rgb(var(--wabi-accent)); margin: .8rem 0 .3rem; }
-        .acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+        .grp { font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .12em; color: rgb(var(--wabi-accent)); margin: .6rem 0 .25rem; }
+        .acts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
         .act {
-            min-height: 62px; padding: .35rem .2rem; border: 1px solid rgb(var(--wabi-sub)); background: transparent;
+            min-height: 56px; padding: .3rem .2rem; border: 1px solid rgb(var(--wabi-sub)); background: transparent;
             color: rgb(var(--wabi-dark)); font-family: 'Noto Sans TC', sans-serif; line-height: 1.35;
             touch-action: manipulation; -webkit-tap-highlight-color: transparent; text-align: center;
         }
@@ -144,7 +148,7 @@
         <div class="text-center mb-6">
             <span class="text-xs font-sans tracking-widest text-wabi-accent block mb-2">27F ORPHANAGE</span>
             <h1 class="text-3xl font-light text-wabi-dark tracking-widest">囝仔・養</h1>
-            <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">二十七樓開了一間孤兒院。<br>從六歲養到十八歲，看他長大變成什麼人。</p>
+            <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">二十七樓開了一間孤兒院。<br>從六歲養到十八歲，看囝仔長大變成什麼人。</p>
         </div>
 
         <!-- 還沒開放：網址加 ?preview 才進得去（不動錢包，存在這支手機） -->
@@ -158,22 +162,20 @@
             <!-- 門口：還沒收養 -->
             <section id="door" class="card px-5 py-6" hidden>
                 <div class="who"><img id="doorJulie" alt=""><p class="say">孤兒院門口又來了一個囝仔。頭髮亂亂的，眼睛很亮。</p></div>
-                <p class="tiny sub sans mt-4 leading-relaxed">收養以後，從六歲養到十八歲：一年排兩個行程，每年會發生一兩件事。他有一項天分，十二歲才看得出來。十八歲畢業，看他變成什麼人，他會包一筆孝親費給你。</p>
+                <p class="tiny sub sans mt-4 leading-relaxed">收養以後，從六歲養到十八歲：一年排兩個行程，每年會發生一兩件事。每個囝仔都有一項天分，十二歲才看得出來。十八歲畢業，看囝仔變成什麼人，還會包一筆孝親費給你。</p>
                 <div class="money mt-4"><span>收養手續費</span><span class="r num" id="adoptFee"></span></div>
-                <button type="button" class="btn solid wide mt-5" id="adoptBtn">收養他</button>
+                <button type="button" class="btn solid wide mt-5" id="adoptBtn">收養</button>
             </section>
 
             <!-- 養的時候 -->
             <section id="raise" hidden>
-                <div class="card px-4 pt-4 pb-4">
-                    <div class="flex items-baseline justify-between gap-2">
+                <!-- 小孩和房間：選行程、事件的時候黏在上面，往下滑也看得到（2026-12-18 使用者：往下滑選選項就看不到圖） -->
+                <div id="stage" class="stage card px-3 pt-2 pb-2">
+                    <div class="flex items-baseline justify-between gap-2 px-1">
                         <p class="ink tracking-widest"><span id="kidName" class="text-lg"></span> <span id="kidNick" class="tiny sub sans"></span></p>
                         <p class="num ink text-sm" id="ageLine"></p>
                     </div>
-                    <canvas id="cv" class="mt-2" width="600" height="300" aria-label="孤兒院的房間"></canvas>
-                    <div class="tags mt-3" id="tags"></div>
-                    <div class="stats mt-3" id="stats"></div>
-                    <div class="money mt-3" id="moneyLine"></div>
+                    <canvas id="cv" class="mt-1" width="600" height="300" aria-label="孤兒院的房間"></canvas>
                 </div>
 
                 <p id="note" class="note mt-3 px-1"></p>
@@ -195,6 +197,13 @@
                     <div class="who"><img id="msgWho" alt=""><p class="say" id="msgText"></p></div>
                     <button type="button" class="btn wide mt-4" id="msgOk">知道了</button>
                 </section>
+
+                <!-- 個性、屬性、花了多少 -->
+                <div id="statCard" class="card px-4 pt-4 pb-4 mt-3">
+                    <div class="tags" id="tags"></div>
+                    <div class="stats mt-3" id="stats"></div>
+                    <div class="money mt-3" id="moneyLine"></div>
+                </div>
             </section>
 
             <!-- 畢業 -->
@@ -239,7 +248,9 @@
     const money = n => '$' + Math.round(n).toLocaleString();
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-    // 名字、綽號（男生名，事件裡寫「他」）
+    // 名字、綽號（規則裡的字寫「他」，女生由 R.P() 換成「她」）
+    const NAMES_F = ['小婷', '阿美', '小芳', '阿珍', '小琪', '阿雯', '小慧', '阿玲', '小雅', '阿惠', '小萱', '阿娟', '小涵', '阿蓉'];
+    const tx = t => R.P(G && G.kid, t);
     const NAMES = ['阿凱', '阿翔', '阿豪', '小志', '阿傑', '阿哲', '阿宏', '阿昌', '阿偉', '阿賢', '阿龍', '阿彬', '阿誠', '小胖', '阿祥', '阿峰'];
     const NICKS = ['猴子', '豆芽', '肉圓', '阿肥', '黑輪', '米糕', '土豆', '芭樂', '鐵蛋', '布丁', '飛機', '大頭', '香腸', '貢丸'];
     const CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八'];
@@ -262,112 +273,8 @@
 
     // ================= 畫小孩 =================
     const cv = $('cv'), cx = cv.getContext('2d');
-    function topStat(k) { return R.STATS.slice().sort((a, b) => k.stats[b] - k.stats[a])[0]; }
-    function drawKid(k, grown) {
-        const W = 600, H = 300, x = cx;
-        x.clearRect(0, 0, W, H);
-        const night = document.documentElement.classList.contains('night');
-        // 房間：牆、窗、地板、上下舖
-        x.fillStyle = night ? '#3a3631' : '#efe7dc'; x.fillRect(0, 0, W, H);
-        x.fillStyle = night ? '#2f2b27' : '#e2d6c6'; x.fillRect(0, 222, W, 78);
-        x.fillStyle = night ? '#46413a' : '#d6c8b5'; x.fillRect(0, 220, W, 3);
-        // 窗（白天藍、晚上有月亮）
-        x.fillStyle = night ? '#1f2a3a' : '#cfe1ee'; x.fillRect(40, 40, 110, 90);
-        if (night) { x.fillStyle = '#f3e7b9'; x.beginPath(); x.arc(118, 66, 12, 0, 7); x.fill(); }
-        x.strokeStyle = night ? '#6a6257' : '#a89a87'; x.lineWidth = 4; x.strokeRect(40, 40, 110, 90);
-        x.beginPath(); x.moveTo(95, 40); x.lineTo(95, 130); x.moveTo(40, 85); x.lineTo(150, 85); x.stroke();
-        // 上下舖
-        x.fillStyle = night ? '#5a4e42' : '#a07f5e';
-        x.fillRect(452, 70, 8, 160); x.fillRect(572, 70, 8, 160);
-        x.fillRect(452, 118, 128, 8); x.fillRect(452, 192, 128, 8);
-        x.fillStyle = night ? '#6d7a8a' : '#c9d6e3'; x.fillRect(460, 106, 112, 12); x.fillRect(460, 180, 112, 12);
-        // 牆上的獎狀／貼紙：照最高那項
-        const t = k ? topStat(k) : null;
-        if (k && k.stats[t] >= 35) {
-            x.save(); x.translate(186, 60); x.rotate(-0.03);
-            x.fillStyle = '#fcfaf8'; x.fillRect(0, 0, 70, 50); x.strokeStyle = '#b33a2f'; x.lineWidth = 1.5; x.strokeRect(4, 4, 62, 42);
-            x.fillStyle = '#4a4a4a'; x.font = '600 13px "Noto Serif TC", serif'; x.textAlign = 'center';
-            x.fillText({ study: '模範生', body: '運動會', craft: '科展', loyal: '陣頭', net: '班長', charm: '才藝' }[t], 35, 31); x.restore();
-        }
-        if (!k) return;
-        // 小孩：年紀越大越高
-        const age = k.age > R.AGE_TO ? 18 : k.age;
-        const sc = 0.56 + (age - 6) / 12 * 0.3;
-        const reb = k.stats.rebel;
-        x.save(); x.translate(300, 236); x.scale(sc, sc);
-        // 影子
-        x.fillStyle = 'rgba(0,0,0,.12)'; x.beginPath(); x.ellipse(0, 0, 46, 8, 0, 0, 7); x.fill();
-        const skin = '#f2cba7', skinD = '#dcaa83';
-        // 腿、鞋（大一點叛逆就穿藍白拖）
-        const pants = age < 10 ? '#3f5a86' : age >= 14 && reb >= 50 ? '#2b2b2b' : '#4b5d7a';
-        x.fillStyle = age < 10 ? skin : pants;
-        x.fillRect(-24, -70, 18, 66); x.fillRect(6, -70, 18, 66);
-        x.fillStyle = pants; x.fillRect(-26, -96, 52, age < 10 ? 34 : 40);
-        if (age >= 12 && reb >= 45) {   // 藍白拖
-            x.fillStyle = '#f4f4f4'; x.fillRect(-30, -6, 26, 7); x.fillRect(4, -6, 26, 7);
-            x.fillStyle = '#3d6fb5'; x.fillRect(-26, -10, 18, 5); x.fillRect(8, -10, 18, 5);
-        } else {
-            x.fillStyle = '#ffffff'; x.fillRect(-30, -9, 26, 10); x.fillRect(4, -9, 26, 10);
-            x.fillStyle = '#c9c9c9'; x.fillRect(-30, -2, 26, 3); x.fillRect(4, -2, 26, 3);
-        }
-        // 上衣：小時候制服、大了照路線（吊嘎、運動服、工作服）
-        let shirt = '#ffffff', sleeve = true;
-        if (age >= 13) {
-            if (t === 'loyal' || (reb >= 60 && t !== 'study')) { shirt = '#fbfbf8'; sleeve = false; }    // 白色吊嘎
-            else if (t === 'body') shirt = '#c94a3e';
-            else if (t === 'craft') shirt = '#5c6b74';
-            else if (t === 'charm') shirt = '#e7b33e';
-            else if (t === 'net') shirt = '#3e6d5a';
-        }
-        x.fillStyle = shirt; x.strokeStyle = 'rgba(0,0,0,.12)'; x.lineWidth = 2;
-        x.beginPath(); x.roundRect(-34, -170, 68, 80, 10); x.fill(); x.stroke();
-        // 手
-        x.fillStyle = sleeve ? shirt : skin;
-        x.beginPath(); x.roundRect(-50, -166, 18, 44, 8); x.fill(); x.beginPath(); x.roundRect(32, -166, 18, 44, 8); x.fill();
-        x.fillStyle = skin; x.beginPath(); x.arc(-41, -120, 9, 0, 7); x.fill(); x.beginPath(); x.arc(41, -120, 9, 0, 7); x.fill();
-        if (!sleeve) { x.fillStyle = skin; x.beginPath(); x.moveTo(-14, -170); x.lineTo(14, -170); x.lineTo(0, -150); x.fill(); }
-        if (age < 13) { x.fillStyle = '#3f5a86'; x.fillRect(-4, -168, 8, 22); }   // 小時候的領帶
-        // 拿在手上的：照最高那項
-        if (k.stats[t] >= 40) {
-            if (t === 'craft') { x.strokeStyle = '#8b8f94'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(41, -122); x.lineTo(58, -150); x.stroke(); x.lineWidth = 3; x.beginPath(); x.arc(61, -155, 7, 0.6, 5.4); x.stroke(); }
-            if (t === 'charm') { x.fillStyle = '#2c2c2c'; x.fillRect(38, -142, 6, 22); x.fillStyle = '#9a9a9a'; x.beginPath(); x.arc(41, -146, 8, 0, 7); x.fill(); }
-            if (t === 'study') { x.fillStyle = '#b33a2f'; x.fillRect(-56, -140, 22, 28); x.fillStyle = '#fcfaf8'; x.fillRect(-53, -137, 4, 22); }
-            if (t === 'net') { x.strokeStyle = '#d6a634'; x.lineWidth = 3; x.beginPath(); x.arc(0, -168, 14, 0.3, Math.PI - 0.3); x.stroke(); }   // 金項鍊
-            if (t === 'body') { x.fillStyle = '#e9e2d4'; x.beginPath(); x.arc(-41, -112, 11, 0, 7); x.fill(); x.strokeStyle = '#b33a2f'; x.lineWidth = 1.5; x.beginPath(); x.arc(-41, -112, 7, -1, 1); x.stroke(); }   // 棒球
-            if (t === 'loyal') { x.fillStyle = '#b33a2f'; x.fillRect(46, -176, 3, 60); x.beginPath(); x.moveTo(49, -176); x.lineTo(70, -168); x.lineTo(49, -158); x.fill(); }   // 令旗
-        }
-        // 頭
-        x.fillStyle = skin; x.fillRect(-8, -182, 16, 14);
-        x.beginPath(); x.arc(0, -212, 36, 0, 7); x.fill();
-        x.fillStyle = skinD; x.beginPath(); x.arc(-36, -210, 7, 0, 7); x.fill(); x.beginPath(); x.arc(36, -210, 7, 0, 7); x.fill();
-        // 頭髮：叛逆高就染金、再高就刺刺的
-        const hair = reb >= 70 ? '#e1b74a' : reb >= 55 && age >= 12 ? '#8a5a2b' : '#2a2522';
-        x.fillStyle = hair; x.beginPath();
-        if (reb >= 70 && age >= 12) {
-            x.moveTo(-38, -212); for (let i = 0; i <= 8; i++) { const a = Math.PI + i * Math.PI / 8; x.lineTo(Math.cos(a) * (i % 2 ? 54 : 38), -214 + Math.sin(a) * (i % 2 ? 54 : 40)); } x.closePath();
-        } else { x.arc(0, -214, 38, Math.PI * 1.02, Math.PI * 1.98); x.lineTo(30, -222); x.quadraticCurveTo(0, -232, -30, -222); x.closePath(); }
-        x.fill();
-        if (t === 'body' && k.stats.body >= 40) { x.fillStyle = '#fcfaf8'; x.fillRect(-36, -230, 72, 8); x.fillStyle = '#b33a2f'; x.beginPath(); x.arc(0, -226, 3, 0, 7); x.fill(); }   // 頭巾
-        // 臉
-        x.fillStyle = '#2c2c2c';
-        const browY = -222, eyeY = -208, tilt = reb >= 60 ? 4 : 0;
-        x.lineWidth = 3; x.strokeStyle = '#2c2c2c'; x.lineCap = 'round';
-        x.beginPath(); x.moveTo(-20, browY - tilt); x.lineTo(-8, browY + tilt); x.moveTo(20, browY - tilt); x.lineTo(8, browY + tilt); x.stroke();
-        if (t === 'study' && k.stats.study >= 40) {   // 眼鏡
-            x.lineWidth = 2; x.beginPath(); x.arc(-14, eyeY, 9, 0, 7); x.moveTo(23, eyeY); x.arc(14, eyeY, 9, 0, 7); x.moveTo(-5, eyeY); x.lineTo(5, eyeY); x.stroke();
-        }
-        x.beginPath(); x.arc(-14, eyeY, 3.4, 0, 7); x.arc(14, eyeY, 3.4, 0, 7); x.fill();
-        if (t === 'loyal' && k.stats.loyal >= 45 && age >= 10) {   // 八家將的臉譜線
-            x.strokeStyle = '#b33a2f'; x.lineWidth = 3; x.beginPath(); x.moveTo(-26, -200); x.lineTo(-16, -194); x.moveTo(26, -200); x.lineTo(16, -194); x.stroke();
-        }
-        x.strokeStyle = '#7a4a3a'; x.lineWidth = 2.4; x.beginPath();
-        if (grown) { x.arc(0, -196, 10, 0.2, Math.PI - 0.2); }
-        else if (reb >= 65) { x.moveTo(-8, -190); x.quadraticCurveTo(2, -194, 10, -188); }
-        else x.arc(0, -194, 7, 0.3, Math.PI - 0.3);
-        x.stroke();
-        x.fillStyle = 'rgba(230,120,110,.25)'; x.beginPath(); x.arc(-22, -196, 6, 0, 7); x.arc(22, -196, 6, 0, 7); x.fill();
-        x.restore();
-    }
+    // 畫法在 assets/ginna-draw.js（房間、小孩）
+    function drawKid(k, grown) { GinnaDraw.scene(cx, k, { night: document.documentElement.classList.contains('night'), grown, W: 600, H: 300 }); }
 
     // ================= 畫面 =================
     const fxHint = fx => Object.entries(fx).filter(([k, v]) => k !== 'rebel' && v > 0).sort((a, b) => b[1] - a[1]).slice(0, 2)
@@ -406,7 +313,7 @@
             const hot = s === 'rebel' && v > 55;
             return `<span class="k${s === 'rebel' ? ' shu' : ''}">${R.STAT_NAME[s]}</span><div class="track"><div class="fill${s === 'rebel' ? ' rebel' : ''}${hot ? ' hot' : ''}" style="width:${v}%"></div></div><span class="v">${dd}<i>${Math.round(v)}</i></span>`;
         }).join('');
-        $('moneyLine').innerHTML = `<span>花掉（收養費＋學費）</span><span class="r">${money(k.spent)}</span><span>他打工賺的</span><span class="r">${money(k.earned)}</span>`;
+        $('moneyLine').innerHTML = `<span>花掉（收養費＋學費）</span><span class="r">${money(k.spent)}</span><span>${tx('他打工賺的')}</span><span class="r">${money(k.earned)}</span>`;
         drawKid(k, G.phase === 'done');
     }
     function show(panel) { ['actPanel', 'evPanel', 'msgPanel'].forEach(p => { $(p).hidden = p !== panel; }); }
@@ -414,43 +321,63 @@
     function render() {
         $('door').hidden = !!G; $('raise').hidden = !G; $('done').hidden = !G || G.phase !== 'done';
         if (G && G.phase === 'done') { show(''); $('note').hidden = true; } else $('note').hidden = false;
+        $('stage').classList.toggle('still', !G || G.phase === 'done');
         renderGrads();
         if (!G) { speaker($('doorJulie'), 'julie'); $('adoptFee').textContent = money(R.ADOPT); drawKid(null); return; }
         renderKid();
         if (G.phase === 'act') {
             show('actPanel'); renderActs();
-            $('actHint').textContent = `${CN[G.kid.age]}歲的${G.kid.half ? '下' : '上'}半年，要讓他去哪？` + (G.kid.stats.rebel > 55 ? '（叛逆太高，可能偷跑去網咖）' : '');
+            $('actHint').textContent = tx(`${CN[G.kid.age]}歲的${G.kid.half ? '下' : '上'}半年，要讓他去哪？` + (G.kid.stats.rebel > 55 ? '（叛逆太高，可能偷跑去網咖）' : ''));
         } else if (G.phase === 'event') {
             show('evPanel');
             const e = R.EVENTS.find(x => x.id === G.queue[0]);
             speaker($('evWho'), SPEAKER[e.id] || 'julie');
-            $('evText').textContent = e.text;
+            $('evText').textContent = tx(e.text);
             $('evChoice').innerHTML = ['a', 'b'].map(s => {
                 const c = e[s], bits = [];
                 if (c.cost) bits.push('花 ' + money(c.cost));
                 if (c.earn) bits.push('賺 ' + money(c.earn));
                 if (c.luck) bits.push('看運氣');
                 if (c.friend) bits.push('可能換死黨');
-                return `<button type="button" class="btn" data-side="${s}">${esc(c.label)}${bits.length ? `<small>${bits.join('・')}</small>` : ''}</button>`;
+                return `<button type="button" class="btn" data-side="${s}">${esc(tx(c.label))}${bits.length ? `<small>${bits.join('・')}</small>` : ''}</button>`;
             }).join('');
         } else if (G.phase === 'msg') {
             show('msgPanel');
             speaker($('msgWho'), G.msg.who || 'julie');
-            $('msgText').textContent = G.msg.text;
+            $('msgText').textContent = tx(G.msg.text);
         } else if (G.phase === 'done') renderDone();
+        if (acted && G.phase !== 'done') requestAnimationFrame(keepInView);
+        acted = false;
+    }
+    // 黏住的圖：top 對齊導覽列下緣（導覽列高度照實際量）
+    let acted = false;
+    function stickTop() { const n = document.querySelector('nav'); if (n) $('stage').style.top = n.offsetHeight + 'px'; }
+    stickTop(); addEventListener('resize', stickTop);
+    // 提示被圖蓋住、或掉到畫面下面太多，就捲到圖的下面
+    function keepInView() {
+        const st = $('stage').getBoundingClientRect(), n = $('note').getBoundingClientRect();
+        if (n.top < st.bottom - 2 || n.top > innerHeight - 160) {
+            window.scrollBy({ top: n.top - st.bottom - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }
     }
 
     // ================= 流程 =================
     function adopt() {
         const kid = R.newKid(rnd);
-        kid.name = NAMES[Math.floor(rnd() * NAMES.length)];
+        const pool = kid.sex === 'f' ? NAMES_F : NAMES;
+        kid.name = pool[Math.floor(rnd() * pool.length)];
         kid.nick = NICKS[Math.floor(rnd() * NICKS.length)];
         G = { v: 1, kid, phase: 'act', queue: [], msg: null, res: null, at: Date.now() };
         delta = {};
         note(`${kid.name}來了。院長幫他鋪好上舖，他說他要睡下舖。`);
         save(); render();
     }
-    function note(t) { $('note').textContent = t || ''; }
+    function note(t) { $('note').textContent = t ? tx(t) : ''; }
+    // 這一步加減了哪些屬性（屬性卡在下面，選的時候看不到，寫在提示後面）
+    function deltaText() {
+        return R.STATS.concat('rebel').filter(k => Math.abs(delta[k] || 0) >= 0.5).map(k => `${R.STAT_NAME[k]} ${delta[k] > 0 ? '+' : ''}${Math.round(delta[k])}`).join('、');
+    }
+    function noteD(t) { const d = deltaText(); note(t + (d ? '（' + d + '）' : '')); }
     function snap() { return Object.assign({}, G.kid.stats); }
     function diff(before) { delta = {}; Object.keys(before).forEach(k => { delta[k] = G.kid.stats[k] - before[k]; }); }
     function doAct(key) {
@@ -458,9 +385,9 @@
         const real = R.doAct(k, key, rnd);
         diff(b);
         if (real === 'sick') note(`${k.name}這半年感冒好了又感冒，哪裡都沒去成。看醫生花了 ${money(k.spent - spent)}。`);
-        else if (real === 'netcafe') note(R.NETCAFE_SAY(k.name, key));
-        else if (real === 'free') { const up = Object.entries(delta).filter(([s, v]) => s !== 'rebel' && v >= 0.5).map(([s]) => R.STAT_NAME[s]).join('、'); note(up ? `放他自己去玩。回來以後${up}長了一點。` : '放他自己去玩。回來以後什麼都沒變，只是曬黑了。'); }
-        else note(`${R.ACTS[real].name}：` + (k.earned > earned ? `賺了 ${money(k.earned - earned)}。` : k.spent > spent ? `花了 ${money(k.spent - spent)}。` : '不用錢。'));
+        else if (real === 'netcafe') noteD(R.NETCAFE_SAY(k.name, key));
+        else if (real === 'free') { const up = Object.entries(delta).filter(([s, v]) => s !== 'rebel' && v >= 0.5).map(([s]) => R.STAT_NAME[s]).join('、'); noteD(up ? `放他自己去玩。回來以後${up}長了一點。` : '放他自己去玩。回來以後什麼都沒變，只是曬黑了。'); }
+        else noteD(`${R.ACTS[real].name}：` + (k.earned > earned ? `賺了 ${money(k.earned - earned)}。` : k.spent > spent ? `花了 ${money(k.spent - spent)}。` : '不用錢。'));
         k.half++;
         if (k.half >= 2) startEvents(); else render();
         save();
@@ -479,7 +406,7 @@
         G.queue.shift();
         let text = say;
         if (k.friend !== fr) text = (text ? text + '\n' : '') + `從今天起，他的死黨是${R.FRIENDS[k.friend].name}。`;
-        note(`選了「${e[side].label}」` + (e[side].cost ? `，花了 ${money(e[side].cost)}。` : e[side].earn ? `，賺了 ${money(e[side].earn)}。` : '。'));
+        noteD(`選了「${e[side].label}」` + (e[side].cost ? `，花了 ${money(e[side].cost)}。` : e[side].earn ? `，賺了 ${money(e[side].earn)}。` : '。'));
         if (text) { G.phase = 'msg'; G.msg = { who: SPEAKER[e.id] || 'julie', text, next: 'event' }; }
         else afterEvent();
         save(); render();
@@ -502,7 +429,7 @@
         diff(b);
         G.res = { id: r.end.id, tier: r.tier, pay: r.pay, net: r.net, helper: !!k.helper };
         G.phase = 'done';
-        GRADS.unshift({ name: k.name, nick: k.nick, end: r.end.name, tier: r.tier, net: r.net, at: Date.now() });
+        GRADS.unshift({ name: k.name, nick: k.nick, end: R.endName(k, r.end), tier: r.tier, net: r.net, at: Date.now() });
         note('');
         save(); render();
         setTimeout(() => $('done').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 80);
@@ -512,10 +439,10 @@
         const k = G.kid, r = G.res, e = endOf(r.id);
         renderKid();
         $('endTier').textContent = R.TIER[r.tier].name;
-        $('endName').textContent = `${k.name}・${e.name}`;
-        $('endLine').textContent = e.line;
-        $('endExtra').textContent = r.helper ? '畢業前遇到貴人，推了他一把。' : '';
-        $('endMoney').innerHTML = `<span>收養費＋學費</span><span class="r">−${money(k.spent)}</span><span>他打工賺的</span><span class="r">+${money(k.earned)}</span><span>他包給你的孝親費</span><span class="r">+${money(r.pay)}</span><span class="t ink">這一場</span><span class="r t ${r.net >= 0 ? 'ink' : 'shu'}">${r.net >= 0 ? '+' : '−'}${money(Math.abs(r.net))}</span>`;
+        $('endName').textContent = `${k.name}・${R.endName(k, e)}`;
+        $('endLine').textContent = tx(e.line);
+        $('endExtra').textContent = r.helper ? tx('畢業前遇到貴人，推了他一把。') : '';
+        $('endMoney').innerHTML = `<span>收養費＋學費</span><span class="r">−${money(k.spent)}</span><span>${tx('他打工賺的')}</span><span class="r">+${money(k.earned)}</span><span>${tx('他包給你的孝親費')}</span><span class="r">+${money(r.pay)}</span><span class="t ink">這一場</span><span class="r t ${r.net >= 0 ? 'ink' : 'shu'}">${r.net >= 0 ? '+' : '−'}${money(Math.abs(r.net))}</span>`;
         makeCert();
     }
     function renderGrads() {
@@ -530,7 +457,7 @@
         const k = G.kid, r = G.res, e = endOf(r.id);
         const Wd = 600, sc = 2, rc = document.createElement('canvas'); rc.width = Wd * sc; rc.height = 900 * sc;
         const x = rc.getContext('2d'); x.scale(sc, sc);
-        const T = (t, X, Y, o = {}) => { x.font = `${o.w || 400} ${o.size || 14}px ${o.font || SERIF}`; x.fillStyle = o.color || '#4a4a4a'; x.textAlign = o.align || 'left'; if ('letterSpacing' in x) x.letterSpacing = (o.ls || 0) + 'px'; x.fillText(t, X, Y); };
+        const T = (t, X, Y, o = {}) => { t = tx(t); x.font = `${o.w || 400} ${o.size || 14}px ${o.font || SERIF}`; x.fillStyle = o.color || '#4a4a4a'; x.textAlign = o.align || 'left'; if ('letterSpacing' in x) x.letterSpacing = (o.ls || 0) + 'px'; x.fillText(t, X, Y); };
         x.fillStyle = '#fcfaf8'; x.fillRect(0, 0, Wd, 900);
         let y = 92;
         T('畢 業 證 書', Wd / 2, y, { size: 30, w: 600, color: '#2c2c2c', align: 'center', ls: 6 }); y += 34;
@@ -538,7 +465,7 @@
         T(`${k.name}（綽號「${k.nick}」）`, Wd / 2, y, { size: 22, color: '#2c2c2c', align: 'center', ls: 3 }); y += 44;
         [`${R.PERSONA[k.persona].name}，天分是${R.TALENT[k.talent].name}。`, '自六歲入院，養到十八歲，', '今日畢業，長大以後是'].forEach(l => { T(l, Wd / 2, y, { size: 14, align: 'center', ls: 1 }); y += 28; });
         y += 26;
-        T(e.name, Wd / 2, y, { size: 34, w: 600, color: '#2c2c2c', align: 'center', ls: 5 }); y += 30;
+        T(R.endName(k, e), Wd / 2, y, { size: 34, w: 600, color: '#2c2c2c', align: 'center', ls: 5 }); y += 30;
         T('〔' + R.TIER[r.tier].name + '〕', Wd / 2, y, { size: 13, font: SANS, color: '#b33a2f', align: 'center', ls: 3 }); y += 48;
         // 近況一句（太長就斷行）
         const words = [...e.line]; let line = '';
@@ -567,15 +494,16 @@
 
     // ================= 按鈕 =================
     $('adoptBtn').addEventListener('click', adopt);
-    $('acts').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b && G && G.phase === 'act') doAct(b.dataset.act); });
-    $('evChoice').addEventListener('click', ev => { const b = ev.target.closest('[data-side]'); if (b && G && G.phase === 'event') pickSide(b.dataset.side); });
+    $('acts').addEventListener('click', ev => { const b = ev.target.closest('[data-act]'); if (b && G && G.phase === 'act') { acted = true; doAct(b.dataset.act); } });
+    $('evChoice').addEventListener('click', ev => { const b = ev.target.closest('[data-side]'); if (b && G && G.phase === 'event') { acted = true; pickSide(b.dataset.side); } });
     $('msgOk').addEventListener('click', () => {
         if (!G || G.phase !== 'msg') return;
+        acted = true;
         const next = G.msg.next; G.msg = null;
         if (next === 'event') afterEvent(); else G.phase = 'act';
         if (G.phase !== 'done') { save(); render(); }
     });
-    $('certBtn').addEventListener('click', async () => { if (certFile) await SaveImg.save(certFile, { title: '丼步喱・絆 孤兒院畢業證書', text: `我在丼步喱的孤兒院把${G.kid.name}養大了，他長大以後是「${endOf(G.res.id).name}」。` }); });
+    $('certBtn').addEventListener('click', async () => { if (certFile) await SaveImg.save(certFile, { title: '丼步喱・絆 孤兒院畢業證書', text: `我在丼步喱的孤兒院把${G.kid.name}養大了，${tx('他')}長大以後是「${R.endName(G.kid, endOf(G.res.id))}」。` }); });
     $('againBtn').addEventListener('click', () => { G = null; save(); try { localStorage.removeItem(KEY); } catch (e) { } note(''); render(); window.scrollTo(0, 0); });
 
     // ================= 試玩區 =================
