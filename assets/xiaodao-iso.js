@@ -740,16 +740,22 @@
   const FIXPIC = {
     // 伊藤開晴肖像（bf4，2026-12-17 暴富系列；第二版審稿：像戴墨鏡的人或猴子）：金色雕花框（三顆寬：外暗、中金、內亮，四角亮白、邊上一排亮點）跟著牆斜、一圈暗紅絨襯邊、暗酒紅底；畫是正的（臉不跟著牆斜），肩膀被框的下緣切掉
     // 土撥鼠照 avatar.js 的 Avatar.itoRich 配色（毛 #b88456、深毛 #8d5f3a、深線 #4a3426、吻部 #ecd3ad）：頭頂兩側 2×2 小圓耳朵、寬圓的臉頰、鼻子下面兩顆 1×2 白色大門牙；黑墨鏡（兩個亮點）、金西裝、白襯衫、紅領帶
-    bf4: (x, cx, cy, c, wl) => {   // 第八版（純金加劇）：框加寬到四顆——外暗金、兩圈浮雕（亮金、金、暗金三顆一組重複）、內一圈亮金，四個角一顆十字閃光（晚上會亮）；一圈暗酒紅襯邊
+    bf4: (x, cx, cy, c, wl) => {   // 第八版（純金加劇）：框四顆寬——外暗金、兩圈浮雕（亮金、金、暗金三顆一組重複）、內一圈亮金，四個角一顆十字閃光（晚上會亮）
+      // 第十版（使用者：「肖像怪怪的」）：畫的內容跟著框一起斜（每一行都照 sy 往下錯，跟照片牆 pic5 一樣），像真的掛在牆上的油畫；正式的半身像——頭在中間偏上、頭頂留兩顆背景，
+      //   兩邊對稱的金西裝肩膀、白襯衫、紅領帶完整露出來，框的下緣切在胸口；臉照 Avatar.itoRich（圓耳、寬臉頰、米色吻部、兩顆大門牙、墨鏡），約佔畫面寬度一半；背景深墨綠漸層（左上亮，像畫室打光）
       const FW = 26, FH = 32, L = cx - 13, T = cy - 20, sy = dx => wl ? Math.floor((FW - 1 - dx) / 2) : Math.floor(dx / 2), px = (dx, dy, col) => { x.fillStyle = col; x.fillRect(L + dx, T + dy + sy(dx), 1, 1); }, sd = wl ? -1 : 1, lit = [];
       for (let dx = 0; dx < FW; dx++) for (let dy = 0; dy < FH; dy++) px(dx + sd, dy + 1, 'rgba(40,28,18,.18)');
       for (let dx = 0; dx < FW; dx++) for (let dy = 0; dy < FH; dy++) { const hx = Math.min(dx, FW - 1 - dx), hy = Math.min(dy, FH - 1 - dy), ed = Math.min(hx, hy), p = (hy <= hx ? dx : dy) + (ed === 2 ? 1 : 0);
-        px(dx, dy, ed === 0 ? '#7a5418' : ed === 1 || ed === 2 ? (hx < 4 && hy < 4 ? '#f6d77a' : ['#f6d77a', '#d4a83c', '#a77f25'][p % 3]) : ed === 3 ? '#f6d77a' : ed === 4 ? '#561622' : ed === 5 ? '#3a1418' : '#4e1c22'); }
+        if (ed <= 4) px(dx, dy, ed === 0 ? '#7a5418' : ed === 1 || ed === 2 ? (hx < 4 && hy < 4 ? '#f6d77a' : ['#f6d77a', '#d4a83c', '#a77f25'][p % 3]) : ed === 3 ? '#f6d77a' : '#2a2012'); }   // 內一圈暗邊：框在畫布上的影子
+      // 第十一版（審稿：臉用太多一顆寬的細橫線，一斜就碎）：臉照「每往右兩顆往下一顆」的斜度排，每個五官都是一整塊——圓頭＋兩個圓耳朵、深褐描邊；墨鏡兩塊分開的黑鏡片（3×2，上緣一顆白反光）、中間金鼻樑；
+      //   米色圓吻部裡，深色鼻子（2×1）在上、兩顆白門牙（2×2，中間一條淡淡的縫）在下，隔一顆；臉頰左右各一塊淡一點的毛色
+      const ITO = ['................', '................', '..ee........ee..', '.eDDeeeeeeeeDDe.', '.eDFFFFFFFFFFDe.', '..eFFFFFFFFFFe..', '..eFwkkBBwkkFe..', '..eFkkkFFkkkFe..', '..eCCFMMMMFCCe..', '..eCMMMnnMMMCe..', '..eCMMMMMMMMCe..',
+        '..eCMMMtTMMMCe..', '...eCMMtTMMCe...', '....eFMMMMFe....', '.....eeeeee.....', '....GGwrrwGG....', '..GGGLwrrwLGGG..', '.GGGGLwrrwLGGGG.', 'GGGGGGLrrLGGGGGG', 'GGGwwGGrrGGGGGGG', 'GGGGGGGLGGGGGGGG', 'GGGGGGGdGGGGGGGG'];   // 16 × 22，畫在框裡（dx 5～20、dy 5～26）
+      const PC = { e: '#3a2618', F: '#b88456', D: '#a8704a', C: '#d1a374', M: '#ecd3ad', n: '#3a2618', t: '#ffffff', T: '#e2dacb', k: '#1a1a1a', w: '#ffffff', B: '#e0b23a', L: '#f6d77a', r: '#c0261d', d: '#a77f25' };
+      const bg = (i, j) => { const t = Math.min(1, (i * .8 + j) / 26), A = [74, 112, 92], Bc = [20, 38, 31]; return '#' + A.map((v, n) => Math.round(v + (Bc[n] - v) * t).toString(16).padStart(2, '0')).join(''); };   // 深墨綠漸層，左上亮
+      const gold = (i, j, row) => { const first = row.indexOf('G'), last = row.lastIndexOf('G'); return (i === first || i === last) && j <= 17 ? '#a77f25' : i > 9 ? '#c99a30' : i < 3 && j <= 18 ? '#f0c95a' : '#e0b23a'; };   // 西裝：左邊亮、右邊暗一階，肩膀外緣一顆暗金
+      ITO.forEach((row, j) => [...row].forEach((ch, i) => px(5 + i, 5 + j, ch === '.' ? bg(i, j) : ch === 'G' ? gold(i, j, row) : ch === 'F' && i <= 6 && j <= 6 ? '#c69462' : PC[ch])));   // 頭的左上亮一點
       [[2, 2], [FW - 3, 2], [2, FH - 3], [FW - 3, FH - 3]].forEach(([dx, dy]) => { [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([p, q]) => px(dx + p, dy + q, '#fff6d0')); px(dx, dy, '#ffffff'); lit.push([L + dx, T + dy + sy(dx), '#fff6d0']); });
-      const ITO = ['..ee........ee..', '.eDDe......eDDe.', '.eDDFeeeeeeFDDe.', '..eFFFFFFFFFFe..', '.eFFFFFFFFFFFFe.', 'eFFkkkkFFkkkkFFe', 'eFFkwkkkkkwkkFFe', 'eFFFkkFFFFkkFFFe', 'eFFFFMMMMMMFFFFe', 'eFFFMMMnnMMMFFFe', '.eFFMMMMMMMMFFe.', '.eFFFMMttMMFFFe.', '..eFFFMttMFFFe..', '...eeFFFFFFee...', '.GGGGGwrrwGGGGG.', 'GGGGLGwrrwGLGGGG', 'GGGGGLGrrGLGGGGG', 'GGGGGGLrrLGGGGGG', 'GGGGGGGrrGGGGGGG', 'GGGGGGGrrGGGGGGG'];
-      const PC = { e: '#4a3426', F: '#b88456', D: '#8d5f3a', M: '#ecd3ad', n: '#4a3426', t: '#ffffff', k: '#1f1f1f', w: '#ffffff', G: '#e0b23a', L: '#f6d77a', r: '#c0261d' };
-      const x0 = 5, top = 6 + Math.max(sy(x0), sy(x0 + 15));
-      ITO.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; const dx = x0 + i, y = T + top + j; if (y < T + 5 + sy(dx) || y > T + FH - 6 + sy(dx)) return; x.fillStyle = PC[ch]; x.fillRect(L + dx, y, 1, 1); }));
       return lit;
     },
     // 2026-12-04 一般家具擴充第 5 批的三件掛畫（畫面上固定的小圖，細節才看得出來）
