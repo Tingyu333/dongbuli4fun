@@ -502,6 +502,33 @@
     wc1: { name: '橡木桶品酒桌', cat: '地下室', m8: 1, tier: '高級', note: '每瓶都說要等特別的日子開，特別的日子一直沒來', w: 1, h: 1, kind: 'one', price: 8800, colors: [{ n: '橡木', sw: '#8a5a36' }] },
     wb1: { name: '木酒箱', cat: '地下室', m8: 1, tier: '平價', note: '箱子比酒好看，所以箱子也留著', w: 1, h: 1, kind: 'one', price: 1600, colors: [{ n: '原木', sw: '#b89470' }] },
     gl1: { name: '酒杯吊架', cat: '地下室', m8: 1, tier: '平價', note: '掛牆。杯子倒掛著，看起來很專業。其實是櫃子放不下', w: 2, h: 0, kind: 'pic', price: 2400, colors: [{ n: '原木', sw: '#8a5a36' }] },
+    // 2026-12-18 玖「望樓宅邸」、拾「絆・大宅」的家具（第三段；企劃 lv9-10.md 第九節，跟現有的每一件比過名字、樣子、說明的梗，撞到的換掉）：m9、m10 跟著家最高開放到第幾階（setHouseMax），沒開到的時候一般人買不到、商店看不到，試玩看得到。
+    //   溫室、圖書室、宴會（玖，m9）；大宅、棧橋（拾，m10）。望樓的投幣式望遠鏡放「戶外」分類（m9）。房間變大了，宴會長桌、合夥人書桌配大一點
+    gh1: { name: '大王椰子', cat: '溫室', m9: 1, tier: '高級', note: '長得比主人快，溫室的玻璃屋頂快不夠高了', w: 2, h: 2, kind: 'one', price: 9800, colors: [{ n: '綠', sw: '#4f7a3e' }] },
+    gh2: { name: '食蟲植物玻璃櫃', cat: '溫室', m9: 1, tier: '平價', note: '養來抓蚊子的，蚊子都停在玻璃外面看', w: 1, h: 1, kind: 'four', price: 3200, colors: [{ n: '原木', sw: '#8a5a36' }] },
+    gh3: { name: '蛋殼吊椅', cat: '溫室', m9: 1, tier: '高級', note: '坐進去像被關起來，但是自願的', w: 2, h: 2, kind: 'four', price: 12800, colors: [{ n: '白藤', sw: '#e9e1cf' }, { n: '黑鐵', sw: '#3d4246' }] },
+    gh4: { name: '澆花推車', cat: '溫室', m9: 1, tier: '平價', note: '澆水的次數比自己喝水還多', w: 1, h: 1, kind: 'four', price: 1800, colors: [{ n: '墨綠', sw: '#3f5c42' }] },
+    gh5: { name: '換盆工作台', cat: '溫室', m9: 1, tier: '平價', note: '換一盆要半天，地上的土要掃一天', w: 2, h: 1, kind: 'wall', price: 3600, colors: [{ n: '原木', sw: '#a8784a' }] },
+    lb1: { name: '卡片目錄櫃', cat: '圖書室', m9: 1, tier: '高級', note: '每張卡片都寫了書放在哪，書都不在那', w: 2, h: 1, kind: 'wall', price: 9800, colors: [{ n: '胡桃木', sw: '#6e4528' }] },
+    lb2: { name: '閱覽長桌', cat: '圖書室', m9: 1, tier: '高級', note: '晚上會亮。黃銅小燈一盞一盞開，開完就累了', w: 4, h: 2, kind: 'two', price: 16800, colors: [{ n: '胡桃木', sw: '#6e4528' }] },
+    lb3: { name: '書堆邊几', cat: '圖書室', m9: 1, tier: '平價', note: '疊到剛好放得下一杯茶，所以一本都不能抽出來看', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '彩色書背', sw: '#a8473c' }] },
+    bq1: { name: '十二人宴會長桌', cat: '宴會', m9: 1, tier: '豪華', note: '連椅子一套。擺滿十二套餐具要半小時，收要一小時', w: 8, h: 3, kind: 'two', price: 48000, colors: [{ n: '白桌巾', sw: '#f6f3ec' }, { n: '酒紅桌巾', sw: '#7a2e38' }] },
+    bq2: { name: '香檳塔', cat: '宴會', m9: 1, tier: '豪華', note: '晚上會亮。疊了一個下午，乾杯三秒', w: 1, h: 1, kind: 'one', price: 26800, colors: [{ n: '香檳金', sw: '#e6cc86' }] },
+    bq3: { name: '銀蓋餐車', cat: '宴會', m9: 1, tier: '高級', note: '銀蓋子一掀開，是外送的便當', w: 1, h: 2, kind: 'two', price: 8800, colors: [{ n: '銀', sw: '#c3c8c9' }] },
+    bq4: { name: '宴會花藝台', cat: '宴會', m9: 1, tier: '平價', note: '花比客人先到，也比客人先走', w: 1, h: 1, kind: 'one', price: 3800, colors: [{ n: '白玫瑰', sw: '#f3efe6' }, { n: '紅玫瑰', sw: '#b8324a' }] },
+    tw1: { name: '投幣式望遠鏡', cat: '戶外', m9: 1, tier: '高級', note: '觀景台那種。自己家的塔，看一次還是要投十塊', w: 1, h: 1, kind: 'four', price: 12800, colors: [{ n: '鐵灰', sw: '#5a5f63' }, { n: '觀光綠', sw: '#3f7a60' }] },
+    gr1: { name: '十階紀念框', cat: '大宅', m10: 1, tier: '豪華', note: '掛牆。十間房子排成一排，第一間是帳篷', w: 3, h: 0, kind: 'pic', price: 28800, colors: [{ n: '金框', sw: '#c9a24a' }] },
+    gr2: { name: '浣熊大王雕像', cat: '大宅', m10: 1, tier: '豪華', note: '站在大廳正中間，主人要繞路', w: 2, h: 2, kind: 'one', price: 66000, colors: [{ n: '白大理石', sw: '#eeeae2' }, { n: '青銅', sw: '#5a8274' }] },
+    gr3: { name: '羅盤拼花地墊', cat: '大宅', m10: 1, tier: '高級', note: '地板層。站在正中間，手機的指南針會亂轉', w: 4, h: 4, kind: 'rugone', price: 18800, colors: [{ n: '大理石', sw: '#e9e3d6' }] },
+    gr4: { name: '落地大座鐘', cat: '大宅', m10: 1, tier: '豪華', note: '整點會響，響完全家都知道該睡了，還是沒人睡', w: 1, h: 1, kind: 'wall', price: 22800, colors: [{ n: '胡桃木', sw: '#5e3c22' }] },
+    gr5: { name: '玄關傘架', cat: '大宅', m10: 1, tier: '平價', note: '插滿了客人忘記帶走的傘', w: 1, h: 1, kind: 'one', price: 1800, colors: [{ n: '黃銅', sw: '#c9a24a' }] },
+    dn1: { name: '合夥人書桌', cat: '大宅', m10: 1, tier: '豪華', note: '連兩張皮扶手椅。兩邊都能坐人辦公，對面那張椅子一直空著', w: 4, h: 3, kind: 'four', price: 36000, colors: [{ n: '桃花心木', sw: '#6a2e22' }] },
+    gu1: { name: '行李架', cat: '大宅', m10: 1, tier: '平價', note: '客人的行李放上去，住到第三天還沒打開', w: 2, h: 1, kind: 'two', price: 2400, colors: [{ n: '黃銅', sw: '#c9a24a' }] },
+    gu2: { name: '客房迷你吧', cat: '大宅', m10: 1, tier: '高級', note: '小冰箱裡只有兩瓶水，一瓶標一百二', w: 1, h: 1, kind: 'wall', price: 6800, colors: [{ n: '胡桃木', sw: '#6e4528' }] },
+    gu3: { name: '請勿打擾門牌', cat: '大宅', m10: 1, tier: '平價', note: '掛牆。掛了以後，連主人都不敢敲門', w: 1, h: 0, kind: 'pic', price: 300, colors: [{ n: '酒紅', sw: '#7a2e38' }] },
+    pr1: { name: '釣竿架', cat: '棧橋', m10: 1, tier: '平價', note: '釣到的魚都放回去了，因為一條都沒釣到', w: 1, h: 1, kind: 'four', price: 2400, colors: [{ n: '原木', sw: '#a8784a' }] },
+    pr2: { name: '螃蟹籠', cat: '棧橋', m10: 1, tier: '平價', note: '放下去三天，撈上來一個寶特瓶', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '藍網', sw: '#45557a' }] },
+    pr3: { name: '立槳衝浪板架', cat: '棧橋', m10: 1, tier: '高級', note: '站上去三秒，游回來三十分鐘', w: 2, h: 1, kind: 'wall', price: 8800, colors: [{ n: '珊瑚橘', sw: '#e8833a' }, { n: '海藍', sw: '#3f8fb0' }] },
     // 2026-12-03 聖誕系列 21 件（使用者：完整系列、湊 20 件，審稿後加一款 4×3 大地毯；12 月整個月賣、明年 12 月再回來；買到的永遠留著）：season: 'xmas'，商店「聖誕」分頁只有 12 月看得到，買的時候照台灣日期檢查（seasonOpen）
     xmas1: { name: '大聖誕樹', cat: '聖誕', season: 'xmas', tier: '高級', note: '晚上彩燈會亮', w: 2, h: 2, kind: 'one', price: 12000, colors: [{ n: '綠・彩燈', sw: '#4f7a3e' },{ n: '綠・暖白燈', sw: '#5e8a46' },{ n: '白・金', sw: '#efe9df' }] },
     xmas2: { name: '桌上小聖誕樹', cat: '聖誕', season: 'xmas', tier: '平價', note: '小圓桌上', w: 1, h: 1, kind: 'one', price: 900, colors: [{ n: '綠', sw: '#5e8a46' },{ n: '白', sw: '#efe9df' }] },
@@ -711,7 +738,7 @@
     //   大宅（一層 42 × 16）：大宅客房 10 × 16（使用者 2026-12-18：外觀有西翼、屋內要有房間；睡著的朋友也睡這間）｜絆之大廳 20 × 16（grand：北牆大門、半層迴廊、絆匾、西牆蓋章牆；左右兩道雙曲大樓梯）｜主人書房 12 × 16（den：北牆壁爐、島的模型）。
     //   棧橋：繫船平台 8 × 16（使用者 2026-12-18 從「私人棧橋」改名；open、pier：房子附的水把形狀挖成 T——後面 4 格寬步道、前面 8 × 5 平台；繫船柱）
     //   noPicN、noPicW：那面牆整面是房子附的東西（書牆、拱窗、玻璃、大鏡子、大門迴廊、蓋章牆），不能掛畫（寫的是不能掛的原因）；wallBlk：貼著北牆的房子附的東西（壁爐）上面不能掛
-    const SW = { n: '南翼', rooms: [{ id: 'library', name: '圖書室', w: 12, h: 14, noWin: 1, books: 1, noPicN: '整面都是書', noPicW: '整面都是書', block: [[0, 0, 12, 1, 'books'], [0, 1, 1, 13, 'books']] },
+    const SW = { n: '南翼', rooms: [{ id: 'library', name: '圖書室', w: 12, h: 14, noWin: 1, books: 1, nDoor: [9, 11], noPicN: '整面都是書', noPicW: '整面都是書', block: [[0, 0, 9, 1, 'books'], [11, 0, 1, 1, 'books'], [0, 1, 1, 13, 'books']] },   // nDoor：北牆東段一扇門（u 9～11，第二段審稿：對上外觀的主人玄關），兩邊照樣是書
         { id: 'banquet', name: '宴會廳', w: 18, h: 14, noWin: 1, ballWin: 1, noPicN: '這面是拱窗', noPicW: '這面是大鏡子' },
         { id: 'glass', name: '溫室花園', w: 12, h: 14, noWin: 1, glass: 1, noPicN: '這面是玻璃', noPicW: '這面是玻璃', block: [[4, 6, 4, 3, 'fount']] }] },
       TW = { n: '望樓', rooms: [{ id: 'tower', name: '塔頂', w: 10, h: 10, open: 1, tower: 1, block: [[0, 0, 2, 2, 'spiral']] }] },
@@ -1217,7 +1244,7 @@
   const furnCount = s => s.items.reduce((n, t) => n + (FURN[t.key] ? (t.in === 'depot' ? t.qty : 1) : 0), 0);
   const deco = s => s.items.find(t => t.key === 'deco') || { floors: [], papers: [] };
   // 沒換過的房間用的預設（2026-11-27 審稿，使用者同意）：廚房格子磁磚、臥室淺色木，其他木地板；壁紙都是第 0 種
-  const STYLE_NEW = { suite: [12, 19], closet: [12, 0], bath: [18, 18], roof: [2, 0], garden: [22, 0], tea: [5, 4], guest1: [5, 4], hall: [0, 4], guest2: [0, 0], theater: [21, 3], cellar: [26, 5], gym: [25, 19], library: [2, 3], banquet: [4, 2], glass: [11, 0], tower: [23, 0], gsuite: [12, 19], grand: [4, 22], den: [12, 20], pier: [23, 0] };   // 捌（2026-12-16）：松 榻榻米＋和紙、玄關・湯 淺色木＋和紙、竹 淺色木＋米色條紋、影音室 地毯式＋深藍、酒窖 酒窖石板＋紅磚、健身房 橡膠地墊＋清水模   // 陸、柒的新房間（2026-12-08）：海景套房人字拼＋清水模、衣帽間人字拼、主浴防滑磚＋白磁磚、頂樓深色木、庭園苔庭、茶室榻榻米＋和紙
+  const STYLE_NEW = { suite: [12, 19], closet: [12, 0], bath: [18, 18], roof: [2, 0], garden: [22, 0], tea: [5, 4], guest1: [5, 4], hall: [0, 4], guest2: [0, 0], theater: [21, 3], cellar: [26, 5], gym: [25, 19], library: [2, 3], banquet: [4, 2], glass: [11, 0], tower: [23, 0], gsuite: [12, 9], grand: [4, 22], den: [12, 20], pier: [23, 0] };   // 捌（2026-12-16）：松 榻榻米＋和紙、玄關・湯 淺色木＋和紙、竹 淺色木＋米色條紋、影音室 地毯式＋深藍、酒窖 酒窖石板＋紅磚、健身房 橡膠地墊＋清水模   // 陸、柒的新房間（2026-12-08）：海景套房人字拼＋清水模、衣帽間人字拼、主浴防滑磚＋白磁磚、頂樓深色木、庭園苔庭、茶室榻榻米＋和紙
   // 玖、拾（2026-12-18，企劃 lv9-10.md 第六節）：圖書室 深色木＋深藍、宴會廳 大理石＋金點、溫室花園 青石板（端午那款，預設送的不用買）、瞭望台和私人棧橋 柚木甲板、絆之大廳 大理石＋大理石牆、主人書房 人字拼＋木格柵
   const styleDefault = (s, rid) => STYLE_NEW[rid] ? { floor: STYLE_NEW[rid][0], paper: STYLE_NEW[rid][1] } : ({ floor: rid === 'kitchen' ? 3 : rid === 'bed' ? 0 : STYLE0.floor, paper: STYLE0.paper });
   const styleOf = (s, rid) => { const t = s.items.find(q => q.key === 'style' && q.room === rid); return t ? { floor: t.floor, paper: t.paper } : styleDefault(s, rid); };

@@ -30,13 +30,13 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261218e"></script>
+    <script src="assets/xiaodao-rules.js?v=20261218f"></script>
     <script src="assets/xiaodao-draw.js?v=20261218d"></script>
     <script src="assets/xiaodao-fx.js?v=20261218d"></script>
-    <script src="assets/xiaodao-room.js?v=20261218e"></script>
+    <script src="assets/xiaodao-room.js?v=20261218f"></script>
     <script src="assets/xiaodao-staff.js?v=20261217o"></script>
-    <script src="assets/xiaodao-iso.js?v=20261218e"></script>
-    <script src="assets/xiaodao-door.js?v=20261218e"></script>
+    <script src="assets/xiaodao-iso.js?v=20261218f"></script>
+    <script src="assets/xiaodao-door.js?v=20261218f"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -2492,6 +2492,7 @@
                 { const lt = rmode === 'deco' && stTry != null && LIFTH(); $('rStage').querySelector('.rzoom').style.visibility = lt ? 'hidden' : ''; $('rStage').style.marginTop = lt ? '10px' : ''; }   // 試穿電梯（放大到電梯那一角）時，「＋／－／平」先藏起來，不要疊在圖上
                 const st = $('rStage').getBoundingClientRect();
                 rscale0 = Math.min((st.width - 16) / rlay.W, (st.height - 28) / rlay.H);
+                if (!rio) { const zb = $('rStage').querySelector('.rzoom').getBoundingClientRect(), bx = zb.left - st.left - 6, by = zb.bottom - st.top + 6; if (zb.width && rlay.W * rscale0 > bx * 2 - st.width && (st.height - rlay.H * rscale0) / 2 < by) rscale0 = Math.min(rscale0, Math.max((st.height - 2 * by) / rlay.H, (bx * 2 - st.width) / rlay.W)); }   // 平面圖（玖・塔頂這種方的一層，2026-12-18 審稿）：圖不要壓到右上角的「＋／－／斜」：縮到按鈕下面，或縮到按鈕左邊（縮得少的那個）
                 if (rio) { const big = fls[rfl].rooms.map(q => RI.roomInfo(S, rfl, q.id)).filter(Boolean); if (big.length > 1) rscale0 = Math.min(rscale0, 1.3 * Math.min(...big.map(q => Math.min((st.width - 16) / q.W, (st.height - 28) / q.H)))); }   // 2026-12-08：小房間（衣帽間、主浴、茶室）最多放到同一層最大那間的 1.3 倍（第一段審稿：原本跟最大那間一樣，手機上太小）
                 // 地板壁紙：選到的房間框起來
                 if (rdeco && rview === 'flat') { const r = rlay.rooms.find(q => q.id === rdeco); if (r) { const x = rcv.getContext('2d'); x.setTransform(RZ, 0, 0, RZ, 0, 0); x.strokeStyle = '#b33a2f'; x.lineWidth = 2; x.strokeRect(r.x0 - 3, 1, r.w * RM.T + 6, RM.TOP + r.h * RM.T + 2); x.setTransform(1, 0, 0, 1, 0, 0); } }
