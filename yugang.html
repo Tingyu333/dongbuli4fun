@@ -355,8 +355,9 @@
         const where = cloudOK ? '進度跟著 LINE 帳號存在雲端，換手機也接得上' : window.Line && Line.loggedIn ? '進度存在這支手機' : '進度存在這支手機（用 LINE 登入，換手機也接得上）';   // 雲端真的讀到了才說存在雲端（後端還沒部署新版本時照舊）
         $('trial').innerHTML = PREVIEW
             ? `試玩版：不發工資、不記錄。進度存在這支手機：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><button type="button" id="resetBtn">從第一缸重新開始</button>`
-            : `${where}：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><span id="syncNote">${window.Line && Line.loggedIn ? '' : '用 LINE 登入才上排行榜。'}</span><a href="rank.html#fish" class="ml-1 underline underline-offset-2">看魚缸部排行榜</a><br><button type="button" id="resetBtn">從第一缸重新開始</button>`;
-        $('resetBtn').onclick = () => { SAVE = { tank: 0, pets: [], bring: [], best: 0, run: { t: 0, lost: 0 }, upd: 0 }; store(true); $('cert').classList.add('hidden'); startTank(0); };   // 雲端那份也重來（之前的紀錄不再拿來補寵物）
+            : `${where}：現在第 ${TANKS[SAVE.tank].no} 缸，寵物${pets}。<br><span id="syncNote">${window.Line && Line.loggedIn ? '' : '用 LINE 登入才上排行榜。'}</span><a href="rank.html#fish" class="ml-1 underline underline-offset-2">看魚缸部排行榜</a><br><button type="button" id="resetBtn">從第一缸重新開始（寵物留著）</button>`;
+        // 正式的寵物留著，只回到第一缸、這一輪的時間重算（2026-12-18 使用者定的：有玩家按了整排寵物不見）；試玩版才全部清掉
+        $('resetBtn').onclick = () => { SAVE = REAL ? Object.assign({}, SAVE, { tank: 0, run: { t: 0, lost: 0 } }) : { tank: 0, pets: [], bring: [], best: 0, run: { t: 0, lost: 0 }, upd: 0 }; store(true); $('cert').classList.add('hidden'); startTank(0); };
     }
 
     // ---------- 過關、結束 ----------

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 魚缸雲端存檔（fishLoad／fishSave，2026-12-18）的測試，只跑新後端：
 //   cd worker && node tools/test_fish_save.mjs data/匯出檔.json data/import.sql
-// 寵物只會變多（兩支手機同時存也不會少）、第幾缸看誰新、重新開始會清掉而且舊紀錄不再拿來補、打工紀錄算得出帶過的寵物和過了幾缸、亂送的值擋掉。
+// 寵物只會變多（兩支手機同時存也不會少）、第幾缸看誰新、重新開始只回到第一缸、寵物留著（舊網頁送空的來也一樣）、打工紀錄算得出帶過的寵物和過了幾缸、亂送的值擋掉。
 import { clock, db, askNew } from './harness.mjs';
 
 const fails = [];
@@ -49,16 +49,21 @@ ok('三支手機同時存：一個都沒少', both.every(x => x.result === 'succ
 r = await save(A, { tank: 99, pets: ['mole', 'dragon', 'mole', '<b>'], bring: ['yaya', 'x', 'mole', 'julie', 'nugget'], best: -5, run: { t: 'x', lost: 1e9 }, upd: 1e20 });   // upd 很大：當成最新的，其他值才會用到
 ok('亂送的值：整理乾淨、寵物照樣不少', r.result === 'success' && r.save.pets.length === 6 && !r.save.pets.includes('dragon') && r.save.bring.every(p => r.save.pets.includes(p)) && r.save.bring.length === 3 && r.save.run.lost === 1e5 && r.save.run.t === 0 && r.save.tank === 3 && r.save.best === 3, JSON.stringify(r.save));
 
-// 重新開始：整份換掉，之前的打工紀錄不再拿來補
+// 重新開始：回到第一缸、時間重算，寵物留著（這裡送的是舊網頁的樣子：寵物是空的，時間還比雲端舊）
 r = await save(A, S(0, [], 9000), true);
-ok('重新開始：寵物清空', r.save.pets.length === 0 && r.save.tank === 0);
+ok('重新開始：回到第一缸、時間重算', r.result === 'success' && r.save.tank === 0 && r.save.run.t === 0 && r.save.upd === 9000);
+ok('重新開始：寵物一隻都沒少', r.save.pets.length === 6, r.save.pets.join());
 r = await load(A);
-ok('重新開始以後：舊紀錄不算', r.save.pets.length === 0 && r.logs.clears === 0 && r.logs.pets.length === 0, JSON.stringify(r.logs));
+ok('重新開始以後：打工紀錄照樣算得到', r.save.pets.length === 6 && r.logs.clears === 3 && r.logs.pets.length === 2, JSON.stringify(r.logs));
+// 這次改之前就被清掉的人：雲端是空的、記著重新開始的時間，打工紀錄還是補得回來
+db.prepare("UPDATE saves SET data = ?, meta = ? WHERE game = 'fish' AND line_id = ?").run(JSON.stringify(S(0, [], 9100)), JSON.stringify({ reset_at: clock.now }), A.line_id);
+r = await load(A);
+ok('以前被清掉的人：紀錄補得回來', r.save.pets.length === 0 && r.logs.clears === 3 && r.logs.pets.join() === 'mole,julie');
 await fish(A, [{ at: at(), total: 70000, tank: 1, clear: true, len: 200, pets: '', owned: 0 }]);
 r = await load(A);
-ok('重新開始以後過的缸照算', r.logs.clears === 1 && r.logs.last === 1);
+ok('重新開始以後過的缸照算', r.logs.clears === 4 && r.logs.last === 1);
 r = await save(A, S(1, ['mole'], 9500));
-ok('重新開始以後再存：寵物又會累積', r.save.pets.join() === 'mole' && r.save.tank === 1);
+ok('被清掉以後再存：寵物又會累積', r.save.pets.join() === 'mole' && r.save.tank === 1);
 
 // 別人的不會混在一起
 ok('另一個人看不到', (await load(B)).save === null);
