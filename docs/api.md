@@ -65,6 +65,7 @@
       - 測試：模擬的 Apps Script（`/home/claude/work/visit/test_visit.js`）：沒登入、不在試玩名單被擋、在名單成功（名字、頭像、大頭貼）、不回敏感欄位（整包找不到 LINE 代號、沒有佈置存檔／日記／倉庫）、自己的島、找不到、代號格式不對、隨機 40 次不抽到自己、`not`、快取 60 秒內看到舊的、過期看到新的、7 萬字切 3 段、少一段當沒快取、剛上島的人、每小時上限、`VISIT_OPEN` 打開、排行榜有 `key` 沒有 LINE 代號、admin 玩家有 `key`。
     - **拜訪小島・第二階段：留下足跡**（2026-12-05，還沒開放，開關跟上面一樣：`VISIT_OPEN`、`VISIT_TESTERS`；不給任何獎勵、不碰錢包、不寄信）：都要帶 `session`，關著時不在試玩名單回 `{ result: 'error', error: '拜訪小島還沒開放', closed: true }`。
       - `{ type: 'visitBook', key? }`：`key` 空的或自己的代號＝島主看自己的（最多 50 筆，每筆有 `id`、`erased`）；別人的＝作客看那座島（最多 20 筆，沒有 `id`，多 `me: { stamped, liked, msg }` 今天自己的狀態）。回 `{ result, owner, likes, stamps, last, max: 40, entries: [{ at, day, name, avatar, picture, msg, like, id?, erased? }], me? }`。每人每小時 300 次。
+        - 也回 `sleep`（睡著的朋友，2026-12-16）和 `wall`（2026-12-18：蓋章牆，最近蓋章的 8 位 `[{ name, who }]`，同一人一幅、擦掉的不掛，`who` 是畫哪個角色、沒有全身圖的是 `none`；規則 `XiaodaoRules.stampWall`）。島主的 `islandLoad` 的 `book` 也有這兩個。
       - `{ type: 'visitStamp', key, msg? }`：在別人的島蓋章（自己的島回 `own: true`）。今天第一次＝蓋章（`stamped: true`），島主的小日記多一行（`XiaodaoRules.diaryGuest`，同一天第 4 位起合併；**不加存檔版本號**）；今天蓋過了＝改留言（`edited: true`，每人每小時 30 次）。留言 `visitMsg()`：去控制字元和換行、最多 40 字（超過回錯誤）、像網址的整句換成「（這句被海風吹走了）」。回跟 `visitBook` 一樣（作客那種）。
       - `{ type: 'visitLike', key }`：好想住，每人每天每座島一次（第二次回「今天已經說過好想住了」）；只在那座島上顯示，不上排行榜。
       - `{ type: 'visitErase', id }`：島主擦掉自己島上的一則留言（只清 `msg`、章留著，`erased` 記 `host 時間`）；別人島上的回「只能擦自己島上的留言」。回島主的 `visitBook`。

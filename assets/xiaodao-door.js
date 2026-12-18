@@ -920,6 +920,8 @@
           { const bi0 = 11.8, bi1 = 13.7, bj0 = 20.3, bj1 = 20.9, hull = [iso(bi0, bj0, 0), iso(bi1 - .4, bj0, 0), iso(bi1, (bj0 + bj1) / 2, 0), iso(bi1 - .4, bj1, 0), iso(bi0, bj1, 0)];
             q(hull.map(([a, b]) => [a, b + 3]), '#e9e6de'); q(hull.map(([a, b]) => [a, b + 1.5]), '#2f4166'); q(hull.map(([a, b]) => [a, b - 1]), '#f6f4ef'); top(bi0 + .2, bj0 + .12, bi1 - .6, bj1 - .12, 1.2, '#b07f50'); box(bi0 + .5, bj0 + .15, bi0 + 1.3, bj1 - .15, 1, 4.5, '#f6f4ef', '#dedad1', '#cfe6ef');
             const [a0, b0] = iso(13.2, TJ1, DZ + 2), [a1, b1] = iso(13.0, bj0 + .12, 2); for (let k = 0; k <= 8; k++) P(a0 + (a1 - a0) * k / 8, b0 + (b1 - b0) * k / 8 + Math.sin(k / 8 * Math.PI), '#c9b48a'); }
+          if (opt.guestBoat) { const bi0 = 11.7, bi1 = 13.5, bj0 = 18.5, bj1 = 19.05, hull = [iso(bi0, bj0, 0), iso(bi1 - .35, bj0, 0), iso(bi1, (bj0 + bj1) / 2, 0), iso(bi1 - .35, bj1, 0), iso(bi0, bj1, 0)];   // 作客那天：客人的船靠在平台北邊（白船身、一條朱紅腰線、小小的藍篷）
+            q(hull.map(([a, b]) => [a, b + 3]), '#e9e6de'); q(hull.map(([a, b]) => [a, b + 1.5]), '#a8473c'); q(hull.map(([a, b]) => [a, b - 1]), '#f6f4ef'); top(bi0 + .2, bj0 + .1, bi1 - .5, bj1 - .1, 1.2, '#c49a6c'); box(bi0 + .4, bj0 + .12, bi0 + 1.0, bj1 - .12, 1, 4, '#45557a', '#2f4166', '#5a6a8a'); }
           const lampP = (i, j) => { box(i - .04, j - .04, i + .04, j + .04, DZ, DZ + 9, '#3d4246', '#2e3236'); box(i - .1, j - .1, i + .1, j + .1, DZ + 9, DZ + 11, night ? '#ffe3a0' : '#e9dfc8', night ? '#f0c878' : '#d6ccb4'); box(i - .12, j - .12, i + .12, j + .12, DZ + 11, DZ + 11.6, '#3d4246');
             if (night) emit.push(() => { const [a, b] = iso(i, j, DZ + 10); glow(a, b, 9, '255,214,150', .5); const [wa, wb] = iso(i, j + .9, 0); x.save(); x.globalAlpha = .5; x.fillStyle = '#ffd98a'; for (let k = 0; k < 5; k++) x.fillRect(Math.round(wa) - 2 + (k % 2), Math.round(wb) + k * 2, 3 - (k % 2), 1); x.restore(); }); };
           [[TA + .1, TJ0 + .1], [TB - .1, TJ0 + .1], [TA + .1, TJ1 - .1], [TB - .1, TJ1 - .1]].forEach(([i, j]) => lampP(i, j));   // 只留平台四角（第一段審稿：燈柱減半、不壓到小艇）
@@ -927,7 +929,7 @@
           box(9.7, 22.05, B0, 22.55, .2, .9, '#b07f50', '#8a5a36');   // 步道往西接進前庭（正對噴水池、大門）
           // 絆・大宅（第二輪審稿：正門不開在東翼書房，改在主棟往北接出去的門廳東端）：主棟 i 2.6～5.4、j 23.1～26.0（第一段審稿：比兩翼高一截）；西翼 i .2～2.6（大宅客房）；東翼（主人書房）i 5.4～7.6、j 23.6～26.0；門廳 i 3.2～6.6、j 21.5～23.1
           const G0 = 23.1, G1 = 26.0, WZ = 24, CZ = 40, EW = 7.6;
-          const winM = (at, a0, a1, z0, z1) => { rect(at, a0 - .03, a1 + .03, z0 - .5, z1 + .5, '#f4f2ee'); rect(at, a0, a1, z0, z1, '#9cc8d8'); rect(at, a0 + .04, a0 + .09, z0 + .6, z1 - .6, '#dff0f5'); if (night) lit.push(['fn', () => { rect(at, a0, a1, z0, z1, '#ffd98a'); rect(at, a0, a1, z1 - .8, z1, '#ffe9b0'); }]); };   // 大宅的窗：晚上只有窗發光，牆照夜色調暗（前面沒有東西擋）
+          const WM = [], winM = (at, a0, a1, z0, z1) => { rect(at, a0 - .03, a1 + .03, z0 - .5, z1 + .5, '#f4f2ee'); rect(at, a0, a1, z0, z1, '#9cc8d8'); rect(at, a0 + .04, a0 + .09, z0 + .6, z1 - .6, '#dff0f5'); WM.push([at, a0, a1, z0, z1]); };   // 大宅的窗：晚上只有窗發光，牆照夜色調暗；照 litLater 只亮在看得到的地方（第三段審稿：信箱前面的窗不能畫到信箱上）   // 大宅的窗：晚上只有窗發光，牆照夜色調暗（前面沒有東西擋）
           shadow(.2, G0, EW, G1, .9);
           const wing = (a0, a1, g0) => { siding(onY(G1), a0, a1, 0, WZ, '#f1eee6'); siding(onX(a1), g0, G1, 0, WZ, '#dedad1'); box(a0, g0, a1, G1, WZ, WZ + .1, '#dedad1', '#cfcac0', '#e6e2d9'); box(a0, G1 - .14, a1, G1, WZ, WZ + 2.6, '#f3f1ec', '#dedad1', '#f8f6f1'); box(a1 - .14, g0, a1, G1, WZ, WZ + 2.6, '#f3f1ec', '#dedad1', '#f8f6f1');
             rect(onY(G1), a0, a1, 11.6, 12.4, '#e2ddd4'); for (const zz of [3, 14]) for (let i = a0 + .3; i < a1 - .35; i += .6) winM(onY(G1), i, i + .36, zz, zz + 7); };
@@ -956,6 +958,7 @@
             if (night) emit.push(() => { const [a, b] = iso(DC[0], DC[1], RZ + 3); glow(a, b, 13, '255,214,150', .35); });
           }
           wing(5.4, EW, 23.6);
+          litLater(() => WM.forEach(([at, a0, a1, z0, z1]) => rect(at, a0, a1, z0, z1, '#000')), () => WM.forEach(([at, a0, a1, z0, z1]) => { rect(at, a0, a1, z0, z1, '#ffd98a'); rect(at, a0, a1, z1 - .8, z1, '#ffe9b0'); }));
           { const ci = 6.9, cj = 24.1; box(ci - .22, cj - .22, ci + .22, cj + .22, WZ, WZ + 11, '#cfc8b8', '#b8b1a2', '#ddd7c9'); box(ci - .28, cj - .28, ci + .28, cj + .28, WZ + 11, WZ + 12.2, '#b8b1a2'); top(ci - .15, cj - .15, ci + .15, cj + .15, WZ + 12.25, '#3a3330');   // 東翼（主人書房）屋頂：壁爐的石砌煙囪
             if (!night) [[0, 15, 2.6], [.3, 18.5, 3.2], [.65, 22, 3.8]].forEach(([d, zz, s2]) => { const [a, b] = iso(ci + d, cj - d, WZ + zz); x.fillStyle = 'rgba(236,236,232,.7)'; x.beginPath(); x.ellipse(a, b, s2, s2 * .7, 0, 0, Math.PI * 2); x.fill(); });
             else lit.push(['fn', () => { const [a, b] = iso(ci, cj, WZ + 12.25); P(a - 1, b - 1, '#f08a2c', 2, 1); }]); }   // 晚上：煙囪口一個 2×1 小火點
@@ -977,8 +980,8 @@
             lampPost(7.42, 21.3, 10); lampPost(7.5, 23.35, 10);
             [[9.5, 23.3]].forEach(([i, j]) => { box(i - .14, j - .14, i + .14, j + .14, 0, 1.6, '#c9c2b2', '#b8b1a2'); for (let k = 0; k < 4; k++) { const rr = .2 - k * .045; box(i - rr, j - rr, i + rr, j + rr, 1.6 + k * 2.2, 3.8 + k * 2.2, '#4a6634', '#3d5630', '#5d7c43'); } });
             // 拾的家門口往西南取景，主屋的信箱、小日記、大門都在畫面外：大宅這邊另外一組（前庭南段一張小桌放小日記、旁邊一個白色信箱）；大門、前夫的腳印改到大宅的正門
-            { const tz = smallTable(5.75, 26.45, .2, '#d6d1c7'); diary(5.85, 26.5, tz); }   // 第二段審稿：搬到大宅東翼南邊的草地，前庭只留噴水池和朋友
-            mailbox(6.95, 26.4);
+            { const tz = smallTable(5.6, 26.95, .2, '#d6d1c7'); diary(5.7, 27.0, tz); }   // 第二段審稿：搬到大宅東翼南邊的草地，前庭只留噴水池和朋友
+            mailbox(6.9, 27.0);
             const fA = (j, zz) => iso(A1, j, zz); spot('door', (() => { const [c0, c1] = fA(MC, 6.5); return [c0 - 10, c1 - 10, 20, 19]; })());
             doorFoot = { foot: fA(MC, 0), top: fA(MC, 13), w: Math.abs(fA(MC + .32, 0)[0] - fA(MC - .32, 0)[0]), bl: fA(MC + .32, 0), br: fA(MC - .32, 0), tl: fA(MC + .32, 13), tr: fA(MC - .32, 13), east: 1 };   // 門在東面：腳印從東邊（步道口）走過來
           }
@@ -1010,6 +1013,15 @@
     // 來玩的角色：坐在這棟房子的座位上（照前後順序畫，後面的先畫）
     if (opt.debugSeats) seats.forEach(([i, j, zz], n) => { const [a, b] = iso(i, j, zz); x.fillStyle = '#b33a2f'; x.fillRect(a - 3, b - 3, 6, 6); x.fillStyle = '#fff'; x.font = '6px sans-serif'; x.fillText(n, a - 1.6, b + 2); });
     const gspots = [];
+    if (lv >= 9 && opt.walker && !night) {   // 玖、拾（2026-12-18）：步道上站一位朋友——最近來蓋過章的那位；沒有全身圖的不拿別的角色代替，放一把撐開的傘＋一雙鞋
+      const [a, b] = iso(9.92, 15.4, 1.2), A = Math.round(a * 2) / 2, Bq = Math.round(b * 2) / 2;
+      if (opt.walker.who && opt.walker.who !== 'none') { guest(x, opt.walker.who, A, Bq); spot('walker', [a - 6, b - 17, 12, 18]); }
+      else { const P2 = (u, v, c, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(Math.round(a + u), Math.round(b + v), w, h); };
+        for (let v = -14; v <= -9; v++) { const hw = Math.round(Math.sqrt(Math.max(0, 1 - ((v + 9) / 5.5) ** 2)) * 6); P2(-hw, v, '#7a2e38', hw * 2 + 1, 1); if (v === -9) for (let u = -hw; u <= hw; u += 2) P2(u, v + 1, '#5e2029'); }
+        P2(0, -15, '#3d4246', 1, 1); P2(0, -9, '#3d4246', 1, 8); P2(-1, -1, '#3d4246', 2, 1);   // 傘：酒紅傘面、傘柄
+        P2(-4, 0, '#2a2622', 3, 1); P2(2, 0, '#2a2622', 3, 1); P2(-4, -1, '#5a4a3e', 2, 1); P2(2, -1, '#5a4a3e', 2, 1);   // 一雙鞋
+        spot('walker', [a - 7, b - 15, 14, 16]); }
+    }
     guests.slice(0, seats.length).map((k, n) => [k, seats[n]]).sort((A, B) => (A[1][0] + A[1][1]) - (B[1][0] + B[1][1])).forEach(([k, [i, j, zz]]) => { const [a, b] = iso(i, j, zz); guest(x, k, Math.round(a * 2) / 2, Math.round(b * 2) / 2); gspots.push({ k, r: [a - 6, b - 17, 12, 18] }); });
     main.setTransform(1, 0, 0, 1, 0, 0);
     // walk：前夫的備份鑰匙的腳印路線（1 倍座標）：從院子前緣沿著 j 方向（石板路的方向）走到門口；door：門口地上那一點、門頂、門寬

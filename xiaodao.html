@@ -30,13 +30,13 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261218f"></script>
+    <script src="assets/xiaodao-rules.js?v=20261218g"></script>
     <script src="assets/xiaodao-draw.js?v=20261218d"></script>
     <script src="assets/xiaodao-fx.js?v=20261218d"></script>
     <script src="assets/xiaodao-room.js?v=20261218f"></script>
     <script src="assets/xiaodao-staff.js?v=20261217o"></script>
-    <script src="assets/xiaodao-iso.js?v=20261218f"></script>
-    <script src="assets/xiaodao-door.js?v=20261218f"></script>
+    <script src="assets/xiaodao-iso.js?v=20261218g"></script>
+    <script src="assets/xiaodao-door.js?v=20261218g"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -312,6 +312,16 @@
         .up-in { width: 100%; max-width: 320px; padding: 26px 20px 18px; background: rgb(var(--wabi-bg)); border-radius: 8px; text-align: center; }
         .up-seal { display: inline-block; font-family: 'Noto Serif TC', serif; font-size: 26px; letter-spacing: .3em; padding: 6px 6px 6px 14px; color: rgb(var(--wabi-shu)); border: 3px double rgb(var(--wabi-shu)); transform: rotate(-5deg); }
         .up p { font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .06em; line-height: 1.8; color: rgb(var(--wabi-text)); }
+        /* 拾「絆・大宅」蓋完了（2026-12-18）：直書十欄（由右到左：帳篷 → 絆・大宅），每欄下面蓋好的日期；最下面朱色大印「絆」 */
+        .up-done { display: flex; flex-direction: row-reverse; justify-content: center; margin: 14px 0 10px; }
+        .ud-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 140px; padding: 6px 3px; border-left: 1px solid rgb(var(--wabi-sub)); }   /* 一欄上面名字、下面日期（第一版整欄直書，名字和日期並排，十欄塞不進 375 寬） */
+        .ud-col:first-child { border-left: 0; }
+        .ud-col b { writing-mode: vertical-rl; font-family: 'Noto Serif TC', serif; font-weight: 600; font-size: 13px; letter-spacing: .12em; }
+        .ud-col:last-child b { font-weight: 800; }
+        .ud-col i { writing-mode: vertical-rl; font-style: normal; font-size: 10px; letter-spacing: .02em; color: rgb(var(--wabi-accent)); }
+        .tcy { text-combine-upright: all; }
+        .up-done-end { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12px; letter-spacing: .12em; margin-bottom: 4px; }
+        .up-kizuna { display: inline-block; font-family: 'Noto Serif TC', serif; font-size: 28px; line-height: 1; padding: 6px 8px; color: rgb(var(--wabi-bg)); background: rgb(var(--wabi-shu)); border-radius: 4px; transform: rotate(-4deg); }
         /* 還沒開放：預告 */
         .teaser { position: fixed; inset: 0; overflow-y: auto; background: #e9edeb; text-align: center; }
         .teaser img { display: block; width: 100%; max-width: 480px; margin: 0 auto; }
@@ -1648,7 +1658,7 @@
             $('dn').onclick = () => { const t = document.querySelector('.theme-toggle'); if (t) t.click(); else document.documentElement.classList.toggle('night'); };
             new MutationObserver(() => { dnLabel(); draw(); if (typeof roomOn !== 'undefined' && roomOn) renderRoom(); if (typeof doorOn !== 'undefined' && doorOn) renderDoor(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
             dnLabel();
-            if (PREVIEW || BETA) window.__xiaodao = { staff: () => roomStaff, staffTap: n => { const h = roomStaff && roomStaff.shown[n]; if (h) staffSay(h.w); return !!h; }, koiAnim: on => { KOI_ANIM = !!on; if (!on) { roomKoi = doorKoi = null; koiStop(); } }, traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), sleep: list => { hostBook = Object.assign({}, hostBook, { sleep: list }); if (roomOn) renderRoom(); }, sleepTap: () => { const z = sleepNow()[0]; if (z) rHint(sleepLine(z)); return z ? sleepLine(z) : ''; }, openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
+            if (PREVIEW || BETA) window.__xiaodao = { staff: () => roomStaff, staffTap: n => { const h = roomStaff && roomStaff.shown[n]; if (h) staffSay(h.w); return !!h; }, koiAnim: on => { KOI_ANIM = !!on; if (!on) { roomKoi = doorKoi = null; koiStop(); } }, traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), sleep: list => { hostBook = Object.assign({}, hostBook, { sleep: list }); if (roomOn) renderRoom(); }, wall: list => { hostBook = Object.assign({}, hostBook, { wall: X.stampWall(list) }); if (roomOn) renderRoom(); }, sleepTap: () => { const z = sleepNow()[0]; if (z) rHint(sleepLine(z)); return z ? sleepLine(z) : ''; }, openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
             // 設施卡片的「出去一趟」
             const TRIP = { garage: '開一台出去兜風', dock: '開一艘出海繞一圈', airfield: '飛一架起來', launchpad: '發射' };
             const TRIP_V = { garage: '看它開出去兜一圈', dock: '看它出海繞一圈', airfield: '看它飛一圈', launchpad: '看它發射' };   // 作客：主人的車船，看看就好
@@ -2086,9 +2096,9 @@
                 if (['buyf', 'sellf', 'place', 'move', 'gmove', 'stow', 'deco', 'stair', 'lift', 'laysave', 'laydel', 'layname', 'layload', 'buyc', 'sellc', 'wrin', 'wrout', 'casein', 'caseout', 'gacha'].includes(a.t)) { renderTop(); refreshUI(); if (roomOn) renderRoom(); return r; }
                 rebuild(false);
                 $('upGo').hidden = true;
-                if (a.t === 'build' && a.k === 'house' && HOUSE_UP[r.lv]) {   // 陸、柒蓋好（2026-12-08）：跳一張小紙條；第一次進屋直接開第一間新房間（三樓・海景套房／庭園・和風庭園），紙條上「去看看」直接進屋
+                if (a.t === 'build' && a.k === 'house' && HOUSE_UP[r.lv] != null) {   // 陸、柒蓋好（2026-12-08）：跳一張小紙條；第一次進屋直接開第一間新房間（三樓・海景套房／庭園・和風庭園），紙條上「去看看」直接進屋
                     newRoomGo = HOUSE_NEW[r.lv];
-                    $('upSeal').textContent = '家 ' + NUM[r.lv]; $('upText').innerHTML = HOUSE_UP[r.lv]; $('upGo').hidden = false; $('up').hidden = false;
+                    $('upSeal').textContent = '家 ' + NUM[r.lv]; $('upText').innerHTML = r.lv === 10 ? houseDoneHtml() : HOUSE_UP[r.lv]; $('upGo').hidden = false; $('up').hidden = false;
                 }
                 if (r.tierUp) {
                     $('upSeal').textContent = '島 ' + X.TIERS[r.tierUp].name;
@@ -2101,8 +2111,15 @@
             $('upOk').onclick = () => { $('up').hidden = true; };
             $('upGo').onclick = () => { $('up').hidden = true; if (doorOn) { doorOn = false; $('door').hidden = true; } roomFrom = null; openRoom('view'); };   // 從小紙條進屋：左上角是「← 回島上」
             let newRoomGo = null;   // 剛升到陸、柒：下次進屋先開哪一間 [層, 間]
-            const HOUSE_NEW = { 6: [2, 0], 7: [4, 0], 8: [5, 0] };
-            const HOUSE_UP = { 6: '蓋好「三層豪宅」了。<br>家裡有電梯了。只有三層樓，按下去還是覺得自己很有錢。<br><small>屋裡多了三樓（海景套房、衣帽間、主浴）和頂樓的露台。</small>', 7: '「山海莊園」完工了。<br>庭園好了，錦鯉已經先搬進來了。<br><small>屋裡多了「庭園」一層：和風庭園、茶室。</small>', 8: '「客滿莊園」完工了。<br>朋友來作客，終於有地方可以住下來了。<br><small>多六間房：客房兩間、玄關・湯、影音室、酒窖、健身房。</small>' };
+            const HOUSE_NEW = { 6: [2, 0], 7: [4, 0], 8: [5, 0], 9: [7, 1], 10: [9, 1] };   // 玖先開宴會廳、拾先開絆之大廳（2026-12-18）
+            // 拾「絆・大宅」蓋好（2026-12-18，企劃 lv9-10.md 第七節）：平常的小紙條換成直書的長紙條——由右到左列十階的名字，每一階下面寫蓋好的日期（小日記有記才寫），最下面一顆朱色大印「絆」＋「十階蓋完了。接下來就是住。」
+            function houseDoneHtml() {
+                const when = {}; X.diary(S).forEach(e => { if (e[1] === 'build' && e[2] === 'house' && !when[e[3]]) when[e[3]] = e[0]; });
+                const NAMES = ['帳篷', '木屋', '紅瓦平房', '兩層洋房', '海景別墅', '三層豪宅', '山海莊園', '客滿莊園', '望樓宅邸', '絆・大宅'];
+                const day = m => { const d = new Date(m * 60000 + 8 * 3600e3); return `<span class="tcy">${d.getUTCMonth() + 1}</span>月<span class="tcy">${d.getUTCDate()}</span>日`; };
+                return `<span class="up-done">${NAMES.map((n, i) => `<span class="ud-col"><b>${n}</b><i>${when[i + 1] ? day(when[i + 1]) : ''}</i></span>`).join('')}</span><span class="up-done-end"><span class="up-kizuna">絆</span>十階蓋完了。接下來就是住。</span>`;
+            }
+            const HOUSE_UP = { 6: '蓋好「三層豪宅」了。<br>家裡有電梯了。只有三層樓，按下去還是覺得自己很有錢。<br><small>屋裡多了三樓（海景套房、衣帽間、主浴）和頂樓的露台。</small>', 7: '「山海莊園」完工了。<br>庭園好了，錦鯉已經先搬進來了。<br><small>屋裡多了「庭園」一層：和風庭園、茶室。</small>', 8: '「客滿莊園」完工了。<br>朋友來作客，終於有地方可以住下來了。<br><small>多六間房：客房兩間、玄關・湯、影音室、酒窖、健身房。</small>', 9: '「望樓宅邸」完工了。<br>宴會廳排得下十二張椅子，先想想要請誰。<br><small>多四間房：南翼的圖書室、宴會廳、溫室花園，望樓的塔頂。</small>', 10: '' };   // 拾（2026-12-18）：「蓋完了」的直書紙條另外寫（houseDoneHtml）
 
             // ----- 換車／看船（點位子 → 下面挑一台；從倉庫按「停進去」會先選好那台，點位子就停） -----
             // 四種載具：停哪、怎麼叫（第三批多了飛機、火箭）
@@ -2266,6 +2283,8 @@
             //   點了床：房間圖下面那行換成「○○（角色）蓋完章就不走了」；有人睡的客房分頁掛朱色「客」，點過就消失（存在這支手機）；那天進屋直接開到那間
             const SLEEP_NAME = { julie: '茱莉鴨', appleduck: '蘋果鴨', raccoon: '浣熊大王', captain: '青江菜船長', cat: '店貓', dog: '坐洗部的狗', mole: '鼴鼠', nugget: '雞塊', xiaowu: '小吳鴨', yaya: '雅鴨', ito: '伊藤開晴' };
             const sleepGuestList = () => (VISIT ? vbk && vbk.sleep : hostBook && hostBook.sleep) || [];
+            // 拾的蓋章牆（2026-12-18）：最近來蓋過章的 8 位 [{ name, who }]（後端 book.wall／visitBook 的 wall）；絆之大廳西牆掛他們、家門口的步道上站第一位
+            const stampWallList = () => (VISIT ? vbk && vbk.wall : hostBook && hostBook.wall) || [];
             const sleepNow = () => X.sleepersOf ? X.sleepersOf(S, sleepGuestList()) : [];
             const sleepMap = () => { const m = {}; sleepNow().forEach(z => { m[z.id] = z.who; }); return Object.keys(m).length ? m : null; };
             const sleepLine = z => `${z.name}${SLEEP_NAME[z.avatar] ? `（${SLEEP_NAME[z.avatar]}）` : ''}蓋完章就不走了`;
@@ -2332,7 +2351,7 @@
                 if (!doorOn) return;
                 const lv = X.level(S, 'house'), st = $('dStage').getBoundingClientRect(), info = XiaodaoDoor.SPEC[lv];
                 $('dName').textContent = X.FAC.house.levels[lv - 1];
-                const o = XiaodaoDoor.render(lv, { canvas: $('dcv'), z: 4, night: isNight(), koi: KOI_ANIM ? 'anim' : undefined, clothes: myClothes(), mail: VISIT_ON && !VISIT ? cardUnseen() > 0 : false, flag: VISIT_ON ? (VISIT ? guestFlag : cardUnseen() > 0) : undefined, guests: XiaodaoDoor.todayGuests() });   // 信箱：有新的明信片，小旗子豎起來、投信口露出一角信（第三階段）   // 白天隨機來兩三個角色，晚上回家
+                const o = XiaodaoDoor.render(lv, { canvas: $('dcv'), z: 4, night: isNight(), koi: KOI_ANIM ? 'anim' : undefined, clothes: myClothes(), mail: VISIT_ON && !VISIT ? cardUnseen() > 0 : false, flag: VISIT_ON ? (VISIT ? guestFlag : cardUnseen() > 0) : undefined, guests: XiaodaoDoor.todayGuests(), walker: stampWallList()[0] || null, guestBoat: !!VISIT });   // walker：玖、拾步道上的朋友；guestBoat：作客那天繫船平台多靠一艘客人的船（2026-12-18）   // 信箱：有新的明信片，小旗子豎起來、投信口露出一角信（第三階段）   // 白天隨機來兩三個角色，晚上回家
                 doorKoi = o.koiAnim || null; koiStart();
                 dspots = o.spots; dguests = o.guests || []; dscale = Math.min((st.width - 8) / o.W, (st.height - 24) / o.H);
                 $('dcv').style.width = Math.round(o.W * dscale) + 'px'; $('dcv').style.height = Math.round(o.H * dscale) + 'px';
@@ -2349,7 +2368,7 @@
             // ----- 小日記（2026-12-01）：島上的大事自己寫進來，存檔只有代號，字在這裡寫 -----
             // 每個設施每一級各一句（2026-12-01 使用者：每個升級文案都不同）
             const DIARY_BUILD = {
-                house: { 6: '海景別墅往上加蓋了一層，頂樓多了一座泳池。電梯門打開的時候，海風先進來。', 7: '主屋旁邊多了一座和風庭園。錦鯉在池子裡繞圈，好像這裡本來就是牠們的。', 8: '庭園南邊多了一棟別館，地下室有影音室、酒窖、健身房。家裡大到吃飯要用 LINE 叫人。', 2: '帳篷收起來，住進木屋。下雨天終於不用聽帆布啪啪響。', 3: '搬進紅瓦平房，有門廊了。這本日記從此有桌子放。', 4: '蓋成兩層洋房。多了一層樓，也多了每天爬樓梯。', 5: '住進海景別墅。早上被海浪吵醒，這大概就是有錢人的煩惱。' },
+                house: { 6: '海景別墅往上加蓋了一層，頂樓多了一座泳池。電梯門打開的時候，海風先進來。', 7: '主屋旁邊多了一座和風庭園。錦鯉在池子裡繞圈，好像這裡本來就是牠們的。', 8: '庭園南邊多了一棟別館，地下室有影音室、酒窖、健身房。家裡大到吃飯要用 LINE 叫人。', 9: '庭園南邊多了一座望樓、一棟南翼。站在塔頂，終於收得到隔壁島的 Wi-Fi。', 10: '絆・大宅蓋好了。從帳篷到這裡一共十階，搬了九次家，只有拖鞋一直沒換。', 2: '帳篷收起來，住進木屋。下雨天終於不用聽帆布啪啪響。', 3: '搬進紅瓦平房，有門廊了。這本日記從此有桌子放。', 4: '蓋成兩層洋房。多了一層樓，也多了每天爬樓梯。', 5: '住進海景別墅。早上被海浪吵醒，這大概就是有錢人的煩惱。' },
                 garage: { 1: '蓋了腳踏車棚。車還沒買，先停自己的拖鞋。', 2: '腳踏車棚加了屋頂，升成車棚。下雨天車子不用再陪我淋雨。', 3: '車棚圍起牆、裝了鐵捲門，變成單車庫。第一次按遙控器，門慢到我以為壞了。', 4: '擴建成雙車庫，旁邊多一間工作坊。買了一整面牆的扳手，目前只會用一支。', 5: '車庫改成展示車廊，地板亮到照得出人影。車子住得比我還體面。' },
                 dock: { 1: '蓋了小木台。站在上面看海，覺得自己很有錢（其實沒有）。', 2: '小木台往海裡伸出去，變成木棧橋。走到盡頭坐下，腳剛好碰不到水。', 3: '蓋成漁港碼頭，多了繫船柱和一排漁網。海鷗開始固定來報到。', 4: '升成遊艇碼頭，浮橋一格一格排好。鄰居經過都放慢腳步，假裝沒在看。', 5: '整片海灣圍起來，成了私人港灣。浪到這裡也安靜了，大概是被氣場嚇到。' },
                 airfield: { 1: '整出一片草地起降場。草剪得很平，海鳥比飛機先來降落。', 2: '草地鋪成水泥、漆上大大的 H，升成直升機坪。從天上看，島終於有個簽名了。', 3: '蓋了小機場，跑道拉長、多一座小塔台。塔台裡只有我，自己跟自己說可以降落。', 4: '升成私人機場，跑道邊的燈一盞一盞亮起來。晚上看，像一條掛進海裡的項鍊。', 5: '航空站落成。有候機室、有廣播，雖然廣播只會喊我的名字。' },
@@ -2397,6 +2416,7 @@
                 if (c === 'guest') return (GUEST_LINES[(Number(b) || 0) % GUEST_LINES.length])(String(a || '旅人'));   // 拜訪小島第二階段：有人來蓋章（畫的時候整行會過 esc）
                 if (c === 'guests') { const n = Number(a) || 1; return n === 1 ? '後來又來了一位朋友。' : n <= 4 ? `今天陸續又來了 ${n} 位朋友。` : `今天陸續又來了 ${n} 位朋友，門口都被踩出一條路了。`; }
                 if (c === 'sleep1') return '有朋友住下來了。冰箱裡的布丁，今晚是最後一次見面。';
+                if (c === 'wall1') return `大廳的牆上多了一幅${String(a || '旅人')}。他站在畫前面拍了十張照片。`;   // 拾：第一次有朋友被掛上蓋章牆（2026-12-18，後端在客人蓋章時寫；畫的時候整行會過 esc）
                 if (c === 'nobed') return '有朋友想住下來，可是客房沒有床，只好回家了。';   // 捌：朋友蓋了章、兩間客房都沒有床（一天最多一次）   // 捌：第一次有朋友住在客房（後端在客人蓋章時寫）
                 if (c === 'plot1') return '買下第一塊地。海岸線往外長了一點，螃蟹好像有點不爽。';
                 if (c === 'resortok') return '內灣南岸的空地，可以插陽傘了。';   // 度假村的條件第一次湊齊（2026-12-07）
@@ -2439,6 +2459,7 @@
                 if (!dspots) return; const b = $('dcv').getBoundingClientRect(), px = (e.clientX - b.left) / dscale, py = (e.clientY - b.top) / dscale;
                 // 點角色：說一句話（角色比門小、又坐在前面，先找）
                 const gq = dguests.find(g => px >= g.r[0] - 2 && px <= g.r[0] + g.r[2] + 2 && py >= g.r[1] - 2 && py <= g.r[1] + g.r[3] + 2);
+                if (dspots.walker) { const r = dspots.walker; if (px >= r[0] - 2 && px <= r[0] + r[2] + 2 && py >= r[1] - 2 && py <= r[1] + r[3] + 2) { const w = stampWallList()[0]; if (w) showToast(`${w.name}在步道上散步`); return; } }   // 玖、拾：步道上的朋友（最近來蓋過章的那位）
                 if (gq) { const L = XiaodaoDoor.GUEST_SAY[gq.k]; showToast(`${XiaodaoDoor.GUEST_NAME[gq.k]}：「${L[Math.floor(Math.random() * L.length)].replace(/。$/, '')}」`); return; }
                 const hitK = (VISIT ? (VISIT_ON ? ['door', 'mail'] : ['door']) : VISIT_ON ? ['door', 'diary', 'mail'] : ['door', 'diary']).find(k => { const r = dspots[k]; return r && px >= r[0] - 4 && px <= r[0] + r[2] + 4 && py >= r[1] - 4 && py <= r[1] + r[3] + 4; });
                 if (hitK) doorDo(hitK);
@@ -2482,7 +2503,7 @@
                 // 畫的時候放大 RZ 倍（一格 10 顆 × RZ），手指放大看展示櫃裡的藏品才清楚；圖最寬約 2400 顆
                 let o; const stKeep = roomStaff && roomStaff.walkers ? new Map(roomStaff.walkers.map(w => [w.t.id, w])) : null;   // 雇員：重畫（放大縮小、畫面大小變了、晝夜切換）時接著上一次的位置，不要跳回原處（2026-12-17 使用者回報）
                 if (rview === 'iso') { const rid = fls[rfl].rooms[rri].id, info = RI.roomInfo(S, rfl, rid); RZ = Math.max(2, Math.min(6, Math.floor(2000 / info.W)));
-                    o = rio = RI.render(S, rfl, rid, { canvas: rcv, z: RZ, night: isNight(), sleepers: sleepMap(), visit: !!VISIT, koi: rmode === 'view' && KOI_ANIM ? 'anim' : undefined, staff: rmode === 'view' && STAFF_ANIM ? 'anim' : undefined, staffKeep: stKeep, ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, sel: rmode === 'group' && gm ? gm.ids : null, group: rmode === 'group' && gm && gm.prev ? gm.prev : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined, see: STAIR_ON && (rmode === 'place' || rmode === 'group') }); }
+                    o = rio = RI.render(S, rfl, rid, { canvas: rcv, z: RZ, night: isNight(), sleepers: sleepMap(), visit: !!VISIT, stamps: stampWallList().map(w => w.who), koi: rmode === 'view' && KOI_ANIM ? 'anim' : undefined, staff: rmode === 'view' && STAFF_ANIM ? 'anim' : undefined, staffKeep: stKeep, ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, sel: rmode === 'group' && gm ? gm.ids : null, group: rmode === 'group' && gm && gm.prev ? gm.prev : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined, see: STAIR_ON && (rmode === 'place' || rmode === 'group') }); }
                 else { const L0 = RM.layout(S, rfl); RZ = Math.max(2, Math.min(6, Math.floor(2400 / L0.W))); rio = null;
                     o = RM.render(S, rfl, { canvas: rcv, z: RZ, night: isNight(), sleepers: sleepMap(), staff: rmode === 'view' && STAFF_ANIM ? 'anim' : undefined, staffKeep: stKeep, ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined }); }
                 rlay = o.layout; $('rzView').textContent = rview === 'iso' ? '平' : '斜';
@@ -2513,7 +2534,8 @@
                     P.querySelector('[data-r=shot]').onclick = shotRoom; P.querySelector('[data-r=boat]').onclick = () => boatTo(VISIT.key);
                 } else if (rmode === 'view') {
                     const where = rview === 'iso' ? '這間' : '這層';
-                    rHint(here + hereSt ? `${where}擺了 ${hereTx}・兩指可以放大，點${hereSt ? '雇員聽他講話、' : ''}展示櫃、衣櫃看裡面` : `${where}還空空的，按「擺放」從倉庫拿家具出來`);
+                    const noBed = rview === 'iso' && rlay && rlay.rooms.length === 1 && X.SLEEP_ROOMS && X.SLEEP_ROOMS.includes(rlay.rooms[0].id) && !X.placedIn(S, rlay.rooms[0].id).some(t => X.sleepBed(t.key));   // 客房還沒有床（2026-12-18 審稿）
+                    rHint(noBed ? '客房要擺一張床，朋友才會住下來' : here + hereSt ? `${where}擺了 ${hereTx}・兩指可以放大，點${hereSt ? '雇員聽他講話、' : ''}展示櫃、衣櫃看裡面` : `${where}還空空的，按「擺放」從倉庫拿家具出來`);
                     P.innerHTML = `<div class="rrow"><button type="button" class="btn" data-r="deco">${LAY_ON ? '地板壁紙' : '地板・壁紙'}</button>${LAY_ON ? `<button type="button" class="btn" data-r="lay">佈置</button>` : ''}<button type="button" class="btn" data-r="shot">${LAY_ON ? (SaveImg.inApp ? '存圖' : navigator.canShare ? '分享' : '存圖') : SaveImg.inApp ? '存一張圖' : navigator.canShare ? '分享一張圖' : '存一張圖'}</button><button type="button" class="btn main" data-r="place">擺放</button></div>`;
                     P.querySelector('[data-r=deco]').onclick = () => { rmode = 'deco'; rdeco = rlay.rooms[0].id; snap(); renderRoom(); };
                     if (LAY_ON) P.querySelector('[data-r=lay]').onclick = () => { rmode = 'lay'; rdeco = rlay.rooms[0].id; snap(); renderRoom(); };
@@ -3193,7 +3215,7 @@
             // 試玩：假的訪客簿（作客是範例島的、島主是 visit-demo.json 的 hostBook），只在記憶體；自己那筆排最上面
             function demoCall(b) {
                 const D = demo || (demo = { entries: [], likes: 0, me: { stamped: false, liked: false, msg: '' } }), mine = () => D.entries.find(x => x.mine);
-                const out = extra => Object.assign({ result: 'success', owner: !VISIT, sleep: X.sleepGuests ? X.sleepGuests(D.entries.map((e, i) => ({ at: Date.now() - (i + 1) * 1800e3, guest: e.name, name: e.name, avatar: e.avatar })), Date.now()) : [], likes: D.likes, stamps: D.entries.length, last: D.entries.reduce((n, x) => Math.max(n, x.at || 0), 0), max: VMAX,
+                const out = extra => Object.assign({ result: 'success', owner: !VISIT, sleep: X.sleepGuests ? X.sleepGuests(D.entries.map((e, i) => ({ at: Date.now() - (i + 1) * 1800e3, guest: e.name, name: e.name, avatar: e.avatar })), Date.now()) : [], wall: X.stampWall ? X.stampWall(D.entries.map(e => Object.assign({ guest: e.name }, e))) : [], likes: D.likes, stamps: D.entries.length, last: D.entries.reduce((n, x) => Math.max(n, x.at || 0), 0), max: VMAX,
                     entries: D.entries.slice().sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0)).slice(0, VISIT ? 20 : 50).map(x => Object.assign({}, x)), me: VISIT ? Object.assign({}, D.me) : undefined }, extra || {});
                 if (b.type === 'visitBook') return out();
                 if (b.type === 'visitStamp') { const m = vmsgClean(b.msg); if (m.error) return { result: 'error', error: m.error };
@@ -3228,7 +3250,7 @@
                 f.querySelector('[data-v=book]').innerHTML = `訪客簿 <b>${vbk.stamps || 0}</b>`;
                 postBtnUI();   // 明信片：今天寄過了
             }
-            function vadopt(r, pop) { if (r && r.result === 'success') { vbk = r; vfootUI(pop); if ($('sheet').classList.contains('on') && smode === 'vbook') renderSheet(); if (!VISIT) { hostBook = Object.assign({}, hostBook, { last: r.last, likes: r.likes, stamps: r.stamps, recent: (r.entries || []).map(e => e.at) }); hostBookUI(); } } return r; }
+            function vadopt(r, pop) { if (r && r.result === 'success') { const wall0 = JSON.stringify((vbk && vbk.wall) || []); vbk = r; vfootUI(pop); if (VISIT && JSON.stringify(r.wall || []) !== wall0) { if (doorOn) renderDoor(); if (roomOn) renderRoom(); }   /* 作客：訪客簿到了才知道蓋章牆、步道上的朋友（2026-12-18） */ if ($('sheet').classList.contains('on') && smode === 'vbook') renderSheet(); if (!VISIT) { hostBook = Object.assign({}, hostBook, { last: r.last, likes: r.likes, stamps: r.stamps, recent: (r.entries || []).map(e => e.at) }); hostBookUI(); } } return r; }
             async function vbookLoad() { const r = await vcall({ type: 'visitBook' }); if (r.result === 'success') vadopt(r); else if (VISIT && !r.closed) showToast(r.error || '訪客簿讀不到'); return r; }
             // 蓋章的小窗：今天還沒蓋是「蓋章」，蓋過了是「改留言」；鍵盤跳出來時（visualViewport 變矮）小窗貼著看得到的那一塊
             function openStamp() {
@@ -3255,7 +3277,7 @@
                 vadopt(r);
                 // 章蓋下去：淡空心 → 縮一下再彈回、變飽和朱色、隨機轉 ±6 度
                 const seal = $('vsSeal'); seal.style.setProperty('--r', (-8 + (Math.random() * 12 - 6)).toFixed(1) + 'deg'); seal.classList.remove('press', 'faint'); void seal.offsetWidth; seal.classList.add('press');
-                setTimeout(() => { closeStamp(); showToast(was ? '留言改好了' : `蓋好了・${VISIT.name}的訪客簿多了你一頁`); }, 650);
+                setTimeout(() => { closeStamp(); showToast(was ? '留言改好了' : X.level(S, 'house') >= 10 ? '你的肖像被掛上去了。畫家只看過你的頭像。' : `蓋好了・${VISIT.name}的訪客簿多了你一頁`); }, 650);   // 拾的蓋章牆（2026-12-18）
             };
             async function doLike() {
                 if (!vbk) return; if (vbk.me && vbk.me.liked) { showToast('已經說過好想住了'); return; }
@@ -3351,7 +3373,7 @@
                         if (!X.diary(S).some(e => e[1] === 'thief')) stolen.forEach(x => X.diaryThief(S, x.at, x.k, x.amount, 0));   // 試玩重新整理不要一直疊
                         if (stolen.length) adoptTrace({ [fk]: { at: st0, amt: 2300 } });
                         const sleepDemo = X.sleepGuests ? X.sleepGuests((h.entries || []).map((e, i) => ({ at: Date.now() - (i + 1) * 1800e3, guest: e.name, name: e.name, avatar: e.avatar })), Date.now()) : [];   // 試玩：範例訪客簿最近兩位當成今天蓋章的（捌的客房有床才看得到）
-                        hostBook = { sleep: sleepDemo, last: demo.entries.reduce((n, x) => Math.max(n, x.at || 0), 0), lastName: (demo.entries.slice().sort((p, q) => (q.at || 0) - (p.at || 0))[0] || {}).name || '', likes: demo.likes, stamps: demo.entries.length, recent: demo.entries.map(x => x.at), cards: demo.cards.length, cardRecent: demo.cards.map(x => x.at), stolen }; hostBookUI(); placeTags(); hostNotify(); if (doorOn) renderDoor();
+                        hostBook = { sleep: sleepDemo, wall: X.stampWall ? X.stampWall(demo.entries.map(e => Object.assign({ guest: e.name }, e))) : [], last: demo.entries.reduce((n, x) => Math.max(n, x.at || 0), 0), lastName: (demo.entries.slice().sort((p, q) => (q.at || 0) - (p.at || 0))[0] || {}).name || '', likes: demo.likes, stamps: demo.entries.length, recent: demo.entries.map(x => x.at), cards: demo.cards.length, cardRecent: demo.cards.map(x => x.at), stolen }; hostBookUI(); placeTags(); hostNotify(); if (doorOn) renderDoor();
                     }).catch(() => { });
                 } else if (PREVIEW) hostBook = { last: 0, likes: 0, stamps: 0, recent: [], cards: 0, cardRecent: [] };
                 else hostNotify();
