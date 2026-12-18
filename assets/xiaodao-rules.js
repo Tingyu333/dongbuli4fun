@@ -1550,6 +1550,12 @@
       act.moves.forEach((m, i) => { const it = s.items.find(t => t.id === String(m.id)); it.at = [Math.floor(Number(m.x)), Math.floor(Number(m.y))]; it.rot = chk.rots[i]; });
       return { ok: true, cost: 0, state: s };
     }
+    if (act.t === 'clear') {   // 全部收回（2026-12-18 使用者：佈置裡一次清空整間）：這間擺著的家具（地板、牆上、天花板、錦鯉、雇員）一次收回倉庫，跟一件一件 stow 一樣（衣櫃、展示櫃裡的東西 fixHolds 收回）；地板、壁紙、佈置存檔不動
+      const rid = String(act.room || ''); if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' };
+      const pool = s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid); if (!pool.length) return { ok: false, err: '這間已經是空的' };
+      s.items = s.items.filter(t => !pool.includes(t)); pool.forEach(t => addStack(s.items, t.key, t.c, 1));
+      return { ok: true, cost: 0, state: s, cleared: pool.length, staffOff: pool.filter(t => FURN[t.key].staff).length };
+    }
     if (act.t === 'stow') {   // 收回倉庫
       const it = s.items.find(t => t.id === act.id && FURN[t.key] && t.in !== 'depot'); if (!it) return { ok: false, err: '找不到這件' };
       s.items = s.items.filter(t => t !== it); addStack(s.items, it.key, it.c, 1); return { ok: true, cost: 0, state: s };

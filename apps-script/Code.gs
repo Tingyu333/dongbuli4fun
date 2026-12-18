@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-18c';
+var BACKEND_VERSION = '2026-12-18d';
 
 var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5849,6 +5849,9 @@ var SCREEN_OPEN = true;
 var STAFF_OPEN = true;
 function staffAllowed(lineId) { return STAFF_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 function screenAllowed(lineId) { return SCREEN_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 佈置的「全部收回」（2026-12-18，規則的 clear 動作，一次把一間的家具收回倉庫）：還沒開放，只有 VISIT_TESTERS 名單的人用得了；使用者說「上線」改 true，網頁 xiaodao.html 的 CLEAR_ON 一起改
+var CLEAR_OPEN = false;
+function clearAllowed(lineId) { return CLEAR_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 
 function islandGuard(input) {
   if (typeof XiaodaoRules === 'undefined') return { error: { result: 'error', error: '後端還沒有小島的規則（XiaodaoRules.gs）' } };
@@ -5944,6 +5947,7 @@ function islandAct(input) {
         continue;
       }
       if (a.t === 'build' && String(a.k || '') === 'resort' && !resortAllowed(g.lineId)) { stop = i; err = '度假村還沒開放'; break; }
+      if (a.t === 'clear' && !clearAllowed(g.lineId)) { stop = i; err = '全部收回還沒開放'; break; }
       if (a.t === 'build' && String(a.k || '') === 'house' && R.level(rec.data, 'house') >= 5 && R.level(rec.data, 'house') >= houseMax && R.level(rec.data, 'house') < R.FAC.house.levels.length) { stop = i; err = '家的下一階還沒開放'; break; }
       var r = R.apply(rec.data, a, p.money, Math.random);
       if (!r.ok) { stop = i; err = r.err || '做不到'; break; }
@@ -5953,7 +5957,7 @@ function islandAct(input) {
       if (cost !== 0) { try { logs.push(islandLogLine(rec.data, r.state, a, r, cost, p.money)); } catch (e) { console.warn('小島帳本這一筆寫不出來：' + e); } }   // 花錢或賣出拿回錢的才記（收租、前夫偷的不記）
       rec.data = r.state;
       var keep = { ok: true, t: a.t, cost: cost };
-      ['got', 'lv', 'built', 'parked', 'bumped', 'stowed', 'into', 'tierUp'].forEach(function (k) { if (r[k] !== undefined) keep[k] = r[k]; });
+      ['got', 'lv', 'built', 'parked', 'bumped', 'stowed', 'into', 'tierUp', 'cleared', 'staffOff'].forEach(function (k) { if (r[k] !== undefined) keep[k] = r[k]; });
       results.push(keep);
       m.rent = R.rentSettle(m.rent, rec.data, now);   // 新蓋的設施從現在開始存
     }

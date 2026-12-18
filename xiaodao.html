@@ -30,7 +30,7 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261218j"></script>
+    <script src="assets/xiaodao-rules.js?v=20261218k"></script>
     <script src="assets/xiaodao-draw.js?v=20261218d"></script>
     <script src="assets/xiaodao-fx.js?v=20261218d"></script>
     <script src="assets/xiaodao-room.js?v=20261218j"></script>
@@ -150,6 +150,10 @@
         .lay .lbt button { min-height: 36px; padding: 0 9px; border: 1px solid #c9bda9; background: #fff; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .05em; color: #4a4a4a; touch-action: manipulation; }
         .lay .lbt button.main { background: #4a4a4a; border-color: #4a4a4a; color: #fcfaf8; }
         .lay .lbt button.arm { border-color: #b33a2f; color: #b33a2f; }
+        /* 全部收回（2026-12-18）：五格佈置下面一顆，跟佈置的按鈕同一款；房間空的時候灰掉 */
+        .lclr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; color: #8e8070; }
+        .lclr button { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid #c9bda9; background: #fff; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .1em; color: #4a4a4a; touch-action: manipulation; }
+        .lclr button:disabled { opacity: .45; }
         /* 換佈置的蓋板（2026-12-03）：兩扇紙拉門從左右關上、中間一顆朱印「換」，換好再拉開 */
         .shoji { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
         .shoji.on { pointer-events: auto; }
@@ -812,6 +816,16 @@
         </div>
     </div>
     <div id="stealfx" class="stealfx" hidden aria-live="polite"><p class="sfwalk">躡手躡腳…</p><div class="sfres" hidden></div></div>
+    <!-- 佈置的「全部收回」確認（2026-12-18）：跟備份鑰匙同一款小窗 -->
+    <div id="vclear" class="vmodal" hidden role="dialog" aria-label="全部收回">
+        <div class="vbox">
+            <button type="button" class="cx" id="vcClose">關上</button>
+            <h2>全部收回</h2>
+            <p id="vcText" class="vttext"></p>
+            <p class="pcnote">地板、壁紙不動，存好的佈置也還在；想擺回來，先存一套再收比較快。</p>
+            <div class="btns"><button type="button" class="btn" id="vcNo">再想想</button><button type="button" class="btn main" id="vcGo">確定</button></div>
+        </div>
+    </div>
     <div id="vmail" class="vmodal vmail" hidden role="dialog" aria-label="信箱">
         <div class="vbox">
             <button type="button" class="cx" id="vmClose">關上</button>
@@ -883,6 +897,7 @@
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
         if (!SCREEN_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].screen) X.FURN[k].closed = 1; });
         // 雇員（2026-12-11 使用者：買「猛男」「美女」放在房間當服務生，會走動）：要下架改回 PREVIEW || BETA，後端 Code.gs 的 STAFF_OPEN 一起關
+        const CLEAR_ON = PREVIEW || BETA;   // 佈置的「全部收回」（2026-12-18）：還沒開放，試玩才有；使用者說「上線」改 true，後端 Code.gs 的 CLEAR_OPEN 一起改
         const STAFF_ON = true;   // 2026-12-17 使用者說上線（「我想上 僱員」）；跟雇員一起開的家具（staffGear）也跟著開
         const SET3_ON = PREVIEW || BETA;   // 2026-12-14 補成套的家具（rules 裡 set3: 1）：還沒上線的只有試玩看得到。一件一件上線：把那件的 set3 拿掉，跑 rules_to_gas.sh 和 worker 的 gen_rules.mjs（後端 Code.gs 也會擋 set3）。2026-12-15 浣熊大王、雲朵、北歐、中式（字畫橫幅除外）25 件上線
         if (!SET3_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].set3) X.FURN[k].closed = 1; X.FURN[k].colors.forEach(cc => { if (cc.set3) cc.closed = 1; }); });   // 顏色也有 set3（已經上線的家具加新款，2026-12-17）：還沒上線的那款商店不列、規則買不到
@@ -2082,6 +2097,7 @@
                 else if (a.t === 'deco') showToast(r.cost ? `買了・花 ${fmt(r.cost)}，之後每一間都能用` : '換好了');
                 else if (a.t === 'lift') { const ln = X.LIFTS[a.i].n, sc = r.fl != null ? `${(X.floorsOf(S)[r.fl] || {}).n || '這一層'}換成${ln}` : `每一層都換成${ln}`; showToast(r.gift ? `${sc}・送你的，買過的每一層都能用` : r.cost ? `買了${ln}電梯・花 ${fmt(r.cost)}・${sc}` : `${sc}了・不用錢`); }
                 else if (a.t === 'stair') { const sn = X.STAIRS[a.i].n; showToast(r.cost ? `買了${sn}${/[梯階]$/.test(sn) ? '' : '樓梯'}・花 ${fmt(r.cost)}，一樓和二樓一起換` : '樓梯換好了・一樓和二樓一起'); }
+                else if (a.t === 'clear') showToast(`收好了・${r.cleared} 件回到倉庫` + (r.staffOff ? `（${r.staffOff} 位雇員放假了）` : ''));
                 else if (a.t === 'laysave') showToast(`存好了・${r.n} 件`); else if (a.t === 'laydel') showToast('刪掉了'); else if (a.t === 'layname') showToast('改好名字了');
                 else if (a.t === 'layload') { const cnt = {}; r.miss.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; }); const ms = Object.keys(cnt).map(k => X.FURN[k].name + (cnt[k] > 1 ? '×' + cnt[k] : ''));
                     showToast('換好了' + (r.stowed ? `・${r.stowed} 件收回倉庫` : '') + (ms.length ? `・少了 ${ms.slice(0, 4).join('、')}${ms.length > 4 ? ` 等 ${ms.length} 樣` : ''}（倉庫沒有或擺不下）` : '') + (r.noDeco.length ? `・${r.noDeco.join('、')}還沒買，先不換` : '')); }
@@ -2093,7 +2109,7 @@
                 else if (a.t === 'gacha') { lastGot = r.got; playGacha(r.got); }
                 if (['buyc', 'sellc'].includes(a.t) && X.level(S, 'house') === 3) { rebuild(false); return r; }   // 平房的曬衣繩會換
                 if (a.t === 'build' && r.stowed) showToast(`${X.FAC.house.levels[r.lv - 1]}・蓋好了（房間變了，${r.stowed} 件家具先收回倉庫）`);
-                if (['buyf', 'sellf', 'place', 'move', 'gmove', 'stow', 'deco', 'stair', 'lift', 'laysave', 'laydel', 'layname', 'layload', 'buyc', 'sellc', 'wrin', 'wrout', 'casein', 'caseout', 'gacha'].includes(a.t)) { renderTop(); refreshUI(); if (roomOn) renderRoom(); return r; }
+                if (['buyf', 'sellf', 'place', 'move', 'gmove', 'stow', 'clear', 'deco', 'stair', 'lift', 'laysave', 'laydel', 'layname', 'layload', 'buyc', 'sellc', 'wrin', 'wrout', 'casein', 'caseout', 'gacha'].includes(a.t)) { renderTop(); refreshUI(); if (roomOn) renderRoom(); return r; }
                 rebuild(false);
                 $('upGo').hidden = true;
                 if (a.t === 'build' && a.k === 'house' && HOUSE_UP[r.lv] != null) {   // 陸、柒蓋好（2026-12-08）：跳一張小紙條；第一次進屋直接開第一間新房間（三樓・海景套房／庭園・和風庭園），紙條上「去看看」直接進屋
@@ -2595,13 +2611,23 @@
                     for (let i = 0; i < X.LAYOUT_N; i++) { const L = Ls.find(q => q.slot === i);
                         h += L ? `<div class="lay"><span class="limg">${layPreview(rdeco, L)}</span><div class="lmid"><input type="text" maxlength="${X.LAYOUT_NAME}" value="${esc(L.name)}" data-ln="${i}" aria-label="佈置的名字"><i>${L.list.length} 件${L.t ? '・' + layWhen(L.t) : ''}</i></div><div class="lbt"><button type="button" data-lsave="${i}">蓋掉</button><button type="button" data-ldel="${i}">刪</button><button type="button" class="main" data-lload="${i}">換這套</button></div></div>`
                             : `<div class="lay"><span class="limg empty">空的</span><div class="lmid"><b>第 ${i + 1} 格</b><i>${now ? `存現在的 ${now} 件` : '現在空空的'}</i></div><div class="lbt"><button type="button" class="main" data-lsave="${i}" ${now ? '' : 'disabled'}>存現在的</button></div></div>`; }
+                    if (CLEAR_ON && !VISIT) h += `</div><div class="lclr"><span>${now ? `這間擺了 ${now} 件` : '這間空空的'}</span><button type="button" data-lclear ${now ? '' : 'disabled'}>全部收回</button>`;   // 全部收回（2026-12-18）
                     P.innerHTML = h + '</div>';
+                    { const cb = P.querySelector('[data-lclear]'); if (cb) cb.onclick = () => askClear(rdeco); }
                     const arm = (b, txt, go) => { if (b.classList.contains('arm')) { go(); return; } const t0 = b.textContent; b.classList.add('arm'); b.textContent = txt; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = t0; } }, 4000); };   // 蓋掉、刪：按兩下（跟賣東西一樣）
                     P.querySelectorAll('[data-lsave]').forEach(b => b.onclick = () => { const i = +b.dataset.lsave, has = Ls.some(q => q.slot === i), go = () => act({ t: 'laysave', room: rdeco, slot: i }); if (has) arm(b, '確定蓋掉', go); else go(); });
                     P.querySelectorAll('[data-ldel]').forEach(b => b.onclick = () => arm(b, '確定刪', () => act({ t: 'laydel', room: rdeco, slot: +b.dataset.ldel })));
                     P.querySelectorAll('[data-lload]').forEach(b => b.onclick = () => shoji(() => act({ t: 'layload', room: rdeco, slot: +b.dataset.lload })));
                     P.querySelectorAll('[data-ln]').forEach(inp => { inp.onchange = () => { const v = inp.value.trim(); if (v) act({ t: 'layname', room: rdeco, slot: +inp.dataset.ln, name: v }); else renderRoomPanel(); }; inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); }; });
                 }
+            }
+            // 全部收回（2026-12-18）：先跳確認小窗，按確定才送一個 clear 動作（一次收完，不一件一件送）
+            function askClear(rid) {
+                const list = X.placedIn(S, rid), n = list.length, st = list.filter(t => X.FURN[t.key].staff).length; if (!n || VISIT) return;
+                $('vcText').textContent = `這間的 ${n} 件家具全部收回倉庫？` + (st ? `（${st} 位雇員放假回宿舍）` : '');
+                const m = $('vclear'), close = () => { m.hidden = true; }; m.hidden = false;
+                $('vcClose').onclick = $('vcNo').onclick = close; m.onclick = e => { if (e.target === m) close(); };
+                $('vcGo').onclick = () => { close(); act({ t: 'clear', room: rid }); };
             }
             // 佈置存的時間：今天寫幾點幾分、今年寫月日、更早寫年月日
             function layWhen(t) { const d = new Date(t), n = new Date(), p2 = v => String(v).padStart(2, '0'), hm = p2(d.getHours()) + ':' + p2(d.getMinutes());

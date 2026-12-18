@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-18c，587 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-18d，589 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin"];
@@ -51,7 +51,7 @@ var FISH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次魚缸�
 var FISH_ROWS_PER_HOUR = 2000;
 var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
 var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
-var BACKEND_VERSION = '2026-12-18c';
+var BACKEND_VERSION = '2026-12-18d';
 function movedAt() {
   var cache = CacheService.getScriptCache(), hit = cache.get('moved');
   if (hit !== null) return Number(hit) || 0;
@@ -3871,6 +3871,8 @@ var SCREEN_OPEN = true;
 var STAFF_OPEN = true;
 function staffAllowed(lineId) { return STAFF_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 function screenAllowed(lineId) { return SCREEN_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+var CLEAR_OPEN = false;
+function clearAllowed(lineId) { return CLEAR_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 function islandGuard(input) {
   if (typeof XiaodaoRules === 'undefined') return { error: { result: 'error', error: '後端還沒有小島的規則（XiaodaoRules.gs）' } };
   var lineId = sessionUser(input.session);
@@ -3956,6 +3958,7 @@ function islandAct(input) {
         continue;
       }
       if (a.t === 'build' && String(a.k || '') === 'resort' && !resortAllowed(g.lineId)) { stop = i; err = '度假村還沒開放'; break; }
+      if (a.t === 'clear' && !clearAllowed(g.lineId)) { stop = i; err = '全部收回還沒開放'; break; }
       if (a.t === 'build' && String(a.k || '') === 'house' && R.level(rec.data, 'house') >= 5 && R.level(rec.data, 'house') >= houseMax && R.level(rec.data, 'house') < R.FAC.house.levels.length) { stop = i; err = '家的下一階還沒開放'; break; }
       var r = R.apply(rec.data, a, p.money, Math.random);
       if (!r.ok) { stop = i; err = r.err || '做不到'; break; }
@@ -3965,7 +3968,7 @@ function islandAct(input) {
       if (cost !== 0) { try { logs.push(islandLogLine(rec.data, r.state, a, r, cost, p.money)); } catch (e) { console.warn('小島帳本這一筆寫不出來：' + e); } }   // 花錢或賣出拿回錢的才記（收租、前夫偷的不記）
       rec.data = r.state;
       var keep = { ok: true, t: a.t, cost: cost };
-      ['got', 'lv', 'built', 'parked', 'bumped', 'stowed', 'into', 'tierUp'].forEach(function (k) { if (r[k] !== undefined) keep[k] = r[k]; });
+      ['got', 'lv', 'built', 'parked', 'bumped', 'stowed', 'into', 'tierUp', 'cleared', 'staffOff'].forEach(function (k) { if (r[k] !== undefined) keep[k] = r[k]; });
       results.push(keep);
       m.rent = R.rentSettle(m.rent, rec.data, now);   // 新蓋的設施從現在開始存
     }
