@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>門・衝 | 丼步喱</title>
+    <meta name="robots" content="noindex">
+    <meta name="description" content="帶小隊穿過數字門，人越衝越多；打殭屍、開武器箱、打倒魔王，關卡一關接一關。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="丼步喱・絆">
+    <meta property="og:title" content="門・衝｜丼步喱">
+    <meta property="og:description" content="帶小隊穿過數字門，人越衝越多；打殭屍、開武器箱、打倒魔王，關卡一關接一關。">
+    <meta property="og:image" content="https://tingyu333.github.io/dongbuli4fun/assets/og.png?v=2">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="1200">
+    <meta property="og:url" content="https://tingyu333.github.io/dongbuli4fun/menchong.html">
+    <meta name="twitter:card" content="summary">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- 遊戲畫面的字要 900 粗（Noto Sans TC），其他照網站 -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="assets/theme.css?v=20261116d">
+    <script src="assets/theme.js?v=20261117c"></script>
+    <script src="assets/maint.js?v=20261215a"></script>
+    <script src="assets/api.js?v=20261214b"></script>
+    <script src="assets/line.js?v=20261216a"></script>
+    <script src="assets/wallet.js?v=20261120c"></script>
+    <style>
+        [hidden] { display: none !important; }
+        /* 一直滑、一直點：整頁不吃連點放大、長按不跳選單、不能選字 */
+        body { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        /* 遊戲畫面 390:844，寬度照螢幕高度縮，整個畫面一次看得到 */
+        .mcwrap { width: min(100%, calc((100dvh - 88px) * 390 / 844)); margin: 0 auto; border-radius: 6px; overflow: hidden;
+            box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.18); background: #2a8f55; }
+        .mcwrap canvas { display: block; touch-action: none; }
+        .trial { font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .06em; color: rgb(var(--wabi-accent)); line-height: 1.8; text-align: center; }
+        .trial button { margin-top: 6px; padding: 6px 14px; border: 1px solid rgb(var(--wabi-sub)); border-radius: 4px; color: rgb(var(--wabi-dark)); }
+        .card { background: rgb(var(--wabi-bg)); border: 1px solid rgb(var(--wabi-sub)); border-radius: 4px; }
+    </style>
+    <link rel="stylesheet" href="assets/tailwind.css?v=20261204a">
+</head>
+
+<body
+    class="text-wabi-text font-serif leading-loose antialiased selection:bg-wabi-accent selection:text-white min-h-screen flex flex-col overflow-x-hidden">
+
+    <nav
+        class="fixed top-0 w-full px-4 py-5 md:p-8 flex justify-between items-center z-40 bg-wabi-bg/90 backdrop-blur-sm border-b border-stone-100">
+        <a href="index.html"
+            class="text-base md:text-xl font-bold tracking-[0.1em] md:tracking-widest-xl uppercase whitespace-nowrap hover:text-black transition-colors duration-300">DongBuLi</a>
+        <div class="flex gap-3 md:gap-8">
+            <a href="index.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">首頁・歸</a>
+            <a href="reviews.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">留言・絆</a>
+            <a href="about.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">關於・絆</a>
+            <a href="member.html"
+                class="text-xs tracking-normal md:tracking-widest whitespace-nowrap hover:text-wabi-dark transition-colors duration-500 text-stone-400">會員・我</a>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-md mx-auto pt-24 md:pt-32 pb-16 px-3 w-full">
+
+        <!-- 還沒開放：網址加 ?preview 才進得去（使用者還沒說「上線」） -->
+        <section id="gate" class="card px-5 py-8 mx-3 text-center" hidden>
+            <p class="text-sm tracking-widest leading-relaxed">門還沒開。</p>
+            <p class="mt-2 text-xs text-stone-500 font-sans tracking-widest">開了會在會員中心說，先去別的地方打工吧。</p>
+            <a href="member.html" class="inline-block mt-5 text-xs font-sans tracking-widest border-b border-stone-300 pb-1">回會員・我</a>
+        </section>
+
+        <div id="main" hidden>
+            <div class="text-center mb-5">
+                <span class="text-xs font-sans tracking-widest text-wabi-accent block mb-2">GATE RUSH</span>
+                <h1 class="text-3xl font-light text-wabi-dark tracking-widest">門・衝</h1>
+                <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">手指左右滑，帶小隊穿過數字門。<br>人越衝越多，打殭屍、開武器箱、打倒魔王。</p>
+            </div>
+            <div class="mcwrap"><canvas id="cv" aria-label="門・衝"></canvas></div>
+            <div class="trial mt-5" id="trial"></div>
+            <p class="mt-5 text-[11px] text-stone-400 font-sans tracking-widest leading-relaxed text-center">畫面、角色、音效：Kenney（kenney.nl），CC0。<br>遊戲幣只在網站裡用，不能儲值，也不能換成現金或獎品。</p>
+        </div>
+    </main>
+
+    <script>
+    (function () {
+        const $ = id => document.getElementById(id);
+        const OPEN = false;   // 使用者說「上線」才改 true（也要在會員中心加入口、接排行榜）
+        const PREVIEW = /[?&]preview\b/.test(location.search);
+        if (!OPEN && !PREVIEW) { $('gate').hidden = false; return; }
+        const REAL = OPEN && !PREVIEW;   // 正式：升級用錢包的錢、工資進共用錢包（earned.gate）
+        $('main').hidden = false;
+        window.MC = { real: REAL, preview: PREVIEW };
+        if (PREVIEW) {
+            $('trial').innerHTML = '試玩版：用試玩錢包（存在這支手機），不進真的錢包、不記錄。<br><button type="button" id="addTrial">試玩錢包加 $50,000</button>';
+            $('addTrial').onclick = () => { window.MCgame && MCgame.addTrial(50000); window.showToast && showToast('試玩錢包加了 $50,000'); };
+        } else $('trial').textContent = '工資進共用錢包；升級用錢包的錢買，跟著 LINE 帳號走。關卡進度只存在這支手機，換手機要從第 1 關打起。';
+        const s = document.createElement('script'); s.src = 'assets/menchong/game.js?v=20261218a'; document.body.appendChild(s);
+    })();
+    </script>
+</body>
+
+</html>
