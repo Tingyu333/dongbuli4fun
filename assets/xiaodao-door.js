@@ -912,6 +912,9 @@
         if (lv >= 10) {
           // 私人棧橋（跟島上、屋內一樣的形狀）：從步道（i 10.1）往東一條直直的長棧橋（j 19.45～19.85），最後一塊平台（寬一倍）；平台四角四根燈柱；白色小艇靠在平台南邊
           const P0 = B1, P1 = 12.5, J0 = 19.45, J1 = 19.85, DZ = 1.4, TA = P1, TB = 13.6, TJ0 = 19.25, TJ1 = 20.05;
+          if (opt.guestBoat) { const bi0 = 10.5, bi1 = 12.0, bj0 = 17.1, bj1 = 17.6, hull = [iso(bi0, bj0, 0), iso(bi1 - .35, bj0, 0), iso(bi1, (bj0 + bj1) / 2, 0), iso(bi1 - .35, bj1, 0), iso(bi0, bj1, 0)];   // 作客那天：客人的船靠在公共步道東邊、長棧橋北邊的水上（第四段審稿：原本在平台後面被四根燈柱穿過；比棧橋先畫，棧橋在前面；白船身、紅腰線、小小的藍篷），一條繩子綁在步道邊
+            q(hull.map(([a, b]) => [a, b + 3]), '#e9e6de'); q(hull.map(([a, b]) => [a, b + 1.5]), '#a8473c'); q(hull.map(([a, b]) => [a, b - 1]), '#f6f4ef'); top(bi0 + .2, bj0 + .1, bi1 - .5, bj1 - .1, 1.2, '#c49a6c'); box(bi0 + .4, bj0 + .12, bi0 + 1.0, bj1 - .12, 1, 4, '#45557a', '#2f4166', '#5a6a8a');
+            { const [a0, b0] = iso(10.12, 17.35, 1), [a1, b1] = iso(bi0 + .05, 17.35, 2); for (let k = 0; k <= 5; k++) P(a0 + (a1 - a0) * k / 5, b0 + (b1 - b0) * k / 5 + Math.sin(k / 5 * Math.PI), '#c9b48a'); } }
           for (let i = P0 + .3; i < P1; i += .8) [J0 + .05, J1 - .05].forEach(j => box(i - .05, j - .05, i + .05, j + .05, -6, DZ, '#4a3020', '#3e2818'));
           for (let i = TA + .1; i <= TB; i += .5) [TJ0 + .05, TJ1 - .05].forEach(j => box(i - .05, j - .05, i + .05, j + .05, -6, DZ, '#4a3020', '#3e2818'));
           q([iso(P0, J1 + .12, -.5), iso(TA, J1 + .12, -.5), iso(TA, J1 + .4, -.5), iso(P0, J1 + .4, -.5)], 'rgba(20,40,60,.22)');
@@ -920,8 +923,6 @@
           { const bi0 = 11.8, bi1 = 13.7, bj0 = 20.3, bj1 = 20.9, hull = [iso(bi0, bj0, 0), iso(bi1 - .4, bj0, 0), iso(bi1, (bj0 + bj1) / 2, 0), iso(bi1 - .4, bj1, 0), iso(bi0, bj1, 0)];
             q(hull.map(([a, b]) => [a, b + 3]), '#e9e6de'); q(hull.map(([a, b]) => [a, b + 1.5]), '#2f4166'); q(hull.map(([a, b]) => [a, b - 1]), '#f6f4ef'); top(bi0 + .2, bj0 + .12, bi1 - .6, bj1 - .12, 1.2, '#b07f50'); box(bi0 + .5, bj0 + .15, bi0 + 1.3, bj1 - .15, 1, 4.5, '#f6f4ef', '#dedad1', '#cfe6ef');
             const [a0, b0] = iso(13.2, TJ1, DZ + 2), [a1, b1] = iso(13.0, bj0 + .12, 2); for (let k = 0; k <= 8; k++) P(a0 + (a1 - a0) * k / 8, b0 + (b1 - b0) * k / 8 + Math.sin(k / 8 * Math.PI), '#c9b48a'); }
-          if (opt.guestBoat) { const bi0 = 11.7, bi1 = 13.5, bj0 = 18.5, bj1 = 19.05, hull = [iso(bi0, bj0, 0), iso(bi1 - .35, bj0, 0), iso(bi1, (bj0 + bj1) / 2, 0), iso(bi1 - .35, bj1, 0), iso(bi0, bj1, 0)];   // 作客那天：客人的船靠在平台北邊（白船身、一條朱紅腰線、小小的藍篷）
-            q(hull.map(([a, b]) => [a, b + 3]), '#e9e6de'); q(hull.map(([a, b]) => [a, b + 1.5]), '#a8473c'); q(hull.map(([a, b]) => [a, b - 1]), '#f6f4ef'); top(bi0 + .2, bj0 + .1, bi1 - .5, bj1 - .1, 1.2, '#c49a6c'); box(bi0 + .4, bj0 + .12, bi0 + 1.0, bj1 - .12, 1, 4, '#45557a', '#2f4166', '#5a6a8a'); }
           const lampP = (i, j) => { box(i - .04, j - .04, i + .04, j + .04, DZ, DZ + 9, '#3d4246', '#2e3236'); box(i - .1, j - .1, i + .1, j + .1, DZ + 9, DZ + 11, night ? '#ffe3a0' : '#e9dfc8', night ? '#f0c878' : '#d6ccb4'); box(i - .12, j - .12, i + .12, j + .12, DZ + 11, DZ + 11.6, '#3d4246');
             if (night) emit.push(() => { const [a, b] = iso(i, j, DZ + 10); glow(a, b, 9, '255,214,150', .5); const [wa, wb] = iso(i, j + .9, 0); x.save(); x.globalAlpha = .5; x.fillStyle = '#ffd98a'; for (let k = 0; k < 5; k++) x.fillRect(Math.round(wa) - 2 + (k % 2), Math.round(wb) + k * 2, 3 - (k % 2), 1); x.restore(); }); };
           [[TA + .1, TJ0 + .1], [TB - .1, TJ0 + .1], [TA + .1, TJ1 - .1], [TB - .1, TJ1 - .1]].forEach(([i, j]) => lampP(i, j));   // 只留平台四角（第一段審稿：燈柱減半、不壓到小艇）
@@ -1017,8 +1018,8 @@
       const [a, b] = iso(9.92, 15.4, 1.2), A = Math.round(a * 2) / 2, Bq = Math.round(b * 2) / 2;
       if (opt.walker.who && opt.walker.who !== 'none') { guest(x, opt.walker.who, A, Bq); spot('walker', [a - 6, b - 17, 12, 18]); }
       else { const P2 = (u, v, c, w = 1, h = 1) => { x.fillStyle = c; x.fillRect(Math.round(a + u), Math.round(b + v), w, h); };
-        for (let v = -14; v <= -9; v++) { const hw = Math.round(Math.sqrt(Math.max(0, 1 - ((v + 9) / 5.5) ** 2)) * 6); P2(-hw, v, '#7a2e38', hw * 2 + 1, 1); if (v === -9) for (let u = -hw; u <= hw; u += 2) P2(u, v + 1, '#5e2029'); }
-        P2(0, -15, '#3d4246', 1, 1); P2(0, -9, '#3d4246', 1, 8); P2(-1, -1, '#3d4246', 2, 1);   // 傘：酒紅傘面、傘柄
+        for (let v = -11; v <= -8; v++) { const hw = Math.round(Math.sqrt(Math.max(0, 1 - ((v + 8) / 3.5) ** 2)) * 4), sx = 3 + Math.round((v + 11) * .5); P2(sx - hw, v, '#7a2e38', hw * 2 + 1, 1); if (v === -8) for (let u = -hw; u <= hw; u += 2) P2(sx + u, v + 1, '#5e2029'); }
+        P2(3, -12, '#3d4246', 1, 1); for (let k = 0; k < 7; k++) P2(4 - Math.round(k * .6), -7 + k, '#3d4246');   /* 傘縮小、往後斜（第四段審稿：原本一把大傘像蓋住一個人；這裡本來就沒有人，只有傘和鞋） */
         P2(-4, 0, '#2a2622', 3, 1); P2(2, 0, '#2a2622', 3, 1); P2(-4, -1, '#5a4a3e', 2, 1); P2(2, -1, '#5a4a3e', 2, 1);   // 一雙鞋
         spot('walker', [a - 7, b - 15, 14, 16]); }
     }

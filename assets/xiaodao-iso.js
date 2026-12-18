@@ -1339,11 +1339,11 @@
         if (gx < 1 || gx >= nW - 1 || dz < 1 || dz > hZ - 1) return '#a8862e'; if (gx < 2 || gx >= nW - 2 || dz < 2 || dz > hZ - 2) return '#c9a24a';
         const PAPER = '#f3ead6', INK = '#5a4632', cx = gx - 2, iw = nW - 4, row = dz >= 9 ? 0 : 1, g0 = row === 0 ? 10 : 3;
         if (dz >= g0 - 1 && dz < g0) return '#8a7a5a';   // 地平線（上下兩條）
-        const W = [[3, 3, 4, 4, 5], [4, 5, 5, 6, 6]][row], gap = 1, dzb = dz - g0;
+        const W = [[5, 3, 3, 4, 4], [4, 4, 5, 5, 5]][row], gap = 2, dzb = dz - g0;   // 第四段審稿：房子之間空兩顆（牆是兩顆一階）、帳篷五顆寬，數得出十棟
         let at = Math.floor((iw - W.reduce((a, b) => a + b, 0) - gap * 4) / 2), n = -1, fx = 0; for (let q = 0; q < 5; q++) { if (cx >= at && cx < at + W[q]) { n = row * 5 + q; fx = cx - at; } at += W[q] + gap; }
         if (n < 0 || dzb < 0) return PAPER;
         const w = W[n % 5], c = (w - 1) / 2, d = Math.abs(fx - c);
-        if (n === 0) return dzb < 3 - d * 1.6 ? INK : PAPER;   // 帳篷
+        if (n === 0) return dzb < 3.2 - d * 1.3 ? INK : PAPER;   // 帳篷：三角形
         const BH = [0, 2, 2, 3, 3, 3, 3, 4, 4, 4][n], RH = [0, 2, 2, 2, 3, 2, 3, 1, 1, 1][n];
         if (n === 9) { if (dzb < BH) return (dzb >= 2 && dzb < 3 && fx % 2 === 1 && fx < w - 1) ? '#e8dcc0' : INK; if (dzb < BH + 1 && d < 2.6) return INK; if (dzb < BH + 2.6 && fx === Math.floor(c)) return '#c9a24a'; return PAPER; }   // 絆・大宅：一排窗、正中山牆、頂上金色小旗
         if (n === 8 && fx < 2 && dzb < BH + 2) return INK;   // 有塔樓的那棟
@@ -6686,12 +6686,12 @@
     if (headCache9[who]) return headCache9[who];
     const hc = document.createElement('canvas'); hc.width = 32; hc.height = 32; const hx = hc.getContext('2d'); hx.imageSmoothingEnabled = false;
     if (who === 'none') {   // 第四段：沒選頭像的朋友，畫一個灰色剪影（頭＋肩膀）
-      hx.fillStyle = '#8e8478'; for (let yy = -5; yy <= 5; yy++) for (let xx = -5; xx <= 5; xx++) if (xx * xx + yy * yy <= 20) hx.fillRect(16 + xx, 18 + yy, 1, 1);
-      for (let yy = 0; yy < 4; yy++) hx.fillRect(16 - 5 - yy, 23 + yy, 11 + yy * 2, 1);
+      hx.fillStyle = '#8e8478'; for (let yy = -3; yy <= 3; yy++) for (let xx = -3; xx <= 3; xx++) if (xx * xx + yy * yy <= 10) hx.fillRect(16 + xx, 20 + yy, 1, 1);   /* 第四段審稿：縮小，頭頂不超出畫框 */
+      for (let yy = 0; yy < 3; yy++) hx.fillRect(16 - 3 - yy, 24 + yy, 7 + yy * 2, 1);
     } else if (root.XiaodaoDoor) try { root.XiaodaoDoor.guest(hx, who, 16, 30); } catch (e) { }
     return (headCache9[who] = hc);
   }
-  const STAMP9 = n => { const c = n % 4, rw = Math.floor(n / 4); return { j0: [4.9, 9.0, 11.3, 13.6][c], z0: 25 - rw * 17 }; };   // 蓋章牆一幅的位置（一幅 1.8 格寬、13 顆高，左右上下都留空）：避開西邊那道大樓梯（j 4 以前）和往大宅客房的門（j 7.4～8.6）
+  const STAMP9 = n => { const c = n % 4, rw = Math.floor(n / 4); return { j0: [13.6, 11.3, 9.0, 4.9][c], z0: 25 - rw * 17 }; };   // 第四段審稿：上排由左到右（畫面左邊是 j 大的那頭）填滿再填下排   // 蓋章牆一幅的位置（一幅 1.8 格寬、13 顆高，左右上下都留空）：避開西邊那道大樓梯（j 4 以前）和往大宅客房的門（j 7.4～8.6）
   MX.wall9 = function (o) {
     const { night, r, q, x, onN, onWl, iso } = o, R2 = (at, b0, b1, z0, z1, c) => q([at(b0, z0), at(b1, z0), at(b1, z1), at(b0, z1)], c);
     if (r.nDoor) {   // 圖書室北牆東段的門（往南翼北面的主人玄關）：深色木門框、兩扇木門、黃銅門把；門楣上一塊小小的「藏書」木牌
@@ -6750,7 +6750,7 @@
       [[m - 1.4, m - .18], [m + .18, m + 1.4]].forEach(([b0, b1]) => { R2(onN, b0, b1, 1.4, 7.8, '#6e4528'); R2(onN, b0, b1, 9.2, 16.6, '#6e4528'); R2(onN, b0 + .06, b1 - .06, 9.8, 16, '#7c5230'); });
       R2(onN, m - .25, m - .12, 7.6, 10.8, '#d4b04a'); R2(onN, m + .12, m + .25, 7.6, 10.8, '#d4b04a');
       { q([iso(G0, 0, GZ), iso(G1, 0, GZ), iso(G1, GD, GZ), iso(G0, GD, GZ)], '#e9e3d6'); q([iso(G0, 0, GZ - 3), iso(G1, 0, GZ - 3), iso(G1, GD, GZ - 2.6), iso(G0, GD, GZ - 2.6)], 'rgba(60,40,20,.12)'); q([iso(G0, GD, GZ - 2.6), iso(G1, GD, GZ - 2.6), iso(G1, GD, GZ), iso(G0, GD, GZ)], '#cbbfa8'); q([iso(G0, GD, GZ - 2.6), iso(G1, GD, GZ - 2.6), iso(G1, GD, GZ - 2), iso(G0, GD, GZ - 2)], '#a89e8a'); q([iso(G0, GD, GZ - .4), iso(G1, GD, GZ - .4), iso(G1, GD, GZ), iso(G0, GD, GZ)], '#e6dcc6');
-        for (let i = G0 + .5; i < G1; i += 1.2) { if (Math.abs(i - m) < 2) continue; q([iso(i - .1, 0, GZ - 8), iso(i + .1, 0, GZ - 8), iso(i + .1, GD - .05, GZ - 2.6), iso(i - .1, GD - .05, GZ - 2.6)], '#bdb3a0'); q([iso(i + .1, 0, GZ - 8), iso(i + .1, 0, GZ - 7), iso(i + .1, GD - .05, GZ - 2.6), iso(i + .1, GD - .05, GZ - 3.4)], '#a89e8a'); } }   // 托架（大門正上方那段不放）
+        for (let i = G0 + .5; i < G1; i += 1.2) { if (Math.abs(i - m) < 2) continue; q([iso(i - .15, 0, GZ - 9), iso(i + .15, 0, GZ - 9), iso(i + .15, GD - .05, GZ - 2.6), iso(i - .15, GD - .05, GZ - 2.6)], '#9a8a70'); q([iso(i + .15, 0, GZ - 9), iso(i + .15, 0, GZ - 7.6), iso(i + .15, GD - .05, GZ - 2.6), iso(i + .15, GD - .05, GZ - 3.6)], '#7d6f58'); q([iso(i - .17, GD - .08, GZ - 2.9), iso(i + .17, GD - .08, GZ - 2.9), iso(i + .17, GD - .02, GZ - 2.6), iso(i - .17, GD - .02, GZ - 2.6)], '#c9a24a'); } }   // 托架（大門正上方那段不放；第四段審稿：加寬、加深，頂上一條金邊）
       // 迴廊上面：金框朱色「絆」匾（手點的像素字，跟外觀同一個）、兩側壁燈（白天看得到黃銅燈座、奶白燈罩）
       R2(onN, m - 1.2, m + 1.2, 33.4, 43.8, '#c9a24a'); R2(onN, m - 1.05, m + 1.05, 34, 43.2, '#b33a2f');
       { const uL = m - 11 / 24; KIZUNA.forEach((row, rr) => [...row].forEach((ch, cc) => { if (ch !== 'X') return; const [a, b] = onN(uL + (cc + .5) / TW, 42.6 - rr); x.fillStyle = '#f6efe0'; x.fillRect(Math.floor(a), Math.floor(b), 1, 1); })); }
@@ -6759,7 +6759,7 @@
       // 西牆：蓋章牆（一人一幅小肖像；第二段審稿：框分開、實線金框，朱色小印在畫面右下，每幅上面一盞黃銅畫燈，晚上照亮畫）
       const RQ = (xx, at, b0, b1, z0, z1, c) => poly(xx, [at(b0, z0), at(b1, z0), at(b1, z1), at(b0, z1)], c);
       Array.from({ length: 8 }, (_, n) => STAMPS9()[n] || null).forEach((k, n) => { const { j0, z0 } = STAMP9(n), j1 = j0 + 1.8, hc = k ? head9(k) : null;   // 沒人的框空著（米白襯紙，等下一位朋友）
-        const paint = (xx, lit) => { RQ(xx, onWl, j0, j1, z0, z0 + 13, '#a8862e'); RQ(xx, onWl, j0 + .06, j1 - .06, z0 + .5, z0 + 12.5, '#c9a24a'); RQ(xx, onWl, j0 + .16, j1 - .16, z0 + 1.2, z0 + 11.8, lit ? '#f6ead0' : '#efe6d2');
+        const paint = (xx, lit) => { RQ(xx, onWl, j0, j1, z0, z0 + 13, '#a8862e'); RQ(xx, onWl, j0 + .06, j1 - .06, z0 + .5, z0 + 12.5, '#c9a24a'); RQ(xx, onWl, j0 + .16, j1 - .16, z0 + 1.2, z0 + 11.8, lit ? '#f6ead0' : '#efe6d2'); [z0 + .9, z0 + 12.1].forEach(zz => { const [la, lb] = onWl(j0 + .08, zz), [lc, ld] = onWl(j1 - .08, zz); line(xx, la, lb, lc, ld, '#c9a24a'); });   /* 斜邊金線畫成實線（第四段審稿：原本一格亮一格暗像鏈子） */
           if (!hc) return; const [a, b] = onWl((j0 + j1) / 2, z0 + 1.6); xx.drawImage(hc, 9, 13, 14, 13, Math.round(a) - 7, Math.round(b) - 13, 14, 13);
           const [sa, sb] = onWl(j0 + .42, z0 + 3.4); xx.fillStyle = '#b33a2f'; xx.fillRect(Math.round(sa) - 1, Math.round(sb), 3, 3); xx.fillStyle = '#e8b8a8'; xx.fillRect(Math.round(sa), Math.round(sb) + 1, 1, 1); };
         paint(x, false);

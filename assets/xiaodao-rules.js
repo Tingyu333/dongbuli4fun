@@ -512,7 +512,7 @@
     lb1: { name: '卡片目錄櫃', cat: '宅邸', m9: 1, tier: '高級', note: '每張卡片都寫了書放在哪，書都不在那', w: 2, h: 1, kind: 'wall', price: 9800, colors: [{ n: '胡桃木', sw: '#6e4528' }] },
     lb2: { name: '閱覽長桌', cat: '宅邸', m9: 1, tier: '高級', note: '晚上會亮。黃銅小燈一盞一盞開，開完就累了', w: 4, h: 2, kind: 'two', price: 16800, colors: [{ n: '胡桃木', sw: '#6e4528' }] },
     lb3: { name: '書堆邊几', cat: '宅邸', m9: 1, tier: '平價', note: '疊到剛好放得下一杯茶，所以一本都不能抽出來看', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '彩色書背', sw: '#a8473c' }] },
-    bq1: { name: '十二人宴會長桌', cat: '宅邸', m9: 1, tier: '豪華', note: '連椅子一套。座位卡寫了十二個名字，有九張寫浣熊大王', w: 8, h: 3, kind: 'two', price: 48000, colors: [{ n: '白桌巾', sw: '#f6f3ec' }, { n: '酒紅桌巾', sw: '#7a2e38' }] },
+    bq1: { name: '十二人宴會長桌', cat: '宅邸', m9: 1, tier: '豪華', note: '連椅子一套。座位卡寫好了十二個名字，有十一張寫「待定」', w: 8, h: 3, kind: 'two', price: 48000, colors: [{ n: '白桌巾', sw: '#f6f3ec' }, { n: '酒紅桌巾', sw: '#7a2e38' }] },
     bq2: { name: '香檳塔', cat: '宅邸', m9: 1, tier: '豪華', thumbZ: 3, note: '晚上會亮。疊了一個下午，乾杯三秒', w: 1, h: 1, kind: 'one', price: 26800, colors: [{ n: '香檳金', sw: '#e6cc86' }] },
     bq3: { name: '銀蓋餐車', cat: '宅邸', m9: 1, tier: '高級', note: '銀蓋子一掀開，裡面是另一個比較小的銀蓋子', w: 1, h: 2, kind: 'two', price: 8800, colors: [{ n: '銀', sw: '#c3c8c9' }] },
     bq4: { name: '宴會花藝台', cat: '宅邸', m9: 1, tier: '平價', note: '花比客人先到，也比客人先走', w: 1, h: 1, kind: 'one', price: 3800, colors: [{ n: '白玫瑰', sw: '#f3efe6' }, { n: '紅玫瑰', sw: '#b8324a' }] },

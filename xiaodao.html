@@ -30,13 +30,13 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261218g"></script>
+    <script src="assets/xiaodao-rules.js?v=20261218h"></script>
     <script src="assets/xiaodao-draw.js?v=20261218d"></script>
     <script src="assets/xiaodao-fx.js?v=20261218d"></script>
-    <script src="assets/xiaodao-room.js?v=20261218f"></script>
+    <script src="assets/xiaodao-room.js?v=20261218h"></script>
     <script src="assets/xiaodao-staff.js?v=20261217o"></script>
-    <script src="assets/xiaodao-iso.js?v=20261218g"></script>
-    <script src="assets/xiaodao-door.js?v=20261218g"></script>
+    <script src="assets/xiaodao-iso.js?v=20261218h"></script>
+    <script src="assets/xiaodao-door.js?v=20261218h"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -315,7 +315,7 @@
         /* 拾「絆・大宅」蓋完了（2026-12-18）：直書十欄（由右到左：帳篷 → 絆・大宅），每欄下面蓋好的日期；最下面朱色大印「絆」 */
         .up-done { display: flex; flex-direction: row-reverse; justify-content: center; margin: 14px 0 10px; }
         .ud-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 140px; padding: 6px 3px; border-left: 1px solid rgb(var(--wabi-sub)); }   /* 一欄上面名字、下面日期（第一版整欄直書，名字和日期並排，十欄塞不進 375 寬） */
-        .ud-col:first-child { border-left: 0; }
+        .ud-col:first-child { border-right: 1px solid rgb(var(--wabi-sub)); }   /* 最右邊「帳篷」外側也一條線，兩邊對稱（第四段審稿） */
         .ud-col b { writing-mode: vertical-rl; font-family: 'Noto Serif TC', serif; font-weight: 600; font-size: 13px; letter-spacing: .12em; }
         .ud-col:last-child b { font-weight: 800; }
         .ud-col i { writing-mode: vertical-rl; font-style: normal; font-size: 10px; letter-spacing: .02em; color: rgb(var(--wabi-accent)); }
@@ -2416,7 +2416,7 @@
                 if (c === 'guest') return (GUEST_LINES[(Number(b) || 0) % GUEST_LINES.length])(String(a || '旅人'));   // 拜訪小島第二階段：有人來蓋章（畫的時候整行會過 esc）
                 if (c === 'guests') { const n = Number(a) || 1; return n === 1 ? '後來又來了一位朋友。' : n <= 4 ? `今天陸續又來了 ${n} 位朋友。` : `今天陸續又來了 ${n} 位朋友，門口都被踩出一條路了。`; }
                 if (c === 'sleep1') return '有朋友住下來了。冰箱裡的布丁，今晚是最後一次見面。';
-                if (c === 'wall1') return `大廳的牆上多了一幅${String(a || '旅人')}。他站在畫前面拍了十張照片。`;   // 拾：第一次有朋友被掛上蓋章牆（2026-12-18，後端在客人蓋章時寫；畫的時候整行會過 esc）
+                if (c === 'wall1') return `大廳的牆上多了一幅${String(a || '旅人')}。本人來看過，站在畫前面拍了十張照片。`;   // 拾：第一次有朋友被掛上蓋章牆（2026-12-18，後端在客人蓋章時寫；畫的時候整行會過 esc）
                 if (c === 'nobed') return '有朋友想住下來，可是客房沒有床，只好回家了。';   // 捌：朋友蓋了章、兩間客房都沒有床（一天最多一次）   // 捌：第一次有朋友住在客房（後端在客人蓋章時寫）
                 if (c === 'plot1') return '買下第一塊地。海岸線往外長了一點，螃蟹好像有點不爽。';
                 if (c === 'resortok') return '內灣南岸的空地，可以插陽傘了。';   // 度假村的條件第一次湊齊（2026-12-07）

@@ -258,7 +258,7 @@
     gr1: (R, w, h) => { R(0, 2, w, h - 4, '#c9a24a'); R(2, 4, w - 4, h - 8, '#f3ead6'); for (let k = 0; k < 10; k++) R(3 + (k % 5) * 5, 5 + Math.floor(k / 5) * 4, 3, 2, k === 9 ? '#6f9a8a' : '#8a5a36'); },
     gr2: (R, w, h, sw) => { R(3, 3, 14, 14, shade(sw, -.08)); R(5, 5, 10, 10, sw); R(7, 7, 6, 6, shade(sw, -.15)); R(8, 6, 4, 2, '#e6cc86'); R(2, 13, 4, 4, shade(sw, -.3)); },
     gr3: (R, w, h) => { const c = (w - 1) / 2; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dx = x - c, dy = y - c, r = Math.hypot(dx, dy); if (r > c) continue; const a = Math.atan2(dy, dx), k8 = a / (Math.PI / 4), fr = Math.abs(k8 - Math.round(k8)), main = Math.round(k8) % 2 === 0, st = r < (main ? c * .78 : c * .5) * (1 - fr * 2.4) + 1;
-      R(x, y, 1, 1, r > c - 2 ? '#5a5f63' : r > c - 4 ? '#c9a24a' : st ? (main && Math.round(k8) === -2 ? '#b33a2f' : main ? '#c9a24a' : '#8e9396') : '#f3efe6'); } },
+      R(x, y, 1, 1, r > c - 2 ? '#5a5f63' : r > c - 4 ? '#c9a24a' : st ? (main && Math.round(k8) === -2 ? '#f6d872' : main ? '#c9a24a' : '#8e9396')   /* 北尖亮金（第四段審稿：朱色只給三樣） */ : '#f3efe6'); } },
     gr4: (R, w, h, sw) => { R(1, 1, 8, 7, sw); R(3, 2, 4, 3, '#f6f1e4'); R(4, 5, 2, 2, '#c9a24a'); R(1, 0, 8, 1, shade(sw, .15)); },
     gr5: (R, w, h, sw) => { R(2, 2, 6, 6, sw); R(3, 3, 4, 4, '#3a3028'); [[3, 3, '#2f4166'], [5, 4, '#7a2e38'], [4, 5, '#d4a83c']].forEach(([x, y, c]) => R(x, y, 1, 1, c)); },
     dn1: (R, w, h, sw) => { R(15, 0, 10, 8, '#5a3424'); R(17, 1, 6, 5, '#7a4a34'); R(15, 22, 10, 8, '#5a3424'); R(17, 24, 6, 5, '#7a4a34'); R(2, 8, 36, 14, sw); R(4, 10, 32, 10, '#c9a24a'); R(5, 11, 30, 8, '#6e2430'); R(18, 14, 4, 2, '#f3ead6'); R(8, 13, 5, 4, '#f3efe6'); R(28, 15, 4, 3, '#f3efe6'); },

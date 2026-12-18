@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：bcf1c53db0（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'bcf1c53db0';
+// 版本：81f5fab540（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '81f5fab540';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -516,7 +516,7 @@ var XIAODAO_RULES_VER = 'bcf1c53db0';
     lb1: { name: '卡片目錄櫃', cat: '宅邸', m9: 1, tier: '高級', note: '每張卡片都寫了書放在哪，書都不在那', w: 2, h: 1, kind: 'wall', price: 9800, colors: [{ n: '胡桃木', sw: '#6e4528' }] },
     lb2: { name: '閱覽長桌', cat: '宅邸', m9: 1, tier: '高級', note: '晚上會亮。黃銅小燈一盞一盞開，開完就累了', w: 4, h: 2, kind: 'two', price: 16800, colors: [{ n: '胡桃木', sw: '#6e4528' }] },
     lb3: { name: '書堆邊几', cat: '宅邸', m9: 1, tier: '平價', note: '疊到剛好放得下一杯茶，所以一本都不能抽出來看', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '彩色書背', sw: '#a8473c' }] },
-    bq1: { name: '十二人宴會長桌', cat: '宅邸', m9: 1, tier: '豪華', note: '連椅子一套。座位卡寫了十二個名字，有九張寫浣熊大王', w: 8, h: 3, kind: 'two', price: 48000, colors: [{ n: '白桌巾', sw: '#f6f3ec' }, { n: '酒紅桌巾', sw: '#7a2e38' }] },
+    bq1: { name: '十二人宴會長桌', cat: '宅邸', m9: 1, tier: '豪華', note: '連椅子一套。座位卡寫好了十二個名字，有十一張寫「待定」', w: 8, h: 3, kind: 'two', price: 48000, colors: [{ n: '白桌巾', sw: '#f6f3ec' }, { n: '酒紅桌巾', sw: '#7a2e38' }] },
     bq2: { name: '香檳塔', cat: '宅邸', m9: 1, tier: '豪華', thumbZ: 3, note: '晚上會亮。疊了一個下午，乾杯三秒', w: 1, h: 1, kind: 'one', price: 26800, colors: [{ n: '香檳金', sw: '#e6cc86' }] },
     bq3: { name: '銀蓋餐車', cat: '宅邸', m9: 1, tier: '高級', note: '銀蓋子一掀開，裡面是另一個比較小的銀蓋子', w: 1, h: 2, kind: 'two', price: 8800, colors: [{ n: '銀', sw: '#c3c8c9' }] },
     bq4: { name: '宴會花藝台', cat: '宅邸', m9: 1, tier: '平價', note: '花比客人先到，也比客人先走', w: 1, h: 1, kind: 'one', price: 3800, colors: [{ n: '白玫瑰', sw: '#f3efe6' }, { n: '紅玫瑰', sw: '#b8324a' }] },
