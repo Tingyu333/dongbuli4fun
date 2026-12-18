@@ -1130,7 +1130,7 @@ Evan 要的：跟一般家具一樣全年都賣（不是季節限定），商店
 - **測試**：模擬的 Apps Script（`/home/claude/work/visit/test_screen.js`，11 項）：清單內容（11 款）、三款拿掉了、沒開賣擋「還沒開賣」、試玩名單買得到並扣錢、名單拿掉後新的買不了但舊的還在、`SCREEN_OPEN` 打開誰都能買、豪華的照舊要先有豪華的家。截圖腳本在 `/home/claude/work/screen/`，定稿截圖 `/home/claude/work/screen/review3/`（9 款）、`review5/`（新兩款）。
 - 後端版本 `2026-12-07e`：`Code.gs` 和 `XiaodaoRules.gs` 兩個都要重貼。
 
-## 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08 接進遊戲；**陸 2026-12-10 18:06 開放**，`HOUSE_OPEN_MAX = 6`（`xiaodao.html`、`Code.gs` 兩個一樣）；柒還沒開放，要開改 7、要下架陸改回 5）
+## 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08 接進遊戲；**陸 2026-12-10 18:06 開放**；**柒 2026-12-18 19:49 開放**（使用者說「上線」），`HOUSE_OPEN_MAX = 7`（`xiaodao.html`、`Code.gs` 兩個一樣）；要下架柒改回 6、陸也下架改 5）
 
 企劃、樣張在 `docs/plans/jiayuan/mansion/`（`mansion.md`；樣張 `mansion-stages.html`、`mansion-door.html`、`mansion-iso.html`）。
 
@@ -1442,3 +1442,10 @@ Evan 要的：跟一般家具一樣全年都賣（不是季節限定），商店
   - 第三段審稿：新家具分類合成「宅邸」（玖）、「大宅」（拾）；五句說明換掉；十階紀念框、羅盤、蛋殼吊椅、雕像、望遠鏡、合夥人書桌、玻璃櫃、銀蓋、釣竿重畫（細節在企劃第九節）；宴會廳兩盞水晶燈拉長鏈子、靠近一點，大廳的大水晶燈貼天花板；拾的家門口信箱、小桌往南挪一格，晚上大宅東翼的窗也用 `litLater`（不再蓋到信箱）。
   - 預覽工具：`__xiaodao.wall(list)`（給訪客簿那種資料，換蓋章牆）。
 - **畫圖的工具**：`/home/claude/work/lv910/make_house910c.py`（照現在的 `house8.png` 加上南翼、大宅等，出四張圖和燈的名單），測試 `/home/claude/work/lv910/s1/test_s1.js`（49 項）、`/home/claude/work/lv910/s2/test_s2.js`（27 項）、`/home/claude/work/lv910/s3/test_s3.js`（36 項）、`/home/claude/work/lv910/s4/test_s4.js`（43 項，後端用 Apps Script 模擬）、舊存檔試算 `/home/claude/work/lv910/s2/refit.js`。
+
+
+## 家的柒上線（2026-12-18 19:49）
+
+- 使用者說「上線」。`HOUSE_OPEN_MAX` 前後端從 6 改 7（`xiaodao.html`、`Code.gs`），後端版本 `2026-12-18b`。柒的 21 件家具（`m7`）、苔庭、榻榻米・八疊跟著開。捌、玖、拾照舊關著（試玩名單、`?preview` 到 10）。
+- 同一次把 `xiaodao-lv910` 分支（玖、拾、暴富系列定稿、柒庭園放大和小溪）併回 main，那些照舊關著。
+- 更新・誌加一條。要下架：兩邊改回 6。
