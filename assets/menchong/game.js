@@ -533,7 +533,7 @@ function update(dt) {
     if (e.spikes) G.traps.push({ type: 'spikes', d: e.d, x0: e.spikes.x0, w: e.spikes.w || 150, ph: (e.d * 0.007) % 2 });
     if (e.crate) G.crates.push({ d: e.d, x: LANE[e.crate.lane], hp: e.crate.hp, max: e.crate.hp, metal: !!e.crate.metal, hitAt: -9 });
     // 殭屍群：一排 8 隻，一排一排往後排
-    if (e.zombies) for (let k = 0; k < e.zombies; k++) G.zombies.push({ d: e.d + Math.floor(k / ZROW) * ZGAP + rnd(-4, 4), x: ROAD_L + 16 + (k % ZROW) * 28.5 + rnd(-4, 4), hp: e.hp, bite: e.bite || 1, wob: Math.floor(Math.random() * 5), ph: Math.random() * TAU, hitAt: -9 });
+    if (e.zombies) for (let k = 0; k < e.zombies; k++) G.zombies.push({ d: e.d + Math.floor(k / ZROW) * ZGAP + rnd(-4, 4), x: ROAD_L + 16 + (k % ZROW) * 28.5 + rnd(-4, 4), hp: e.hp, bite: e.bite || 1, wob: Math.floor(Math.random() * 5), ph: Math.random() * TAU, hitAt: -9, sp: rnd(8, 26), dr: rnd(-12, 12), sw: rnd(4.5, 8.5) });
     if (e.barrels) e.barrels.forEach((x, i) => G.barrels.push({ d: e.d + 20 + i * 26, x, hp: 6, hitAt: -9 }));
     if (e.boss) { const B = G.L.boss; G.boss = { d: e.d, hp: B.hp, max: B.hp, x: MID, hitAt: -9, img: B.img, name: B.name, shoot: !!B.shoot, rate: B.rate || 1.6, fireAt: 0 }; }
   }
@@ -645,7 +645,12 @@ function update(dt) {
   for (const z of G.zombies) {
     if (z.dead) continue;
     const zy = scrY(z.d);
-    if (zy > SQUAD_Y - 300) { z.d -= 60 * dt; z.x += Math.sign(G.cx - z.x) * Math.min(Math.abs(G.cx - z.x), 40 * dt); }   // 遠的時候站著，近了才衝
+    if (zy > SQUAD_Y - 300) { z.d -= 60 * dt; z.x += Math.sign(G.cx - z.x) * Math.min(Math.abs(G.cx - z.x), 40 * dt); z.run = 1; }   // 近了就衝
+    else if (zy > -40) {   // 一進畫面就慢慢晃過來：每隻速度、方向不一樣，偶爾換方向；走不了多遠，不會晃進前面的門
+      z.d -= z.sp * dt; z.x += z.dr * dt;
+      if (z.x < ROAD_L + 14) z.dr = Math.abs(z.dr); else if (z.x > ROAD_R - 14) z.dr = -Math.abs(z.dr);
+      if (Math.random() < 0.6 * dt) z.dr = rnd(-12, 12);
+    }
     if (zy > SQUAD_Y - rad + 6 && Math.abs(z.x - G.cx) < rad + 8) {
       z.dead = true; fx(S.dirt, z.x, zy, { life: 0.3, s0: 0.6, s1: 1, a0: 0.8 });
       setN(G.n - z.bite);
@@ -989,7 +994,7 @@ function drawCrate(cr) {
 }
 function drawZombie(z) {
   const y = scrY(z.d); if (y < -40 || y > H + 40) return;
-  const f = Math.floor((Math.sin(now() * 7 + z.ph) + 1) * 2.49);   // 左右搖：預先轉好的 5 張
+  const f = Math.floor((Math.sin(now() * (z.run ? 11 : z.sw) + z.ph) + 1) * 2.49);   // 左右搖：預先轉好的 5 張，每隻搖的快慢不一樣，衝的時候搖更快
   const s = S.zombieV[f];
   c.drawImage(s.c, z.x - s.w / 2, y - s.h / 2, s.w, s.h);
   if (now() - z.hitAt < 0.06) { const w = S.zombieVW[f]; c.globalAlpha = 0.35; c.drawImage(w.c, z.x - w.w / 2, y - w.h / 2, w.w, w.h); c.globalAlpha = 1; }
