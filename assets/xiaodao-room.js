@@ -57,7 +57,21 @@
     ['#f4f6f8', '#ffffff', '#b8c2c8', (m, a, b, w, h, cx) => { m(cx - 2, b + h / 2 - 2, '#e8ecef', 4, 3); m(cx + 1, b + h / 2 - 3, '#e0442e'); }], ['#6b7368', '#8a928a', '#3d4a42', (m, a, b) => m(a + 4, b + 3, '#8a5a3a', 2, 2)], ['#fbfbf8', '#ffffff', '#c9c9c2'], ['#c48d2b', '#f6d77a', '#9a7a2a', (m, a, b, w, h, cx) => { m(cx - 3, b + 2, '#f6d77a', 7, 2); m(cx - 3, b + 1, '#f6d77a'); m(cx, b + 1, '#fff1b8'); m(cx + 3, b + 1, '#f6d77a'); }], ['#6e4528', '#8a5a36', '#4e3220']];
   const LIFT_PL = [['#c3c8c9', '#e1e5e6', '#8e9396'], ['#a8784a', '#c99a66', '#6e4528'], ['#d4a83c', '#f2d27a', '#9a7a2a'],
     ['#26282c', '#4a4f56', '#0c0d0f'], ['#ece8e0', '#f6f2ea', '#b8913a'], ['#cfe6ec', '#ffffff', '#6f787d'], ['#5e3c22', '#f6f0e0', '#4e3220'], ['#7d888e', '#c3ccd0', '#4a5358'], ['#f4f6f8', '#ffffff', '#9aa3a8'], ['#5e584c', '#a39a86', '#3d3a33'], ['#f4f4f0', '#ffffff', '#c9c9c2'], ['#7a1f2b', '#d4b05a', '#5e1620'], ['#4e3220', '#8a5a36', '#3d2a1a']];   // 第 3～12 款（2026-12-08）;
+  // 庭園的小溪（2026-12-18）：一格一格畫，碰到別段小溪那一邊不畫岸；同一排隔一格又是小溪 → 那一格是水＋石板橋；西邊兩格是錦鯉池 → 那兩格是石板暗渠（不算房子附的）
+  function brookFlat(B, r, bx, by, bw, bh, X0, Y0) {
+    const ALL = (r.block || []).filter(q => q[4] === 'brook'), gaps = ALL.flatMap(([x1, y1, w1, h1]) => ALL.filter(([x2, y2, w2, h2]) => h1 === 1 && h2 === 1 && y2 === y1 && x2 === x1 + w1 + 1).map(() => [x1 + w1, y1]));
+    const isW = (i, j) => ALL.some(([x2, y2, w2, h2]) => i >= x2 && i < x2 + w2 && j >= y2 && j < y2 + h2) || gaps.some(([gx, gy]) => gx === i && gy === j);
+    const cell = (i, j) => { const a = X0 + i * T, b = Y0 + j * T, n = isW(i, j - 1), s2 = isW(i, j + 1), w = isW(i - 1, j), e = isW(i + 1, j); B.R(a, b, T, T, '#8b8377');
+      const a0 = a + (w ? 0 : 2), a1 = a + T - (e ? 0 : 2), b0 = b + (n ? 0 : 2), b1 = b + T - (s2 ? 0 : 2); B.R(a0, b0, a1 - a0, b1 - b0, '#4a7c78'); B.R(a0, b0, a1 - a0, 1, '#3d6a66');
+      if (w || e) B.R(a + 2 + (i % 2) * 3, b + 5, 3, 1, '#6a9a92'); else B.R(a + 5, b + 2 + (j % 2) * 3, 1, 3, '#6a9a92');
+      [[a + 1, b + 1], [a + T - 2, b + T - 2]].forEach(([u, v], k) => { if ((k ? !s2 && !e : !n && !w)) B.P(u, v, '#a39b8e'); }); };
+    for (let j = by; j < by + bh; j++) for (let i = bx; i < bx + bw; i++) cell(i, j);
+    if (gaps.some(([gx, gy]) => gx === bx - 1 && gy === by)) { cell(bx - 1, by); const a = X0 + (bx - 1) * T, b = Y0 + by * T; B.R(a + 1, b - 1, T - 2, T + 2, '#b5ad9f'); B.R(a + 1, b - 1, T - 2, 1, '#c9c2b4'); B.R(a + 1, b + T, T - 2, 1, '#8b8377'); B.R(a + 1, b + 4, T - 2, 1, '#a39b8e'); }   // 石板橋
+    const KOI = (r.block || []).find(q => q[4] === 'koi');
+    if (KOI && bh === 1 && by >= KOI[1] && by < KOI[1] + KOI[3] && KOI[0] + KOI[2] < bx && bx - (KOI[0] + KOI[2]) <= 3) for (let i = KOI[0] + KOI[2]; i < bx; i++) { const a = X0 + i * T, b = Y0 + by * T; B.R(a, b + 2, T, T - 4, '#a39b8e'); B.R(a, b + 2, T, 1, '#b5ad9f'); B.R(a + T - 1, b + 3, 1, T - 6, '#4a7c78'); }   // 石板暗渠
+  }
   function fixture(B, kind, a, b, w, h, sty, west) {
+    if (kind === 'tourou') { const cx = a + Math.floor(w / 2), cy = b + Math.floor(h / 2); B.R(cx - 4, cy - 4, 8, 8, '#6f685e'); B.R(cx - 3, cy - 3, 6, 6, '#8b8377'); B.R(cx - 3, cy - 3, 3, 3, '#a39b8e'); B.R(cx - 1, cy - 1, 2, 2, '#ffd98a'); return; }   // 庭園房子附的小石燈（從上面看：笠、中間一點亮）
     if (fixture9(B, kind, a, b, w, h, west)) return;   // 玖、拾（2026-12-18）
     if (kind === 'lift') {   // 電梯（從正上方看）：頂全棟一樣是銀灰色（第一輪審稿：電梯井和電梯廂全棟只有一個），每一層換的是門和門框＝靠門口那一條（下緣）的顏色和花樣
       const P2 = LIFT_PL[sty] || LIFT_PL[0], hh = Math.round(h / 2), y0 = b + hh - 5, cx = a + Math.floor(w / 2), m = (x, y, c, ww = 1, hh2 = 1) => B.R(x, y, ww, hh2, c);
@@ -83,6 +97,7 @@
       if (kind === 'koi') for (let i = 0; i < w; i++) { const d = (i + .5 - w / 2) / (.6 * T), k = Math.round(6 * Math.exp(-d * d)); if (k < 1) continue; for (let t = 0; t < k; t++) { B.P(a + i, b + t, '#7a9a52'); B.P(a + i, b + h - 1 - t, '#7a9a52'); } B.P(a + i, b + k, wet[3]); B.P(a + i, b + h - 1 - k, wet[3]); }   // 小橋那裡南北往內收（葫蘆的腰，跟斜看、島上一樣）
       if (kind === 'koi') { const c0 = a + Math.floor(w / 2) - 3; B.R(c0, b + 2, 6, h - 4, '#9a6a40'); for (let j = b + 3; j < b + h - 2; j += 2) B.R(c0 + 1, j, 4, 1, '#a8784a'); B.R(c0, b + 2, 1, h - 4, '#c4462e'); B.R(c0 + 5, b + 2, 1, h - 4, '#c4462e'); for (let j = b + 2; j < b + h - 2; j += 6) { B.P(c0, j, '#8f2c23'); B.P(c0 + 5, j, '#8f2c23'); }
         [[a + 12, b + 14, 'k', 0], [a + w - 14, b + 10, 'g', 1], [a + w - 18, b + h - 12, 's', 0]].forEach(([u, v, t, fl]) => koiFlat((xx, yy, cc) => B.P(xx, yy, cc), u, v, t, fl)); }   // 小橋（朱色欄杆）、三條錦鯉
+      if (kind === 'koi') { const cx = a + w - 5, cy = b + 4; B.R(cx - 3, cy - 3, 6, 6, '#6f685e'); B.R(cx - 2, cy - 2, 4, 4, '#8b8377'); B.R(cx - 1, cy - 1, 2, 2, '#ffd98a'); }   // 池邊的小石燈（2026-12-18）
       if (kind === 'koi') for (let k = 0; k < 3; k++) for (let m = 0; m < 3 - k; m++) { const fl = '#7a9a52'; [[a + m, b + k], [a + w - 1 - m, b + k], [a + m, b + h - 1 - k], [a + w - 1 - m, b + h - 1 - k]].forEach(([u, v]) => B.P(u, v, fl)); }   // 四個角磨圓（跟斜看一樣是圓角的長方形）
       return; }
     if (kind === 'kare') { B.R(a, b, w, h, '#a39b8e'); for (let j = 1; j < h - 1; j++) B.R(a + 1, b + j, w - 2, 1, j % 2 ? '#cfc6b1' : '#ddd5c2');
@@ -426,7 +441,7 @@
       const pics = X.placedIn(s, r.id).filter(t => X.FURN[t.key].kind === 'pic' && !(X.picWest && X.picWest(t))).map(t => [t.at[0], t.at[0] + X.FURN[t.key].w]);
       { const n = Math.max(1, Math.floor((r.w + 2) / 6)), gap = (r.w - 2 * n) / (n + 1);   // 窗平均分佈（跟斜看一樣）
         if (X.level(s, 'house') > 1 && !r.open && !r.noWin && !r.seaWin) for (let k = 0; k < n; k++) { const c = gap + k * (2 + gap); if (!pics.some(([a, b]) => c < b + 0.5 && a < c + 2.5)) windowN(B, Math.round(r.x0 + c * T + 2), 2 * T - 4, night); } }
-      (r.block || []).forEach(([bx, by, bw, bh, kind]) => kind ? fixture(B, kind, r.x0 + bx * T, TOP + by * T, bw * T, bh * T, opt.lift != null ? opt.lift : X.liftOf ? X.liftOf(s, fi) : 0, bx === 0) : stairs(B, r.x0 + bx * T, TOP + by * T, bw * T, bh * T, opt.stair != null ? opt.stair : X.stairOf ? X.stairOf(s) : 0));
+      (r.block || []).forEach(([bx, by, bw, bh, kind]) => kind === 'brook' ? brookFlat(B, r, bx, by, bw, bh, r.x0, TOP) : kind ? fixture(B, kind, r.x0 + bx * T, TOP + by * T, bw * T, bh * T, opt.lift != null ? opt.lift : X.liftOf ? X.liftOf(s, fi) : 0, bx === 0) : stairs(B, r.x0 + bx * T, TOP + by * T, bw * T, bh * T, opt.stair != null ? opt.stair : X.stairOf ? X.stairOf(s) : 0));
     });
     // 牆：左右外牆、房間之間（中間留門）、下面（一樓客廳留大門）
     vWall(B, 0, 0, L.H - (fi === 0 ? 6 : 0)); vWall(B, L.W - 4, 0, L.H - (fi === 0 ? 6 : 0));

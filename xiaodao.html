@@ -30,12 +30,12 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261218i"></script>
+    <script src="assets/xiaodao-rules.js?v=20261218j"></script>
     <script src="assets/xiaodao-draw.js?v=20261218d"></script>
     <script src="assets/xiaodao-fx.js?v=20261218d"></script>
-    <script src="assets/xiaodao-room.js?v=20261218i"></script>
+    <script src="assets/xiaodao-room.js?v=20261218j"></script>
     <script src="assets/xiaodao-staff.js?v=20261217o"></script>
-    <script src="assets/xiaodao-iso.js?v=20261218i"></script>
+    <script src="assets/xiaodao-iso.js?v=20261218j"></script>
     <script src="assets/xiaodao-door.js?v=20261218h"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
@@ -2725,7 +2725,8 @@
                 el.innerHTML = `<img alt="" src="${XiaodaoStaff.portrait(w.key, w.c, 2)}"><div><b>${name}</b>${line}</div>`; el.hidden = false; bubW = { w };
                 const place = () => { if (!roomStaff || !roomOn) { el.hidden = true; return; } const sh = (roomStaff.shown || []).find(q => q.w === w); if (!sh) return;
                     const bb = rcv.getBoundingClientRect(), zb = $('rStage').querySelector('.rzoom'), zr = zb && zb.style.visibility !== 'hidden' ? zb.getBoundingClientRect() : null, bw = el.offsetWidth, bh = el.offsetHeight;
-                    const cx = bb.left + sh.hx * rscale, top = bb.top + sh.hy * rscale - bh - 6, right = zr ? zr.left - 8 : innerWidth - 8;
+                    const cx = bb.left + sh.hx * rscale, top = bb.top + sh.hy * rscale - bh - 6, right = zr ? zr.left - 16 : innerWidth - 8, byZoom = zr && top < zr.bottom && top + bh > zr.top - 6;
+                    const mw = byZoom ? Math.max(150, Math.min(270, right - 36)) + 'px' : ''; if (el.style.maxWidth !== mw) el.style.maxWidth = mw;   // 2026-12-18 審稿：泡泡跟右邊「＋／−」同高的時候，寬度縮到按鈕左邊為止，不壓到按鈕
                     let left = Math.max(8, Math.min(cx - bw / 2, (zr && top < zr.bottom ? right : innerWidth - 8) - bw));
                     el.style.left = left + 'px'; el.style.top = Math.max(8, top) + 'px'; bubW.raf = requestAnimationFrame(place); };
                 place(); bubT = setTimeout(() => staffBubble(), 3600);
