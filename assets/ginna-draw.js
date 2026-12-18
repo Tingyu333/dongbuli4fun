@@ -91,13 +91,17 @@
         const hipY = -legH, shY = hipY - bodyH, headY = shY - headR + 6;
         const skin = '#f5cfa9', skinD = '#e0aa82', skinH = '#fde6cf';
         const slippers = age >= 12 && reb >= 45;
-        const tank = teen && (t === 'loyal' || (reb >= 60 && t !== 'study'));
+        const girl = k.sex === 'f';
+        const tough = teen && (t === 'loyal' || (reb >= 60 && t !== 'study'));
+        const tank = tough && !girl;          // 男生：白色吊嘎
+        const tee = tough && girl;            // 女生：白 T（未成年，不穿細肩帶）
+        const skirt = girl && (!teen || t === 'study');   // 制服裙（到膝蓋）
         // 影子
         c.fillStyle = 'rgba(60,40,20,.18)'; ell(c, 0, 2, 46, 8); c.fill();
 
         // 腿
-        const pants = !teen ? '#2f4a7a' : tank ? '#26262a' : t === 'craft' ? '#5b6b74' : '#38507a';
-        const shorts = !teen || tank || t === 'body';
+        const pants = !teen ? '#2f4a7a' : tank || tee ? '#26262a' : t === 'craft' ? '#5b6b74' : '#38507a';
+        const shorts = !teen || tank || tee || t === 'body';
         const legTop = shorts ? hipY + 26 : hipY;
         [-13, 13].forEach(x => {
             c.fillStyle = rad(c, x - 3, legTop + 10, 2, x, legTop + 20, 30, skinH, skin);
@@ -114,15 +118,19 @@
                 if (!teen) { c.fillStyle = '#fff'; c.fillRect(x - 8, -20, 16, 8); }   // 白襪
             }
         });
-        // 褲子／短褲
+        // 褲子／短褲／制服裙
         const pg = lin(c, -30, 0, 30, 0, [[0, shade(pants, 10)], [1, shade(pants, -16)]]);
-        c.fillStyle = pg; rr(c, -26, hipY - 6, 52, shorts ? 34 : 18, 8); c.fill();
+        if (skirt) {
+            c.fillStyle = lin(c, -32, 0, 32, 0, [[0, '#3a5687'], [1, '#26406b']]);
+            c.beginPath(); c.moveTo(-24, hipY - 6); c.lineTo(24, hipY - 6); c.lineTo(32, hipY + 32); c.lineTo(-32, hipY + 32); c.closePath(); c.fill();
+            c.strokeStyle = 'rgba(0,0,0,.22)'; c.lineWidth = 1.2; [-16, -6, 4, 14].forEach(x => { c.beginPath(); c.moveTo(x * 0.8, hipY - 4); c.lineTo(x * 1.15, hipY + 31); c.stroke(); });
+        } else { c.fillStyle = pg; rr(c, -26, hipY - 6, 52, shorts ? 34 : 18, 8); c.fill(); }
         if (t === 'body' && teen) { c.fillStyle = '#fff'; c.fillRect(-26, hipY + 14, 52, 3); }
 
         // 身體／上衣
-        let shirt = '#fdfdfb', trim = '#3d5d93';
+        let shirt = '#fdfdfb', trim = girl ? '#c8463c' : '#3d5d93';
         if (teen) {
-            if (tank) shirt = '#fbfbf7';
+            if (tank || tee) shirt = '#fbfbf7';
             else if (t === 'body') shirt = '#c8463c';
             else if (t === 'craft') shirt = '#6f7f88';
             else if (t === 'charm') shirt = '#efbd45';
@@ -142,15 +150,35 @@
             c.restore();
             return { x: x + side * Math.sin(0.16) * (armL + 2), y: armY + Math.cos(0.16) * (armL + 2) };
         };
+        const hairCol = reb >= 70 && age >= 12 ? '#e3b84c' : reb >= 55 && age >= 12 ? '#8c5a2e' : '#2b2522';
+        // 女生頭髮後面那層（畫在頭後面）：小時候綁兩束、大了馬尾；叛逆高咖啡長髮、金色大波浪
+                if (girl) {
+            c.fillStyle = rad(c, -10, headY - 10, 2, 0, headY + 10, headR + 30, shade(hairCol, 30), hairCol);
+            if (reb >= 55 && age >= 12) {   // 長髮披到肩膀以下
+                c.beginPath(); c.moveTo(-headR - 4, headY - 6); c.quadraticCurveTo(-headR - 10, headY + 50, -headR + 2, headY + 66 + (reb >= 70 ? 8 : 0));
+                c.lineTo(headR - 2, headY + 66 + (reb >= 70 ? 8 : 0)); c.quadraticCurveTo(headR + 10, headY + 50, headR + 4, headY - 6); c.closePath(); c.fill();
+                if (reb >= 70) { c.strokeStyle = shade(hairCol, -24); c.lineWidth = 1.5; [-30, -18, 18, 30].forEach(x => { c.beginPath(); c.moveTo(x, headY + 20); c.quadraticCurveTo(x + 6, headY + 44, x, headY + 70); c.stroke(); }); }
+            } else if (age < 10) {   // 兩束
+                [-1, 1].forEach(sd => { ell(c, sd * (headR + 6), headY + 14, 9, 20, sd * -0.3); c.fill(); });
+                c.fillStyle = '#c8463c'; [-1, 1].forEach(sd => dot(c, sd * (headR + 2), headY - 4, 4));
+            } else {   // 馬尾
+                c.save(); c.translate(headR - 4, headY - 18); c.rotate(0.5); ell(c, 10, 22, 11, 26); c.fill(); c.restore();
+                c.fillStyle = '#c8463c'; dot(c, headR - 2, headY - 18, 4.5);
+            }
+        }
         const hl = arm(-1);
         c.fillStyle = lin(c, -bw, shY, bw, hipY, [[0, shade(shirt, 6)], [1, shade(shirt, -14)]]);
         c.strokeStyle = LINE; c.lineWidth = 1.2;
         rr(c, -bw, shY, bw * 2, bodyH, [14, 14, 8, 8]); c.fill(); c.stroke();
         if (tank) {   // 吊嘎：肩帶、露出的肩膀
             c.fillStyle = skin; c.beginPath(); c.moveTo(-bw, shY); c.lineTo(-bw + 9, shY); c.quadraticCurveTo(0, shY + 26, bw - 9, shY); c.lineTo(bw, shY); c.lineTo(bw, shY + 16); c.lineTo(bw - 12, shY + 16); c.quadraticCurveTo(0, shY + 34, -bw + 12, shY + 16); c.lineTo(-bw, shY + 16); c.closePath(); c.fill();
-        } else if (!teen || t === 'study') {   // 制服：領子＋領帶
+        } else if (tee) {   // 女生的白 T：胸口一個朱色「義」
+            c.fillStyle = '#c8463c'; c.font = '700 16px "Noto Serif TC", serif'; c.textAlign = 'center'; c.fillText('義', 0, shY + 32);
+        } else if (!teen || t === 'study') {   // 制服：領子＋領帶（女生是蝴蝶結）
             c.fillStyle = '#fff'; c.beginPath(); c.moveTo(-14, shY); c.lineTo(0, shY + 14); c.lineTo(14, shY); c.lineTo(10, shY + 2); c.lineTo(0, shY + 10); c.lineTo(-10, shY + 2); c.closePath(); c.fill();
-            c.fillStyle = trim; c.beginPath(); c.moveTo(-4, shY + 10); c.lineTo(4, shY + 10); c.lineTo(6, shY + 34); c.lineTo(0, shY + 40); c.lineTo(-6, shY + 34); c.closePath(); c.fill();
+            c.fillStyle = trim;
+            if (girl) { c.beginPath(); c.moveTo(0, shY + 13); c.lineTo(-11, shY + 7); c.lineTo(-11, shY + 19); c.closePath(); c.moveTo(0, shY + 13); c.lineTo(11, shY + 7); c.lineTo(11, shY + 19); c.closePath(); c.fill(); dot(c, 0, shY + 13, 3.2); }
+            else { c.beginPath(); c.moveTo(-4, shY + 10); c.lineTo(4, shY + 10); c.lineTo(6, shY + 34); c.lineTo(0, shY + 40); c.lineTo(-6, shY + 34); c.closePath(); c.fill(); }
             c.fillStyle = '#3d5d93'; c.font = '700 9px "Noto Sans TC", sans-serif'; c.textAlign = 'center';
             c.fillText('27', -bw + 12, shY + 24);   // 學號繡在胸口
         } else if (t === 'body') {   // 球衣號碼
@@ -165,7 +193,7 @@
         }
         // 衣服的亮面
         c.fillStyle = 'rgba(255,255,255,.18)'; rr(c, -bw + 5, shY + 6, 8, bodyH - 16, 4); c.fill();
-        if ((t === 'net' && k.stats.net >= 40) || (tank && reb >= 70)) {   // 金項鍊
+        if ((t === 'net' && k.stats.net >= 40) || ((tank || tee) && reb >= 70)) {   // 金項鍊
             c.strokeStyle = lin(c, -14, 0, 14, 0, [[0, '#b88a22'], [.5, '#f3d27a'], [1, '#b88a22']]); c.lineWidth = 3.4;
             c.beginPath(); c.arc(0, shY - 2, 16, 0.35, Math.PI - 0.35); c.stroke();
         }
@@ -206,11 +234,16 @@
         ell(c, 0, hy, headR, headR - 2); c.fill(); c.stroke();
 
         // 頭髮
-        const hair = reb >= 70 && age >= 12 ? '#e3b84c' : reb >= 55 && age >= 12 ? '#8c5a2e' : '#2b2522';
+        const hair = hairCol;
         const hairH = shade(hair, 34), hairD = shade(hair, -20);
         c.fillStyle = rad(c, -12, hy - 34, 2, 0, hy - 20, headR + 10, hairH, hair);
         c.beginPath();
-        if (reb >= 70 && age >= 12) {   // 刺刺的金毛
+        if (girl) {   // 女生：齊瀏海＋包住耳朵
+            c.moveTo(-headR - 3, hy + 14); c.quadraticCurveTo(-headR - 4, hy - headR - 6, 0, hy - headR - 5); c.quadraticCurveTo(headR + 4, hy - headR - 6, headR + 3, hy + 14);
+            c.lineTo(headR - 6, hy + 12); c.quadraticCurveTo(headR - 4, hy - 10, headR - 12, hy - 12);
+            for (let i = 0; i <= 6; i++) { const x = headR - 12 - i * ((headR * 2 - 24) / 6); c.lineTo(x, hy - (i % 2 ? 9 : 13)); }
+            c.quadraticCurveTo(-headR + 4, hy - 10, -headR + 6, hy + 12); c.closePath();
+        } else if (reb >= 70 && age >= 12) {   // 刺刺的金毛
             c.moveTo(-headR - 2, hy - 2);
             const n = 9; for (let i = 0; i <= n; i++) { const a = Math.PI + i * Math.PI / n, r = i % 2 ? headR + 18 : headR + 2; c.lineTo(Math.cos(a) * r, hy - 6 + Math.sin(a) * (r + 2)); }
             c.lineTo(headR + 2, hy - 2); c.quadraticCurveTo(0, hy - 20, -headR - 2, hy - 2);
@@ -236,7 +269,7 @@
         // 臉：眉、眼（有亮點）、嘴、腮紅
         const ey = hy + 4, ex = 14;
         const tilt = reb >= 60 ? 4 : reb >= 45 ? 2 : -1;
-        c.strokeStyle = shade(hair, -10 > 0 ? 0 : -10); c.strokeStyle = '#3a2a22'; c.lineWidth = 3.2; c.lineCap = 'round';
+        c.strokeStyle = shade(hair, -10 > 0 ? 0 : -10); c.strokeStyle = '#3a2a22'; c.lineWidth = girl ? 2.2 : 3.2; c.lineCap = 'round';
         c.beginPath(); c.moveTo(-ex - 8, ey - 13 - tilt); c.lineTo(-ex + 5, ey - 11 + tilt); c.moveTo(ex + 8, ey - 13 - tilt); c.lineTo(ex - 5, ey - 11 + tilt); c.stroke();
         [-ex, ex].forEach(x => {
             const squint = reb >= 65 && !grown;
@@ -244,6 +277,7 @@
             c.fillStyle = '#2c2420'; ell(c, x, ey, 5.6, 6.6); c.fill();
             c.fillStyle = 'rgba(120,80,60,.9)'; ell(c, x, ey + 2.5, 3.6, 3); c.fill();
             c.fillStyle = '#fff'; dot(c, x - 2, ey - 2.4, 2); dot(c, x + 2, ey + 2.4, 0.9);
+            if (girl) { const o = x < 0 ? -1 : 1; c.strokeStyle = '#2c2420'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + o * 5, ey - 4); c.lineTo(x + o * 9, ey - 7); c.moveTo(x + o * 5.5, ey - 1); c.lineTo(x + o * 9.5, ey - 2.5); c.stroke(); }
         });
         if (t === 'study' && k.stats.study >= 40) {   // 眼鏡
             c.strokeStyle = '#3a3a3a'; c.lineWidth = 2;

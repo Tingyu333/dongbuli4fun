@@ -6,11 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>囝仔・養 | 丼步喱</title>
     <meta name="robots" content="noindex">
-    <meta name="description" content="二十七樓開了一間孤兒院。收養一個囝仔，從六歲養到十八歲，看他長大以後變成什麼人。">
+    <meta name="description" content="二十七樓開了一間孤兒院。收養一個囝仔，從六歲養到十八歲，看囝仔長大以後變成什麼人。">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="丼步喱・絆">
     <meta property="og:title" content="囝仔・養｜丼步喱">
-    <meta property="og:description" content="二十七樓開了一間孤兒院。收養一個囝仔，從六歲養到十八歲，看他長大以後變成什麼人。">
+    <meta property="og:description" content="二十七樓開了一間孤兒院。收養一個囝仔，從六歲養到十八歲，看囝仔長大以後變成什麼人。">
     <meta property="og:image" content="https://tingyu333.github.io/dongbuli4fun/assets/og.png?v=2">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="1200">
@@ -27,8 +27,8 @@
     <script src="assets/maint.js?v=20261215a"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
-    <script src="assets/ginna-rules.js?v=20261218c"></script>
-    <script src="assets/ginna-draw.js?v=20261218a"></script>
+    <script src="assets/ginna-rules.js?v=20261218d"></script>
+    <script src="assets/ginna-draw.js?v=20261218b"></script>
     <style>
         .card {
             background: rgb(var(--wabi-bg));
@@ -145,7 +145,7 @@
         <div class="text-center mb-6">
             <span class="text-xs font-sans tracking-widest text-wabi-accent block mb-2">27F ORPHANAGE</span>
             <h1 class="text-3xl font-light text-wabi-dark tracking-widest">囝仔・養</h1>
-            <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">二十七樓開了一間孤兒院。<br>從六歲養到十八歲，看他長大變成什麼人。</p>
+            <p class="mt-3 text-xs text-stone-500 font-sans tracking-widest leading-relaxed">二十七樓開了一間孤兒院。<br>從六歲養到十八歲，看囝仔長大變成什麼人。</p>
         </div>
 
         <!-- 還沒開放：網址加 ?preview 才進得去（不動錢包，存在這支手機） -->
@@ -159,9 +159,9 @@
             <!-- 門口：還沒收養 -->
             <section id="door" class="card px-5 py-6" hidden>
                 <div class="who"><img id="doorJulie" alt=""><p class="say">孤兒院門口又來了一個囝仔。頭髮亂亂的，眼睛很亮。</p></div>
-                <p class="tiny sub sans mt-4 leading-relaxed">收養以後，從六歲養到十八歲：一年排兩個行程，每年會發生一兩件事。他有一項天分，十二歲才看得出來。十八歲畢業，看他變成什麼人，他會包一筆孝親費給你。</p>
+                <p class="tiny sub sans mt-4 leading-relaxed">收養以後，從六歲養到十八歲：一年排兩個行程，每年會發生一兩件事。每個囝仔都有一項天分，十二歲才看得出來。十八歲畢業，看囝仔變成什麼人，還會包一筆孝親費給你。</p>
                 <div class="money mt-4"><span>收養手續費</span><span class="r num" id="adoptFee"></span></div>
-                <button type="button" class="btn solid wide mt-5" id="adoptBtn">收養他</button>
+                <button type="button" class="btn solid wide mt-5" id="adoptBtn">收養</button>
             </section>
 
             <!-- 養的時候 -->
@@ -240,7 +240,9 @@
     const money = n => '$' + Math.round(n).toLocaleString();
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-    // 名字、綽號（男生名，事件裡寫「他」）
+    // 名字、綽號（規則裡的字寫「他」，女生由 R.P() 換成「她」）
+    const NAMES_F = ['小婷', '阿美', '小芳', '阿珍', '小琪', '阿雯', '小慧', '阿玲', '小雅', '阿惠', '小萱', '阿娟', '小涵', '阿蓉'];
+    const tx = t => R.P(G && G.kid, t);
     const NAMES = ['阿凱', '阿翔', '阿豪', '小志', '阿傑', '阿哲', '阿宏', '阿昌', '阿偉', '阿賢', '阿龍', '阿彬', '阿誠', '小胖', '阿祥', '阿峰'];
     const NICKS = ['猴子', '豆芽', '肉圓', '阿肥', '黑輪', '米糕', '土豆', '芭樂', '鐵蛋', '布丁', '飛機', '大頭', '香腸', '貢丸'];
     const CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八'];
@@ -303,7 +305,7 @@
             const hot = s === 'rebel' && v > 55;
             return `<span class="k${s === 'rebel' ? ' shu' : ''}">${R.STAT_NAME[s]}</span><div class="track"><div class="fill${s === 'rebel' ? ' rebel' : ''}${hot ? ' hot' : ''}" style="width:${v}%"></div></div><span class="v">${dd}<i>${Math.round(v)}</i></span>`;
         }).join('');
-        $('moneyLine').innerHTML = `<span>花掉（收養費＋學費）</span><span class="r">${money(k.spent)}</span><span>他打工賺的</span><span class="r">${money(k.earned)}</span>`;
+        $('moneyLine').innerHTML = `<span>花掉（收養費＋學費）</span><span class="r">${money(k.spent)}</span><span>${tx('他打工賺的')}</span><span class="r">${money(k.earned)}</span>`;
         drawKid(k, G.phase === 'done');
     }
     function show(panel) { ['actPanel', 'evPanel', 'msgPanel'].forEach(p => { $(p).hidden = p !== panel; }); }
@@ -316,38 +318,39 @@
         renderKid();
         if (G.phase === 'act') {
             show('actPanel'); renderActs();
-            $('actHint').textContent = `${CN[G.kid.age]}歲的${G.kid.half ? '下' : '上'}半年，要讓他去哪？` + (G.kid.stats.rebel > 55 ? '（叛逆太高，可能偷跑去網咖）' : '');
+            $('actHint').textContent = tx(`${CN[G.kid.age]}歲的${G.kid.half ? '下' : '上'}半年，要讓他去哪？` + (G.kid.stats.rebel > 55 ? '（叛逆太高，可能偷跑去網咖）' : ''));
         } else if (G.phase === 'event') {
             show('evPanel');
             const e = R.EVENTS.find(x => x.id === G.queue[0]);
             speaker($('evWho'), SPEAKER[e.id] || 'julie');
-            $('evText').textContent = e.text;
+            $('evText').textContent = tx(e.text);
             $('evChoice').innerHTML = ['a', 'b'].map(s => {
                 const c = e[s], bits = [];
                 if (c.cost) bits.push('花 ' + money(c.cost));
                 if (c.earn) bits.push('賺 ' + money(c.earn));
                 if (c.luck) bits.push('看運氣');
                 if (c.friend) bits.push('可能換死黨');
-                return `<button type="button" class="btn" data-side="${s}">${esc(c.label)}${bits.length ? `<small>${bits.join('・')}</small>` : ''}</button>`;
+                return `<button type="button" class="btn" data-side="${s}">${esc(tx(c.label))}${bits.length ? `<small>${bits.join('・')}</small>` : ''}</button>`;
             }).join('');
         } else if (G.phase === 'msg') {
             show('msgPanel');
             speaker($('msgWho'), G.msg.who || 'julie');
-            $('msgText').textContent = G.msg.text;
+            $('msgText').textContent = tx(G.msg.text);
         } else if (G.phase === 'done') renderDone();
     }
 
     // ================= 流程 =================
     function adopt() {
         const kid = R.newKid(rnd);
-        kid.name = NAMES[Math.floor(rnd() * NAMES.length)];
+        const pool = kid.sex === 'f' ? NAMES_F : NAMES;
+        kid.name = pool[Math.floor(rnd() * pool.length)];
         kid.nick = NICKS[Math.floor(rnd() * NICKS.length)];
         G = { v: 1, kid, phase: 'act', queue: [], msg: null, res: null, at: Date.now() };
         delta = {};
         note(`${kid.name}來了。院長幫他鋪好上舖，他說他要睡下舖。`);
         save(); render();
     }
-    function note(t) { $('note').textContent = t || ''; }
+    function note(t) { $('note').textContent = t ? tx(t) : ''; }
     function snap() { return Object.assign({}, G.kid.stats); }
     function diff(before) { delta = {}; Object.keys(before).forEach(k => { delta[k] = G.kid.stats[k] - before[k]; }); }
     function doAct(key) {
@@ -399,7 +402,7 @@
         diff(b);
         G.res = { id: r.end.id, tier: r.tier, pay: r.pay, net: r.net, helper: !!k.helper };
         G.phase = 'done';
-        GRADS.unshift({ name: k.name, nick: k.nick, end: r.end.name, tier: r.tier, net: r.net, at: Date.now() });
+        GRADS.unshift({ name: k.name, nick: k.nick, end: R.endName(k, r.end), tier: r.tier, net: r.net, at: Date.now() });
         note('');
         save(); render();
         setTimeout(() => $('done').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 80);
@@ -409,10 +412,10 @@
         const k = G.kid, r = G.res, e = endOf(r.id);
         renderKid();
         $('endTier').textContent = R.TIER[r.tier].name;
-        $('endName').textContent = `${k.name}・${e.name}`;
-        $('endLine').textContent = e.line;
-        $('endExtra').textContent = r.helper ? '畢業前遇到貴人，推了他一把。' : '';
-        $('endMoney').innerHTML = `<span>收養費＋學費</span><span class="r">−${money(k.spent)}</span><span>他打工賺的</span><span class="r">+${money(k.earned)}</span><span>他包給你的孝親費</span><span class="r">+${money(r.pay)}</span><span class="t ink">這一場</span><span class="r t ${r.net >= 0 ? 'ink' : 'shu'}">${r.net >= 0 ? '+' : '−'}${money(Math.abs(r.net))}</span>`;
+        $('endName').textContent = `${k.name}・${R.endName(k, e)}`;
+        $('endLine').textContent = tx(e.line);
+        $('endExtra').textContent = r.helper ? tx('畢業前遇到貴人，推了他一把。') : '';
+        $('endMoney').innerHTML = `<span>收養費＋學費</span><span class="r">−${money(k.spent)}</span><span>${tx('他打工賺的')}</span><span class="r">+${money(k.earned)}</span><span>${tx('他包給你的孝親費')}</span><span class="r">+${money(r.pay)}</span><span class="t ink">這一場</span><span class="r t ${r.net >= 0 ? 'ink' : 'shu'}">${r.net >= 0 ? '+' : '−'}${money(Math.abs(r.net))}</span>`;
         makeCert();
     }
     function renderGrads() {
@@ -427,7 +430,7 @@
         const k = G.kid, r = G.res, e = endOf(r.id);
         const Wd = 600, sc = 2, rc = document.createElement('canvas'); rc.width = Wd * sc; rc.height = 900 * sc;
         const x = rc.getContext('2d'); x.scale(sc, sc);
-        const T = (t, X, Y, o = {}) => { x.font = `${o.w || 400} ${o.size || 14}px ${o.font || SERIF}`; x.fillStyle = o.color || '#4a4a4a'; x.textAlign = o.align || 'left'; if ('letterSpacing' in x) x.letterSpacing = (o.ls || 0) + 'px'; x.fillText(t, X, Y); };
+        const T = (t, X, Y, o = {}) => { t = tx(t); x.font = `${o.w || 400} ${o.size || 14}px ${o.font || SERIF}`; x.fillStyle = o.color || '#4a4a4a'; x.textAlign = o.align || 'left'; if ('letterSpacing' in x) x.letterSpacing = (o.ls || 0) + 'px'; x.fillText(t, X, Y); };
         x.fillStyle = '#fcfaf8'; x.fillRect(0, 0, Wd, 900);
         let y = 92;
         T('畢 業 證 書', Wd / 2, y, { size: 30, w: 600, color: '#2c2c2c', align: 'center', ls: 6 }); y += 34;
@@ -435,7 +438,7 @@
         T(`${k.name}（綽號「${k.nick}」）`, Wd / 2, y, { size: 22, color: '#2c2c2c', align: 'center', ls: 3 }); y += 44;
         [`${R.PERSONA[k.persona].name}，天分是${R.TALENT[k.talent].name}。`, '自六歲入院，養到十八歲，', '今日畢業，長大以後是'].forEach(l => { T(l, Wd / 2, y, { size: 14, align: 'center', ls: 1 }); y += 28; });
         y += 26;
-        T(e.name, Wd / 2, y, { size: 34, w: 600, color: '#2c2c2c', align: 'center', ls: 5 }); y += 30;
+        T(R.endName(k, e), Wd / 2, y, { size: 34, w: 600, color: '#2c2c2c', align: 'center', ls: 5 }); y += 30;
         T('〔' + R.TIER[r.tier].name + '〕', Wd / 2, y, { size: 13, font: SANS, color: '#b33a2f', align: 'center', ls: 3 }); y += 48;
         // 近況一句（太長就斷行）
         const words = [...e.line]; let line = '';
@@ -472,7 +475,7 @@
         if (next === 'event') afterEvent(); else G.phase = 'act';
         if (G.phase !== 'done') { save(); render(); }
     });
-    $('certBtn').addEventListener('click', async () => { if (certFile) await SaveImg.save(certFile, { title: '丼步喱・絆 孤兒院畢業證書', text: `我在丼步喱的孤兒院把${G.kid.name}養大了，他長大以後是「${endOf(G.res.id).name}」。` }); });
+    $('certBtn').addEventListener('click', async () => { if (certFile) await SaveImg.save(certFile, { title: '丼步喱・絆 孤兒院畢業證書', text: `我在丼步喱的孤兒院把${G.kid.name}養大了，${tx('他')}長大以後是「${R.endName(G.kid, endOf(G.res.id))}」。` }); });
     $('againBtn').addEventListener('click', () => { G = null; save(); try { localStorage.removeItem(KEY); } catch (e) { } note(''); render(); window.scrollTo(0, 0); });
 
     // ================= 試玩區 =================
