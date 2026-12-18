@@ -27,6 +27,9 @@
     <script src="assets/maint.js?v=20261215a"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
+    <script src="assets/api.js?v=20261214b"></script>
+    <script src="assets/line.js?v=20261216a"></script>
+    <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/ginna-rules.js?v=20261218d"></script>
     <script src="assets/ginna-draw.js?v=20261218b"></script>
     <style>
@@ -238,8 +241,9 @@
     <script>
     (function () {
     const $ = id => document.getElementById(id);
-    const OPEN = false;   // 還沒開放（2026-12-18 做的試玩版）；網址加 ?preview 才進得去，使用者說「上線」才改 true（還要先接錢包、紀錄）
+    const OPEN = true;   // 2026-12-18 使用者說「可以上線嗎」→ 開放。改 false 會蓋「孤兒院還在油漆」；?preview 照舊是試玩（不動錢包、另存一份）
     const PREVIEW = /[?&]preview\b/.test(location.search);
+    const LIVE = OPEN && !PREVIEW;   // 正式：收養費、學費從共用錢包扣；打工和孝親費畢業時一起進錢包（earned.ginna，不算打工・榜）
     if (!OPEN && !PREVIEW) { $('gate').hidden = false; return; }
     $('main').hidden = false;
 
@@ -264,7 +268,7 @@
     const face = key => Avatar.url(key, 80);
 
     // ================= 存檔（試玩：這支手機） =================
-    const KEY = 'dongbuli-ginna-preview', GKEY = 'dongbuli-ginna-preview-grads';
+    const KEY = LIVE ? 'dongbuli-ginna' : 'dongbuli-ginna-preview', GKEY = KEY + '-grads';
     let G = null, GRADS = [];
     try { G = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { G = null; }
     try { GRADS = JSON.parse(localStorage.getItem(GKEY) || '[]') || []; } catch (e) { GRADS = []; }
@@ -292,7 +296,8 @@
                 const A = R.ACTS[k], c = actCost(k);
                 const cost = c > 0 ? money(c) : c < 0 ? '賺 ' + money(-c) : '免費';
                 const f = k === 'free' ? '隨機一項↑' : fxHint(A.fx);
-                return `<button type="button" class="act" data-act="${k}"><span class="n">${A.name}</span><span class="c${c < 0 ? ' earn' : ''}">${cost}</span><span class="f">${f}</span><span class="f r">${rebHint(A.fx)}</span></button>`;
+                const poor = LIVE && c > 0 && Wallet.money < c;
+                return `<button type="button" class="act" data-act="${k}"${poor ? ' disabled' : ''}><span class="n">${A.name}</span><span class="c${c < 0 ? ' earn' : ''}">${poor ? '錢不夠' : cost}</span><span class="f">${f}</span><span class="f r">${rebHint(A.fx)}</span></button>`;
             }).join('') + '</div>';
         }).join('');
     }
@@ -313,7 +318,7 @@
             const hot = s === 'rebel' && v > 55;
             return `<span class="k${s === 'rebel' ? ' shu' : ''}">${R.STAT_NAME[s]}</span><div class="track"><div class="fill${s === 'rebel' ? ' rebel' : ''}${hot ? ' hot' : ''}" style="width:${v}%"></div></div><span class="v">${dd}<i>${Math.round(v)}</i></span>`;
         }).join('');
-        $('moneyLine').innerHTML = `<span>花掉（收養費＋學費）</span><span class="r">${money(k.spent)}</span><span>${tx('他打工賺的')}</span><span class="r">${money(k.earned)}</span>`;
+        $('moneyLine').innerHTML = `<span>花掉（收養費＋學費）</span><span class="r">${money(k.spent)}</span><span>${tx(LIVE ? '他打工賺的（院長幫他存著，畢業一起給）' : '他打工賺的')}</span><span class="r">${money(k.earned)}</span>` + (LIVE ? `<span>你的錢包</span><span class="r">${money(Wallet.money)}</span>` : '');
         drawKid(k, G.phase === 'done');
     }
     function show(panel) { ['actPanel', 'evPanel', 'msgPanel'].forEach(p => { $(p).hidden = p !== panel; }); }
@@ -339,7 +344,9 @@
                 if (c.earn) bits.push('賺 ' + money(c.earn));
                 if (c.luck) bits.push('看運氣');
                 if (c.friend) bits.push('可能換死黨');
-                return `<button type="button" class="btn" data-side="${s}">${esc(tx(c.label))}${bits.length ? `<small>${bits.join('・')}</small>` : ''}</button>`;
+                const poor = LIVE && c.cost > 0 && Wallet.money < c.cost;
+                if (poor) bits.push('錢包不夠');
+                return `<button type="button" class="btn" data-side="${s}"${poor ? ' disabled style="opacity:.4"' : ''}>${esc(tx(c.label))}${bits.length ? `<small>${bits.join('・')}</small>` : ''}</button>`;
             }).join('');
         } else if (G.phase === 'msg') {
             show('msgPanel');
@@ -363,11 +370,12 @@
 
     // ================= 流程 =================
     function adopt() {
+        if (LIVE && !Wallet.spend(R.ADOPT)) { showToast(`錢包不夠 ${money(R.ADOPT)}，先去打工吧`); return; }
         const kid = R.newKid(rnd);
         const pool = kid.sex === 'f' ? NAMES_F : NAMES;
         kid.name = pool[Math.floor(rnd() * pool.length)];
         kid.nick = NICKS[Math.floor(rnd() * NICKS.length)];
-        G = { v: 1, kid, phase: 'act', queue: [], msg: null, res: null, at: Date.now() };
+        G = { v: 1, kid, phase: 'act', queue: [], msg: null, res: null, at: Date.now(), live: LIVE };
         delta = {};
         note(`${kid.name}來了。院長幫他鋪好上舖，他說他要睡下舖。`);
         save(); render();
@@ -384,7 +392,9 @@
         const k = G.kid, b = snap(), spent = k.spent, earned = k.earned;
         const real = R.doAct(k, key, rnd);
         diff(b);
-        if (real === 'sick') note(`${k.name}這半年感冒好了又感冒，哪裡都沒去成。看醫生花了 ${money(k.spent - spent)}。`);
+        let paidByJulie = false;
+        if (LIVE && k.spent > spent && !Wallet.spend(k.spent - spent)) { k.spent = spent; paidByJulie = true; }
+        if (real === 'sick') note(`${k.name}這半年感冒好了又感冒，哪裡都沒去成。` + (paidByJulie ? '錢包不夠，醫藥費院長先出了。' : `看醫生花了 ${money(k.spent - spent)}。`));
         else if (real === 'netcafe') noteD(R.NETCAFE_SAY(k.name, key));
         else if (real === 'free') { const up = Object.entries(delta).filter(([s, v]) => s !== 'rebel' && v >= 0.5).map(([s]) => R.STAT_NAME[s]).join('、'); noteD(up ? `放他自己去玩。回來以後${up}長了一點。` : '放他自己去玩。回來以後什麼都沒變，只是曬黑了。'); }
         else noteD(`${R.ACTS[real].name}：` + (k.earned > earned ? `賺了 ${money(k.earned - earned)}。` : k.spent > spent ? `花了 ${money(k.spent - spent)}。` : '不用錢。'));
@@ -401,6 +411,7 @@
     }
     function pickSide(side) {
         const k = G.kid, e = R.EVENTS.find(x => x.id === G.queue[0]), b = snap(), fr = k.friend;
+        if (LIVE && e[side].cost > 0 && !Wallet.spend(e[side].cost)) { showToast('錢包不夠'); return; }
         const say = R.doEvent(k, e, side, rnd);
         diff(b);
         G.queue.shift();
@@ -429,6 +440,7 @@
         diff(b);
         G.res = { id: r.end.id, tier: r.tier, pay: r.pay, net: r.net, helper: !!k.helper };
         G.phase = 'done';
+        if (LIVE && !G.paid) { G.paid = true; Wallet.earn(r.pay + k.earned, 'ginna'); }
         GRADS.unshift({ name: k.name, nick: k.nick, end: R.endName(k, r.end), tier: r.tier, net: r.net, at: Date.now() });
         note('');
         save(); render();
@@ -506,8 +518,10 @@
     $('certBtn').addEventListener('click', async () => { if (certFile) await SaveImg.save(certFile, { title: '丼步喱・絆 孤兒院畢業證書', text: `我在丼步喱的孤兒院把${G.kid.name}養大了，${tx('他')}長大以後是「${R.endName(G.kid, endOf(G.res.id))}」。` }); });
     $('againBtn').addEventListener('click', () => { G = null; save(); try { localStorage.removeItem(KEY); } catch (e) { } note(''); render(); window.scrollTo(0, 0); });
 
-    // ================= 試玩區 =================
+    // ================= 試玩區（正式版改成一句說明） =================
     let wipe = 0;
+    if (LIVE) $('trial').innerHTML = '收養費、學費從錢包扣；他打工賺的院長幫他存著，畢業時跟孝親費一起進錢包。養到一半的囝仔存在這支手機，換手機接不回來。';
+    else {
     $('trial').innerHTML = `試玩版：不扣錢包、不記錄，存在這支手機。<div class="flex gap-2 mt-2 flex-wrap"><button type="button" class="btn small" id="tSkip">快轉到十七歲</button><button type="button" class="btn small" id="tWipe">清掉畢業生</button></div>`;
     $('tSkip').addEventListener('click', () => {
         if (!G || G.phase === 'done') return;
@@ -516,6 +530,7 @@
         G.phase = 'act'; G.queue = []; G.msg = null; delta = {}; save(); render();
     });
     $('tWipe').addEventListener('click', () => { if (++wipe < 2) { showToast('再按一次就清掉'); return; } wipe = 0; GRADS = []; save(); render(); });
+    }
     window.__ginna = { get G() { return G; }, R, doAct, pickSide, adopt };
 
     // 舊存檔：恢復到上次的地方
