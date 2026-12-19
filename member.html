@@ -146,57 +146,91 @@
             .ann-text { padding-left: 0; animation: none; line-height: 1.6; }
         }
 
-        /* ===== 黃金主題「黃金・亮」（2026-12-19 使用者：替收入過億的玩家設計；選了累計賺過 1 億、只有會員中心、自動套用可以關、金箔紙＋朱印）
-           白天：米白紙換成淡金箔紙、枯茶色換成金色、細金線框；晚上（配夜之絆）：黑金。朱色照舊只給印章 */
+        /* ===== 黃金主題「黃金・亮」（2026-12-19 使用者：替收入過億的玩家設計；選了累計賺過 1 億、只有會員中心、自動套用可以關。
+           第一版是淡金箔紙，使用者說「想要金光閃閃一點、土豪氣一點」→ 第二版：香檳金底、金屬漸層框、金幣圓章、會閃的星光、紅底金字「億萬富豪」彩帶、錢包流光、進來下一陣金幣雨）
+           晚上配夜之絆是黑金。手機設定「減少動態」就不閃、不下金幣雨 */
         html.gold {
-            --wabi-bg: 250 244 226;
-            --wabi-card: 255 251 240;
-            --wabi-text: 84 70 48;
-            --wabi-accent: 168 128 46;
-            --wabi-sub: 228 212 168;
-            --wabi-dark: 58 44 22;
+            --wabi-bg: 246 233 196;
+            --wabi-card: 255 248 225;
+            --wabi-text: 92 66 22;
+            --wabi-accent: 176 128 30;
+            --wabi-sub: 226 196 120;
+            --wabi-dark: 70 46 8;
+            --gold-metal: linear-gradient(115deg, #8a5e12 0%, #c8962e 18%, #ffe9a6 34%, #e2b24a 48%, #9c6a14 62%, #f6d27a 80%, #a8761c 100%);
+            /* 字用的金：白天底很亮，字不能有太淺的段落，不然會看不見 */
+            --gold-text: linear-gradient(115deg, #6e4606 0%, #a8740e 22%, #d99a1c 38%, #8a5a08 52%, #c58a16 70%, #6e4606 100%);
         }
         html.gold.night {
-            --wabi-bg: 20 17 12;
-            --wabi-card: 31 27 19;
-            --wabi-text: 226 208 168;
-            --wabi-accent: 214 172 82;
-            --wabi-sub: 84 70 44;
-            --wabi-dark: 246 226 172;
-            --wabi-shu: 222 104 82;
+            --wabi-bg: 18 14 6;
+            --wabi-card: 30 23 10;
+            --wabi-text: 236 210 150;
+            --wabi-accent: 230 182 74;
+            --wabi-sub: 96 74 30;
+            --wabi-dark: 255 232 168;
+            --wabi-shu: 232 84 60;
+            --gold-text: linear-gradient(115deg, #c8962e 0%, #ffe9a6 30%, #f2c35a 50%, #fff3c8 65%, #d9a83e 100%);
         }
-        /* 金箔：紙上散著幾片金箔（固定在畫面上，不跟著捲） */
+        html.gold body { background: radial-gradient(ellipse at 50% 0%, #fff4cf 0%, #f2d98f 45%, #e4bd5f 100%) fixed; }
+        html.gold.night body { background: radial-gradient(ellipse at 50% 0%, #3a2b0c 0%, #1c150a 55%, #0e0b05 100%) fixed; }
+        /* 斜斜掃過整個畫面的金光 */
         html.gold body::before {
-            content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-            background-image:
-                radial-gradient(ellipse 7px 4px at 12% 18%, rgba(212, 170, 72, .35), transparent 70%),
-                radial-gradient(ellipse 5px 3px at 83% 9%, rgba(212, 170, 72, .3), transparent 70%),
-                radial-gradient(ellipse 9px 5px at 71% 41%, rgba(212, 170, 72, .22), transparent 70%),
-                radial-gradient(ellipse 4px 3px at 24% 63%, rgba(212, 170, 72, .3), transparent 70%),
-                radial-gradient(ellipse 8px 4px at 90% 77%, rgba(212, 170, 72, .25), transparent 70%),
-                radial-gradient(ellipse 5px 3px at 41% 92%, rgba(212, 170, 72, .3), transparent 70%),
-                radial-gradient(ellipse 6px 3px at 6% 86%, rgba(212, 170, 72, .22), transparent 70%),
-                linear-gradient(160deg, rgba(232, 200, 120, .10), transparent 40%, rgba(232, 200, 120, .08));
+            content: ''; position: fixed; inset: -20%; z-index: 0; pointer-events: none;
+            background: linear-gradient(115deg, transparent 40%, rgba(255, 250, 220, .55) 48%, rgba(255, 236, 160, .25) 52%, transparent 60%);
+            background-size: 250% 100%;
         }
-        html.gold.night body::before { opacity: .7; }
+        html.gold.night body::before { background: linear-gradient(115deg, transparent 40%, rgba(255, 214, 120, .16) 48%, rgba(255, 200, 90, .08) 52%, transparent 60%); background-size: 250% 100%; }
         html.gold main { position: relative; z-index: 1; }
-        /* 卡片：細金線框＋內框 */
-        html.gold main .bg-white { background-color: rgb(var(--wabi-card)); border-color: rgb(var(--wabi-accent) / .45) !important; box-shadow: inset 0 0 0 3px rgb(var(--wabi-card)), inset 0 0 0 4px rgb(var(--wabi-accent) / .28), 0 20px 50px -20px rgba(140, 100, 20, .18) !important; }
-        html.gold .game, html.gold .recent { border-color: rgb(var(--wabi-accent) / .4); }
-        html.gold .game-mark { border-color: rgb(var(--wabi-accent) / .7); background: radial-gradient(circle at 35% 30%, rgb(var(--wabi-card)), rgb(var(--wabi-sub) / .5)); }
-        html.gold .text-stone-400, html.gold .text-stone-500 { color: rgb(var(--wabi-accent) / .85); }
-        html.gold .border-stone-100 { border-color: rgb(var(--wabi-accent) / .3); }
-        /* 錢包數字：金色漸層字 */
-        html.gold #money { background: linear-gradient(100deg, #8a6518 0%, #d9ad4c 38%, #f3d98c 52%, #c69432 66%, #8a6518 100%); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 400; }
-        html.gold.night #money { background: linear-gradient(100deg, #c99a3a 0%, #f6dc94 45%, #fff1c4 55%, #d9ad4c 100%); -webkit-background-clip: text; background-clip: text; }
-        /* 「億」朱印、開關 */
-        .gold-seal { display: none; margin-left: .5rem; width: 1.35rem; height: 1.35rem; align-items: center; justify-content: center; border: 1.5px solid rgb(var(--wabi-shu)); color: rgb(var(--wabi-shu)); font-size: .72rem; letter-spacing: 0; transform: rotate(-6deg); vertical-align: 2px; }
+        /* 卡片：金屬漸層粗框＋內細框 */
+        html.gold main .bg-white {
+            background: linear-gradient(rgb(var(--wabi-card)), rgb(var(--wabi-card))) padding-box, var(--gold-metal) border-box !important;
+            border: 3px solid transparent !important;
+            box-shadow: inset 0 0 0 4px rgb(var(--wabi-card)), inset 0 0 0 5px rgba(200, 150, 46, .55), 0 14px 40px -12px rgba(150, 100, 10, .45) !important;
+        }
+        html.gold.night main .bg-white { box-shadow: inset 0 0 0 4px rgb(var(--wabi-card)), inset 0 0 0 5px rgba(230, 182, 74, .45), 0 0 30px -6px rgba(230, 170, 50, .35) !important; }
+        html.gold .game, html.gold .recent { border-color: rgba(200, 150, 46, .75); background: linear-gradient(160deg, rgba(255, 244, 200, .7), rgba(255, 255, 255, 0) 60%); }
+        html.gold.night .game, html.gold.night .recent { background: linear-gradient(160deg, rgba(230, 182, 74, .12), transparent 60%); }
+        /* 遊戲圓章變金幣 */
+        html.gold .game-mark { border: 0; background: radial-gradient(circle at 32% 28%, #fff6cc 0%, #f4cf6a 30%, #c8922a 70%, #8a5e12 100%); color: #5a3a04; box-shadow: inset 0 0 0 2px rgba(255, 240, 180, .7), inset 0 -2px 3px rgba(90, 58, 4, .5), 0 2px 4px rgba(120, 80, 10, .35); font-weight: 600; }
+        html.gold .game-mark.is-shu { color: #a3201a; }
+        html.gold .text-stone-400, html.gold .text-stone-500 { color: rgb(var(--wabi-accent)); }
+        html.gold .border-stone-100 { border-color: rgba(200, 150, 46, .5); }
+        /* 金字：標題、錢包數字 */
+        html.gold main h2, html.gold .group-name, html.gold #money, html.gold main h1 {
+            background: var(--gold-text); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important;
+        }
+        html.gold #money { font-size: min(2.6rem, 9.6vw); font-weight: 500; overflow-wrap: anywhere; filter: drop-shadow(0 2px 0 rgba(120, 80, 10, .35)) drop-shadow(0 0 10px rgba(255, 210, 90, .55)); }
+        html.gold.night #money { filter: drop-shadow(0 0 12px rgba(255, 200, 80, .6)); }
+        /* 「億」印換成金邊紅底大印、「億萬富豪」彩帶 */
+        .gold-seal { display: none; margin-left: .5rem; width: 1.5rem; height: 1.5rem; align-items: center; justify-content: center; background: #b3221a; color: #ffe39a; border: 1.5px solid #e9bd52; font-size: .8rem; font-weight: 700; letter-spacing: 0; transform: rotate(-8deg); vertical-align: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); -webkit-text-fill-color: #ffe39a; }
         html.gold .gold-seal { display: inline-flex; }
+        .gold-ribbon { display: none; }
+        html.gold .gold-ribbon {
+            display: block; position: relative; margin: -.25rem auto 1rem; width: max-content; padding: .3rem 1.6rem; z-index: 2;
+            background: linear-gradient(180deg, #d4352a, #9c1a12); color: #ffe7a3; font-size: .85rem; font-weight: 700; letter-spacing: .5em; text-indent: .5em;
+            border-top: 2px solid #f1c95c; border-bottom: 2px solid #f1c95c; box-shadow: 0 4px 10px rgba(120, 20, 10, .35); text-shadow: 0 1px 0 #6e0f08;
+        }
+        html.gold .gold-ribbon::before, html.gold .gold-ribbon::after { content: ''; position: absolute; top: 6px; width: 16px; height: 100%; background: #8a150e; z-index: -1; }
+        html.gold .gold-ribbon::before { left: -12px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
+        html.gold .gold-ribbon::after { right: -12px; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
         .gold-btn { min-height: 32px; display: inline-flex; align-items: center; gap: .4rem; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .15em; color: rgb(var(--wabi-accent)); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         .gold-btn b { font-weight: 500; color: rgb(var(--wabi-dark)); }
         .gold-btn i { font-style: normal; text-decoration: underline; text-underline-offset: 4px; }
-        @media (prefers-reduced-motion: no-preference) { html.gold #money { background-size: 200% 100%; animation: goldShine 6s ease-in-out infinite; } }
-        @keyframes goldShine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+        /* 星光（JS 放幾顆 .gold-spark 在畫面上，四角星用 clip-path 畫，不用 emoji） */
+        .gold-spark { position: fixed; z-index: 3; pointer-events: none; width: 14px; height: 14px; background: radial-gradient(circle, #fffbe6 0%, #ffe38a 45%, #e6b23a 100%); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0; }
+        /* 金幣雨（進來那一下） */
+        .gold-coin { position: fixed; top: -40px; z-index: 50; pointer-events: none; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6cc, #f4cf6a 35%, #c8922a 75%, #8a5e12); box-shadow: inset 0 0 0 2px rgba(255, 236, 170, .8), 0 2px 3px rgba(90, 58, 4, .4); display: flex; align-items: center; justify-content: center; color: #7a4f08; font: 700 11px 'Noto Serif TC', serif; }
+        @media (prefers-reduced-motion: no-preference) {
+            html.gold body::before { animation: goldSweep 5s ease-in-out infinite; }
+            html.gold main h2, html.gold .group-name, html.gold #money { animation: goldShine 3.5s linear infinite; }
+            html.gold .gold-seal { animation: sealBeat 2.4s ease-in-out infinite; }
+            .gold-spark { animation: sparkle 2.6s ease-in-out infinite; }
+            .gold-coin { animation: coinFall linear forwards; }
+        }
+        @keyframes goldSweep { 0% { background-position: 120% 0; } 60%, 100% { background-position: -20% 0; } }
+        @keyframes goldShine { 0% { background-position: 200% 0; } 100% { background-position: 0 0; } }
+        @keyframes sealBeat { 0%, 100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(-8deg) scale(1.15); } }
+        @keyframes sparkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 45% { opacity: 1; transform: scale(1.1) rotate(45deg); } 60% { opacity: .9; transform: scale(.9) rotate(60deg); } }
+        @keyframes coinFall { 0% { transform: translateY(0) rotateY(0deg); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(110vh) rotateY(1080deg); opacity: 0; } }
     </style>
     <!-- 先打包好的 Tailwind（CDN 被擋或太慢時排版也不會跑掉；放在 head 最後，跟 CDN 插入的位置一樣） -->
     <link rel="stylesheet" href="assets/tailwind.css?v=20261218a">
@@ -222,6 +256,7 @@
     </nav>
 
     <main class="flex-grow max-w-md mx-auto pt-28 md:pt-36 pb-16 px-6 w-full">
+        <div class="gold-ribbon" aria-hidden="true">億萬富豪</div>
 
         <!-- 標題區塊 -->
         <div class="text-center mb-8">
@@ -504,10 +539,32 @@
             const total = Object.values(w.earned || {}).reduce((t, e) => t + (Number(e && e.total) || 0), 0);
             const ok = GOLD_PEEK || (GOLD_OPEN && total >= GOLD_AT), on = ok && lsGet('dongbuli-gold-off') !== '1';
             document.documentElement.classList.toggle('gold', on);
+            if (on !== sparksOn) goldFx(on);
             if (!GOLD_PEEK) lsSet('dongbuli-gold', on ? '1' : null);
             const b = $('goldBtn'); b.hidden = !ok;
             if (ok) b.innerHTML = `黃金・亮 <b>${on ? '開著' : '關著'}</b><i>${on ? '換回米白紙' : '換上金箔紙'}</i>`;
             if (ok && !GOLD_PEEK && !lsGet('dongbuli-gold-told')) { lsSet('dongbuli-gold-told', '1'); setTimeout(() => showToast('累計賺過一億・會員中心換上金箔紙'), 700); }
+        }
+        // 星光、金幣雨：只有開著黃金主題才有；金幣雨每次打開這頁（同一個分頁一次）下一陣
+        let sparksOn = false;
+        function goldFx(on) {
+            const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            document.querySelectorAll('.gold-spark').forEach(e => e.remove()); sparksOn = false;
+            if (!on || still) return;
+            for (let i = 0; i < 9; i++) {
+                const sp = document.createElement('span'); sp.className = 'gold-spark';
+                const sz = 8 + Math.random() * 12;
+                sp.style.cssText = `left:${4 + Math.random() * 90}vw;top:${8 + Math.random() * 84}vh;width:${sz}px;height:${sz}px;animation-delay:${(Math.random() * 2.6).toFixed(2)}s;animation-duration:${(2 + Math.random() * 1.6).toFixed(2)}s`;
+                document.body.appendChild(sp);
+            }
+            sparksOn = true;
+            let rained = false; try { rained = sessionStorage.getItem('dongbuli-gold-rain') === '1'; sessionStorage.setItem('dongbuli-gold-rain', '1'); } catch (e) { }
+            if (rained) return;
+            for (let i = 0; i < 26; i++) {
+                const c = document.createElement('span'); c.className = 'gold-coin'; c.textContent = '億';
+                c.style.cssText = `left:${Math.random() * 94}vw;animation-duration:${(1.6 + Math.random() * 1.4).toFixed(2)}s;animation-delay:${(Math.random() * .9).toFixed(2)}s;transform:scale(${(.7 + Math.random() * .6).toFixed(2)})`;
+                document.body.appendChild(c); setTimeout(() => c.remove(), 4000);
+            }
         }
         $('goldBtn').addEventListener('click', () => { lsSet('dongbuli-gold-off', lsGet('dongbuli-gold-off') === '1' ? null : '1'); renderGold(Wallet.stats()); });
         let ledgerOpen = false;
