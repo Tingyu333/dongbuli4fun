@@ -30,7 +30,12 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/ginna-rules.js?v=20261221a"></script>
+    <!-- 規則有兩版（2026-12-21）：正式版用凍結的第一版 ginna-rules-v1.js；試玩（?preview）用第二版 ginna-rules.js（錢乘 10 的 M 型、行程分年齡、三個選項的事件、七十多種結局、圖鑑）。
+         使用者說「上線」時把 V2_OPEN 改 true（兩個地方：這裡和下面頁內的 V2 判斷都讀 window.GINNA_V2） -->
+    <script>
+        window.GINNA_V2 = /[?&]preview\b/.test(location.search) || false /* V2_OPEN */;
+        document.write('<script src="assets/ginna-rules' + (window.GINNA_V2 ? '' : '-v1') + '.js?v=20261221b"><\/script>');
+    </script>
     <script src="assets/ginna-draw.js?v=20261218b"></script>
     <style>
         .card {
@@ -119,6 +124,17 @@
             border: 1px dashed rgb(var(--wabi-accent) / .7); padding: .7rem .8rem; border-radius: 3px;
             font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .06em; color: rgb(var(--wabi-accent));
         }
+        .dex-head { width: 100%; display: flex; justify-content: space-between; align-items: baseline; min-height: 32px; -webkit-tap-highlight-color: transparent; }
+        .dex-route { margin-top: .7rem; }
+        .dex-route h4 { font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .12em; color: rgb(var(--wabi-accent)); display: flex; justify-content: space-between; }
+        .dex-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: .3rem; }
+        .dex-cell { min-height: 46px; padding: .3rem .25rem; border: 1px solid rgb(var(--wabi-sub)); text-align: center; line-height: 1.35; }
+        .dex-cell b { display: block; font-weight: 400; font-size: 12px; color: rgb(var(--wabi-dark)); letter-spacing: .04em; }
+        .dex-cell i { display: block; font-style: normal; font-family: 'Noto Sans TC', sans-serif; font-size: 10px; color: rgb(var(--wabi-accent)); }
+        .dex-cell.got.t4 { border-color: rgb(var(--wabi-shu) / .7); }
+        .dex-cell.got.t4 i, .dex-cell.got.t3 i { color: rgb(var(--wabi-shu)); }
+        .dex-cell.no b { color: rgb(var(--wabi-sub)); }
+        .dex-cell.no { border-style: dashed; }
         #certImg { width: 100%; height: auto; display: block; border: 1px solid rgb(var(--wabi-sub)); }
         .pop { animation: pop .35s ease; }
         @keyframes pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -226,6 +242,16 @@
                 <button type="button" class="btn solid wide mt-4" id="againBtn">再收養一個</button>
             </section>
 
+            <!-- 圖鑑（第二版才有；2026-12-21 企劃提案 A1，使用者選了做） -->
+            <section id="dexBox" class="card px-4 py-3 mt-6" hidden>
+                <button type="button" id="dexBtn" class="dex-head">
+                    <span class="tiny sub sans">結局圖鑑</span>
+                    <span class="num ink text-sm" id="dexCount"></span>
+                </button>
+                <div id="dexTitles" class="tags mt-2"></div>
+                <div id="dexBody" class="mt-2" hidden></div>
+            </section>
+
             <!-- 畢業生（這支手機） -->
             <section id="gradBox" class="card px-4 py-3 mt-6" hidden>
                 <p class="tiny sub sans">畢業生</p>
@@ -248,9 +274,9 @@
     $('main').hidden = false;
 
     const R = window.GinnaRules;
-    // 經濟第二版（2026-12-21 使用者：收入對比魚缸、拉高 M 型；花費和打工乘 10、孝親費兩極化）。使用者說「先不要上線」→ 只有 ?preview 用，正式版照舊用第一版；上線時把 ECON2_OPEN 改 true
-    const ECON2_OPEN = false;
-    R.setEcon(PREVIEW || ECON2_OPEN ? 2 : 1);
+    // 第二版（2026-12-21：錢乘 10 的 M 型、行程分年齡、第三個選項、更多結局、圖鑑）。使用者說「先不要上線」→ 只有 ?preview 用；上線時改 <head> 裡的 V2_OPEN
+    const V2 = !!window.GINNA_V2;
+    R.setEcon(V2 ? 2 : 1);
     const rnd = Math.random;
     const money = n => '$' + Math.round(n).toLocaleString();
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -276,7 +302,40 @@
     try { G = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { G = null; }
     try { GRADS = JSON.parse(localStorage.getItem(GKEY) || '[]') || []; } catch (e) { GRADS = []; }
     if (G && (!G.kid || G.v !== 1)) G = null;
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); localStorage.setItem(GKEY, JSON.stringify(GRADS.slice(0, 30))); } catch (e) { } };
+    // 圖鑑：每個結局拿過幾次（第二版才有，存在這支手機 KEY-dex）
+    let DEX = {};
+    try { DEX = JSON.parse(localStorage.getItem(KEY + '-dex') || '{}') || {}; } catch (e) { DEX = {}; }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); localStorage.setItem(GKEY, JSON.stringify(GRADS.slice(0, 30))); if (V2) localStorage.setItem(KEY + '-dex', JSON.stringify(DEX)); } catch (e) { } };
+    const ALL_ENDS = () => R.ENDS.concat(R.RARE);
+    // 稱號：一條路線的結局全收齊、傳說全收齊、全部收齊
+    function titlesNow() {
+        if (!R.TITLES) return [];
+        const all = ALL_ENDS(), out = [];
+        Object.keys(R.ROUTES).forEach(rt => { const list = all.filter(e => e.route === rt && e.tier < 4); if (list.length && list.every(e => DEX[e.id])) out.push(R.TITLES[rt]); });
+        if (R.RARE.every(e => DEX[e.id])) out.push(R.TITLES.legend);
+        if (all.every(e => DEX[e.id])) out.push(R.TITLES.all);
+        return out;
+    }
+    let dexOpen = false;
+    function renderDex() {
+        $('dexBox').hidden = !V2;
+        if (!V2) return;
+        const all = ALL_ENDS(), got = all.filter(e => DEX[e.id]).length;
+        $('dexCount').textContent = `${got} / ${all.length}　${dexOpen ? '收起' : '打開'}`;
+        const ts = titlesNow();
+        $('dexTitles').innerHTML = ts.length ? ts.map(t => `<span class="tag shu"><b>${esc(t)}</b></span>`).join('') : '<span class="tiny sub sans">一條路線的結局收齊，就有一個稱號。</span>';
+        $('dexBody').hidden = !dexOpen;
+        if (!dexOpen) return;
+        const rows = Object.keys(R.ROUTES).map(rt => ({ rt, name: R.ROUTES[rt] + '路線', list: all.filter(e => e.route === rt && e.tier < 4) }));
+        rows.push({ rt: 'legend', name: '傳說', list: R.RARE });
+        $('dexBody').innerHTML = rows.map(row => {
+            const n = row.list.filter(e => DEX[e.id]).length;
+            return `<div class="dex-route"><h4><span>${esc(row.name)}${row.rt !== 'legend' ? '・' + esc(R.TITLES[row.rt]) : ''}</span><span class="num">${n} / ${row.list.length}</span></h4><div class="dex-grid">` + row.list.slice().sort((a, b) => b.tier - a.tier).map(e => DEX[e.id]
+                ? `<div class="dex-cell got t${e.tier}"><b>${esc(e.name)}</b><i>${esc(R.TIER[e.tier].name)}${DEX[e.id] > 1 ? '・' + DEX[e.id] + ' 次' : ''}</i></div>`
+                : `<div class="dex-cell no"><b>？？？</b><i>${esc(e.hint || R.TIER[e.tier].name)}</i></div>`).join('') + '</div></div>';
+        }).join('');
+    }
+    $('dexBtn').addEventListener('click', () => { dexOpen = !dexOpen; renderDex(); });
 
     // ================= 畫小孩 =================
     const cv = $('cv'), cx = cv.getContext('2d');
@@ -294,7 +353,7 @@
     function renderActs() {
         const groups = [['pay', '花錢栽培'], ['free', '不用錢'], ['earn', '去打工（會賺一點）']];
         $('acts').innerHTML = groups.map(([kind, title]) => {
-            const keys = Object.keys(R.ACTS).filter(k => R.ACTS[k].kind === kind);
+            const keys = Object.keys(R.ACTS).filter(k => R.ACTS[k].kind === kind && (!R.actOpen || R.actOpen(k, G.kid.age)));
             return `<p class="grp">${title}</p><div class="acts">` + keys.map(k => {
                 const A = R.ACTS[k], c = actCost(k);
                 const cost = c > 0 ? money(c) : c < 0 ? '賺 ' + money(-c) : '免費';
@@ -330,7 +389,7 @@
         $('door').hidden = !!G; $('raise').hidden = !G; $('done').hidden = !G || G.phase !== 'done';
         if (G && G.phase === 'done') { show(''); $('note').hidden = true; } else $('note').hidden = false;
         $('stage').classList.toggle('still', !G || G.phase === 'done');
-        renderGrads();
+        renderGrads(); renderDex();
         if (!G) { speaker($('doorJulie'), 'julie'); $('adoptFee').textContent = money(R.ADOPT); drawKid(null); return; }
         renderKid();
         if (G.phase === 'act') {
@@ -341,7 +400,7 @@
             const e = R.EVENTS.find(x => x.id === G.queue[0]);
             speaker($('evWho'), SPEAKER[e.id] || 'julie');
             $('evText').textContent = tx(e.text);
-            $('evChoice').innerHTML = ['a', 'b'].map(s => {
+            $('evChoice').innerHTML = ['a', 'b', 'c'].filter(x => e[x]).map(s => {
                 const c = e[s], bits = [];
                 if (c.cost) bits.push('花 ' + money(c.cost));
                 if (c.earn) bits.push('賺 ' + money(c.earn));
@@ -441,10 +500,11 @@
         const k = G.kid, b = snap();
         const r = R.graduate(k, rnd);
         diff(b);
-        G.res = { id: r.end.id, tier: r.tier, pay: r.pay, net: r.net, helper: !!k.helper };
+        G.res = { id: r.end.id, tier: r.tier, pay: r.pay, net: r.net, helper: !!k.helper, titlesBefore: V2 ? titlesNow() : [] };
         G.phase = 'done';
         if (LIVE && !G.paid) { G.paid = true; Wallet.earn(r.pay + k.earned, 'ginna'); }
-        GRADS.unshift({ name: k.name, nick: k.nick, end: R.endName(k, r.end), tier: r.tier, net: r.net, at: Date.now() });
+        GRADS.unshift({ id: r.end.id, sex: k.sex, name: k.name, nick: k.nick, end: R.endName(k, r.end), tier: r.tier, net: r.net, at: Date.now() });
+        if (V2) { G.res.fresh = !DEX[r.end.id]; DEX[r.end.id] = (DEX[r.end.id] || 0) + 1; G.res.newTitles = titlesNow().filter(t => !G.res.titlesBefore.includes(t)); }
         note('');
         save(); render();
         setTimeout(() => $('done').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }), 80);
@@ -456,7 +516,7 @@
         $('endTier').textContent = R.TIER[r.tier].name;
         $('endName').textContent = `${k.name}・${R.endName(k, e)}`;
         $('endLine').textContent = tx(e.line);
-        $('endExtra').textContent = r.helper ? tx('畢業前遇到貴人，推了他一把。') : '';
+        $('endExtra').innerHTML = [r.helper ? esc(tx('畢業前遇到貴人，推了他一把。')) : '', r.fresh ? '<span class="shu">圖鑑新收錄</span>' : '', ...(r.newTitles || []).map(t => `<span class="shu">拿到稱號「${esc(t)}」</span>`)].filter(Boolean).join('<br>');
         $('endMoney').innerHTML = `<span>收養費＋學費</span><span class="r">−${money(k.spent)}</span><span>${tx('他打工賺的')}</span><span class="r">+${money(k.earned)}</span><span>${tx('他包給你的孝親費')}</span><span class="r">+${money(r.pay)}</span><span class="t ink">這一場</span><span class="r t ${r.net >= 0 ? 'ink' : 'shu'}">${r.net >= 0 ? '+' : '−'}${money(Math.abs(r.net))}</span>`;
         makeCert();
     }
@@ -525,14 +585,14 @@
     let wipe = 0;
     if (LIVE) $('trial').innerHTML = '收養費、學費從錢包扣；他打工賺的院長幫他存著，畢業時跟孝親費一起進錢包。養到一半的囝仔存在這支手機，換手機接不回來。';
     else {
-    $('trial').innerHTML = `試玩版：不扣錢包、不記錄，存在這支手機。<div class="flex gap-2 mt-2 flex-wrap"><button type="button" class="btn small" id="tSkip">快轉到十七歲</button><button type="button" class="btn small" id="tWipe">清掉畢業生</button></div>`;
+    $('trial').innerHTML = `試玩版：不扣錢包、不記錄，存在這支手機。<div class="flex gap-2 mt-2 flex-wrap"><button type="button" class="btn small" id="tSkip">快轉到十七歲</button><button type="button" class="btn small" id="tWipe">清掉畢業生和圖鑑</button></div>`;
     $('tSkip').addEventListener('click', () => {
         if (!G || G.phase === 'done') return;
-        const k = G.kid, keys = Object.keys(R.ACTS);
-        while (k.age < R.AGE_TO) { while (k.half < 2) { R.doAct(k, keys[Math.floor(rnd() * keys.length)], rnd); k.half++; } const e = R.pickEvent(k, rnd); if (e) R.doEvent(k, e, rnd() < .5 ? 'a' : 'b', rnd); k.age++; k.half = 0; }
+        const k = G.kid;
+        while (k.age < R.AGE_TO) { const keys = Object.keys(R.ACTS).filter(x => !R.actOpen || R.actOpen(x, k.age)); while (k.half < 2) { R.doAct(k, keys[Math.floor(rnd() * keys.length)], rnd); k.half++; } const e = R.pickEvent(k, rnd); if (e) { const sd = ['a', 'b', 'c'].filter(x => e[x]); R.doEvent(k, e, sd[Math.floor(rnd() * sd.length)], rnd); } k.age++; k.half = 0; }
         G.phase = 'act'; G.queue = []; G.msg = null; delta = {}; save(); render();
     });
-    $('tWipe').addEventListener('click', () => { if (++wipe < 2) { showToast('再按一次就清掉'); return; } wipe = 0; GRADS = []; save(); render(); });
+    $('tWipe').addEventListener('click', () => { if (++wipe < 2) { showToast('再按一次就清掉'); return; } wipe = 0; GRADS = []; for (const k in DEX) delete DEX[k]; save(); render(); });
     }
     window.__ginna = { get G() { return G; }, R, doAct, pickSide, adopt };
 
