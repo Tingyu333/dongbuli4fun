@@ -344,10 +344,14 @@
         const e = s[top] < 25 ? ENDS.find(x => x.id === 'janitor') : tops[Math.floor(rnd() * tops.length)];
         return finish(kid, e, rnd);
     }
+    // 政府補助（2026-12-21 使用者：「賠大於 10,000 的都多一個名目，叫政府補助，補到他賠只剩 10,000」）：一場最多賠 LOSS_CAP
+    const LOSS_CAP = 10000;
     function finish(kid, end, rnd) {
         const [a, b] = TIER[end.tier].pay;
         const pay = Math.round((a + rnd() * (b - a)) / 100) * 100;
-        return { end, tier: end.tier, pay, net: pay + kid.earned - kid.spent };
+        const raw = pay + kid.earned - kid.spent;
+        const subsidy = raw < -LOSS_CAP ? -LOSS_CAP - raw : 0;
+        return { end, tier: end.tier, pay, subsidy, net: raw + subsidy };
     }
 
     // 女生的文字：他 → 她、契子 → 契女（規則裡的字一律寫男生的「他」，畫面上再換）
@@ -371,6 +375,6 @@
         TIER.forEach((t, i) => { t.pay = E.tier[i].slice(); });
         return econ;
     }
-    const API = { actOpen, TITLES, setEcon, get econ() { return econ; }, P, endName, ROUTES, STATS, STAT_NAME, ADOPT, AGE_FROM, AGE_TO, ACTS, NETCAFE, NETCAFE_SAY, PERSONA, TALENT, TALENT_AGE, FRIENDS, EVENTS, ENDS, RARE, TIER, has, newKid, grow, doAct, pickEvent, doEvent, graduate, meets };
+    const API = { LOSS_CAP, actOpen, TITLES, setEcon, get econ() { return econ; }, P, endName, ROUTES, STATS, STAT_NAME, ADOPT, AGE_FROM, AGE_TO, ACTS, NETCAFE, NETCAFE_SAY, PERSONA, TALENT, TALENT_AGE, FRIENDS, EVENTS, ENDS, RARE, TIER, has, newKid, grow, doAct, pickEvent, doEvent, graduate, meets };
     if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.GinnaRules = API;
 })(typeof window !== 'undefined' ? window : globalThis);

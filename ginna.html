@@ -34,7 +34,7 @@
          使用者說「上線」時把 V2_OPEN 改 true（兩個地方：這裡和下面頁內的 V2 判斷都讀 window.GINNA_V2） -->
     <script>
         window.GINNA_V2 = /[?&]preview\b/.test(location.search) || false /* V2_OPEN */;
-        document.write('<script src="assets/ginna-rules' + (window.GINNA_V2 ? '' : '-v1') + '.js?v=20261221b"><\/script>');
+        document.write('<script src="assets/ginna-rules' + (window.GINNA_V2 ? '' : '-v1') + '.js?v=20261221c"><\/script>');
     </script>
     <script src="assets/ginna-draw.js?v=20261218b"></script>
     <style>
@@ -500,9 +500,9 @@
         const k = G.kid, b = snap();
         const r = R.graduate(k, rnd);
         diff(b);
-        G.res = { id: r.end.id, tier: r.tier, pay: r.pay, net: r.net, helper: !!k.helper, titlesBefore: V2 ? titlesNow() : [] };
+        G.res = { id: r.end.id, tier: r.tier, pay: r.pay, subsidy: r.subsidy || 0, net: r.net, helper: !!k.helper, titlesBefore: V2 ? titlesNow() : [] };
         G.phase = 'done';
-        if (LIVE && !G.paid) { G.paid = true; Wallet.earn(r.pay + k.earned, 'ginna'); }
+        if (LIVE && !G.paid) { G.paid = true; Wallet.earn(r.pay + k.earned + (r.subsidy || 0), 'ginna'); }
         GRADS.unshift({ id: r.end.id, sex: k.sex, name: k.name, nick: k.nick, end: R.endName(k, r.end), tier: r.tier, net: r.net, at: Date.now() });
         if (V2) { G.res.fresh = !DEX[r.end.id]; DEX[r.end.id] = (DEX[r.end.id] || 0) + 1; G.res.newTitles = titlesNow().filter(t => !G.res.titlesBefore.includes(t)); }
         note('');
@@ -516,8 +516,8 @@
         $('endTier').textContent = R.TIER[r.tier].name;
         $('endName').textContent = `${k.name}・${R.endName(k, e)}`;
         $('endLine').textContent = tx(e.line);
-        $('endExtra').innerHTML = [r.helper ? esc(tx('畢業前遇到貴人，推了他一把。')) : '', r.fresh ? '<span class="shu">圖鑑新收錄</span>' : '', ...(r.newTitles || []).map(t => `<span class="shu">拿到稱號「${esc(t)}」</span>`)].filter(Boolean).join('<br>');
-        $('endMoney').innerHTML = `<span>收養費＋學費</span><span class="r">−${money(k.spent)}</span><span>${tx('他打工賺的')}</span><span class="r">+${money(k.earned)}</span><span>${tx('他包給你的孝親費')}</span><span class="r">+${money(r.pay)}</span><span class="t ink">這一場</span><span class="r t ${r.net >= 0 ? 'ink' : 'shu'}">${r.net >= 0 ? '+' : '−'}${money(Math.abs(r.net))}</span>`;
+        $('endExtra').innerHTML = [r.helper ? esc(tx('畢業前遇到貴人，推了他一把。')) : '', r.subsidy ? `賠太多了，政府補助 ${money(r.subsidy)}，這一場最多賠 ${money(R.LOSS_CAP)}。` : '', r.fresh ? '<span class="shu">圖鑑新收錄</span>' : '', ...(r.newTitles || []).map(t => `<span class="shu">拿到稱號「${esc(t)}」</span>`)].filter(Boolean).join('<br>');
+        $('endMoney').innerHTML = `<span>收養費＋學費</span><span class="r">−${money(k.spent)}</span><span>${tx('他打工賺的')}</span><span class="r">+${money(k.earned)}</span><span>${tx('他包給你的孝親費')}</span><span class="r">+${money(r.pay)}</span>${r.subsidy ? `<span>政府補助</span><span class="r">+${money(r.subsidy)}</span>` : ''}<span class="t ink">這一場</span><span class="r t ${r.net >= 0 ? 'ink' : 'shu'}">${r.net >= 0 ? '+' : '−'}${money(Math.abs(r.net))}</span>`;
         makeCert();
     }
     function renderGrads() {
