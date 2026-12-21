@@ -212,6 +212,49 @@
         html.gold .gold-ribbon::before, html.gold .gold-ribbon::after { content: ''; position: absolute; top: 6px; width: 16px; height: 100%; background: #8a150e; z-index: -1; }
         html.gold .gold-ribbon::before { left: -12px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
         html.gold .gold-ribbon::after { right: -12px; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
+        /* ===== 黃金主題第三版（2026-12-21 使用者傳了一張 Gemini 改過的截圖「給你看看」）：
+           金色散景閃粉底（canvas 畫一次當背景）、導覽列變金條＋皇冠捲草紋、大卡片四角捲草雕花、遊戲卡片金邊立體按鈕、字改回深色比較好讀 */
+        html.gold body { background: #e9c56a; }
+        html.gold.night body { background: #120d05; }
+        .gold-bokeh { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-size: cover; background-position: center; }
+        html.gold nav { background: linear-gradient(180deg, #fff3c4 0%, #f3d27e 55%, #e2b04a 100%) !important; border-bottom: 2px solid #c8922a !important; box-shadow: 0 2px 0 #fff2c0 inset, 0 4px 14px rgba(120, 80, 10, .35); }
+        html.gold.night nav { background: linear-gradient(180deg, #3b2c0e 0%, #23190a 100%) !important; border-bottom: 2px solid #b8862a !important; }
+        html.gold nav a, html.gold nav span { color: #5a3c08 !important; }
+        html.gold.night nav a, html.gold.night nav span { color: #f2d48a !important; }
+        .gold-crown { display: none; }
+        html.gold .gold-crown { display: block; position: fixed; left: 50%; transform: translateX(-50%); z-index: 41; pointer-events: none; width: 220px; height: 34px; filter: drop-shadow(0 2px 2px rgba(90, 58, 4, .45)); }
+        html.gold main .bg-white {
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%23d9a632'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 30 V8 Q3 3 8 3 H30'/%3E%3Cpath d='M8 22 Q8 8 22 8'/%3E%3Cpath d='M22 8 q6 0 6 5 q0 4 -4 4 q-3 0 -3 -3'/%3E%3Cpath d='M8 22 q0 6 5 6 q4 0 4 -4 q0 -3 -3 -3'/%3E%3C/g%3E%3Ccircle cx='8' cy='8' r='2.6' fill='url(%23g)'/%3E%3C/svg%3E") left 6px top 6px / 30px no-repeat padding-box,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%23d9a632'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='matrix(-1 0 0 1 40 0)'%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 30 V8 Q3 3 8 3 H30'/%3E%3Cpath d='M8 22 Q8 8 22 8'/%3E%3Cpath d='M22 8 q6 0 6 5 q0 4 -4 4 q-3 0 -3 -3'/%3E%3Cpath d='M8 22 q0 6 5 6 q4 0 4 -4 q0 -3 -3 -3'/%3E%3C/g%3E%3Ccircle cx='8' cy='8' r='2.6' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") right 6px top 6px / 30px no-repeat padding-box,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%23d9a632'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='matrix(1 0 0 -1 0 40)'%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 30 V8 Q3 3 8 3 H30'/%3E%3Cpath d='M8 22 Q8 8 22 8'/%3E%3Cpath d='M22 8 q6 0 6 5 q0 4 -4 4 q-3 0 -3 -3'/%3E%3Cpath d='M8 22 q0 6 5 6 q4 0 4 -4 q0 -3 -3 -3'/%3E%3C/g%3E%3Ccircle cx='8' cy='8' r='2.6' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") left 6px bottom 6px / 30px no-repeat padding-box,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%23d9a632'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='matrix(-1 0 0 -1 40 40)'%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 30 V8 Q3 3 8 3 H30'/%3E%3Cpath d='M8 22 Q8 8 22 8'/%3E%3Cpath d='M22 8 q6 0 6 5 q0 4 -4 4 q-3 0 -3 -3'/%3E%3Cpath d='M8 22 q0 6 5 6 q4 0 4 -4 q0 -3 -3 -3'/%3E%3C/g%3E%3Ccircle cx='8' cy='8' r='2.6' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") right 6px bottom 6px / 30px no-repeat padding-box,
+                linear-gradient(170deg, rgba(255, 252, 238, .96), rgba(255, 244, 212, .94)) padding-box, var(--gold-metal) border-box !important;
+        }
+        html.gold.night main .bg-white {
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%23d9a632'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 30 V8 Q3 3 8 3 H30'/%3E%3Cpath d='M8 22 Q8 8 22 8'/%3E%3Cpath d='M22 8 q6 0 6 5 q0 4 -4 4 q-3 0 -3 -3'/%3E%3Cpath d='M8 22 q0 6 5 6 q4 0 4 -4 q0 -3 -3 -3'/%3E%3C/g%3E%3Ccircle cx='8' cy='8' r='2.6' fill='url(%23g)'/%3E%3C/svg%3E") left 6px top 6px / 30px no-repeat padding-box,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%23d9a632'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='matrix(-1 0 0 1 40 0)'%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 30 V8 Q3 3 8 3 H30'/%3E%3Cpath d='M8 22 Q8 8 22 8'/%3E%3Cpath d='M22 8 q6 0 6 5 q0 4 -4 4 q-3 0 -3 -3'/%3E%3Cpath d='M8 22 q0 6 5 6 q4 0 4 -4 q0 -3 -3 -3'/%3E%3C/g%3E%3Ccircle cx='8' cy='8' r='2.6' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") right 6px top 6px / 30px no-repeat padding-box,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%23d9a632'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='matrix(1 0 0 -1 0 40)'%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 30 V8 Q3 3 8 3 H30'/%3E%3Cpath d='M8 22 Q8 8 22 8'/%3E%3Cpath d='M22 8 q6 0 6 5 q0 4 -4 4 q-3 0 -3 -3'/%3E%3Cpath d='M8 22 q0 6 5 6 q4 0 4 -4 q0 -3 -3 -3'/%3E%3C/g%3E%3Ccircle cx='8' cy='8' r='2.6' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") left 6px bottom 6px / 30px no-repeat padding-box,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%23d9a632'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='matrix(-1 0 0 -1 40 40)'%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 30 V8 Q3 3 8 3 H30'/%3E%3Cpath d='M8 22 Q8 8 22 8'/%3E%3Cpath d='M22 8 q6 0 6 5 q0 4 -4 4 q-3 0 -3 -3'/%3E%3Cpath d='M8 22 q0 6 5 6 q4 0 4 -4 q0 -3 -3 -3'/%3E%3C/g%3E%3Ccircle cx='8' cy='8' r='2.6' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") right 6px bottom 6px / 30px no-repeat padding-box,
+                linear-gradient(170deg, rgba(36, 27, 11, .95), rgba(26, 19, 8, .95)) padding-box, var(--gold-metal) border-box !important;
+        }
+        /* 四角的捲草雕花：同一張圖，右上、左下、右下在 SVG 裡用 matrix 翻過來 */
+        /* 遊戲卡片：金邊立體按鈕 */
+        html.gold .game, html.gold .recent {
+            border: 2px solid transparent; border-radius: 8px;
+            background: linear-gradient(180deg, #fffaf0 0%, #fbedc6 100%) padding-box, linear-gradient(160deg, #fff1b8, #d4a23a 40%, #9c6a14 70%, #f0c862) border-box;
+            box-shadow: inset 0 1px 0 #fffdf6, inset 0 -3px 0 rgba(200, 150, 46, .25), 0 3px 6px rgba(120, 80, 10, .28);
+        }
+        html.gold.night .game, html.gold.night .recent {
+            background: linear-gradient(180deg, #2e230e 0%, #1f170a 100%) padding-box, linear-gradient(160deg, #f6d27a, #b8862a 45%, #6e4a0c 75%, #e6b44a) border-box;
+            box-shadow: inset 0 1px 0 rgba(255, 230, 160, .18), 0 3px 8px rgba(0, 0, 0, .5);
+        }
+        html.gold .game:active, html.gold .recent:active { transform: translateY(1px); box-shadow: inset 0 1px 0 #fffdf6, 0 1px 3px rgba(120, 80, 10, .3); }
+        html.gold .game-name, html.gold main h3 .group-name { color: #2e1f06 !important; background: none !important; -webkit-background-clip: border-box !important; animation: none !important; font-weight: 600; }
+        html.gold.night .game-name, html.gold.night main h3 .group-name { color: #f6dc94 !important; }
+        html.gold .game-desc { color: #6e4f1a !important; }
+        html.gold.night .game-desc { color: #d9bd80 !important; }
+        html.gold main h2 { background: none !important; color: #2e1f06 !important; animation: none !important; }
+        html.gold.night main h2 { color: #f6dc94 !important; }
         .gold-btn { min-height: 32px; display: inline-flex; align-items: center; gap: .4rem; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .15em; color: rgb(var(--wabi-accent)); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         .gold-btn b { font-weight: 500; color: rgb(var(--wabi-dark)); }
         .gold-btn i { font-style: normal; text-decoration: underline; text-underline-offset: 4px; }
@@ -254,6 +297,17 @@
             <span class="text-xs tracking-normal md:tracking-widest whitespace-nowrap text-wabi-dark border-b border-wabi-dark pb-1">會員・我</span>
         </div>
     </nav>
+    <!-- 黃金主題的皇冠（要放在 main 外面，不然會被導覽列蓋住） -->
+    <svg class="gold-crown" id="goldCrown" viewBox="0 0 220 34" aria-hidden="true">
+            <defs><linearGradient id="gcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#e2b04a"/><stop offset="1" stop-color="#8a5e12"/></linearGradient></defs>
+            <g fill="none" stroke="url(#gcg)" stroke-width="2.4" stroke-linecap="round">
+                <path d="M84 22 C66 22 58 12 44 14 C34 16 34 28 44 27 C50 26 49 19 44 20"/><path d="M136 22 C154 22 162 12 176 14 C186 16 186 28 176 27 C170 26 171 19 176 20"/>
+                <path d="M84 26 C60 30 40 30 6 24"/><path d="M136 26 C160 30 180 30 214 24"/>
+            </g>
+            <path d="M88 28 L84 8 L98 18 L110 2 L122 18 L136 8 L132 28 Z" fill="url(#gcg)" stroke="#7a5008" stroke-width="1"/>
+            <rect x="87" y="26" width="46" height="6" rx="2" fill="url(#gcg)" stroke="#7a5008" stroke-width="1"/>
+            <circle cx="110" cy="3" r="3" fill="#c8322a"/><circle cx="84" cy="8" r="2.4" fill="#2f7a5a"/><circle cx="136" cy="8" r="2.4" fill="#2f7a5a"/><circle cx="110" cy="20" r="3.4" fill="#c8322a" stroke="#fff0b8" stroke-width="1"/>
+        </svg>
 
     <main class="flex-grow max-w-md mx-auto pt-28 md:pt-36 pb-16 px-6 w-full">
         <div class="gold-ribbon" aria-hidden="true">億萬富豪</div>
@@ -540,11 +594,45 @@
             const ok = GOLD_PEEK || (GOLD_OPEN && total >= GOLD_AT), on = ok && lsGet('dongbuli-gold-off') !== '1';
             document.documentElement.classList.toggle('gold', on);
             if (on !== sparksOn) goldFx(on);
+            goldBg(on);
             if (!GOLD_PEEK) lsSet('dongbuli-gold', on ? '1' : null);
             const b = $('goldBtn'); b.hidden = !ok;
             if (ok) b.innerHTML = `黃金・亮 <b>${on ? '開著' : '關著'}</b><i>${on ? '換回米白紙' : '換上金箔紙'}</i>`;
             if (ok && !GOLD_PEEK && !lsGet('dongbuli-gold-told')) { lsSet('dongbuli-gold-told', '1'); setTimeout(() => showToast('累計賺過一億・會員中心換上金箔紙'), 700); }
         }
+        // 金色散景閃粉（canvas 畫一次當背景，晝夜各一張；不會動，所以不耗電）
+        const bokehCache = {};
+        function bokeh(night) {
+            const key = night ? 'n' : 'd';
+            if (bokehCache[key]) return bokehCache[key];
+            const dpr = Math.min(2, devicePixelRatio || 1), W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
+            const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+            const g = x.createRadialGradient(W * .5, H * .25, 0, W * .5, H * .5, Math.max(W, H) * .8);
+            if (night) { g.addColorStop(0, '#4a370f'); g.addColorStop(.5, '#231a09'); g.addColorStop(1, '#0c0904'); }
+            else { g.addColorStop(0, '#fff0bc'); g.addColorStop(.4, '#e8b94c'); g.addColorStop(1, '#a8711a'); }
+            x.fillStyle = g; x.fillRect(0, 0, W, H);
+            let seed = 27; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            for (let i = 0; i < 110; i++) {   // 大顆的光斑
+                const px = r() * W, py = r() * H, rr = (5 + r() * 38) * dpr, a = night ? .10 + r() * .18 : .30 + r() * .45;
+                const b = x.createRadialGradient(px, py, 0, px, py, rr);
+                b.addColorStop(0, `rgba(255,${night ? 220 : 248},${night ? 140 : 210},${a})`); b.addColorStop(.7, `rgba(255,${night ? 200 : 236},${night ? 110 : 170},${a * .5})`); b.addColorStop(1, 'rgba(255,230,150,0)');
+                x.fillStyle = b; x.beginPath(); x.arc(px, py, rr, 0, 7); x.fill();
+            }
+            for (let i = 0; i < 1400; i++) {   // 細閃粉
+                const px = r() * W, py = r() * H, rr = (.4 + r() * 1.4) * dpr;
+                x.fillStyle = `rgba(255,${238 + r() * 17 | 0},${180 + r() * 75 | 0},${(night ? .25 : .55) + r() * .45})`; x.beginPath(); x.arc(px, py, rr, 0, 7); x.fill();
+            }
+            return (bokehCache[key] = c.toDataURL('image/jpeg', .82));
+        }
+        function goldBg(on) {
+            let el = document.querySelector('.gold-bokeh');
+            if (!on) { if (el) el.remove(); return; }
+            if (!el) { el = document.createElement('div'); el.className = 'gold-bokeh'; document.body.prepend(el); }
+            el.style.backgroundImage = `url(${bokeh(document.documentElement.classList.contains('night'))})`;
+            const nav = document.querySelector('nav'); if (nav) $('goldCrown').style.top = (nav.offsetHeight - 17) + 'px';
+        }
+        // 晝夜切換時換一張散景
+        new MutationObserver(() => { if (document.documentElement.classList.contains('gold')) goldBg(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         // 星光、金幣雨：只有開著黃金主題才有；金幣雨每次打開這頁（同一個分頁一次）下一陣
         let sparksOn = false;
         function goldFx(on) {
