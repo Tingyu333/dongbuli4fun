@@ -31,9 +31,15 @@
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <!-- 規則有兩版（2026-12-21）：正式版用凍結的第一版 ginna-rules-v1.js；試玩（?preview）用第二版 ginna-rules.js（錢乘 10 的 M 型、行程分年齡、三個選項的事件、七十多種結局、圖鑑）。
-         使用者說「上線」時把 V2_OPEN 改 true（兩個地方：這裡和下面頁內的 V2 判斷都讀 window.GINNA_V2） -->
+         2026-12-21 20:32 使用者說「上線」→ V2_OPEN = true。正式版養到一半、還是第一版的囝仔（存檔沒有 v2），照第一版的規則養完；畢業以後再收養就是第二版 -->
     <script>
-        window.GINNA_V2 = /[?&]preview\b/.test(location.search) || false /* V2_OPEN */;
+        (function () {
+            var V2_OPEN = true;
+            var preview = /[?&]preview\b/.test(location.search), v2 = preview || V2_OPEN;
+            window.GINNA_V2_WANT = v2;
+            if (v2 && !preview) { try { var g = JSON.parse(localStorage.getItem('dongbuli-ginna') || 'null'); if (g && g.kid && g.phase !== 'done' && !g.v2) v2 = false; } catch (e) { } }
+            window.GINNA_V2 = v2;
+        })();
         document.write('<script src="assets/ginna-rules' + (window.GINNA_V2 ? '' : '-v1') + '.js?v=20261221c"><\/script>');
     </script>
     <script src="assets/ginna-draw.js?v=20261218b"></script>
@@ -307,6 +313,11 @@
     try { DEX = JSON.parse(localStorage.getItem(KEY + '-dex') || '{}') || {}; } catch (e) { DEX = {}; }
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); localStorage.setItem(GKEY, JSON.stringify(GRADS.slice(0, 30))); if (V2) localStorage.setItem(KEY + '-dex', JSON.stringify(DEX)); } catch (e) { } };
     const ALL_ENDS = () => R.ENDS.concat(R.RARE);
+    if (V2 && !Object.keys(DEX).length && GRADS.length) {   // 以前的畢業生（第一版沒存 id）用名字補進圖鑑
+        const byName = {}; ALL_ENDS().forEach(e => { byName[e.name] = e.id; if (e.nameF) byName[e.nameF] = e.id; });
+        GRADS.forEach(g => { const id = g.id && ALL_ENDS().some(e => e.id === g.id) ? g.id : byName[g.end]; if (id) DEX[id] = (DEX[id] || 0) + 1; });
+        try { localStorage.setItem(KEY + '-dex', JSON.stringify(DEX)); } catch (e) { }
+    }
     // 稱號：一條路線的結局全收齊、傳說全收齊、全部收齊
     function titlesNow() {
         if (!R.TITLES) return [];
@@ -437,7 +448,7 @@
         const pool = kid.sex === 'f' ? NAMES_F : NAMES;
         kid.name = pool[Math.floor(rnd() * pool.length)];
         kid.nick = NICKS[Math.floor(rnd() * NICKS.length)];
-        G = { v: 1, kid, phase: 'act', queue: [], msg: null, res: null, at: Date.now(), live: LIVE };
+        G = { v: 1, v2: V2, kid, phase: 'act', queue: [], msg: null, res: null, at: Date.now(), live: LIVE };
         delta = {};
         note(`${kid.name}來了。院長幫他鋪好上舖，他說他要睡下舖。`);
         save(); render();
@@ -579,7 +590,11 @@
         if (G.phase !== 'done') { save(); render(); }
     });
     $('certBtn').addEventListener('click', async () => { if (certFile) await SaveImg.save(certFile, { title: '丼步喱・絆 孤兒院畢業證書', text: `我在丼步喱的孤兒院把${G.kid.name}養大了，${tx('他')}長大以後是「${R.endName(G.kid, endOf(G.res.id))}」。` }); });
-    $('againBtn').addEventListener('click', () => { G = null; save(); try { localStorage.removeItem(KEY); } catch (e) { } note(''); render(); window.scrollTo(0, 0); });
+    $('againBtn').addEventListener('click', () => {
+        G = null; save(); try { localStorage.removeItem(KEY); } catch (e) { }
+        if (window.GINNA_V2 !== window.GINNA_V2_WANT) { location.reload(); return; }   // 剛養完第一版的囝仔：重新載入換成第二版的規則
+        note(''); render(); window.scrollTo(0, 0);
+    });
 
     // ================= 試玩區（正式版改成一句說明） =================
     let wipe = 0;
