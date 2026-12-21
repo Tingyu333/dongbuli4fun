@@ -2,6 +2,10 @@
 import { createRequire } from 'node:module';
 const R = createRequire(import.meta.url)('../../assets/ginna-rules.js');
 const N = Number(process.argv[2]) || 4000;
+// 經濟版本：第二個參數，node tools/ginna/sim.mjs 3000 2（2026-12-21 加；不寫是 1）
+const ECON = R.setEcon(Number(process.argv[3]) || 1);
+const K = ECON === 2 ? 10 : 1;
+console.log(`經濟版本 ${ECON}`);
 let seed = 1218; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const pickR = a => a[Math.floor(rnd() * a.length)];
 const ACT_KEYS = Object.keys(R.ACTS);
@@ -15,7 +19,7 @@ function aim(target) {
     act(kid) {
       if (kid.stats.rebel > 58) return kid.stats.body < 60 ? 'team' : 'temple';
       let best = 'free', bg = Infinity;
-      for (const k of ACT_KEYS) { if (k === 'free') continue; const g = gap(after(kid, R.ACTS[k].fx), target.need) + R.ACTS[k].cost / 2000; if (g < bg) { bg = g; best = k; } }
+      for (const k of ACT_KEYS) { if (k === 'free') continue; const g = gap(after(kid, R.ACTS[k].fx), target.need) + R.ACTS[k].cost / (2000 * K); if (g < bg) { bg = g; best = k; } }
       return best;
     },
     ev(kid, e) { return gap(after(kid, e.a.fx), target.need) <= gap(after(kid, e.b.fx), target.need) ? 'a' : 'b'; },
@@ -52,10 +56,11 @@ function play(P) {
   return { kid, ...R.graduate(kid, rnd) };
 }
 for (const [name, P] of Object.entries(PLAYERS)) {
-  const tiers = [0, 0, 0, 0, 0], ends = {}, avg = {}; let spent = 0, got = 0, net = 0;
-  for (let i = 0; i < N; i++) { const r = play(P); tiers[r.tier]++; for (const k in r.kid.stats) avg[k] = (avg[k] || 0) + r.kid.stats[k] / N; ends[r.end.name] = (ends[r.end.name] || 0) + 1; spent += r.kid.spent; got += r.pay + r.kid.earned; net += r.net; }
+  const tiers = [0, 0, 0, 0, 0], tnet = [0, 0, 0, 0, 0], ends = {}, avg = {}; let spent = 0, got = 0, net = 0;
+  for (let i = 0; i < N; i++) { const r = play(P); tiers[r.tier]++; for (const k in r.kid.stats) avg[k] = (avg[k] || 0) + r.kid.stats[k] / N; ends[r.end.name] = (ends[r.end.name] || 0) + 1; spent += r.kid.spent; got += r.pay + r.kid.earned; net += r.net; tnet[r.tier] += r.net; }
   const pct = x => (x / N * 100).toFixed(0).padStart(3) + '%';
   console.log(`${name.padEnd(9)} 傳說${pct(tiers[4])} 菁英${pct(tiers[3])} 翻身${pct(tiers[2])} 普通${pct(tiers[1])} 複製${pct(tiers[0])}｜花 $${Math.round(spent / N).toLocaleString()}　拿回 $${Math.round(got / N).toLocaleString()}　淨 ${net >= 0 ? '+' : ''}$${Math.round(net / N).toLocaleString()}`);
+  console.log('         各層平均淨賺 ' + ['照舊', '平凡', '翻身', '菁英', '傳說'].map((n, i) => tiers[i] ? `${n} ${tnet[i] >= 0 ? '+' : ''}$${Math.round(tnet[i] / tiers[i]).toLocaleString()}` : '').filter(Boolean).join('　'));
   console.log('         平均屬性 ' + Object.entries(avg).map(([k, v]) => `${R.STAT_NAME[k]}${Math.round(v)}`).join(' '));
   console.log('         ' + Object.entries(ends).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => `${k} ${(v / N * 100).toFixed(0)}%`).join('、'));
 }

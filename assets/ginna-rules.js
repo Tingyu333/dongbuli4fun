@@ -4,7 +4,8 @@
 (function (root) {
     const STATS = ['study', 'body', 'craft', 'loyal', 'net', 'charm'];   // 學業、體力、手藝、義氣、人脈、魅力（另外有叛逆 rebel）
     const STAT_NAME = { study: '學業', body: '體力', craft: '手藝', loyal: '義氣', net: '人脈', charm: '魅力', rebel: '叛逆' };
-    const ADOPT = 4000;            // 收養手續費
+    let ADOPT = 4000;              // 收養手續費（setEcon 會改）
+    let SICK_FEE = 200;            // 生病看醫生
     const AGE_FROM = 6, AGE_TO = 17;   // 6 歲到 17 歲，一年兩個行程，18 歲畢業
 
     // 行程：cost 正的是花錢、負的是賺錢；fx 是加多少（會乘上 GAIN、個性、天分、±30% 隨機）；kind 給網頁分三排：花錢栽培、不用錢、會賺錢
@@ -206,7 +207,7 @@
     }
     // 排一個行程：生病（運氣差的比較常）就躺著；叛逆太高可能被偷換成網咖。回傳實際做了什麼
     function doAct(kid, key, rnd) {
-        if (rnd() < 0.04 * (1.4 - kid.luck)) { kid.spent += 200; return 'sick'; }
+        if (rnd() < 0.04 * (1.4 - kid.luck)) { kid.spent += SICK_FEE; return 'sick'; }
         const F = FRIENDS[kid.friend];
         let A = ACTS[key], real = key;
         if (kid.stats.rebel > 55 && rnd() < (kid.stats.rebel - 55) / 60 + (F.cafe || 0)) { A = NETCAFE; real = 'netcafe'; }
@@ -275,6 +276,24 @@
     // 女生的文字：他 → 她、契子 → 契女（規則裡的字一律寫男生的「他」，畫面上再換）
     const P = (kid, t) => kid && kid.sex === 'f' ? String(t).replace(/他/g, '她').replace(/契子/g, '契女') : String(t);
     const endName = (kid, e) => kid && kid.sex === 'f' && e.nameF ? e.nameF : e.name;
-    const API = { P, endName, ROUTES, STATS, STAT_NAME, ADOPT, AGE_FROM, AGE_TO, ACTS, NETCAFE, NETCAFE_SAY, PERSONA, TALENT, TALENT_AGE, FRIENDS, EVENTS, ENDS, RARE, TIER, has, newKid, grow, doAct, pickEvent, doEvent, graduate, meets };
+    // ===== 經濟版本（2026-12-21 使用者：「收入對比養魚遊戲，養得好可以比養魚高，養得不好比養魚低甚至賠錢，希望拉高 M 型」）
+    // 1：上線時的數字（收養 $4,000、孝親費 $200～$60,000）。2：所有花費、打工、事件的錢乘 10，孝親費拉成 M 型。
+    // 魚缸真人一分鐘大約 $8,000～12,000、一場囝仔・養真人大約 5～7 分鐘 → 魚缸同樣時間約 $50,000～80,000。
+    // 2 的目標淨賺：人生照舊賠 $4～9 萬、平凡是福只賺一點（比魚缸少）、台味翻身跟魚缸差不多或多一點、菁英是魚缸好幾倍、傳說更多。
+    const BASE = { adopt: ADOPT, sick: SICK_FEE, acts: Object.fromEntries(Object.entries(ACTS).map(([k, a]) => [k, a.cost])), ev: EVENTS.map(e => [e.a.cost || 0, e.a.earn || 0, e.b.cost || 0, e.b.earn || 0]), tier: TIER.map(t => t.pay.slice()) };
+    const ECON = {
+        1: { k: 1, tier: BASE.tier },
+        2: { k: 10, tier: [[5000, 25000], [40000, 70000], [120000, 170000], [330000, 420000], [600000, 800000]] },
+    };
+    let econ = 1;
+    function setEcon(v) {
+        const E = ECON[v] || ECON[1]; econ = ECON[v] ? v : 1;
+        ADOPT = BASE.adopt * E.k; SICK_FEE = BASE.sick * E.k; API.ADOPT = ADOPT;
+        Object.keys(ACTS).forEach(k => { ACTS[k].cost = BASE.acts[k] * E.k; });
+        EVENTS.forEach((e, i) => { const b = BASE.ev[i]; if (b[0]) e.a.cost = b[0] * E.k; if (b[1]) e.a.earn = b[1] * E.k; if (b[2]) e.b.cost = b[2] * E.k; if (b[3]) e.b.earn = b[3] * E.k; });
+        TIER.forEach((t, i) => { t.pay = E.tier[i].slice(); });
+        return econ;
+    }
+    const API = { setEcon, get econ() { return econ; }, P, endName, ROUTES, STATS, STAT_NAME, ADOPT, AGE_FROM, AGE_TO, ACTS, NETCAFE, NETCAFE_SAY, PERSONA, TALENT, TALENT_AGE, FRIENDS, EVENTS, ENDS, RARE, TIER, has, newKid, grow, doAct, pickEvent, doEvent, graduate, meets };
     if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.GinnaRules = API;
 })(typeof window !== 'undefined' ? window : globalThis);
