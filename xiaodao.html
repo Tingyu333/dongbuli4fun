@@ -119,8 +119,11 @@
         #rcv { flex: none; will-change: transform; }
         .dbtns { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }   /* 信箱先藏起來（2026-12-01 使用者：先做小日記），回來時改回 1fr 1fr 1.3fr */
         #door { position: relative; }
+        .app.street .top { display: none; }   /* 逛夜市：上面的標題、試玩框收起來，整頁都是街（2026-12-22 使用者：「試玩畫面被切掉了」） */
+        #yeshi .rbar { padding-top: calc(8px + env(safe-area-inset-top)); }
         #ycv { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; }
         #yOpen { display: inline-block; min-width: 64px; text-align: center; font-style: normal; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .12em; color: #c9b9a0; }
+        #yOpen.ff { padding: 10px 0; text-decoration: underline dotted; text-underline-offset: 4px; }
         .ywait { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; background: #2c241e; font-family: 'Noto Serif TC', serif; font-size: 14px; letter-spacing: .25em; color: #c9b9a0; } .ywait[hidden] { display: none; }
         .ysay { position: absolute; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 440px; margin: 0 auto; padding: 12px 16px; background: rgba(252, 250, 248, .97); color: #4a4a4a; border-radius: 2px; font-family: 'Noto Serif TC', serif; }
         .ysay[hidden] { display: none; } .ysay b { display: block; font: 400 11px 'Noto Sans TC', sans-serif; letter-spacing: .14em; color: #7d7062; } .ysay p { margin: 5px 0 0; font-size: 14.5px; line-height: 1.7; letter-spacing: .04em; }
@@ -930,7 +933,7 @@
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
         // 夜市（2026-12-22，第七個設施，企劃 docs/plans/jiayuan/eastland/yeshi.md）：還沒開放；要開放跟後端 Code.gs 的 YESHI_OPEN 一起改 true（度假村要先開或一起開，條件是度假村第三階）。
         //   ?preview、?beta 看得到。走進去逛的街是 assets/xiaodao-yeshi.js，點「逛夜市」才載
-        const YESHI_OPEN = false, YESHI_VER = '20261222b';
+        const YESHI_OPEN = false, YESHI_VER = '20261222c';
         const YESHI_ON = YESHI_OPEN || PREVIEW || BETA;
         if (!YESHI_ON && X.FAC.yeshi) X.FAC.yeshi.closed = true;
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
@@ -2405,17 +2408,19 @@
             let yst = null, yT = 0, yTick = 0, yJs = null;
             const yLoad = () => yJs || (yJs = new Promise((ok, no) => { const el = document.createElement('script'); el.src = 'assets/xiaodao-yeshi.js?v=' + YESHI_VER; el.onload = () => window.XiaodaoYeshi ? ok() : no(); el.onerror = no; document.head.appendChild(el); }).catch(e => { yJs = null; throw e; }));
             const yNight = () => { const h = Math.floor(nowMs() / 3600e3 + 8) % 24; return h < 6; };   // 02:00 收攤到早上六點：收攤，但天還是黑的
-            const yLabel = () => { $('yOpen').textContent = X.marketOpen(nowMs()) ? '開市中' : '收攤了'; };
+            const yLabel = () => { $('yOpen').textContent = (X.marketOpen(nowMs()) ? '開市中' : '收攤了') + (PREVIEW ? '・快轉' : ''); };
+            const ySync = () => { if (!yst) return; if (yst.setNight) yst.setNight(yNight()); yst.setMarket(X.marketOpen(nowMs())); yLabel(); };
+            if (PREVIEW) { $('yOpen').className = 'ff'; $('yOpen').onclick = () => { shift += 3 * 3600000; save(); refreshTags(); $('ySay').hidden = true; ySync(); showToast(`快轉 3 小時・現在 ${Math.floor(nowMs() / 3600e3 + 8) % 24} 點`); }; }   // 試玩框收起來了，快轉放這裡
             async function openYeshi() {
                 if (!X.level(S, 'yeshi')) return;
                 closeCard(); closeSheet(); if (park) exitPark();
-                $('view').hidden = true; setTabs(false); $('yeshi').hidden = false; $('ySay').hidden = true; yLabel(); $('yWait').hidden = false;
+                $('view').hidden = true; setTabs(false); $('app').classList.add('street'); $('yeshi').hidden = false; $('ySay').hidden = true; yLabel(); $('yWait').hidden = false;
                 try { await yLoad(); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30))); } catch (e) { closeYeshi(); showToast('夜市的路還沒通・等一下再試'); return; }   // 整條街先畫成底圖，慢的手機要一秒：先蓋一句字
                 if ($('yeshi').hidden) return;   // 還沒走到就按了回島上
                 yst = XiaodaoYeshi.open($('ycv'), { lv: X.level(S, 'yeshi'), market: X.marketOpen(nowMs()), night: yNight(), reduced: calm, onTap: yTap }); yst.resize(); $('yWait').hidden = true;
-                clearInterval(yTick); yTick = setInterval(() => { if (yst) { if (yst.setNight) yst.setNight(yNight()); yst.setMarket(X.marketOpen(nowMs())); yLabel(); } }, 15000);
+                clearInterval(yTick); yTick = setInterval(ySync, 15000);
             }
-            function closeYeshi() { clearInterval(yTick); clearTimeout(yT); if (yst) yst.stop(); yst = null; $('yeshi').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
+            function closeYeshi() { clearInterval(yTick); clearTimeout(yT); if (yst) yst.stop(); yst = null; $('app').classList.remove('street'); $('yeshi').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
             function yTap(key, ex) {
                 const el = $('ySay'), L = key && XiaodaoYeshi.LINES[key]; clearTimeout(yT);
                 if (!L) { el.hidden = true; return; }

@@ -442,8 +442,8 @@ function open(canvas, o = {}) {
   const ctx = canvas.getContext('2d'); let lv = clampLv(o.lv), market = o.market !== false, night = !!o.night, reduced = !!o.reduced || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), onTap = o.onTap || (() => {});
   let sc = 3, cs = 1.5, vw = 250, vh = 542, vy = 0, sx = 0, T = null, A = null, dead = false, seen = true, timer = 0, raf = 0, last = 0, t = 0, act = [], vel = 0;
   function clampLv(n) { return Math.max(1, Math.min(5, Math.round(+n || 5))); }
-  // 畫布跟著 CSS 的大小；一顆像素大約 1.5px，換成整數顆螢幕像素才不會糊。矮的手機先裁天空、再裁最下面的地板；高的往上補天空
-  function measure() { const r = canvas.getBoundingClientRect(), w = Math.max(1, r.width || canvas.clientWidth || 375), h = Math.max(1, r.height || canvas.clientHeight || 812), dpr = Math.min(4, window.devicePixelRatio || 1); sc = Math.max(1, Math.round(1.5 * dpr)); cs = sc / dpr; const cw = Math.round(w * dpr), ch = Math.round(h * dpr), same = canvas.width === cw && canvas.height === ch; if (!same) { canvas.width = cw; canvas.height = ch; } vw = cw / sc; vh = ch / sc; const cut = H - vh; vy = cut > 0 ? Math.round(Math.min(118, cut * .7)) : Math.round(cut); }
+  // 畫布跟著 CSS 的大小；一顆像素大約 1.5px，換成整數顆螢幕像素才不會糊。矮的手機先縮一級（看得到招牌到客人的腳，2026-12-22 使用者：「試玩畫面被切掉了」），還不夠再裁天空、最下面的地板；高的往上補天空
+  function measure() { const r = canvas.getBoundingClientRect(), w = Math.max(1, r.width || canvas.clientWidth || 375), h = Math.max(1, r.height || canvas.clientHeight || 812), dpr = Math.min(4, window.devicePixelRatio || 1); const cw = Math.round(w * dpr), ch = Math.round(h * dpr); sc = Math.max(1, Math.round(1.5 * dpr)); while (ch / sc < 420 && sc - 1 >= 1.15 * dpr) sc--; cs = sc / dpr; const same = canvas.width === cw && canvas.height === ch; if (!same) { canvas.width = cw; canvas.height = ch; } vw = cw / sc; vh = ch / sc; const cut = H - vh; vy = cut > 0 ? Math.round(Math.min(118, cut * .7)) : Math.round(cut); }
   function make() { T = build(lv, market, night, vw); A = actors(); act = []; clampX(); }
   function clampX() { sx = Math.max(0, Math.min(T.W - vw, sx)); }
 
