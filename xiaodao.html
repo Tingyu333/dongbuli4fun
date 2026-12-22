@@ -30,12 +30,13 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261222c"></script>
+    <script src="assets/xiaodao-rules.js?v=20261222f"></script>
     <script src="assets/xiaodao-draw.js?v=20261222b"></script>
     <script src="assets/xiaodao-fx.js?v=20261222b"></script>
     <script src="assets/xiaodao-room.js?v=20261218j"></script>
     <script src="assets/xiaodao-staff.js?v=20261217o"></script>
     <script src="assets/xiaodao-iso.js?v=20261218j"></script>
+    <script src="assets/xiaodao-share.js?v=20261222f"></script>
     <script src="assets/xiaodao-door.js?v=20261218h"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
@@ -168,6 +169,7 @@
         .lclr { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; color: #8e8070; }
         .lclr button { flex: none; min-height: 36px; padding: 0 12px; border: 1px solid #c9bda9; background: #fff; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .1em; color: #4a4a4a; touch-action: manipulation; }
         .lclr button:disabled { opacity: .45; }
+        .shbar { display: flex; gap: 8px; margin-bottom: 8px; } .shbar button { flex: 1; min-height: 42px; border: 1px solid rgb(var(--wabi-shu)); color: rgb(var(--wabi-shu)); background: transparent; border-radius: 3px; font-family: 'Noto Sans TC', sans-serif; font-size: 13px; letter-spacing: .12em; touch-action: manipulation; } .shbar button:disabled { opacity: .45; }   /* 樣品屋（2026-12-22） */
         /* 換佈置的蓋板（2026-12-03）：兩扇紙拉門從左右關上、中間一顆朱印「換」，換好再拉開 */
         .shoji { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
         .shoji.on { pointer-events: auto; }
@@ -916,6 +918,8 @@
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
         if (!SCREEN_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].screen) X.FURN[k].closed = 1; });
         // 雇員（2026-12-11 使用者：買「猛男」「美女」放在房間當服務生，會走動）：要下架改回 PREVIEW || BETA，後端 Code.gs 的 STAFF_OPEN 一起關
+        const SHARE_OPEN = false;   // 樣品屋（分享佈置，2026-12-22）：還沒開放、後端還沒接，只有 ?preview 看得到；畫面在 assets/xiaodao-share.js、企劃 docs/plans/xiaodao-share/plan.md
+        const SHARE_ON = SHARE_OPEN || PREVIEW;
         const CLEAR_ON = true;   // 佈置的「全部收回」（2026-12-18 22:39 使用者說「上線」）；要下架改回 PREVIEW || BETA，後端 Code.gs 的 CLEAR_OPEN 一起改 false
         const STAFF_ON = true;   // 2026-12-17 使用者說上線（「我想上 僱員」）；跟雇員一起開的家具（staffGear）也跟著開
         const SET3_ON = PREVIEW || BETA;   // 2026-12-14 補成套的家具（rules 裡 set3: 1）：還沒上線的只有試玩看得到。一件一件上線：把那件的 set3 拿掉，跑 rules_to_gas.sh 和 worker 的 gen_rules.mjs（後端 Code.gs 也會擋 set3）。2026-12-15 浣熊大王、雲朵、北歐、中式（字畫橫幅除外）25 件上線
@@ -1347,7 +1351,7 @@
                 $('trial').hidden = false;
                 $('addMoney').onclick = () => { money += 10000000; save(); renderTop(); refreshUI(); showToast('試玩錢包多了 1000 萬'); };
                 $('ffRent').onclick = () => { shift += 3 * 3600000; save(); renderTop(); refreshUI(); refreshTags(); showToast('時間快轉 3 小時・金庫多存了一點'); };
-                $('resetTrial').onclick = () => { try { localStorage.removeItem(TRIAL_KEY); localStorage.removeItem('dongbuli-xiaodao-tut'); localStorage.removeItem('dongbuli-xiaodao-seen'); } catch (e) { } tutStep = 0; tutFlags.door = tutFlags.rent = false; loadTrial(); sel = null; closeCard(); rebuild(true); refreshTags(); showToast('島回到第一天了'); };
+                $('resetTrial').onclick = () => { try { localStorage.removeItem(TRIAL_KEY); localStorage.removeItem('dongbuli-xiaodao-share-trial'); shareUI = null; localStorage.removeItem('dongbuli-xiaodao-tut'); localStorage.removeItem('dongbuli-xiaodao-seen'); } catch (e) { } tutStep = 0; tutFlags.door = tutFlags.rent = false; loadTrial(); sel = null; closeCard(); rebuild(true); refreshTags(); showToast('島回到第一天了'); };
             }
             // 上次的島存一份在這支手機（下次打開先畫這個）
             function cacheWrite(r) { if (r.trace) setTimeout(() => adoptTrace(r.trace), 0); if (r.key) myKey = r.key; if ('book' in r) hostBook = r.book || null; try { localStorage.setItem(CACHE_KEY, JSON.stringify({ who: whoAmI(), boot: { save: r.save, rev: r.rev, rent: r.rent || {}, now: r.now, wallet: r.wallet, ledger: r.ledger, key: myKey, book: hostBook } })); } catch (e) { } }
@@ -2157,7 +2161,7 @@
                 else if (a.t === 'stair') { const sn = X.STAIRS[a.i].n; showToast(r.cost ? `買了${sn}${/[梯階]$/.test(sn) ? '' : '樓梯'}・花 ${fmt(r.cost)}，一樓和二樓一起換` : '樓梯換好了・一樓和二樓一起'); }
                 else if (a.t === 'clear') showToast(`收好了・${r.cleared} 件回到倉庫` + (r.staffOff ? `（${r.staffOff} 位雇員放假了）` : ''));
                 else if (a.t === 'laysave') showToast(`存好了・${r.n} 件`); else if (a.t === 'laydel') showToast('刪掉了'); else if (a.t === 'layname') showToast('改好名字了');
-                else if (a.t === 'layload') { const cnt = {}; r.miss.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; }); const ms = Object.keys(cnt).map(k => X.FURN[k].name + (cnt[k] > 1 ? '×' + cnt[k] : ''));
+                else if (a.t === 'layload' || a.t === 'layback') { const cnt = {}; r.miss.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; }); const ms = Object.keys(cnt).map(k => X.FURN[k].name + (cnt[k] > 1 ? '×' + cnt[k] : ''));
                     showToast('換好了' + (r.stowed ? `・${r.stowed} 件收回倉庫` : '') + (ms.length ? `・少了 ${ms.slice(0, 4).join('、')}${ms.length > 4 ? ` 等 ${ms.length} 樣` : ''}（倉庫沒有或擺不下）` : '') + (r.noDeco.length ? `・${r.noDeco.join('、')}還沒買，先不換` : '')); }
                 const CL = a.k && X.CLOTH[a.k];
                 if (a.t === 'buyc') showToast(r.into ? `${CL.name}・放進衣櫃了` : `${CL.name}・先放倉庫（${X.holders(S, 'wr').length ? '衣櫃滿了' : '屋裡還沒有衣櫃'}）`);
@@ -2167,7 +2171,7 @@
                 else if (a.t === 'gacha') { lastGot = r.got; playGacha(r.got); }
                 if (['buyc', 'sellc'].includes(a.t) && X.level(S, 'house') === 3) { rebuild(false); return r; }   // 平房的曬衣繩會換
                 if (a.t === 'build' && r.stowed) showToast(`${X.FAC.house.levels[r.lv - 1]}・蓋好了（房間變了，${r.stowed} 件家具先收回倉庫）`);
-                if (['buyf', 'sellf', 'place', 'move', 'gmove', 'stow', 'clear', 'deco', 'stair', 'lift', 'laysave', 'laydel', 'layname', 'layload', 'buyc', 'sellc', 'wrin', 'wrout', 'casein', 'caseout', 'gacha'].includes(a.t)) { renderTop(); refreshUI(); if (roomOn) renderRoom(); return r; }
+                if (['buyf', 'sellf', 'place', 'move', 'gmove', 'stow', 'clear', 'deco', 'stair', 'lift', 'laysave', 'laydel', 'layname', 'layload', 'layback', 'buyc', 'sellc', 'wrin', 'wrout', 'casein', 'caseout', 'gacha'].includes(a.t)) { renderTop(); refreshUI(); if (roomOn) renderRoom(); return r; }
                 rebuild(false);
                 $('upGo').hidden = true;
                 if (a.t === 'build' && a.k === 'house' && HOUSE_UP[r.lv] != null) {   // 陸、柒蓋好（2026-12-08）：跳一張小紙條；第一次進屋直接開第一間新房間（三樓・海景套房／庭園・和風庭園），紙條上「去看看」直接進屋
@@ -2720,12 +2724,17 @@
                 } else if (rmode === 'lay') {   // 佈置存檔（2026-12-03）：這間五格，存現在的、換成那一套、改名、刪掉
                     const r = rlay.rooms.find(q => q.id === rdeco), Ls = X.layoutsOf(S, rdeco), now = X.placedIn(S, rdeco).length;
                     rHint(`${r ? r.name : ''}的佈置・沒用到的家具會收回倉庫`);
-                    let h = '<div class="lays">';
+                    const back = X.laybackOf(S, rdeco);
+                    let h = SHARE_ON ? `<div class="shbar"><button type="button" data-shgo>逛樣品屋</button><button type="button" data-shmake ${now ? '' : 'disabled'}>分享這一間</button></div>` : '';
+                    h += '<div class="lays">';
+                    if (back) h += `<div class="lay"><span class="limg">${layPreview(rdeco, back)}</span><div class="lmid"><b style="color:#4a4a4a">上一套</b><i>${back.list.length} 件${back.t ? '・' + layWhen(back.t) : ''}</i></div><div class="lbt"><button type="button" class="main" data-lback>換回來</button></div></div>`;   // 樣品屋套用前自動留的（換回來以後，剛剛那套變成「上一套」）
                     for (let i = 0; i < X.LAYOUT_N; i++) { const L = Ls.find(q => q.slot === i);
                         h += L ? `<div class="lay"><span class="limg">${layPreview(rdeco, L)}</span><div class="lmid"><input type="text" maxlength="${X.LAYOUT_NAME}" value="${esc(L.name)}" data-ln="${i}" aria-label="佈置的名字"><i>${L.list.length} 件${L.t ? '・' + layWhen(L.t) : ''}</i></div><div class="lbt"><button type="button" data-lsave="${i}">蓋掉</button><button type="button" data-ldel="${i}">刪</button><button type="button" class="main" data-lload="${i}">換這套</button></div></div>`
                             : `<div class="lay"><span class="limg empty">空的</span><div class="lmid"><b>第 ${i + 1} 格</b><i>${now ? `存現在的 ${now} 件` : '現在空空的'}</i></div><div class="lbt"><button type="button" class="main" data-lsave="${i}" ${now ? '' : 'disabled'}>存現在的</button></div></div>`; }
                     if (CLEAR_ON && !VISIT) h += `</div><div class="lclr"><span>${now ? `這間擺了 ${now} 件` : '這間空空的'}</span><button type="button" data-lclear ${now ? '' : 'disabled'}>全部收回</button>`;   // 全部收回（2026-12-18）
                     P.innerHTML = h + '</div>';
+                    if (SHARE_ON) { P.querySelector('[data-shgo]').onclick = () => openShare('list'); P.querySelector('[data-shmake]').onclick = () => openShare('make'); }
+                    { const lb = P.querySelector('[data-lback]'); if (lb) lb.onclick = () => shoji(() => act({ t: 'layback', room: rdeco })); }
                     { const cb = P.querySelector('[data-lclear]'); if (cb) cb.onclick = () => askClear(rdeco); }
                     const arm = (b, txt, go) => { if (b.classList.contains('arm')) { go(); return; } const t0 = b.textContent; b.classList.add('arm'); b.textContent = txt; setTimeout(() => { if (b.isConnected) { b.classList.remove('arm'); b.textContent = t0; } }, 4000); };   // 蓋掉、刪：按兩下（跟賣東西一樣）
                     P.querySelectorAll('[data-lsave]').forEach(b => b.onclick = () => { const i = +b.dataset.lsave, has = Ls.some(q => q.slot === i), go = () => act({ t: 'laysave', room: rdeco, slot: i }); if (has) arm(b, '確定蓋掉', go); else go(); });
@@ -2733,6 +2742,25 @@
                     P.querySelectorAll('[data-lload]').forEach(b => b.onclick = () => shoji(() => act({ t: 'layload', room: rdeco, slot: +b.dataset.lload })));
                     P.querySelectorAll('[data-ln]').forEach(inp => { inp.onchange = () => { const v = inp.value.trim(); if (v) act({ t: 'layname', room: rdeco, slot: +inp.dataset.ln, name: v }); else renderRoomPanel(); }; inp.onkeydown = e => { if (e.key === 'Enter') inp.blur(); }; });
                 }
+            }
+            // 樣品屋（2026-12-22）：改到一半的先按「完成」或「取消」才進得去（套用是直接成交，不能跟沒存的混在一起）
+            let shareUI = null;
+            function openShare(v) {
+                if (rsnap && rsnap.s !== JSON.stringify(S)) { showToast('剛剛改的還沒存，先按「完成」或「取消」'); return; }
+                if (!shareUI) {
+                    const c = { X, RI, esc, fmt, toast: showToast, S: () => S, money: () => money, name: () => (window.Line && Line.profile && Line.profile.name) || '你',
+                        applied(plan, w) {
+                            shoji(() => {
+                                S = plan.state; money -= plan.total; save(); rmode = 'view'; pm = null; rdeco = null; rsnap = null;
+                                X.floorsOf(S).forEach((f, fi) => f.rooms.forEach((r, ri) => { if (r.id === w.D.room) { rfl = fi; rri = ri; tabScroll = true; } }));
+                                renderTop(); refreshUI(); renderRoom(); showToast(`換好了${plan.total ? '・花了 ' + fmt(plan.total) : ''}・不喜歡就到「佈置」換回上一套`);
+                            });
+                        },
+                        earned(n) { money += n; save(); renderTop(); refreshUI(); } };
+                    Object.defineProperty(c, 'lend', { get: () => PREVIEW && X.level(S, 'house') < 5 ? () => { const it = S.items.find(t => t.key === 'house'); it.lv = 5; S = X.clean(JSON.parse(JSON.stringify(S))); save(); rmode = 'view'; rdeco = null; rsnap = null; rebuild(false); renderTop(); refreshUI(); renderRoom(); showToast('借你一棟海景別墅，先去買家具也可以'); } : null });
+                    c.api = XiaodaoShare.demoApi(c); shareUI = XiaodaoShare(c);
+                }
+                shareUI.open(v, rdeco);
             }
             // 全部收回（2026-12-18）：先跳確認小窗，按確定才送一個 clear 動作（一次收完，不一件一件送）
             function askClear(rid) {
@@ -2757,7 +2785,7 @@
             const layImgs = new Map();
             function layPreview(rid, L) {
                 const fi = X.floorsOf(S).findIndex(f => f.rooms.some(r => r.id === rid)), key = rid + ':' + L.slot + ':' + JSON.stringify(L) + ':' + X.level(S, 'house');
-                if (!layImgs.has(key)) { try { const r = X.apply(S, { t: 'layload', room: rid, slot: L.slot }, money), cv = document.createElement('canvas'); RI.render(r.ok ? r.state : S, fi, rid, { canvas: cv, z: 1, night: false }); layImgs.set(key, cv.toDataURL()); } catch (e) { layImgs.set(key, ''); } }
+                if (!layImgs.has(key)) { try { const r = X.apply(S, L.key === 'layback' ? { t: 'layback', room: rid } : { t: 'layload', room: rid, slot: L.slot }, money), cv = document.createElement('canvas'); RI.render(r.ok ? r.state : S, fi, rid, { canvas: cv, z: 1, night: false }); layImgs.set(key, cv.toDataURL()); } catch (e) { layImgs.set(key, ''); } }
                 const u = layImgs.get(key); return u ? `<img src="${u}" alt="">` : '';
             }
             // 家具小圖（2026-11-23 改成斜看的，跟屋內一樣）：塞進大約 50 顆的格子

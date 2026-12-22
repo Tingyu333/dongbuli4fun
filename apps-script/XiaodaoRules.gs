@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：3dd53fe24b（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '3dd53fe24b';
+// 版本：899c60d00f（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '899c60d00f';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -1036,7 +1036,7 @@ var XIAODAO_RULES_VER = '3dd53fe24b';
   function clean(s) {   // 讀進來的存檔整理一下（壞掉的就重新開始）
     if (!s || s.v !== 1 || !Array.isArray(s.items)) return fresh();
     const W = world(), isl = s.items.find(i => i && i.key === 'island'), piles = new Map();
-    const addStack = (items, key, c, q) => { const k = key + '|' + c; let st = piles.get(k); if (!st) { st = { id: 'd-' + key + '-' + c, key, c, in: 'depot', qty: 0 }; items.push(st); piles.set(k, st); } st.qty = Math.min(99, st.qty + q); };   // 疊數量：記在表裡直接拿，不用每一筆都從頭找
+    const addStack = (items, key, c, q) => { const k = key + '|' + c; let st = piles.get(k); if (!st) { st = { id: 'd-' + key + '-' + c, key, c, in: 'depot', qty: 0 }; items.push(st); piles.set(k, st); } st.qty = Math.min(FURN_MAX, st.qty + q); };   // 疊數量：記在表裡直接拿，不用每一筆都從頭找
     if (!isl || !Array.isArray(isl.plots)) return fresh();
     const plots = [...new Set(W.start.concat(isl.plots.filter(p => Number.isInteger(p) && p >= 0 && p < W.P)))].sort((a, b) => a - b);
     const items = [{ id: 'i1', key: 'island', plots, bought: Math.max(0, Math.floor(Number(isl.bought) || 0)) }];
@@ -1052,12 +1052,12 @@ var XIAODAO_RULES_VER = '3dd53fe24b';
       }
       if (FURN[i.key]) {   // 家具：寄放的疊成一筆（qty），擺著的一件一筆；房間、位子不對的收回倉庫
         const nc = FURN[i.key].colors.length, c = Math.max(0, Math.min(nc - 1, Math.floor(Number(i.c) || 0)));
-        if (i.in === 'depot') { const q = Math.max(0, Math.min(99, Math.floor(Number(i.qty) || 0))); if (q) addStack(items, i.key, c, q); return; }
+        if (i.in === 'depot') { const q = Math.max(0, Math.min(FURN_MAX, Math.floor(Number(i.qty) || 0))); if (q) addStack(items, i.key, c, q); return; }
         if (typeof i.in === 'string' && i.in.indexOf('room:') === 0 && Array.isArray(i.at) && /^u\d{1,6}$/.test(String(i.id))) { const rot = Math.floor(Number(i.rot) || 0) & 3; items.push({ id: i.id, key: i.key, c, in: i.in, at: grownWall(i.in.slice(5), i.key, [Math.floor(Number(i.at[0]) || 0), Math.floor(Number(i.at[1]) || 0)], rot), rot }); return; }
         addStack(items, i.key, c, 1); return;
       }
       if (CLOTH[i.key]) {   // 衣服：倉庫或某個衣櫃裡（疊數量）；衣櫃在不在、裝不裝得下最後 fixHolds() 再看
-        const c = Math.max(0, Math.min(CLOTH[i.key].colors.length - 1, Math.floor(Number(i.c) || 0))), q = Math.max(0, Math.min(99, Math.floor(Number(i.qty) || 0)));
+        const c = Math.max(0, Math.min(CLOTH[i.key].colors.length - 1, Math.floor(Number(i.c) || 0))), q = Math.max(0, Math.min(CLOTH_MAX, Math.floor(Number(i.qty) || 0)));
         if (q) addCloth(items, i.key, c, typeof i.in === 'string' && /^wr:u\d+$/.test(i.in) ? i.in : 'depot', q); return;
       }
       if (COLL[i.key]) {   // 藏品：倉庫的疊數量；擺在展示櫃的一件一筆
@@ -1070,6 +1070,11 @@ var XIAODAO_RULES_VER = '3dd53fe24b';
         if (items.some(t => t.key === 'layout' && t.room === i.room && t.slot === i.slot)) return;
         const list = (Array.isArray(i.list) ? i.list : []).filter(e => e && FURN[e.k] && Array.isArray(e.at)).slice(0, LAYOUT_MAX).map(e => { const o = { k: e.k, c: Math.max(0, Math.min(FURN[e.k].colors.length - 1, Math.floor(Number(e.c) || 0))), at: [Math.floor(Number(e.at[0]) || 0), Math.floor(Number(e.at[1]) || 0)], rot: Math.floor(Number(e.rot) || 0) & 3 }; o.at = grownWall(i.room, o.k, o.at, o.rot); if (/^u\d{1,6}$/.test(String(e.id))) o.id = String(e.id); return o; });   // 佈置存檔裡跟著牆走的貼牆家具也一起挪（衣帽間、頂樓露台）
         items.push({ id: 'lay-' + i.room + '-' + i.slot, key: 'layout', room: i.room, slot: i.slot, name: layName(i.name) || '佈置 ' + (i.slot + 1), floor: Math.max(0, Math.min(FLOORS.length - 1, Math.floor(Number(i.floor) || 0))), paper: Math.max(0, Math.min(PAPERS.length - 1, Math.floor(Number(i.paper) || 0))), list }); const T = Math.floor(Number(i.t)); if (T > 0 && T < 1e14) items[items.length - 1].t = T; return;
+      }
+      if (i.key === 'layback' && typeof i.room === 'string' && /^[a-z0-9]{1,12}$/.test(i.room)) {   // 樣品屋：套用前自動留的「上一套」，每間一套（2026-12-22）
+        if (items.some(t => t.key === 'layback' && t.room === i.room)) return;
+        const o = { id: 'layback-' + i.room, key: 'layback', room: i.room, floor: Math.max(0, Math.min(FLOORS.length - 1, Math.floor(Number(i.floor) || 0))), paper: Math.max(0, Math.min(PAPERS.length - 1, Math.floor(Number(i.paper) || 0))), list: layList(i.room, i.list, LAYBACK_MAX) };
+        const T = Math.floor(Number(i.t)); if (T > 0 && T < 1e14) o.t = T; items.push(o); return;
       }
       if (i.key === 'diary') {   // 小日記（2026-12-01）：只留看得懂的那幾種、最新的 DIARY_MAX 條
         if (items.some(t => t.key === 'diary')) return;
@@ -1100,7 +1105,7 @@ var XIAODAO_RULES_VER = '3dd53fe24b';
   function addCloth(items, key, c, where, q) {
     let st = items.find(t => t.key === key && t.c === c && t.in === where);
     if (!st) { st = { id: (where === 'depot' ? 'cd-' : 'w-') + key + '-' + c + (where === 'depot' ? '' : '-' + where.slice(3)), key, c, in: where, qty: 0 }; items.push(st); }
-    const room = 99 - st.qty, add = Math.min(room, q); st.qty += add; return q - add;
+    const room = (where === 'depot' ? CLOTH_MAX : 99) - st.qty, add = Math.min(room, q); st.qty += add; return q - add;   // 衣櫃一格 99 件；倉庫放寬到衣服總數上限，衣櫃收回來的才不會被丟掉（2026-12-22）。買的時候倉庫一樣擋 99（buyc）
   }
   function addColl(items, key, q) { let st = items.find(t => t.key === key && t.in === 'depot'); if (!st) { st = { id: 'cs-' + key, key, in: 'depot', qty: 0 }; items.push(st); } st.qty = Math.min(999, st.qty + q); }
   // 衣櫃、展示櫃（擺在屋裡的那一件）
@@ -1135,7 +1140,7 @@ var XIAODAO_RULES_VER = '3dd53fe24b';
   function addStack(items, key, c, q) {
     let st = items.find(t => t.key === key && t.in === 'depot' && t.c === c);
     if (!st) { st = { id: 'd-' + key + '-' + c, key, c, in: 'depot', qty: 0 }; items.push(st); }
-    st.qty = Math.min(99, st.qty + q);
+    st.qty = Math.min(FURN_MAX, st.qty + q);   // 只有家具用這支。同款最多 99 件只在買的時候擋（buyf）；收回來的不能丟，以前砍到 99 會吃掉玩家的家具（2026-12-22）
   }
   const island = s => s.items.find(i => i.key === 'island');
   const level = (s, k) => { const it = s.items.find(i => i.key === k); return it ? it.lv : 0; };
@@ -1450,6 +1455,90 @@ var XIAODAO_RULES_VER = '3dd53fe24b';
     if (FAC.yeshi && !FAC.yeshi.closed && !level(s, 'yeshi') && facInfo(s, 'yeshi').ok) diaryAdd(s, now, 'yeshiok', ['yeshiok']);   // 夜市一樣（2026-12-22）
     if (t === 'play') diaryAdd(s, now, 'p:' + k, ['play', k]);   // 夜市第一次撈金魚、套圈圈
   }
+  // 把一套擺法 L 擺進這間（會改 s）：這間的家具先拿起來；照單一件一件擺（先用原本那件、再用這間拿起來的同款同色、再從倉庫拿）；沒有的、擺不下的跳過；剩下沒用到的收回倉庫。
+  // buy：沒有的順便買（樣品屋「缺的一起買」）；keepStaff：這間的雇員留著，位子被佔走才回倉庫
+  // 回 { put, own, buys: [{k,c}], cost, miss: [款式], skip: [{k,c,why:'fit'|'shop'|'own'}], stowed, noDeco: [名字], decoCost, decoBuy: [名字] }
+  function putSet(s, rid, L, opt) {
+    const o = opt || {}, total0 = furnCount(s), out = { put: 0, own: 0, buys: [], cost: 0, miss: [], skip: [], stowed: 0, noDeco: [], decoCost: 0, decoBuy: [] };
+    const pool = s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid); s.items = s.items.filter(t => !pool.includes(t));
+    let n = s.items.concat(pool).reduce((m, t) => { const q = /^u(\d+)$/.exec(String(t.id)); return q ? Math.max(m, +q[1]) : m; }, 0);
+    const no = (e, why) => { out.miss.push(e.k); out.skip.push({ k: e.k, c: e.c, why }); };
+    L.list.forEach(e => {
+      const it = pool.find(t => t.id === e.id && t.key === e.k && t.c === e.c) || pool.find(t => t.key === e.k && t.c === e.c);
+      const st = it ? null : s.items.find(t => t.key === e.k && t.in === 'depot' && t.c === e.c && t.qty > 0);
+      if (!it && !st && !o.buy) { no(e, 'own'); return; }
+      const chk = canPlace(s, rid, e.k, e.at[0], e.at[1], e.rot); if (!chk.ok) { no(e, 'fit'); return; }
+      if (it) { pool.splice(pool.indexOf(it), 1); it.at = [e.at[0], e.at[1]]; it.rot = chk.rot; s.items.push(it); out.put++; out.own++; return; }
+      if (st) { st.qty--; if (!st.qty) s.items = s.items.filter(t => t !== st); out.own++; }
+      else {
+        const info = furnInfo(s, e.k), col = FURN[e.k].colors[e.c];
+        if (!info.ok || !col || col.closed || total0 + out.buys.length >= FURN_MAX) { no(e, 'shop'); return; }
+        out.buys.push({ k: e.k, c: e.c }); out.cost += info.price;
+      }
+      s.items.push({ id: 'u' + (++n), key: e.k, c: e.c, in: 'room:' + rid, at: [e.at[0], e.at[1]], rot: chk.rot }); out.put++;
+    });
+    if (o.keepStaff) pool.filter(t => FURN[t.key].staff).forEach(t => { const chk = canPlace(s, rid, t.key, t.at[0], t.at[1], t.rot); if (chk.ok) { t.rot = chk.rot; pool.splice(pool.indexOf(t), 1); s.items.push(t); } });
+    pool.forEach(t => addStack(s.items, t.key, t.c, 1)); out.stowed = pool.length;
+    let sty = s.items.find(t => t.key === 'style' && t.room === rid); if (!sty) { sty = Object.assign({ id: 'style-' + rid, key: 'style', room: rid }, styleDefault(s, rid)); s.items.push(sty); }
+    [['floor', FLOORS, hasFloor, 'floors'], ['paper', PAPERS, hasPaper, 'papers']].forEach(([f, list, has, box]) => {
+      const i = L[f], x = list[i]; if (!x) return;
+      if (!has(s, i, rid)) {
+        if (!o.buy || x.closed || (x.season && !seasonOpen(x.season))) { out.noDeco.push(x.n); return; }
+        let d = s.items.find(t => t.key === 'deco'); if (!d) { d = { id: 'deco', key: 'deco', floors: [], papers: [] }; s.items.push(d); }
+        d[box].push(i); out.decoCost += x.p; out.decoBuy.push(x.n);
+      }
+      sty[f] = i;
+    });
+    return out;
+  }
+  // ---------- 樣品屋（分享佈置，2026-12-22；企劃 docs/plans/xiaodao-share/plan.md）----------
+  // 作品 D = { room, lv（設計者的家第幾階，畫預覽圖用）, floor, paper, list: [{ k, c, at, rot }] }：不帶家具的 id、藏品、衣服、雇員
+  const SHOW = { MIN: 5, MAX: 120, NAME: 10, CUT: 80, FEES: [0, 5, 10], FEE_MIN: 500, FEE_MAX: 50000, ON_MAX: 10, DAY_MAX: 5, SAME: 80 };   // CUT：設計者拿幾 %；FEES：家具原價的幾 %；SAME：跟別人的作品幾 % 一樣就擋
+  const LAYBACK_MAX = 300;
+  const layList = (rid, list, max) => (Array.isArray(list) ? list : []).filter(e => e && FURN[e.k] && Array.isArray(e.at)).slice(0, max).map(e => { const o = { k: e.k, c: Math.max(0, Math.min(FURN[e.k].colors.length - 1, Math.floor(Number(e.c) || 0))), at: [Math.floor(Number(e.at[0]) || 0), Math.floor(Number(e.at[1]) || 0)], rot: Math.floor(Number(e.rot) || 0) & 3 }; if (/^u\d{1,6}$/.test(String(e.id))) o.id = String(e.id); return o; });
+  const laybackOf = (s, rid) => s.items.find(t => t.key === 'layback' && t.room === rid) || null;
+  function keepBack(s, rid) {   // 把這間現在的樣子留成「上一套」（雇員也記）
+    const st = styleOf(s, rid), list = placedIn(s, rid).slice(0, LAYBACK_MAX).map(t => ({ k: t.key, c: t.c, at: [t.at[0], t.at[1]], rot: t.rot, id: t.id }));
+    s.items = s.items.filter(t => !(t.key === 'layback' && t.room === rid)); s.items.push({ id: 'layback-' + rid, key: 'layback', room: rid, floor: st.floor, paper: st.paper, list, t: Date.now() });
+  }
+  const showName = v => Array.from(String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>&"'`\\]/g, '').trim()).slice(0, SHOW.NAME).join('');
+  const showWorth = D => D.list.reduce((n, e) => n + (FURN[e.k] ? FURN[e.k].price : 0), 0);   // 家具原價加起來（地板壁紙不算）
+  const showFee = (D, i) => { const p = SHOW.FEES[i] || 0; return p ? Math.max(SHOW.FEE_MIN, Math.min(SHOW.FEE_MAX, Math.round(showWorth(D) * p / 10000) * 100)) : 0; };
+  const showCut = fee => Math.floor(fee * SHOW.CUT / 100);
+  // 別人（資料庫、手機）給的作品：看不懂的丟掉
+  function showClean(d) {
+    if (!d || typeof d.room !== 'string' || !/^[a-z0-9]{1,12}$/.test(d.room)) return null;
+    const list = layList(d.room, d.list, SHOW.MAX).filter(e => !FURN[e.k].staff); list.forEach(e => { delete e.id; });
+    return { room: d.room, lv: Math.max(1, Math.min(ROOMS.length - 1, Math.floor(Number(d.lv) || 1))), floor: Math.max(0, Math.min(FLOORS.length - 1, Math.floor(Number(d.floor) || 0))), paper: Math.max(0, Math.min(PAPERS.length - 1, Math.floor(Number(d.paper) || 0))), list };
+  }
+  // 把這間現在的樣子做成作品：{ ok, D } 或 { ok: false, err }
+  function showMake(s, rid) {
+    if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' };
+    const all = placedIn(s, rid).filter(t => !FURN[t.key].staff), st = styleOf(s, rid);
+    if (all.length < SHOW.MIN) return { ok: false, err: `至少要擺 ${SHOW.MIN} 件家具才能分享` };
+    if (all.length > SHOW.MAX) return { ok: false, err: `最多 ${SHOW.MAX} 件，這間擺了 ${all.length} 件` };
+    const shut = all.find(t => FURN[t.key].closed || (FURN[t.key].colors[t.c] || {}).closed); if (shut) return { ok: false, err: `${FURN[shut.key].name}還沒開賣，先不能分享` };
+    if (FLOORS[st.floor].closed || PAPERS[st.paper].closed) return { ok: false, err: '這種地板或壁紙還沒開賣，先不能分享' };
+    return { ok: true, D: { room: rid, lv: level(s, 'house'), floor: st.floor, paper: st.paper, list: all.map(t => ({ k: t.key, c: t.c, at: [t.at[0], t.at[1]], rot: t.rot })) } };
+  }
+  // 兩個作品有幾 % 一樣（同一格、同款；顏色、地板不看）：抄別人的再上架用
+  function showSame(a, b) {
+    if (a.room !== b.room) return 0; const left = new Map(); b.list.forEach(e => { const q = e.k + ':' + e.at; left.set(q, (left.get(q) || 0) + 1); });
+    let n = 0; a.list.forEach(e => { const q = e.k + ':' + e.at, v = left.get(q) || 0; if (v) { n++; left.set(q, v - 1); } });
+    return Math.floor(n * 100 / Math.max(1, Math.max(a.list.length, b.list.length)));
+  }
+  // 套用的帳單，也是套用以後的島：手機先算給人看，後端照同一支再算一次才扣錢。o = { buy: 缺的一起買, fee: 設計費（買過、自己的是 0） }；不改 s0
+  // 回 { ok, state, put, n, own, buys, furn（家具錢）, deco, decoBuy, noDeco, fee, total, skip, stowed }
+  function showPlan(s0, d, o) {
+    const D = showClean(d), q = o || {}; if (!D || !D.list.length) return { ok: false, err: '這套壞掉了' };
+    const s = TIDY.has(s0) ? dupSave(s0) : clean(JSON.parse(JSON.stringify(s0))); TIDY.delete(s); if (!roomOf(s, D.room)) return { ok: false, err: '你家還沒有這間房間', noroom: true };
+    keepBack(s, D.room); const r = putSet(s, D.room, D, { buy: !!q.buy, keepStaff: true }), fee = Math.max(0, Math.floor(Number(q.fee) || 0)); fixHolds(s);
+    if (!r.put) return { ok: false, err: q.buy ? '這套在你家一件都擺不下' : '這套的家具你一件都沒有', empty: true };
+    return { ok: true, state: s, put: r.put, n: D.list.length, own: r.own, buys: r.buys, furn: r.cost, deco: r.decoCost, decoBuy: r.decoBuy, noDeco: r.noDeco, fee, total: r.cost + r.decoCost + fee, skip: r.skip, stowed: r.stowed };
+  }
+  // 畫預覽圖用的假島：只有家和這一間
+  const showIsle = d => ({ v: 1, items: fresh().items.filter(t => t.key === 'island').concat([{ id: 'f-house', key: 'house', lv: d.lv, in: 'i1', at: 'house' }, { id: 'style-' + d.room, key: 'style', room: d.room, floor: d.floor, paper: d.paper }], d.list.map((e, i) => ({ id: 'u' + (i + 1), key: e.k, c: e.c, in: 'room:' + d.room, at: e.at, rot: e.rot }))) });
+
   // 收租寫日記：第一次、單次滿 1 萬、滿 10 萬（rentCollect 會直接改 s，前端和後端的存檔都跟著寫）
   function diaryRent(s, k, amount, now) {
     if (!(amount >= 1) || !s || !Array.isArray(s.items)) return;
@@ -1518,6 +1607,7 @@ var XIAODAO_RULES_VER = '3dd53fe24b';
       if (!(money >= f.price)) return { ok: false, err: '錢包不夠' };
       const wrs = holders(s, 'wr'); let to = wrs.find(u => wrStacks(s, u.id).some(t => t.key === k && t.c === c && t.qty < 99)) || wrs.find(u => wrStacks(s, u.id).length < HOLD[u.key].n);
       const where = to ? 'wr:' + to.id : 'depot';
+      if (!to && s.items.some(t => t.key === k && t.c === c && t.in === 'depot' && t.qty >= 99)) return { ok: false, err: '同一款最多疊 99 件' };
       if (addCloth(s.items, k, c, where, 1)) return { ok: false, err: '同一款最多疊 99 件' };
       return { ok: true, cost: f.price, state: s, into: to ? to.id : null };
     }
@@ -1610,25 +1700,12 @@ var XIAODAO_RULES_VER = '3dd53fe24b';
       if (!L) return { ok: false, err: '這一格是空的' };
       if (act.t === 'layname') { const name = layName(act.name); if (!name) return { ok: false, err: '名字不能空白' }; L.name = name; return { ok: true, cost: 0, state: s }; }
       if (act.t === 'laydel') { s.items = s.items.filter(t => t !== L); return { ok: true, cost: 0, state: s }; }
-      // layload：這間的家具先拿起來；照存的一件一件擺回去（先用原本那件、再用這間拿起來的同款同色、再從倉庫拿）；沒有的、擺不下的跳過；剩下拿起來沒用到的收回倉庫
-      const pool = s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid); s.items = s.items.filter(t => !pool.includes(t));
-      let n = s.items.concat(pool).reduce((m, t) => { const q = /^u(\d+)$/.exec(String(t.id)); return q ? Math.max(m, +q[1]) : m; }, 0);
-      const miss = []; let put = 0;
-      L.list.forEach(e => {
-        const it = pool.find(t => t.id === e.id && t.key === e.k && t.c === e.c) || pool.find(t => t.key === e.k && t.c === e.c);
-        const st = it ? null : s.items.find(t => t.key === e.k && t.in === 'depot' && t.c === e.c && t.qty > 0);
-        if (!it && !st) { miss.push(e.k); return; }
-        const chk = canPlace(s, rid, e.k, e.at[0], e.at[1], e.rot); if (!chk.ok) { miss.push(e.k); return; }
-        if (it) { pool.splice(pool.indexOf(it), 1); it.at = [e.at[0], e.at[1]]; it.rot = chk.rot; s.items.push(it); }
-        else { st.qty--; if (!st.qty) s.items = s.items.filter(t => t !== st); s.items.push({ id: 'u' + (++n), key: e.k, c: e.c, in: 'room:' + rid, at: [e.at[0], e.at[1]], rot: chk.rot }); }
-        put++;
-      });
-      pool.forEach(t => addStack(s.items, t.key, t.c, 1));
-      let sty = s.items.find(t => t.key === 'style' && t.room === rid); if (!sty) { sty = Object.assign({ id: 'style-' + rid, key: 'style', room: rid }, styleDefault(s, rid)); s.items.push(sty); }
-      const noDeco = [];
-      if (hasFloor(s, L.floor, rid)) sty.floor = L.floor; else noDeco.push(FLOORS[L.floor].n);
-      if (hasPaper(s, L.paper, rid)) sty.paper = L.paper; else noDeco.push(PAPERS[L.paper].n);
-      return { ok: true, cost: 0, state: s, put, miss, stowed: pool.length, noDeco };
+      const r = putSet(s, rid, L, null); return { ok: true, cost: 0, state: s, put: r.put, miss: r.miss, stowed: r.stowed, noDeco: r.noDeco };
+    }
+    if (act.t === 'layback') {   // 換回上一套（樣品屋，2026-12-22）：現在這套換成新的「上一套」，所以再按一次又換回來
+      const rid = String(act.room || ''); if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' };
+      const L = laybackOf(s, rid); if (!L) return { ok: false, err: '沒有上一套' };
+      keepBack(s, rid); const r = putSet(s, rid, L, null); return { ok: true, cost: 0, state: s, put: r.put, miss: r.miss, stowed: r.stowed, noDeco: r.noDeco };
     }
     if (act.t === 'deco') {   // 換地板或壁紙（還沒有的順便買，之後每一間都能用）
       const rid = String(act.room || ''); if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' };
@@ -1777,7 +1854,7 @@ var XIAODAO_RULES_VER = '3dd53fe24b';
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis
