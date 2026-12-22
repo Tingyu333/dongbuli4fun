@@ -38,7 +38,7 @@
 
   // ---------- 浪 ----------
   // 海岸外面那一圈（離岸 F 在 .28～.45）每一顆照「浪頭」亮或不亮，先做好 8 張，輪流貼
-  function waveFrames(out, bounds) {
+  function waveFrames(out, bounds, over) {   // over：伸到海岸線上面的設施圖 [[圖, x, y], …]（夜市的招牌、棚子，2026-12-22），浪不畫在它們身上
     const F = out.F, W = out.W, N = 8; if (!F) return null;
     const x0 = Math.max(0, bounds.x | 0), y0 = Math.max(0, bounds.y | 0), x1 = Math.min(W, (bounds.x + bounds.w) | 0), y1 = Math.min(out.H, (bounds.y + bounds.h) | 0), w = x1 - x0, h = y1 - y0;
     if (w <= 0 || h <= 0) return null;
@@ -49,7 +49,8 @@
       const front = .27 + .18 * (n / N), c = cv(w, h), x = c.getContext('2d'), img = x.createImageData(w, h), d = img.data;
       band.forEach(k => { const f = F[(y0 + Math.floor(k / w)) * W + x0 + k % w] + jit[k], gap = front - f; if (gap < 0 || gap > .02) return;
         const a = (gap < .008 ? 200 : 110) * (.55 + .45 * (n / N)), p = k * 4; d[p] = 244; d[p + 1] = 252; d[p + 2] = 250; d[p + 3] = a; });
-      x.putImageData(img, 0, 0); frames.push(c);
+      x.putImageData(img, 0, 0); if (over) { x.globalCompositeOperation = 'destination-out'; over.forEach(([im, a, b]) => { if (im) x.drawImage(im, a - x0, b - y0); }); }
+      frames.push(c);
     }
     // 海上零星的閃光
     const spark = []; for (let t = 0; t < 4000 && spark.length < 60; t++) { const i = Math.floor(hash(t, 3) * w), j = Math.floor(hash(7, t) * h), f = F[(y0 + j) * W + x0 + i]; if (f < .22) spark.push([x0 + i, y0 + j, hash(t, t) * TAU, 2 + hash(t, 9) * 3]); }
@@ -115,7 +116,7 @@
       x.globalCompositeOperation = 'lighter'; LL.forEach(([a, b2, t]) => { if (t === 'F') glow(x, r.x + a, r.y + b2, 30, WARM, .18); else { const c = LCOL[t]; if (c) glow2(x, r.x + a + 1, r.y + b2 + 1, c[2], c[0], c[3]); } });
       x.globalCompositeOperation = 'source-over'; LL.forEach(([a, b2, t]) => { const c = LCOL[t]; if (c && c[1]) { x.fillStyle = c[1]; x.fillRect(r.x + a, r.y + b2, c[4], c[5]); } }); });
     Object.keys(out.sites).forEach(k => { const im = D.IMG[k + X.level(s, k)], r = out.sites[k]; if (!im) return;
-      if (k === 'resort') { const ov = D.IMG['resort' + X.level(s, k) + 'n']; if (ov) x.drawImage(ov, r.x, r.y); return; }   // 度假村：設計圖晚上的那一層直接疊（窗、燈籠、倒影、暖簾、泳池、風呂），不用猜顏色
+      if (k === 'resort' || k === 'yeshi') { const ov = D.IMG[k + X.level(s, k) + 'n']; if (ov) x.drawImage(ov, r.x, r.y); return; }   // 度假村：設計圖晚上的那一層直接疊（窗、燈籠、倒影、暖簾、泳池、風呂），不用猜顏色
       const L = lightsOf(im, !!(X.FAC[k].lights && X.FAC[k].lights[X.level(s, k) - 1]));
       x.globalCompositeOperation = 'lighter'; L.glows.forEach(([a, b2, rr, t]) => glow2(x, r.x + a, r.y + b2, rr, t === 'c' ? COOL : WARM, t === 'c' ? .2 : .36));
       x.globalCompositeOperation = 'source-over'; x.drawImage(L.mask, r.x, r.y);
@@ -181,7 +182,7 @@
 
   function make(s, out, opt = {}) {
     const fxs = { s, out, actors: [], hide: new Set(), parked: parked(s), smoke: [] };
-    const b = D.bounds(s, 60); fxs.waves = opt.waves === false ? null : waveFrames(out, b);
+    const b = D.bounds(s, 60); fxs.waves = opt.waves === false ? null : waveFrames(out, b, out.sites && out.sites.yeshi ? ['', 'n'].map(t => [D.IMG['yeshi' + X.level(s, 'yeshi') + t], out.sites.yeshi.x, out.sites.yeshi.y]) : null);
     let nightC = null;
     fxs.night = world => nightC || (nightC = nightWorld(s, out, world));
     const sea = (a, b2) => { const F = out.F; if (!F) return true; const i = Math.round(a), j = Math.round(b2); if (i < 0 || j < 0 || i >= out.W || j >= out.H) return true; return F[j * out.W + i] < .44; };
@@ -200,6 +201,7 @@
       // 碼頭外面的海可能是島中間的內海（不大）：從大圈試到小圈，整圈都在海上才開
       for (const [out2, r] of [[70, 38], [56, 30], [44, 24], [34, 18]]) for (const dir of [1, -1]) {
         const P = [c[0], c[1] + out2 + V.h / 2], cx = P[0] + r * dir, pts = []; for (let k = 0; k <= 40; k++) { const th = dir > 0 ? Math.PI - k / 40 * TAU : k / 40 * TAU; pts.push([cx + Math.cos(th) * r, P[1] + Math.sin(th) * r]); }
+        if (X.level(s, 'yeshi') && pts.some(q => q[1] + V.w / 2 > 600)) continue;   // 夜市的招牌、船帆伸到海岸線上面（y 595 起）：這一圈會開到攤子上，換小一點的圈（2026-12-22）
         if (!pts.every(q => sea(q[0], q[1]) && sea(q[0] + 6, q[1]) && sea(q[0] - 6, q[1])) || !sea(P[0], P[1])) continue;
         // 出港、繞一圈回到港口外面慢慢停下 → 停穩了再倒退進碼頭
         return track([leg([c].concat(pts), { vm: 26, acc: 9 }), seg([P], .6), leg([P, c], { vm: 11, acc: 7, back: true, round: false })]);

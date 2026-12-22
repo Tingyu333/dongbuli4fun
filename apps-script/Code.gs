@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-22a';
+var BACKEND_VERSION = '2026-12-22b';
 
 var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5837,6 +5837,9 @@ var ISLAND_SAVE_MAX = SAVE_CHUNK * (SAVE_EXTRA_N + 1);   // 存檔最多幾個�
 //   開放時改 true、重新部署，網頁 xiaodao.html 的 RESORT_OPEN 一起改。蓋好的照常收租、算身價、前夫偷得到
 var RESORT_OPEN = false;
 function resortAllowed(lineId) { return RESORT_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 夜市（2026-12-22，第七個設施，規則 FAC.yeshi，要先有度假村第三階）：還沒開放。開放時改 true，網頁 xiaodao.html 的 YESHI_OPEN 一起改；度假村（RESORT_OPEN）要先開或一起開
+var YESHI_OPEN = false;
+function yeshiAllowed(lineId) { return YESHI_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）。
 //   5：陸、柒都關；6：陸開、柒關；7：柒也開；8：捌「客滿莊園」也開（2026-12-16 做好、還沒開放）。指令碼屬性 VISIT_TESTERS（逗號分隔的玩家代號）名單裡的人一路到 8。網頁 xiaodao.html 的 HOUSE_OPEN_MAX 要一樣。
 //   規則 setHouseMax()：FAC.house.closedFrom、電梯外觀後面十款（跟陸）、陸的家具和地板壁紙（m6）、柒的（m7，例如苔庭）。已經蓋到、買到的照常收租、算身價、擺
@@ -5937,6 +5940,7 @@ function islandAct(input) {
     if (!p) return { result: 'unauthorized' };
     if (rev !== rec.rev) { m.rent = R.rentSettle(m.rent, rec.data, now); return islandOut(rec, { result: 'conflict', wallet: walletView(p) }); }
     if (R.FAC.resort) R.FAC.resort.closed = !resortAllowed(g.lineId);
+    if (R.FAC.yeshi) R.FAC.yeshi.closed = !yeshiAllowed(g.lineId);
     var houseMax = R.setHouseMax(houseMaxFor(g.lineId));   // 家最高開放到第幾階（2026-12-09）：closedFrom、電梯外觀後面十款、陸柒的家具和地板壁紙
     { var scrShut = !screenAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].screen) R.FURN[k].closed = scrShut; }); }
     { var stShut = !staffAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].staff || R.FURN[k].staffGear) R.FURN[k].closed = stShut; }); }
@@ -5956,6 +5960,7 @@ function islandAct(input) {
         continue;
       }
       if (a.t === 'build' && String(a.k || '') === 'resort' && !resortAllowed(g.lineId)) { stop = i; err = '度假村還沒開放'; break; }
+      if (a.t === 'build' && String(a.k || '') === 'yeshi' && !yeshiAllowed(g.lineId)) { stop = i; err = '夜市還沒開放'; break; }
       if (a.t === 'clear' && !clearAllowed(g.lineId)) { stop = i; err = '全部收回還沒開放'; break; }
       if (a.t === 'build' && String(a.k || '') === 'house' && R.level(rec.data, 'house') >= 5 && R.level(rec.data, 'house') >= houseMax && R.level(rec.data, 'house') < R.FAC.house.levels.length) { stop = i; err = '家的下一階還沒開放'; break; }
       var r = R.apply(rec.data, a, p.money, Math.random);
@@ -6483,7 +6488,7 @@ var STEAL_HEADERS = ['timestamp', 'id', 'day', 'host', 'thief', 'fac', 'amount',
 var STEAL_MIN = 2000, STEAL_MAX = 5000, STEAL_FLOOR = 1000;   // 偷 $2,000～$5,000（不超過金庫）；金庫最多的那個不到 $1,000 就白跑一趟
 var STEAL_HOST_DAY = 3;            // 同一座島一天最多被偷幾次
 var STEAL_PER_HOUR = 30;           // 每人每小時最多按幾次
-var STEAL_FAC_NAME = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台', resort: '度假村' };   // 「從車庫的金庫摸到」用的
+var STEAL_FAC_NAME = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台', resort: '度假村', yeshi: '夜市' };   // 「從車庫的金庫摸到」用的
 var STEAL_RECENT = 20;             // 島主進島時回最近幾筆（只有時間、金額、設施）
 
 function stealSheet() {

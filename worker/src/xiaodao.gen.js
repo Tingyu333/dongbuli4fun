@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：516576af97（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '516576af97';
+// 版本：3bf0057822（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '3bf0057822';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -99,8 +99,19 @@ var XIAODAO_RULES_VER = '516576af97';
       guests: [[[46,10,"swim"],[15,33,"lie"],[80,32,"lie"],[98,46,"stand"]],[[30,9,"surf"],[66,57,"stand"],[15,38,"lie"]],[[98,8,"swim"],[120,40,"lie"],[104,62,"stand"]],[[70,17,"swim"],[112,23,"stand"],[145,68,"lie"]],[[28,22,"swim"],[92,44,"stand"],[21,73,"swim"],[24,78,"swim"],[145,73,"swim"],[158,71,"swim"],[133,85,"lie"],[186,88,"stand"]]],
       steam: [[],[],[],[],[[15,71],[20,75],[25,71]]],
     },
+    // 夜市（2026-12-22，第七個設施，企劃 docs/plans/jiayuan/eastland/yeshi.md）：度假村東邊那條細長的地，一路到岬角。圖 node tools/xiaodao/dump_yeshi.js，晚上另外疊 yeshi<級>n.png
+    // plots：每一階要的地照名單（岬角 57 在海岸線上面，不能照圖的方框算）；noLot：地照舊一塊一塊買
+    // 租金晚上兩倍、白天一半（RENT_NIGHT）；走進去逛的那條街是 assets/xiaodao-yeshi.js
+    yeshi: {
+      name: '夜市', mode: 'shoreS', ax: 665, ay: 620, door: 'b', needs: { resort: 3 }, noLot: true,
+      levels: ['鹹酥雞攤車', '一排攤子', '夜市・街', '遊戲區', '浣熊夜市'],
+      prices: [1000000, 2000000, 3600000, 6000000, 10000000],
+      x0: 494, sprites: [[92,69,18],[152,92,18],[252,104,25],[256,107,25],[342,121,39]],   // x0：每一階都從 x 494 開始往東長
+      flat: [[494,620,92,51],[494,620,226,74],[494,620,252,79],[494,620,256,82],[494,581,342,121]],   // 每一階要整平的地 [x, y, 寬, 高]
+      plots: [[64, 65], [64, 65], [64, 65, 66], [64, 65, 66], [57, 64, 65, 66]],
+    },
   };
-  const FAC_KEYS = ['house', 'garage', 'dock', 'airfield', 'launchpad', 'resort'];
+  const FAC_KEYS = ['house', 'garage', 'dock', 'airfield', 'launchpad', 'resort', 'yeshi'];
 
   // 車、船（第二批）：從 vehicles.html、boats.html 畫出來的圖 assets/xiaodao/v/<key>.png；cls 是幾級（停得進同級以上的位子，買之前車庫／碼頭要蓋到同一級）
   const VEH = {
@@ -846,15 +857,15 @@ var XIAODAO_RULES_VER = '516576af97';
 
   // 島的等級：地塊（含一開始送的）幾塊升一階；2026-11-26 地塊大一倍後：送 9 塊、全部設施蓋到最高剛好要 23 塊（原本送 13、要 42），cap 是每種設施最高到幾級（0＝還不能蓋）
   const TIERS = [
-    { name: '壹', n: 0,  cap: { house: 2, garage: 2, dock: 2, airfield: 0, launchpad: 0, resort: 0 } },
-    { name: '貳', n: 11, cap: { house: 3, garage: 3, dock: 3, airfield: 2, launchpad: 0, resort: 0 } },
-    { name: '參', n: 14, cap: { house: 4, garage: 4, dock: 4, airfield: 3, launchpad: 0, resort: 5 } },
-    { name: '肆', n: 18, cap: { house: 5, garage: 5, dock: 5, airfield: 4, launchpad: 0, resort: 5 } },
-    { name: '伍', n: 23, cap: { house: 8, garage: 5, dock: 5, airfield: 5, launchpad: 3, resort: 5 } },
+    { name: '壹', n: 0,  cap: { house: 2, garage: 2, dock: 2, airfield: 0, launchpad: 0, resort: 0, yeshi: 0 } },
+    { name: '貳', n: 11, cap: { house: 3, garage: 3, dock: 3, airfield: 2, launchpad: 0, resort: 0, yeshi: 0 } },
+    { name: '參', n: 14, cap: { house: 4, garage: 4, dock: 4, airfield: 3, launchpad: 0, resort: 5, yeshi: 0 } },
+    { name: '肆', n: 18, cap: { house: 5, garage: 5, dock: 5, airfield: 4, launchpad: 0, resort: 5, yeshi: 0 } },
+    { name: '伍', n: 23, cap: { house: 8, garage: 5, dock: 5, airfield: 5, launchpad: 3, resort: 5, yeshi: 5 } },
   ];
   // 島「陸」（2026-12-11 使用者定，2026-12-18 接進遊戲）：30 塊地，家可以蓋到拾（玖、拾要的 54、59、60 加上去剛好 30）；其他設施跟伍一樣。
   //   玖、拾還沒開放的時候不算這一級（setHouseMax 小於 9 就拿掉），一般人買到 30 塊也還是「伍」
-  const TIER6 = { name: '陸', n: 30, cap: { house: 10, garage: 5, dock: 5, airfield: 5, launchpad: 3, resort: 5 } };
+  const TIER6 = { name: '陸', n: 30, cap: { house: 10, garage: 5, dock: 5, airfield: 5, launchpad: 3, resort: 5, yeshi: 5 } };
   // 第 n 塊買的地（不算送的）：$2,000 × 1.1ⁿ，取到百位（第 1 塊 $2,200、第 10 塊約 $5,200、第 20 塊約 $1.35 萬、第 27 塊（到伍）約 $2.6 萬，買到伍加起來約 27 萬）
   // 2026-11-21 使用者說「土地太貴了」，從 $1,500 × 1.2ⁿ（買到伍約 123 萬、最後一塊 $20 萬）降成這個
   // 到伍（自己買第 27 塊，送的 13 塊＋27 塊＝40 塊）之後只是把島變大，每塊多 1% 就好（使用者 2026-11-21 先選 3%、11-22 改成 1%；原本一樣 10% 會漲到第 45 塊 $14.6 萬）
@@ -942,13 +953,14 @@ var XIAODAO_RULES_VER = '516576af97';
     if (f.mode === 'br') { const gap = sh != null ? sh - h : 2; return { x: f.ax - w, y: f.ay - gap - h, w, h }; }
     if (f.mode === 'bl') return { x: f.ax, y: f.ay - h, w, h };
     if (f.mode === 'bc') return { x: Math.round(f.ax - w / 2), y: f.ay - h, w, h };
-    if (f.mode === 'shoreS') return { x: Math.round(f.ax - w / 2), y: f.ay - sh, w, h, shoreS: f.ay };   // 度假村：海岸線對齊、陸地在下（海在上）
+    if (f.mode === 'shoreS') return { x: f.x0 != null ? f.x0 : Math.round(f.ax - w / 2), y: f.ay - sh, w, h, shoreS: f.ay };   // 度假村：海岸線對齊、陸地在下（海在上）
     return { x: Math.round(f.ax - w / 2), y: f.ay - sh, w, h, shore: f.ay };   // shore：海岸線對齊
   }
   // 設施真的佔的地方（世界座標的方框）：一般就是整張圖；家的玖、拾照 FAC.house.hit 的小框（點的範圍、整地、清樹、擋小路都用這個，2026-12-18）
   function boxesOf(key, lv) { const H = FAC[key].hit; if (H && H[lv]) return H[lv].map(([x, y, w, h]) => ({ x, y, w, h })); return [rect(key, lv)]; }
   // 這一級要先有哪幾塊地（格子中心在圖裡的那幾格；碼頭只算岸上那段）
   function needPlots(key, lv) {
+    if (FAC[key].plots) return { plots: FAC[key].plots[lv - 1].slice(), bad: [] };   // 夜市（2026-12-22）：整份照名單
     const LD = FAC[key].land; if (LD && LD[lv]) { const prev = needPlots(key, lv - 1), out = new Set(prev.plots); LD[lv].forEach(p => out.add(p)); return { plots: [...out].sort((a, b) => a - b), bad: prev.bad }; }   // 玖、拾（2026-12-18）：上一階的地＋名單
     const W = world(), r = rect(key, lv), out = new Set(), bad = [];
     const y1 = r.shore != null ? r.shore : r.y + r.h, y0 = r.shore != null ? Math.min(r.y, r.shore - C) : r.shoreS != null ? r.shoreS : r.y + 3;   // 碼頭：岸邊那一排格子一定要是陸地；度假村只算海岸線以下（陸地那段）
@@ -1393,7 +1405,7 @@ var XIAODAO_RULES_VER = '516576af97';
   // 島上的大事自己寫進存檔：items 裡一筆 { id: 'diary', key: 'diary', e: [[分鐘, 代號, 參數…], …], f: [寫過的「第一次」] }
   // 存檔只放代號，字是畫面照代號寫（之後改文案不用動存檔）。只記第一次和大事，最多留 DIARY_MAX 條（舊的先丟）。
   const DIARY_MAX = 60;
-  const DIARY_CODES = ['sleep1', 'nobed', 'plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests', 'thief', 'resortok', 'wall1'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章；thief：前夫的備份鑰匙（2026-12-07）
+  const DIARY_CODES = ['sleep1', 'nobed', 'plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests', 'thief', 'resortok', 'wall1', 'yeshiok', 'play'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章；thief：前夫的備份鑰匙（2026-12-07）
   function diaryOf(s) { TIDY.delete(s); let d = s.items.find(t => t.key === 'diary'); if (!d) { d = { id: 'diary', key: 'diary', e: [], f: [] }; s.items.push(d); } if (!Array.isArray(d.e)) d.e = []; if (!Array.isArray(d.f)) d.f = []; return d; }
   // 有朋友來蓋章（拜訪小島第二階段，2026-12-05，後端 visitStamp 叫）：同一天前 3 位各寫一行 ['guest', 名字, 第幾種寫法]，
   // 第 4 位起合併成同一天一行 ['guests', 又來了幾位]（拿掉舊的那行、放到最新），不洗版。同一天同一個名字只記一次（後端也只在那天第一次蓋章時叫）
@@ -1438,6 +1450,8 @@ var XIAODAO_RULES_VER = '516576af97';
     else if (t === 'casein') diaryAdd(s, now, 'case1', ['case1', k]);
     // 度假村（2026-12-07）：碼頭、島的等級、南岸的地第一次湊齊（還沒蓋）就寫一行，只寫一次
     if (FAC.resort && !FAC.resort.closed && !level(s, 'resort') && facInfo(s, 'resort').ok) diaryAdd(s, now, 'resortok', ['resortok']);
+    if (FAC.yeshi && !FAC.yeshi.closed && !level(s, 'yeshi') && facInfo(s, 'yeshi').ok) diaryAdd(s, now, 'yeshiok', ['yeshiok']);   // 夜市一樣（2026-12-22）
+    if (t === 'play') diaryAdd(s, now, 'p:' + k, ['play', k]);   // 夜市第一次撈金魚、套圈圈
   }
   // 收租寫日記：第一次、單次滿 1 萬、滿 10 萬（rentCollect 會直接改 s，前端和後端的存檔都跟著寫）
   function diaryRent(s, k, amount, now) {
@@ -1661,14 +1675,24 @@ var XIAODAO_RULES_VER = '516576af97';
       s.items = s.items.filter(i => i !== v);
       return { ok: true, cost: -sellPrice(k), state: s };
     }
+    if (act.t === 'play') {   // 夜市（2026-12-22）：撈金魚、套圈圈。不花錢、不給東西，只有第一次寫小日記
+      if (!['goldfish', 'rings'].includes(String(act.k)) || level(s, 'yeshi') < 4) return { ok: false, err: '夜市還沒有這一攤' };
+      return { ok: true, cost: 0, state: s };
+    }
     return { ok: false, err: '看不懂要做什麼' };
   }
   // 收租（2026-12-01，企劃 docs/plans/jiayuan/rent.md）：蓋好的設施每小時自己有收入，各自存在自己的金庫，最多存 RENT_CAP_H 小時。
   // 每小時 ＝ 設施這一級的 RENT ＋ 停在這個設施位子上的車船飛機買價的萬分之 1.5（停在寄放處的、free 的（熱氣球、飛艇、火箭）不算）。
   // rent 是 { 設施: { at: 上次結算的毫秒, bank: 金庫裡的錢（可以有小數） } }；網頁試玩存在這支手機、正式存在後端（後端的時鐘）
-  const RENT = { house: [240, 600, 1350, 2700, 4500, 9000, 15000, 21000, 30000, 42000], garage: [120, 360, 750, 1500, 2850], dock: [120, 360, 900, 1950, 3600], airfield: [900, 2100, 3900, 6600, 9000], launchpad: [6000, 10500, 15000], resort: [9000, 15000, 24000, 36000, 52000] };
-  const RENT_NAME = { house: '民宿房租', garage: '代客停車', dock: '遊艇出租', airfield: '觀光飛行', launchpad: '太空旅遊', resort: '度假村' };
+  const RENT = { house: [240, 600, 1350, 2700, 4500, 9000, 15000, 21000, 30000, 42000], garage: [120, 360, 750, 1500, 2850], dock: [120, 360, 900, 1950, 3600], airfield: [900, 2100, 3900, 6600, 9000], launchpad: [6000, 10500, 15000], resort: [9000, 15000, 24000, 36000, 52000], yeshi: [10000, 18000, 28000, 42000, 60000] };
+  const RENT_NAME = { house: '民宿房租', garage: '代客停車', dock: '遊艇出租', airfield: '觀光飛行', launchpad: '太空旅遊', resort: '度假村', yeshi: '攤位租金' };
   const RENT_VEH = 0.00015, RENT_CAP_H = 12, RENT_TAG_H = 1;
+  // 夜市（2026-12-22 使用者：「晚上兩倍」）：台灣時間 18:00～02:00 開市，租金兩倍；其他時間一半。一天 8 × 2 ＋ 16 × 0.5 ＝ 24，平均跟 RENT 寫的一樣。金庫上限照平均的 12 小時（開市六小時就滿）
+  const RENT_NIGHT = { yeshi: 1 }, sinceClose = ms => { const h = (ms + 8 * 3600e3) / 3600e3 - 2; return [Math.floor(h / 24), h - Math.floor(h / 24) * 24]; };   // 從 02:00 收攤算起：[第幾天, 第幾小時]
+  const marketOpen = now => sinceClose(now)[1] >= 16;
+  const marketSum = ms => { const [d, h] = sinceClose(ms); return d * 24 + (h < 16 ? h / 2 : 8 + (h - 16) * 2); };
+  const rentMul = (k, now) => !RENT_NIGHT[k] ? 1 : marketOpen(now) ? 2 : .5;
+  const rentHours = (k, a, b) => b <= a ? 0 : RENT_NIGHT[k] ? marketSum(b) - marketSum(a) : (b - a) / 3600000;   // 從 a 到 b 算幾小時份
   function rentRate(s, k, lv) {   // 每小時多少；lv 給了就算「蓋到那一級」的（升級卡片用，車船照現在停的）
     const L = lv == null ? level(s, k) : lv; if (!L) return { base: 0, veh: 0, total: 0 };
     const base = (RENT[k] || [])[L - 1] || 0;
@@ -1682,7 +1706,7 @@ var XIAODAO_RULES_VER = '516576af97';
     FAC_KEYS.forEach(k => {
       if (!level(s, k)) return;
       const r = rentRate(s, k).total, st = rent && rent[k] ? { at: isFinite(Number(rent[k].at)) && rent[k].at !== null && rent[k].at !== '' ? Number(rent[k].at) : now, bank: Math.max(0, Number(rent[k].bank) || 0) } : { at: now, bank: 0 };
-      const h = Math.max(0, now - st.at) / 3600000, cap = r * RENT_CAP_H;
+      const h = rentHours(k, st.at, now), cap = r * RENT_CAP_H;
       if (st.bank < cap) st.bank = Math.min(cap, st.bank + r * h);
       st.at = now; out[k] = st;
     });
@@ -1756,7 +1780,7 @@ var XIAODAO_RULES_VER = '516576af97';
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(ROOT);   // 後端（Apps Script）用 globalThis

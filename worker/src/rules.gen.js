@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-22a，591 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-22b，593 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin"];
@@ -51,7 +51,7 @@ var FISH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次魚缸�
 var FISH_ROWS_PER_HOUR = 2000;
 var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
 var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
-var BACKEND_VERSION = '2026-12-22a';
+var BACKEND_VERSION = '2026-12-22b';
 function movedAt() {
   var cache = CacheService.getScriptCache(), hit = cache.get('moved');
   if (hit !== null) return Number(hit) || 0;
@@ -3865,6 +3865,8 @@ var ISLAND_ACTS_MAX = 40;         // 一次最多送幾個動作
 var ISLAND_SAVE_MAX = SAVE_CHUNK * (SAVE_EXTRA_N + 1);   // 存檔最多幾個字：拆成 F＋K～Z 十七格，每格 32,000 字，約 54 萬字（2026-12-08 以前一格 45,000；家具上限 600 件＋每間 5 格佈置存滿實測約 22 萬字）
 var RESORT_OPEN = false;
 function resortAllowed(lineId) { return RESORT_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+var YESHI_OPEN = false;
+function yeshiAllowed(lineId) { return YESHI_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 var HOUSE_OPEN_MAX = 7;   // 2026-12-10 18:06 陸開；2026-12-18 19:49 使用者說「上線」：柒也開
 function houseMaxFor(lineId) { return visitTesters().indexOf(playerKey(lineId)) >= 0 ? 10 : HOUSE_OPEN_MAX; }
 var SCREEN_OPEN = true;
@@ -3945,6 +3947,7 @@ function islandAct(input) {
     if (!p) return { result: 'unauthorized' };
     if (rev !== rec.rev) { m.rent = R.rentSettle(m.rent, rec.data, now); return islandOut(rec, { result: 'conflict', wallet: walletView(p) }); }
     if (R.FAC.resort) R.FAC.resort.closed = !resortAllowed(g.lineId);
+    if (R.FAC.yeshi) R.FAC.yeshi.closed = !yeshiAllowed(g.lineId);
     var houseMax = R.setHouseMax(houseMaxFor(g.lineId));   // 家最高開放到第幾階（2026-12-09）：closedFrom、電梯外觀後面十款、陸柒的家具和地板壁紙
     { var scrShut = !screenAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].screen) R.FURN[k].closed = scrShut; }); }
     { var stShut = !staffAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].staff || R.FURN[k].staffGear) R.FURN[k].closed = stShut; }); }
@@ -3964,6 +3967,7 @@ function islandAct(input) {
         continue;
       }
       if (a.t === 'build' && String(a.k || '') === 'resort' && !resortAllowed(g.lineId)) { stop = i; err = '度假村還沒開放'; break; }
+      if (a.t === 'build' && String(a.k || '') === 'yeshi' && !yeshiAllowed(g.lineId)) { stop = i; err = '夜市還沒開放'; break; }
       if (a.t === 'clear' && !clearAllowed(g.lineId)) { stop = i; err = '全部收回還沒開放'; break; }
       if (a.t === 'build' && String(a.k || '') === 'house' && R.level(rec.data, 'house') >= 5 && R.level(rec.data, 'house') >= houseMax && R.level(rec.data, 'house') < R.FAC.house.levels.length) { stop = i; err = '家的下一階還沒開放'; break; }
       var r = R.apply(rec.data, a, p.money, Math.random);
@@ -4392,7 +4396,7 @@ var STEAL_HEADERS = ['timestamp', 'id', 'day', 'host', 'thief', 'fac', 'amount',
 var STEAL_MIN = 2000, STEAL_MAX = 5000, STEAL_FLOOR = 1000;   // 偷 $2,000～$5,000（不超過金庫）；金庫最多的那個不到 $1,000 就白跑一趟
 var STEAL_HOST_DAY = 3;            // 同一座島一天最多被偷幾次
 var STEAL_PER_HOUR = 30;           // 每人每小時最多按幾次
-var STEAL_FAC_NAME = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台', resort: '度假村' };   // 「從車庫的金庫摸到」用的
+var STEAL_FAC_NAME = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台', resort: '度假村', yeshi: '夜市' };   // 「從車庫的金庫摸到」用的
 var STEAL_RECENT = 20;             // 島主進島時回最近幾筆（只有時間、金額、設施）
 function stealSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Steals');

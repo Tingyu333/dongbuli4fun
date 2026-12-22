@@ -372,7 +372,7 @@
   const IMG = {}; let loading = null;
   function load(base = 'assets/xiaodao/', ver = '') {
     if (loading) return loading;
-    const list = []; X.FAC_KEYS.forEach(k => X.FAC[k].levels.forEach((n, i) => { list.push(k + (i + 1)); if (k === 'resort' || (k === 'house' && i >= 8)) list.push(k + (i + 1) + 'n'); }));   // 度假村、家的玖拾（2026-12-18）：晚上疊的那一層（resort<級>n.png、house9n.png）
+    const list = []; X.FAC_KEYS.forEach(k => X.FAC[k].levels.forEach((n, i) => { list.push(k + (i + 1)); if (k === 'resort' || k === 'yeshi' || (k === 'house' && i >= 8)) list.push(k + (i + 1) + 'n'); }));   // 度假村、家的玖拾（2026-12-18）：晚上疊的那一層（resort<級>n.png、house9n.png）
     (X.VEH_KEYS || []).forEach(k => list.push('v/' + k));   // 車、船（第二批）
     loading = Promise.all(list.map(n => new Promise(ok => { const im = new Image(); im.onload = () => { IMG[n] = im; ok(); }; im.onerror = () => ok(); im.src = base + n + '.png' + (ver ? '?v=' + ver : ''); })));
     return loading;
@@ -387,6 +387,7 @@
     const built = X.FAC_KEYS.filter(k => X.level(s, k)), sites = {};
     built.forEach(k => { const r = X.rect(k, X.level(s, k)); sites[k] = r;
       if (k === 'resort') { fill(r.x, r.shoreS, r.x + r.w, r.y + r.h); return; }   // 度假村：只整平圖底下那塊（沙地外面原本的樹留著，當一圈綠籬）
+      if (X.FAC[k].flat) { const [a, b, w, h] = X.FAC[k].flat[X.level(s, k) - 1]; fill(a, b, a + w, b + h); return; }   // 夜市（2026-12-22）：照設計圖記的範圍
       if (X.FAC[k].hit && X.FAC[k].hit[X.level(s, k)]) { X.boxesOf(k, X.level(s, k)).forEach(q => fill(q.x - 8, q.y - 8, q.x + q.w + 8, q.y + q.h + 8)); return; }   // 家的玖、拾：只整平真的蓋了東西的小框（2026-12-18，大方框會把度假村、內灣都算進來）
       fill(r.x - 8 - (k === 'house' && X.level(s, k) === 3 ? 14 : 0), r.y - 8,   // 平房左邊留給曬衣繩
        r.x + r.w + 8, (r.shore != null ? r.shore : r.y + r.h) + 8); });
@@ -443,7 +444,7 @@
     const bridgeLamps = []; brs.forEach(b => { const e = bridge(B, T.F, [b.x1, b.y1], [b.x2, b.y2], tier >= 2 ? 'stone' : 'wood'); if (e) e.forEach(q => bridgeLamps.push(q)); });
     if (tier >= 4 && own.has(Wd.islet) && ic) roundabout(B, ic[0], ic[1]);
     // 路燈：每個設施門口一盞、小路每隔一段一盞（白天就看得到燈柱）
-    const lamps = []; built.forEach(k => lamps.push(doorOf(k, X.level(s, k))));
+    const lamps = []; built.forEach(k => { if (k !== 'yeshi') lamps.push(doorOf(k, X.level(s, k))); });   // 夜市自己有燈，而且它的「門口」算出來在海上（2026-12-22）
     road.forEach(p => { for (let i = 14; i < p.dots.length - 10; i += 48) { const [a, b] = p.dots[i], [a2, b2] = p.dots[Math.min(p.dots.length - 1, i + 2)], l = Math.hypot(a2 - a, b2 - b) || 1; const la = [a - (b2 - b) / l * (rr + 4), b + (a2 - a) / l * (rr + 4)]; if (T.F[Math.round(la[1]) * WW + Math.round(la[0])] >= .55 && T.F[Math.round(b) * WW + Math.round(a)] >= .55) lamps.push(la); } });   // 橋上、海上不放
     bridgeLamps.forEach(q => { if (T.F[Math.round(q[1]) * WW + Math.round(q[0])] >= .55) lamps.push(q); });   // 橋頭兩邊各一盞（在陸地上才放）
     lamps.forEach(([a, b]) => lampPost(B, a, b));

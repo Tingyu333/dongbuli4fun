@@ -30,9 +30,9 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261222a"></script>
-    <script src="assets/xiaodao-draw.js?v=20261218d"></script>
-    <script src="assets/xiaodao-fx.js?v=20261218d"></script>
+    <script src="assets/xiaodao-rules.js?v=20261222b"></script>
+    <script src="assets/xiaodao-draw.js?v=20261222b"></script>
+    <script src="assets/xiaodao-fx.js?v=20261222b"></script>
     <script src="assets/xiaodao-room.js?v=20261218j"></script>
     <script src="assets/xiaodao-staff.js?v=20261217o"></script>
     <script src="assets/xiaodao-iso.js?v=20261218j"></script>
@@ -119,6 +119,14 @@
         #rcv { flex: none; will-change: transform; }
         .dbtns { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }   /* 信箱先藏起來（2026-12-01 使用者：先做小日記），回來時改回 1fr 1fr 1.3fr */
         #door { position: relative; }
+        #ycv { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; }
+        #yOpen { display: inline-block; min-width: 64px; text-align: center; font-style: normal; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .12em; color: #c9b9a0; }
+        .ywait { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; background: #2c241e; font-family: 'Noto Serif TC', serif; font-size: 14px; letter-spacing: .25em; color: #c9b9a0; } .ywait[hidden] { display: none; }
+        .ysay { position: absolute; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 440px; margin: 0 auto; padding: 12px 16px; background: rgba(252, 250, 248, .97); color: #4a4a4a; border-radius: 2px; font-family: 'Noto Serif TC', serif; }
+        .ysay[hidden] { display: none; } .ysay b { display: block; font: 400 11px 'Noto Sans TC', sans-serif; letter-spacing: .14em; color: #7d7062; } .ysay p { margin: 5px 0 0; font-size: 14.5px; line-height: 1.7; letter-spacing: .04em; }
+        .ysay i { display: block; margin-top: 6px; font: normal 400 12px 'Noto Sans TC', sans-serif; letter-spacing: .06em; color: #7d7062; } .ysay i[hidden] { display: none; }
+        @media (max-height: 640px) { .ysay { bottom: auto; top: 10px; } }   /* 矮的手機：放上面，不蓋住攤子 */
+        .ysay.note { background: #efe2c4; transform: rotate(-1deg); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
         .diary { display: flex; flex-direction: column; max-height: calc(100% - 44px); transform: rotate(-.5deg); }
         .diary .sub2 { margin: 4px 0 0; font-size: 11px; letter-spacing: .12em; color: #8e8070; }
         .diary .pages { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: 12px; padding: 0 2px; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
@@ -719,6 +727,11 @@
             <div class="rpanel"><div class="dbtns" id="dBtns"><button type="button" class="btn" data-d="vbook" hidden>訪客簿<i class="rdot" hidden></i></button><button type="button" class="btn" data-d="mail" hidden>信箱</button><button type="button" class="btn" data-d="diary">小日記</button><button type="button" class="btn main" data-d="door">進屋</button></div></div>
         </div>
 
+        <!-- 逛夜市（2026-12-22）：整條街是 assets/xiaodao-yeshi.js 畫的，按「逛夜市」才載 -->
+        <div id="yeshi" class="room yeshi" hidden>
+            <div class="rbar"><span><button type="button" id="yBack">← 回島上</button></span><b>夜市街</b><span><i id="yOpen"></i></span></div>
+            <div class="rstage"><canvas id="ycv" aria-label="夜市街，左右拖著逛"></canvas><p id="yWait" class="ywait">走過去…</p><div id="ySay" class="ysay" role="status" hidden><b></b><p></p><i hidden></i></div></div>
+        </div>
         <div id="room" class="room" hidden>
             <div class="rbar"><span id="rLeft"></span><b id="rName"></b><span id="rRight"></span></div>
             <div id="rFloors" class="rfloors"></div>
@@ -915,6 +928,11 @@
         const RESORT_OPEN = false;
         const RESORT_ON = RESORT_OPEN || PREVIEW || BETA;
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
+        // 夜市（2026-12-22，第七個設施，企劃 docs/plans/jiayuan/eastland/yeshi.md）：還沒開放；要開放跟後端 Code.gs 的 YESHI_OPEN 一起改 true（度假村要先開或一起開，條件是度假村第三階）。
+        //   ?preview、?beta 看得到。走進去逛的街是 assets/xiaodao-yeshi.js，點「逛夜市」才載
+        const YESHI_OPEN = false, YESHI_VER = '20261222b';
+        const YESHI_ON = YESHI_OPEN || PREVIEW || BETA;
+        if (!YESHI_ON && X.FAC.yeshi) X.FAC.yeshi.closed = true;
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
         //   5：陸、柒都關；6：陸開、柒關；7：柒也開；8：捌「客滿莊園」也開（2026-12-16 做好、還沒開放）；9、10：玖「望樓宅邸」、拾「絆・大宅」（2026-12-18 接進遊戲、還沒開放，9 起島多一級「陸」）。後端 Code.gs 的 HOUSE_OPEN_MAX 要一樣。?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人蓋）一路到 8。
         //   跟著陸開的：電梯外觀後面十款、陸的家具和地板壁紙；跟著柒開的：苔庭等。規則 setHouseMax() 設好 closedFrom、closed（已經蓋到、買到的照常）
@@ -1097,7 +1115,7 @@
             // 後端 islandSteal 挑金庫最多的設施偷 min(金庫, $2,000～$5,000)；鑰匙不會用掉，同一座島一天一次。錢進錢包（earned.steal）。島主那邊只看得到「前夫」。
             // 島主：進島兩張紙條（先前夫、再客人和明信片）、小日記一行（同一天合併）、被摸過的設施從海邊走過去一排腳印、門口一枚小金幣（收一次那個設施的租就擦掉）。
             const STEAL_SEEN = 'dongbuli-xiaodao-stealseen', EXKEY_TOLD = 'dongbuli-exkey-told';
-            const STEAL_FAC = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台', resort: '度假村' };
+            const STEAL_FAC = { house: '家', garage: '車庫', dock: '碼頭', airfield: '停機坪', launchpad: '發射台', resort: '度假村', yeshi: '夜市' };
             const stealUnseen = () => { if (!hostBook || VISIT || !hostBook.stolen) return []; let seen = 0; try { seen = Number(localStorage.getItem(STEAL_SEEN)) || 0; } catch (e) { } return hostBook.stolen.filter(x => x.at > seen); };
             // 像素小圖（一格一個字、自動補 1 像素深色描邊）：鑰匙、錢袋
             function pixSvg(rows, pal, edge) {
@@ -1218,6 +1236,7 @@
                 airfield: [a => `前夫溜進停機坪，摸走了觀光飛行的 ${a}，還在登機證背面畫了一個笑臉。`, a => `觀光飛行的收入少了 ${a}。風向袋被人轉了一圈，很像前夫的手法。`],
                 launchpad: [a => `前夫爬上發射台，從太空旅遊的金庫摸走了 ${a}。倒數的按鈕他沒敢碰。`, a => `太空旅遊的金庫少了 ${a}。地上一排腳印，從發射台一路走到海邊。`],
                 resort: [a => `前夫混在客人裡進了度假村，從櫃檯的錢箱摸走了 ${a}，走之前還在躺椅上躺了一下。`, a => `度假村的錢箱少了 ${a}。櫃檯說有位客人沒登記就走了，是前夫。`],
+                yeshi: [a => `前夫從夜市的錢箱摸走了 ${a}，順手帶走一包鹹酥雞，九層塔留著。`, a => `夜市的錢箱少了 ${a}。問了雞塊，他說其他的別問。`],
             };
             function diaryThiefText(k, total, v, n) {
                 const a = fmt(Number(total) || 0);
@@ -1608,8 +1627,13 @@
                 if (sel && sel.t === 'plot') { tint(X.plotInfo(S, sel.p).plots || [sel.p], 'rgba(255,255,255,.32)'); pinAt = D.lockAt(S, sel.p); }
                 if (sel && sel.t === 'fac') {
                     const lv = X.level(S, sel.k), r = siteR(sel.k), info = VISIT ? {} : X.facInfo(S, sel.k);   // 作客：不畫「升級要用的地」（紅色）
-                    const rmiss = !VISIT && sel.k === 'resort' && !lv ? resortChecks()[2].miss : null;   // 度假村還沒蓋：碼頭不夠時也把缺的南岸的地標紅
-                    if (info.miss || (rmiss && rmiss.length)) tint(info.miss || rmiss, 'rgba(179,58,47,.28)');
+                    const rmiss = !VISIT && !lv && sel.k === 'resort' ? resortChecks()[2].miss : !VISIT && !lv && sel.k === 'yeshi' ? yeshiChecks()[2].miss : null;   // 度假村還沒蓋：碼頭不夠時也把缺的南岸的地標紅
+                    if (info.miss || (rmiss && rmiss.length)) {   // 缺的地：濃一點的紅＋外圍一圈朱色虛線（2026-12-22 審稿：淡紅疊在海上變成灰的，找不到）
+                        const ms = info.miss || rmiss, has = new Set(ms.flatMap(p => Wd.cells[p])), C = X.C, G = X.GW; tint(ms, 'rgba(190,52,40,.5)');
+                        ctx.lineWidth = 2 / cam.s; ctx.setLineDash([4 / cam.s, 2.5 / cam.s]); ctx.strokeStyle = '#c23a2c'; ctx.beginPath();
+                        has.forEach(c => { const u = (c % G) * C, v = Math.floor(c / G) * C; if (!has.has(c - G)) { ctx.moveTo(u, v); ctx.lineTo(u + C, v); } if (!has.has(c + G)) { ctx.moveTo(u, v + C); ctx.lineTo(u + C, v + C); } if (!has.has(c - 1)) { ctx.moveTo(u, v); ctx.lineTo(u, v + C); } if (!has.has(c + 1)) { ctx.moveTo(u + C, v); ctx.lineTo(u + C, v + C); } });
+                        ctx.stroke();
+                    }
                     ctx.lineWidth = 2 / cam.s; ctx.setLineDash([5 / cam.s, 3 / cam.s]); ctx.strokeStyle = '#fff';
                     if (r.shoreS != null && !lv) {   // 度假村的工地：陸地那段白色虛線，伸進海裡那段淡一點、短一點
                         const x0 = r.x - 2, x1 = r.x + r.w + 2, y0 = r.y - 2, ys = r.shoreS, y1 = r.y + r.h + 2;
@@ -1797,12 +1821,19 @@
                     ck = `<ul class="cklist">${cs.map(c => `<li class="${c.ok ? '' : 'no'}"><i>${c.ok ? '●' : '○'}</i>${c.txt}</li>`).join('')}</ul>`;
                     if (bad) btn = `<button type="button" class="btn main" data-a="next" data-go="${bad.go}">${bad.go === 'dock' ? '去碼頭看看' : '去買地'}</button>`;
                 }
+                if (k === 'yeshi' && !lv) {   // 夜市（2026-12-22）：一樣三個條件一次列出來
+                    const cs = yeshiChecks(), bad = cs[1].ok ? cs.find(c => !c.ok) : cs[1];
+                    note = '蓋在度假村東邊的海邊，從一台鹹酥雞攤車開始，一路擺成一條夜市。';
+                    ck = `<ul class="cklist">${cs.map(c => `<li class="${c.ok ? '' : 'no'}"><i>${c.ok ? '●' : '○'}</i>${c.txt}</li>`).join('')}</ul>`;
+                    if (bad) btn = `<button type="button" class="btn main" data-a="next" data-go="${bad.go}">${bad.go === 'resort' ? '去度假村看看' : '去買地'}</button>`;
+                }
                 const sl = lv && f.slots ? X.slotsOf(S, k) : null;
                 card.innerHTML = `<h2>${lv ? f.levels[lv - 1] : f.name + '・空地'}${lv ? `<span class="seal lvseal">${NUM[lv]}</span>` : ''}</h2>
                     <p class="line">${f.name}・${facLine(k)}</p>
                     ${note ? `<p class="note">${note}</p>` : ''}${ck}
                     <div class="rbox" data-k="${k}">${rentLines(k, i)}</div>
                     ${k === 'house' && lv ? `<button type="button" class="btn" data-a="in" style="width:100%;margin-top:12px">回家・${X.floorsOf(S).reduce((n, f) => n + f.rooms.length, 0)} 間・擺了 ${S.items.filter(t => X.FURN[t.key] && t.in !== 'depot').length} 件家具</button>` : ''}
+                    ${k === 'yeshi' && lv ? `<button type="button" class="btn" data-a="walk" style="width:100%;margin-top:12px">${X.marketOpen(nowMs()) ? '逛夜市・開市中' : '逛夜市・收攤了'}</button>` : ''}
                     ${sl && TRIP[k] && fx && fx.can(k) ? `<button type="button" class="btn" data-a="trip" style="width:100%;margin-top:12px">${TRIP[k]}</button>` : ''}
                     ${sl ? `<button type="button" class="btn" data-a="park" style="width:100%;margin-top:12px">${KIND[k].park}・${k === 'launchpad' ? (sl[0].v ? `立著「${X.VEH[sl[0].v].name}」` : '還沒有火箭') : `停了 ${sl.filter(q => q.v).length}／${sl.length}`}</button>` : ''}
                     <div class="btns"><button type="button" class="btn" data-a="no">關上</button>${btn}</div>`;
@@ -1810,11 +1841,22 @@
                 card.querySelector('[data-a=no]').onclick = closeCard;
                 const pb = card.querySelector('[data-a=park]'); if (pb) pb.onclick = () => enterPark(k);
                 const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor();
+                const wb = card.querySelector('[data-a=walk]'); if (wb) wb.onclick = () => openYeshi();
                 bindRent(k);
                 const tb = card.querySelector('[data-a=trip]'); if (tb) tb.onclick = () => goTrip(k);
                 const b = card.querySelector('[data-a=build]'); if (b) b.onclick = () => act({ t: 'build', k });
                 const lb = card.querySelector('[data-a=lot]'); if (lb) lb.onclick = () => act({ t: 'plot', p: +card.dataset.lot, f: k });
                 const nb = card.querySelector('[data-a=next]'); if (nb) nb.onclick = () => goNext(nb.dataset.go);
+            }
+            // 夜市的三個條件：度假村蓋到「民宿・絆」、島到「伍」、東邊的地
+            function yeshiChecks() {
+                const D = X.FAC.resort, dn = X.FAC.yeshi.needs.resort, dl = X.level(S, 'resort'), t = X.tierOf(S), ti = X.TIERS.findIndex(x => (x.cap.yeshi || 0) >= 1);
+                const left = Math.max(0, X.TIERS[ti].n - X.island(S).plots.length), own = new Set(X.island(S).plots), miss = X.needPlots('yeshi', 1).plots.filter(p => !own.has(p));
+                return [
+                    { ok: dl >= dn, go: 'resort', txt: `度假村：${D.levels[dn - 1]}${dl >= dn ? '' : `（現在：${dl ? D.levels[dl - 1] : '還沒蓋'}）`}` },
+                    { ok: t >= ti, go: 'tier', txt: `島：${X.TIERS[ti].name}${t >= ti ? '' : `（現在：${X.TIERS[t].name}，再買 ${left} 塊地）`}` },
+                    { ok: !miss.length, go: 'elot', miss, txt: miss.length ? `度假村東邊的地：還差 ${miss.length} 塊（地圖上紅色的）` : '度假村東邊的地' },
+                ];
             }
             // 度假村的三個條件：碼頭蓋到遊艇碼頭、島到「參」、南岸的地（壹階要的那幾塊）
             function resortChecks() {
@@ -1829,7 +1871,8 @@
             // 卡片上「下一步」：去碼頭（鏡頭移過去、開碼頭的卡片）、去買地（買得到就開那塊地的卡片，買不到開商店的「地」）
             function goNext(go) {
                 if (go === 'dock') { closeCard(); sel = { t: 'fac', k: 'dock' }; openFac('dock'); draw(); focusFac('dock'); return; }
-                const q = go === 'lot' ? resortChecks()[2].miss.find(p => X.plotInfo(S, p).ok) : null;
+                if (go === 'resort') { closeCard(); sel = { t: 'fac', k: 'resort' }; openFac('resort'); draw(); focusFac('resort'); return; }
+                const q = go === 'lot' ? resortChecks()[2].miss.find(p => X.plotInfo(S, p).ok) : go === 'elot' ? yeshiChecks()[2].miss.find(p => X.plotInfo(S, p).ok) : null;
                 if (q != null) { closeCard(); sel = { t: 'plot', p: q }; openPlot(q); draw(); focus(...X.lotCenter(q)); return; }
                 closeCard(); openSheet('shop', 'plot');
             }
@@ -1837,14 +1880,16 @@
             function visitFac(k) {
                 const lv = X.level(S, k), f = X.FAC[k], sl = f.slots ? X.slotsOf(S, k) : null, vs = sl ? sl.filter(q => q.v).map(q => X.VEH[q.v].name) : [];
                 const rooms = X.floorsOf(S).reduce((n, fl) => n + fl.rooms.length, 0), nf = S.items.filter(t => X.FURN[t.key] && /^room:/.test(t.in)).length;
-                const note = k === 'resort' ? '海邊的度假村。客人在沙灘上曬太陽，水上屋一間一間亮著燈。' : k === 'house' ? `${rooms} 間・擺了 ${nf} 件家具` : sl ? (vs.length ? `${k === 'launchpad' ? '立著' : '停著'}：${vs.slice(0, 4).join('、')}${vs.length > 4 ? ` 等 ${vs.length} ${KIND[k].u}` : ''}` : `還沒有${KIND[k].n}`) : '';
+                const note = k === 'yeshi' ? `${X.marketOpen(nowMs()) ? '開市中。遠遠就聞得到鹹酥雞。' : '收攤了，晚上六點開市。'}` : k === 'resort' ? '海邊的度假村。客人在沙灘上曬太陽，水上屋一間一間亮著燈。' : k === 'house' ? `${rooms} 間・擺了 ${nf} 件家具` : sl ? (vs.length ? `${k === 'launchpad' ? '立著' : '停著'}：${vs.slice(0, 4).join('、')}${vs.length > 4 ? ` 等 ${vs.length} ${KIND[k].u}` : ''}` : `還沒有${KIND[k].n}`) : '';
                 const trip = sl && TRIP_V[k] && fx && fx.can(k);
                 vcardOpen(`<h2>${f.levels[lv - 1]}<span class="seal lvseal">${NUM[lv]}</span></h2>
                     <p class="line">${f.name}・${facLine(k)}</p>
                     ${note ? `<p class="note">${note}</p>` : ''}
                     ${k === 'house' ? `<button type="button" class="btn main" data-a="in" style="width:100%;margin-top:12px">去家門口看看</button>` : ''}
+                    ${k === 'yeshi' ? `<button type="button" class="btn main" data-a="walk" style="width:100%;margin-top:12px">逛夜市</button>` : ''}
                     ${trip ? `<button type="button" class="btn main" data-a="trip" style="width:100%;margin-top:12px">${TRIP_V[k]}</button>` : ''}`);
                 const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor();
+                const wb = card.querySelector('[data-a=walk]'); if (wb) wb.onclick = () => openYeshi();
                 const tb = card.querySelector('[data-a=trip]'); if (tb) tb.onclick = () => goTrip(k);
             }
             function refreshUI() {
@@ -1856,14 +1901,16 @@
             // ----- 收租（2026-12-01，企劃 docs/plans/jiayuan/rent.md）-----
             // 每個設施各自的金庫，最多存 12 小時；存到一小時以上設施上吊一張紙牌（點了收、跳旅客留言），不到一小時從卡片收
             const VEH_WORD = { garage: '車', dock: '船', airfield: '飛機', launchpad: '火箭' };
+            const nightRent = avg => `<p class="rline"><small>晚上六點到凌晨兩點開市，租金兩倍，其他時間一半${avg ? `（平均 ${fmt(avg)}）` : ''}。開市六小時金庫就滿。</small></p>`;   // 夜市（2026-12-22）
             function rentLines(k, i) {
                 const lv = X.level(S, k), nm = X.RENT_NAME[k];
-                if (!lv) { const r = (X.RENT[k] || [])[0]; return r ? `<p class="rline">蓋好之後：${nm}・每小時 <b>${fmt(r)}</b></p>` : ''; }
+                if (!lv) { const r = (X.RENT[k] || [])[0]; return r ? `<p class="rline">蓋好之後：${nm}・${k === 'yeshi' ? '平均' : ''}每小時 <b>${fmt(r)}</b></p>${k === 'yeshi' ? nightRent() : ''}` : ''; }
                 const rt = X.rentRate(S, k), v = X.rentView(rent, S, k, nowMs());
-                let h = `<p class="rline">${nm}・每小時 <b>${fmt(rt.total)}</b>${rt.veh >= 1 ? ` <small>（含停著的${VEH_WORD[k] || ''}）</small>` : ''}</p>`;
+                const mul = X.rentMul(k, nowMs());   // 夜市：開市兩倍、收攤一半
+                let h = k === 'yeshi' ? `<p class="rline">${nm}・現在每小時 <b>${fmt(rt.total * mul)}</b> <small>${mul > 1 ? '開市・兩倍' : '收攤・一半'}</small></p>${nightRent(rt.total)}` : `<p class="rline">${nm}・每小時 <b>${fmt(rt.total)}</b>${rt.veh >= 1 ? ` <small>（含停著的${VEH_WORD[k] || ''}）</small>` : ''}</p>`;
                 if (v.bank >= 1) h += `<button type="button" class="rbtn" data-a="rent">${v.full ? '金庫滿了・' : ''}收租 ${fmt(Math.floor(v.bank))}</button>`;
-                else h += `<p class="rline"><small>金庫還不到 $1・每分鐘存 ${fmt(Math.round(rt.total / 60 * 10) / 10)}，等一下就有</small></p>`;   // 新手試玩：剛蓋好看不到「收租」以為壞掉
-                if (i && i.ok && !i.max && i.next) { const d = X.rentRate(S, k, i.next).total - rt.total; if (d > 0) h += `<p class="rline">升到${i.name}：每小時多賺 <b>${fmt(d)}</b></p>`; }   // 使用者 2026-12-04：不要寫幾天回本
+                else h += `<p class="rline"><small>金庫還不到 $1・每分鐘存 ${fmt(Math.round(rt.total * mul / 60 * 10) / 10)}，等一下就有</small></p>`;   // 新手試玩：剛蓋好看不到「收租」以為壞掉
+                if (i && i.ok && !i.max && i.next) { const d = X.rentRate(S, k, i.next).total - rt.total; if (d > 0) h += `<p class="rline">升到${i.name}：${k === 'yeshi' ? '平均' : ''}每小時多賺 <b>${fmt(d)}</b></p>`; }   // 使用者 2026-12-04：不要寫幾天回本
                 return h;
             }
             // 卡片開著的時候金庫數字每 3 秒更新、錢一到 $1 就換上「收租」（新手試玩：卡片開著一直寫「不到 $1」等不到）
@@ -1933,6 +1980,7 @@
                 dock: [['開出去十分鐘就暈船了，<br>但夕陽值得。', '吐了一次的旅人'], ['船長說他其實是青江菜，我信了。', '好騙的旅人'], ['海很藍，藍到我忘了回訊息。', '失聯一下午的旅人']],
                 airfield: [['第一次坐小飛機，<br>從上面看，島像一片葉子。', '坐了十五分鐘的旅人'], ['駕駛一直講冷笑話，風景很好。', '笑不太出來的旅人'], ['降落的時候我抓著隔壁的手，<br>隔壁是陌生人。', '交到朋友的旅人']],
                 launchpad: [['從上面看地球，<br>二十七樓的燈還亮著。', '回到地面的旅人'], ['無重力的時候，<br>我的頭髮終於有型了。', '剛洗完頭的旅人'], ['太空很安靜，<br>安靜到聽得見自己在想早餐。', '餓了的旅人']],
+                yeshi: [['說好只吃一口，<br>後來是走不動才停的。', '褲頭鬆一格的旅人'], ['我問這是什麼肉，<br>老闆看了我很久。', '不敢再問的旅人'], ['套圈圈套了十次，<br>套到自己的腳。', '有套到的旅人', 4], ['主委跟我握手，<br>手裡還拿著香腸。', '手油油的旅人', 5]],   // 第三格：蓋到第幾階才會出現
                 resort: [['躺椅曬得熱熱的，<br>醒來的時候太陽已經換邊了。', '曬成兩種顏色的旅人'], ['暖簾上那個字，<br>看了一整個下午。', '想家的旅人'], ['在水上屋睡一晚，<br>整夜都聽得到內灣在呼吸。', '不想退房的旅人']],
             };
             const dur = h => { const m = Math.round(h * 60); return m >= 60 ? `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}` : `${m} 分`; };
@@ -1946,7 +1994,7 @@
                 coinsFrom(k); refreshTags(); renderTop(); refreshUI();
                 const lv = X.level(S, k), nm = X.RENT_NAME[k];
                 if (!fromTag) { showToast(`${nm}・收了 ${fmt(c.amount)}`); return; }
-                const list = NOTES[k] || NOTES.house, n = list[Math.floor(Math.random() * list.length)], view = $('view');
+                const list = (NOTES[k] || NOTES.house).filter(q => !q[2] || X.level(S, k) >= q[2]), n = list[Math.floor(Math.random() * list.length)], view = $('view');
                 const dim = document.createElement('div'); dim.className = 'rdim';
                 const box = document.createElement('div'); box.className = 'rnote';
                 box.innerHTML = `<span class="stamp">已收</span><h3>${nm}</h3><div class="amt">+${fmt(c.amount)}</div>
@@ -2084,6 +2132,7 @@
                 if (LIVE) push(a, r.cost);
                 refreshTags(); tutCheck();
                 const V = a.k && X.VEH[a.k], F = V && X.FAC[V.fac];
+                if (a.t === 'play') return r;   // 夜市撈金魚、套圈圈：只寫小日記
                 if (a.t === 'plot') { showToast('買下來了・海岸線長出去'); if (!a.f) { sel = null; card.classList.remove('on'); } }   // 從設施卡片買工地的地：卡片留著，接著就能蓋
                 else if (a.t === 'build') { const off = before - X.vehicles(S).filter(v => v.in !== 'depot').length; showToast(`${X.FAC[a.k].levels[r.lv - 1]}・蓋好了` + (off > 0 ? `（${off} 台先收進寄放處）` : '')); }
                 else if (a.t === 'buyv') showToast(V.fac === 'launchpad' ? (r.parked ? (r.bumped ? `立上發射台了・${X.VEH[r.bumped].name}先收起來` : '立上發射台了') : '發射台上已經有一枚，先放寄放處') : r.parked ? (r.bumped ? `停進${F.name}了・${X.VEH[r.bumped].name}先讓位` : `停進${F.name}了`) : `${F.name}沒有空位，先放寄放處`);
@@ -2219,7 +2268,7 @@
                         const can = i.ok && money >= i.price, go = !i.ok && !i.max;   // 條件不夠：按了回地圖、開那個設施的卡片（卡片上寫差什麼、下一步去哪）
                         const label = i.max ? '最高了' : !i.ok ? (i.needTier != null ? `島「${X.TIERS[i.needTier].name}」` : i.miss ? `差 ${i.miss.length} 塊地` : '還不能蓋') : money < i.price ? '錢包不夠' : `${lv ? '升級' : '蓋'}<br>${fmt(i.price)}`;
                         const dots = `<span class="dots">${f.levels.slice(0, facMax(k)).map((n, j) => `<i class="${j < lv ? 'on' : ''}"></i>`).join('')}</span>`;
-                        return `<div class="row"><div class="thumb ${k === 'dock' || k === 'resort' ? 'sea' : ''}"><img src="assets/xiaodao/${k}${showLv}.png" alt=""></div>
+                        return `<div class="row"><div class="thumb ${k === 'dock' || k === 'resort' || k === 'yeshi' ? 'sea' : ''}"><img src="assets/xiaodao/${k}${showLv}.png" alt=""></div>
                             <div class="info"><p class="nm">${f.name}</p><p class="sm">${dots} ${lv ? `第${NUM[lv]}階・${f.levels[lv - 1]}` : '還沒蓋'}</p><p class="sm">${i.max ? '已經蓋到最高了' : `下一階：${i.name} ${fmt(i.price)}${!i.ok ? '・' + whyText(i, lv) : ''}`}</p></div>
                             <button type="button" class="buy ${go ? 'go' : ''}" data-k="${k}" ${can || go ? '' : 'disabled'}>${label}</button></div>`;
                     }).join('') + LEGAL;
@@ -2352,6 +2401,31 @@
                 doorOn = true; $('view').hidden = true; setTabs(false); $('door').hidden = false;
                 renderDoor();
             }
+            // ----- 逛夜市（2026-12-22）：開市照台灣時間 18:00～02:00（試玩的「快轉 3 小時」也算）；作客也能逛 -----
+            let yst = null, yT = 0, yTick = 0, yJs = null;
+            const yLoad = () => yJs || (yJs = new Promise((ok, no) => { const el = document.createElement('script'); el.src = 'assets/xiaodao-yeshi.js?v=' + YESHI_VER; el.onload = () => window.XiaodaoYeshi ? ok() : no(); el.onerror = no; document.head.appendChild(el); }).catch(e => { yJs = null; throw e; }));
+            const yNight = () => { const h = Math.floor(nowMs() / 3600e3 + 8) % 24; return h < 6; };   // 02:00 收攤到早上六點：收攤，但天還是黑的
+            const yLabel = () => { $('yOpen').textContent = X.marketOpen(nowMs()) ? '開市中' : '收攤了'; };
+            async function openYeshi() {
+                if (!X.level(S, 'yeshi')) return;
+                closeCard(); closeSheet(); if (park) exitPark();
+                $('view').hidden = true; setTabs(false); $('yeshi').hidden = false; $('ySay').hidden = true; yLabel(); $('yWait').hidden = false;
+                try { await yLoad(); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30))); } catch (e) { closeYeshi(); showToast('夜市的路還沒通・等一下再試'); return; }   // 整條街先畫成底圖，慢的手機要一秒：先蓋一句字
+                if ($('yeshi').hidden) return;   // 還沒走到就按了回島上
+                yst = XiaodaoYeshi.open($('ycv'), { lv: X.level(S, 'yeshi'), market: X.marketOpen(nowMs()), night: yNight(), reduced: calm, onTap: yTap }); yst.resize(); $('yWait').hidden = true;
+                clearInterval(yTick); yTick = setInterval(() => { if (yst) { if (yst.setNight) yst.setNight(yNight()); yst.setMarket(X.marketOpen(nowMs())); yLabel(); } }, 15000);
+            }
+            function closeYeshi() { clearInterval(yTick); clearTimeout(yT); if (yst) yst.stop(); yst = null; $('yeshi').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
+            function yTap(key, ex) {
+                const el = $('ySay'), L = key && XiaodaoYeshi.LINES[key]; clearTimeout(yT);
+                if (!L) { el.hidden = true; return; }
+                const open = X.marketOpen(nowMs());
+                el.querySelector('b').textContent = L.name; el.querySelector('p').textContent = (open ? L.open : L.closed);
+                { const x = el.querySelector('i'); x.hidden = !(open && key === 'rings' && ex); x.textContent = ex && ex.hit ? '套到了。可惜沒有人看到。' : '沒套到。還好沒有人看到。'; } el.classList.toggle('note', !!L.card || !open && !!L.note); el.hidden = false;
+                yT = setTimeout(() => { el.hidden = true; }, 4200);
+                if (open && !VISIT && (key === 'goldfish' || key === 'rings')) { const d = S.items.find(t => t.key === 'diary'); if (!d || !(d.f || []).includes('p:' + key)) act({ t: 'play', k: key }); }   // 第一次玩寫一行小日記
+            }
+            $('yBack').onclick = closeYeshi; addEventListener('resize', () => { if (yst) yst.resize(); });
             // 錦鯉慢慢游（2026-12-10 使用者）：屋內斜看的錦鯉池、家門口柒的池子。只重畫池子那一塊、每秒約 8 張（魚游得慢）；
             //   CLAUDE.md 的動畫迴圈規矩：畫布捲出畫面、分頁切走、關掉屋內或家門口就停，回來再接著
             let KOI_ANIM = true, roomKoi = null, doorKoi = null, koiT = 0, koiR = 0, roomStaff = null, bubT = 0, bubW = null; const STAFF_ANIM = true; const koiVis = { rcv: true, dcv: true };   // roomStaff：雇員走動（2026-12-11，跟錦鯉同一個迴圈；有雇員的時候一秒約 10 張：量過十位、CPU 放慢 4 倍，主執行緒忙碌約一成）
@@ -2392,6 +2466,7 @@
                 dock: { 1: '蓋了小木台。站在上面看海，覺得自己很有錢（其實沒有）。', 2: '小木台往海裡伸出去，變成木棧橋。走到盡頭坐下，腳剛好碰不到水。', 3: '蓋成漁港碼頭，多了繫船柱和一排漁網。海鷗開始固定來報到。', 4: '升成遊艇碼頭，浮橋一格一格排好。鄰居經過都放慢腳步，假裝沒在看。', 5: '整片海灣圍起來，成了私人港灣。浪到這裡也安靜了，大概是被氣場嚇到。' },
                 airfield: { 1: '整出一片草地起降場。草剪得很平，海鳥比飛機先來降落。', 2: '草地鋪成水泥、漆上大大的 H，升成直升機坪。從天上看，島終於有個簽名了。', 3: '蓋了小機場，跑道拉長、多一座小塔台。塔台裡只有我，自己跟自己說可以降落。', 4: '升成私人機場，跑道邊的燈一盞一盞亮起來。晚上看，像一條掛進海裡的項鍊。', 5: '航空站落成。有候機室、有廣播，雖然廣播只會喊我的名字。' },
                 launchpad: { 1: '小發射架立起來了。鄰居問是不是要去月球，我說先去 28 樓看看。', 2: '發射架長高成發射塔。爬到頂端看出去，27 樓變得好小。', 3: '太空港完工。島上最貴的一塊地，現在通往天上。' },
+                yeshi: { 1: '度假村旁邊來了一台鹹酥雞攤車。老闆說他只負責九層塔。', 2: '攤子變成一排了。從這頭吃到那頭，剛好飽。', 3: '立了一塊「夜市」的大招牌，這樣就不能說是路過了。', 4: '夜市多了撈金魚和套圈圈。魚越來越少，店貓越來越圓。', 5: '浣熊大王當上主委，在岬角吹了一顆自己的氣球。他說只比本人大一點。' },
                 resort: { 1: '海邊插了幾把陽傘。椰子攤的老闆說，第一杯算你的。', 2: '衝浪小屋開張了。衝浪板還靠在牆上，第一個客人已經抱著板子衝進海裡。', 3: '27 樓的絆在海邊開了分店。暖簾掛上去的時候，風剛好停了。', 4: '棧橋伸進內灣，接了三間水上屋。從家裡的窗戶看得到。', 5: '絆・度假村開幕了。風呂冒著熱氣，水上屋沿著棧橋彎成一道弧，老闆自己也想來住一晚。' },   // 度假村（2026-12-07，resort.md 定的五句）
             };
             const DIARY_TIER = { 1: '地圖變大，口袋變小。', 2: '從碼頭走回家，要走好一陣子了。', 3: '從海上看回來，已經認得出是自己的島。', 4: '最高了。站在島的最高處，想起一開始只有一頂帳篷。' };
@@ -2438,6 +2513,8 @@
                 if (c === 'wall1') return `大廳的牆上多了一幅${String(a || '旅人')}。本人來看過，站在畫前面拍了十張照片。`;   // 拾：第一次有朋友被掛上蓋章牆（2026-12-18，後端在客人蓋章時寫；畫的時候整行會過 esc）
                 if (c === 'nobed') return '有朋友想住下來，可是客房沒有床，只好回家了。';   // 捌：朋友蓋了章、兩間客房都沒有床（一天最多一次）   // 捌：第一次有朋友住在客房（後端在客人蓋章時寫）
                 if (c === 'plot1') return '買下第一塊地。海岸線往外長了一點，螃蟹好像有點不爽。';
+                if (c === 'yeshiok') return '度假村東邊的空地，總覺得少了一台鹹酥雞。';   // 夜市的條件第一次湊齊（2026-12-22）
+                if (c === 'play') return a === 'rings' ? '在夜市套圈圈。老闆還在廁所，成績自己記。' : '在夜市撈金魚。網子破了，店貓看起來很滿意。';
                 if (c === 'resortok') return '內灣南岸的空地，可以插陽傘了。';   // 度假村的條件第一次湊齊（2026-12-07）
                 if (c === 'tier') { const u = unlockText(a); return `島升到「${(X.TIERS[a] || {}).name || ''}」。${u ? u + '。' : ''}${DIARY_TIER[a] || ''}`; }
                 if (c === 'build') { const f = X.FAC[a]; if (!f) return '蓋了點東西。'; return (DIARY_BUILD[a] || {})[b] || (b > 1 ? `${f.levels[b - 2]}升級成${f.levels[b - 1]}。` : `蓋了${f.levels[b - 1]}。`); }
