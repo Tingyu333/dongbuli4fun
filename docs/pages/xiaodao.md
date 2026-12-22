@@ -1497,9 +1497,15 @@ Evan 要的：跟一般家具一樣全年都賣（不是季節限定），商店
 - **規則 `FAC.yeshi`**：五階（鹹酥雞攤車、一排攤子、夜市・街、遊戲區、浣熊夜市）；島要到「伍」（`cap.yeshi`）、度假村第 3 階（`needs`）；要的地整份照名單 `plots`（64、65 → 加 66 → 加 57），不照圖的方框算；`noLot`，別人買地的方式不變；`x0: 494` 每一階的圖都從同一個左緣往東長；`flat` 是要整平的範圍。數字從 `tools/xiaodao/yeshi.json` 抄的。
 - **租金**：`RENT.yeshi` 是整天的平均。台灣時間 18:00～02:00 兩倍、其他時間一半（`RENT_NIGHT`、`rentMul`、`marketOpen`），`rentSettle` 用 `rentHours()` 跨過開市、收攤分段算；金庫上限照平均的 12 小時，所以開市六小時就滿。上面那條「租金每小時」和身價照平均算。
 - **島上的圖**：`node tools/xiaodao/dump_yeshi.js` → `assets/xiaodao/yeshi1～5.png`、`yeshi1n～5n.png`（晚上疊一層，跟度假村同一套）。島上白天、晚上跟著網站的晝夜切換，不是跟著開市時間；街景才照開市時間。
-- **夜市街 `assets/xiaodao-yeshi.js`**（191 KB，按「逛夜市」才載，`YESHI_VER` 是它的 `?v=`，**改了那個檔要換**）：`XiaodaoYeshi.open(canvas, { lv, market, night, reduced, onTap })` → `setMarket`、`setNight`（02:00 收攤到早上六點：收攤，但天是黑的）、`setLevel`、`resize`、`stop`、`scrollTo`、`stallAt`；台詞在 `XiaodaoYeshi.LINES`。蓋到第幾階街就多長（1、6、9、12、13 攤），東邊盡頭是「施工中」。每秒約 20 張、看不到就停、`prefers-reduced-motion` 不動。頁面那邊是 `openYeshi()`、`closeYeshi()`、`yTap()`。
+- **夜市街 `assets/xiaodao-yeshi.js`**（219 KB，按「逛夜市」才載，`YESHI_VER` 是它的 `?v=`，**改了那個檔要換**）：`XiaodaoYeshi.open(canvas, { lv, market, night, reduced, onTap })` → `setMarket`、`setNight`（02:00 收攤到早上六點：收攤，但天是黑的）、`setLevel`、`resize`、`stop`、`scrollTo`、`stallAt`；台詞在 `XiaodaoYeshi.LINES`。蓋到第幾階街就多長（1、6、9、12、13 攤），東邊盡頭是「施工中」。每秒約 20 張、看不到就停、`prefers-reduced-motion` 不動。頁面那邊是 `openYeshi()`、`closeYeshi()`、`yTap()`。
 - **撈金魚、套圈圈**：只是好看，不花錢、不給東西。開市時第一次玩送 `{ t: 'play', k: 'goldfish' | 'rings' }`，寫一行小日記（`play`）；作客不寫。**不做跟運氣換東西的攤子**（彈珠台、骰子、夾娃娃）。
 - **測試**（repo 外 `/home/claude/work/fast/`）：`test_yeshi.js`（規則、租金 23 項）、`test_yeshi_back.js`（後端開關、收租、作客）、`run_yeshi1～3.js`（真的瀏覽器：島上、卡片、整條街走一遍）。
 - **島上順便改的**：選到設施時缺的地改成濃一點的紅＋朱色虛線框（所有設施）；浪、碼頭出港的船避開夜市伸到海上的招牌；夜市門口不放路燈（算出來在海裡）。旅客留言第三格是「蓋到第幾階才會出現」。
 - **街景的高度**（2026-12-22 使用者試玩：「試玩畫面被切掉了」）：逛夜市時 `#app` 加 `street`，上面的標題、試玩框藏起來；`measure()` 在看得到的高度不到 420 顆時把像素縮一級（最小 1.15 倍）。試玩時右上角「開市中・快轉」點一下快轉 3 小時。測試 `run_yeshi4.js`（四種手機高度）。
+- **點攤販的互動**（2026-12-22 使用者：「希望點攤販會有互動的感覺」）：
+  - 點誰誰就動（十三攤各有動作，畫在 `assets/xiaodao-yeshi.js`；收攤時晃一下打烊的紙條），旁邊冒**對話泡泡**（`#ySay`，`yTap()`、`yPlace()`；尖角的位置是 CSS 變數 `--tx`，用 `yst.anchor(key)` 找老闆的頭，老闆捲出畫面就收起來）。攤子露一半時，畫面自己移過去。
+  - **連點換三句**：第一句在 `XiaodaoYeshi.LINES`，第二、三句在 `xiaodao.html` 的 `YMORE`（順序不能打亂，有幾攤是接著講的）；隔 6 秒或換一攤就從第一句重來（`onTap` 第二個參數的 `n`）。收攤只有一句，不算打招呼。
+  - 第一次點寫「打過招呼 N／M」（M 是現在街上有幾攤，蓋滿才是 13），存在這支手機的 `dongbuli-yeshi-met`；十三攤都點過，小日記寫一行（動作 `{ t: 'play', k: 'all' }`，要夜市第 5 階，只寫一次、不給錢）。
+  - 套圈圈那一行先寫「…」，圈落下才換成結果（套到 0.9 秒、沒套到 1.5 秒，量過的）。射水球三下一輪：肚子、臉、肚子，跟著台詞走，**改台詞或順序要兩邊一起改**。
+  - 測試（repo 外）：`run_yeshi3.js`（整條街走一遍，每攤都要點得到）、`run_yeshi5.js`（三種畫面，十三個泡泡都在畫面裡、三句輪流、小日記）、`run_yeshi6.js`（沒蓋滿時的計數、套圈圈的時間）。
 - **老闆的下半身用東西擋住**（2026-12-22 使用者：「如果下半身畫起來很奇怪 找個東西擋著就好」）：主委桌前掛「恭賀自己」布條、茱莉鴨烤爐前掛桌布。新的攤子不要留看得到底下的空心桌子。**改街景的圖要先給文組妹妹看過再放上去**（使用者問過「妹妹有看過？」）。`assets/xiaodao-yeshi.js` 直接改，repo 外的原始碼已經比較舊。

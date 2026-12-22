@@ -1668,8 +1668,8 @@
       s.items = s.items.filter(i => i !== v);
       return { ok: true, cost: -sellPrice(k), state: s };
     }
-    if (act.t === 'play') {   // 夜市（2026-12-22）：撈金魚、套圈圈。不花錢、不給東西，只有第一次寫小日記
-      if (!['goldfish', 'rings'].includes(String(act.k)) || level(s, 'yeshi') < 4) return { ok: false, err: '夜市還沒有這一攤' };
+    if (act.t === 'play') {   // 夜市（2026-12-22）：撈金魚、套圈圈、十三攤都打過招呼（all）。不花錢、不給東西，只有第一次寫小日記
+      if (!['goldfish', 'rings', 'all'].includes(String(act.k)) || level(s, 'yeshi') < (act.k === 'all' ? 5 : 4)) return { ok: false, err: '夜市還沒有這一攤' };
       return { ok: true, cost: 0, state: s };
     }
     return { ok: false, err: '看不懂要做什麼' };

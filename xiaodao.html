@@ -30,7 +30,7 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261222b"></script>
+    <script src="assets/xiaodao-rules.js?v=20261222c"></script>
     <script src="assets/xiaodao-draw.js?v=20261222b"></script>
     <script src="assets/xiaodao-fx.js?v=20261222b"></script>
     <script src="assets/xiaodao-room.js?v=20261218j"></script>
@@ -125,11 +125,14 @@
         #yOpen { display: inline-block; min-width: 64px; text-align: center; font-style: normal; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .12em; color: #c9b9a0; }
         #yOpen.ff { padding: 10px 0; text-decoration: underline dotted; text-underline-offset: 4px; }
         .ywait { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; background: #2c241e; font-family: 'Noto Serif TC', serif; font-size: 14px; letter-spacing: .25em; color: #c9b9a0; } .ywait[hidden] { display: none; }
-        .ysay { position: absolute; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); max-width: 440px; margin: 0 auto; padding: 12px 16px; background: rgba(252, 250, 248, .97); color: #4a4a4a; border-radius: 2px; font-family: 'Noto Serif TC', serif; }
-        .ysay[hidden] { display: none; } .ysay b { display: block; font: 400 11px 'Noto Sans TC', sans-serif; letter-spacing: .14em; color: #7d7062; } .ysay p { margin: 5px 0 0; font-size: 14.5px; line-height: 1.7; letter-spacing: .04em; }
-        .ysay i { display: block; margin-top: 6px; font: normal 400 12px 'Noto Sans TC', sans-serif; letter-spacing: .06em; color: #7d7062; } .ysay i[hidden] { display: none; }
-        @media (max-height: 640px) { .ysay { bottom: auto; top: 10px; } }   /* 矮的手機：放上面，不蓋住攤子 */
-        .ysay.note { background: #efe2c4; transform: rotate(-1deg); box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+        /* 對話泡泡：跟著老闆（yPlace），尖角在 --tx */
+        .ysay { position: absolute; left: 0; top: 0; width: max-content; max-width: min(250px, calc(100% - 16px)); padding: 9px 13px 10px; background: rgba(252, 250, 248, .98); color: #3e3a36; border-radius: 4px; box-shadow: 0 3px 12px rgba(0, 0, 0, .35); pointer-events: none; font-family: 'Noto Serif TC', serif; transform-origin: var(--tx, 50%) 100%; }
+        .ysay::after { content: ''; position: absolute; left: var(--tx, 50%); bottom: -8px; margin-left: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: rgba(252, 250, 248, .98); }
+        .ysay[hidden] { display: none; } .ysay.pop { animation: ypop .22s ease-out; } @keyframes ypop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.05); } 100% { transform: none; opacity: 1; } }
+        .ysay b { display: block; font: 400 12px 'Noto Sans TC', sans-serif; letter-spacing: .12em; color: #7d7062; } .ysay p { margin: 3px 0 0; font-size: 15px; line-height: 1.55; letter-spacing: .03em; }
+        .ysay i { display: block; margin-top: 4px; font: normal 400 12px/1.6 'Noto Sans TC', sans-serif; letter-spacing: .06em; white-space: pre-line; color: #7d7062; } .ysay i[hidden] { display: none; }
+        .ysay.note { background: #efe2c4; } .ysay.note::after { border-top-color: #efe2c4; }
+        @media (prefers-reduced-motion: reduce) { .ysay.pop { animation: none; } }
         .diary { display: flex; flex-direction: column; max-height: calc(100% - 44px); transform: rotate(-.5deg); }
         .diary .sub2 { margin: 4px 0 0; font-size: 11px; letter-spacing: .12em; color: #8e8070; }
         .diary .pages { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-top: 12px; padding: 0 2px; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
@@ -933,7 +936,7 @@
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
         // 夜市（2026-12-22，第七個設施，企劃 docs/plans/jiayuan/eastland/yeshi.md）：還沒開放；要開放跟後端 Code.gs 的 YESHI_OPEN 一起改 true（度假村要先開或一起開，條件是度假村第三階）。
         //   ?preview、?beta 看得到。走進去逛的街是 assets/xiaodao-yeshi.js，點「逛夜市」才載
-        const YESHI_OPEN = false, YESHI_VER = '20261222e';
+        const YESHI_OPEN = false, YESHI_VER = '20261222f';
         const YESHI_ON = YESHI_OPEN || PREVIEW || BETA;
         if (!YESHI_ON && X.FAC.yeshi) X.FAC.yeshi.closed = true;
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
@@ -2410,25 +2413,50 @@
             const yNight = () => { const h = Math.floor(nowMs() / 3600e3 + 8) % 24; return h < 6; };   // 02:00 收攤到早上六點：收攤，但天還是黑的
             const yLabel = () => { $('yOpen').textContent = (X.marketOpen(nowMs()) ? '開市中' : '收攤了') + (PREVIEW ? '・快轉' : ''); };
             const ySync = () => { if (!yst) return; if (yst.setNight) yst.setNight(yNight()); yst.setMarket(X.marketOpen(nowMs())); yLabel(); };
-            if (PREVIEW) { $('yOpen').className = 'ff'; $('yOpen').onclick = () => { shift += 3 * 3600000; save(); refreshTags(); $('ySay').hidden = true; ySync(); showToast(`快轉 3 小時・現在 ${Math.floor(nowMs() / 3600e3 + 8) % 24} 點`); }; }   // 試玩框收起來了，快轉放這裡
+            if (PREVIEW) { $('yOpen').className = 'ff'; $('yOpen').onclick = () => { shift += 3 * 3600000; save(); refreshTags(); yHide(); ySync(); showToast(`快轉 3 小時・現在 ${Math.floor(nowMs() / 3600e3 + 8) % 24} 點`); }; }   // 試玩框收起來了，快轉放這裡
             async function openYeshi() {
                 if (!X.level(S, 'yeshi')) return;
                 closeCard(); closeSheet(); if (park) exitPark();
-                $('view').hidden = true; setTabs(false); $('app').classList.add('street'); $('yeshi').hidden = false; $('ySay').hidden = true; yLabel(); $('yWait').hidden = false;
+                $('view').hidden = true; setTabs(false); $('app').classList.add('street'); $('yeshi').hidden = false; yHide(); yLabel(); $('yWait').hidden = false;
                 try { await yLoad(); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30))); } catch (e) { closeYeshi(); showToast('夜市的路還沒通・等一下再試'); return; }   // 整條街先畫成底圖，慢的手機要一秒：先蓋一句字
                 if ($('yeshi').hidden) return;   // 還沒走到就按了回島上
-                yst = XiaodaoYeshi.open($('ycv'), { lv: X.level(S, 'yeshi'), market: X.marketOpen(nowMs()), night: yNight(), reduced: calm, onTap: yTap }); yst.resize(); $('yWait').hidden = true;
+                yst = XiaodaoYeshi.open($('ycv'), { lv: X.level(S, 'yeshi'), market: X.marketOpen(nowMs()), night: yNight(), reduced: calm, onTap: yTap, onMove: yPlace }); yst.resize(); $('yWait').hidden = true;
                 clearInterval(yTick); yTick = setInterval(ySync, 15000);
             }
-            function closeYeshi() { clearInterval(yTick); clearTimeout(yT); if (yst) yst.stop(); yst = null; $('app').classList.remove('street'); $('yeshi').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
+            function closeYeshi() { clearInterval(yTick); yHide(); if (yst) yst.stop(); yst = null; $('app').classList.remove('street'); $('yeshi').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
+            // 點攤子（2026-12-22 使用者：「希望點攤販會有互動的感覺」）：老闆做動作（xiaodao-yeshi.js 畫）、旁邊冒對話泡泡，連點換三句（第一句在 XiaodaoYeshi.LINES，後兩句在這裡；順序不能打亂，有幾攤是接著講的）。
+            //   停一陣子或點別攤就從第一句重來（ex.n 由街景算）。收攤只有一句
+            const YMORE = {
+                nugget: ['那聲音是九層塔。一定是。', '你再看，我會緊張到出油。'], sausage: ['香腸翻面了。你也該走了。', '你點幾次，我都有記。'],
+                squid: ['這是小火。船上都這樣。', '再點就上船。缺人撈魚。'], dessert: ['有接到，不算掉地上。', '布丁說它想下車。'],
+                yam: ['剝開是金色的。差一點。', '別挖了。我這裡沒有礦。'], wash: ['甩一下而已。沒噴到你吧？', '還要玩嗎？還要嗎？還要？'],
+                tea: ['這杯是我的。你的還沒搖。', '再點，一律做全糖。'], books: ['噓。它在考慮要不要倒。', '輕一點。這裡不是門鈴。'],
+                braise: ['喀喀。第十樣。要辣嗎？', '我很冷靜。夾子快不行了。'], goldfish: ['網子又破了。你手很重。', '別撈了。留幾條給我。'],
+                rings: ['圈圈丟完，自己撿回來。', '你很閒的話，幫我顧攤。'], water: ['就說不要射臉了。', '我糊掉了。去找本人啦。'],
+                chair: ['各位鄉親。我講完了。', '你有意見？開會再說。'],
+            };
+            let yKey = null, yR = 0, yMet = new Set(); const YMET = 'dongbuli-yeshi-met'; try { yMet = new Set(JSON.parse(localStorage.getItem(YMET) || '[]')); } catch (e) { }
+            const yFlag = f => { const d = S.items.find(t => t.key === 'diary'); return !!d && (d.f || []).includes('p:' + f); };
+            function yHide() { clearTimeout(yT); clearTimeout(yR); yKey = null; $('ySay').hidden = true; }
+            // 泡泡跟著老闆：放在頭上，左右不超出畫面，尖角指著他；老闆捲出畫面就收起來
+            function yPlace() {
+                if (!yKey || !yst) return; const el = $('ySay'), p = yst.anchor ? yst.anchor(yKey) : null; if (!p) { yHide(); return; }
+                const W = el.parentNode.clientWidth, w = el.offsetWidth, h = el.offsetHeight, x = Math.max(8, Math.min(W - w - 8, p.x - w / 2)), y = Math.max(8, p.y - h - 14);
+                el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; el.style.setProperty('--tx', Math.max(14, Math.min(w - 14, p.x - x)) + 'px');
+            }
             function yTap(key, ex) {
-                const el = $('ySay'), L = key && XiaodaoYeshi.LINES[key]; clearTimeout(yT);
-                if (!L) { el.hidden = true; return; }
-                const open = X.marketOpen(nowMs());
-                el.querySelector('b').textContent = L.name; el.querySelector('p').textContent = (open ? L.open : L.closed);
-                { const x = el.querySelector('i'); x.hidden = !(open && key === 'rings' && ex); x.textContent = ex && ex.hit ? '套到了。可惜沒有人看到。' : '沒套到。還好沒有人看到。'; } el.classList.toggle('note', !!L.card || !open && !!L.note); el.hidden = false;
-                yT = setTimeout(() => { el.hidden = true; }, 4200);
-                if (open && !VISIT && (key === 'goldfish' || key === 'rings')) { const d = S.items.find(t => t.key === 'diary'); if (!d || !(d.f || []).includes('p:' + key)) act({ t: 'play', k: key }); }   // 第一次玩寫一行小日記
+                const el = $('ySay'), L = key && XiaodaoYeshi.LINES[key]; clearTimeout(yT); clearTimeout(yR);
+                if (!L) { yHide(); return; }
+                const open = X.marketOpen(nowMs()), n = open ? ((ex && ex.n || 1) - 1) % 3 : 0, fresh = open && !yMet.has(key);
+                if (fresh) { yMet.add(key); try { localStorage.setItem(YMET, JSON.stringify([...yMet])); } catch (e) { } }
+                const lv = X.level(S, 'yeshi'), here = XiaodaoYeshi.KEYS.filter(k => XiaodaoYeshi.LEVEL[k] <= lv), all = here.length, met = here.filter(k => yMet.has(k)).length, full = met >= XiaodaoYeshi.KEYS.length;   // 總數照現在有的攤子算
+                el.querySelector('b').textContent = L.name; el.querySelector('p').textContent = !open ? L.closed : n ? YMORE[key][n - 1] : L.open;
+                { const x = el.querySelector('i'), t = [], res = open && key === 'rings' && ex && ex.hit != null ? (ex.hit ? '套到了。可惜沒有人看到。' : '沒套到。還好沒有人看到。') : ''; if (res) t.push(calm ? res : '…');
+                  if (fresh) t.push(full ? '十三攤都打過招呼了' : `打過招呼 ${met}／${all}`); x.textContent = t.join('\n'); x.hidden = !t.length;
+                  if (res && !calm) yR = setTimeout(() => { t[0] = res; x.textContent = t.join('\n'); yPlace(); }, ex.hit ? 900 : 1500); }   // 圈落下了才寫結果（量過：套到約 0.85 秒，沒套到會彈一下、約 1.45 秒）
+                el.classList.toggle('note', !!L.card || !open && !!L.note); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+                yKey = key; el.hidden = false; yPlace(); yT = setTimeout(yHide, 3600);
+                if (open && !VISIT) { if ((key === 'goldfish' || key === 'rings') && !yFlag(key)) act({ t: 'play', k: key }); if (full && !yFlag('all')) act({ t: 'play', k: 'all' }); }   // 第一次玩、十三攤都打過招呼：各寫一行小日記
             }
             $('yBack').onclick = closeYeshi; addEventListener('resize', () => { if (yst) yst.resize(); });
             // 錦鯉慢慢游（2026-12-10 使用者）：屋內斜看的錦鯉池、家門口柒的池子。只重畫池子那一塊、每秒約 8 張（魚游得慢）；
@@ -2519,7 +2547,7 @@
                 if (c === 'nobed') return '有朋友想住下來，可是客房沒有床，只好回家了。';   // 捌：朋友蓋了章、兩間客房都沒有床（一天最多一次）   // 捌：第一次有朋友住在客房（後端在客人蓋章時寫）
                 if (c === 'plot1') return '買下第一塊地。海岸線往外長了一點，螃蟹好像有點不爽。';
                 if (c === 'yeshiok') return '度假村東邊的空地，總覺得少了一台鹹酥雞。';   // 夜市的條件第一次湊齊（2026-12-22）
-                if (c === 'play') return a === 'rings' ? '在夜市套圈圈。老闆還在廁所，成績自己記。' : '在夜市撈金魚。網子破了，店貓看起來很滿意。';
+                if (c === 'play') return a === 'all' ? '夜市十三攤都打過招呼了。什麼都沒買，衣服上全是鹹酥雞的味道。' : a === 'rings' ? '在夜市套圈圈。老闆還在廁所，成績自己記。' : '在夜市撈金魚。網子破了，店貓看起來很滿意。';
                 if (c === 'resortok') return '內灣南岸的空地，可以插陽傘了。';   // 度假村的條件第一次湊齊（2026-12-07）
                 if (c === 'tier') { const u = unlockText(a); return `島升到「${(X.TIERS[a] || {}).name || ''}」。${u ? u + '。' : ''}${DIARY_TIER[a] || ''}`; }
                 if (c === 'build') { const f = X.FAC[a]; if (!f) return '蓋了點東西。'; return (DIARY_BUILD[a] || {})[b] || (b > 1 ? `${f.levels[b - 2]}升級成${f.levels[b - 1]}。` : `蓋了${f.levels[b - 1]}。`); }

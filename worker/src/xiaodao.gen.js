@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：3bf0057822（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '3bf0057822';
+// 版本：3dd53fe24b（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '3dd53fe24b';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -1675,8 +1675,8 @@ var XIAODAO_RULES_VER = '3bf0057822';
       s.items = s.items.filter(i => i !== v);
       return { ok: true, cost: -sellPrice(k), state: s };
     }
-    if (act.t === 'play') {   // 夜市（2026-12-22）：撈金魚、套圈圈。不花錢、不給東西，只有第一次寫小日記
-      if (!['goldfish', 'rings'].includes(String(act.k)) || level(s, 'yeshi') < 4) return { ok: false, err: '夜市還沒有這一攤' };
+    if (act.t === 'play') {   // 夜市（2026-12-22）：撈金魚、套圈圈、十三攤都打過招呼（all）。不花錢、不給東西，只有第一次寫小日記
+      if (!['goldfish', 'rings', 'all'].includes(String(act.k)) || level(s, 'yeshi') < (act.k === 'all' ? 5 : 4)) return { ok: false, err: '夜市還沒有這一攤' };
       return { ok: true, cost: 0, state: s };
     }
     return { ok: false, err: '看不懂要做什麼' };
