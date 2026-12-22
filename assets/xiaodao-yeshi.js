@@ -227,6 +227,8 @@ const S = {
   sausage(a) { const c = a + 58; shadow(c, G + 2, 58, 6); pole(c - 1, 230, 352, '#a9a096', 4);
     if (NIGHT) { lamp(c, 300, 78, 1); E(.35, () => julie(c - 34, 285)); // 手上一把蒲扇
       line(c + 20, 344, c + 30, 330, '#b98a52', 2); ball(c + 36, 322, 10, 9, '#d9b878'); for (let k = -2; k <= 2; k++) line(c + 32, 328, c + 36 + k * 4, 314 + Math.abs(k) * 2, '#b8935a'); }
+    // 爐子底下看得到的身體（2026-12-22，跟主委同一次補）：圓肚子、橘色的腳
+    if (NIGHT) E(.3, () => { const b = c - 6; for (const s of [-1, 1]) { R(b + s * 10 - 1, 384, 3, 12, '#e08a2e'); poly([[b + s * 10, 393], [b + s * 10 + 9, G - 1], [b + s * 10 - 8, G - 1]], '#f0a03c'); R(b + s * 10 - 8, G - 1, 17, 1, '#b8681e'); } ball(b, 366, 25, 21, '#f6f3ec'); });
     // 炭火爐：長長一條、三隻腳
     [10, 56, 100].forEach(u => { pole(a + u, 364, G, '#7a7f84', 4); }); box(a + 4, 348, 110, 18, '#70767b'); R(a + 6, 346, 106, 3, '#a8afb3'); for (let i = 0; i < 9; i++) R(a + 12 + i * 11, 356, 6, 3, '#4f5459');
     if (NIGHT) { E(1, () => { for (let i = 0; i < 9; i++) R(a + 12 + i * 11, 356, 6, 3, i % 2 ? '#ff9a48' : '#ffc062'); for (let i = 0; i < 104; i++) P(a + 7 + i, 347, hash(i, 7) > .4 ? '#ff8a3a' : '#e0502e'); }); [0, 1, 2, 3].forEach(k => { const u = a + 8 + k * 26, d = k === 2, q = d ? '#a8492f' : '#cc6a42'; E(.4, () => { for (let i = 0; i < 23; i++) { const e = Math.min(i, 22 - i), t = e < 1 ? 2 : e < 2 ? 1 : 0, bend = Math.round(Math.sin(i / 22 * Math.PI) * 1.4); for (let j = t; j < 7 - t; j++) P(u + i, 340 + j - bend, j === t ? hi(q, .42) : j < 3 ? hi(q, .14) : j > 5 - t ? lo(q, .3) : q); } [5, 10, 15].forEach(v => line(u + v + 2, 341, u + v, 344, '#7f3422')); }); }); lamp(c, 350, 70, .9); }
@@ -328,6 +330,16 @@ const S = {
     shadow(c, G + 2, 78, 6); [6, 146].forEach(u => pole(a + u, 236, G, '#a9afb1', 4));
     // 特大張的主委椅
     E(NIGHT ? .3 : 0, () => { const q = '#6a4a78'; for (let j = 0; j < 104; j++) { const w = j < 14 ? 26 + j * 1.0 : 40; for (let i = -Math.round(w); i <= w; i++) { const e = Math.min(w - Math.abs(i), j); let s = e < 4 ? '#d9a94a' : i < -w * .5 ? hi(q, .16) : i > w * .55 ? lo(q, .18) : q; if (e < 4 && i > 0) s = '#b08430'; P(c + i, 256 + j, s); } } for (let r = 0; r < 4; r++) for (let k = -2; k <= 2; k++) { const u = c + k * 14 + (r % 2 ? 7 : 0), v = 276 + r * 17; if (Math.abs(u - c) < 33) { ell(u, v, 2, 2, '#49345a'); P(u - 1, v - 1, '#a98abc'); } } ball(c - 34, 256, 6, 6, '#e0b04a'); ball(c + 34, 256, 6, 6, '#e0b04a'); box(c - 54, 322, 16, 34, '#5c4068'); R(c - 56, 318, 20, 6, '#d9a94a'); box(c + 38, 322, 16, 34, '#5c4068'); R(c + 36, 318, 20, 6, '#d9a94a'); });
+    // 桌子底下看得到的（2026-12-22 使用者：「主委感覺怪怪的，沒有下半身？」）：椅墊、金色椅腳、披風下襬、一雙踩不到地的短腿
+    E(NIGHT ? .22 : 0, () => { const q = '#6a4a78';
+      for (const s of [-1, 1]) { R(c + s * 36 - 2, 368, 5, G - 371, '#b08430'); R(c + s * 36 - 2, 368, 2, G - 371, '#e0b04a'); ball(c + s * 36, G - 2, 5, 3.4, '#d9a94a'); }
+      R(c - 42, 356, 84, 9, q); R(c - 42, 356, 84, 2, lo(q, .3)); R(c + 20, 358, 22, 7, lo(q, .16)); R(c - 42, 365, 84, 4, '#d9a94a'); R(c, 365, 42, 4, '#b08430'); R(c - 42, 368, 84, 1, '#8a6424');
+      // 肚子、短腿、腳掌（腳尖朝前，露出一點肉球）
+      ball(c, 357, 18, 10, '#a4a1aa'); ell(c, 357, 10, 7, '#f1ede6');
+      for (const s of [-1, 1]) { R(c + s * 11 - 5, 362, 10, 13, '#8b8893'); R(c + s * 11 - 5, 362, 3, 13, '#a4a1aa'); ball(c + s * 12, 378, 8, 5.6, '#4a4750'); ell(c + s * 12, 379, 3, 2, '#cb8b85'); for (const u of [-4, 0, 4]) P(c + s * 12 + u, 375, '#cb8b85'); }
+      // 紅披風從兩邊垂下來，下緣一圈白毛
+      for (const s of [-1, 1]) { poly([[c + s * 15, 352], [c + s * 29, 352], [c + s * 32, 373], [c + s * 20, 375]], i => (i - c) * s > 26 ? '#7e2422' : '#9e2f2c'); for (let i = 0; i < 5; i++) ball(c + s * (20 + i * 3), 375 - i * .4, 2.4, 2.4, '#f8f6f3'); }
+    });
     if (NIGHT) { lamp(c, 300, 88, 1.05); E(.35, () => { spr('raccoon', c - 33, 283); }); }
     else { // 趴著睡：頭歪在手臂上、眼睛閉起來
       spr('raccoon', c - 33, 296, { cut: 56, fix: (i, j, q, r) => { if (j > 27 && j < 41 && i > 15 && i < 50) { const l = f3(q); if (l[0] > 120 && j < 40 && Math.abs(i - 32.5) > 3) return '#3a3a44'; } return q; } }); for (const s of [-1, 1]) { for (let i = -5; i <= 5; i++) P(c - 1 + s * 9 + i, 331 + (Math.abs(i) < 4 ? 1 : 0) + (Math.abs(i) < 2 ? 1 : 0), '#e9e4da'); } }
