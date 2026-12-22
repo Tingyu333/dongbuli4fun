@@ -131,6 +131,23 @@
         #big .hint { margin: .3rem 1rem 0; font-family: 'Noto Sans TC', sans-serif; font-size: .62rem; letter-spacing: .12em; color: rgb(var(--wabi-accent)); }
         .zoom { display: block; margin: .15rem 0 0 auto; padding: .2rem 0; font-family: 'Noto Sans TC', sans-serif; font-size: .64rem; letter-spacing: .15em; color: rgb(var(--wabi-accent)); }
         #chart { cursor: zoom-in; }
+        /* 買賣明細（2026-12-22） */
+        .histlink { display: block; width: 100%; min-height: 44px; font-family: 'Noto Sans TC', sans-serif; font-size: .7rem; letter-spacing: .2em; color: var(--faint, rgb(var(--wabi-accent))); }
+        #hist { position: fixed; inset: 0; z-index: 80; display: none; align-items: flex-end; justify-content: center; background: rgba(30, 25, 20, .35); }
+        #hist.on { display: flex; }
+        #hist .sh { display: flex; flex-direction: column; width: 100%; max-width: 28rem; height: 88vh; height: 88dvh; background: rgb(var(--wabi-bg)); border-radius: .75rem .75rem 0 0; }
+        #hList { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 1.25rem calc(1.2rem + env(safe-area-inset-bottom)); }
+        #hKeys button { display: flex; align-items: center; justify-content: center; min-height: 40px; }
+        #hKeys button.on { background: transparent; border-color: rgb(var(--wabi-dark)); box-shadow: inset 0 -2px 0 rgb(var(--wabi-dark)); color: rgb(var(--wabi-dark)); }
+        .hday { position: sticky; top: 0; background: rgb(var(--wabi-bg)); padding: .8rem 0 .3rem; border-bottom: 1px solid rgb(var(--wabi-sub)); font-family: 'Noto Sans TC', sans-serif; font-size: .64rem; letter-spacing: .15em; color: rgb(var(--wabi-accent)); }
+        .hrow { display: flex; align-items: flex-start; gap: .6rem; padding: .65rem 0; border-bottom: 1px dashed rgb(var(--wabi-sub)); font-size: .82rem; color: rgb(var(--wabi-dark)); }
+        .hrow > img { margin-top: .1rem; }
+        .hrow > div { flex: 1; min-width: 0; }
+        .hrow .r { flex: none; text-align: right; }
+        .hrow small { display: block; margin-top: .15rem; font-family: 'Noto Sans TC', sans-serif; font-size: .64rem; line-height: 1.6; letter-spacing: .04em; color: rgb(var(--wabi-accent)); }
+        .hrow small.up { color: #b33a2f; } .hrow small.down { color: #3d7a55; }
+        .night .hrow small.up { color: #d9695d; } .night .hrow small.down { color: #6fae88; }
+        .hmsg { padding: 2rem 0; text-align: center; font-family: 'Noto Sans TC', sans-serif; font-size: .75rem; line-height: 1.9; letter-spacing: .1em; color: rgb(var(--wabi-accent)); }
         .tabs { display: inline-flex; border: 1px solid rgb(var(--wabi-sub)); }
         .tabs button { padding: .3rem .75rem; font-family: 'Noto Sans TC', sans-serif; font-size: .68rem; letter-spacing: .12em; color: rgb(var(--wabi-accent)); }
         .tabs button.on { background: rgb(var(--wabi-dark)); color: rgb(var(--wabi-bg)); }
@@ -256,6 +273,7 @@
         <section id="stmtBox" class="paper stmt mt-8 hidden">
             <header class="board-head"><b>我的紀念幣</b><span id="stmtName"></span></header>
             <div id="stmt"></div>
+            <button type="button" class="histlink" data-hist>看買賣明細 ›</button>
         </section>
 
         <!-- 規則 -->
@@ -277,6 +295,19 @@
     </footer>
 
     <!-- 底部面板：一種紀念幣的走勢、買賣 -->
+    <!-- 買賣明細 -->
+    <div id="hist" role="dialog" aria-modal="true" aria-labelledby="hTitle">
+        <div class="sh">
+            <div class="px-5 pt-5 pb-3 border-b border-stone-200">
+                <div class="flex items-baseline">
+                    <p id="hTitle" class="text-lg text-wabi-dark tracking-widest">買賣明細</p>
+                    <button type="button" data-hist-close class="ml-auto text-xs font-sans tracking-widest text-stone-400 px-2 py-1">關閉</button>
+                </div>
+                <div id="hKeys" class="chips six mt-3"></div>
+            </div>
+            <div id="hList"></div>
+        </div>
+    </div>
     <div id="big" role="dialog" aria-modal="true" aria-label="走勢圖放大">
         <div class="bh">
             <canvas id="bCoin" style="width:28px;height:28px"></canvas>
@@ -723,6 +754,52 @@
             $('stmt').innerHTML = html || '<p class="empty">還沒有紀念幣。<br>點行情表上的一種開始。</p>';
         }
 
+        // ---- 買賣明細（2026-12-22）：後端 coinHist，一次 30 筆，按「再看」往前翻 ----
+        let hist = null;   // { key, list, more, state }；null＝沒開
+        // 每一種紀錄：叫什麼、第二行、錢包進出（爆了沒有進出，押的錢下單時就扣了）
+        const HKIND = {
+            buy: ['買進', x => `${units(x.u)} 顆・每顆 ${pf(x.key, x.price)}`, x => -x.amount],
+            sell: ['賣出', x => `${units(x.u)} 顆・每顆 ${pf(x.key, x.price)}`, x => x.amount - x.fee, 1],
+            tpsell: ['到目標價賣出', x => `${units(x.u)} 顆・每顆 ${pf(x.key, x.price)}`, x => x.amount - x.fee, 1],
+            open: ['下單', x => `${hLev(x)}・下單價 ${pf(x.key, x.price)}`, x => -x.amount - x.fee],
+            add: ['補錢', x => `${hLev(x)}・補完爆在 ${pf(x.key, x.price)}`, x => -x.amount],
+            close: ['收回', x => `${hLev(x)}・收回價 ${pf(x.key, x.price)}`, x => x.amount, 1],
+            tp: ['到目標價收回', x => `${hLev(x)}・收回價 ${pf(x.key, x.price)}`, x => x.amount, 1],
+            boom: ['爆了', x => `${hLev(x)}・爆在 ${pf(x.key, x.price)}`, () => 0, 1],
+        };
+        const hLev = x => `${dirTxt(x.dir)} ${x.lev} 倍`;
+        function openHist() { $('hist').classList.add('on'); loadHist(''); }
+        function closeHist() { hist = null; $('hist').classList.remove('on'); }
+        async function loadHist(key, next) {
+            const h = next ? hist : (hist = { key, list: [], more: false, state: '' });
+            if (!h || h.state === 'loading') return;
+            h.state = 'loading'; renderHist(); if (!next) $('hList').scrollTop = 0;
+            const z = h.list[h.list.length - 1];
+            try {
+                const r = await Line.call(Object.assign({ type: 'coinHist' }, h.key ? { key: h.key } : {}, z ? { before: [z.t, z.id] } : {}));
+                if (r.result === 'success') { h.list.push(...r.list); h.more = r.more; h.state = ''; }
+                else h.state = r.result === 'unauthorized' ? '登入過期了，再登入一次。' : /還沒搬|不認得/.test(r.error || '') ? '櫃台的帳本還在整理，<br>明細晚一點才看得到。' : '櫃台沒回應，等一下再試。';
+            } catch (e) { h.state = '連不到後端，可能是網路不穩。'; }
+            if (hist === h) renderHist();   // 等的時候換了一種、關掉了就不管
+        }
+        function renderHist() {
+            const h = hist; if (!h) return;
+            $('hKeys').innerHTML = `<button type="button" data-hist-key="" class="${h.key ? '' : 'on'}">全部</button>` + KEYS.map(k => `<button type="button" data-hist-key="${k}" class="${h.key === k ? 'on' : ''}" aria-label="${esc(INFO[k].name)}">${coinImg(k, 22)}</button>`).join('');
+            let day = '', html = '';
+            h.list.forEach(x => {
+                const K = HKIND[x.kind]; if (!K || !INFO[x.key]) return;
+                const d = tl(x.t, true, false), m = K[2](x);
+                if (d !== day) { day = d; html += `<p class="hday num">${d}</p>`; }
+                html += `<div class="hrow">${coinImg(x.key, 22)}<div>${esc(INFO[x.key].name)}・${K[0]}<small class="num">${K[1](x)}</small><small class="num">${tl(x.t, false)}${x.fee ? `・手續費 ${fmt(x.fee)}` : ''}</small></div>` +
+                    `<div class="r"><span class="num">${x.kind === 'boom' ? '拿回 $0' : sfmt(m)}</span>${K[3] ? `<small class="num ${tone(x.pl)}">${x.pl > 0 ? '賺' : x.pl < 0 ? '賠' : '打平'}${x.pl ? ' ' + fmt(Math.abs(x.pl)) : ''}</small>` : ''}</div></div>`;
+            });
+            if (h.state === 'loading') html += '<p class="hmsg">翻帳本中…</p>';
+            else if (h.state) html += `<p class="hmsg">${h.state}</p><button type="button" class="histlink" data-hist-more>再試一次</button>`;
+            else if (!h.list.length) html = `<p class="hmsg">${h.key ? '這一種還沒買賣過。' : '還沒有買賣紀錄。'}</p>`;
+            else html += h.more ? '<button type="button" class="histlink" data-hist-more>再看以前的 ›</button>' : '<p class="hmsg">到底了。<br>右邊是錢包的進出，手續費已經算在裡面。<br>爆掉、到目標價的時間是櫃台對帳的時間，<br>可能比真的發生晚一點。</p>';
+            $('hList').innerHTML = html;
+        }
+
         // ---- 底部面板 ----
         // 走勢圖的區間：fine＝1 分鐘的檔，不然是 15 分鐘的；step＝每幾根取一點
         const RANGES = {
@@ -1017,6 +1094,10 @@
             const t = e.target;
             if (t.closest('[data-login]')) return Line.login();
             const row = t.closest('.row[data-key]'); if (row) return openSheet(row.dataset.key);
+            if (t.closest('[data-hist]')) return openHist();
+            if (t.id === 'hist' || t.closest('[data-hist-close]')) return closeHist();
+            const hk = t.closest('[data-hist-key]'); if (hk) return loadHist(hk.dataset.histKey);
+            if (t.closest('[data-hist-more]')) return loadHist('', true);
             if (t.closest('[data-big-close]')) return closeBig();
             if (t.closest('[data-big-open]')) return openBig();
             const br = t.closest('[data-brange]');
@@ -1059,10 +1140,10 @@
             document.querySelectorAll(`[data-add-amt="${inp.dataset.addAmt}"]`).forEach(el => { if (el !== inp) el.value = inp.value; });
         });
         $('mar').addEventListener('input', renderSheet);
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (bigOn) closeBig(); else if (cur) closeSheet(); } });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (hist) closeHist(); else if (bigOn) closeBig(); else if (cur) closeSheet(); } });
         Wallet.on(type => {
             if (type === 'login') { setTimeout(pull, 1500); render(); }
-            else if (type === 'logout') { M = null; notes = []; try { localStorage.removeItem('dongbuli-coin'); } catch (e) { } render(); }
+            else if (type === 'logout') { M = null; notes = []; closeHist(); try { localStorage.removeItem('dongbuli-coin'); } catch (e) { } render(); }
             else { renderAcct(); if (cur) renderSheet(); }
         });
         document.addEventListener('visibilitychange', () => { if (!document.hidden && META) pull(); });

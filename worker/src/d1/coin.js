@@ -81,3 +81,19 @@ export const coinOpen = coin('coinOpen');
 export const coinClose = coin('coinClose');
 export const coinAdd = coin('coinAdd');
 export const coinSetTp = coin('coinSetTp');
+
+// 買賣明細（2026-12-22，只有新後端有）：自己的每一筆，新的在前，一次 30 筆，只讀。
+// { type: 'coinHist', session, key（只看一種，可以不給）, before（上一頁最後一筆的 [t, id]，可以不給） } → { list: [{ id, t, key, kind, dir, lev, u, price, amount, fee, pl }], more }
+const HIST = 30;
+export async function coinHist(env, input) {
+  const me = await sessionUser(env, input.session);
+  if (!me) return { result: 'unauthorized' };
+  const key = R0.coinOf(String(input.key || '')) ? String(input.key) : '';
+  const b = Array.isArray(input.before) && input.before.length === 2 && input.before.every(Number.isSafeInteger) ? input.before : [Number.MAX_SAFE_INTEGER, 0];
+  const rows = (await env.DB.prepare(`SELECT id, coin, kind, dir, lev, units, price, amount, fee, pl, created_at FROM coin_trades
+    WHERE line_id = ?1 AND (created_at, id) < (?2, ?3) AND (?4 = '' OR coin = ?4) ORDER BY created_at DESC, id DESC LIMIT ${HIST + 1}`).bind(me, b[0], b[1], key).all()).results;
+  return {
+    result: 'success', more: rows.length > HIST,
+    list: rows.slice(0, HIST).map(r => ({ id: r.id, t: r.created_at, key: r.coin, kind: r.kind, dir: r.dir, lev: r.lev, u: r.units, price: r.price, amount: r.amount, fee: r.fee, pl: r.pl || 0 })),
+  };
+}
