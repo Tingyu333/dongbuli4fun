@@ -40,7 +40,7 @@
             if (v2 && !preview) { try { var g = JSON.parse(localStorage.getItem('dongbuli-ginna') || 'null'); if (g && g.kid && g.phase !== 'done' && !g.v2) v2 = false; } catch (e) { } }
             window.GINNA_V2 = v2;
         })();
-        document.write('<script src="assets/ginna-rules' + (window.GINNA_V2 ? '' : '-v1') + '.js?v=20261221c"><\/script>');
+        document.write('<script src="assets/ginna-rules' + (window.GINNA_V2 ? '' : '-v1') + '.js?v=20261222a"><\/script>');
     </script>
     <script src="assets/ginna-draw.js?v=20261218b"></script>
     <style>
@@ -141,6 +141,7 @@
         .dex-cell.got.t4 i, .dex-cell.got.t3 i { color: rgb(var(--wabi-shu)); }
         .dex-cell.no b { color: rgb(var(--wabi-sub)); }
         .dex-cell.no { border-style: dashed; }
+        #adoptBtn:disabled { opacity: .55; }
         #certImg { width: 100%; height: auto; display: block; border: 1px solid rgb(var(--wabi-sub)); }
         .pop { animation: pop .35s ease; }
         @keyframes pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -189,6 +190,7 @@
                 <div class="who"><img id="doorJulie" alt=""><p class="say">孤兒院門口又來了一個囝仔。頭髮亂亂的，眼睛很亮。</p></div>
                 <p class="tiny sub sans mt-4 leading-relaxed">收養以後，從六歲養到十八歲：一年排兩個行程，每年會發生一兩件事。每個囝仔都有一項天分，十二歲才看得出來。十八歲畢業，看囝仔變成什麼人，還會包一筆孝親費給你。</p>
                 <div class="money mt-4"><span>收養手續費</span><span class="r num" id="adoptFee"></span></div>
+                <p class="tiny sub sans mt-2" id="capLine" hidden></p>
                 <button type="button" class="btn solid wide mt-5" id="adoptBtn">收養</button>
             </section>
 
@@ -298,6 +300,8 @@
     const SPEAKER = {
         visit: 'yaya', flyer: 'yaya', talent: 'yaya', leader: 'yaya', fair: 'yaya', math: 'yaya', exam: 'yaya', debate: 'yaya', uniform: 'yaya', transfer: 'yaya', ev_esports: 'yaya',
         palanquin: 'raccoon', ev_santaizi: 'raccoon', godson: 'raccoon', jiaobei: 'raccoon', taunt: 'raccoon', towed: 'raccoon', bro_call: 'raccoon',
+        ghost: 'raccoon', redenv: 'raccoon', jj2: 'raccoon', jj3: 'raccoon', lizhang2: 'raccoon', volunteer: 'raccoon',
+        library: 'yaya', olymp: 'yaya', blind_test: 'yaya', grad_trip: 'yaya', military: 'yaya', nerd_lib: 'yaya', jock_try: 'yaya', rebel_design: 'yaya', rebel_mouth: 'yaya', rebel_run: 'yaya', scout: 'yaya',
         ev_scooter: 'captain', bike2: 'captain', bike3: 'captain', uncle: 'captain', mech_shop: 'captain', contest: 'captain', ticket: 'captain',
     };
     const face = key => Avatar.url(key, 80);
@@ -309,14 +313,18 @@
     try { GRADS = JSON.parse(localStorage.getItem(GKEY) || '[]') || []; } catch (e) { GRADS = []; }
     if (G && (!G.kid || G.v !== 1)) G = null;
     // 圖鑑：每個結局拿過幾次（第二版才有，存在這支手機 KEY-dex）
-    let DEX = {};
+    const newGid = () => 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    let DEX = {}, DONE = [];   // DONE：已經畢業的囝仔編號（雲端存檔用，孝親費不會領兩次）
+    try { DONE = JSON.parse(localStorage.getItem(KEY + '-done') || '[]') || []; } catch (e) { DONE = []; }
+    if (G && G.v2 && !G.gid) { G.gid = newGid(); G.n = ((G.kid.age || 6) - 6) * 3 + (G.kid.half || 0); }   // 有雲端存檔以前收養的，補一個編號
     try { DEX = JSON.parse(localStorage.getItem(KEY + '-dex') || '{}') || {}; } catch (e) { DEX = {}; }
-    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); localStorage.setItem(GKEY, JSON.stringify(GRADS.slice(0, 30))); if (V2) localStorage.setItem(KEY + '-dex', JSON.stringify(DEX)); } catch (e) { } };
+    const store = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); localStorage.setItem(GKEY, JSON.stringify(GRADS.slice(0, 30))); if (V2) { localStorage.setItem(KEY + '-dex', JSON.stringify(DEX)); localStorage.setItem(KEY + '-done', JSON.stringify(DONE)); } } catch (e) { } };
     const ALL_ENDS = () => R.ENDS.concat(R.RARE);
-    if (V2 && !Object.keys(DEX).length && GRADS.length) {   // 以前的畢業生（第一版沒存 id）用名字補進圖鑑
-        const byName = {}; ALL_ENDS().forEach(e => { byName[e.name] = e.id; if (e.nameF) byName[e.nameF] = e.id; });
-        GRADS.forEach(g => { const id = g.id && ALL_ENDS().some(e => e.id === g.id) ? g.id : byName[g.end]; if (id) DEX[id] = (DEX[id] || 0) + 1; });
-        try { localStorage.setItem(KEY + '-dex', JSON.stringify(DEX)); } catch (e) { }
+    const save = () => { store(); cloudPush(); };
+    if (V2 && GRADS.length) {   // 以前的畢業生（第一版沒存 id）用名字補進圖鑑；圖鑑裡已經有的不動
+        const byName = { '國家文化資產傳承人': 'heritage', '電競世界冠軍': 'champion' }, had = new Set(Object.keys(DEX));   // 這兩個第二版改過名字 ALL_ENDS().forEach(e => { byName[e.name] = e.id; if (e.nameF) byName[e.nameF] = e.id; });
+        GRADS.forEach(g => { const id = g.id && ALL_ENDS().some(e => e.id === g.id) ? g.id : byName[g.end]; if (id && !had.has(id)) DEX[id] = (DEX[id] || 0) + 1; });
+        store();
     }
     // 稱號：一條路線的結局全收齊、傳說全收齊、全部收齊
     function titlesNow() {
@@ -401,7 +409,7 @@
         if (G && G.phase === 'done') { show(''); $('note').hidden = true; } else $('note').hidden = false;
         $('stage').classList.toggle('still', !G || G.phase === 'done');
         renderGrads(); renderDex();
-        if (!G) { speaker($('doorJulie'), 'julie'); $('adoptFee').textContent = money(R.ADOPT); drawKid(null); return; }
+        if (!G) { speaker($('doorJulie'), 'julie'); $('adoptFee').textContent = money(R.ADOPT); $('capLine').hidden = !V2; if (V2) $('capLine').textContent = `養到賠錢也不用怕，賠太多有政府補助，養一個最多賠 ${money(R.LOSS_CAP)}。`; drawKid(null); return; }
         renderKid();
         if (G.phase === 'act') {
             show('actPanel'); renderActs();
@@ -441,17 +449,71 @@
         }
     }
 
+    // 剛收養：捲到小孩那張圖，馬上看得到要選的
+    function toStage() {
+        const n = document.querySelector('nav');
+        window.scrollBy({ top: $('stage').getBoundingClientRect().top - (n ? n.offsetHeight : 0), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+
+    // ================= 雲端存檔（2026-12-22：換手機接得上；後端 worker/src/d1/ginna.js，做法跟魚缸一樣） =================
+    // 只有正式版、第二版、登入 LINE 才有。孝親費不能領兩次、付過收養費的不能弄丟：
+    //   這支手機的囝仔在別支畢業了 → 收掉；同一個囝仔別支走得比較遠 → 接過來；不同的囝仔 → 這支手機的還沒畢業就不動它
+    let pulling = false, cloudOK = false, pushT = 0;
+    const cloudOn = () => LIVE && V2 && !!(window.Line && Line.loggedIn);
+    const growing = g => g && g.phase !== 'done' ? g : null;
+    const cloudBody = () => ({ type: 'ginnaSave', save: { kid: growing(G), dex: DEX, grads: GRADS.slice(0, 30), done: DONE, upd: Date.now() } });
+    function cloudPush() {
+        if (!cloudOn() || !cloudOK) return;   // 讀到雲端那份以前不送
+        clearTimeout(pushT);
+        pushT = setTimeout(cloudSend, G && G.phase === 'done' ? 0 : 1500);
+    }
+    async function cloudSend() {
+        pushT = 0;
+        try { const r = await Line.call(cloudBody()); if (r.result === 'success') takeCloud(r.save); } catch (e) { }
+    }
+    // 雲端的囝仔這一版認不認得（個性、事件都要有）
+    const kidOK = g => !!(g && g.kid && g.gid && R.PERSONA[g.kid.persona] && R.TALENT[g.kid.talent] && R.FRIENDS[g.kid.friend] && (g.queue || []).every(id => R.EVENTS.some(e => e.id === id)));
+    // first：剛打開頁面、剛登入。這時候手機停在畢業那頁，雲端有新的囝仔就接過來；玩到一半不搶畫面
+    function takeCloud(C, first) {
+        if (!C) return;
+        const before = JSON.stringify([DEX, GRADS.length]);
+        Object.keys(C.dex || {}).forEach(k => { DEX[k] = Math.max(DEX[k] || 0, C.dex[k]); });
+        const seen = new Set();
+        GRADS = GRADS.concat(C.grads || []).filter(g => { const id = g.gid || g.at + g.name; return seen.has(id) ? false : seen.add(id); }).sort((a, b) => b.at - a.at).slice(0, 30);
+        DONE = [...new Set(DONE.concat(C.done || []))].slice(0, 60);
+        const mine = growing(G), K = kidOK(C.kid) && !DONE.includes(C.kid.gid) ? C.kid : null;
+        let say = '', swap = false;
+        if (mine && DONE.includes(mine.gid)) { G = K; swap = true; say = `${mine.kid.name}已經在另一支手機畢業了`; }
+        else if (mine && K && K.gid === mine.gid && K.n > (mine.n || 0)) { G = K; swap = true; say = `接上${mine.kid.name}在另一支手機的進度了`; }
+        else if (K && (!G || (first && G.phase === 'done'))) { G = K; swap = true; say = `把${K.kid.name}從另一支手機接回來了`; }
+        store();
+        if (swap) { delta = {}; note(G ? `接著養${G.kid.name}。` : ''); render(); showToast(say); }
+        else if (JSON.stringify([DEX, GRADS.length]) !== before) { renderGrads(); renderDex(); }
+    }
+    async function cloudPull() {
+        if (!cloudOn() || pulling) return;
+        pulling = true; adoptWait(true);
+        const slow = setTimeout(() => { pulling = false; adoptWait(false); }, 6000);   // 網路太慢就先讓他玩
+        try {
+            const r = await Line.call({ type: 'ginnaLoad' });
+            if (r.result === 'success') { cloudOK = true; takeCloud(r.save, true); trialLine(); clearTimeout(pushT); pushT = setTimeout(cloudSend, 300); }   // 後端還沒部署新版本就照舊只存手機
+        } catch (e) { }
+        clearTimeout(slow); pulling = false; adoptWait(false);
+    }
+    function adoptWait(on) { $('adoptBtn').disabled = on; $('adoptBtn').textContent = on ? '先找找有沒有養到一半的囝仔…' : '收養'; }
+
     // ================= 流程 =================
     function adopt() {
+        if (pulling) return;   // 雲端還在讀：先等一下，免得已經有囝仔又付一次
         if (LIVE && !Wallet.spend(R.ADOPT)) { showToast(`錢包不夠 ${money(R.ADOPT)}，先去打工吧`); return; }
         const kid = R.newKid(rnd);
         const pool = kid.sex === 'f' ? NAMES_F : NAMES;
         kid.name = pool[Math.floor(rnd() * pool.length)];
         kid.nick = NICKS[Math.floor(rnd() * NICKS.length)];
-        G = { v: 1, v2: V2, kid, phase: 'act', queue: [], msg: null, res: null, at: Date.now(), live: LIVE };
+        G = { v: 1, v2: V2, gid: newGid(), n: 0, kid, phase: 'act', queue: [], msg: null, res: null, at: Date.now(), live: LIVE };
         delta = {};
         note(`${kid.name}來了。院長幫他鋪好上舖，他說他要睡下舖。`);
-        save(); render();
+        save(); render(); requestAnimationFrame(toStage);
     }
     function note(t) { $('note').textContent = t ? tx(t) : ''; }
     // 這一步加減了哪些屬性（屬性卡在下面，選的時候看不到，寫在提示後面）
@@ -464,6 +526,7 @@
     function doAct(key) {
         const k = G.kid, b = snap(), spent = k.spent, earned = k.earned;
         const real = R.doAct(k, key, rnd);
+        G.n = (G.n || 0) + 1;
         diff(b);
         let paidByJulie = false;
         if (LIVE && k.spent > spent && !Wallet.spend(k.spent - spent)) { k.spent = spent; paidByJulie = true; }
@@ -486,6 +549,7 @@
         const k = G.kid, e = R.EVENTS.find(x => x.id === G.queue[0]), b = snap(), fr = k.friend;
         if (LIVE && e[side].cost > 0 && !Wallet.spend(e[side].cost)) { showToast('錢包不夠'); return; }
         const say = R.doEvent(k, e, side, rnd);
+        G.n = (G.n || 0) + 1;
         diff(b);
         G.queue.shift();
         let text = say;
@@ -514,7 +578,8 @@
         G.res = { id: r.end.id, tier: r.tier, pay: r.pay, subsidy: r.subsidy || 0, net: r.net, helper: !!k.helper, titlesBefore: V2 ? titlesNow() : [] };
         G.phase = 'done';
         if (LIVE && !G.paid) { G.paid = true; Wallet.earn(r.pay + k.earned + (r.subsidy || 0), 'ginna'); }
-        GRADS.unshift({ id: r.end.id, sex: k.sex, name: k.name, nick: k.nick, end: R.endName(k, r.end), tier: r.tier, net: r.net, at: Date.now() });
+        if (G.gid) { DONE.unshift(G.gid); DONE = DONE.slice(0, 60); }
+        GRADS.unshift({ gid: G.gid, id: r.end.id, sex: k.sex, name: k.name, nick: k.nick, end: R.endName(k, r.end), tier: r.tier, net: r.net, at: Date.now() });
         if (V2) { G.res.fresh = !DEX[r.end.id]; DEX[r.end.id] = (DEX[r.end.id] || 0) + 1; G.res.newTitles = titlesNow().filter(t => !G.res.titlesBefore.includes(t)); }
         note('');
         save(); render();
@@ -585,7 +650,7 @@
     $('msgOk').addEventListener('click', () => {
         if (!G || G.phase !== 'msg') return;
         acted = true;
-        const next = G.msg.next; G.msg = null;
+        const next = G.msg.next; G.msg = null; G.n = (G.n || 0) + 1;
         if (next === 'event') afterEvent(); else G.phase = 'act';
         if (G.phase !== 'done') { save(); render(); }
     });
@@ -594,11 +659,15 @@
         G = null; save(); try { localStorage.removeItem(KEY); } catch (e) { }
         if (window.GINNA_V2 !== window.GINNA_V2_WANT) { location.reload(); return; }   // 剛養完第一版的囝仔：重新載入換成第二版的規則
         note(''); render(); window.scrollTo(0, 0);
+        cloudPull();   // 別支手機如果有養到一半的，先接過來，不要又付一次收養費
     });
 
     // ================= 試玩區（正式版改成一句說明） =================
     let wipe = 0;
-    if (LIVE) $('trial').innerHTML = '收養費、學費從錢包扣；他打工賺的院長幫他存著，畢業時跟孝親費一起進錢包。養到一半的囝仔存在這支手機，換手機接不回來。';
+    function trialLine() {
+        if (LIVE) $('trial').textContent = '收養費、學費從錢包扣；打工賺的院長先存著，畢業時跟孝親費一起進錢包。' + (cloudOK ? '囝仔和圖鑑跟著 LINE 帳號存在雲端，換手機也接得上。' : '囝仔和圖鑑存在這支手機，換手機接不回來。');
+    }
+    if (LIVE) trialLine();
     else {
     $('trial').innerHTML = `試玩版：不扣錢包、不記錄，存在這支手機。<div class="flex gap-2 mt-2 flex-wrap"><button type="button" class="btn small" id="tSkip">快轉到十七歲</button><button type="button" class="btn small" id="tWipe">清掉畢業生和圖鑑</button></div>`;
     $('tSkip').addEventListener('click', () => {
@@ -607,7 +676,7 @@
         while (k.age < R.AGE_TO) { const keys = Object.keys(R.ACTS).filter(x => !R.actOpen || R.actOpen(x, k.age)); while (k.half < 2) { R.doAct(k, keys[Math.floor(rnd() * keys.length)], rnd); k.half++; } const e = R.pickEvent(k, rnd); if (e) { const sd = ['a', 'b', 'c'].filter(x => e[x]); R.doEvent(k, e, sd[Math.floor(rnd() * sd.length)], rnd); } k.age++; k.half = 0; }
         G.phase = 'act'; G.queue = []; G.msg = null; delta = {}; save(); render();
     });
-    $('tWipe').addEventListener('click', () => { if (++wipe < 2) { showToast('再按一次就清掉'); return; } wipe = 0; GRADS = []; for (const k in DEX) delete DEX[k]; save(); render(); });
+    $('tWipe').addEventListener('click', () => { if (++wipe < 2) { showToast('再按一次就清掉'); return; } wipe = 0; GRADS = []; DONE = []; for (const k in DEX) delete DEX[k]; save(); render(); });
     }
     window.__ginna = { get G() { return G; }, R, doAct, pickSide, adopt };
 
@@ -615,6 +684,16 @@
     if (G && G.phase === 'done' && !G.res) G = null;
     render();
     if (G && G.phase !== 'done') note(`接著養${G.kid.name}。`);
+    if (LIVE && V2 && window.Line) {
+        Line.ready.then(cloudPull, () => { });
+        Line.on(type => { if (type === 'login') cloudPull(); });
+        document.addEventListener('visibilitychange', () => {
+            if (!cloudOn()) return;
+            if (!cloudOK) { if (!document.hidden) cloudPull(); return; }   // 剛剛沒讀到：切回來再試一次
+            if (document.hidden) { if (pushT) { clearTimeout(pushT); pushT = 0; Line.call(cloudBody(), true).catch(() => { }); } }   // 切走時還沒送的馬上送
+            else cloudSend();   // 切回來：看別支手機有沒有動過
+        });
+    }
     })();
     </script>
 </body>

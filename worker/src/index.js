@@ -23,6 +23,7 @@ import * as admin from './d1/admin.js';
 import * as hongbao from './d1/hongbao.js';
 import { titles } from './d1/month.js';
 import { fishLoad, fishSave } from './d1/fish.js';
+import { ginnaLoad, ginnaSave } from './d1/ginna.js';
 import { sendMails } from './d1/mail.js';
 import { cron } from './d1/cron.js';
 import { workerExport } from './d1/backup.js';
@@ -39,10 +40,11 @@ const D1_POST = {
   hbSend: hongbao.hbSend, hbOpen: hongbao.hbOpen, hbGrab: hongbao.hbGrab, hbMine: hongbao.hbMine,   // 紅包・發（2026-12-15）
   titles,   // 月榜的稱號（2026-12-17，會員中心看自己的）
   fishLoad, fishSave,   // 魚缸的雲端存檔（2026-12-18）
+  ginnaLoad, ginnaSave,   // 囝仔・養的雲端存檔（2026-12-22）
   workerExport,   // 只有 Apps Script 帶密鑰叫得到（每天備份）
 };
 // 新後端暫停（PAUSE = "1"，只有退回舊後端那一下會用到）：只收這幾種，其他回「搬家中」，網頁會把東西留在手機
-const READ_ONLY = new Set(['ping', 'announce', 'wishList', 'leaderboard', 'titles', 'fishLoad', 'workerExport', 'gameAdminLogin', 'gaHealth']);
+const READ_ONLY = new Set(['ping', 'announce', 'wishList', 'leaderboard', 'titles', 'fishLoad', 'ginnaLoad', 'workerExport', 'gameAdminLogin', 'gaHealth']);
 const MOVING = { result: 'error', moving: true, error: '後端搬家中，等一下再試（一直看到這句就重新整理）' };
 // 正式用的是 dongbuli（LIVE），測試模式用 dongbuli-test（DB）：後面的程式都只認 env.DB
 const pickDb = env => (env.BACKEND === 'd1' ? { ...env, DB: env.LIVE } : env);
