@@ -29,19 +29,19 @@
 | `src/d1/worklog.js` | 試算表的一列 → `work_logs` 的一列，匯入工具和新後端共用 |
 | `src/d1/book.js` | 會寫資料的請求共用的：撈資料 → 跑 `Code.gs` 原本的函式 → 有變的格子換成 SQL，一筆交易寫進 D1。兩支手機同時寫靠 `players.rev` 版本號，撞到就重讀重算。**所有會改 `players` 的程式都要經過這裡** |
 | `src/d1/host.js` | 把 D1 的列排成試算表的樣子，餵給 `rules.gen.js` |
-| `src/xiaodao.gen.js` | **自動產生的**：小島的規則，從 `apps-script/XiaodaoRules.gs` 抄的，其中幾段換成比較快、結果一樣的寫法（`tools/gen_rules.mjs` 的 `FASTER`） |
+| `src/xiaodao.gen.js` | **自動產生的**：小島的規則，從 `apps-script/XiaodaoRules.gs` 抄的，只換掉最後一行（快的寫法 2026-12-22 起直接寫在 `assets/xiaodao-rules.js`） |
 | `src/rules.gen.js` | **自動產生的，不要直接改**：從 `apps-script/Code.gs` 原封不動抽出來的算法和常數 |
 | `migrations/` | D1 的資料表結構，一個檔一個領域，照編號跑。`0001` 是 `kv`（設定、公告、開關），`0002～0009` 是帳號、訂房、打工紀錄、紅包、股市、運動、小島、許願池（2026-12-11，還沒建到 Cloudflare 上）。哪張分頁搬到哪張表見 `docs/plans/backend-d1/schema.md` |
 
 | `tools/sheets2sql.mjs` | 匯入工具：admin 後台「搬家・匯出」下載的整份資料 → D1 的 SQL（2026-12-11） |
-| `tools/gen_rules.mjs` | 產生 `src/rules.gen.js`、`src/xiaodao.gen.js`。**改了 `Code.gs` 或 `XiaodaoRules.gs` 就要重跑**；說「FASTER 要跟著改」就是被換成快寫法的那一段改過了，照新的再寫一次；`--check` 只檢查是不是最新的 |
+| `tools/gen_rules.mjs` | 產生 `src/rules.gen.js`、`src/xiaodao.gen.js`。**改了 `Code.gs` 或 `XiaodaoRules.gs` 就要重跑**；說「FASTER 要跟著改」就是小島規則的最後一行改過了，照新的再寫一次；`--check` 只檢查是不是最新的 |
 | `tools/harness.mjs` | 比對用的場地：假試算表跑整份 `Code.gs`，本機 SQLite 跑這個 Worker |
 | `tools/compare_wallet.mjs` | 登入、錢包的新舊比對：隨機送幾千包，最後每個玩家存進去的每一欄都比；再測同時送、重送、寫到一半失敗 |
 | `tools/compare_logs.mjs` | 打工、功德紀錄的新舊比對：中途一直比整個排行榜，最後比存進去的每一筆；再測同時送、隔很久重送 |
 | `tools/compare_hongbao.mjs` | 紅包・發的新舊比對（2026-12-15）：隨機發搶、過期退回（舊的靠「我的紅包」、新的靠排程）、同時發、很多人同時搶同一包、自己搶自己 |
 | `tools/compare_money.mjs` | 領紅包、聚寶盆、保險的新舊比對：亂數兩邊用同一顆種子；再測同時投保、同時領、搶紅包 |
 | `tools/compare_guest.mjs` | 訂房、入住券、留言、許願的新舊比對，連給主人的信的內容都比；後半是同時按的測試。`SEED=數字` 換一組亂數、`VERBOSE=1` 印出被拒絕的原因 |
-| `tools/compare_island.mjs` | 小島的新舊比對：先比快的規則跟原本的一不一樣，再隨機玩、互相串門子，後半是同時按的測試 |
+| `tools/compare_island.mjs` | 小島的新舊比對：先比兩份規則一不一樣、記著「整理過」的存檔是不是真的整理過（`docs/pages/xiaodao.md`「存檔檢查加速」），再隨機玩、互相串門子，後半是同時按的測試 |
 | `tools/compare_saves.mjs` | 公司、功德・山的新舊比對：每個玩家兩支手機輪流存（會拿舊版本來存、會亂改帳戶），後半是同時按的測試 |
 | `tools/compare_market.mjs`、`compare_market_race.mjs` | 股市、紀念幣、運動的新舊比對：時間一直往前走兩百多天，用假的 TPVL 官網；第二支是同時按的測試，由第一支叫。`SEED=數字` 換一組亂數 |
 | `tools/compare_admin.mjs` | 兩個後台的新舊比對：隨機按每一種動作，寄給旅人的信也一字一字比；再測猜密碼、通行證過期、同時按、寄信斷線 |
@@ -201,7 +201,7 @@ cd /Users/elite-tu/dongbuli4fun/worker && npx --yes wrangler@4 secret put GAME_A
 
 `.github/workflows/worker-deploy.yml`：推到 `main`、動到 `worker/` 或 `apps-script/Code.gs`、`XiaodaoRules.gs` 時，GitHub 自己跑：
 
-1. `node tools/gen_rules.mjs --check`：`Code.gs`、`XiaodaoRules.gs` 改了卻沒重新產生，或快寫法那幾段（`FASTER`）要跟著改，就失敗、不部署。
+1. `node tools/gen_rules.mjs --check`：`Code.gs`、`XiaodaoRules.gs` 改了卻沒重新產生，或小島規則最後一行（`FASTER`）要跟著改，就失敗、不部署。
 2. 動到 `worker/src` 裡自動產生（`rules.gen.js`、`xiaodao.gen.js`）以外的程式、或 `migrations/`，就**停下來不部署**：這種要在自己電腦跑上面「改了 `Code.gs` 之後」的新舊比對（要用有個資的匯出檔，不能放上 GitHub），沒問題再自己部署，或到 GitHub 的 Actions → `worker-deploy` → Run workflow，勾「已經在自己電腦跑過新舊比對」。資料表結構有改，部署前還要先跑 `d1 migrations apply`。
 3. 只改規則的資料（加家具、改價錢、開關）：重新產生的 `*.gen.js` 一起推上去，就自動 `wrangler deploy`。
 

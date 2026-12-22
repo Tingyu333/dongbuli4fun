@@ -51,7 +51,7 @@ function act(s) {
     () => ({ t: 'rent', k: pick(R.FAC_KEYS) }), () => ({ t: 'rent', k: pick(R.FAC_KEYS) }), () => (maybe(0.1) ? pick([{}, null, { t: 'zzz' }, { t: 'rent' }]) : { t: 'rent', k: 'house' }),
   ])();
 }
-// 規則換成比較快的寫法（gen_rules.mjs 的 FASTER）：東西最多的島、塞滿的島，連續做一串動作，每一步都要一字不差
+// 新後端那份規則跟網頁的一樣；而且記著「整理過」的存檔（isTidy，後端會直接用、不再整份檢查），再整理一次真的一字不差。東西最多的島、塞滿的島，連續做一串動作，每一步都比
 {
   const real = sheetsData.Saves.filter(r => r[2] === 'xiaodao').map(r => JSON.parse(String(r[5])[0] === '~' ? join(r) : r[5])).sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length)[0], full = copy(real); let id = 90000;
   full.items.find(t => t.key === 'house').lv = 7;
@@ -63,10 +63,10 @@ function act(s) {
       const v = act(a), g1 = gen(i), g2 = gen(i); clock.now += 60000;
       if (v?.t === 'rent') { ta = R.rentSettle(ta, a, clock.now); tb = FAST.rentSettle(tb, b, clock.now); if (R.level(a, v.k)) { ta = R.rentCollect(ta, a, v.k, clock.now).rent; tb = FAST.rentCollect(tb, b, v.k, clock.now).rent; } }
       else { const x = R.apply(a, v, 1e9, g1), y = FAST.apply(b, v, 1e9, g2); if (JSON.stringify(x) !== JSON.stringify(y)) off = i; if (x.ok) { done++; a = x.state; b = y.state; } }
-      if (JSON.stringify(a) !== JSON.stringify(b)) off = i;
+      if (JSON.stringify(a) !== JSON.stringify(b) || (R.isTidy(a) && JSON.stringify(R.clean(copy(a))) !== JSON.stringify(a))) off = i;
       if (i % 7 === 0) { a = R.clean(copy(a)); b = FAST.clean(copy(b)); }   // 偶爾當作重新讀檔
     }
-    ok(`快的規則跟原本一樣・${name}`, off < 0, off < 0 ? `${JSON.stringify(a).length} 字，做成 ${done} 個動作` : `第 ${off} 步不一樣`);
+    ok(`兩份規則一樣、整理過的真的整理過・${name}`, off < 0, off < 0 ? `${JSON.stringify(a).length} 字，做成 ${done} 個動作` : `第 ${off} 步不一樣`);
   }
   clock.now = T0;
 }

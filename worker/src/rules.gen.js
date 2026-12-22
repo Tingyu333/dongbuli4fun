@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-18f，589 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-22a，591 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin"];
@@ -51,7 +51,7 @@ var FISH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次魚缸�
 var FISH_ROWS_PER_HOUR = 2000;
 var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
 var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
-var BACKEND_VERSION = '2026-12-18f';
+var BACKEND_VERSION = '2026-12-22a';
 function movedAt() {
   var cache = CacheService.getScriptCache(), hit = cache.get('moved');
   if (hit !== null) return Number(hit) || 0;
@@ -3884,17 +3884,23 @@ function islandGuard(input) {
   cache.put(key, String(n + 1), 3600);
   return { lineId: lineId };
 }
+function islandTidyKey(rev) { return typeof XIAODAO_RULES_VER === 'undefined' || !XIAODAO_RULES_VER ? '' : XIAODAO_RULES_VER + ':' + (Number(rev) || 0); }
+function islandTidy(rec) {
+  var R = XiaodaoRules, key = islandTidyKey(rec.rev);
+  return R.trust && key && (rec.meta || {}).tidy === key ? R.trust(rec.data) : R.clean(rec.data);
+}
 function islandRec(lineId) {
   var R = XiaodaoRules, rec = findSave(lineId, 'xiaodao'), now = Date.now();
   if (!rec) return { row: 0, rev: 0, created: new Date(), data: R.fresh(), meta: { created: now, rent: {}, paid: 0, rentGot: 0 } };
-  rec.data = R.clean(rec.data);
   rec.meta = rec.meta || {};
+  rec.data = islandTidy(rec);
   if (!rec.meta.rent) rec.meta.rent = {};
   return rec;
 }
 function writeIsland(lineId, rec) {
   var R = XiaodaoRules, s = rec.data, m = rec.meta, house = R.level(s, 'house');
   m.worth = R.worth(s); m.tier = R.tierOf(s); m.plots = R.island(s).plots.length; m.house = house ? R.FAC.house.levels[house - 1] : '';
+  var tidy = R.isTidy && R.isTidy(s) ? islandTidyKey(rec.rev) : ''; if (tidy) m.tidy = tidy; else delete m.tidy;
   var text = JSON.stringify(s);
   if (text.length > ISLAND_SAVE_MAX) throw new Error('小島的存檔太大了（' + text.length + ' 字）');
   var sheet = savesSheet(), now = new Date(), made = m.created ? new Date(m.created) : (rec.created || now);
@@ -4072,8 +4078,8 @@ function visitTesters() {
   var v = PropertiesService.getScriptProperties().getProperty('VISIT_TESTERS') || '';
   return v.split(/[\s,，、]+/).map(function (x) { return x.trim().toLowerCase(); }).filter(function (x) { return /^[0-9a-f]{12}$/.test(x); });
 }
-function visitSave(save) {
-  var s = XiaodaoRules.clean(save), R = XiaodaoRules, out = [];
+function visitSave(rec) {
+  var s = islandTidy(rec), R = XiaodaoRules, out = [];
   s.items.forEach(function (t) {
     if (t.key === 'island' || R.FAC[t.key] || t.key === 'style') { out.push(t); return; }
     if (R.VEH[t.key]) { if (t.in !== 'depot') out.push(t); return; }
@@ -4094,7 +4100,7 @@ function visitBuild(key, lineId) {
   var pf = playerProfile(p.row), ir = isleRec(lineId), avatar = pf.avatar;
   return { key: key, name: pf.nick || String(p.name || '旅人').slice(0, 20) || '旅人', avatar: avatar,
     picture: !avatar && /^https:\/\//.test(p.picture || '') ? String(p.picture) : '',
-    save: visitSave(rec.data), worth: Math.max(0, Math.round(Number((rec.meta || {}).worth) || 0)),
+    save: visitSave(rec), worth: Math.max(0, Math.round(Number((rec.meta || {}).worth) || 0)),
     isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay() },
     rulesVer: typeof XIAODAO_RULES_VER === 'undefined' ? '' : XIAODAO_RULES_VER };
 }

@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-18f';
+var BACKEND_VERSION = '2026-12-22a';
 
 var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5865,11 +5865,19 @@ function islandGuard(input) {
   return { lineId: lineId };
 }
 
+// 存檔都是後端自己寫的：寫進去的時候已經用這一版規則整理過，帳本記 tidy＝「規則版本:存檔版本號」；讀出來對得上就直接用，不用再把整座島的家具檢查一遍
+// （2026-12-22，1000 件的島檢查一遍要三十幾毫秒，新後端免費版一次只有 10 毫秒）。規則改版、舊程式寫的、小日記剛被寫過的都對不上，照舊整份整理。
+function islandTidyKey(rev) { return typeof XIAODAO_RULES_VER === 'undefined' || !XIAODAO_RULES_VER ? '' : XIAODAO_RULES_VER + ':' + (Number(rev) || 0); }
+function islandTidy(rec) {
+  var R = XiaodaoRules, key = islandTidyKey(rec.rev);
+  return R.trust && key && (rec.meta || {}).tidy === key ? R.trust(rec.data) : R.clean(rec.data);
+}
+
 function islandRec(lineId) {
   var R = XiaodaoRules, rec = findSave(lineId, 'xiaodao'), now = Date.now();
   if (!rec) return { row: 0, rev: 0, created: new Date(), data: R.fresh(), meta: { created: now, rent: {}, paid: 0, rentGot: 0 } };
-  rec.data = R.clean(rec.data);
   rec.meta = rec.meta || {};
+  rec.data = islandTidy(rec);
   if (!rec.meta.rent) rec.meta.rent = {};
   return rec;
 }
@@ -5877,6 +5885,7 @@ function islandRec(lineId) {
 function writeIsland(lineId, rec) {
   var R = XiaodaoRules, s = rec.data, m = rec.meta, house = R.level(s, 'house');
   m.worth = R.worth(s); m.tier = R.tierOf(s); m.plots = R.island(s).plots.length; m.house = house ? R.FAC.house.levels[house - 1] : '';
+  var tidy = R.isTidy && R.isTidy(s) ? islandTidyKey(rec.rev) : ''; if (tidy) m.tidy = tidy; else delete m.tidy;
   var text = JSON.stringify(s);
   if (text.length > ISLAND_SAVE_MAX) throw new Error('小島的存檔太大了（' + text.length + ' 字）');
   var sheet = savesSheet(), now = new Date(), made = m.created ? new Date(m.created) : (rec.created || now);
@@ -6113,8 +6122,8 @@ function visitCacheGet(key) {
 }
 
 // 只留畫畫需要的：地、設施、停著的車船、擺著的家具、衣服（衣櫃和曬衣繩）、展示櫃裡的藏品、地板壁紙、樓梯樣式
-function visitSave(save) {
-  var s = XiaodaoRules.clean(save), R = XiaodaoRules, out = [];
+function visitSave(rec) {
+  var s = islandTidy(rec), R = XiaodaoRules, out = [];
   s.items.forEach(function (t) {
     if (t.key === 'island' || R.FAC[t.key] || t.key === 'style') { out.push(t); return; }
     if (R.VEH[t.key]) { if (t.in !== 'depot') out.push(t); return; }
@@ -6136,7 +6145,7 @@ function visitBuild(key, lineId) {
   var pf = playerProfile(p.row), ir = isleRec(lineId), avatar = pf.avatar;
   return { key: key, name: pf.nick || String(p.name || '旅人').slice(0, 20) || '旅人', avatar: avatar,
     picture: !avatar && /^https:\/\//.test(p.picture || '') ? String(p.picture) : '',
-    save: visitSave(rec.data), worth: Math.max(0, Math.round(Number((rec.meta || {}).worth) || 0)),
+    save: visitSave(rec), worth: Math.max(0, Math.round(Number((rec.meta || {}).worth) || 0)),
     isle: { built: ir.data.built, fairToday: ir.meta.fair === wishDay() },
     rulesVer: typeof XIAODAO_RULES_VER === 'undefined' ? '' : XIAODAO_RULES_VER };
 }

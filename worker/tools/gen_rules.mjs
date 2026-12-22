@@ -90,39 +90,10 @@ return { ${ROOTS.join(', ')} };
 }
 `;
 // ===== 小島的規則（XiaodaoRules.gs）=====
-// 整份照抄成一個模組。免費版一次請求只有 10 毫秒，家具多的島光整理存檔就超過，所以下面幾段換成比較快、結果一樣的寫法（tools/compare_island.mjs 會跟原本的比）。
-// 原本那段改過就會找不到、產生失敗：到時候照新的再寫一次快的。
+// 整份照抄成一個模組，只換掉最後一行（掛在 ROOT 上）。
+// 以前這裡有一串「快寫法」（FASTER）只換新後端這份；2026-12-22 全部搬進 assets/xiaodao-rules.js，網頁和兩個後端跑一樣的程式。
 const XSRC = fileURLToPath(new URL('../../apps-script/XiaodaoRules.gs', import.meta.url)), XOUT = fileURLToPath(new URL('../src/xiaodao.gen.js', import.meta.url));
 const FASTER = [
-  // 先比房間再查是不是家具，少做很多次查表
-  ["const placedIn = (s, rid) => s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid && !t._skip);",
-    "const placedIn = (s, rid) => { const w = 'room:' + rid; return s.items.filter(t => t.in === w && !t._skip && FURN[t.key]); };"],
-  // 一件一件檢查擺得下嗎：canPlace 只看家的等級和同一間、前面已經放好的家具。每間各放一份，檢查到才放進去，不用每件都翻整座島，也不用做記號（_skip）
-  ["placed.forEach(t => { t._skip = true; });\n    placed.forEach(t => { delete t._skip; const rid = t.in.slice(5), chk = canPlace(tmp, rid,",
-    "const near = new Map(), home = items.filter(t => t.key === 'house');\n    placed.forEach(t => { let sub = near.get(t.in); if (!sub) near.set(t.in, sub = { v: 1, items: home.slice() }); sub.items.push(t); const rid = t.in.slice(5), chk = canPlace(sub, rid,"],
-  ["if (!chk.ok) { tmp.items = tmp.items.filter(q => q !== t); addStack(", "if (!chk.ok) { sub.items.pop(); tmp.items = tmp.items.filter(q => q !== t); addStack("],
-  // 疊數量：記在表裡直接拿，不用每一筆都從頭找
-  ["const W = world(), isl = s.items.find(i => i && i.key === 'island');",
-    "const W = world(), isl = s.items.find(i => i && i.key === 'island'), piles = new Map();\n    const addStack = (items, key, c, q) => { const k = key + '|' + c; let st = piles.get(k); if (!st) { st = { id: 'd-' + key + '-' + c, key, c, in: 'depot', qty: 0 }; items.push(st); piles.set(k, st); } st.qty = Math.min(99, st.qty + q); };"],
-  // 剛整理過、還沒人動過的存檔（TIDY）再整理一次還是一樣，做動作時複製就好；小日記會直接寫在存檔上，寫了就不算
-  ["  function clean(s) {", "  const TIDY = new WeakSet(), dup = v => { if (Array.isArray(v)) return v.map(dup); if (!v || typeof v !== 'object') return v; const o = {}; for (const k in v) o[k] = dup(v[k]); return o; };\n  function clean(s) {"],
-  ["fixHolds(tmp);\n    return { v: 1, items: tmp.items };", "fixHolds(tmp);\n    const done = { v: 1, items: tmp.items }; TIDY.add(done); return done;"],
-  ["items.push(i);   // 之後的東西", "items.push(dup(i));   // 之後的東西"],
-  ["const s = clean(JSON.parse(JSON.stringify(s0)));", "const s = TIDY.has(s0) ? dup(s0) : clean(s0);"],
-  ['function diaryOf(s) { let d', 'function diaryOf(s) { TIDY.delete(s); let d'],
-  // 結算收租：每種設施都要看一遍車船，先把設施和車船挑出來
-  ["function rentSettle(rent, s, now) {\n    const out = {};", "function rentSettle(rent, s, now) {\n    const out = {}; s = { items: s.items.filter(t => VEH[t.key] || FAC[t.key]) };"],
-  // 衣櫃、展示櫃：先翻一遍看有沒有要收回倉庫的，通常沒有；有問題才照原本的一步一步做
-  ["  function fixHolds(s) {\n", `  function holdsOk(s) {
-    const box = new Map(), used = new Map(), inside = [];
-    for (const t of s.items) { if (t.in === 'depot') continue; if (FURN[t.key] && HOLD[t.key]) { if (box.has(t.id)) return false; box.set(t.id, HOLD[t.key]); } else if (CLOTH[t.key] || COLL[t.key]) inside.push(t); }
-    for (const t of inside) { const c = CLOTH[t.key], id = t.in.slice(c ? 3 : 5), h = box.get(id); if (!h || h.t !== (c ? 'wr' : 'case')) return false;
-      if (c) { const n = (used.get(id) || 0) + 1; if (n > h.n) return false; used.set(id, n); } else if (!(t.at >= 0 && t.at < h.n)) return false; }
-    return true;
-  }
-  function fixHolds(s) {
-    if (holdsOk(s)) return;
-`],
   ["})(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);", "})(ROOT);"],
 ];
 let xcode = fs.readFileSync(XSRC, 'utf8');

@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：0374e1c1f3（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '0374e1c1f3';
+// 版本：516576af97（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '516576af97';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -1013,9 +1013,18 @@ var XIAODAO_RULES_VER = '0374e1c1f3';
     if (!(size > g.old) || at[g.axis] + len !== g.old) return at;
     const out = at.slice(); out[g.axis] = size - len; return out;
   }
+  // 整理過、還沒人動過的存檔記在 TIDY 裡：再整理一次還是一樣，做動作時複製就好，不用整座島重新檢查（2026-12-22，家具多的島每件事都整份檢查太慢）。
+  //   KEEP 裡的動作做完，結果本來就跟整理過的一字不差（擺之前已經檢查過那一件）；其他動作做完不算，下一次照舊整理。改了 KEEP 裡動作的寫法要跑新舊比對（docs/pages/xiaodao.md「存檔檢查」）。
+  //   小日記會直接寫在存檔上（diaryOf），寫了就不算。佈置存檔的清單 list 只會整份換掉、不會改裡面，複製時共用。
+  const TIDY = new WeakSet(), KEEP = { buyf: 1, sellf: 1, place: 1, move: 1, gmove: 1, stow: 1, clear: 1, laysave: 1, layname: 1, laydel: 1, layload: 1, deco: 1 };
+  const dup = v => { if (Array.isArray(v)) return v.map(dup); if (!v || typeof v !== 'object') return v; const o = {}; for (const k in v) o[k] = dup(v[k]); return o; };
+  const dupSave = s => ({ v: 1, items: s.items.map(t => t.key === 'layout' ? Object.assign({}, t) : dup(t)) });
+  const isTidy = s => TIDY.has(s);
+  const trust = s => { if (!s || s.v !== 1 || !Array.isArray(s.items) || !s.items.some(i => i && i.key === 'island')) return clean(s); TIDY.add(s); return s; };   // 後端用：這份存檔是同一版規則整理過才寫進去的（Code.gs 的 islandTidyKey）
   function clean(s) {   // 讀進來的存檔整理一下（壞掉的就重新開始）
     if (!s || s.v !== 1 || !Array.isArray(s.items)) return fresh();
-    const W = world(), isl = s.items.find(i => i && i.key === 'island');
+    const W = world(), isl = s.items.find(i => i && i.key === 'island'), piles = new Map();
+    const addStack = (items, key, c, q) => { const k = key + '|' + c; let st = piles.get(k); if (!st) { st = { id: 'd-' + key + '-' + c, key, c, in: 'depot', qty: 0 }; items.push(st); piles.set(k, st); } st.qty = Math.min(99, st.qty + q); };   // 疊數量：記在表裡直接拿，不用每一筆都從頭找
     if (!isl || !Array.isArray(isl.plots)) return fresh();
     const plots = [...new Set(W.start.concat(isl.plots.filter(p => Number.isInteger(p) && p >= 0 && p < W.P)))].sort((a, b) => a - b);
     const items = [{ id: 'i1', key: 'island', plots, bought: Math.max(0, Math.floor(Number(isl.bought) || 0)) }];
@@ -1063,16 +1072,17 @@ var XIAODAO_RULES_VER = '0374e1c1f3';
           if (Number.isInteger(i.liftGift) && LIFTS[i.liftGift] && lb.includes(i.liftGift)) d.liftGift = i.liftGift;   // 買過樓梯樣式送的那一款
           if (i.liftFl && typeof i.liftFl === 'object' && !Array.isArray(i.liftFl)) { const m = {}; Object.keys(i.liftFl).forEach(k => { const v = i.liftFl[k]; if (/^[0-9]$/.test(k) && Number.isInteger(v) && v >= 0 && LIFTS[v] && (!LIFTS[v].p || lb.includes(v))) m[k] = v; }); if (Object.keys(m).length) d.liftFl = m; }   // 每一層自己選的電梯外觀
           items.push(d); } return; }
-      items.push(i);   // 之後的東西（衣服、藏品…）原樣留著
+      items.push(dup(i));   // 之後的東西（衣服、藏品…）原樣留著
     });
     // 同一格停了兩台的，後面那台收回寄放處
     const taken = new Set(); items.forEach(v => { if (!VEH[v.key] || v.in === 'depot') return; const t = v.in + ':' + v.at; if (taken.has(t)) { v.in = 'depot'; delete v.at; } else taken.add(t); });
     // 擺著的家具：房間不在了、位子不對、跟別的疊到，一件一件檢查，不行的收回倉庫
     const tmp = { v: 1, items }; const placed = items.filter(t => FURN[t.key] && t.in !== 'depot');
-    placed.forEach(t => { t._skip = true; });
-    placed.forEach(t => { delete t._skip; const rid = t.in.slice(5), chk = canPlace(tmp, rid, t.key, t.at[0], t.at[1], t.rot, t.id); if (!chk.ok) { tmp.items = tmp.items.filter(q => q !== t); addStack(tmp.items, t.key, t.c, 1); } else t.rot = chk.rot; });
+    // canPlace 只看家的等級和同一間、前面已經放好的：每間各放一份，檢查到才放進去，不用每件都翻整座島
+    const near = new Map(), home = items.filter(t => t.key === 'house');
+    placed.forEach(t => { let sub = near.get(t.in); if (!sub) near.set(t.in, sub = { v: 1, items: home.slice() }); sub.items.push(t); const rid = t.in.slice(5), chk = canPlace(sub, rid, t.key, t.at[0], t.at[1], t.rot, t.id); if (!chk.ok) { sub.items.pop(); tmp.items = tmp.items.filter(q => q !== t); addStack(tmp.items, t.key, t.c, 1); } else t.rot = chk.rot; });
     fixHolds(tmp);
-    return { v: 1, items: tmp.items };
+    const done = { v: 1, items: tmp.items }; TIDY.add(done); return done;
   }
   // ---- 衣服、藏品的小工具 ----
   function addCloth(items, key, c, where, q) {
@@ -1086,7 +1096,15 @@ var XIAODAO_RULES_VER = '0374e1c1f3';
   const wrStacks = (s, uid) => s.items.filter(i => CLOTH[i.key] && i.in === 'wr:' + uid);
   const caseItems = (s, uid) => s.items.filter(i => COLL[i.key] && i.in === 'case:' + uid);
   // 衣櫃、展示櫃不見了（收回倉庫、賣掉、房間沒了）或裝太多：裡面的東西回倉庫
+  function holdsOk(s) {   // 先翻一遍看有沒有要收回倉庫的，通常沒有；有問題才照下面一步一步做
+    const box = new Map(), used = new Map(), inside = [];
+    for (const t of s.items) { if (t.in === 'depot') continue; if (FURN[t.key] && HOLD[t.key]) { if (box.has(t.id)) return false; box.set(t.id, HOLD[t.key]); } else if (CLOTH[t.key] || COLL[t.key]) inside.push(t); }
+    for (const t of inside) { const c = CLOTH[t.key], id = t.in.slice(c ? 3 : 5), h = box.get(id); if (!h || h.t !== (c ? 'wr' : 'case')) return false;
+      if (c) { const n = (used.get(id) || 0) + 1; if (n > h.n) return false; used.set(id, n); } else if (!(t.at >= 0 && t.at < h.n)) return false; }
+    return true;
+  }
   function fixHolds(s) {
+    if (holdsOk(s)) return;
     const ok = new Map(holders(s, 'wr').concat(holders(s, 'case')).map(i => [i.id, i]));
     s.items.filter(i => CLOTH[i.key] && i.in !== 'depot').forEach(i => { const u = ok.get(i.in.slice(3)); if (!u || HOLD[u.key].t !== 'wr') { s.items = s.items.filter(t => t !== i); addCloth(s.items, i.key, i.c, 'depot', i.qty); } });
     holders(s, 'wr').forEach(u => { const st = wrStacks(s, u.id); st.slice(HOLD[u.key].n).forEach(i => { s.items = s.items.filter(t => t !== i); addCloth(s.items, i.key, i.c, 'depot', i.qty); }); });
@@ -1167,7 +1185,7 @@ var XIAODAO_RULES_VER = '0374e1c1f3';
     return out; }
   // 掛天花板的（ceil，2026-12-15 使用者「可以，試試看」）：自己一層，只跟掛天花板的比會不會疊（可以掛在餐桌、床的正上方）；沒有旗標的家具規則完全不變
   const layerOf = k => FURN[k].kind === 'pic' ? 'pic' : (FURN[k].kind === 'rug' || FURN[k].kind === 'rugone') ? 'rug' : FURN[k].ceil ? 'ceil' : 'obj';
-  const placedIn = (s, rid) => s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid && !t._skip);
+  const placedIn = (s, rid) => { const w = 'room:' + rid; return s.items.filter(t => t.in === w && !t._skip && FURN[t.key]); };
   // 掛畫掛哪面牆：西牆 at = [-1, y]、北牆 at = [x, -1]；picAt 是沿著那面牆從第幾格開始
   const picWest = t => t.at[0] === -1 && t.at[1] >= 0;
   const picAt = t => picWest(t) ? t.at[1] : t.at[0];
@@ -1227,7 +1245,7 @@ var XIAODAO_RULES_VER = '0374e1c1f3';
         if (wet && f.float) { if (x < b[0] || y < b[1] || x + w > b[0] + b[2] || y + h > b[1] + b[3]) return { ok: false, why: `要整個放在${BLOCK_NAME[b[4]]}裡` }; continue; }   // 浮在水上的：整件都在水裡才行
         return { ok: false, why: wet ? `${BLOCK_NAME[b[4]]}只能放浮在水上的東西` : b[4] ? `這裡是${BLOCK_NAME[b[4]]}（房子附的）` : '這裡是樓梯' }; } }
     const L = layerOf(k);
-    const hit = others.find(t => { if (layerOf(t.key) !== L) return false; const [tw, th] = fpOf(t.key, t.rot); if (!(x < t.at[0] + tw && t.at[0] < x + w && y < t.at[1] + th && t.at[1] < y + h)) return false;
+    const hit = others.find(t => { const F = FURN[t.key], odd = t.rot & 1; if (!(x < t.at[0] + (odd ? F.h : F.w) && t.at[0] < x + w && y < t.at[1] + (odd ? F.w : F.h) && t.at[1] < y + h) || layerOf(t.key) !== L) return false;
       if (!f.cells && !FURN[t.key].cells) return true; return cellsOf(k, rot).some(([dx, dy]) => covers(t, x + dx, y + dy)); });   // L 形的（cells）照格子一格一格比
     if (hit) return { ok: false, why: `這裡有${FURN[hit.key].name}了` };
     return { ok: true, rot };
@@ -1364,7 +1382,7 @@ var XIAODAO_RULES_VER = '0374e1c1f3';
   // 回 { ok: true, cost, state, msg } 或 { ok: false, err }；不改原本的 state。
   function apply(s0, act, money, rng) {
     const r = apply0(s0, act, money, rng || Math.random);
-    if (r.ok && r.state) { fixHolds(r.state); try { diaryLog(r.state, act, r, Date.now()); } catch (e) { } }
+    if (r.ok && r.state) { fixHolds(r.state); try { diaryLog(r.state, act, r, Date.now()); } catch (e) { } if (KEEP[act.t]) TIDY.add(r.state); }
     return r;
   }
 
@@ -1373,7 +1391,7 @@ var XIAODAO_RULES_VER = '0374e1c1f3';
   // 存檔只放代號，字是畫面照代號寫（之後改文案不用動存檔）。只記第一次和大事，最多留 DIARY_MAX 條（舊的先丟）。
   const DIARY_MAX = 60;
   const DIARY_CODES = ['sleep1', 'nobed', 'plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests', 'thief', 'resortok', 'wall1'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章；thief：前夫的備份鑰匙（2026-12-07）
-  function diaryOf(s) { let d = s.items.find(t => t.key === 'diary'); if (!d) { d = { id: 'diary', key: 'diary', e: [], f: [] }; s.items.push(d); } if (!Array.isArray(d.e)) d.e = []; if (!Array.isArray(d.f)) d.f = []; return d; }
+  function diaryOf(s) { TIDY.delete(s); let d = s.items.find(t => t.key === 'diary'); if (!d) { d = { id: 'diary', key: 'diary', e: [], f: [] }; s.items.push(d); } if (!Array.isArray(d.e)) d.e = []; if (!Array.isArray(d.f)) d.f = []; return d; }
   // 有朋友來蓋章（拜訪小島第二階段，2026-12-05，後端 visitStamp 叫）：同一天前 3 位各寫一行 ['guest', 名字, 第幾種寫法]，
   // 第 4 位起合併成同一天一行 ['guests', 又來了幾位]（拿掉舊的那行、放到最新），不洗版。同一天同一個名字只記一次（後端也只在那天第一次蓋章時叫）
   function diaryGuest(s, now, name, v) {
@@ -1428,7 +1446,7 @@ var XIAODAO_RULES_VER = '0374e1c1f3';
     } catch (e) { }
   }
   function apply0(s0, act, money, rng) {
-    const s = clean(JSON.parse(JSON.stringify(s0)));
+    const s = TIDY.has(s0) ? dupSave(s0) : clean(s0); TIDY.delete(s);   // 下面要動手改了，記號先拿掉
     if (!act || typeof act !== 'object') return { ok: false, err: '看不懂要做什麼' };
     if (act.t === 'plot') {
       const p = Math.floor(Number(act.p)), info = plotInfo(s, p);
@@ -1657,7 +1675,7 @@ var XIAODAO_RULES_VER = '0374e1c1f3';
   const rentHourly = s => FAC_KEYS.reduce((n, k) => n + rentRate(s, k).total, 0);
   // 結算到 now（照「現在的」設施和停的車算這一段；所以改設施、停車之前要先結算）。回新的 rent，不改原本的
   function rentSettle(rent, s, now) {
-    const out = {};
+    const out = {}; s = { items: s.items.filter(t => VEH[t.key] || FAC[t.key]) };   // 每種設施都要看一遍車船，先挑出來
     FAC_KEYS.forEach(k => {
       if (!level(s, k)) return;
       const r = rentRate(s, k).total, st = rent && rent[k] ? { at: isFinite(Number(rent[k].at)) && rent[k].at !== null && rent[k].at !== '' ? Number(rent[k].at) : now, bank: Math.max(0, Number(rent[k].bank) || 0) } : { at: now, bank: 0 };
@@ -1735,7 +1753,7 @@ var XIAODAO_RULES_VER = '0374e1c1f3';
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis

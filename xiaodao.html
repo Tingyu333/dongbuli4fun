@@ -30,7 +30,7 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261218l"></script>
+    <script src="assets/xiaodao-rules.js?v=20261222a"></script>
     <script src="assets/xiaodao-draw.js?v=20261218d"></script>
     <script src="assets/xiaodao-fx.js?v=20261218d"></script>
     <script src="assets/xiaodao-room.js?v=20261218j"></script>
@@ -1359,7 +1359,8 @@
             function push(a, cost, done) { queue.push({ a, cost, done }); flush(); }
             async function flush() {
                 if (!LIVE || sending || !queue.length || rsnap || !synced) return;
-                const batch = queue.splice(0, 40); sending = true; let r = null;
+                const batch = queue.splice(0, S.items.length > 300 ? 10 : 40); sending = true;   // 東西多的島一次最多 10 件（2026-12-22：新後端一次只有 10 毫秒），沒送完的下面接著送
+                let r = null;
                 try { await Wallet.settle(); r = await Line.call({ type: 'islandAct', acts: batch.map(b => b.a), rev }); } catch (e) { }
                 sending = false;
                 if (!r) { queue.unshift(...batch); showToast('連不到後端・等一下自動再送'); clearTimeout(retryT); retryT = setTimeout(flush, 5000); return; }
@@ -1408,7 +1409,9 @@
                 Wallet.on(type => { if (type === 'server' && !queue.length && !sending) { money = Wallet.money; renderTop(); refreshUI(); } });   // 別的遊戲賺了錢：跟著變
                 Line.on(type => { if (type === 'logout') location.reload(); });
                 // 關掉頁面時還有排著沒送的：用 keepalive 送出去（收不到回覆也沒關係，下次打開會讀後端那份）
-                window.addEventListener('pagehide', () => { if (queue.length && !sending && !rsnap) { const batch = queue.splice(0, 40); Line.call({ type: 'islandAct', acts: batch.map(b => b.a), rev }, true).catch(() => { }); } });
+                //   關頁面只有這一次機會，一次送 40 件；前一批還在路上就先猜它會成功（版本號加一），猜錯後端只會不收、不會弄壞
+                window.addEventListener('pagehide', () => { if (queue.length && !rsnap) { const batch = queue.splice(0, 40); Line.call({ type: 'islandAct', acts: batch.map(b => b.a), rev: rev + (sending ? 1 : 0) }, true).catch(() => { }); } });
+                window.addEventListener('pageshow', e => { if (e.persisted) setTimeout(() => resync(true), 800); });   // 從上一頁回來（頁面沒重開）：換成後端那份
             }
 
             // ----- 上面那一列 -----
