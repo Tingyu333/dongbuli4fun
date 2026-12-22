@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<!-- 分享佈置「樣品屋」的手機樣張（2026-12-22，只是企劃用，不會上線）。房間是用網站真的畫法現場畫的，帳單也是用真的家具價錢算的。
+     在專案根目錄跑 python3 -m http.server 8000，開 http://localhost:8000/docs/plans/xiaodao-share/mock.html -->
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>樣品屋・樣張</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<script src="../../../assets/avatar.js"></script>
+<script src="../../../assets/xiaodao-rules.js"></script>
+<script src="../../../assets/xiaodao-room.js"></script>
+<script src="../../../assets/xiaodao-staff.js"></script>
+<script src="../../../assets/xiaodao-iso.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#d9d2c6;color:#4a4a4a;font-family:'Noto Sans TC',sans-serif;font-size:13px}
+.all{display:grid;grid-template-columns:375px 375px;gap:28px 24px;padding:24px;width:822px}
+h2{font:600 15px 'Noto Serif TC',serif;margin:0 0 8px;letter-spacing:.08em}
+.ph{width:375px;height:720px;background:#fcfaf8;border:1px solid #b9ae9c;display:flex;flex-direction:column;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #e6ddcf}
+.top b{font:600 16px 'Noto Serif TC',serif;letter-spacing:.15em}.top span{font-size:12px;color:#8e8070}
+.tabs{display:flex;gap:6px;padding:10px 14px 4px;overflow:hidden}.tabs i{flex:none;font-style:normal;border:1px solid #d8cdbb;padding:7px 11px;font-size:12px}.tabs i.on{background:#4a4a4a;color:#fcfaf8;border-color:#4a4a4a}
+.row{display:flex;justify-content:space-between;padding:8px 14px;font-size:12px;color:#8e8070}.row u{color:#4a4a4a;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:2px 14px}.card{border:1px solid #e0d6c6;background:#fff;padding:8px}
+.im{background:#f1ebdf;height:104px;display:flex;align-items:center;justify-content:center;overflow:hidden}.im canvas{max-width:100%;max-height:100%;image-rendering:pixelated}
+.card b{display:block;font:600 14px 'Noto Serif TC',serif;margin-top:7px}.card small{display:block;font-size:11px;color:#8e8070;margin-top:3px;line-height:1.55}.card em{font-style:normal;color:#4a4a4a;font-weight:500}
+.big{background:#2c241e;height:236px;display:flex;align-items:center;justify-content:center}.big canvas{max-width:94%;max-height:94%;image-rendering:pixelated}
+.sec{padding:10px 14px 0}.sec p{margin:0 0 6px;line-height:1.7}.ttl{font:600 17px 'Noto Serif TC',serif}
+.sw2{display:flex;border:1px solid #4a4a4a;margin:4px 0 8px}.sw2 i{flex:1;text-align:center;padding:9px 0;font-style:normal;font-size:12px}.sw2 i.on{background:#4a4a4a;color:#fcfaf8}
+.bill div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted #d8cdbb}.bill .sum{border-bottom:0;font-weight:700;font-size:16px;padding-top:9px}
+.mut{color:#8e8070;font-size:12px}.btn{display:block;text-align:center;padding:13px;border:1px solid #4a4a4a;margin-top:8px;letter-spacing:.1em}.btn.m{background:#4a4a4a;color:#fcfaf8}
+.foot{margin-top:auto;padding:8px 14px 14px;border-top:1px solid #eee5d8}.fld{border-bottom:1px solid #cbbfab;padding:8px 0;font:400 15px 'Noto Serif TC',serif}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0}.three i{font-style:normal;text-align:center;border:1px solid #d8cdbb;padding:9px 0;line-height:1.6;font-size:12px}.three i.on{border:2px solid #b33a2f;padding:8px 0}
+.seal{display:inline-block;border:1.5px solid #b33a2f;color:#b33a2f;font:600 12px 'Noto Serif TC',serif;padding:3px 6px;transform:rotate(-4deg)}
+.li{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eee5d8}.li .im{width:84px;height:58px;flex:none}.li div:last-child{flex:1;line-height:1.6}
+#perf{padding:0 24px 20px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="all">
+<section><h2>一、逛樣品屋</h2><div class="ph"><div class="top"><span>← 回房間</span><b>樣品屋</b><span id="w1"></span></div>
+<div class="tabs"><i class="on">全部</i><i>客廳</i><i>主臥</i><i>書房</i><i>廚房</i><i>買過的</i></div><div class="row"><span>只列你家有的房間</span><u>最新 ▾</u></div><div class="grid" id="list"></div></div></section>
+<section><h2>二、看一套、看帳單</h2><div class="ph"><div class="top"><span>← 樣品屋</span><b>看這一套</b><span id="w2"></span></div><div class="big" id="big"></div>
+<div class="sec"><p class="ttl" id="t2"></p><p class="mut" id="s2"></p><div class="sw2"><i class="on">缺的一起買</i><i>只用我有的</i></div><div class="bill" id="bill"></div></div>
+<div class="foot"><span class="mut">現在的客廳會先幫你收好，隨時換得回來。</span><div class="btn m" id="go"></div></div></div></section>
+<section><h2>三、把自己的拿出來分享</h2><div class="ph"><div class="top"><span>← 佈置</span><b>放進樣品屋</b><span></span></div><div class="big" id="mine"></div>
+<div class="sec"><p class="mut">這套叫什麼（10 個字）</p><div class="fld">加班的人先坐</div><p class="mut" style="margin-top:12px">設計費（別人套用時付給你）</p><div class="three" id="fee"></div><p class="mut" id="cut"></p>
+<p class="mut">展示櫃裡的藏品、衣櫃裡的衣服不會放上去。<br>放上去以後擺法不能改，名字和設計費可以改。</p></div><div class="foot"><div class="btn m">放進樣品屋</div></div></div></section>
+<section><h2>四、設計者領設計費</h2><div class="ph"><div class="top"><span>← 樣品屋</span><b>我的作品</b><span id="w4"></span></div>
+<div class="sec" style="text-align:center;padding-top:20px"><span class="seal">設計費</span><p class="ttl" style="font-size:26px;margin-top:10px" id="due"></p><p class="mut">茱莉鴨已經先抽走兩成看屋費</p><div class="btn m">領進錢包</div></div>
+<div class="sec" id="sales" style="padding-top:18px"></div></div></section>
+</div><div id="perf"></div>
+<script>
+(async () => {
+  const X = XiaodaoRules, RI = XiaodaoIso, fmt = n => '$' + n.toLocaleString('en-US'), $ = i => document.getElementById(i);
+  await Promise.all([XiaodaoRoom.load('../../../assets/xiaodao/'), RI.load('../../../assets/xiaodao/'), document.fonts.ready]);
+  X.setHouseMax(7);
+  const demo = (await (await fetch('../../../assets/xiaodao/visit-demo.json')).json()).islands;
+  // 作品 → 樣品屋：一座只有這間房間的假島，交給原本的畫法
+  const showroom = (room, lv, list, st) => ({ v: 1, items: X.fresh().items.filter(t => t.key === 'island').concat([{ id: 'f-house', key: 'house', lv, in: 'i1', at: 'house' }, { id: 'style-' + room, key: 'style', room, floor: st.floor, paper: st.paper }],
+    list.map((e, i) => ({ id: 'u' + (i + 1), key: e.k, c: e.c, in: 'room:' + room, at: e.at, rot: e.rot }))) });
+  const work = (isle, room) => ({ room, lv: X.level(isle.save, 'house'), st: X.styleOf(isle.save, room), list: X.placedIn(isle.save, room).map(t => ({ k: t.key, c: t.c, at: t.at, rot: t.rot })) });
+  const draw = (w, el, z = 1) => { const s = showroom(w.room, w.lv, w.list, w.st), fi = X.floorsOf(s).findIndex(f => f.rooms.some(r => r.id === w.room)), cv = document.createElement('canvas'); const t = performance.now(); RI.render(s, fi, w.room, { canvas: cv, z, night: false }); const ms = performance.now() - t; if (el) el.appendChild(cv); return { ms, w: cv.width, h: cv.height }; };
+  const A = demo[0], B = demo[1], price = w => w.list.reduce((n, e) => n + X.FURN[e.k].price, 0), feeOf = (w, p) => Math.round(Math.max(500, Math.min(50000, price(w) * p)) / 100) * 100;
+  const works = [[work(A, 'main'), '加班的人先坐', '茱莉鴨', .05, 12], [work(A, 'study'), '假裝有在讀書', '茱莉鴨', .1, 4], [work(B, 'main'), '剛搬來而已', '小吳鴨', 0, 7], [work(A, 'bed'), '叫不醒', '茱莉鴨', .05, 3], [work(A, 'kitchen'), '只會煮泡麵', '茱莉鴨', .1, 1], [work(B, 'bed'), '一床一燈', '小吳鴨', 0, 2]];
+  const wallet = 268400; ['w1', 'w2'].forEach(i => $(i).textContent = fmt(wallet)); $('w4').textContent = fmt(91200);
+  works.forEach(([w, n, by, p, used]) => { const c = document.createElement('div'); c.className = 'card'; c.innerHTML = `<div class="im"></div><b>${n}</b><small>${by}的${({ main: '客廳', study: '書房', bed: '主臥', kitchen: '廚房' })[w.room]}・${w.list.length} 件<br>${used} 人套用過・<em>設計費 ${p ? fmt(feeOf(w, p)) : '免費'}</em></small>`; draw(w, c.firstChild); $('list').appendChild(c); });
+  const M = works[0][0], own = M.list.slice(0, 3), buy = M.list.slice(3), bp = buy.reduce((n, e) => n + X.FURN[e.k].price, 0), fee = feeOf(M, .05), dec = (X.FLOORS[M.st.floor].p || 0) + (X.PAPERS[M.st.paper].p || 0);
+  draw(M, $('big'), 2); draw(M, $('mine'), 2); $('t2').textContent = '加班的人先坐'; $('s2').textContent = `茱莉鴨的客廳・${M.list.length} 件・你家全部擺得下`;
+  $('bill').innerHTML = `<div><span>你已經有的 ${own.length} 件</span><span>$0</span></div><div><span>要買的 ${buy.length} 件 ›</span><span>${fmt(bp)}</span></div><div><span>地板、壁紙</span><span>${dec ? fmt(dec) : '已經有了'}</span></div><div><span>設計費（只付一次）</span><span>${fmt(fee)}</span></div><div class="sum"><span>總共</span><span>${fmt(bp + dec + fee)}</span></div>`;
+  $('go').textContent = `套用，付 ${fmt(bp + dec + fee)}`;
+  $('fee').innerHTML = [[0, '免費'], [.05, '一般'], [.1, '貴一點']].map(([p, n], i) => `<i class="${i === 1 ? 'on' : ''}">${n}<br><b>${p ? fmt(feeOf(M, p)) : '$0'}</b></i>`).join(''); $('cut').textContent = `有人套用，你拿八成：${fmt(Math.floor(fee * .8))}`;
+  $('due').textContent = fmt(Math.floor(fee * .8) * 3); $('sales').innerHTML = [['小吳鴨', '今天 14:20'], ['蘋果鴨', '今天 09:05'], ['店貓', '昨天 23:41']].map(([n, t]) => `<div class="li"><div class="im"></div><div>${n} 套用了「加班的人先坐」<br><span class="mut">${t}・你拿 ${fmt(Math.floor(fee * .8))}</span></div></div>`).join('');
+  document.querySelectorAll('#sales .im').forEach(el => draw(M, el));
+  // 量速度：隨便擺 25 件、120 件
+  const fill = (n, seed) => { let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, ks = X.FURN_KEYS.filter(k => !X.FURN[k].closed && !X.FURN[k].staff), s = showroom('main', 6, [], { floor: 1, paper: 0 }); let c = 0; for (let t = 0; t < 60000 && c < n; t++) { const k = ks[Math.floor(rnd() * ks.length)], x = Math.floor(rnd() * 13), y = Math.floor(rnd() * 12), q = X.canPlace(s, 'main', k, x, y, 0); if (q.ok) { s.items.push({ id: 'u' + (++c), key: k, c: 0, in: 'room:main', at: [x, y], rot: q.rot }); } } return X.placedIn(s, 'main').map(t => ({ k: t.key, c: t.c, at: t.at, rot: t.rot })); };
+  const med = a => a.sort((x, y) => x - y)[a.length >> 1], out = []; for (const n of [25, 60]) { const ms = [], got = []; for (let i = 1; i <= 12; i++) { const l = fill(n, i * 977); got.push(l.length); ms.push(draw({ room: 'main', lv: 6, list: l, st: { floor: 1, paper: 0 } }).ms); } out.push(`目標 ${n} 件（實際 ${med(got)} 件）：第一張 ${ms[0].toFixed(1)}，中位 ${med(ms).toFixed(1)} 毫秒`); }
+  const one = draw(M); $('perf').textContent = `這台電腦即時畫一張（1 倍，${one.w}×${one.h}）：${out.join('；')}`; document.title = 'ok';
+})().catch(e => { document.getElementById('perf').textContent = '壞了：' + e.stack; });
+</script>
+</body>
+</html>
