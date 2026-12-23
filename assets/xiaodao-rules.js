@@ -772,14 +772,15 @@
         { id: 'glass', name: '溫室花園', w: 12, h: 14, noWin: 1, glass: 1, noPicN: '這面是玻璃', noPicW: '這面是玻璃', block: [[4, 6, 4, 3, 'fount']] }] },
       TW = { n: '望樓', rooms: [{ id: 'tower', name: '塔頂', w: 10, h: 10, open: 1, tower: 1, block: [[0, 0, 2, 2, 'spiral']] }] },
       GR = { n: '大宅', rooms: [{ id: 'gsuite', name: GN.gsuite, w: 10, h: 16 },
-        { id: 'grand', name: '絆之大廳', w: 20, h: 16, noWin: 1, grand: 1, galN: [1, 19], noPicN: '這面是大門和迴廊', noPicW: '這面是蓋章牆', block: [[2, 0, 4, 4, 'gstairL'], [14, 0, 4, 4, 'gstairR']] },
+        { id: 'grand', name: '絆之大廳', w: 20, h: 16, noWin: 1, grand: 1, up: 1, galN: [1, 19], noPicN: '這面是大門和迴廊', noPicW: '這面是蓋章牆', block: [[2, 0, 4, 4, 'gstairL'], [14, 0, 4, 4, 'gstairR']] },
         { id: 'den', name: '主人書房', w: 12, h: 16, den: 1, wallBlk: 1, block: [[5, 0, 2, 1, 'fire'], [9, 2, 2, 2, 'model']] }] },
       PR = { n: '棧橋', rooms: [{ id: 'pier', name: '繫船平台', w: 8, h: 16, open: 1, pier: 1, block: [[0, 0, 2, 11, 'water'], [6, 0, 2, 11, 'water'], [7, 15, 1, 1, 'moor']] }] };
-    // 客房再加（2026-12-23）：玖的望樓裡一間客房（塔頂下面一層 10×10；slit：石牆、細長的窗；旋轉樓梯跟塔頂同一格）。拾的大宅二樓 42×16：西翼客房 10×16｜交誼廳 20×16（atrium：往下看得到絆之大廳的挑空）｜東翼客房 12×16
-    const T2 = { n: '望樓', tab: 7.5, rooms: [{ id: 'guest5', name: GN.guest5, w: 10, h: 10, noWin: 1, slit: 1, block: [[0, 0, 2, 2, 'spiral']] }] },
-      G2 = { n: '大宅二樓', tab: 9.5, rooms: [{ id: 'guest6', name: GN.guest6, w: 10, h: 16 },
-        { id: 'lounge', name: '交誼廳', w: 20, h: 16, noWin: 1, lounge: 1, fixN: [[6, 14, '這裡往下是大廳']], block: [[6, 0, 8, 4, 'atrium']] },
-        { id: 'guest7', name: GN.guest7, w: 12, h: 16 }] };
+    // 客房再加（2026-12-23）：玖的望樓裡一間客房（塔頂下面一層 10×10；slit：石牆、細長的窗；旋轉樓梯跟塔頂同一格）。拾的大宅二樓 42×16：西翼客房 10×16｜交誼廳 20×16（atrium [7, 6, 6, 4]：正中間挑空，往下看得到絆之大廳的水晶燈；gwellL／R：北邊兩個角的樓梯口，接絆之大廳迴廊兩頭往上的那幾階；tallN 三扇高窗）｜東翼客房 12×16
+    //   月 lan：北牆、西牆各兩組拱頂細窗（外觀塔上的細窗；[北牆中心…, 西牆中心…]），牆腳石砌、牆角石柱、木樑，中間照壁紙；鳥 bird：北牆一扇三片大窗、窗外樹枝上兩隻鳥；花 flow：北牆兩扇窗，窗台外的花箱。noN：北牆不畫平常的窗。fixW：西牆 [起, 迄, 原因] 不能掛畫
+    const T2 = { n: '望樓', tab: 7.5, rooms: [{ id: 'guest5', name: GN.guest5, w: 10, h: 10, noWin: 1, slit: 1, lan: [[4, 8], [4, 8]], fixN: [[3, 5, '這裡是窗戶'], [7, 9, '這裡是窗戶']], fixW: [[3, 5, '這裡是窗戶'], [7, 9, '這裡是窗戶']], block: [[0, 0, 2, 2, 'spiral']] }] },
+      G2 = { n: '大宅二樓', tab: 9.5, rooms: [{ id: 'guest6', name: GN.guest6, w: 10, h: 16, noN: 1, bird: [3, 7], fixN: [[2, 8, '這裡是窗戶']] },
+        { id: 'lounge', name: '交誼廳', w: 20, h: 16, noWin: 1, lounge: 1, tallN: [[3, 5], [9, 11], [15, 17]], fixN: [[2, 6, '這裡是窗戶'], [8, 12, '這裡是窗戶'], [14, 18, '這裡是窗戶']], block: [[0, 0, 2, 1, 'gwellL'], [18, 0, 2, 1, 'gwellR'], [7, 6, 6, 4, 'atrium']] },
+        { id: 'guest7', name: GN.guest7, w: 12, h: 16, noN: 1, flow: [[2, 4], [8, 10]], fixN: [[1, 5, '這裡是窗戶'], [7, 11, '這裡是窗戶']] }] };
     ROOMS.push([F1, F2, F3, RF], [F1, F2, F3, RF, GD], [F1, F2, F3, RF, GD, AN, B1, A2], [F1, F2, F3, RF, GD, AN, B1, SW, TW, A2, T2], [F1, F2, F3, RF, GD, AN, B1, SW, TW, GR, PR, A2, T2, G2]); }
   // 分頁的順序：平常就是樓層本來的順序；有寫 tab 的插到那個位置（7.5＝排在第 7 層和第 8 層中間）。回 [樓層編號, …]
   const tabOrder = fls => fls.map((f, i) => [f.tab != null ? f.tab : i, i]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
@@ -796,7 +797,7 @@
   // 兩間相鄰的門開在共用那一段牆的中間（矮的那間深度的一半）；沒有隔壁就是自己深度的一半。屋內斜看、平面圖、掛畫擋門都用這個
   //   房間可以寫 doors: { 隔壁的 id: 第幾格 } 指定那一扇門（兩邊哪一間寫都算）；衣帽間用到（見上面）
   const doorMid = (r, nb) => { const d = !nb ? (r.eMid != null ? r.eMid : null) : r.doors && r.doors[nb.id] != null ? r.doors[nb.id] : nb.doors && nb.doors[r.id] != null ? nb.doors[r.id] : null; return d != null ? d : Math.floor(Math.min(r.h, nb ? nb.h : r.h) / 2); };
-  const BLOCK_NAME = { lift: '電梯', pool: '泳池', koi: '錦鯉池', kare: '枯山水', toko: '床之間', ro: '地爐', seats: '階梯座位', wine: '酒架', genkan: '脫鞋的地方', books: '整面書牆', fount: '噴水池', spiral: '旋轉樓梯', gstairL: '大樓梯', gstairR: '大樓梯', fire: '壁爐', model: '島的模型', water: '水', moor: '繫船柱', bstair: '樓梯', wstair: '樓梯口', atrium: '挑空', brook: '小溪', tourou: '石燈籠' };   // 玖、拾（2026-12-18）   // 點了跳「房子附的，不能搬」用；沒有種類的是樓梯
+  const BLOCK_NAME = { lift: '電梯', pool: '泳池', koi: '錦鯉池', kare: '枯山水', toko: '床之間', ro: '地爐', seats: '階梯座位', wine: '酒架', genkan: '脫鞋的地方', books: '整面書牆', fount: '噴水池', spiral: '旋轉樓梯', gstairL: '大樓梯', gstairR: '大樓梯', fire: '壁爐', model: '島的模型', water: '水', moor: '繫船柱', bstair: '樓梯', wstair: '樓梯口', gwellL: '樓梯口', gwellR: '樓梯口', atrium: '挑空', brook: '小溪', tourou: '石燈籠' };   // 玖、拾（2026-12-18）   // 點了跳「房子附的，不能搬」用；沒有種類的是樓梯
   const blockAt = (room, x, y) => (room && room.block || []).find(([bx, by, bw, bh]) => x >= bx && x < bx + bw && y >= by && y < by + bh) || null;
   // ---------- 衣服、藏品（第五批） ----------
   // 衣服：clothes.html 的 20 款（tools/xiaodao/dump_items.js → assets/xiaodao/clothes.png，colors[].d 是圖裡的位置）。一模一樣的（同款同色）疊在同一格記數量
@@ -1301,6 +1302,7 @@
       { const no = west ? room.noPicW : room.noPicN; if (no) return { ok: false, why: `${no}，沒地方掛` }; }   // 玖、拾（2026-12-18）：書牆、拱窗、玻璃、大鏡子、大門迴廊、蓋章牆
       { const fx = !west && (room.fixN || []).find(([a, b]) => p < b && a < p + f.w), was = fx && ignoreId && placedIn(s, rid).some(t => t.id === ignoreId && t.at[0] === x && t.at[1] === y);   // was：舊存檔本來就掛在那裡的不趕（那一段的暖簾就不畫）
         if (fx && !was) return { ok: false, why: `${fx[2]}，沒地方掛` }; }
+      { const fx = west && (room.fixW || []).find(([a, b]) => p < b && a < p + f.w); if (fx) return { ok: false, why: `${fx[2]}，沒地方掛` }; }
       if (!west && room.wallBlk && (room.block || []).some(([bx, by, bw]) => by === 0 && p < bx + bw && bx < p + f.w)) return { ok: false, why: '壁爐上面不能掛' };
       if (west && roomIdx(s, rid) > 0) { const fl = floorsOf(s).find(q => q.rooms.some(r2 => r2.id === rid)), mid = doorMid(room, fl.rooms[fl.rooms.findIndex(r2 => r2.id === rid) - 1]); if (y <= mid && y + f.w >= mid) return { ok: false, why: '這裡是門' }; }   // 不是第一間的西牆中間有門（1.2 格寬，跟屋內斜看的畫法一樣）
       if (others.some(t => layerOf(t.key) === 'pic' && picWest(t) === west && p < picAt(t) + FURN[t.key].w && picAt(t) < p + f.w)) return { ok: false, why: '這裡已經掛了一幅' };
@@ -1356,7 +1358,7 @@
   const furnCount = s => s.items.reduce((n, t) => n + (FURN[t.key] ? (t.in === 'depot' ? t.qty : 1) : 0), 0);
   const deco = s => s.items.find(t => t.key === 'deco') || { floors: [], papers: [] };
   // 沒換過的房間用的預設（2026-11-27 審稿，使用者同意）：廚房格子磁磚、臥室淺色木，其他木地板；壁紙都是第 0 種
-  const STYLE_NEW = { suite: [12, 19], closet: [12, 0], bath: [18, 18], roof: [2, 0], garden: [22, 0], tea: [5, 4], guest1: [5, 4], hall: [0, 4], guest2: [0, 0], theater: [21, 3], cellar: [26, 5], gym: [25, 19], library: [2, 3], banquet: [4, 2], glass: [11, 0], tower: [23, 0], gsuite: [12, 9], grand: [4, 22], den: [12, 20], pier: [23, 0], guest3: [5, 4], hall2: [0, 4], guest4: [12, 13], guest5: [2, 19], guest6: [12, 7], lounge: [4, 22], guest7: [12, 14] };   // 捌（2026-12-16）：松 榻榻米＋和紙、玄關・湯 淺色木＋和紙、竹 淺色木＋米色條紋、影音室 地毯式＋深藍、酒窖 酒窖石板＋紅磚、健身房 橡膠地墊＋清水模   // 陸、柒的新房間（2026-12-08）：海景套房人字拼＋清水模、衣帽間人字拼、主浴防滑磚＋白磁磚、頂樓深色木、庭園苔庭、茶室榻榻米＋和紙
+  const STYLE_NEW = { suite: [12, 19], closet: [12, 0], bath: [18, 18], roof: [2, 0], garden: [22, 0], tea: [5, 4], guest1: [5, 4], hall: [0, 4], guest2: [0, 0], theater: [21, 3], cellar: [26, 5], gym: [25, 19], library: [2, 3], banquet: [4, 2], glass: [11, 0], tower: [23, 0], gsuite: [12, 9], grand: [4, 22], den: [12, 20], pier: [23, 0], guest3: [5, 4], hall2: [0, 4], guest4: [12, 13], guest5: [2, 4], guest6: [7, 1], lounge: [4, 20], guest7: [1, 14] };   // 捌（2026-12-16）：松 榻榻米＋和紙、玄關・湯 淺色木＋和紙、竹 淺色木＋米色條紋、影音室 地毯式＋深藍、酒窖 酒窖石板＋紅磚、健身房 橡膠地墊＋清水模   // 陸、柒的新房間（2026-12-08）：海景套房人字拼＋清水模、衣帽間人字拼、主浴防滑磚＋白磁磚、頂樓深色木、庭園苔庭、茶室榻榻米＋和紙
   // 玖、拾（2026-12-18，企劃 lv9-10.md 第六節）：圖書室 深色木＋深藍、宴會廳 大理石＋金點、溫室花園 青石板（端午那款，預設送的不用買）、瞭望台和私人棧橋 柚木甲板、絆之大廳 大理石＋大理石牆、主人書房 人字拼＋木格柵
   const styleDefault = (s, rid) => STYLE_NEW[rid] ? { floor: STYLE_NEW[rid][0], paper: STYLE_NEW[rid][1] } : ({ floor: rid === 'kitchen' ? 3 : rid === 'bed' ? 0 : STYLE0.floor, paper: STYLE0.paper });
   const styleOf = (s, rid) => { const t = s.items.find(q => q.key === 'style' && q.room === rid); return t ? { floor: t.floor, paper: t.paper } : styleDefault(s, rid); };
