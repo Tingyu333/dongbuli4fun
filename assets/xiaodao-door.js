@@ -494,7 +494,7 @@
       box(2.3, Y1 + .1, 4.1, 5.9, 0, 3, '#7c5230'); flowers(2.45, 5.2, 3.95, 5.8, 14, 4);
       catAt(5.6, 6.5, 1.6);
       hang([11.1, 1.4], [11.1, 5.4], 16, { max: 5 });   // 東邊側院的曬衣繩（島上平房那條）
-      tree(10.9, 7.2); bush(1.2, 6.2, 3); bush(9.6, 6, 3); bush(1.4, 8.3, 2);
+      if (NT) bush(9.6, 6, 3); tree(10.9, 7.2); bush(1.2, 6.2, 3); if (!NT) bush(9.6, 6, 3); bush(1.4, 8.3, 2);
       mailbox(3.6, 8.75, 'post');
       groundLamp(5.1, 7.6); groundLamp(6.9, 8.6);
       picket(0, YD - .1, 5.2, YD - .1); picket(6.8, YD - .1, YW - .1, YD - .1); picket(YW - .1, 3, YW - .1, YD - .1);
@@ -805,10 +805,10 @@
       { const [a, b] = iso(.9, 1.7); x.save(); x.fillStyle = 'rgba(30,40,30,.2)'; x.beginPath(); x.ellipse(a + 5, b + 1, 12, 5, 0, 0, Math.PI * 2); x.fill(); x.restore();
         x.fillStyle = '#6e4528'; for (let k = 0; k < 26; k++) x.fillRect(Math.round(a + Math.sin(k / 6) * 2) - 1, Math.round(b) - k, 3, 1); x.fillStyle = '#5e3c22'; x.fillRect(Math.round(a) - 1, Math.round(b) - 14, 9, 2); x.fillRect(Math.round(a) - 9, Math.round(b) - 20, 9, 2);
         cloudPads([[.9, 1.7, 30, 9, 4], [.55, 1.65, 21, 7, 3], [1.35, 1.75, 15, 7, 3], [.95, 1.7, 37, 5, 3]]); }   // 雲朵松（三四團扁扁的雲）
-      shrub(.8, 9.7); shrub(2.1, 10.9, .9); shrub(3.7, 10.95, .8); shrub(3.7, 9.6, .9); shrub(2.3, 4.6, .7);
+      shrub(.8, 9.7); shrub(2.1, 10.9, .9); shrub(3.7, 10.95, .8); shrub(3.7, 9.6, .9); shrub(2.3, 4.6, .7); if (lv === 7 && NT && NT.season === 'spring') { shrub(7.9, 11.3, 1.15); shrub(12, 11.3, 1.15); }
       { const [a, b] = iso(5.0, 8.6); x.save(); x.fillStyle = 'rgba(30,40,30,.2)'; x.beginPath(); x.ellipse(a + 4, b + 1, 11, 4, 0, 0, Math.PI * 2); x.fill(); x.restore(); x.fillStyle = '#6e4528'; x.fillRect(Math.round(a) - 1, Math.round(b) - 14, 3, 14); x.fillRect(Math.round(a) + 1, Math.round(b) - 18, 2, 5); x.fillRect(Math.round(a) - 4, Math.round(b) - 16, 4, 2);
         [[0, -20, 7], [-8, -15, 5], [7, -24, 5]].forEach(([u, v, R2], ci) => { for (let yy = -R2 - 1; yy <= R2 + 1; yy++) for (let xx = -R2 - 1; xx <= R2 + 1; xx++) { const d = Math.hypot(xx, yy), n = hash(xx + ci * 31 + 60, yy + 60); if (d > R2 + .5 && !(d < R2 + 1.6 && n > .55)) continue;
-            P(a + u + xx, b + v + yy, d > R2 - .5 ? (n > .5 ? '#a84a26' : '#c8642f') : xx + yy < -R2 * .6 ? (n > .4 ? '#e08a4a' : '#c8642f') : xx + yy > R2 * .5 ? '#a84a26' : n > .85 ? '#e08a4a' : '#c8642f'); if (snowy && yy + (n - .5) * 3 < -R2 * (NT.snow < 1 ? .8 : .45)) P(a + u + xx, b + v + yy, xx > R2 * .3 ? NAT.pickSnow(NT).s : NAT.pickSnow(NT).w); } }); }   // 楓：三團不規則的橘紅
+            P(a + u + xx, b + v + yy, (NT ? c => NAT.mapleC(c, NT) : c => c)(d > R2 - .5 ? (n > .5 ? '#a84a26' : '#c8642f') : xx + yy < -R2 * .6 ? (n > .4 ? '#e08a4a' : '#c8642f') : xx + yy > R2 * .5 ? '#a84a26' : n > .85 ? '#e08a4a' : '#c8642f')); if (snowy && yy + (n - .5) * 3 < -R2 * (NT.snow < 1 ? .8 : .45)) P(a + u + xx, b + v + yy, xx > R2 * .3 ? NAT.pickSnow(NT).s : NAT.pickSnow(NT).w); } }); }   // 楓：三團不規則的橘紅
       yukimi(.45, 3.7); kasuga(2.35, 8.45); kasuga(1.3, 10.7);
       if (lv >= 8) { kasuga(4.2, 12.3, 1); kasuga(5.85, 12.45, 1); }   // 捌（第二輪審稿；2026-12-16 跟著竹籬門往東挪到玄關・湯正前方）：竹籬門到別館玄關的飛石兩側，各一座跟庭園一樣大的春日燈籠，晚上同一套暖黃光圈
       // 飛石：緣側 → 主屋的甲板

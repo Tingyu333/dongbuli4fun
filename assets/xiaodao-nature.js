@@ -90,7 +90,7 @@
   // ---------- 設施的圖：換季節色＋上緣自動積雪 ----------
   // 椰子樹不變（PALM：圖裡椰子樹的中心，2026-12-23 量的），下雪時頭頂一球雪
   const PALM = { house5: [[169, 26], [11, 68], [165, 70]], house6: [[188, 76], [6, 82]], house7: [[278, 76]], house8: [[278, 76]], house9: [[278, 76]], house10: [[308, 76]], garage5: [[11, 93], [183, 93]],
-    resort1: [[10, 48], [124, 52]], resort2: [[8, 26], [112, 50]], resort3: [[138, 62]], resort4: [[168, 85]], resort5: [[30, 108], [196, 108], [124, 111]], yeshi5: [[274, 67]] };
+    resort1: [[10, 48], [124, 52]], resort2: [[8, 26], [112, 50]], resort3: [[138, 62]], resort4: [[168, 85]], resort5: [[30, 108], [196, 108], [124, 111]], yeshi1: [[55, 53]], yeshi5: [[274, 68], [329, 35], [319, 45]] };
   // 房子裡面、自動算抓不到的屋頂上緣：[x0, y, x1, 厚]
   const H7 = o => [[55, 4, 95, 4], [69, 21, 85, 2], [97, 19, 110, 1], [154, 15, 164, 1], [167, 15, 177, 1], [154, 29, 164, 1], [167, 29, 177, 1], [172, 63, 180, 1], [103, 64, 130, 2]].map(([a, b, c, t]) => [a + o, b, c + o, t]);
   const ANNEX = o => [[5, 101, 132, 5], [22, 117, 117, 2], [73, 94, 83, 1]].map(([a, b, c, t]) => [a + o, b, c + o, t]);
@@ -99,10 +99,19 @@
     house4: [[102, 20, 141, 4], [68, 23, 94, 2], [57, 36, 64, 1], [81, 36, 88, 1], [52, 6, 58, 1], [106, 8, 112, 1], [116, 41, 125, 1]],
     house5: [[63, 57, 71, 1], ...[97, 110, 123, 136].flatMap(a => [[a, 8, a + 10, 1], [a, 22, a + 10, 1]])],
     house6: H7(-90).slice(3), house7: H7(0), house8: H7(0).concat(ANNEX(0)), house9: H7(0).concat(ANNEX(0)), house10: H7(30).concat(ANNEX(30), [[45, 245, 95, 4], [112, 252, 118, 1], [100, 271, 129, 1], [100, 282, 129, 1]]),
+    resort2: [[53, 34, 67, 1]], resort3: [[47, 32, 85, 2], [55, 40, 76, 1]], resort4: [[35, 61, 73, 2], [44, 70, 63, 1]], resort5: [[73, 69, 109, 2], [80, 76, 101, 1], [47, 81, 53, 1], [81, 91, 101, 1]],
     garage4: [[18, 13, 35, 1], [52, 13, 69, 1], [86, 12, 97, 1]],
   };
   // 地面鋪的（跑道、停車場、碼頭）：積薄一點
   const FLAT = /^(airfield|launchpad|dock)/;
+  // 度假村、夜市：圖裡有沙地、石板路、泳池，這些不積雪（沙地薄薄幾塊）；站在上面的東西才照上緣算
+  const WATER = new Set(['#5fb3c4', '#b6ddd4', '#d4ece6', '#e6f4f0', '#9fdce4', '#7fd3df', '#f4fcfa', '#3f93a6']);
+  const isGround = c => { const d = c[0] - c[2], l = lum(c); return (d >= 22 && d <= 80 && c[0] > c[1] && Math.abs(c[1] - (c[0] + c[2]) / 2) < 16 && l > 98 && l < 236) || WATER.has(toHex(c)); };
+  // 和風庭園的苔（柒以上）：四個苔色，後面三個是別館屋簷下的影子；範圍 [x0, y0, x1, y1]：茶室前的庭園、別館院子（屋頂花圃不算）
+  const MOSS = { '#7a9850': 1, '#88a65c': 1, '#6a8a46': 1, '#637d43': 2, '#576d39': 2, '#617742': 2, '#4c6332': 2 }, GARDEN = { house7: [[0, 0, 96, 104]], house8: [[0, 0, 96, 87], [0, 87, 140, 153]], house9: [[0, 0, 96, 87], [0, 87, 140, 156]], house10: [[30, 0, 126, 87], [30, 87, 170, 156]] };
+  // 紅楓：春天嫩紅、冬天褐，夏秋照原本；換季那幾天慢慢換
+  const MAPLE = { spring: { '#a84a26': '#b8402f', '#c8642f': '#dc6148', '#e08a4a': '#f29a80' }, winter: { '#a84a26': '#7c4a34', '#c8642f': '#9c6444', '#e08a4a': '#bd8c68' } }, isMaple = c => c in MAPLE.winter;
+  const mapleC = (c, N) => { if (!isMaple(c)) return c; const at = q => hex((MAPLE[q] || {})[c] || c); return toHex(lerp(at(N.mix.a), at(N.mix.b), N.mix.t)); };
   const imgCache = new Map();
   function img(key, im, N) {
     if (!im || !im.width) return im; const id = key + '|' + N.id; if (imgCache.has(id)) return imgCache.get(id);
@@ -110,21 +119,35 @@
     const I = x.getImageData(0, 0, W, H), d = I.data, o = Uint8ClampedArray.from(d), palms = PALM[key] || [], nearPalm = (a, b) => palms.some(([p, q]) => Math.hypot(a - p, b - q) < 12.5);
     const op = (a, b) => a >= 0 && b >= 0 && a < W && b < H && o[(b * W + a) * 4 + 3] === 255, G = new Uint8Array(W * H);
     for (let k = 0; k < W * H; k++) if (o[k * 4 + 3] === 255) { const c = [o[k * 4], o[k * 4 + 1], o[k * 4 + 2]], a = k % W, b = (k - a) / W; if (isGreen(c)) { G[k] = 1; if (nearPalm(a, b)) { G[k] = 2; continue; } const v = rgb(c, N); d[k * 4] = v[0]; d[k * 4 + 1] = v[1]; d[k * 4 + 2] = v[2]; } }
+    const garden = GARDEN[key], inG = (a, b) => !!garden && garden.some(([p, q, u, v]) => a >= p && a < u && b >= q && b < v), hexAt = k => toHex([o[k * 4], o[k * 4 + 1], o[k * 4 + 2]]);
+    if (garden) for (let k = 0; k < W * H; k++) { if (o[k * 4 + 3] !== 255 || !inG(k % W, k / W | 0)) continue; const h = hexAt(k); if (isMaple(h)) { const v = hex(mapleC(h, N)); d[k * 4] = v[0]; d[k * 4 + 1] = v[1]; d[k * 4 + 2] = v[2]; } }
     if (N.snow > 0) {
-      const S = N.snow, put = (a, b, c) => { if (!op(a, b)) return; const v = hex(c), k = (b * W + a) * 4; d[k] = v[0]; d[k + 1] = v[1]; d[k + 2] = v[2]; }, flat = FLAT.test(key), seed = key.length * 7 + key.charCodeAt(0);
+      const S = N.snow, mask = cv.snowAt = new Uint8Array(W * H), put = (a, b, c) => { if (!op(a, b)) return; const v = hex(c), k = (b * W + a) * 4; mask[b * W + a] = 1; d[k] = v[0]; d[k + 1] = v[1]; d[k + 2] = v[2]; }, flat = FLAT.test(key), seed = key.length * 7 + key.charCodeAt(0);
       const isSand = (a, b) => { const k = (b * W + a) * 4; return key === 'house1' && o[k] > 200 && o[k] - o[k + 2] > 36; }, light = (a, b) => { const k = (b * W + a) * 4; return lum([o[k], o[k + 1], o[k + 2]]) > 196; };
       const band = (a, b, th) => { if (S < 1) { if (vn(a, b, 5, seed) < .42) return; th = Math.max(1, Math.round(th * .5)); } for (let t = 0; t < th; t++) put(a, b + t, t === 0 ? SNOW.w : SNOW.m); put(a, b + th, light(a, b + th) ? SNOW.d : SNOW.s); };   // 白屋頂前面的雪，影子線深一階才看得出來
+      if (garden) for (let k = 0; k < W * H; k++) { const a = k % W, b = k / W | 0; if (o[k * 4 + 3] !== 255 || !inG(a, b)) continue; const h = MOSS[hexAt(k)], gx = a - garden[0][0]; if (!h) continue; G[k] = 3;   // 苔地的雪跟島上的草地同一套
+        if (snowN(gx + 40, b + 40) > (S < 1 ? .66 : COVER)) put(a, b, h === 2 ? GS.s : snowN(gx + 340, b) > .62 ? GS.w : GS.m); else if (S >= 1) put(a, b, '#b4bba6'); }
+      const site = /^(resort|yeshi)/.test(key);
       const wav = a => Math.round((vn(a, 3, 7, seed) - .5) * 3 + (hash(a, seed) - .5) * .9);
-      for (let a = 0; a < W; a++) for (let b = 0; b < H; b++) { if (!op(a, b) || op(a, b - 1)) continue; let L = 0; while (op(a, b + L)) L++; if (L < 4 || G[b * W + a]) { b += L; continue; }
+      if (site) siteSnow(o, G, W, H, S, put, band, wav, op);
+      else for (let a = 0; a < W; a++) for (let b = 0; b < H; b++) { if (!op(a, b) || op(a, b - 1)) continue; let L = 0; while (op(a, b + L)) L++; if (L < 4 || G[b * W + a]) { b += L; continue; }
         if (isSand(a, b)) { for (let t = 0; t < L; t++) if (isSand(a, b + t) && vn(a, b + t, 8, seed) > .66 && hash(a >> 1, b + t) > .5) put(a, b + t, '#f3efe4'); b += L; continue; }   // 帳篷的沙地：薄薄幾塊
         const base = flat ? (L >= 24 ? 2 : 1) : L >= 34 ? 4 : L >= 16 ? 3 : L >= 8 ? 2 : 1; band(a, b, Math.max(1, Math.min(L - 2, base + (base > 1 ? wav(a) : 0)))); b += L; }
       (ROOFS[key] || []).forEach(([x0, y, x1, th]) => { for (let a = x0; a <= x1; a++) band(a, y, Math.max(1, th + wav(a))); });
       if (key === 'hill') hillSnow(o, G, W, H, S, put);
-      else for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) { const k = b * W + a;
+      else if (!site) for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) { const k = b * W + a;
         if (G[k] !== 1 || !G[k + W] || !G[k + 2 * W] || G[k - W] || G[k - 2 * W] || G[k - W - 1] || G[k - W + 1] || hash(a, b + 9) < (S < 1 ? .6 : .18)) continue; put(a, b, SNOW.w); if (hash(b, a) > .45 && G[k + W]) put(a, b + 1, SNOW.m); }
       palms.forEach(([p, q]) => palmCap((a, b, c) => put(a, b, c), p, q, S));
     }
     x.putImageData(I, 0, 0); imgCache.set(id, cv); return cv;
+  }
+  function siteSnow(o, G, W, H, S, put, band, wav, op) {
+    const g = new Uint8Array(W * H); for (let k = 0; k < W * H; k++) if (o[k * 4 + 3] === 255) g[k] = G[k] ? 2 : isGround([o[k * 4], o[k * 4 + 1], o[k * 4 + 2]]) ? 1 : 0; const at = (a, b) => op(a, b) ? g[b * W + a] : 3;
+    for (let a = 0; a < W; a++) for (let b = 0; b < H; b++) { const c = at(a, b), sand = o[(b * W + a) * 4] > 200 && o[(b * W + a) * 4] - o[(b * W + a) * 4 + 2] > 36;
+      if (c === 1 && sand && vn(a, b, 8, 57) > (S < 1 ? .8 : .66) && hash(a >> 1, b) > .5) put(a, b, '#f3efe4');   // 沙地：薄薄幾塊
+      if (c === 2 && at(a, b - 1) !== 2 && G[b * W + a] === 1) { let n = 1; while (at(a, b + n) === 2) n++; if (n >= 4) for (let t = 0; t < n * (S < 1 ? .15 : .42) + (hash(a, 3) - .5) * .8; t++) put(a, b + t, t && t > n * .42 - 1 ? SNOW.s : SNOW.w); }   // 灌木：上面四成
+      if (c !== 0 || at(a, b - 1) === 0) continue; let L = 1; while (at(a, b + L) === 0) L++; if (L < 4 || at(a - 1, b) === 0 && at(a + 1, b) === 0 && at(a - 1, b - 1) === 0 && at(a + 1, b - 1) === 0) continue;   // 兩邊都有東西的縫不算上緣
+      const th = L >= 16 ? 3 : L >= 8 ? 2 : 1; band(a, b, Math.max(1, Math.min(L - 2, th + (th > 1 ? wav(a) : 0)))); }
   }
   // 功德・山：山坡一大片雪（跟草地同一個顏色），每一叢樹只蓋最上面四成
   function hillSnow(o, G, W, H, S, put) {
@@ -135,6 +158,13 @@
     for (let a = 0; a < W; a++) for (let b = 0; b < H; b++) { if (!T[b * W + a]) continue; let n = 1; while (b + n < H && T[(b + n) * W + a]) n++;   // 一直排一直排往下看：上下兩棵黏在一起的話，各蓋各的
       const each = n > 12 ? n / 2 : n; for (let t = 0; t < n; t++) { const d = t % Math.ceil(each), lim = Math.min(each, 9) * (S < 1 ? .15 : .42) + (hash(a, 3) - .5) * .8; if (n > 2 && d < lim) put(a, b + t, d >= lim - 1 && d > 0 ? SNOW.s : SNOW.w); }
       b += n; }
+  }
+  // 晚上另外疊的那一層（度假村、夜市、家的玖拾）：有雪的地方挖掉，底下染藍的雪才露得出來；燈（很亮的顆）留著。夜市不挖：晚上開市，攤子掃乾淨、燈是熱的
+  function nightImg(key, ov, N) {
+    if (!ov || !ov.width || !(N.snow > 0) || /^yeshi/.test(key)) return ov; const day = imgCache.get(key + '|' + N.id), id = key + 'n|' + N.id; if (!day || !day.snowAt || day.width !== ov.width) return ov; if (imgCache.has(id)) return imgCache.get(id);
+    const cv = document.createElement('canvas'); cv.width = ov.width; cv.height = ov.height; const x = cv.getContext('2d'); x.drawImage(ov, 0, 0); const I = x.getImageData(0, 0, cv.width, cv.height), d = I.data;
+    for (let k = 0; k < day.snowAt.length; k++) if (day.snowAt[k] && !(d[k * 4] > 235 && lum([d[k * 4], d[k * 4 + 1], d[k * 4 + 2]]) > 175)) d[k * 4 + 3] = 0;
+    x.putImageData(I, 0, 0); imgCache.set(id, cv); return cv;
   }
   // 椰子樹頂著一球雪（笑點：熱帶的樹戴雪帽）
   function palmCap(P, a, b, S) {
@@ -273,7 +303,7 @@
   // 一朵雲：四個圓疊起來、底部平，右下和底邊暗一階
   function cloud(m, a, b, s, c1, c2) { const B = [[6, 0, 6, 4.5], [14, -4, 7.5, 7.5], [22, -1, 6, 5], [28, 1.5, 4.5, 3]], A = Math.round(a), Y = Math.round(b), at = (u, v) => v <= 3.6 && B.some(([p, q, rx, ry]) => ((u - p) / rx) ** 2 + ((v - q) / ry) ** 2 <= 1);
     for (let v = Math.floor(-12 * s); v <= 4 * s; v++) for (let u = 0; u <= 33 * s; u++) { const U = u / s, V = v / s; if (!at(U, V)) continue; m.fillStyle = V > 1.8 || !at(U + 1.6, V + 1.6) ? c2 : c1; m.fillRect(A + u, Y + v, 1, 1); } }
-  function doorClouds(m, W, H, N) { const n = N.weather === 'sun' ? 2 : N.weather === 'fog' ? 0 : 5, dk = N.weather === 'rain' || N.weather === 'snow'; for (let k = 0; k < n; k++) cloud(m, (k * .23 + .04 + hash(k, 5) * .1) * W, H * (.05 + hash(5, k) * .13), .9 + hash(k, 8) * .5, dk ? '#d3dde4' : '#ffffff', dk ? '#b4c2cd' : '#d5e4ec'); }
+  function doorClouds(m, W, H, N) { const n = N.weather === 'sun' ? 2 : N.weather === 'fog' ? 0 : 5, dk = N.weather === 'rain' || N.weather === 'snow'; for (let k = 0; k < n; k++) cloud(m, (k * .23 + .04 + hash(k, 5) * .1) * W, H * (.05 + hash(5, k) * .13), .9 + hash(k, 8) * .5, dk ? '#d3dde4' : '#ffffff', dk ? '#b4c2cd' : '#b7cddc'); }
   // 春天：灌木上點幾朵花；水池漂幾片花瓣（at(u, v) 把 0～1 換成畫面上的位置）
   const BLOOM = ['#f4c4d2', '#e39db2'];
   function bloom(P, a, b, rx, ry) { for (let v = -Math.ceil(ry); v <= ry; v++) for (let u = -Math.ceil(rx); u <= rx; u++) { const e = (u / rx) ** 2 + (v / ry) ** 2, n = hash(Math.round(a + u), Math.round(b + v)); if (e > 1 || n > .74 - Math.max(0, v / ry) * .45) continue; P(Math.round(a + u), Math.round(b + v), n < .12 ? '#fdeaf0' : v + u * .4 > ry * .25 ? BLOOM[1] : BLOOM[0]); } }
@@ -285,7 +315,7 @@
     if (pal === 'bare') { const br = (u0, v0, t, len, w) => { for (let q = 0; q < len; q++) P(u0 + Math.cos(t) * q, v0 + Math.sin(t) * q, w > 1 ? '#8a6a4c' : '#a5886a', w, 1); return [u0 + Math.cos(t) * len, v0 + Math.sin(t) * len]; };
       [[-1.2, 1], [-1.95, 1], [-1.57, 1.15], [-.7, .8], [-2.45, .8]].forEach(([t, k], n) => { const e = br(a, b - 13 * s, t, 15 * s * k, 2); [-.5, .45].forEach((d, m) => { const f = br(e[0], e[1], t + d, 7 * s, 1); if (N.snow > 0) for (let q = 1; q < 6 * s; q++) P(e[0] + Math.cos(t + d) * q, e[1] + Math.sin(t + d) * q - 1, SNOW.w); }); if (N.snow > 0) for (let q = 4; q < 14 * s * k; q++) P(a + Math.cos(t) * q, b - 13 * s + Math.sin(t) * q - 1, q % 5 ? SNOW.m : SNOW.s, 2, 1); });
       for (let k = 0; k < 7; k++) P(a + (hash(k, 3) - .5) * R * 1.8, cy + (hash(3, k) - .5) * R * 1.3, '#a98f58', 2, 1); return; }
-    const c = pal ? [pal[2], pal[1], pal[0], pal[3]] : [col('#7fae58', N), col('#5e8e44', N), col('#4a7436', N), col('#9cc873', N)];
+    const c = pal ? [pal[2], pal[1], pal[0], pal[3]] : ['#7fae58', '#5e8e44', '#4a7436', '#9cc873'].map((c, k) => { const w = (N.mix.a === 'winter' ? 1 - N.mix.t : 0) + (N.mix.b === 'winter' ? N.mix.t : 0); return toHex(lerp(hex(col(c, N)), hex(['#8b9c70', '#6c8058', '#546645', '#a5b48a'][k]), w)); });   // 冬天的圓樹固定四色
     for (let yy = -Math.ceil(R); yy <= R; yy++) for (let xx = -Math.ceil(R); xx <= R; xx++) { const e = (xx * xx + yy * yy) / (R * R); if (e > 1 || hash(xx + 40, yy + 40) > .97) continue; const top = yy + xx * .3, n = (hash(xx >> 1, yy >> 1) - .5) * 4 * s;
       let k = top + n < -4 * s ? c[0] : yy + n * .6 < 4 * s ? c[1] : c[2]; if (pal && hash(xx >> 1, yy + 9) > .9) k = c[3];
       if (N.snow > 0) { const lim = (N.snow < 1 ? -8 : -1.5) * s + (vn(xx + 40 + i * 9, 0, 5, 7) - .5) * 7 * s; if (top < lim) k = top < lim - 1.6 ? (xx > R * .55 ? SNOW.s : top < -8 * s ? SNOW.w : SNOW.m) : SNOW.s; }
@@ -317,5 +347,5 @@
     if (N.weather === 'rain') { m.fillStyle = night ? 'rgba(12,18,40,.14)' : 'rgba(60,80,100,.13)'; m.fillRect(0, 0, W, H); for (let k = 0; k < 70; k++) { const a = R(k, 1) * W, b = R(k, 2) * H; m.fillStyle = night ? 'rgba(180,200,235,.4)' : 'rgba(236,245,250,.72)'; for (let q = 0; q < 7; q++) m.fillRect(Math.round(a - q / 3), Math.round(b + q), 1, 1); } }
     if (N.weather === 'snow') for (let k = 0; k < 70; k++) { m.fillStyle = night ? 'rgba(214,226,248,.85)' : '#ffffff'; const s = k % 4 === 0 ? 2 : 1; m.fillRect(Math.round(R(k, 3) * W), Math.round(R(k, 4) * H), s, s); }
     if (N.weather === 'fog') for (let k = 0; k < 4; k++) { m.fillStyle = night ? 'rgba(150,164,196,.1)' : 'rgba(240,244,244,.3)'; const y = H * (.24 + k * .06); m.fillRect(0, Math.round(y), W, Math.round(H * .05)); } }
-  root.XiaodaoNature = { today, pickSnow, col, rgb, img, ground, leftover, bloom, petals, lawnPetal, tree, cap, palmCap, treePal, SNOW, SEASONS, vn, weatherStill, LINES, SPR, sprite, snowman, fireflies, doorSky, doorClouds, doorTree, pineSnow, blobSnow, flatSnow, slopeSnow, faceSnow, grassSnow, doorWeather };
+  root.XiaodaoNature = { today, mapleC, nightImg, pickSnow, col, rgb, img, ground, leftover, bloom, petals, lawnPetal, tree, cap, palmCap, treePal, SNOW, SEASONS, vn, weatherStill, LINES, SPR, sprite, snowman, fireflies, doorSky, doorClouds, doorTree, pineSnow, blobSnow, flatSnow, slopeSnow, faceSnow, grassSnow, doorWeather };
 })(window);

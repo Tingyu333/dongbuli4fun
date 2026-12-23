@@ -98,7 +98,8 @@
   // 光暈兩層：外圈淡淡一圈＋亮的核心（燈在暗底上才跳得出來）
   function glow2(x, a, b, r, col, al) { glow(x, a, b, r, col, al * .55); glow(x, a, b, r * .35, col, Math.min(1, al * 1.6)); }
   const WARM = 'rgba(255,204,120,A)', COOL = 'rgba(150,215,235,A)';
-  function nightWorld(s, out, world) {
+  function nightWorld(s, out, world, N) {   // N：四季和天氣（2026-12-23），晚上那層圖有雪的地方要挖掉；沒給的話跟以前一樣
+    const nv = (k, im) => N && root.XiaodaoNature ? root.XiaodaoNature.nightImg(k, im, N) : im;
     const c = cv(out.W, out.H), x = c.getContext('2d'); x.imageSmoothingEnabled = false;
     x.drawImage(world, 0, 0); nightify(x, out.W, out.H);
     // 海上一片碎碎的月光（第二輪審稿：原本一條直條像拉鍊、虛線）：寬一點、零零星星、長短不一、上下淡出，不畫在能買的地和近岸
@@ -116,11 +117,11 @@
       x.globalCompositeOperation = 'lighter'; LL.forEach(([a, b2, t]) => { if (t === 'F') glow(x, r.x + a, r.y + b2, 30, WARM, .18); else { const c = LCOL[t]; if (c) glow2(x, r.x + a + 1, r.y + b2 + 1, c[2], c[0], c[3]); } });
       x.globalCompositeOperation = 'source-over'; LL.forEach(([a, b2, t]) => { const c = LCOL[t]; if (c && c[1]) { x.fillStyle = c[1]; x.fillRect(r.x + a, r.y + b2, c[4], c[5]); } }); });
     Object.keys(out.sites).forEach(k => { const im = D.IMG[k + X.level(s, k)], r = out.sites[k]; if (!im) return;
-      if (k === 'resort' || k === 'yeshi') { const ov = D.IMG[k + X.level(s, k) + 'n']; if (ov) x.drawImage(ov, r.x, r.y); return; }   // 度假村：設計圖晚上的那一層直接疊（窗、燈籠、倒影、暖簾、泳池、風呂），不用猜顏色
+      if (k === 'resort' || k === 'yeshi') { const ov = nv(k + X.level(s, k), D.IMG[k + X.level(s, k) + 'n']); if (ov) x.drawImage(ov, r.x, r.y); return; }   // 度假村：設計圖晚上的那一層直接疊（窗、燈籠、倒影、暖簾、泳池、風呂），不用猜顏色
       const L = lightsOf(im, !!(X.FAC[k].lights && X.FAC[k].lights[X.level(s, k) - 1]));
       x.globalCompositeOperation = 'lighter'; L.glows.forEach(([a, b2, rr, t]) => glow2(x, r.x + a, r.y + b2, rr, t === 'c' ? COOL : WARM, t === 'c' ? .2 : .36));
       x.globalCompositeOperation = 'source-over'; x.drawImage(L.mask, r.x, r.y);
-      if (k === 'house' && X.level(s, k) > 8) { const ov = D.IMG['house' + X.level(s, k) + 'n']; if (ov) x.drawImage(ov, r.x, r.y); } });   // 家的玖、拾（2026-12-18）：窗、天窗、圓頂、溫室另外疊晚上那層（house9n.png、house10n.png），照度假村
+      if (k === 'house' && X.level(s, k) > 8) { const ov = nv('house' + X.level(s, k), D.IMG['house' + X.level(s, k) + 'n']); if (ov) x.drawImage(ov, r.x, r.y); } });   // 家的玖、拾（2026-12-18）：窗、天窗、圓頂、溫室另外疊晚上那層（house9n.png、house10n.png），照度假村
     // 一整塊亮的窗（燈的名單裡 [x, y, 'P', 寬, 高]，2026-12-16 捌的客房・竹）：整片暖黃、比障子亮一點，中間的窗框、一道斜斜的反光；蓋在上面那層玻璃的冷光上
     Object.keys(out.sites).forEach(k => { const lv = X.level(s, k), LL = X.FAC[k].lights && X.FAC[k].lights[lv - 1], r = out.sites[k]; if (!LL) return;
       LL.forEach(([a, b2, t, w, h]) => { if (t !== 'P') return; const X0 = r.x + a, Y0 = r.y + b2; x.globalCompositeOperation = 'lighter'; glow2(x, X0 + w / 2, Y0 + h / 2, w * .9, WARM, .3); x.globalCompositeOperation = 'source-over';
@@ -184,7 +185,7 @@
     const fxs = { s, out, actors: [], hide: new Set(), parked: parked(s), smoke: [] };
     const b = D.bounds(s, 60); fxs.waves = opt.waves === false ? null : waveFrames(out, b, out.sites && out.sites.yeshi ? ['', 'n'].map(t => [D.IMG['yeshi' + X.level(s, 'yeshi') + t], out.sites.yeshi.x, out.sites.yeshi.y]) : null);
     let nightC = null;
-    fxs.night = world => nightC || (nightC = nightWorld(s, out, world));
+    fxs.night = world => nightC || (nightC = nightWorld(s, out, world, opt.nature));
     const sea = (a, b2) => { const F = out.F; if (!F) return true; const i = Math.round(a), j = Math.round(b2); if (i < 0 || j < 0 || i >= out.W || j >= out.H) return true; return F[j * out.W + i] < .44; };
 
     // 車：從車位往前開出來 → 小路開到家門口 → 停一下 → 開回來倒車入庫
