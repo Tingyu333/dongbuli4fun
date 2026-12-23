@@ -369,13 +369,16 @@
         const sw = .18 * w / .75;
         if (it.t === 'bottom') { R(t0, t1, h - 2.2, h - .2, c); R(t0, tm - .02 * w / .2, h - 9, h - 2, c); R(tm + .02 * w / .2, t1, h - 9, h - 2, sh(c, -.08)); R(t0, t1, h - 1, h - .4, sh(c, -.25)); }
         else if (it.t === 'skirt') q([L(t0 + w * .15, h - .3), L(t1 - w * .15, h - .3), L(t1 + w * .08, h - 7), L(t0 - w * .08, h - 7)], c);
+        else if (it.t === 'short') { R(t0 + w * .06, t1 - w * .06, h - 3.4, h - .2, c); R(t0 + w * .06, tm - .02 * w / .2, h - 4.6, h - 3.2, c); R(tm + .02 * w / .2, t1 - w * .06, h - 4.6, h - 3.2, sh(c, -.08)); R(t0 + w * .06, t1 - w * .06, h - 1, h - .3, sh(c, .25)); }   // 內褲、泳褲（2026-12-23）
+        else if (it.t === 'swim') { R(t0 + w * .14, t0 + w * .3, h - 2, h - .2, c); R(t1 - w * .3, t1 - w * .14, h - 2, h - .2, c); q([L(t0 + w * .12, h - 1.8), L(t1 - w * .12, h - 1.8), L(t1 - w * .12, h - 6.4), L(tm + w * .14, h - 8), L(tm - w * .14, h - 8), L(t0 + w * .12, h - 6.4)], c); }   // 連身泳衣：兩條肩帶、沒有袖子
+        else if (it.t === 'suit') { R(t0, t1, h - 8, h - .3, c); R(t0, tm - .03 * w / .2, h - 11, h - 7.8, c); R(tm + .03 * w / .2, t1, h - 11, h - 7.8, sh(c, -.08)); R(t0 - sw, t0, h - 5, h - .8, sh(c, -.06)); R(t1, t1 + sw, h - 5, h - .8, sh(c, -.12)); R(tm - w * .05, tm + w * .05, h - 7.4, h - 1.2, sh(c, -.25)); }   // 連身睡衣、布偶裝：有袖子有褲管、前面一條拉鍊
         else if (it.t === 'towel') { R(t0, t1, h - 10, h - .2, c); R(t0, t1, h - 8, h - 7, '#ffffff'); }
         else { const long = it.t === 'dress' || it.t === 'cape' || it.t === 'coat', bottom = long ? (it.t === 'coat' ? h - 9 : h - 11) : h - 7;
           if (it.t === 'dress') q([L(t0 + w * .1, h - 3), L(t1 - w * .1, h - 3), L(t1 + w * .12, bottom), L(t0 - w * .12, bottom)], c);
           else R(t0, t1, bottom, h - .3, c);
           if (it.t !== 'cape') { R(t0 - sw, t0, h - 3.5, h - .3, sh(c, -.06)); R(t1, t1 + sw, h - 3.5, h - .3, sh(c, -.12)); }
           R(t0, t1, h - .8, h - .3, sh(c, .25)); R(tm - w * .12, tm + w * .12, h - 1.2, h - .3, sh(c, -.3)); }
-        R(t1 - w * .12, t1, Math.min(h - 7, h - 2), h - .3, 'rgba(0,0,0,.08)');
+        if (it.t !== 'short' && it.t !== 'swim') R(t1 - w * .12, t1, Math.min(h - 7, h - 2), h - .3, 'rgba(0,0,0,.08)');
         [t0 + w * .15, t1 - w * .15].forEach(t => { const [a, b] = L(t, h); P(a, b - 1, '#a8845a', 1, 2); }); });
     }
     function chimney(i0, j0, i1, j1, z0, z1, col = '#a0948a') { box(i0, j0, i1, j1, z0, z1, col); top(i0 + .05, j0 + .05, i1 - .05, j1 - .05, z1, '#4a4440');

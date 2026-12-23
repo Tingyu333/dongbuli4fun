@@ -7230,7 +7230,7 @@
         else if (p.t === 'disc') shapes.push(discDraw(x, P, p));
         else if (p.t === 'rack') {   // 開放式衣桿（2026-12-09）：放進去的衣服一件件掛在桿子上（衣架、一塊衣服的顏色；上衣短、外套和連身長）
           const list2 = t.id === '_ghost' ? [] : X.wrStacks(s, t.id), cols = [];
-          list2.forEach(st => { const cl = X.CLOTH[st.key]; if (!cl) return; const cc = (cl.colors[st.c] || cl.colors[0]).sw || '#b07f50', len = cl.cat === '外套' || /連身/.test(cl.cat) ? 13 : cl.cat === '下身' ? 10 : 8; for (let q2 = 0; q2 < Math.min(st.qty || 1, 3); q2++) cols.push([cc, len]); });
+          list2.forEach(st => { const cl = X.CLOTH[st.key]; if (!cl) return; const cc = (cl.colors[st.c] || cl.colors[0]).sw || '#b07f50', len = cl.shape ? ({ coat: 13, dress: 13, suit: 13, swim: 9, short: 5 }[cl.shape] || 8) : cl.cat === '外套' || /連身/.test(cl.cat) ? 13 : cl.cat === '下身' ? 10 : 8; for (let q2 = 0; q2 < Math.min(st.qty || 1, 3); q2++) cols.push([cc, len]); });
           const n = Math.min(cols.length, p.n);
           for (let i = 0; i < n; i++) { const u = p.u0 + (i + .5) * (p.u1 - p.u0) / Math.max(n, 7), [a, c] = P(u, p.v, p.zr), A = Math.round(a), Cc = Math.round(c), [cc, len] = cols[i];
             x.fillStyle = '#5a5f63'; x.fillRect(A, Cc, 1, 1); x.fillRect(A - 2, Cc + 1, 5, 1); x.fillStyle = cc; x.fillRect(A - 2, Cc + 2, 5, len); x.fillStyle = sh(cc, -.22); x.fillRect(A + 2, Cc + 2, 1, len); x.fillStyle = sh(cc, .15); x.fillRect(A - 2, Cc + 2, 1, len - 1); }

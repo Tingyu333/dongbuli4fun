@@ -803,8 +803,36 @@
     dress3: { name: '吊帶褲', cat: '連身・和風', tier: '平價', note: '', price: 700, colors: [{ n: '丹寧', sw: '#5a7aa0', d: [275,58,24,28] },{ n: '卡其', sw: '#b8a070', d: [300,58,24,28] },{ n: '紅', sw: '#a8342a', d: [325,58,24,28] }] },
     special1: { name: '船長外套', cat: '特別款', tier: '豪華', note: '跟青江菜船長同款', price: 60000, colors: [{ n: '白', sw: '#f3f1ec', d: [350,58,24,28] }] },
     special2: { name: '國王紅披風', cat: '特別款', tier: '豪華', note: '浣熊大王同款', price: 60000, colors: [{ n: '朱', sw: '#b33a2f', d: [375,58,24,28] },{ n: '深紫', sw: '#5a3a6a', d: [400,58,24,28] }] },
+    // 第二批 20 款（2026-12-22 畫、12-23 接進來）：cloth2 還沒開賣（網頁 CLOTH2_ON、後端 CLOTH2_OPEN）；season 只有檔期買得到；shape 是曬衣繩、開放式衣桿的形狀（short 短的、swim 沒袖子、suit 連身有腿）
+    cnyc1: { name: '唐裝外套', cat: '外套', tier: '高級', note: '穿上去，小孩會來跟你要紅包', cloth2: 1, season: 'cny', shape: 'coat', price: 5000, colors: [{ n: '朱', sw: '#b8362a', d: [425,58,24,28] },{ n: '黑', sw: '#3d4246', d: [450,58,24,28] },{ n: '深藍', sw: '#2f4166', d: [475,58,24,28] }] },
+    cnyc2: { name: '旗袍', cat: '連身・和風', tier: '豪華', note: '初一穿得下，初五不一定', cloth2: 1, season: 'cny', shape: 'dress', price: 28000, colors: [{ n: '朱', sw: '#b8362a', d: [0,87,24,28] },{ n: '墨綠', sw: '#3f6a5a', d: [25,87,24,28] },{ n: '青花', sw: '#dbe4ea', d: [50,87,24,28] }] },
+    cnyc3: { name: '花布棉襖', cat: '外套', tier: '平價', note: '穿上去，手就放不下來了', cloth2: 1, season: 'cny', shape: 'coat', price: 800, colors: [{ n: '大紅', sw: '#c0392c', d: [75,87,24,28] },{ n: '桃紅', sw: '#c8567a', d: [100,87,24,28] }] },
+    cnyc4: { name: '紅包大學T', cat: '上衣', tier: '高級', note: '紅包是印上去的，別摳', cloth2: 1, season: 'cny', shape: 'top', price: 2800, colors: [{ n: '米', sw: '#e8dbc2', d: [125,87,24,28] },{ n: '黑', sw: '#3d4246', d: [150,87,24,28] },{ n: '灰', sw: '#a9aeb1', d: [175,87,24,28] }] },
+    cnyc5: { name: '大紅內褲', cat: '下身', tier: '平價', note: '今年會轉運，去年也這樣說', cloth2: 1, season: 'cny', shape: 'short', price: 300, colors: [{ n: '素面', sw: '#c0392c', d: [200,87,24,28] },{ n: '銅錢', sw: '#c9a24a', d: [225,87,24,28] },{ n: '大吉', sw: '#e8923a', d: [250,87,24,28] }] },
+    xmasc1: { name: '醜毛衣', cat: '上衣', tier: '高級', note: '阿姨織的，兩隻袖子不一樣長', cloth2: 1, season: 'xmas', shape: 'top', price: 2500, colors: [{ n: '紅', sw: '#a8342a', d: [275,87,24,28] },{ n: '綠', sw: '#4f7a3e', d: [300,87,24,28] },{ n: '藍', sw: '#45557a', d: [325,87,24,28] }] },
+    xmasc2: { name: '聖誕老人裝', cat: '外套', tier: '豪華', note: '不附鬍子', cloth2: 1, season: 'xmas', shape: 'coat', price: 25000, colors: [{ n: '朱', sw: '#b33a2f', d: [350,87,24,28] },{ n: '深綠', sw: '#46703a', d: [375,87,24,28] }] },
+    xmasc3: { name: '麋鹿連身睡衣', cat: '連身・和風', tier: '高級', note: '上廁所要整件脫', cloth2: 1, season: 'xmas', shape: 'suit', price: 4000, colors: [{ n: '鹿棕', sw: '#a5703f', d: [400,87,24,28] },{ n: '奶茶', sw: '#cfae88', d: [425,87,24,28] }] },
+    home1: { name: '格紋睡衣', cat: '居家・泳裝', tier: '平價', note: '倒垃圾也穿這套', cloth2: 1, shape: 'top', price: 700, colors: [{ n: '藍格', sw: '#5a7aa0', d: [450,87,24,28] },{ n: '紅格', sw: '#a8443a', d: [475,87,24,28] },{ n: '灰格', sw: '#8b9296', d: [0,116,24,28] }] },
+    home2: { name: '浴袍', cat: '居家・泳裝', tier: '高級', note: '27 樓的，主人還在找', cloth2: 1, shape: 'coat', price: 3500, colors: [{ n: '白', sw: '#ece9e2', d: [25,116,24,28] },{ n: '灰藍', sw: '#8fa8b8', d: [50,116,24,28] },{ n: '枯茶', sw: '#a08f7c', d: [75,116,24,28] }] },
+    home3: { name: '阿嬤牌衛生衣', cat: '居家・泳裝', tier: '平價', note: '阿嬤覺得你會冷', cloth2: 1, shape: 'top', price: 500, colors: [{ n: '駝色', sw: '#d9b391', d: [100,116,24,28] },{ n: '暗紅', sw: '#8a3f4c', d: [125,116,24,28] },{ n: '灰', sw: '#a9aeb1', d: [150,116,24,28] }] },
+    home4: { name: '泳褲', cat: '居家・泳裝', tier: '平價', note: '買的時候以為是平口的', cloth2: 1, shape: 'short', price: 400, colors: [{ n: '深藍', sw: '#2f4166', d: [175,116,24,28] },{ n: '亮黃', sw: '#e0b03c', d: [200,116,24,28] },{ n: '湖水綠', sw: '#3f93a6', d: [225,116,24,28] }] },
+    home5: { name: '連身泳衣', cat: '居家・泳裝', tier: '高級', note: '買了三年，還沒碰過水', cloth2: 1, shape: 'swim', price: 2200, colors: [{ n: '藍白條', sw: '#3d5a80', d: [250,116,24,28] },{ n: '紅點點', sw: '#b8433a', d: [275,116,24,28] },{ n: '黑', sw: '#3d4246', d: [300,116,24,28] }] },
+    home6: { name: '夏威夷襯衫', cat: '居家・泳裝', tier: '高級', note: '穿上去就下班了', cloth2: 1, shape: 'top', price: 2800, colors: [{ n: '海藍', sw: '#3f7fa0', d: [325,116,24,28] },{ n: '朱', sw: '#c0503e', d: [350,116,24,28] },{ n: '葉綠', sw: '#5e8a56', d: [375,116,24,28] }] },
+    plush1: { name: '雞塊布偶裝', cat: '布偶裝', tier: '豪華', note: '一份六塊，這是其中一塊', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#d9a044', d: [400,116,24,28] }] },
+    plush2: { name: '茱莉鴨布偶裝', cat: '布偶裝', tier: '豪華', note: '想轉頭，要整個人一起轉', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#f6f4ee', d: [425,116,24,28] }] },
+    plush3: { name: '浣熊大王布偶裝', cat: '布偶裝', tier: '豪華', note: '皇冠是塑膠的', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#9a9ca6', d: [450,116,24,28] }] },
+    plush4: { name: '青江菜船長布偶裝', cat: '布偶裝', tier: '豪華', note: '葉子太寬，進門要側身', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#d5e6a8', d: [475,116,24,28] }] },
+    plush5: { name: '坐洗部的狗布偶裝', cat: '布偶裝', tier: '豪華', note: '頭上的泡泡沖不掉', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#e6d0a4', d: [0,145,24,28] }] },
+    plush6: { name: '鼴鼠布偶裝', cat: '布偶裝', tier: '豪華', note: '穿上去什麼都看不到，很像本人', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#7a5646', d: [25,145,24,28] }] },
   };
   const CLOTH_KEYS = Object.keys(CLOTH), CLOTH_MAX = 300;
+  // 這件衣服現在買不買得到（2026-12-23）：還沒開賣的批次（cloth2）網頁、後端照開關設 closed；季節限定看檔期。買過的永遠留著
+  function clothInfo(k) {
+    const f = CLOTH[k]; if (!f) return { ok: false, err: '沒有這件' };
+    if (f.closed) return { ok: false, closed: true, err: '還沒開賣' };
+    if (f.season && !seasonOpen(f.season)) return { ok: false, err: `${SEASONS[f.season].name}限定，${SEASONS[f.season].when}才買得到` };
+    return { ok: true };
+  }
   // 藏品：collectibles.html 的 29 款，全部只能扭（使用者定的）；r 是稀有度 n 普通、r 稀有、l 傳說（assets/xiaodao/collect.png）
   const COLL = {
     c_julie: { name: '茱莉鴨', g: '公仔', r: 'r', d: [0,0,24,24] },
@@ -1597,7 +1625,7 @@
       v.in = 'depot'; delete v.at; return { ok: true, cost: 0, state: s };
     }
     if (act.t === 'buyc') {   // 買衣服：先放進擺著的衣櫃（同一格疊、或有空格的），都滿了才放倉庫
-      const k = String(act.k || ''), f = CLOTH[k]; if (!f) return { ok: false, err: '沒有這件' };
+      const k = String(act.k || ''), f = CLOTH[k], ci = clothInfo(k); if (!ci.ok) return ci;
       const c = Math.floor(Number(act.c) || 0); if (!(c >= 0 && c < f.colors.length)) return { ok: false, err: '沒有這個顏色' };
       if (clothCount(s) >= CLOTH_MAX) return { ok: false, err: `衣服最多 ${CLOTH_MAX} 件` };
       if (!(money >= f.price)) return { ok: false, err: '錢包不夠' };
@@ -1850,7 +1878,7 @@
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis

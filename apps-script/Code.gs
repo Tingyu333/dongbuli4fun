@@ -5852,6 +5852,9 @@ var SCREEN_OPEN = true;
 var STAFF_OPEN = true;
 function staffAllowed(lineId) { return STAFF_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 function screenAllowed(lineId) { return SCREEN_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 第二批衣服 20 款（2026-12-23，規則 CLOTH 裡帶 cloth2: 1）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 CLOTH2_ON 一起改
+var CLOTH2_OPEN = false;
+function cloth2Allowed(lineId) { return CLOTH2_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 // 佈置的「全部收回」（2026-12-18，規則的 clear 動作，一次把一間的家具收回倉庫）：還沒開放，只有 VISIT_TESTERS 名單的人用得了；使用者說「上線」改 true，網頁 xiaodao.html 的 CLEAR_ON 一起改
 var CLEAR_OPEN = true;   // 2026-12-18 22:39 使用者說「上線」
 function clearAllowed(lineId) { return CLEAR_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
@@ -5944,6 +5947,7 @@ function islandAct(input) {
     var houseMax = R.setHouseMax(houseMaxFor(g.lineId));   // 家最高開放到第幾階（2026-12-09）：closedFrom、電梯外觀後面十款、陸柒的家具和地板壁紙
     { var scrShut = !screenAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].screen) R.FURN[k].closed = scrShut; }); }
     { var stShut = !staffAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].staff || R.FURN[k].staffGear) R.FURN[k].closed = stShut; }); }
+    { var c2Shut = !cloth2Allowed(g.lineId); R.CLOTH_KEYS.forEach(function (k) { if (R.CLOTH[k].cloth2) R.CLOTH[k].closed = c2Shut; }); }
     { var s3Shut = visitTesters().indexOf(playerKey(g.lineId)) < 0; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].set3) R.FURN[k].closed = s3Shut; R.FURN[k].colors.forEach(function (cc) { if (cc.set3) cc.closed = s3Shut; }); }); }   // 還沒上線的成套家具（rules 裡還有 set3: 1 的）：只有試玩名單買得到（2026-12-15）；上線的那件把 set3 拿掉   // 雇員還沒開放：規則的 furnInfo 回「還沒開賣」（已經買的照常擺、賣）   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
     var results = [], stop = -1, err = '', got = 0, spentNow = 0, logs = [];   // logs：小島帳本（2026-12-08）這次要記的列，最後一次寫進 IslandLog
     for (var i = 0; i < acts.length; i++) {

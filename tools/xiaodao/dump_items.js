@@ -16,6 +16,12 @@ const pack = `function pack(tiles) { const MAXW = 512; let x = 0, y = 0, rowH = 
       cols.forEach(([cn, col, sub, pat]) => { it.colors.push({ n: cn, sw: col, d: tiles.push(garment(shape, det, col, sub, pat)) - 1 }); });
       items.push(it);
     }));
+    // 第二批（2026-12-22）：接在全部舊款後面，舊的位置才不會變；key、說明、價錢、季節寫在 CLOTHES2，色點有第 5 欄就用第 5 欄
+    CLOTHES2.forEach(([key, name, cat, tier, season, price, note, det, cols]) => {
+      const it = { key, cat, name, tier, season, price, note, two: 1, colors: [] };
+      cols.forEach(([cn, col, sub, pat, sw]) => { it.colors.push({ n: cn, sw: sw || col, d: tiles.push(garment2(det, col, sub, pat)) - 1 }); });
+      items.push(it);
+    });
     const P = pack(tiles); items.forEach(it => it.colors.forEach(c => { c.d = P.rects[c.d]; }));
     return { items, url: P.url };
   }, pack);
