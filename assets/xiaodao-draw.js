@@ -20,6 +20,13 @@
     stake: '#9a6a40', stakeHi: '#b98552', stakeLo: '#7c5230', rope: '#c9b48a', cloth: '#b33a2f', dirtSpeck: '#c9b48a',
   };
   const LV = K.lv;
+  // 四季和天氣（2026-12-23）：render() 有給 opt.nature 的時候，畫之前把色票的綠色換成那個季節的，畫完換回來；沒給的話一顆都不差
+  let NAT = null; const NA = () => root.XiaodaoNature;
+  function seasonK(N) { const k0 = Object.assign({}, K), lv0 = LV.map(a => a.slice()), mc = c => typeof c === 'string' ? NA().col(c, N) : c, wet = N.weather === 'rain';
+    Object.keys(K).forEach(k => { if (typeof K[k] === 'string' && !/^palm/.test(k)) K[k] = mc(K[k]); }); LV.forEach((a, i) => a.forEach((c, j) => { LV[i][j] = mc(c); }));
+    if (wet) { K.sand = '#cdb988'; K.sand2 = '#bea671'; K.sand3 = '#d9c79b'; }   // 雨天沙灘深一階
+    if (N.season === 'winter') K.flower = N.snow >= 1 ? [LV[0][0], LV[0][1], LV[0][2]] : [LV[0][0], LV[0][1], '#d9d3c4'];   // 冬天沒有花
+    NAT = N; return () => { Object.assign(K, k0); LV.forEach((a, i) => a.forEach((c, j) => { LV[i][j] = lv0[i][j]; })); NAT = null; }; }
   // ---------- 像素陣列 ----------
   const colCache = new Map();
   function rgba(c) {
@@ -142,6 +149,7 @@
       id++; }
   }
   function tree(B, a, b, r) {
+    if (NAT) return NA().tree(B, a, b, r, NAT, K);
     for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r) B.P(a + xx + 3, b + yy + 3, K.shadow);
     B.circ(a, b, r, K.leaf2); B.circ(a - 1, b - 1, r - 1, K.leaf1); B.circ(a - 2, b - 2, Math.max(1, r - 3), K.leaf3); B.P(a - r / 2, b - r / 2, K.leafHi); B.P(a - r / 2 + 1, b - r / 2, K.leafHi);
     for (let i = 0; i < r * 2; i++) { const t = hash(a + i, b) * TAU, rr = hash(b, a + i) * r, cx = Math.cos(t), cy = Math.sin(t); B.P(a + cx * rr, b + cy * rr, cx + cy < 0 ? K.leaf3 : K.leaf2); }
@@ -150,6 +158,7 @@
   function shrub(B, a, b, r) {
     for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r) B.P(a + xx + 2, b + yy + 2, K.shadow);
     B.circ(a, b, r, K.leaf1); B.circ(a - 1, b - 1, Math.max(1, r - 1), K.leaf3); B.P(a + r - 1, b + 1, K.leaf2);
+    if (NAT && NAT.snow > 0) NA().cap(B, a, b, r, NAT.snow);
   }
   // 椰子樹（沙灘偶爾一棵，接上別墅、展示車廊的度假感）：六片葉子、尾巴往下垂
   function palm(B, a, b) {
@@ -157,6 +166,7 @@
     for (let k = 0; k < 6; k++) { const t = k / 6 * TAU + .3, nx = -Math.sin(t), ny = Math.cos(t); for (let q = 2; q < 10; q++) { const u = a + Math.cos(t) * q, v = b + Math.sin(t) * q + (q > 6 ? (q - 6) * .6 : 0), wd = q < 4 ? 0 : q < 8 ? 1 : 0;
       for (let z = -wd; z <= wd; z++) B.P(u + nx * z, v + ny * z, z === wd && wd ? K.palmLo : z === -wd && wd ? K.palmHi : K.palm1); } }
     B.circ(a, b, 1, K.trunk); B.P(a - 1, b - 1, K.trunkHi);
+    if (NAT && NAT.snow > 0) NA().palmCap((u, v, c) => B.P(u, v, c), a, b, NAT.snow);   // 椰子樹頂著一球雪
   }
   // 大石頭：大小 2～4、亮點 2 顆、影子往右下 2 顆；偶爾兩三顆擠在一起
   function boulder(B, a, q, r) {   // 扁一點、底下平一點；本色、右下一彎暗面、左上亮（2026-11-26：原本一顆顆一樣的灰圓像硬幣）
@@ -165,6 +175,7 @@
     for (let v = -ry; v <= ry; v++) for (let u = -r; u <= r; u++) { if (!inE(u, v, r, ry)) continue; const dark = !inE(u + 1, v + 1, r, ry), lit = !inE(u - 1, v - 1, r, ry);
       B.P(a + u, q + v, dark ? K.stone2 : lit ? K.stone3 : K.stone); }
     B.P(a - Math.ceil(r / 2), q - Math.ceil(ry / 2), K.stoneHi); B.P(a - Math.ceil(r / 2) + 1, q - Math.ceil(ry / 2), K.stoneHi); if (hash(a, q) > .6) B.P(a + 1, q - ry, K.leaf3);
+    if (NAT && NAT.snow > 0) NA().cap(B, a, q, ry, NAT.snow);
   }
   function forest(B, T, occ, seed) {
     const W = B.W, H = B.H, trees = [];
@@ -286,6 +297,7 @@
       if (kind === 'stone') { if (edge) c = side ? '#ece6dc' : '#9a9286'; else if (Math.abs(d) > hw - 2.2) c = side ? '#d8d1c4' : '#b3ab9e'; else c = ti % 6 === 0 ? '#b3ab9e' : (hash(Math.floor(t / 6), Math.floor(d + 9)) > .7 ? '#d6cfc2' : '#c9c2b4');
         if (edge && ti % 12 === 0) c = side ? '#f6f2ea' : '#857d71'; }
       else { if (edge) c = ti % 7 === 0 ? '#5e3c22' : side ? '#b98552' : '#7c5230'; else c = ti % 3 === 0 ? '#7c5230' : hash(Math.floor(t / 3), 5) > .6 ? '#a8784a' : '#9a6a40'; }
+      if (NAT && NAT.snow > 0 && !edge && (Math.abs(d) > hw - 2.3 || hash(ti >> 1, Math.floor(d + 9)) > .8) && hash(ti, Math.floor(d + 30)) < NAT.snow * .85) c = side ? '#ffffff' : '#dfe8f1';   // 橋面兩側積雪，中間掃過
       B.P(u, v, c); }
     if (kind !== 'stone') for (let t = t0 + 6; t < t1 - 3; t += 14) [-1, 1].forEach(sg => { const u = Math.round(x1 + ux * t + nx * (hw + 1) * sg), v = Math.round(y1 + uy * t + ny * (hw + 1) * sg); if (water(u, v)) { B.P(u, v, '#5e3c22'); B.P(u + 1, v + 1, 'rgba(20,40,50,.28)'); } });   // 木樁
     return [t0, t1].map(t => [x1 + ux * t + nx * (hw + 3), y1 + uy * t + ny * (hw + 3)]);   // 兩頭橋頭旁邊（放路燈）
@@ -337,7 +349,8 @@
     if (stone) m.forEach((e, k) => { if (e > 0) return; const x = k % B.W, y = (k - x) / B.W, q = (y + 1) * B.W + x + 1, o = m.get(q); if (o === undefined || o > 0) B.P(x + 1, y + 1, K.shadow); });
   }
   // 路燈（白天也畫；夜裡 xiaodao-fx.js 只把燈頭點亮、加光暈）：柱子 2×3、燈頭 2×2、右下影子
-  function lampPost(B, a, b) { a = Math.round(a); b = Math.round(b); B.R(a + 2, b - 1, 2, 2, K.shadow); B.R(a, b - 3, 2, 3, K.lampPost); B.P(a, b - 3, '#9a8e82'); B.R(a - 1, b - 6, 4, 1, '#8e8070'); B.R(a, b - 5, 2, 2, K.lampHead); B.P(a + 1, b - 4, '#cfc6b6'); }   // 燈柱灰一點、上面一片燈罩（第二輪：深色燈柱在手機上像一排螞蟻）
+  function lampPost(B, a, b) { lampPost0(B, a, b); if (NAT && NAT.snow > 0) B.R(Math.round(a) - 1, Math.round(b) - 7, 4, 1, '#ffffff'); }
+  function lampPost0(B, a, b) { a = Math.round(a); b = Math.round(b); B.R(a + 2, b - 1, 2, 2, K.shadow); B.R(a, b - 3, 2, 3, K.lampPost); B.P(a, b - 3, '#9a8e82'); B.R(a - 1, b - 6, 4, 1, '#8e8070'); B.R(a, b - 5, 2, 2, K.lampHead); B.P(a + 1, b - 4, '#cfc6b6'); }   // 燈柱灰一點、上面一片燈罩（第二輪：深色燈柱在手機上像一排螞蟻）
   // 工地記號（2026-11-26：取代畫面上的白色虛線框）：四角木樁（樁頂綁朱色布條）、樁跟樁之間在自己的陸地上拉麻繩、地上零星的土點
   // 工地的範圍：度假村圍到第伍階那麼大（一開始就看得到最後有多大）；其他設施是第一階
   const siteRect = k => X.rect(k, X.FAC[k].site === 'max' ? X.FAC[k].levels.length : 1);
@@ -379,7 +392,8 @@
   }
 
   // 畫整座島 → { canvas, buyable: [地塊], sites: { 設施: 圖的範圍 }, paths, F: 離岸遠近（給浪用） }；opt.noVeh 不畫停著的車船（第六批改由 xiaodao-fx.js 每張畫，才能開走）
-  function render(s, opt = {}) {
+  function render(s, opt = {}) { const off = opt.nature && NA() ? seasonK(opt.nature) : null; try { return render0(s, opt); } finally { if (off) off(); } }
+  function render0(s, opt) {
     const Wd = X.world(), GW = X.GW, own = new Set(X.island(s).plots), seed = 37;
     const land = new Uint8Array(GW * X.GH); for (let k = 0; k < land.length; k++) land[k] = Wd.id[k] >= 0 && own.has(Wd.id[k]) ? 1 : 0;
     const B = new Buf(WW, HH), occ = new Uint8Array(WW * HH);
@@ -414,6 +428,7 @@
     if (HILL) { const [cx, cy, rx, ry] = HILL[0]; for (let v = Math.max(0, Math.floor(cy - ry * 1.3)); v < Math.min(HH, cy + ry * 1.3); v++) for (let u = Math.max(0, Math.floor(cx - rx * 1.3)); u < Math.min(WW, cx + rx * 1.3); u++) if (((u - cx) / rx) ** 2 + ((v - cy) / ry) ** 2 < 1.5) occ[v * WW + u] = 1; }   // 山底下和外圈整平、不長樹（梯田的石邊在山前就收掉）
     ISL = X.ISLET && own.has(Wd.islet) ? [X.ISLET[0], X.ISLET[1], X.ISLET[2] - 3] : null;
     const T = terrain(B, land, occ, seed);
+    if (NAT) NA().ground(B, T, NAT, occ);
     // 地塊記號另外一層（out.marks，透明底；2026-11-26 島本身審稿）：夜裡疊在夜景上面、不會被夜色染成暗紅褐。
     // 自己的地之間不畫分界（買了就是自己的）；能買的地裡面淡淡一層淺灘色（「買下來島會長到這裡」）＋虛線；鎖放在這次會買的那幾格裡
     const buyable = []; for (let p = 0; p < Wd.P; p++) if (X.plotInfo(s, p).ok) buyable.push(p);
@@ -454,7 +469,7 @@
     const mk = opt.marks || document.createElement('canvas'); mk.width = WW; mk.height = HH; mk.getContext('2d').putImageData(new ImageData(M.d, WW, HH), 0, 0);
     const xbulbs = [];   // 聖誕（opt.xmas）：屋簷的燈泡、門口小樹的燈，晚上 xiaodao-fx.js 再亮一層
     built.slice().sort((a, b) => (sites[a].y + sites[a].h) - (sites[b].y + sites[b].h)).forEach(k => {
-      const im = IMG[k + X.level(s, k)], r = sites[k]; if (im) x.drawImage(im, r.x, r.y);
+      const im = IMG[k + X.level(s, k)], r = sites[k]; if (im) x.drawImage(NAT ? NA().img(k + X.level(s, k), im, NAT) : im, r.x, r.y);
       // 家的玖、拾（2026-12-18）：主屋、別館照捌的表掛（拾的圖往西多 30 顆，方框跟著往右挪回捌的位置）
       const hlv0 = X.level(s, 'house'), hlv = k === 'house' && hlv0 > 8 ? 8 : hlv0, hr = k === 'house' && hlv0 > 8 ? Object.assign({}, r, { x: r.x + r.w - 290 }) : r;
       if (opt.xmas && k === 'house' && im) xmasHouse(x, im, hr, doorOf('house', hlv0), xbulbs, hlv);
@@ -468,7 +483,7 @@
       // 平房的曬衣繩：晾你有的衣服（最多四件；設計圖原本那四塊的位置和大小）。
       // 2026-11-26：沒有衣服就連桿子和繩子都不畫（只剩一條線像斷掉的電線），有衣服才在這裡畫。
       // 座標是設計圖 house-stages.html 的，圖從設計圖的 (30, 18) 開始裁（tools/xiaodao/sprites.json 的 house3 ox／oy）
-      if (k === 'house' && X.level(s, k) === 3 && X.CLOTH) {
+      if (k === 'house' && X.level(s, k) === 3 && X.CLOTH && !(NAT && (NAT.weather === 'rain' || NAT.weather === 'snow'))) {   // 下雨、下雪天衣服收起來
         const mine = s.items.filter(i => X.CLOTH[i.key] && i.qty > 0).sort((a, b) => (a.key + a.c).localeCompare(b.key + b.c)).slice(0, 4);
         const OX = 30, OY = 18;
         if (mine.length) {

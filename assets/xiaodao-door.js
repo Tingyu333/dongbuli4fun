@@ -195,10 +195,13 @@
     const off = document.createElement('canvas'); off.width = W; off.height = H;
     let x = off.getContext('2d'); x.imageSmoothingEnabled = false;   // 院子和房子都先畫在一倍的透明底上，最後放大貼過去
     let koiIso = null, DXI = 0; const iso = (i, j, zz = 0) => [OX + (i + DXI - j) * TW, OY + (i + DXI + j) * TH - zz];   // DXI：柒的主屋整棟往東挪（西邊是庭園）
-    const q = (pts, col) => poly(x, pts, col);
-    const P = (a, b, col, w = 1, h = 1) => { x.fillStyle = col; x.fillRect(Math.round(a), Math.round(b), w, h); };
-    const top = (i0, j0, i1, j1, zz, col) => q([iso(i0, j0, zz), iso(i1, j0, zz), iso(i1, j1, zz), iso(i0, j1, zz)], col);
-    const box = (i0, j0, i1, j1, z0, z1, col, cR) => { q([iso(i0, j1, z0), iso(i1, j1, z0), iso(i1, j1, z1), iso(i0, j1, z1)], col); q([iso(i1, j0, z0), iso(i1, j1, z0), iso(i1, j1, z1), iso(i1, j0, z1)], cR || sh(col, -.16)); top(i0, j0, i1, j1, z1, sh(col, .14)); };
+    // 四季和天氣（opt.nature，2026-12-23）：綠色換成那個季節的，屋頂、樹籬、樹頂積雪；沒給的話跟以前一顆不差
+    const NT = opt.nature && root.XiaodaoNature ? { ...opt.nature, night: !!opt.night } : null, NAT = root.XiaodaoNature, snowy = !!NT && NT.snow > 0; let keepC = 0;   // keepC：椰子樹、屋頂不換色
+    const nc = c => NT && !keepC ? NAT.col(c, NT) : c;
+    const q = (pts, col) => poly(x, pts, nc(col));
+    const P = (a, b, col, w = 1, h = 1) => { x.fillStyle = nc(col); x.fillRect(Math.round(a), Math.round(b), w, h); };
+    const top = (i0, j0, i1, j1, zz, col) => { q([iso(i0, j0, zz), iso(i1, j0, zz), iso(i1, j1, zz), iso(i0, j1, zz)], col); if (snowy && zz >= 24 && (i1 - i0) * (j1 - j0) > 2.4 && !/#000|#9ccbd8|#f6dc9a/.test(col)) snowTop(i0, j0, i1, j1, zz, .5); }, snowTop = (i0, j0, i1, j1, zz, cv2) => { if (snowy) NAT.flatSnow(x, iso, TW, TH, i0, j0, i1, j1, zz, NT, cv2); };
+    const box = (i0, j0, i1, j1, z0, z1, col, cR) => { q([iso(i0, j1, z0), iso(i1, j1, z0), iso(i1, j1, z1), iso(i0, j1, z1)], col); q([iso(i1, j0, z0), iso(i1, j1, z0), iso(i1, j1, z1), iso(i1, j0, z1)], cR || sh(col, -.16)); top(i0, j0, i1, j1, z1, sh(col, .14)); if (snowy && z1 >= 15 && (i1 - i0) * (j1 - j0) >= .1 && !(z1 >= 24 && (i1 - i0) * (j1 - j0) > 2.4)) snowTop(i0, j0, i1, j1, z1); };
     const onY = Y => (i, zz) => iso(i, Y, zz), onX = X => (j, zz) => iso(X, j, zz);
     const rect = (at, a0, a1, z0, z1, col) => q([at(a0, z0), at(a1, z0), at(a1, z1), at(a0, z1)], col);
     const emit = [], spots = {}, roofs = [];
@@ -210,13 +213,15 @@
     main.fillStyle = '#000'; main.fillRect(0, 0, W * z, H * z); main.setTransform(z, 0, 0, z, 0, 0);
     const sky = main.createLinearGradient(0, 0, 0, H);
     if (night) { sky.addColorStop(0, '#141a30'); sky.addColorStop(1, '#232a44'); } else { sky.addColorStop(0, '#dbe9ee'); sky.addColorStop(1, '#f1ece2'); }
-    main.fillStyle = sky; main.fillRect(0, 0, W, H);
-    if (night) for (let k = 0; k < 50; k++) { main.fillStyle = hash(k, k) > .7 ? '#f4eed8' : '#8f96b8'; main.fillRect(Math.round(hash(k, 1) * W), Math.round(hash(2, k) * H * .45), 1, 1); }
+    const nsky = NT && NAT.doorSky(NT, night); if (nsky) { const g2 = main.createLinearGradient(0, 0, 0, H); g2.addColorStop(0, nsky[0]); g2.addColorStop(1, nsky[1]); main.fillStyle = g2; } else main.fillStyle = sky;
+    main.fillRect(0, 0, W, H);
+    if (NT && (!night ? true : NT.weather !== 'sun')) { if (!night) NAT.doorClouds(main, W, H, NT); }
+    else if (night) for (let k = 0; k < 50; k++) { main.fillStyle = hash(k, k) > .7 ? '#f4eed8' : '#8f96b8'; main.fillRect(Math.round(hash(k, 1) * W), Math.round(hash(2, k) * H * .45), 1, 1); }
     else [[.12, .1], [.78, .07], [.88, .17]].forEach(([a, b]) => { const px = Math.round(a * W), py = Math.round(b * H); main.fillStyle = '#ffffff'; main.fillRect(px, py, 18, 4); main.fillRect(px + 4, py - 3, 10, 3); main.fillStyle = '#e8f1f4'; main.fillRect(px, py + 3, 18, 1); });
     if (lv >= 5) {   // 遠方的海
       const sy = Math.round(H * .42); main.fillStyle = night ? '#1b2a4a' : '#4fbcd0'; main.fillRect(0, sy, W, H - sy); main.fillStyle = night ? '#26385e' : '#9ee6dc'; main.fillRect(0, sy, W, 2);
-      for (let k = 0; k < 40; k++) { main.fillStyle = night ? 'rgba(200,215,255,.5)' : 'rgba(255,255,255,.8)'; main.fillRect(Math.round(hash(k, 9) * W), sy + 4 + Math.round(hash(9, k) * (H - sy - 4)), 3, 1); }
-      if (night) { const mx = Math.round(CROP ? CROP[0] + (CROP[2] - CROP[0]) * .82 : W * .82), my = Math.round(CROP ? CROP[1] + 6 : H * .12); main.fillStyle = '#f6efc9'; main.fillRect(mx, my, 5, 5); for (let k = 0; k < 8; k++) { main.fillStyle = 'rgba(246,239,201,.5)'; main.fillRect(mx - 3 + (k % 2) * 3, Math.max(sy, CROP ? CROP[1] + 8 : 0) + 3 + k * 4, 8 - (k % 3), 1); } }
+      for (let k = 0; k < (NT && (NT.weather === 'rain' || NT.weather === 'snow') ? 14 : 40); k++) { main.fillStyle = night ? 'rgba(200,215,255,.5)' : 'rgba(255,255,255,.8)'; main.fillRect(Math.round(hash(k, 9) * W), sy + 4 + Math.round(hash(9, k) * (H - sy - 4)), 3, 1); }
+      if (night && !(NT && NT.weather !== 'sun')) { const mx = Math.round(CROP ? CROP[0] + (CROP[2] - CROP[0]) * .82 : W * .82), my = Math.round(CROP ? CROP[1] + 6 : H * .12); main.fillStyle = '#f6efc9'; main.fillRect(mx, my, 5, 5); for (let k = 0; k < 8; k++) { main.fillStyle = 'rgba(246,239,201,.5)'; main.fillRect(mx - 3 + (k % 2) * 3, Math.max(sy, CROP ? CROP[1] + 8 : 0) + 3 + k * 4, 8 - (k % 3), 1); } }
     }
 
     // ---------- 底座、草地 ----------
@@ -227,7 +232,7 @@
         if (i < 0 || j < 0 || i >= YW || j >= YD) continue;
         const h0 = hash(px, py), h1 = hash(px >> 2, py >> 1); let col = h1 > .55 ? '#8fbf62' : '#86b65a'; if (h0 > .9) col = '#a6cf74'; else if (h0 < .07) col = '#6f9e48';
         if (lv === 1 && hash(px >> 1, py) > .8) col = '#7aa94f';
-        const k = (py * W + px) * 4, [r, g, bb] = hex(col); d[k] = r; d[k + 1] = g; d[k + 2] = bb; d[k + 3] = 255; }
+        if (NT) { col = (lv < 8 || j < 12.2) && NAT.grassSnow(px, py, NT) || nc(col); } const k = (py * W + px) * 4, [r, g, bb] = hex(col); d[k] = r; d[k + 1] = g; d[k + 2] = bb; d[k + 3] = 255; }
       x.putImageData(img, 0, 0); }
 
     if (lv >= 8) {   // 捌：前面多的 4 格（j 12～16）：西半邊（i 0～6）是別館的苔地；東半邊是內灣（第一輪審稿：不畫底座，海直接接到後面的海）：一條沙灘、再過去是海
@@ -239,6 +244,7 @@
       q([iso(BI + .3, J0 + .7), iso(YW, J0 + .7), iso(YW, J0 + .85), iso(BI + .35, J0 + .85)], night ? '#3d6aa0' : '#9ee6dc');
       top(.3, J0, 9.4, YD - .3, .15, '#7a9850'); for (let k = 0; k < 190; k++) { const [a, b] = iso(.3 + hash(k, 43) * 9.1, J0 + hash(43, k) * (YD - J0 - .4), .15); P(a, b, hash(k, 5) > .5 ? '#88a65c' : '#6a8a46', 2, 1); }
       if (lv >= 10) { top(.3, 21.3, 9.6, YD - .3, .16, '#86b65a'); for (let k = 0; k < 220; k++) { const [a, b] = iso(.3 + hash(k, 91) * 9.3, 21.3 + hash(91, k) * (YD - 21.7), .16); P(a, b, hash(k, 6) > .5 ? '#9cc56c' : '#76a64e', 2, 1); } }   // 拾：大宅那塊地是修剪過的草坪（比別館的苔地亮）
+      snowTop(.3, J0, 9.4, YD - .3, .15, .44);
       YD = 12;   // 之後的庭園、主屋照柒的 12 格深畫
     }
     // ---------- 共用的小東西 ----------
@@ -248,14 +254,18 @@
     function dirt(i0, i1, j0, j1) { top(i0, j0, i1, j1, .2, '#b8956a'); for (let k = 0; k < 30; k++) { const [a, b] = iso(i0 + hash(k, 2) * (i1 - i0), j0 + hash(2, k) * (j1 - j0), .2); P(a, b, hash(k, 7) > .5 ? '#a5835a' : '#c9a77c'); } }
     function tree(i, j, kind = 'round', s = 1) { const [a, b] = iso(i, j);
       x.save(); x.fillStyle = 'rgba(30,40,30,.2)'; x.beginPath(); x.ellipse(a + 4, b + 1, 10 * s, 4 * s, 0, 0, Math.PI * 2); x.fill(); x.restore();
-      if (kind === 'palm') { for (let k = 0; k < 30 * s; k++) { const t = k / (30 * s); P(a + Math.sin(t * 1.6) * 5 * s, b - k, k % 4 === 0 ? '#8a6a48' : '#a8845a', 2, 1); }
-        const tx = a + Math.sin(1.6) * 5 * s, ty = b - 30 * s; [[-1, 0], [1, 0], [-.7, .5], [.7, .5], [0, -.6], [-.4, -.4], [.4, -.4]].forEach(([u, v]) => { for (let k = 0; k < 13 * s; k++) { const px = tx + u * k, py = ty + v * k + (k * k) / (12 * s); P(px, py, k > 9 ? '#5e8e44' : '#4a7436', 2, 2); } }); P(tx - 1, ty, '#7a5a38', 3, 3); return; }
-      if (kind === 'pine') { x.fillStyle = '#6e4528'; x.fillRect(a - 1, b - 6, 3, 6); for (let k = 0; k < 4; k++) { const w = (10 - k * 2) * s, yy = b - 6 - k * 7 * s; for (let r = 0; r < 9 * s; r++) { const ww = Math.round(w * (r / (9 * s))); P(a - ww, yy - 9 * s + r, r < 3 ? '#4f7a3e' : '#3b5e2e', ww * 2 + 1, 1); } } return; }
+      if (NT && kind === 'round') { x.fillStyle = '#6e4528'; x.fillRect(a - 1, b - 14 * s, 3, 14 * s); x.fillStyle = '#8a5a36'; x.fillRect(a - 1, b - 14 * s, 1, 14 * s); NAT.doorTree(P, a, b, s, NT, i, j); return; }
+      if (kind === 'palm') { keepC++; for (let k = 0; k < 30 * s; k++) { const t = k / (30 * s); P(a + Math.sin(t * 1.6) * 5 * s, b - k, k % 4 === 0 ? '#8a6a48' : '#a8845a', 2, 1); }
+        const tx = a + Math.sin(1.6) * 5 * s, ty = b - 30 * s; [[-1, 0], [1, 0], [-.7, .5], [.7, .5], [0, -.6], [-.4, -.4], [.4, -.4]].forEach(([u, v]) => { for (let k = 0; k < 13 * s; k++) { const px = tx + u * k, py = ty + v * k + (k * k) / (12 * s); P(px, py, k > 9 ? '#5e8e44' : '#4a7436', 2, 2); } }); P(tx - 1, ty, '#7a5a38', 3, 3); keepC--;
+        if (snowy) { const cp = NT.snow < 1 ? [[-2, 2]] : [[-6, 2], [-5, 4], [-4, 5], [-3, 6], [-2, 6], [-1, 5]]; cp.forEach(([v, w], n) => { for (let u = -w; u <= w; u++) P(tx + u, ty + v, n === cp.length - 1 || u > w - 2 ? NAT.pickSnow(NT).s : v < -4 || u < -w + 2 ? NAT.pickSnow(NT).w : NAT.pickSnow(NT).m); }); }   // 椰子樹頂著一球雪
+        return; }
+      if (kind === 'pine') { x.fillStyle = '#6e4528'; x.fillRect(a - 1, b - 6, 3, 6); for (let k = 0; k < 4; k++) { const w = (10 - k * 2) * s, yy = b - 6 - k * 7 * s; for (let r = 0; r < 9 * s; r++) { const ww = Math.round(w * (r / (9 * s))); P(a - ww, yy - 9 * s + r, r < 3 ? '#4f7a3e' : '#3b5e2e', ww * 2 + 1, 1); } } if (snowy) NAT.pineSnow(P, a, b, s, NT); return; }
       x.fillStyle = '#6e4528'; x.fillRect(a - 1, b - 14 * s, 3, 14 * s); x.fillStyle = '#8a5a36'; x.fillRect(a - 1, b - 14 * s, 1, 14 * s);
       const R = 12 * s; for (let yy = -R; yy <= R; yy++) for (let xx = -R; xx <= R; xx++) { const e = (xx * xx + yy * yy) / (R * R); if (e > 1 || hash(xx + 40, yy + 40) > .97) continue; P(a + xx, b - 26 * s + yy, yy + xx * .3 < -4 * s ? '#7fae58' : yy < 4 * s ? '#5e8e44' : '#4a7436'); } }
-    function bush(i, j, r = 3, col = '#5e8e44', zz = 0) { const [a, b] = iso(i, j, zz); for (let yy = -r; yy <= 1; yy++) for (let xx = -r - 2; xx <= r + 2; xx++) if (xx * xx / ((r + 2) * (r + 2)) + yy * yy / (r * r) <= 1) P(a + xx, b - 2 + yy, yy < -r / 2 ? sh(col, .2) : col); }
+    function bush(i, j, r = 3, col = '#5e8e44', zz = 0) { const [a, b] = iso(i, j, zz); for (let yy = -r; yy <= 1; yy++) for (let xx = -r - 2; xx <= r + 2; xx++) if (xx * xx / ((r + 2) * (r + 2)) + yy * yy / (r * r) <= 1) P(a + xx, b - 2 + yy, yy < -r / 2 ? sh(col, .2) : col); if (snowy) NAT.blobSnow(P, a, b, r, NT); }
     // 花（2026-11-27 審稿：原本單顆的點像糖粉）：一叢一叢，葉子墊底、三朵 2×2 的花頭，左上亮一顆
     function flowers(i0, j0, i1, j1, n = 14, zz = 3) { const COL = [['#e46a5c', '#f2958a'], ['#f2c14e', '#f8dc8a'], ['#f5f0e6', '#ffffff'], ['#c49ae0', '#dcc0f0']];
+      if (NT && NT.season === 'winter') { for (let k = 0; k < Math.ceil(n / 3); k++) { const i = i0 + .15 + hash(k, 5) * (i1 - i0 - .3), j = j0 + .1 + hash(5, k) * (j1 - j0 - .2), [a, b] = iso(i, j, zz); P(a - 3, b - 1, '#6d7a5c', 7, 2); P(a - 2, b - 2, snowy ? '#ffffff' : '#8a957a', 5, 1); } return; }   // 冬天花圃只剩葉子
       for (let k = 0; k < Math.ceil(n / 3); k++) { const i = i0 + .15 + hash(k, 5) * (i1 - i0 - .3), j = j0 + .1 + hash(5, k) * (j1 - j0 - .2), [a, b] = iso(i, j, zz), c = COL[k % 4];
         P(a - 3, b - 1, '#4f7a3e', 7, 2); P(a - 2, b - 2, '#5e8e44', 5, 1);
         [[-3, -4], [1, -4], [-1, -6]].forEach(([u, v]) => { P(a + u, b + v, c[0], 2, 2); P(a + u, b + v, c[1]); }); } }
@@ -270,7 +280,7 @@
     function hedge(i0, j0, i1, j1) { box(i0, j0, i1, j1, 0, 7, '#4f7a3e', '#3f6532'); q([iso(i0, j1, 0), iso(i1, j1, 0), iso(i1, j1, 1.2), iso(i0, j1, 1.2)], '#3f6532'); q([iso(i1, j0, 0), iso(i1, j1, 0), iso(i1, j1, 1.2), iso(i1, j0, 1.2)], '#33552a');
       // 頂面一片一片的葉子：亮的在左上
       for (let k = 0; k < (i1 - i0) * (j1 - j0) * 40 + 10; k++) { const u = hash(k, 3), v = hash(3, k), [a, b] = iso(i0 + u * (i1 - i0), j0 + v * (j1 - j0), 7); P(a, b, u + v < .7 ? '#7fae58' : hash(k, 9) > .5 ? '#6e9a53' : '#5e8a47', 2, 1); }
-      for (let k = 0; k < (i1 - i0 + j1 - j0) * 6; k++) { const t = hash(k, 13), [a, b] = iso(i0 + t * (i1 - i0), j1, 2 + hash(13, k) * 4); P(a, b, '#5e8a47'); } }
+      for (let k = 0; k < (i1 - i0 + j1 - j0) * 6; k++) { const t = hash(k, 13), [a, b] = iso(i0 + t * (i1 - i0), j1, 2 + hash(13, k) * 4); P(a, b, '#5e8a47'); } snowTop(i0, j0, i1, j1, 7, .8); }
     // 信箱側邊的朱色小旗：豎起來（一支桿子＋頂上一面旗）／放下來（橫躺、暗一點）
     function sideFlag(si, j, z0) {
       if (flagDom) { box(si, j + .1, si + .07, j + .17, z0, z0 + 10, '#7c5230'); flagAt = iso(si + .035, j + .135, z0 + 10); }   // 明信片：只畫桿子，旗面網頁另外疊一張（會晃、會「啪」地豎起來）
@@ -338,7 +348,7 @@
     }
     // 人字屋頂：屋脊沿著 x，正面那片看得到（一排一排瓦）、東邊的山牆三角形
     function gable(X0, X1, Y0, Y1, wallH, ridgeH, col, wallCol, wallKind, o = {}) {
-      const RO = o.ro || .3, RY = (Y0 + Y1) / 2, eave = wallH - 3;
+      const RO = o.ro || .3, RY = (Y0 + Y1) / 2, eave = wallH - 3; keepC++;
       // 山牆三角形（東邊）
       q([iso(X1, Y0 - RO * 0, wallH), iso(X1, Y1, wallH), iso(X1, RY, ridgeH)], sh(wallCol, -.12));
       if (wallKind === 'plank' || wallKind === 'log') for (let zz = wallH + 3; zz < ridgeH - 2; zz += 3) { const t = (zz - wallH) / (ridgeH - wallH), a0 = Y0 + t * (Y1 - Y0) / 2, a1 = Y1 - t * (Y1 - Y0) / 2; q([iso(X1, a0, zz), iso(X1, a1, zz), iso(X1, a1, zz + .6), iso(X1, a0, zz + .6)], sh(wallCol, -.2)); }
@@ -354,10 +364,11 @@
       q([iso(X1 + RO, RY, ridgeH), iso(X1 + RO, Y1 + RO, eave), iso(X1 + RO, Y1 + RO, eave - 2), iso(X1 + RO, RY, ridgeH - 2)], sh(col, -.38));
       q([iso(X1 + RO, Y0 - RO, eave), iso(X1 + RO, RY, ridgeH), iso(X1 + RO, RY, ridgeH - 2), iso(X1 + RO, Y0 - RO, eave - 2)], sh(col, -.38));
       q([iso(X0 - RO, RY - .1, ridgeH + 1.5), iso(X1 + RO, RY - .1, ridgeH + 1.5), iso(X1 + RO, RY + .1, ridgeH), iso(X0 - RO, RY + .1, ridgeH)], sh(col, -.3));
+      keepC--; if (snowy) NAT.slopeSnow(x, iso, X0 - RO, X1 + RO, RY, ridgeH, Y1 + RO, eave, NT);
     }
     // 曬衣繩：A、B 兩根柱子（posts = false 就不畫柱子，例如掛在陽台欄杆上），h 是繩子多高；衣服照 clothes 一件一件掛
     // clothes：[{ t: 'top'|'coat'|'bottom'|'skirt'|'dress'|'cape'|'towel', c: 色 }]；沒有就空著（跟島上平房的曬衣繩一樣）
-    const CLOTHES = opt.clothes || [];
+    const CLOTHES = NT && (NT.weather === 'rain' || NT.weather === 'snow') ? [] : opt.clothes || [];   // 下雨、下雪天衣服收起來
     function hang(A, B, h, o = {}) {
       const L = (t, zz) => iso(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, zz), len = Math.hypot(B[0] - A[0], B[1] - A[1]);
       if (o.posts !== false) [A, B].forEach(([i, j]) => { box(i - .06, j - .06, i + .06, j + .06, o.z0 || 0, h + 1, '#8a6a48'); box(i - .25, j - .04, i + .25, j + .04, h, h + 1, '#8a6a48'); });
@@ -400,6 +411,7 @@
       // 東邊那片斜面（朝 +x，背光）＋縫線
       q([iso(XC, Y0 - .2, RH), iso(XC, Y1 + .2, RH), iso(X1 + .2, Y1 + .2, 0), iso(X1 + .2, Y0 - .2, 0)], '#c9b88f');
       for (let t = .2; t < 1; t += .2) { const jj = Y0 + (Y1 - Y0) * t; q([iso(XC, jj, RH), iso(XC, jj + .05, RH), iso(X1 + .2, jj + .05, 0), iso(X1 + .2, jj, 0)], '#b8a67d'); }
+      if (snowy) NAT.faceSnow(x, iso(XC, Y1 + .2, RH), iso(XC, Y0 - .2, RH), iso(X1 + .2, Y0 - .2, 0), iso(X1 + .2, Y1 + .2, 0), NT, .3, false);   // 帳篷：雪積在脊上、滑到底邊
       // 前面的三角形（朝 +y，受光）
       q([iso(X0 - .2, Y1 + .2, 0), iso(X1 + .2, Y1 + .2, 0), iso(XC, Y1 + .2, RH)], '#e2d3ae');
       // 門口（裡面暗：帆布的暗色，不用黑）＋往兩邊綁起來的門簾
@@ -705,6 +717,7 @@
       const masked = (f, add, cut) => { const tc = document.createElement('canvas'); tc.width = W; tc.height = H; const L0 = x; x = tc.getContext('2d'); f(); if (houseMask) { x.globalCompositeOperation = 'destination-out'; x.drawImage(houseMask, 0, 0); } if (cut && dayPix) { const im = x.getImageData(0, 0, W, H), d = im.data; for (let k = 0; k < d.length; k += 4) { if (!d[k + 3]) continue; const c = (dayPix[k] << 16) | (dayPix[k + 1] << 8) | dayPix[k + 2]; if (c !== 0xf6f0e0 && c !== 0xa8845a) d[k + 3] = 0; } x.putImageData(im, 0, 0); } x = L0; x.save(); if (add) x.globalCompositeOperation = 'lighter'; x.drawImage(tc, 0, 0, W, H); x.restore(); };   // 障子：白天那一顆不是障子的紙或木格（被屋簷、走廊、主屋蓋住）就不亮
       const litG = (f, cut) => lit.push(['fn', () => masked(f, false, cut)]), emitG = f => emit.push(() => masked(f));
       top(GW0, .3, GW1, YD - .5, .15, '#7a9850'); for (let k = 0; k < 260; k++) { const [a, b] = iso(GW0 + hash(k, 41) * (GW1 - GW0), .3 + hash(41, k) * (YD - .8), .15); P(a, b, hash(k, 3) > .5 ? '#88a65c' : '#6a8a46', 2, 1); }   // 苔
+      snowTop(GW0, .3, GW1, YD - .5, .15, .44);
       const ST = { hi: '#c3bcb0', lit: '#b5ad9f', mid: '#8b8377', dk: '#6f685e', ln: '#4f4a42' };
       // 一顆直立、不規則的石頭（左上亮、右下暗、深色描邊，底下長苔）
       const rockUp = (i, j, w, h, sd, moss, round) => { const [a, b] = iso(i, j, .2); x.save(); x.fillStyle = 'rgba(30,40,30,.22)'; x.beginPath(); x.ellipse(a + 4, b + 1, w + 3, (w + 3) / 2, 0, 0, Math.PI * 2); x.fill(); x.restore();
@@ -714,7 +727,7 @@
       // 雲朵修剪的灌木／松（樹的色票：深 #4a6634、本色 #5d7c43、亮 #7a9a55、最亮 #9cb96f）
       const cloudPads = (pads, trunk) => { if (trunk) { const [i, j, hz] = trunk, [a, b] = iso(i, j); x.fillStyle = '#6e4528'; x.fillRect(Math.round(a) - 1, Math.round(b) - hz, 3, hz); x.fillStyle = '#8a5a36'; x.fillRect(Math.round(a) - 1, Math.round(b) - hz, 1, hz); }
         pads.forEach(([i, j, zz, rx, ry]) => { const [a, b] = iso(i, j, zz); for (let v = -ry; v <= ry; v++) for (let u = -rx; u <= rx; u++) { const e = u * u / (rx * rx) + v * v / (ry * ry); if (e > 1) continue; const n = hash(u + a | 0, v + b | 0);
-            P(a + u, b + v, e > .75 ? (v > 0 || u > 0 ? '#34482a' : '#4a6634') : v < -ry * .2 && u < rx * .3 ? (n > .6 ? '#9cb96f' : '#7a9a55') : n > .85 ? '#7a9a55' : '#5d7c43'); } }); };
+            P(a + u, b + v, e > .75 ? (v > 0 || u > 0 ? '#34482a' : '#4a6634') : v < -ry * .2 && u < rx * .3 ? (n > .6 ? '#9cb96f' : '#7a9a55') : n > .85 ? '#7a9a55' : '#5d7c43'); if (snowy && v + (n - .5) * 2 < -ry * (NT.snow < 1 ? .7 : .2)) P(a + u, b + v, u > rx * .4 ? NAT.pickSnow(NT).s : NAT.pickSnow(NT).w); } }); };
       const shrub = (i, j, s = 1) => { const [a, b] = iso(i, j); x.save(); x.fillStyle = 'rgba(30,40,30,.2)'; x.beginPath(); x.ellipse(a + 3, b + 1, 8 * s, 3.5 * s, 0, 0, Math.PI * 2); x.fill(); x.restore(); cloudPads([[i, j, 4 * s, Math.round(7 * s), Math.round(4 * s)], [i - .15, j + .05, 9 * s, Math.round(5 * s), Math.round(3 * s)]]); };
       // ---------- 石燈籠：雪見（寬寬的笠、矮，池邊）、春日（高、六角笠＋寶珠）；晚上火袋跟路燈一樣的暖光 ----------
       const lanternLight = (i, j, zz, big) => { if (!night) return; emitG(() => { const [a, b] = iso(i, j, zz), [ga, gb] = iso(i, j, 0); [[a, b, big ? 8 : 6, .26, 1], [ga, gb, big ? 24 : 15, big ? .42 : .36, .5]].forEach(([u, v, r, al, sy]) => { x.save(); x.translate(u, v); x.scale(1, sy); const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(255,176,88,${al})`); g.addColorStop(.55, `rgba(255,176,88,${al * .45})`); g.addColorStop(1, 'rgba(255,176,88,0)'); x.fillStyle = g; x.fillRect(-r, -r, r * 2, r * 2); x.restore(); }); }); litG(() => { const [a, b] = iso(i, j, zz); P(a - 1, b - 1, '#ffd98a', 2, 2); }); };   // 柒第一輪審稿：原本太白太大、院子像起霧，改成跟屋內一樣暖黃、中心不白、半徑小一半
@@ -731,7 +744,7 @@
       { const K0 = T1, K1 = 6.5, L0 = 1.55, L1 = 2.25; box(K0, L0, K1, L1, 0, 2, '#a8784a', '#8a5a36'); for (let i = K0 + .2; i < K1; i += .25) q([iso(i, L0, 2), iso(i + .03, L0, 2), iso(i + .03, L1, 2), iso(i, L1, 2)], '#8a5a36');
         [[K0 + .5, L1], [K1 - .1, L1], [K0 + .5, L0], [K1 - .1, L0]].forEach(([i, j]) => box(i - .05, j - .05, i + .05, j + .05, 2, 13, '#5e3c22'));
         q([iso(K0, L0 - .15, 13), iso(K1, L0 - .15, 13), iso(K1, (L0 + L1) / 2, 16), iso(K0, (L0 + L1) / 2, 16)], '#4f575e'); q([iso(K0, (L0 + L1) / 2, 16), iso(K1, (L0 + L1) / 2, 16), iso(K1, L1 + .15, 13), iso(K0, L1 + .15, 13)], '#6b747c');
-        q([iso(K0, L1 + .15, 13), iso(K1, L1 + .15, 13), iso(K1, L1 + .15, 12), iso(K0, L1 + .15, 12)], '#3f4850'); roofs.push([iso(K0, L0 - .15, 13), iso(K1, L0 - .15, 13), iso(K1, (L0 + L1) / 2, 17), iso(K1, L1 + .15, 13), iso(K0, L1 + .15, 13)]); }
+        q([iso(K0, L1 + .15, 13), iso(K1, L1 + .15, 13), iso(K1, L1 + .15, 12), iso(K0, L1 + .15, 12)], '#3f4850'); if (snowy) NAT.faceSnow(x, iso(K0, (L0 + L1) / 2, 16), iso(K1, (L0 + L1) / 2, 16), iso(K1, L1 + .15, 13), iso(K0, L1 + .15, 13), NT, .5, false); roofs.push([iso(K0, L0 - .15, 13), iso(K1, L0 - .15, 13), iso(K1, (L0 + L1) / 2, 17), iso(K1, L1 + .15, 13), iso(K0, L1 + .15, 13)]); }
       shadow(T0, U0, T1, U1, 1.2);
       box(T0 - .1, U0 - .1, T1 + .1, U1 + .1, 0, 2, '#7c5230', '#6e4528');
       siding(onY(U1), T0, T1, 2, WH, '#efe7d4'); siding(onX(T1), U0, U1, 2, WH, '#e2d8c2');
@@ -757,6 +770,7 @@
         [[RY - .32, RZ - 3.2], [RY + .32, RZ - 3.2]].forEach(([j, zz]) => { const n = 6; for (let k = 0; k <= n; k++) { const jj = j + (RY - j) * k / n, z2 = zz + (RZ - zz) * k / n, [a, b] = iso(rR, jj, z2); P(a, b, '#5e3c22'); } });
         q([iso(rL, RY - .06, RZ + 1.2), iso(rR, RY - .06, RZ + 1.2), iso(rR, RY + .06, RZ), iso(rL, RY + .06, RZ)], '#3f4850');   // 屋脊
         q([iso(T0 - RO, U1 + RO, EV), iso(T1 + RO, U1 + RO, EV), iso(T1 + RO, U1 + RO, ER), iso(T0 - RO, U1 + RO, ER)], '#3f4850'); q([iso(T1 + RO, U0 - RO, EV), iso(T1 + RO, U1 + RO, EV), iso(T1 + RO, U1 + RO, ER), iso(T1 + RO, U0 - RO, ER)], '#363e45');   // 屋簷的厚度
+        if (snowy) { NAT.faceSnow(x, iso(rR, RY, RZ), iso(rR, RY, RZ), iso(T1 + RO, U1 + RO, EV), iso(T1 + RO, U0 - RO, EV), NT, .16); NAT.faceSnow(x, iso(rL, RY, RZ + 1), iso(rR, RY, RZ + 1), iso(T1 + RO, U1 + RO, EV), iso(T0 - RO, U1 + RO, EV), NT); }
         roofs.push([iso(T0 - RO, U0 - RO, EV), iso(T1 + RO, U0 - RO, EV), iso(T1 + RO, U1 + RO, EV), iso(T0 - RO, U1 + RO, EV), iso(rL, RY, RZ + 2)], [iso(T0 - RO, U1 + RO, EV + 1), iso(T1 + RO, U1 + RO, EV + 1), iso(rR, RY, RZ + 2), iso(rL, RY, RZ + 2)]); }
       // 蹲踞（洗手缽）：圓石缽、裡面的水一點亮光、竹筒（筧）從後面伸過來、前面一塊前石
       { const i = 2.35, j = 3.55; box(i - .3, j - .3, i + .3, j + .3, 0, 3, ST.mid, ST.dk); top(i - .3, j - .3, i + .3, j - .22, 3, ST.hi); top(i - .3, j - .3, i - .22, j + .3, 3, ST.hi);
@@ -791,7 +805,7 @@
       shrub(.8, 9.7); shrub(2.1, 10.9, .9); shrub(3.7, 10.95, .8); shrub(3.7, 9.6, .9); shrub(2.3, 4.6, .7);
       { const [a, b] = iso(5.0, 8.6); x.save(); x.fillStyle = 'rgba(30,40,30,.2)'; x.beginPath(); x.ellipse(a + 4, b + 1, 11, 4, 0, 0, Math.PI * 2); x.fill(); x.restore(); x.fillStyle = '#6e4528'; x.fillRect(Math.round(a) - 1, Math.round(b) - 14, 3, 14); x.fillRect(Math.round(a) + 1, Math.round(b) - 18, 2, 5); x.fillRect(Math.round(a) - 4, Math.round(b) - 16, 4, 2);
         [[0, -20, 7], [-8, -15, 5], [7, -24, 5]].forEach(([u, v, R2], ci) => { for (let yy = -R2 - 1; yy <= R2 + 1; yy++) for (let xx = -R2 - 1; xx <= R2 + 1; xx++) { const d = Math.hypot(xx, yy), n = hash(xx + ci * 31 + 60, yy + 60); if (d > R2 + .5 && !(d < R2 + 1.6 && n > .55)) continue;
-            P(a + u + xx, b + v + yy, d > R2 - .5 ? (n > .5 ? '#a84a26' : '#c8642f') : xx + yy < -R2 * .6 ? (n > .4 ? '#e08a4a' : '#c8642f') : xx + yy > R2 * .5 ? '#a84a26' : n > .85 ? '#e08a4a' : '#c8642f'); } }); }   // 楓：三團不規則的橘紅
+            P(a + u + xx, b + v + yy, d > R2 - .5 ? (n > .5 ? '#a84a26' : '#c8642f') : xx + yy < -R2 * .6 ? (n > .4 ? '#e08a4a' : '#c8642f') : xx + yy > R2 * .5 ? '#a84a26' : n > .85 ? '#e08a4a' : '#c8642f'); if (snowy && yy + (n - .5) * 3 < -R2 * (NT.snow < 1 ? .8 : .45)) P(a + u + xx, b + v + yy, xx > R2 * .3 ? NAT.pickSnow(NT).s : NAT.pickSnow(NT).w); } }); }   // 楓：三團不規則的橘紅
       yukimi(.45, 3.7); kasuga(2.35, 8.45); kasuga(1.3, 10.7);
       if (lv >= 8) { kasuga(4.2, 12.3, 1); kasuga(5.85, 12.45, 1); }   // 捌（第二輪審稿；2026-12-16 跟著竹籬門往東挪到玄關・湯正前方）：竹籬門到別館玄關的飛石兩側，各一座跟庭園一樣大的春日燈籠，晚上同一套暖黃光圈
       // 飛石：緣側 → 主屋的甲板
@@ -836,7 +850,8 @@
           q([iso(rR, RY - .28, RZ - 3), iso(rR, RY + .28, RZ - 3), iso(rR, RY, RZ)], '#efe7d4'); q([iso(rR, RY - .28, RZ - 3), iso(rR, RY + .28, RZ - 3), iso(rR, RY + .28, RZ - 3.6), iso(rR, RY - .28, RZ - 3.6)], '#5e3c22');
           q([iso(rL, RY - .06, RZ + 1.2), iso(rR, RY - .06, RZ + 1.2), iso(rR, RY + .06, RZ), iso(rL, RY + .06, RZ)], '#3f4850');
           q([iso(T0 - RO, U1 + RO, EV), iso(T1 + RO, U1 + RO, EV), iso(T1 + RO, U1 + RO, ER), iso(T0 - RO, U1 + RO, ER)], '#3f4850'); q([iso(T1 + RO, U0 - RO, EV), iso(T1 + RO, U1 + RO, EV), iso(T1 + RO, U1 + RO, ER), iso(T1 + RO, U0 - RO, ER)], '#363e45');
-          roofs.push([iso(T0 - RO, U0 - RO, EV), iso(T1 + RO, U0 - RO, EV), iso(T1 + RO, U1 + RO, EV), iso(T0 - RO, U1 + RO, EV), iso(rL, RY, RZ + 2)], [iso(T0 - RO, U1 + RO, EV + 1), iso(T1 + RO, U1 + RO, EV + 1), iso(rR, RY, RZ + 2), iso(rL, RY, RZ + 2)]); }
+          if (snowy) { NAT.faceSnow(x, iso(rR, RY, RZ), iso(rR, RY, RZ), iso(T1 + RO, U1 + RO, EV), iso(T1 + RO, U0 - RO, EV), NT, .16); NAT.faceSnow(x, iso(rL, RY, RZ + 1), iso(rR, RY, RZ + 1), iso(T1 + RO, U1 + RO, EV), iso(T0 - RO, U1 + RO, EV), NT); }
+        roofs.push([iso(T0 - RO, U0 - RO, EV), iso(T1 + RO, U0 - RO, EV), iso(T1 + RO, U1 + RO, EV), iso(T0 - RO, U1 + RO, EV), iso(rL, RY, RZ + 2)], [iso(T0 - RO, U1 + RO, EV + 1), iso(T1 + RO, U1 + RO, EV + 1), iso(rR, RY, RZ + 2), iso(rL, RY, RZ + 2)]); }
         shrub(.5, 16.15, .7); shrub(8.95, 16.2, .6);
         { const SI = 9.4, SE = lv >= 10 ? 21.5 : lv >= 9 ? 21.9 : 17; box(SI - .15, 11.95, SI + .2, SE, 0, 3.6, '#a39b8e', '#8b8377', '#bdb6aa'); for (let j = 12.1; j < SE; j += .42) { const [a, b] = iso(SI + .2, j, 1.8); P(a, b, '#6f685e', 1, 1); const [c2, d2] = iso(SI + .2, j + .2, 3); P(c2, d2, '#6f685e', 1, 1); } q([iso(SI + .2, 11.95, 1.8), iso(SI + .2, SE, 1.8), iso(SI + .2, SE, 1.5), iso(SI + .2, 11.95, 1.5)], '#8b8377'); }   // 海堤靠別館這段改成矮石垣（沿別館院子的東邊到最前面）
       }
@@ -903,7 +918,7 @@
           q([iso(A1, B0, WZ), iso(A1, B1, WZ), iso(A1, MB, RZ2)], 'rgba(220,238,242,.8)');
           x.save(); x.globalAlpha = .65; q(roofS, '#dff0f4'); q(roofN, '#c6e2e8'); x.restore();
           for (let t = A0; t <= A1 + .01; t += .38) q([iso(t - .03, MB, RZ2), iso(t + .03, MB, RZ2), iso(t + .03, B1, WZ), iso(t - .03, B1, WZ)], '#f6f6f2');
-          q([iso(A0, MB - .05, RZ2 + .4), iso(A1, MB - .05, RZ2 + .4), iso(A1, MB + .05, RZ2), iso(A0, MB + .05, RZ2)], '#ffffff');
+          q([iso(A0, MB - .05, RZ2 + .4), iso(A1, MB - .05, RZ2 + .4), iso(A1, MB + .05, RZ2), iso(A0, MB + .05, RZ2)], '#ffffff'); if (snowy) NAT.faceSnow(x, roofS[0], roofS[1], roofS[2], roofS[3], NT, .22, false);
           litLater(() => { rect(onX(A1), B0, B1, 1.5, WZ, '#000'); rect(onY(B1), A0, A1, 1.5, WZ, '#000'); q(roofS, '#000'); q(roofN, '#000'); q([iso(A1, B0, WZ), iso(A1, B1, WZ), iso(A1, MB, RZ2)], '#000'); },
             () => { x.save(); x.globalAlpha = .72; rect(onX(A1), B0, B1, 1.5, WZ, '#d9b06a'); rect(onY(B1), A0, A1, 1.5, WZ, '#e2bb74'); q(roofS, '#e6c27e'); q(roofN, '#d9b471'); q([iso(A1, B0, WZ), iso(A1, B1, WZ), iso(A1, MB, RZ2)], '#ddb874'); x.restore();   // 第二段審稿：比窗暗一階，留白框和植物剪影
               [[7.0, 19.2, 6], [7.9, 19.4, 8], [8.5, 19.1, 6], [7.2, 20.4, 8], [8.2, 20.5, 6]].forEach(([i, j, h]) => { const [a, b] = iso(i, B1, 1.5); P(a - 3, b - h, '#5a5a32', 6, h); P(a - 2, b - h - 2, '#5a5a32', 4, 2); });   // 植物的剪影
@@ -955,6 +970,7 @@
             q([iso(A0 - RO, G1 + RO, CZ), iso(A1 + RO, G1 + RO, CZ), iso(A1 + RO, G1 + RO, CZ - .5), iso(A0 - RO, G1 + RO, CZ - .5)], '#8fb8a8');
             [[A0 - RO, G1 + RO, rL], [A1 + RO, G1 + RO, rR], [A1 + RO, G0 - RO, rR]].forEach(([i, j, rx]) => { const [a, b] = iso(i, j, CZ), [c2, d2] = iso(rx, RY, RZ); x.save(); x.strokeStyle = '#c9a24a'; x.lineWidth = 1; x.beginPath(); x.moveTo(a, b); x.lineTo(c2, d2); x.stroke(); x.restore(); });
             q([iso(rL, RY, RZ + .6), iso(rR, RY, RZ + .6), iso(rR, RY, RZ), iso(rL, RY, RZ)], '#c9a24a');
+            if (snowy) { NAT.faceSnow(x, iso(rR, RY, RZ), iso(rR, RY, RZ), iso(A1 + RO, G1 + RO, CZ), iso(A1 + RO, G0 - RO, CZ), NT, .16); NAT.faceSnow(x, iso(rL, RY, RZ + 1), iso(rR, RY, RZ + 1), iso(A1 + RO, G1 + RO, CZ), iso(A0 - RO, G1 + RO, CZ), NT); }
             const DC = [(A0 + A1) / 2, RY], DR = .7, DH = 11, dome = lit2 => { for (let zz = 0; zz < DH; zz += .5) { const rr = DR * Math.sqrt(1 - (zz / DH) ** 2), pts = []; for (let k = 0; k < 24; k++) { const t = k / 24 * Math.PI * 2; pts.push(iso(DC[0] + Math.cos(t) * rr, DC[1] + Math.sin(t) * rr, RZ - 3 + zz)); } q(pts, lit2 ? (zz < 1.2 ? '#c8a060' : zz < 8 ? '#f2d898' : '#fbe6b0') : zz < 1.2 ? '#6f9a8a' : zz < 8 ? '#c6e2e8' : '#dff0f4'); }
               for (let k = 0; k < 8; k++) { const t = k / 8 * Math.PI * 2; for (let zz = 1.2; zz < DH - .5; zz += .5) { const rr = DR * Math.sqrt(1 - (zz / DH) ** 2), [a, b] = iso(DC[0] + Math.cos(t) * rr, DC[1] + Math.sin(t) * rr, RZ - 3 + zz); if (Math.sin(t) > -.3 || Math.cos(t) > .3) P(a, b, lit2 ? '#d8b070' : '#f6f6f2'); } } };
             dome(false); litLater(() => dome(false), () => dome(true));   // 圓頂：晚上整顆暖黃（跟島上一樣）
@@ -1027,6 +1043,8 @@
         spot('walker', [a - 7, b - 15, 14, 16]); }
     }
     guests.slice(0, seats.length).map((k, n) => [k, seats[n]]).sort((A, B) => (A[1][0] + A[1][1]) - (B[1][0] + B[1][1])).forEach(([k, [i, j, zz]]) => { const [a, b] = iso(i, j, zz); guest(x, k, Math.round(a * 2) / 2, Math.round(b * 2) / 2); gspots.push({ k, r: [a - 6, b - 17, 12, 18] }); });
+    if (NT && opt.critters !== false && opt.critterDraw) opt.critterDraw(x, iso, NT, night);   // 小動物（第二段改成網頁另外一層會動的）
+    if (NT && opt.still) { x = main; NAT.doorWeather(main, W, H, NT, night); }
     main.setTransform(1, 0, 0, 1, 0, 0);
     // walk：前夫的備份鑰匙的腳印路線（1 倍座標）：從院子前緣沿著 j 方向（石板路的方向）走到門口；door：門口地上那一點、門頂、門寬
     let walk = null;
