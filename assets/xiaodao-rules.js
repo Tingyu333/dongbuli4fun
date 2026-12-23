@@ -742,23 +742,24 @@
     // 捌「客滿莊園」（2026-12-16，企劃 lv8.md 第五節）：柒的五層再加「別館」「地下室」，舊的樓層順序、房間 id 都不變（升上來不收家具，refit 試算過）。
     //   2026-12-16 使用者：「空間要大，不要給的太小氣」→ 六間都放大（別館 17×6 → 29×8，院子底下補陸地；地下室島上看不到，直接放大）。
     //   別館：客房・松 14×8（使用者：松竹梅松最高級，松是大的那間；tatG 十四疊榻榻米、wa2 西牆兩扇障子、oshi 北牆跟牆面齊平的壁櫥 [起, 迄]，不佔格）｜玄關・湯 5×8（北邊兩排土間＋上框、南邊三排小浴室）｜客房・竹 10×8 洋室。
-    //     三間的門都在 y 3～4（doorMid），土間、小浴室都不擋門。
+    //     三間的門都在 y 3～4（doorMid），土間、樓梯都不擋門。
+    //     2026-12-23 使用者看圖：「玄關湯 很怪吧」（一進門就看到泡澡桶）→ 中間那間改叫「玄關」，小浴室拿掉、地板還給玩家擺東西；澡堂改成在牆後面：北牆土間旁邊一片「湯」字暖簾（yu：北牆 [起, 迄]），不走進去
     //   地下室（b1：不分白天晚上，一直開著燈；cinema 影音室一直是放映中的暗燈）：影音室 16×14（電梯照舊在 [9, 6]、樓層顯示 B1；三排階梯座位 [0, 6, 9, 7]、北牆寬銀幕跟座位一樣寬）、
     //     酒窖 12×14（北牆整面酒架、西牆只到 y 4，影音室進來的門 y 6～7 空著）、健身房 14×14（gym 北牆一整面鏡子）。
     //   別館不接電梯（從庭園走過去）。
     // 玖、拾客房的名字（2026-12-23 文組妹妹：捌是松竹梅蘭，玖、拾是花鳥風月）。拾一樓 gsuite 原本叫「大宅客房」；要換回來只改這一行：gsuite: '大宅客房', guest6: '客房・雪'（其他兩間不變）
     const GN = { guest5: '客房・月', gsuite: '客房・風', guest6: '客房・鳥', guest7: '客房・花' };
     const AN = { n: '別館', rooms: [{ id: 'guest1', name: '客房・松', w: 14, h: 8, tatG: 1, wa2: 1, noWin: 1, oshi: [9, 13], block: [[0, 0, 4, 1, 'toko']] },
-        { id: 'hall', name: '玄關・湯', w: 5, h: 8, noWin: 1, block: [[0, 0, 5, 2, 'genkan'], [0, 5, 5, 1, 'bstair'], [0, 6, 5, 2, 'ofuro']] }, { id: 'guest2', name: '客房・竹', w: 10, h: 8 }] },
+        { id: 'hall', name: '玄關', w: 5, h: 8, noWin: 1, yu: [3, 5], fixN: [[3, 5, '這裡是澡堂的暖簾']], block: [[0, 0, 5, 2, 'genkan'], [0, 7, 5, 1, 'bstair']] }, { id: 'guest2', name: '客房・竹', w: 10, h: 8 }] },
       B1 = { n: '地下室', rooms: [{ id: 'theater', name: '影音室', w: 16, h: 14, b1: 1, noWin: 1, cinema: 1, block: [LIFT, [0, 6, 9, 7, 'seats']] },   /* 2026-12-16 放大審稿：三排座位、每排 9 張，貼著西牆、電梯東邊留小前廳；布幕跟著座位寬 8 格（北牆一半） */
         { id: 'cellar', name: '酒窖', w: 12, h: 14, b1: 1, noWin: 1, block: [[0, 0, 12, 1, 'wine'], [0, 1, 1, 4, 'wine']] },
         { id: 'gym', name: '健身房', w: 14, h: 14, b1: 1, noWin: 1, gym: 1 }] };
     // 別館加蓋二樓（2026-12-23 使用者：「客滿莊園 別館的客房太少了」）：跟一樓一樣寬 29。客房・梅 12×8（和室：十二疊、西牆障子、北牆一扇圓窗、床之間在東北角）｜樓梯間 5×8｜客房・蘭 12×8（洋室：北牆一扇往小陽台的落地門）。
-    //   樓梯：一樓玄關・湯的小浴室北邊那一排 [0, 5, 5, 1]（浴室在樓梯底下，本來就是房子附的格子，舊存檔的家具不會被擋到），東邊低、往西上去；二樓樓梯口 [2, 5, 3, 1]（一樓那間在 14～19、樓梯間在 12～17，樓梯的上半段剛好在樓梯口底下）
+    //   樓梯：一樓玄關最南邊靠牆那一排 [0, 7, 5, 1]（原本是小浴室，本來就是房子附的格子，舊存檔的家具不會被擋到；靠南牆，中間 y 2～6 整片是通的），東邊低、往西上去；二樓樓梯口 [2, 7, 3, 1]（一樓那間在 14～19、樓梯間在 12～17，樓梯的上半段剛好在樓梯口底下）
     //   tab：分頁排在哪裡（照現有樓層的順序插隊）。電梯外觀照「第幾層」存在存檔裡（deco.liftFl），所以新的樓層一律接在陣列最後面、舊樓層的編號不能動，只有分頁換順序（floorTabs）
     //   fixN：北牆 [起, 迄, 原因] 那一段是房子附的窗，不能掛畫
     const A2 = { n: '別館二樓', tab: 5.5, rooms: [{ id: 'guest3', name: '客房・梅', w: 12, h: 8, tatG: 2, wa2: 1, noWin: 1, maru: 4, fixN: [[2, 6, '這裡是圓窗'], [8, 12, '床之間已經掛了一幅']], block: [[8, 0, 4, 1, 'toko']] },
-        { id: 'hall2', name: '樓梯間', w: 5, h: 8, noWin: 1, wsN: [1, 4], fixN: [[1, 4, '這裡是窗戶']], block: [[2, 5, 3, 1, 'wstair']] },
+        { id: 'hall2', name: '樓梯間', w: 5, h: 8, noWin: 1, wsN: [1, 4], fixN: [[1, 4, '這裡是窗戶']], block: [[2, 7, 3, 1, 'wstair']] },
         { id: 'guest4', name: '客房・蘭', w: 12, h: 8, noWin: 1, balc: [4, 8], fixN: [[3, 9, '這裡是落地門']] }] };
     // 玖「望樓宅邸」、拾「絆・大宅」（2026-12-18 接進遊戲，企劃 lv9-10.md 第六節；使用者：「一樣記得房間要大」→ 照捌地下室那樣，一層最寬 42 格）：捌的七層再加，舊的樓層順序、房間 id 都不變。
     //   南翼（一層 42 × 14）：圖書室 12 × 14（books：北牆、西牆整面書牆）｜宴會廳 18 × 14（ballWin：北牆半圓拱高窗；使用者 2026-12-18：夠大了，從「大餐廳」改回「宴會廳」）｜溫室花園 12 × 14（glass：北牆整面玻璃；噴水池）。
@@ -795,7 +796,7 @@
   // 兩間相鄰的門開在共用那一段牆的中間（矮的那間深度的一半）；沒有隔壁就是自己深度的一半。屋內斜看、平面圖、掛畫擋門都用這個
   //   房間可以寫 doors: { 隔壁的 id: 第幾格 } 指定那一扇門（兩邊哪一間寫都算）；衣帽間用到（見上面）
   const doorMid = (r, nb) => { const d = !nb ? (r.eMid != null ? r.eMid : null) : r.doors && r.doors[nb.id] != null ? r.doors[nb.id] : nb.doors && nb.doors[r.id] != null ? nb.doors[r.id] : null; return d != null ? d : Math.floor(Math.min(r.h, nb ? nb.h : r.h) / 2); };
-  const BLOCK_NAME = { lift: '電梯', pool: '泳池', koi: '錦鯉池', kare: '枯山水', toko: '床之間', ro: '地爐', seats: '階梯座位', wine: '酒架', genkan: '玄關', ofuro: '浴室', books: '整面書牆', fount: '噴水池', spiral: '旋轉樓梯', gstairL: '大樓梯', gstairR: '大樓梯', fire: '壁爐', model: '島的模型', water: '水', moor: '繫船柱', bstair: '樓梯', wstair: '樓梯口', atrium: '挑空', brook: '小溪', tourou: '石燈籠' };   // 玖、拾（2026-12-18）   // 點了跳「房子附的，不能搬」用；沒有種類的是樓梯
+  const BLOCK_NAME = { lift: '電梯', pool: '泳池', koi: '錦鯉池', kare: '枯山水', toko: '床之間', ro: '地爐', seats: '階梯座位', wine: '酒架', genkan: '脫鞋的地方', books: '整面書牆', fount: '噴水池', spiral: '旋轉樓梯', gstairL: '大樓梯', gstairR: '大樓梯', fire: '壁爐', model: '島的模型', water: '水', moor: '繫船柱', bstair: '樓梯', wstair: '樓梯口', atrium: '挑空', brook: '小溪', tourou: '石燈籠' };   // 玖、拾（2026-12-18）   // 點了跳「房子附的，不能搬」用；沒有種類的是樓梯
   const blockAt = (room, x, y) => (room && room.block || []).find(([bx, by, bw, bh]) => x >= bx && x < bx + bw && y >= by && y < by + bh) || null;
   // ---------- 衣服、藏品（第五批） ----------
   // 衣服：clothes.html 的 20 款（tools/xiaodao/dump_items.js → assets/xiaodao/clothes.png，colors[].d 是圖裡的位置）。一模一樣的（同款同色）疊在同一格記數量
@@ -1298,7 +1299,8 @@
       const p = west ? y : x, len = west ? room.h : room.w;
       if (p < 0 || p + f.w > len) return { ok: false, why: '牆不夠寬' };
       { const no = west ? room.noPicW : room.noPicN; if (no) return { ok: false, why: `${no}，沒地方掛` }; }   // 玖、拾（2026-12-18）：書牆、拱窗、玻璃、大鏡子、大門迴廊、蓋章牆
-      { const fx = !west && (room.fixN || []).find(([a, b]) => p < b && a < p + f.w); if (fx) return { ok: false, why: `${fx[2]}，沒地方掛` }; }
+      { const fx = !west && (room.fixN || []).find(([a, b]) => p < b && a < p + f.w), was = fx && ignoreId && placedIn(s, rid).some(t => t.id === ignoreId && t.at[0] === x && t.at[1] === y);   // was：舊存檔本來就掛在那裡的不趕（那一段的暖簾就不畫）
+        if (fx && !was) return { ok: false, why: `${fx[2]}，沒地方掛` }; }
       if (!west && room.wallBlk && (room.block || []).some(([bx, by, bw]) => by === 0 && p < bx + bw && bx < p + f.w)) return { ok: false, why: '壁爐上面不能掛' };
       if (west && roomIdx(s, rid) > 0) { const fl = floorsOf(s).find(q => q.rooms.some(r2 => r2.id === rid)), mid = doorMid(room, fl.rooms[fl.rooms.findIndex(r2 => r2.id === rid) - 1]); if (y <= mid && y + f.w >= mid) return { ok: false, why: '這裡是門' }; }   // 不是第一間的西牆中間有門（1.2 格寬，跟屋內斜看的畫法一樣）
       if (others.some(t => layerOf(t.key) === 'pic' && picWest(t) === west && p < picAt(t) + FURN[t.key].w && picAt(t) < p + f.w)) return { ok: false, why: '這裡已經掛了一幅' };

@@ -6621,20 +6621,13 @@
           P(Math.round(a) - 1, Math.round(c) - 1, col2, 2, 2); P(Math.round(a), Math.round(c) - 1, amber ? '#f0c27a' : green ? '#6f9a6a' : '#a8505a', 1, 1); }
         for (let t = L0 + .3; t < L1 - .6; t += 1.3) { const cr = alongI ? [t, by + .1, t + .9, J1 - .05] : [bx + .1, t, I1 - .05, t + .9]; box(cr[0], cr[1], cr[2], cr[3], HZ, HZ + 3, '#a8845a', '#8a6a48', '#b89470'); }
         return true; }
-      if (kind === 'genkan') {   // 捌・別館「玄關・湯」北邊最北一排（房子附的）：土間（灰色水泥、兩雙鞋）、往南一階木頭上框；北牆一扇木格子拉門（進門）
-        const I1 = bx + bw, J1 = by + bh;
-        top(bx, by, I1, J1 - .15, -.6, '#8b8780'); for (let k = 0; k < 18; k++) { const [a, c] = iso(bx + .1 + hash(k, 61) * (bw - .2), by + .1 + hash(61, k) * (bh - .4), -.6); P(a, c, '#a39f98'); }
-        box(bx, J1 - .18, I1, J1, -.6, .8, '#8a5a36', '#6e4528', '#b98a5a');   // 上框
-        [[bx + .5, by + .35, '#2a2e31'], [bx + 1.7, by + .45, '#b33a2f']].forEach(([i, j, c2]) => { box(i, j, i + .18, j + .3, -.6, .6, c2); box(i + .24, j, i + .42, j + .3, -.6, .6, c2); });   // 兩雙鞋
-        const N = onY(by), d0 = (bx + I1) / 2 - 1, d1 = d0 + 2; rect(N, d0, d1, 0, 28, '#5e3c22'); rect(N, d0 + .07, d1 - .07, .6, 27.4, '#c9b48a'); for (let t = d0 + .25; t < d1 - .07; t += .3) rect(N, t - .02, t + .02, .6, 27.4, '#8a6a48'); for (let zz = 4; zz < 27; zz += 4) rect(N, d0 + .07, d1 - .07, zz, zz + .5, '#8a6a48');   // 北牆中間一扇兩格寬的格子拉門
-        return true; }
-      if (kind === 'ofuro') {   // 捌・別館「玄關・湯」南邊的小浴室（房子附的）：一道霧面拉門隔開走廊；裡面磁磚地、一個檜木泡澡桶（兩道銅箍、水面淡淡的光）、一張小木凳
-        const I1 = bx + bw, J1 = by + bh;
-        top(bx, by, I1, J1, .05, '#d9dee0'); for (let i = bx + .25; i < I1; i += .25) top(i, by, i + .02, J1, .06, '#b8c0c4'); for (let j = by + .25; j < J1; j += .25) top(bx, j, I1, j + .02, .06, '#b8c0c4');
-        const W2 = onY(by); if (!(o.r.block || []).some(q2 => q2[4] === 'bstair')) { rect(W2, bx, I1, 0, 30, '#6e4f34'); rect(W2, bx + .06, (bx + I1) / 2 + .1, .6, 29.4, '#e9eef0'); rect(W2, (bx + I1) / 2 - .1, I1 - .06, .6, 29.4, '#dfe6e8'); rect(W2, (bx + I1) / 2 - .12, (bx + I1) / 2 + .12, 0, 30, '#6e4f34'); for (let zz = 6; zz < 29; zz += 6) rect(W2, bx, I1, zz, zz + .5, '#8a6a48'); }   // 霧面拉門（拉開一半看得到裡面）；2026-12-23 起隔間換成樓梯（bstair）
-        const ci = bx + bw * .6, cj = by + bh * .52, rr = bh < 3 ? .82 : Math.min(bw, bh) * .4;   /* 2026-12-16 審稿：檜木桶放大一圈 */ for (let z = 0; z < 9; z++) { const pts = []; for (let k = 0; k < 24; k++) { const t = k / 24 * Math.PI * 2; pts.push(iso(ci + Math.cos(t) * rr, cj + Math.sin(t) * rr, z)); } q(pts, z === 2 || z === 7 ? '#b08a3a' : z % 2 ? '#d9b27a' : '#cfa46c'); }
-        { const pts = []; for (let k = 0; k < 24; k++) { const t = k / 24 * Math.PI * 2; pts.push(iso(ci + Math.cos(t) * (rr - .08), cj + Math.sin(t) * (rr - .08), 9)); } q(pts, '#e6c48e'); const pt2 = []; for (let k = 0; k < 24; k++) { const t = k / 24 * Math.PI * 2; pt2.push(iso(ci + Math.cos(t) * (rr - .14), cj + Math.sin(t) * (rr - .14), 8.6)); } q(pt2, '#8fc4cc'); const [a, c] = iso(ci - .2, cj - .15, 8.6); P(a, c, '#e2f4f6', 3, 1); }
-        box(bx + .4, by + bh - 1, bx + .8, by + bh - .6, 0, 3, '#c9a06a', '#b08a5a');   // 小木凳
+      if (kind === 'genkan') {   // 捌・別館「玄關」最北兩排（房子附的）：西邊三格土間（灰色水泥、兩雙鞋、往南一階木頭上框）、北牆一扇木格子拉門（進門）；東邊兩格是架高的木地板，接到北牆的「湯」暖簾（2026-12-23 小浴室拿掉，澡堂在牆後面）
+        const I1 = bx + bw, J1 = by + bh, D1 = o.r.yu ? bx + 3 : I1;
+        top(bx, by, D1, J1 - .15, -.6, '#8b8780'); for (let k = 0; k < 18; k++) { const [a, c] = iso(bx + .1 + hash(k, 61) * (D1 - bx - .2), by + .1 + hash(61, k) * (bh - .4), -.6); P(a, c, '#a39f98'); }
+        if (D1 < I1) { top(D1, by, I1, J1, .8, '#dcc096'); for (let i = D1 + .5; i < I1; i += .5) top(i - .02, by, i + .02, J1, .85, '#b8946a'); q([iso(D1, by, -.6), iso(D1, J1, -.6), iso(D1, J1, .8), iso(D1, by, .8)], '#8a5a36'); top(D1, by, D1 + .14, J1, .85, '#b98a5a'); q([iso(D1, J1, 0), iso(I1, J1, 0), iso(I1, J1, .8), iso(D1, J1, .8)], '#8a5a36'); top(D1, J1 - .14, I1, J1, .86, '#b98a5a'); }
+        box(bx, J1 - .18, D1, J1, -.6, .8, '#8a5a36', '#6e4528', '#b98a5a');   // 上框
+        [[bx + .5, by + .55, '#3f4448'], [bx + 1.7, by + .65, '#a8432f']].forEach(([i, j, c2]) => { box(i, j, i + .18, j + .3, -.6, .6, c2); box(i + .24, j, i + .42, j + .3, -.6, .6, c2); });   // 兩雙鞋
+        const N = onY(by), d0 = o.r.yu ? bx + .5 : (bx + I1) / 2 - 1, d1 = d0 + 2; rect(N, d0, d1, 0, 28, '#5e3c22'); rect(N, d0 + .07, d1 - .07, .6, 27.4, '#c9b48a'); for (let t = d0 + .25; t < d1 - .07; t += .3) rect(N, t - .02, t + .02, .6, 27.4, '#8a6a48'); for (let zz = 4; zz < 27; zz += 4) rect(N, d0 + .07, d1 - .07, zz, zz + .5, '#8a6a48');   // 北牆：兩格寬的格子拉門
         return true; }
       if (kind === 'pool') {   // 頂樓泳池：往下凹，池邊跟地板一樣高；北、西兩面看得到深色池壁；北壁三盞池底燈
         const I1 = bx + bw, J1 = by + bh, c = .3, D = 3;
@@ -6742,7 +6735,8 @@
   const STAMP9 = n => { const c = n % 4, rw = Math.floor(n / 4); return { j0: [13.6, 11.3, 9.0, 4.9][c], z0: 25 - rw * 17 }; };   // 第四段審稿：上排由左到右（畫面左邊是 j 大的那頭）填滿再填下排   // 蓋章牆一幅的位置（一幅 1.8 格寬、13 顆高，左右上下都留空）：避開西邊那道大樓梯（j 4 以前）和往大宅客房的門（j 7.4～8.6）
   // ===================== 別館二樓（2026-12-23 使用者：「客滿莊園 別館的客房太少了」） =====================
   // 客房・梅 maru（12×8）：北牆一扇大圓窗，窗外一枝梅；樓梯間 wsN：北牆一扇障子窗；客房・蘭 balc（12×8）：北牆往小陽台的落地門，看出去是庭園的樹梢和海
-  // bstair：一樓玄關・湯的箱階段（從東邊往西上去，底下是抽屜櫃和小浴室的霧面拉門）；wstair：二樓的樓梯口
+  // yu：一樓玄關北牆的「湯」暖簾（澡堂在牆後面）；bstair：一樓玄關的箱階段（從東邊往西上去，底下是抽屜櫃和櫃門）；wstair：二樓的樓梯口
+  const YU = [[['X..', '.X.', '...', '...', 'X..', '.X.', '...', '...', '.X.', 'X..', 'X..'], -5.5, 0], [['.XXXXX.', '.X...X.', '.XXXXX.', '.X...X.', '.XXXXX.', '.......', 'XXXXXXX', '.X.....', 'XXXXXXX', '.X.X..X', 'X.X..XX'], -1.5, 2]];   // 手點的「湯」（左邊三點水、右邊各自是正的，只有整塊跟著牆斜，字才認得出來）：[點陣, 離中間幾顆, 往下幾顆]
   MX.wallG = function (o) {
     const { night, r, q, x, onN } = o, R2 = (b0, b1, z0, z1, c) => q([onN(b0, z0), onN(b1, z0), onN(b1, z1), onN(b0, z1)], c);
     const view = (zz, hz) => night ? (zz < hz ? '#22335a' : '#1b2a4a') : zz < hz ? '#5fb9cc' : sh('#cfe6ef', Math.min(.5, (zz - hz) / 60));
@@ -6758,6 +6752,18 @@
       if (night) { const [ma, mb] = onN(c0 - .1, 34); x.fillStyle = '#f6efc9'; x.fillRect(Math.round(ma) - 12, Math.round(mb) + 3, 3, 3); }
       R2(c0 - hw(cz, RR), c0 + hw(cz, RR), 21.7, 22.2, '#6e4f34'); for (const u of [-.55, .55]) R2(c0 + u - .025, c0 + u + .025, cz - 14, cz + 14, '#6e4f34');
       if (night) MX.lit.push(xx => { const [a, b] = onN(c0, cz); glowOn(xx, a, b, 20, '200,215,255', .12); });
+    }
+    if (r.yu && !(o.pics || []).some(([a, b]) => a < r.yu[1] && b > r.yu[0])) {   // 玄關：往澡堂的門口，掛一片短短的藍染暖簾、白字「湯」；後面暗暗的，一條往裡走的木地板、三縷熱氣（舊存檔在那裡掛了畫就不畫）
+      const a0 = r.yu[0] + .16, a1 = r.yu[1] - .24, m = (a0 + a1) / 2, z1 = 32, zc = 14; R2(a0 - .1, a1 + .1, 0, z1 + 1, '#5e3c22');
+      const inside = (xx, C) => { const P4 = (L, c) => poly(xx, L.map(([b, z]) => onN(b, z)), c), dz = 2 * TH;   // 往裡走一格，畫面上沿牆往東一格、往上 12 顆（斜看的角度）
+        const up = b => { const t = Math.min(a1, b + zc / dz); return [t, (t - b) * dz]; };   // 從門口 b 往裡走，走到暖簾底下或右邊牆為止
+        P4([[a0, .8], [a1, .8], [a1, zc], [a0, zc]], C.wall); P4([[a0, .8], [a1, .8], [a1, zc], up(a0)], C.floor); for (let t = a0 + .36; t < a1 - .1; t += .36) P4([[t, .8], [t + .05, .8], up(t + .05), up(t)], C.line);
+        P4([[a0, .8], [a0 + .06, .8], up(a0 + .06), up(a0)], C.edge);   // 牆腳
+        [[.62, 8], [.56, 9.4], [.62, 10.8], [1.02, 6.6], [1.08, 8], [1.02, 9.4], [.96, 10.8], [1.34, 9.2], [1.4, 10.6]].forEach(([t, zz]) => { const [a, b] = onN(a0 + t, zz); xx.fillStyle = C.steam; xx.fillRect(Math.round(a), Math.round(b), 1, 2); }); };   // 往裡走的木地板、三縷熱氣（審稿：不要畫木桶，一進門又看到泡澡桶）
+      inside(x, { wall: '#5a4d50', floor: '#947252', line: '#785a40', edge: '#46393a', steam: '#b3a8a4' });
+      R2(a0 - .1, a1 + .1, z1 - .6, z1 + .4, '#b98a5a'); R2(a0, a1, zc, z1 - .6, '#34507c'); R2(a0, a1, z1 - 1.8, z1 - .6, '#4a6a9a'); [1, 2].forEach(k => R2(a0 + (a1 - a0) * k / 3 - .03, a0 + (a1 - a0) * k / 3 + .03, zc, zc + 2.4, '#22365a')); R2(a0, a1, zc, zc + .6, '#2f4568');
+      const paint = xx => { const [ma, mb] = onN(m, z1 - 3.4); YU.forEach(([G, u, v]) => G.forEach((row, rr) => [...row].forEach((ch, cc) => { if (ch !== 'X') return; xx.fillStyle = '#f6efe0'; xx.fillRect(Math.round(ma + u) + cc, Math.round(mb) - 1 + v + rr, 1, 1); }))); }; paint(x);
+      if (night) MX.lit.push(xx => { xx.save(); xx.globalAlpha = .55; inside(xx, { wall: '#a8703f', floor: '#86664e', line: '#6e5240', edge: '#7a5232', steam: '#ecc89a' }); xx.restore(); xx.save(); xx.globalAlpha = .75; paint(xx); xx.restore(); const [a, b] = onN(m, 8); glowOn(xx, a, b, 20, '255,200,130', .3); });
     }
     if (r.wsN) {   // 樓梯間：障子窗
       const [w0, w1] = r.wsN, a0 = w0 + .3, a1 = w1 - .3, z0 = 12, z1 = 30; R2(a0 - .1, a1 + .1, z0 - 1, z1 + 1, '#6e4f34'); R2(a0, a1, z0, z1, '#f6f0e0');
@@ -6780,21 +6786,21 @@
     const top = (i0, j0, i1, j1, z, col) => q([iso(i0, j0, z), iso(i1, j0, z), iso(i1, j1, z), iso(i0, j1, z)], col);
     const box = (i0, j0, i1, j1, z0, z1, col, cR, cT) => { q([iso(i0, j1, z0), iso(i1, j1, z0), iso(i1, j1, z1), iso(i0, j1, z1)], col); q([iso(i1, j0, z0), iso(i1, j1, z0), iso(i1, j1, z1), iso(i1, j0, z1)], cR || sh(col, -.16)); top(i0, j0, i1, j1, z1, cT || sh(col, .1)); };
     const onY = j => (i, z) => iso(i, j, z), rect = (at, a0, a1, z0, z1, col) => q([at(a0, z0), at(a1, z0), at(a1, z1), at(a0, z1)], col);
-    if (kind === 'bstair') {   // 箱階段：一階一階的木箱，東邊低、往西上到牆頂；朝南那一面上半是抽屜和小櫃門，西邊高的那一段底下是小浴室的霧面拉門
+    if (kind === 'bstair') {   // 箱階段：一階一階的木箱，東邊低、往西上到牆頂；朝南那一面是抽屜和櫃門（平常被前面的矮牆擋掉下半）
       const N = 10, F = onY(J1), zk = k => WH * (k + 1) / N, W = bw / N;
       for (let k = N - 1; k >= 0; k--) { const i1 = I1 - k * W, i0 = i1 - W; box(i0, by, i1, J1, 0, zk(k), '#b98a5a', '#9c6a42', '#dcb27c'); rect(F, i0, i1, zk(k) - 1, zk(k), '#e6c492'); }   // 西邊最高的先畫（遠），東邊的在前面
       for (let k = 0; k < N; k++) { const i1 = I1 - k * W, i0 = i1 - W; rect(F, i0, i0 + .035, 0, zk(k) - 1, '#6e4528'); }
-      { const d0 = bx + .15, d1 = bx + 2.1, dm = (d0 + d1) / 2; rect(F, d0 - .08, d1 + .08, 0, 25.5, '#5e3c22'); rect(F, d0, d1, .5, 24.6, '#dfe6e8'); rect(F, d0, dm, .5, 24.6, '#e9eef0'); rect(F, dm - .05, dm + .05, 0, 25, '#6e4f34'); for (let zz = 6; zz < 24; zz += 6) rect(F, d0, d1, zz, zz + .5, '#8a6a48'); }   // 小浴室的霧面拉門（樓梯底下）
+      [[.2, 1.0], [1.08, 1.88]].forEach(([a0, a1]) => { rect(F, bx + a0, bx + a1, 1.5, 24, '#6e4528'); rect(F, bx + a0 + .05, bx + a1 - .05, 2.1, 23.4, '#b98a5a'); rect(F, bx + (a0 < 1 ? a1 - .16 : a0 + .1), bx + (a0 < 1 ? a1 - .1 : a0 + .16), 11, 14, '#3f3a36'); });   // 西邊高的那一段：兩扇高櫃門
       [[2.35, 3.05, 1.5, 9.5], [2.35, 3.05, 11, 18], [3.15, 3.85, 1.5, 9.5], [3.95, 4.42, 1.5, 6.5]].forEach(([a0, a1, z0, z1]) => { rect(F, bx + a0, bx + a1, z0, z1, '#6e4528'); rect(F, bx + a0 + .05, bx + a1 - .05, z0 + .6, z1 - .6, '#b98a5a'); rect(F, bx + (a0 + a1) / 2 - .06, bx + (a0 + a1) / 2 + .06, (z0 + z1) / 2 - .4, (z0 + z1) / 2 + .4, '#3f3a36'); });   // 抽屜、小櫃門，黑鐵把手
       return true; }
     if (kind === 'wstair') {   // 二樓的樓梯口：地板開一個長方形的口，木階梯往東一階一階下去；北、南兩邊木欄杆，西邊是上來的地方
       const D = 26, N = 6, W = bw / N; x.save(); { const c = [iso(bx, by), iso(I1, by), iso(I1, J1), iso(bx, J1)]; x.beginPath(); c.forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.clip(); }
       top(bx, by, I1, J1, 0, '#5e4a3a'); for (let z = 0; z < D; z += 2) q([iso(bx, by, -z), iso(I1, by, -z), iso(I1, by, -z - 2), iso(bx, by, -z - 2)], sh('#8a6a4c', -.08 - z * .035));   // 井壁：越下面越暗
       q([iso(bx, by, 0), iso(bx, J1, 0), iso(bx, J1, -D), iso(bx, by, -D)], '#6e4528');
-      for (let k = 0; k < N; k++) { const i0 = bx + k * W, z = -(k + 1) * WH / 10, dk = -k * .07; q([iso(i0, by, z), iso(i0, J1, z), iso(i0, J1, z + WH / 10), iso(i0, by, z + WH / 10)], sh('#8a5a36', dk)); top(i0, by, i0 + W, J1, z, sh('#c99a66', dk)); q([iso(i0 + W - .1, by, z), iso(i0 + W, by, z), iso(i0 + W, J1, z), iso(i0 + W - .1, J1, z)], sh('#f0d2a4', dk)); }
+      for (let k = 0; k < N; k++) { const i0 = bx + k * W, ST = 1.9, z = -(k + 1) * ST, dk = k < 2 ? .12 - k * .06 : -(k - 1) * .09; q([iso(i0, by, z), iso(i0, J1, z), iso(i0, J1, z + ST), iso(i0, by, z + ST)], sh('#8a5a36', dk)); top(i0, by, i0 + W, J1, z, sh('#c99a66', dk)); q([iso(i0 + W - .1, by, z), iso(i0 + W, by, z), iso(i0 + W, J1, z), iso(i0 + W - .1, J1, z)], sh('#f0d2a4', dk)); }
       x.restore(); q([iso(bx, by, .05), iso(I1, by, .05), iso(I1, by + .07, .05), iso(bx, by + .07, .05)], '#d2a672'); q([iso(bx, J1 - .07, .05), iso(I1, J1 - .07, .05), iso(I1, J1, .05), iso(bx, J1, .05)], '#d2a672');   // 口的木收邊
       const rail = j => { const C = '#7c5230', L = '#a8784a'; for (let i = bx + .5; i <= I1 + .001; i += .5) box(i - .025, j - .025, i + .025, j + .025, 0, 14, C, '#5e3c22'); box(bx, j - .05, I1, j + .05, 14, 15.4, L, C, '#c99a66'); box(bx - .02, j - .09, bx + .16, j + .09, 0, 17, C, '#5e3c22', L); };
-      rail(by); [bx, I1 - .16].forEach(i => box(i, J1 - .09, i + .16, J1 + .09, 0, 17, '#7c5230', '#5e3c22', '#a8784a')); rect(onY(J1 + .05), bx + .16, I1 - .16, 13.4, 15.6, '#8a5a36');   // 南邊只留兩根柱子和一條細扶手，看得到往下的階梯（審稿）
+      rail(by); if (J1 < o.r.h) [bx, I1 - .16].forEach(i => box(i, J1 - .09, i + .16, J1 + .09, 0, 17, '#7c5230', '#5e3c22', '#a8784a')); if (J1 < o.r.h) rect(onY(J1 + .05), bx + .16, I1 - .16, 13.4, 15.6, '#8a5a36');   // 南邊只留兩根柱子和一條細扶手，看得到往下的階梯（審稿）
       return true; }
     return false;
   };
@@ -7127,7 +7133,7 @@
       [[a0 - .45, a0 - .05], [a1 + .05, a1 + .45]].forEach(([b0, b1]) => { q([at(b0, z0 - 5), at(b1, z0 - 5), at(b1, z1 + 4), at(b0, z1 + 4)], '#e7d7b4'); for (let t = b0 + .12; t < b1; t += .17) q([at(t, z0 - 5), at(t + .04, z0 - 5), at(t + .04, z1 + 4), at(t, z1 + 4)], '#cbb68c'); });
       q([at(a0 - .6, z1 + 4), at(a1 + .6, z1 + 4), at(a1 + .6, z1 + 5), at(a0 - .6, z1 + 5)], '#5e3c22');
     }
-    MX.wall({ night, r, q, x, onN, onWl, iso });   // 陸、柒：落地海景窗、茶室的障子、露台的玻璃欄杆、庭園的竹籬
+    MX.wall({ night, r, q, x, onN, onWl, iso, pics });   // 陸、柒：落地海景窗、茶室的障子、露台的玻璃欄杆、庭園的竹籬
     winN.forEach(c => windowOn(onN, c, c + 2)); winW.forEach(c => { if (!doorW || c + 2 < doorW[0] || c > doorW[1]) windowOn(onWl, c, c + 2); });
     // 窗光（2026-11-27 審稿）：北窗、西窗照同一個太陽，每高 1 格往 (x +1, y +.45) 偏；窗台約 1.18 格高、窗頂約 2.67 格高；
     // 分成四塊，中間留窗框的影子；超出房間的切掉
