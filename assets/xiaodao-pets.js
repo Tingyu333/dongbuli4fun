@@ -198,7 +198,7 @@
     const big = size.indexOf(Math.max(...size)), cs = all.filter(([x, y]) => !group.get(ck(x, y))), rim = ([x, y]) => x >= R.w - 1 || y >= R.h - 1, open = ([x, y]) => grid.free(x + 1, y) && grid.free(x, y + 1) && grid.free(x + 1, y + 1);
     const lone = ([x, y]) => { for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (group.get(ck(x + u, y + v))) return false; return true; }, main = c => comp.get(ck(...c)) === big;
     const id = [...String(p.id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, KEYS.indexOf(p.key) + 7), no = ([x, y]) => hash(x * 37 + id, y * 53 + id * 3);
-    const L = [c => !rim(c) && main(c) && open(c) && lone(c), c => !rim(c) && main(c) && lone(c), c => !rim(c) && main(c), c => !rim(c), () => true].map(ok => cs.filter(ok)).find(l => l.length);
+    const L = [c => !rim(c) && main(c) && open(c) && lone(c), c => !rim(c) && main(c) && open(c), c => !rim(c) && main(c) && lone(c), c => !rim(c) && main(c), c => !rim(c), () => true].map(ok => cs.filter(ok)).find(l => l.length);
     return L ? L.reduce((a, b) => no(b) > no(a) ? b : a) : null;
   }
   const roomOf = p => p.room || String(p.in || '').replace(/^room:/, '');
@@ -223,7 +223,7 @@
       else if (o.greet !== 'run' && o.path.length && o.path.every(([x, y]) => seen.has(ck(Math.floor(x), Math.floor(y))))) { const g2 = o.goal && w.spots.find(e => e.id === o.goal.id) || null; if (g2 || !o.goal) { w.path = o.path.map(e => e.slice()); w.goal = g2; } } }
     if (edge(w, Math.floor(w.i), Math.floor(w.j)) && w.act === 'sit' && !w.greet) w.act = 'stand';
     if (kept) { w.claims = o.claims.slice(); w.claims.forEach(kk => group.set(kk, w)); }   // 原本登記的格子還是牠的：先建好的人可能已經把那格當成下一步，會走到牠身上
-    claim(w); if (o0 && o0.pet && o0.greet) { if (kept || o0.greet === 'run') { w.greet = o0.greet; w.bubble = o0.bubble; w.plan = o0.greet === 'run' ? 1 : 0; } } else if (!o0 && opt.greet && GREET[p.key]) { w.greet = 'run'; w.plan = 1; }   // 重畫的時候（keep 裡有牠）不會再跑一次；跑到一半就接著跑
+    claim(w); if (o0 && o0.pet && o0.greet) { if (kept || o0.greet === 'run') { w.greet = o0.greet; w.bubble = o0.bubble; w.said = o0.said; w.plan = o0.greet === 'run' ? 1 : 0; } } else if (!o0 && opt.greet && GREET[p.key]) { w.greet = 'run'; w.plan = 1; }   // 重畫的時候（keep 裡有牠）不會再跑一次；跑到一半就接著跑
     return w;
   }
   // 一間房間的寵物一起建（斜看、平面圖、存圖共用）：list 是 opt.pets（可以放好幾間的，用 room 或 in 分），placed 是這間擺著的家具；接著上一次的先站好，新的再挑空位；沒空地的不出現

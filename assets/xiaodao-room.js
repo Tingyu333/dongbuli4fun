@@ -494,16 +494,16 @@
   // 平面圖的雇員走一格（動畫迴圈呼叫）：上一張、這一張那幾格先貼回原圖，再畫從上面看的小圖（晚上蓋一層跟房間一樣的夜色）
   const flatNight = new Map(), dimC = new Map(), dim = (c, d) => { const id = c + d[3]; let v = dimC.get(id); if (!v) { v = '#' + [1, 3, 5].map((i, k) => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - d[3]) + d[k] * d[3]).toString(16).padStart(2, '0')).join(''); dimC.set(id, v); } return v; };
   // 平面圖的寵物：從正上方看（XiaodaoPets.flatOf），一顆一顆畫；晚上照房間的夜色調暗（黑貓的眼睛不調）
-  function petFlat(ctx, PT, w) { const o = PT.flatOf(w, T); if (!o.px.length) return; const cx = Math.round(w.rx + o.i * T), cy = Math.round(TOP + o.j * T); o.px.forEach(([a, b, c, g]) => { ctx.fillStyle = w.dim && !g ? dim(c, w.dim) : c; ctx.fillRect(cx + a, cy + b, 1, 1); }); }
+  function petFlat(ctx, PT, w, o = PT.flatOf(w, T)) { if (!o.px.length) return; const cx = Math.round(w.rx + o.i * T), cy = Math.round(TOP + o.j * T); o.px.forEach(([a, b, c, g]) => { ctx.fillStyle = w.dim && !g ? dim(c, w.dim) : c; ctx.fillRect(cx + a, cy + b, 1, 1); }); }
   function staffFrameFlat(A, ctx, t, mid) {
     const SF = root.XiaodaoStaff, dt = A.last == null ? 0 : Math.max(0, Math.min(.25, t - A.last)); A.last = t; A.walkers.forEach(w => SF.tick(w, dt)); const PT = root.XiaodaoPets; A.pets.forEach(w => PT.tick(w, dt));
-    const z = A.z, list = A.walkers.concat(A.pets).map(w => ({ w, x0: Math.round(w.rx + (w.i - .5) * T), y0: Math.round(TOP + (w.j - .5) * T) })).sort((p, q) => p.y0 - q.y0);
+    const z = A.z, list = A.walkers.concat(A.pets).map(w => { const o = w.pet ? PT.flatOf(w, T) : null, q = o && o.px.length ? o : w; return { w, o, x0: Math.round(w.rx + (q.i - .5) * T), y0: Math.round(TOP + (q.j - .5) * T) }; }).sort((p, q) => p.y0 - q.y0);
     const cur = list.map(o => o.w.pet ? [o.x0 - 4, o.y0 - 4, T + 8, T + 8] : [o.x0 - 1, o.y0 - 1, T + 4, T + 4]), rects = A.prev.concat(cur);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
     rects.forEach(([x0, y0, w, h]) => ctx.drawImage(A.base, x0 * z, y0 * z, w * z, h * z, x0 * z, y0 * z, w * z, h * z));
     if (mid) mid();
     ctx.setTransform(z, 0, 0, z, 0, 0);
-    list.forEach(({ w, x0, y0 }) => { if (w.pet) return petFlat(ctx, PT, w); const rot = SF.ROT_DIR[w.dir], tl = tile(w.key, w.c, rot, false);
+    list.forEach(({ w, x0, y0, o }) => { if (w.pet) return petFlat(ctx, PT, w, o); const rot = SF.ROT_DIR[w.dir], tl = tile(w.key, w.c, rot, false);
       if (!A.night) { drawFurn(ctx, w.key, w.c, rot, x0, y0, false); return; }
       const id = w.key + w.c + rot; let nt = flatNight.get(id); if (!nt) { nt = document.createElement('canvas'); nt.width = tl.width; nt.height = tl.height; const g = nt.getContext('2d'); g.drawImage(tl, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(20,24,48,.28)'; g.fillRect(0, 0, nt.width, nt.height); flatNight.set(id, nt); }
       ctx.drawImage(nt, x0, y0); });

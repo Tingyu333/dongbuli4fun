@@ -7128,9 +7128,9 @@
       const sg = stSc.getContext('2d'); sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(X0, Y0, bw, bh); sg.imageSmoothingEnabled = false; sg.setTransform(z, 0, 0, z, 0, 0);
       const L0 = x; x = sg; fn(); x = L0; const d = sg.getImageData(X0, Y0, bw, bh).data, id = stIds.boxes.length; stIds.boxes.push(box);
       for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) if (d[(yy * bw + xx) * 4 + 3] > 8) stIds.ids[(Y0 + yy) * cv.width + X0 + xx] = id; }
-    STILL_OUT = !!(opt.pets && opt.staff && !opt.petsStill);   // 寵物（2026-12-23）：opt.pets 是這一間的寵物 [{ id, key, at }]，沒給就跟以前一模一樣
-    const staffOut = !!opt.staff && !opt.petsStill;   // petsStill 的 'mask'：存圖要畫靜止的寵物，雇員照樣站在原地擋人
-     // 雇員（2026-12-11）：看房間的時候（'anim'）不跟家具一起畫，另一層走動；'mask' 是算誰擋住誰的那一次
+    const stillMask = opt.staff === 'mask' && opt.petsStill;   // 存圖畫靜止的寵物時算遮擋的那一次：雇員、店貓照樣在原地擋人
+    STILL_OUT = !!(opt.pets && opt.staff && !stillMask);   // 寵物（2026-12-23）：opt.pets 是這一間的寵物 [{ id, key, at }]，沒給就跟以前一模一樣
+    const staffOut = !!opt.staff && !stillMask;   // 雇員（2026-12-11）：看房間的時候（'anim'）不跟家具一起畫，另一層走動；'mask' 是算誰擋住誰的那一次
     const items = placed.filter(t => X.FURN[t.key].kind !== 'pic' && !(koiOut && X.FURN[t.key].koi) && !(staffOut && X.FURN[t.key].staff)).map(t => itemFor(t));
     if (g && X.FURN[g.k].kind !== 'pic') items.push(itemFor({ id: '_ghost', key: g.k, c: g.c, rot: g.rot, at: [g.x, g.y] }, true, g.bad));
     if (opt.group) opt.group.list.forEach(t => items.push(itemFor({ id: '_ghost', key: t.key, c: t.c, rot: t.rot, at: t.at }, true, opt.group.bad)));
