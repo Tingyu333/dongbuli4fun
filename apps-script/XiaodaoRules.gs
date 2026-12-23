@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：711c2f813b（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '711c2f813b';
+// 版本：9947069079（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '9947069079';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -832,7 +832,7 @@ var XIAODAO_RULES_VER = '711c2f813b';
   const CLOTH_KEYS = Object.keys(CLOTH), CLOTH_MAX = 300;
   // ---------- 寵物（2026-12-23）----------
   // 會在房間裡走動的貓、狗、兔子（畫法和走路在 assets/xiaodao-pets.js）。使用者定的：領養費一次 $3,000、不分品種；一間最多 5 隻；可以取名字（6 個字）；
-  //   跟雇員一樣可以收起來（「先去朋友家住」），但不能賣、不退錢，不算進身價。同一種可以養兩隻
+  //   跟雇員一樣可以收起來（「先去阿嬤家住」），但不能賣、不退錢，不算進身價。同一種可以養兩隻
   // 存檔一隻一筆 { id: 'p3', key: 'pet', k: 'pc1', in: 'room:main' | 'depot', nm: '名字' }，只記住哪一間，不記站在哪一格。key 用 'pet' 是因為 pr1 這種代號家具用掉了
   const PETS = {
     pc1: { name: '黑貓', cat: '貓', note: '關燈以後，只剩兩顆眼睛' }, pc2: { name: '三花貓', cat: '貓', note: '這個家的主人' }, pc3: { name: '賓士貓', cat: '貓', note: '天生穿西裝，沒有要去上班' }, pc4: { name: '白貓', cat: '貓', note: '看起來很乖，只是看起來' },
@@ -1096,7 +1096,7 @@ var XIAODAO_RULES_VER = '711c2f813b';
         if (typeof i.in === 'string' && i.in.indexOf('room:') === 0 && Array.isArray(i.at) && /^u\d{1,6}$/.test(String(i.id))) { const rot = Math.floor(Number(i.rot) || 0) & 3; items.push({ id: i.id, key: i.key, c, in: i.in, at: grownWall(i.in.slice(5), i.key, [Math.floor(Number(i.at[0]) || 0), Math.floor(Number(i.at[1]) || 0)], rot), rot }); return; }
         addStack(items, i.key, c, 1); return;
       }
-      if (i.key === 'pet') {   // 寵物（2026-12-23）：一隻一筆；房間不在了、超過一間的上限就先去朋友家住
+      if (i.key === 'pet') {   // 寵物（2026-12-23）：一隻一筆；房間不在了、超過一間的上限就先去阿嬤家住
         if (!PET_KEYS.includes(i.k) || !/^p\d{1,6}$/.test(String(i.id)) || items.some(t => t.id === i.id) || items.filter(t => t.key === 'pet').length >= PET.max) return;
         const o = { id: i.id, key: 'pet', k: i.k, in: 'depot' }, nm = petName(i.nm), rid = typeof i.in === 'string' && i.in.indexOf('room:') === 0 ? i.in.slice(5) : ''; if (nm) o.nm = nm;
         if (rid && petRooms.has(rid) && items.filter(t => t.key === 'pet' && t.in === i.in).length < PET.room) o.in = i.in; items.push(o); return;
@@ -1493,7 +1493,7 @@ var XIAODAO_RULES_VER = '711c2f813b';
     else if (t === 'buyf') diaryAdd(s, now, 'furn1', ['furn1', k]);
     else if (t === 'place') diaryAdd(s, now, 'place1', ['place1', k]);
     else if (t === 'buyc') diaryAdd(s, now, 'cloth1', ['cloth1', k]);
-    else if (t === 'adopt' || t === 'petput') { const p = petsOf(s).find(q => q.id === (r.pet || act.id)); if (p && p.in !== 'depot') diaryAdd(s, now, 'pet1', ['pet1', p.k, p.nm || '']); }   // 第一隻真的住進房間的寵物（先去朋友家住的不算）
+    else if (t === 'adopt' || t === 'petput') { const p = petsOf(s).find(q => q.id === (r.pet || act.id)); if (p && p.in !== 'depot') diaryAdd(s, now, 'pet1', ['pet1', p.k, p.nm || '']); }   // 第一隻真的住進房間的寵物（先去阿嬤家住的不算）
     else if ((t === 'deco' || t === 'stair' || t === 'lift') && r.cost > 0) diaryAdd(s, now, 'deco1', ['deco1']);
     else if (t === 'casein') diaryAdd(s, now, 'case1', ['case1', k]);
     // 度假村（2026-12-07）：碼頭、島的等級、南岸的地第一次湊齊（還沒蓋）就寫一行，只寫一次
@@ -1657,7 +1657,7 @@ var XIAODAO_RULES_VER = '711c2f813b';
       if (addCloth(s.items, k, c, where, 1)) return { ok: false, err: '同一款最多疊 99 件' };
       return { ok: true, cost: f.price, state: s, into: to ? to.id : null };
     }
-    if (act.t === 'adopt') {   // 領養寵物（2026-12-23）：一次 $3,000，直接住進選的那一間；沒選、滿了就先去朋友家住
+    if (act.t === 'adopt') {   // 領養寵物（2026-12-23）：一次 $3,000，直接住進選的那一間；沒選、滿了就先去阿嬤家住
       const k = String(act.k || ''), rid = String(act.room || ''); if (!PET_KEYS.includes(k)) return { ok: false, err: '沒有這種寵物' }; if (PET.closed) return { ok: false, err: '還沒開放領養' };
       if (petsOf(s).length >= PET.max) return { ok: false, err: `寵物最多 ${PET.max} 隻` }; if (!(money >= PET.price)) return { ok: false, err: '錢包不夠' };
       if (rid && !roomOf(s, rid)) return { ok: false, err: '沒有這間房間' }; if (rid && petsIn(s, rid).length >= PET.room) return { ok: false, err: `這間已經有 ${PET.room} 隻了` };
@@ -1739,7 +1739,7 @@ var XIAODAO_RULES_VER = '711c2f813b';
     if (act.t === 'clear') {   // 全部收回（2026-12-18 使用者：佈置裡一次清空整間）：這間擺著的家具（地板、牆上、天花板、錦鯉、雇員）一次收回倉庫，跟一件一件 stow 一樣（衣櫃、展示櫃裡的東西 fixHolds 收回）；地板、壁紙、佈置存檔不動
       const rid = String(act.room || ''); if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' };
       const pool = s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid), pets = petsIn(s, rid); if (!pool.length && !pets.length) return { ok: false, err: '這間已經是空的' };
-      pets.forEach(t => { t.in = 'depot'; });   // 寵物也一起先去朋友家住（2026-12-23）
+      pets.forEach(t => { t.in = 'depot'; });   // 寵物也一起先去阿嬤家住（2026-12-23）
       s.items = s.items.filter(t => !pool.includes(t)); pool.forEach(t => addStack(s.items, t.key, t.c, 1));
       const out = { ok: true, cost: 0, state: s, cleared: pool.length, staffOff: pool.filter(t => FURN[t.key].staff).length }; if (pets.length) out.petsOff = pets.length; return out;
     }

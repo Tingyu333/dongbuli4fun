@@ -2187,13 +2187,13 @@
                 else if (a.t === 'deco') showToast(r.cost ? `買了・花 ${fmt(r.cost)}，之後每一間都能用` : '換好了');
                 else if (a.t === 'lift') { const ln = X.LIFTS[a.i].n, sc = r.fl != null ? `${(X.floorsOf(S)[r.fl] || {}).n || '這一層'}換成${ln}` : `每一層都換成${ln}`; showToast(r.gift ? `${sc}・送你的，買過的每一層都能用` : r.cost ? `買了${ln}電梯・花 ${fmt(r.cost)}・${sc}` : `${sc}了・不用錢`); }
                 else if (a.t === 'stair') { const sn = X.STAIRS[a.i].n; showToast(r.cost ? `買了${sn}${/[梯階]$/.test(sn) ? '' : '樓梯'}・花 ${fmt(r.cost)}，一樓和二樓一起換` : '樓梯換好了・一樓和二樓一起'); }
-                else if (a.t === 'clear') showToast((r.cleared ? `收好了・${r.cleared} 件回到倉庫` + (r.staffOff ? `（${r.staffOff} 位雇員放假了）` : '') + (r.petsOff ? '・' : '') : '') + (r.petsOff ? `${r.petsOff} 隻寵物先去朋友家住` : ''));
+                else if (a.t === 'clear') showToast((r.cleared ? `收好了・${r.cleared} 件回到倉庫` + (r.staffOff ? `（${r.staffOff} 位雇員放假了）` : '') + (r.petsOff ? '・' : '') : '') + (r.petsOff ? `${r.petsOff} 隻寵物先去阿嬤家住` : ''));
                 else if (a.t === 'laysave') showToast(`存好了・${r.n} 件`); else if (a.t === 'laydel') showToast('刪掉了'); else if (a.t === 'layname') showToast('改好名字了');
                 else if (a.t === 'layload' || a.t === 'layback') { const cnt = {}; r.miss.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; }); const ms = Object.keys(cnt).map(k => X.FURN[k].name + (cnt[k] > 1 ? '×' + cnt[k] : ''));
                     showToast('換好了' + (r.stowed ? `・${r.stowed} 件收回倉庫` : '') + (ms.length ? `・少了 ${ms.slice(0, 4).join('、')}${ms.length > 4 ? ` 等 ${ms.length} 樣` : ''}（倉庫沒有或擺不下）` : '') + (r.noDeco.length ? `・${r.noDeco.join('、')}還沒買，先不換` : '')); }
                 if (/^(adopt|pet)/.test(a.t)) {   // 寵物（2026-12-23）
                     const pt = X.petsOf(S).find(t => t.id === (r.pet || a.id)), nm = pt ? X.petCalled(pt) : '', rm = pt && pt.in !== 'depot' && X.roomOf(S, pt.in.slice(5));
-                    showToast(a.t === 'adopt' ? `${nm}來了・${rm ? `住在${rm.name}` : '先住朋友家'}` : a.t === 'petput' ? `${nm}搬進${rm.name}了` : a.t === 'petaway' ? `${nm}先去朋友家住幾天` : `以後就叫「${nm}」`);
+                    showToast(a.t === 'adopt' ? `${nm}來了・${rm ? `住在${rm.name}` : '先住阿嬤家'}` : a.t === 'petput' ? `${nm}搬進${rm.name}了` : a.t === 'petaway' ? `${nm}先去阿嬤家住幾天` : `以後就叫「${nm}」`);
                     renderTop(); refreshUI(); if (roomOn) renderRoom(); return r;
                 }
                 const CL = a.k && X.CLOTH[a.k];
@@ -2804,7 +2804,7 @@
             // 全部收回（2026-12-18）：先跳確認小窗，按確定才送一個 clear 動作（一次收完，不一件一件送）
             function askClear(rid) {
                 const list = X.placedIn(S, rid), n = list.length, st = list.filter(t => X.FURN[t.key].staff).length, pn = X.petsIn(S, rid).length; if (!n && !pn || VISIT) return;
-                $('vcText').textContent = (n ? `這間的 ${n} 件家具全部收回倉庫？` : `這間的 ${pn} 隻寵物都先去朋友家住？`) + (st ? `（${st} 位雇員放假回宿舍）` : '') + (n && pn ? `（${pn} 隻寵物先去朋友家住）` : '');
+                $('vcText').textContent = (n ? `這間的 ${n} 件家具全部收回倉庫？` : `這間的 ${pn} 隻寵物都先去阿嬤家住？`) + (st ? `（${st} 位雇員放假回宿舍）` : '') + (n && pn ? `（${pn} 隻寵物先去阿嬤家住）` : '');
                 const m = $('vclear'), close = () => { m.hidden = true; }; m.hidden = false;
                 $('vcClose').onclick = $('vcNo').onclick = close; m.onclick = e => { if (e.target === m) close(); };
                 $('vcGo').onclick = () => { close(); act({ t: 'clear', room: rid }); };
@@ -3077,8 +3077,8 @@
             new ResizeObserver(() => { if (roomOn) renderRoom(); }).observe($('rStage'));
 
             // ----- 寵物（2026-12-23）-----
-            // 商店：領養；倉庫：全部的寵物，住哪一間、改名字、收起來都在「名牌」那張小窗。跟雇員一樣可以收起來（先去朋友家住），不能賣、不退錢
-            const petHome = t => { const r = t.in !== 'depot' && X.roomOf(S, t.in.slice(5)); return r ? '住在' + r.name : '先住朋友家'; };
+            // 商店：領養；倉庫：全部的寵物，住哪一間、改名字、收起來都在「名牌」那張小窗。跟雇員一樣可以收起來（先去阿嬤家住），不能賣、不退錢
+            const petHome = t => { const r = t.in !== 'depot' && X.roomOf(S, t.in.slice(5)); return r ? '住在' + r.name : '先住阿嬤家'; };
             function renderPetTab(body) {
                 const P = X.PET, mine = X.petsOf(S);
                 if (smode === 'shop') {
@@ -3087,7 +3087,7 @@
                             <button type="button" class="buy" data-adopt="${k}" ${can ? '' : 'disabled'}>${can ? '領養' : mine.length >= P.max ? '住滿了' : '錢包不夠'}</button></div>`; }).join('') + LEGAL;
                     body.querySelectorAll('[data-adopt]').forEach(b => b.onclick = () => openPet(null, b.dataset.adopt)); return;
                 }
-                body.innerHTML = `<p class="sm" style="margin-top:6px">${mine.length ? `一共 ${mine.length} 隻。改名字、換房間、先去朋友家住，都在名牌上。` : '還沒有寵物。商店的「寵物」可以領養。'}</p>` + mine.map(t => `<div class="row"><div class="thumb p"><img src="${XiaodaoPets.thumb(t.k, 4)}" alt=""></div>
+                body.innerHTML = `<p class="sm" style="margin-top:6px">${mine.length ? `一共 ${mine.length} 隻。改名字、換房間、先去阿嬤家住，都在名牌上。` : '還沒有寵物。商店的「寵物」可以領養。'}</p>` + mine.map(t => `<div class="row"><div class="thumb p"><img src="${XiaodaoPets.thumb(t.k, 4)}" alt=""></div>
                     <div class="info"><p class="nm">${esc(X.petCalled(t))}</p><p class="sm">${t.nm ? X.PETS[t.k].name + '・' : ''}${petHome(t)}</p><p class="sm">${X.PETS[t.k].note}</p></div><button type="button" class="buy" data-pet="${t.id}">名牌</button></div>`).join('');
                 body.querySelectorAll('[data-pet]').forEach(b => b.onclick = () => openPet(b.dataset.pet));
             }
@@ -3097,8 +3097,8 @@
                 const rooms = X.floorsOf(S).flatMap(fl => fl.rooms), free = r => X.petsIn(S, r.id).length < P.room || r.id === old, here = roomOn && rview === 'iso' && X.floorsOf(S)[rfl] && X.floorsOf(S)[rfl].rooms[rri];
                 let to = t ? old : ((here && free(here) ? here : rooms.find(free)) || { id: '' }).id;
                 $('ptTitle').textContent = t ? '名牌' : `領養${f.name}`; $('ptImg').src = XiaodaoPets.portrait(t ? t.k : k, 3); $('ptNote').textContent = f.note; $('ptName').value = t && t.nm || ''; $('ptName').placeholder = `${f.name}（最多 ${P.name} 個字）`;
-                const draw = () => { $('ptRooms').innerHTML = rooms.map(r => `<button type="button" class="stab ${to === r.id ? 'on' : ''}" data-r="${r.id}" ${free(r) ? '' : 'disabled'}>${r.name}${free(r) ? '' : '・滿了'}</button>`).join('') + `<button type="button" class="stab ${to === '' ? 'on' : ''}" data-r="">先去朋友家住</button>`;
-                    $('ptTip').textContent = to === '' ? '隨時可以接回來，不用再付錢。' : t ? '是家人了，不能賣。換房間隨時可以。' : `領養費 ${fmt(P.price)}，付一次就好。`; $('ptGo').textContent = t ? '好' : `帶回家 ${fmt(P.price)}`;
+                const draw = () => { $('ptRooms').innerHTML = rooms.map(r => `<button type="button" class="stab ${to === r.id ? 'on' : ''}" data-r="${r.id}" ${free(r) ? '' : 'disabled'}>${r.name}${free(r) ? '' : '・滿了'}</button>`).join('') + `<button type="button" class="stab ${to === '' ? 'on' : ''}" data-r="">先去阿嬤家住</button>`;
+                    $('ptTip').textContent = to === '' ? '隨時接得回來，不用再付錢，頂多胖一點。' : t ? '是家人了，不能賣。換房間隨時可以。' : `領養費 ${fmt(P.price)}，付一次就好。`; $('ptGo').textContent = t ? '好' : `帶回家 ${fmt(P.price)}`;
                     $('ptRooms').querySelectorAll('.stab').forEach(b => b.onclick = () => { to = b.dataset.r; draw(); }); };
                 const kb = () => { const vv = window.visualViewport; if (!vv || m.hidden) return; m.style.top = vv.offsetTop + 'px'; m.style.height = vv.height + 'px'; m.classList.toggle('kb', vv.height < innerHeight * .8); };
                 const close = () => { $('ptName').blur(); m.hidden = true; m.style.top = m.style.height = ''; m.classList.remove('kb'); if (window.visualViewport) visualViewport.removeEventListener('resize', kb); };
