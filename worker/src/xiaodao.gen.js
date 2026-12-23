@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：2dcb6fc4ea（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '2dcb6fc4ea';
+// 版本：868e36280c（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '868e36280c';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -791,6 +791,9 @@ var XIAODAO_RULES_VER = '2dcb6fc4ea';
     ROOMS.push([F1, F2, F3, RF], [F1, F2, F3, RF, GD], [F1, F2, F3, RF, GD, AN, B1, A2], [F1, F2, F3, RF, GD, AN, B1, SW, TW, A2, T2], [F1, F2, F3, RF, GD, AN, B1, SW, TW, GR, PR, A2, T2, G2]); }
   // 分頁的順序：平常就是樓層本來的順序；有寫 tab 的插到那個位置（7.5＝排在第 7 層和第 8 層中間）。回 [樓層編號, …]
   const tabOrder = fls => fls.map((f, i) => [f.tab != null ? f.tab : i, i]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
+  // 屋內的分頁分兩排（2026-12-23 使用者同意；家是捌以上才用，拾有 33 間一排太長）：上排哪一棟、下排那一棟的房間。回 [{ n: 棟, fl: [[樓層編號, 下排前面寫的樓層（跟棟名重複的拿掉）], …] }, …]，柒以下回 null（照舊一排）
+  const WING = { 庭園: '庭園', 別館: '別館', 別館二樓: '別館', 南翼: '南翼', 望樓: '望樓', 大宅: '大宅', 大宅二樓: '大宅', 棧橋: '大宅' };   // 沒寫的（一樓～頂樓、地下室）是主屋
+  const wingsOf = s => { if (level(s, 'house') < 8) return null; const fls = floorsOf(s), out = []; tabOrder(fls).forEach(i => { const f = fls[i].n, n = WING[f] || '主屋', w = out.find(q => q.n === n) || (out.push({ n, fl: [] }), out[out.length - 1]); w.fl.push([i, f.indexOf(n) === 0 ? f.slice(n.length) : f]); }); return out; };
   // 頂樓露台 13×12 → 20×12（2026-12-11 使用者：太小）：往東長，蓋到套房加衣帽間的上面；泳池 [1, 1, 9, 4]、電梯都不動，多出來的地方都給家具
   // 衣帽間 7×6 → 7×12（2026-12-11 使用者：太小）：往南長，用掉衣帽間下面那半塊二樓屋頂；主浴照舊 7×6，下面照舊是屋頂。
   //   套房 ↔ 衣帽間的門照舊在第 3 格（doors），不照兩間都 12 深算出來的第 6 格：舊存檔衣帽間西牆掛到最南邊（第 5 格）的畫會碰到第 6 格的門，載入時會被收回倉庫。
@@ -1943,7 +1946,7 @@ var XIAODAO_RULES_VER = '2dcb6fc4ea';
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, tabOrder, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, sleepMax, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, tabOrder, wingsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, sleepMax, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(ROOT);   // 後端（Apps Script）用 globalThis

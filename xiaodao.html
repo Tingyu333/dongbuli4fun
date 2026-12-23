@@ -456,6 +456,15 @@
         .dbtns.visit { grid-template-columns: 1fr; gap: 6px; }
         .dbtns.visit .btn { min-height: 40px; }
         .dbtns.visit .btn.main { min-height: 46px; }
+        /* 分頁兩排（2026-12-23，家是捌以上）：上排選哪一棟（整排剛好放滿，不用滑），下排是那一棟的房間（可以左右滑）；兩排都至少 40px 高 */
+        .rwings { display: flex; margin: 6px 12px 6px; border: 1px solid rgba(239, 228, 207, .3); border-radius: 10px; font-family: 'Noto Serif TC', serif; }
+        .rwings button { position: relative; flex: 1 1 0; min-width: 0; min-height: 42px; padding: 0; border: 0; border-left: 1px solid rgba(239, 228, 207, .18); background: transparent; color: #cdbfa8; font: inherit; font-size: 13px; letter-spacing: .12em; text-indent: .12em; white-space: nowrap; touch-action: manipulation; }
+        .rwings button:first-child { border-left: 0; }
+        .rwings button.on { color: #f8f0e0; font-weight: 600; background: rgba(239, 228, 207, .12); box-shadow: inset 0 -2px 0 #efe4cf; }
+        .rwings button.on:first-child { border-radius: 9px 0 0 9px; } .rwings button.on:last-child { border-radius: 0 9px 9px 0; }
+        .rwings .rnew { position: absolute; top: -8px; right: 2px; padding: 0 3px; border: 1px solid #b33a2f; border-radius: 2px; background: #f3ead8; color: #b33a2f; font-style: normal; font-weight: 400; font-size: 10px; line-height: 1.3; letter-spacing: 0; text-indent: 0; }
+        .rwings .rnew.g { right: auto; left: 2px; }
+        .rfloors.two button { min-height: 40px; padding: 4px 14px; }
         .rfloors { touch-action: pan-x; }   /* 房間很多時這排左右滑（整頁不能水平捲動） */
         .rfloors.over::after { content: ''; flex: none; width: 24px; }   /* 放不下的時候右邊多留 24px、最右邊淡出，看得出還能滑 */
         .rfloors.over { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
@@ -753,6 +762,7 @@
         </div>
         <div id="room" class="room" hidden>
             <div class="rbar"><span id="rLeft"></span><b id="rName"></b><span id="rRight"></span></div>
+            <div id="rWings" class="rwings" role="group" aria-label="哪一棟" hidden></div>
             <div id="rFloors" class="rfloors"></div>
             <div id="rStage" class="rstage"><canvas id="rcv" aria-label="屋內"></canvas><div class="rzoom"><button type="button" id="rzIn" aria-label="放大">＋</button><button type="button" id="rzOut" aria-label="縮小">－</button><button type="button" id="rzView" aria-label="切換平面圖、斜看" style="font-size:13px;font-family:'Noto Serif TC',serif">平</button></div><p id="rHint" class="rhint"></p></div>
             <div id="rPanel" class="rpanel"></div>
@@ -2454,6 +2464,7 @@
             const guestSig = rid => { const z = sleepNow().filter(q => q.room === rid); return z.length ? X.sleepCut(Date.now()) + ':' + z.map(q => q.name).join('|') : ''; };
             const roomGuest = rid => !VISIT && !!guestSig(rid) && guestSeen[rid] !== guestSig(rid);
             // 第三輪審稿：正在看的那一顆分頁也掛「客」——進來時還沒看過的那幾間先記著（guestHold），換到別的分頁才拿掉
+            const wingLast = {};   // 每一棟上次看的房間（房間 id；這一份跟著現在這座島，去別人家作客、關掉頁面就重新記）
             let guestHold = new Set(), guestHoldAt = '';
             const guestHoldMark = (key, ids) => { if (key !== guestHoldAt) { guestHold = new Set(); guestHoldAt = key; } ids.forEach(id => { if (roomGuest(id)) guestHold.add(id); guestSeenMark(id); }); };
             const roomGuestTab = rid => roomGuest(rid) || guestHold.has(rid);
@@ -2709,16 +2720,23 @@
                 if (rmode !== 'deco') stTry = null;   // 樓梯試穿：取消、完成、離開都換回原本用的那款
                 const fls = X.floorsOf(S); rfl = Math.min(rfl, fls.length - 1);
                 $('rName').textContent = rmode === 'group' ? '整組搬' : X.FAC.house.levels[X.level(S, 'house') - 1];   // 多選的時候標題換掉，看得出現在在搬整組
+                // 分頁：柒以下一排（樓層・房間）；捌以上兩排，上排哪一棟、下排只列那一棟（wingsOf，2026-12-23）。上排永遠照現在這層算，所以從哪裡換房間都跟得上
+                const wings = X.wingsOf ? X.wingsOf(S) : null, wing = wings && wings.find(w => w.fl.some(([i]) => i === rfl)), tabs = wing ? wing.fl.map(([i, n]) => [i, n ? n + '・' : '']) : X.tabOrder(fls).map(i => [i, fls.length > 1 ? fls[i].n + '・' : '']);
                 if (rview === 'iso') {   // 斜看：每一間一顆鈕
                     rri = Math.min(rri, fls[rfl].rooms.length - 1);
-                    const all = []; X.tabOrder(fls).forEach(fi => { const f = fls[fi]; f.rooms.forEach((r, ri) => all.push([fi, ri, (fls.length > 1 ? f.n + '・' : '') + r.name])); });   // 分頁照 tabOrder 排（2026-12-23 別館二樓接在別館後面；樓層編號存在存檔裡，不能動）
+                    const all = []; tabs.forEach(([fi, fn]) => fls[fi].rooms.forEach((r, ri) => all.push([fi, ri, fn + r.name])));   // 分頁照 tabOrder 排（2026-12-23 別館二樓接在別館後面；樓層編號存在存檔裡，不能動）
                     roomSeen(fls[rfl].rooms[rri].id); guestHoldMark('i' + rfl + ':' + rri + rview, [fls[rfl].rooms[rri].id]);
-                    $('rFloors').innerHTML = all.length > 1 ? all.map(([fi, ri, n]) => `<button type="button" class="${fi === rfl && ri === rri ? 'on' : ''}" data-fl="${fi}" data-ri="${ri}">${n}${roomNew(fls[fi].rooms[ri].id) ? '<i class="rnew">新</i>' : ''}${roomGuestTab(fls[fi].rooms[ri].id) ? '<i class="rnew">客</i>' : ''}</button>`).join('') : `<span>${all[0][2]}</span>`;
-                } else { fls[rfl].rooms.forEach(r => roomSeen(r.id)); guestHoldMark('f' + rfl + rview, fls[rfl].rooms.map(r => r.id)); $('rFloors').innerHTML = fls.length > 1 ? X.tabOrder(fls).map(i => [fls[i], i]).map(([f, i]) => `<button type="button" class="${i === rfl ? 'on' : ''}" data-fl="${i}">${f.n}・${f.rooms.map(r => r.name).join('、')}${f.rooms.some(r => roomNew(r.id)) ? '<i class="rnew">新</i>' : ''}${f.rooms.some(r => roomGuestTab(r.id)) ? '<i class="rnew">客</i>' : ''}</button>`).join('') : `<span>${fls[0].rooms.map(r => r.name).join('、')}</span>`; }
+                    $('rFloors').innerHTML = fls.length > 1 || all.length > 1 ? all.map(([fi, ri, n]) => `<button type="button" class="${fi === rfl && ri === rri ? 'on' : ''}" data-fl="${fi}" data-ri="${ri}">${n}${roomNew(fls[fi].rooms[ri].id) ? '<i class="rnew">新</i>' : ''}${roomGuestTab(fls[fi].rooms[ri].id) ? '<i class="rnew">客</i>' : ''}</button>`).join('') : `<span>${all[0][2]}</span>`;
+                } else { fls[rfl].rooms.forEach(r => roomSeen(r.id)); guestHoldMark('f' + rfl + rview, fls[rfl].rooms.map(r => r.id)); $('rFloors').innerHTML = fls.length > 1 ? tabs.map(([i, fn]) => [fls[i], i, fn]).map(([f, i, fn]) => `<button type="button" class="${i === rfl ? 'on' : ''}" data-fl="${i}">${fn}${f.rooms.map(r => r.name).join('、')}${f.rooms.some(r => roomNew(r.id)) ? '<i class="rnew">新</i>' : ''}${f.rooms.some(r => roomGuestTab(r.id)) ? '<i class="rnew">客</i>' : ''}</button>`).join('') : `<span>${fls[0].rooms.map(r => r.name).join('、')}</span>`; }
+                $('rWings').hidden = !wing; $('rFloors').classList.toggle('two', !!wing);
+                if (wing) { wingLast[wing.n] = fls[rfl].rooms[Math.min(rri, fls[rfl].rooms.length - 1)].id;
+                    $('rWings').innerHTML = wings.map(w => { const ids = w.fl.flatMap(([i]) => fls[i].rooms.map(r => r.id)); return `<button type="button" class="${w === wing ? 'on' : ''}" aria-pressed="${w === wing}" data-w="${w.n}">${w.n}${ids.some(roomGuestTab) ? '<i class="rnew g">客</i>' : ''}${ids.some(roomNew) ? '<i class="rnew">新</i>' : ''}</button>`; }).join('');
+                    $('rWings').querySelectorAll('[data-w]').forEach(b => b.onclick = () => { const w = wings.find(q => q.n === b.dataset.w); if (w === wing) return; const id = wingLast[w.n], at = w.fl.flatMap(([i]) => fls[i].rooms.map((r, k) => [i, k, r.id])); const [i, k] = at.find(q => q[2] === id) || at[0]; tabTo(i, k); }); }
                 { const rf = $('rFloors'); rf.classList.remove('over'); rf.classList.toggle('over', rf.scrollWidth > rf.clientWidth + 1); }   // 放不下：右邊留白＋淡出，看得出能滑
                 { const on = $('rFloors').querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
                 if (tabScroll) { tabScroll = false; const tb = $('rFloors'), on = tb.querySelector('.on'); if (on) tb.scrollLeft = Math.max(0, on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2); }   // 分頁列捲到現在這間（剛升級直接開新房間時，「新」字才看得到）
-                $('rFloors').querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { rfl = +b.dataset.fl; rri = +(b.dataset.ri || 0); if (pm) { pm.ghost = null; if (pm.move) pm.move = null; } if (gm) { gm.ids = []; gm.prev = null; gm.drag = null; } if (rmode === 'deco' || rmode === 'lay') rdeco = X.floorsOf(S)[rfl].rooms[rview === 'iso' ? rri : 0].id; else rdeco = null; renderRoom(); });
+                $('rFloors').querySelectorAll('[data-fl]').forEach(b => b.onclick = () => tabTo(+b.dataset.fl, +(b.dataset.ri || 0)));
+                function tabTo(fi, ri) { rfl = fi; rri = ri; if (pm) { pm.ghost = null; if (pm.move) pm.move = null; } if (gm) { gm.ids = []; gm.prev = null; gm.drag = null; } if (rmode === 'deco' || rmode === 'lay') rdeco = X.floorsOf(S)[rfl].rooms[rview === 'iso' ? rri : 0].id; else rdeco = null; renderRoom(); }
                 // 上面左右：看的時候「← 回島上」；擺放、地板壁紙的時候「取消／完成」
                 if (rmode === 'view') { $('rLeft').innerHTML = `<button type="button" id="rBack">${roomFrom === 'door' ? '← 出門' : '← 回島上'}</button>`; $('rRight').innerHTML = VISIT ? `<button type="button" style="visibility:hidden" tabindex="-1" aria-hidden="true">${roomFrom === 'door' ? '← 出門' : '← 回島上'}</button>` : `<button type="button" id="rShop">買家具</button>`; $('rBack').onclick = closeRoom; if (!VISIT) $('rShop').onclick = () => openSheet('shop', 'furn'); }
                 else { $('rLeft').innerHTML = `<button type="button" id="rCancel">${rmode === 'group' ? '取消這組' : '取消'}</button>`; $('rRight').innerHTML = `<button type="button" class="main" id="rDone">${rmode === 'group' ? '搬好了' : '完成'}</button>`; $('rCancel').onclick = rmode === 'group' ? groupCancel : cancelMode; $('rDone').onclick = rmode === 'group' ? groupDone : () => { const fin = () => { rmode = 'view'; pm = null; rdeco = null; rsnap = null; renderRoom(); flush(); }; if (rmode === 'deco' && stTry != null) stairAsk(fin); else fin(); }; }
