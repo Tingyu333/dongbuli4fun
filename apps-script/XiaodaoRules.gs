@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：fdec7295a3（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'fdec7295a3';
+// 版本：2dcb6fc4ea（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '2dcb6fc4ea';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -776,7 +776,7 @@ var XIAODAO_RULES_VER = 'fdec7295a3';
         { id: 'glass', name: '溫室花園', w: 12, h: 14, noWin: 1, glass: 1, noPicN: '這面是玻璃', noPicW: '這面是玻璃', block: [[4, 6, 4, 3, 'fount']] }] },
       TW = { n: '望樓', rooms: [{ id: 'tower', name: '塔頂', w: 10, h: 10, open: 1, tower: 1, block: [[0, 0, 2, 2, 'spiral']] }] },
       GR = { n: '大宅', rooms: [{ id: 'gsuite', name: GN.gsuite, w: 10, h: 16 },
-        { id: 'grand', name: '絆之大廳', w: 20, h: 16, noWin: 1, grand: 1, up: 1, galN: [1, 19], noPicN: '這面是大門和迴廊', noPicW: '這面是蓋章牆', block: [[2, 0, 4, 4, 'gstairL'], [14, 0, 4, 4, 'gstairR']] },
+        { id: 'grand', name: '絆之大廳', w: 20, h: 16, noWin: 1, grand: 1, up: 1, galN: [0, 20], noPicN: '這面是大門和迴廊', noPicW: '這面是蓋章牆', block: [[2, 0, 4, 4, 'gstairL'], [14, 0, 4, 4, 'gstairR']] },
         { id: 'den', name: '主人書房', w: 12, h: 16, den: 1, wallBlk: 1, block: [[5, 0, 2, 1, 'fire'], [9, 2, 2, 2, 'model']] }] },
       PR = { n: '棧橋', rooms: [{ id: 'pier', name: '繫船平台', w: 8, h: 16, open: 1, pier: 1, block: [[0, 0, 2, 11, 'water'], [6, 0, 2, 11, 'water'], [7, 15, 1, 1, 'moor']] }] };
     // 客房再加（2026-12-23）：玖的望樓裡一間客房（塔頂下面一層 10×10；slit：石牆、細長的窗；旋轉樓梯跟塔頂同一格）。拾的大宅二樓 42×16：西翼客房 10×16｜交誼廳 20×16（atrium [7, 6, 6, 4]：正中間挑空，往下看得到絆之大廳的水晶燈；gwellL／R：北邊兩個角的樓梯口，接絆之大廳迴廊兩頭往上的那幾階；tallN 三扇高窗）｜東翼客房 12×16
@@ -801,7 +801,7 @@ var XIAODAO_RULES_VER = 'fdec7295a3';
   // 兩間相鄰的門開在共用那一段牆的中間（矮的那間深度的一半）；沒有隔壁就是自己深度的一半。屋內斜看、平面圖、掛畫擋門都用這個
   //   房間可以寫 doors: { 隔壁的 id: 第幾格 } 指定那一扇門（兩邊哪一間寫都算）；衣帽間用到（見上面）
   const doorMid = (r, nb) => { const d = !nb ? (r.eMid != null ? r.eMid : null) : r.doors && r.doors[nb.id] != null ? r.doors[nb.id] : nb.doors && nb.doors[r.id] != null ? nb.doors[r.id] : null; return d != null ? d : Math.floor(Math.min(r.h, nb ? nb.h : r.h) / 2); };
-  const BLOCK_NAME = { lift: '電梯', pool: '泳池', koi: '錦鯉池', kare: '枯山水', toko: '床之間', ro: '地爐', seats: '階梯座位', wine: '酒架', genkan: '脫鞋的地方', books: '整面書牆', fount: '噴水池', spiral: '旋轉樓梯', gstairL: '大樓梯', gstairR: '大樓梯', fire: '壁爐', model: '島的模型', water: '水', moor: '繫船柱', bstair: '樓梯', wstair: '樓梯口', gwellL: '樓梯口', gwellR: '樓梯口', atrium: '挑空', brook: '小溪', tourou: '石燈籠' };   // 玖、拾（2026-12-18）   // 點了跳「房子附的，不能搬」用；沒有種類的是樓梯
+  const BLOCK_NAME = { lift: '電梯', pool: '泳池', koi: '錦鯉池', kare: '枯山水', toko: '床之間', ro: '地爐', seats: '階梯座位', wine: '酒架', genkan: '脫鞋的地方', books: '整面書牆', fount: '噴水池', spiral: '旋轉樓梯', gstairL: '大樓梯', gstairR: '大樓梯', fire: '壁爐', model: '島的模型', water: '水', moor: '繫船柱', bstair: '樓梯', wstair: '樓梯口', gwellL: '樓梯口', gwellR: '樓梯口', atrium: '看得到樓下的洞', brook: '小溪', tourou: '石燈籠' };   // 玖、拾（2026-12-18）   // 點了跳「房子附的，不能搬」用；沒有種類的是樓梯
   const blockAt = (room, x, y) => (room && room.block || []).find(([bx, by, bw, bh]) => x >= bx && x < bx + bw && y >= by && y < by + bh) || null;
   // ---------- 衣服、藏品（第五批） ----------
   // 衣服：clothes.html 的 20 款（tools/xiaodao/dump_items.js → assets/xiaodao/clothes.png，colors[].d 是圖裡的位置）。一模一樣的（同款同色）疊在同一格記數量
@@ -1322,7 +1322,7 @@ var XIAODAO_RULES_VER = 'fdec7295a3';
       const dc = doorCells(s, rid); for (let cy = y; cy < y + h; cy++) for (let cx = x; cx < x + w; cx++) if (dc.has(cx + ',' + cy)) return { ok: false, why: '不能掛在門口' };
     }
     if (f.sky && !room.open) return { ok: false, why: '這裡沒有太陽，也沒有泳池' };   // 只能擺露天的（救生員高腳監視椅，2026-12-15 審稿：陽傘比室內牆高）
-    if (room.galN && f.kind === 'wall' && y === 0 && x < room.galN[1] && x + w > room.galN[0]) return { ok: false, why: '迴廊底下、樓梯旁邊放不下靠牆的家具' };   // 絆之大廳北牆：半層迴廊、兩道大樓梯底下和旁邊那一格（只剩兩個角落）（2026-12-18 第三段審稿：落地大座鐘穿過迴廊）
+    if (room.galN && f.kind === 'wall' && y === 0 && x < room.galN[1] && x + w > room.galN[0] && !(ignoreId && placedIn(s, rid).some(t => t.id === ignoreId && t.at[0] === x && t.at[1] === y && (t.rot & 3) === rot))) return { ok: false, why: '迴廊底下、樓梯旁邊放不下靠牆的家具' };   // 絆之大廳北牆：半層迴廊、兩道大樓梯底下、兩個角落往二樓的那幾階底下（2026-12-23 起整面都不行；舊存檔本來就擺在角落的不趕）（2026-12-18 第三段審稿：落地大座鐘穿過迴廊）
     if (f.koi && !(room.block || []).some(b => b[4] === 'koi' && x >= b[0] && y >= b[1] && x + w <= b[0] + b[2] && y + h <= b[1] + b[3])) return { ok: false, why: '錦鯉只能放進錦鯉池' };   // 2026-12-10：錦鯉整隻在錦鯉池裡
     { const bk = (room.block || []).filter(([bx, by, bw, bh]) => x < bx + bw && bx < x + w && y < by + bh && by < y + h);
       for (const b of bk) { const wet = b[4] === 'pool' || b[4] === 'koi';

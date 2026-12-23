@@ -2935,7 +2935,7 @@
             let rmoved = false;
             const YU_LINE = '裡面有人在泡。說快好了，上次也這樣說。';   // 捌・玄關的「湯」暖簾（2026-12-23）
             // 房子附的東西（陸、柒的電梯、泳池、錦鯉池、枯山水、床之間、地爐，2026-12-08）：點了跳「房子附的，不能搬」
-            function fixtureTap(at) { const room = at && at.r && X.roomOf(S, at.r.id); if (room && room.yu && at.y === -1 && at.x >= room.yu[0] && at.x < room.yu[1]) { showToast(YU_LINE); return true; } const b = room && X.blockAt && at.y >= 0 && X.blockAt(room, at.x, at.y); if (!b || !b[4]) return false; showToast(b[4] === 'lift' ? '電梯・房子附的，不能搬（外觀在「地板壁紙」換）' : b[4] === 'spiral' ? (room.id === 'guest5' ? '已經爬了 100 階，上面還有 28 階。' : '電梯到不了，請爬 128 階。') : `${X.BLOCK_NAME[b[4]]}・房子附的，不能搬`); return true; }   // 玖・塔頂的旋轉樓梯口（2026-12-18）：電梯不多一站
+            function fixtureTap(at) { const room = at && at.r && X.roomOf(S, at.r.id); if (room && room.yu && at.y === -1 && at.x >= room.yu[0] && at.x < room.yu[1]) { showToast(YU_LINE); return true; } const b = room && X.blockAt && at.y >= 0 && X.blockAt(room, at.x, at.y); if (!b || !b[4]) return false; if (b[4] === 'atrium') { showToast('往下看就是絆之大廳。手機拿好。'); return true; } showToast(b[4] === 'lift' ? '電梯・房子附的，不能搬（外觀在「地板壁紙」換）' : b[4] === 'spiral' ? (room.id === 'guest5' ? '已經爬了 100 階，上面還有 28 階。' : '電梯到不了，請爬 128 階。') : `${X.BLOCK_NAME[b[4]]}・房子附的，不能搬`); return true; }   // 玖・塔頂的旋轉樓梯口（2026-12-18）：電梯不多一站
             // 點房間：哪一間、哪一格（北牆那條是 y = -1，給掛畫）
             function cellAt(e) {
                 const b = rcv.getBoundingClientRect(), px = (e.clientX - b.left) / rscale, py = (e.clientY - b.top) / rscale;

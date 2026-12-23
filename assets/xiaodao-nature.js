@@ -161,10 +161,11 @@
       b += n; }
   }
   // 晚上另外疊的那一層（度假村、夜市、家的玖拾）：有雪的地方挖掉，底下染藍的雪才露得出來；燈（很亮的顆）留著。夜市不挖：晚上開市，攤子掃乾淨、燈是熱的
+  //   家（玖、拾）：溫室的白屋架也很亮，要偏黃的才算燈，不然白條會蓋在雪上面（2026-12-23 審稿）
   function nightImg(key, ov, N) {
     if (!ov || !ov.width || !(N.snow > 0) || /^yeshi/.test(key)) return ov; const day = imgCache.get(key + '|' + N.id), id = key + 'n|' + N.id; if (!day || !day.snowAt || day.width !== ov.width) return ov; if (imgCache.has(id)) return imgCache.get(id);
     const cv = document.createElement('canvas'); cv.width = ov.width; cv.height = ov.height; const x = cv.getContext('2d'); x.drawImage(ov, 0, 0); const I = x.getImageData(0, 0, cv.width, cv.height), d = I.data;
-    for (let k = 0; k < day.snowAt.length; k++) if (day.snowAt[k] && !(d[k * 4] > 235 && lum([d[k * 4], d[k * 4 + 1], d[k * 4 + 2]]) > 175)) d[k * 4 + 3] = 0;
+    for (let k = 0; k < day.snowAt.length; k++) if (day.snowAt[k] && !(d[k * 4] > 235 && (!/^house/.test(key) || d[k * 4] - d[k * 4 + 2] > 24) && lum([d[k * 4], d[k * 4 + 1], d[k * 4 + 2]]) > 175)) d[k * 4 + 3] = 0;
     x.putImageData(I, 0, 0); imgCache.set(id, cv); return cv;
   }
   // 椰子樹頂著一球雪（笑點：熱帶的樹戴雪帽）
