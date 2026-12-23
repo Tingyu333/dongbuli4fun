@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-23b';
+var BACKEND_VERSION = '2026-12-23c';
 
 var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -6314,7 +6314,7 @@ function visitData(host) {
   return d;
 }
 function visitDrop(host) { CacheService.getScriptCache().remove('vbook:v1:' + host); }
-// 睡著的朋友（捌「客滿莊園」，2026-12-16）：蓋章那天整天、到隔天 06:00 還在睡的客人（最多兩位：名字、頭像），規則 XiaodaoRules.sleepGuests；島主的 islandLoad（book.sleep）、作客的 visitBook（sleep）都給
+// 睡著的朋友（捌「客滿莊園」，2026-12-16）：蓋章那天整天、到隔天 06:00 還在睡的客人（最多 8 位，2026-12-23 客房變多；這座島睡得下幾位由網頁照家的階數排：名字、頭像），規則 XiaodaoRules.sleepGuests；島主的 islandLoad（book.sleep）、作客的 visitBook（sleep）都給
 function visitSleep(d) { try { return XiaodaoRules.sleepGuests ? XiaodaoRules.sleepGuests(d.list, Date.now()) : []; } catch (e) { return []; } }
 // 拾的蓋章牆（2026-12-18）：最近來蓋過章的 8 位（名字、畫哪個角色），規則 XiaodaoRules.stampWall；島主的 islandLoad（book.wall）、作客的 visitBook（wall）都給。訪客簿本來就有，不多存
 function visitWall(d) { try { return XiaodaoRules.stampWall ? XiaodaoRules.stampWall(d.list) : []; } catch (e) { return []; } }

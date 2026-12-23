@@ -828,7 +828,7 @@
 
       const GS = x.getImageData(0, 0, W, H).data; DXI = 5; MANSION(); DXI = 0;
       if (lv >= 8) {   // 捌・客房別館（第一輪審稿：跟屋內一樣大，17×6 格 → 4.25×1.5）：庭園南邊竹籬的門出去；一層、入母屋頂、白牆木柱；南面由西到東：客房・松（兩扇障子）、衛浴（小霧面窗）、客房・竹（玻璃窗），前面一條緣側；北面玄關
-        const T0 = .6, T1 = 9.0, U0 = 13.2, U1 = 15.2, WH2 = 13, RO = .4, RZ = 23, S1 = 4.656, S2 = 6.104;   /* 松 14、玄關・湯 5、竹 10 格 */   // 2026-12-16 放大：松 10、玄關・湯 5、竹 14 格（審稿：照島上的比例拉長，一格約 .29），深 8 格
+        const T0 = .6, T1 = 9.0, U0 = 13.2, U1 = 15.2, WH2 = 13, RO = .3, S1 = 4.656, S2 = 6.104;   /* 松 14、玄關・湯 5、竹 10 格 */   // 2026-12-16 放大：松 10、玄關・湯 5、竹 14 格（審稿：照島上的比例拉長，一格約 .29），深 8 格
         [[4.8, 11.85], [5.25, 12.55]].forEach(([i, j], k) => { top(i - .22, j - .16, i + .22, j + .16, .32, ST.mid); top(i - .22, j - .16, i + .17, j + .1, .36, k % 2 ? ST.lit : '#bdb6aa'); });   // 竹籬門口到玄關的飛石
         const lamp = (i, j) => { box(i - .2, j - .2, i + .2, j + .2, 0, 1.4, ST.mid, ST.dk); box(i - .07, j - .07, i + .07, j + .07, 1.4, 7, ST.lit, ST.mid); box(i - .16, j - .16, i + .16, j + .16, 7, 10, ST.lit, ST.mid);
           q([iso(i - .07, j + .16, 7.6), iso(i + .07, j + .16, 7.6), iso(i + .07, j + .16, 9.4), iso(i - .07, j + .16, 9.4)], night ? '#ffd98a' : '#3a332c'); box(i - .26, j - .26, i + .26, j + .26, 10, 10.8, ST.mid, ST.dk); top(i - .12, j - .12, i + .12, j + .12, 11.6, ST.hi);
@@ -838,16 +838,38 @@
         siding(onY(U1), T0, T1, 2, WH2, '#efe7d4'); siding(onX(T1), U0, U1, 2, WH2, '#e2d8c2');
         [[T0, U1], [1.825, U1], [3.075, U1], [S1, U1], [S2, U1], [7.575, U1], [T1, U1], [T1, U0]].forEach(([i, j]) => box(i - .06, j - .06, i + .06, j + .06, 2, WH2, '#5e3c22'));
         rect(onY(U1), T0, T1, WH2 - 1.2, WH2, '#6e4528'); rect(onX(T1), U0, U1, WH2 - 1.2, WH2, '#5e3c22');
-        const shoji8 = (at, a0, a1, z0, z1) => { rect(at, a0, a1, z0, z1, '#f6f0e0'); for (let t = a0 + .2; t < a1 - .05; t += .2) rect(at, t - .02, t + .02, z0, z1, '#a8845a'); for (let zz = z0 + 2.5; zz < z1; zz += 2.5) rect(at, a0, a1, zz, zz + .4, '#a8845a');
-          if (night) { lit.push(['fn', () => { rect(at, a0, a1, z0, z1, '#f0dca4'); for (let t = a0 + .2; t < a1 - .05; t += .2) rect(at, t - .02, t + .02, z0, z1, '#b8955c'); for (let zz = z0 + 2.5; zz < z1; zz += 2.5) rect(at, a0, a1, zz, zz + .4, '#b8955c'); }]); const [p, r] = at((a0 + a1) / 2, (z0 + z1) / 2); emit.push(() => glow(p, r + 4, 22, '255,205,130', .32)); } };
-        const glassW = (at, a0, a1, z0, z1) => { rect(at, a0 - .04, a1 + .04, z0 - .6, z1 + .6, '#f4f2ee'); rect(at, a0, a1, z0, z1, night ? '#ffe2a6' : '#9cc8d8'); rect(at, (a0 + a1) / 2 - .02, (a0 + a1) / 2 + .02, z0, z1, '#f4f2ee'); if (!night) rect(at, a0 + .05, a0 + .12, z0 + 1, z1 - 2, '#dff0f5');
-          if (night) { lit.push(['fn', () => { rect(at, a0, a1, z0, z1, '#ffe2a6'); rect(at, (a0 + a1) / 2 - .02, (a0 + a1) / 2 + .02, z0, z1, '#c9a46a'); rect(at, a0 + .06, a0 + .13, z0 + 1, z1 - 1.5, '#fff6dc'); }]); const [p, r] = at((a0 + a1) / 2, (z0 + z1) / 2); emit.push(() => glow(p, r + 4, 24, '255,214,150', .42)); } };   // 第二輪審稿：晚上暖黃、比障子亮一點、一條反光
-        shoji8(onY(U1), .8, 1.6, 3, 11.2); shoji8(onY(U1), 2.05, 2.85, 3, 11.2); shoji8(onY(U1), 3.3, 4.1, 3, 11.2);   // 松：三扇障子
-        rect(onY(U1), 5.155, 5.605, 7, 10, '#e6ecee'); rect(onY(U1), 5.365, 5.395, 7, 10, '#b8c4c8'); if (night) lit.push(['fn', () => rect(onY(U1), 5.155, 5.605, 7, 10, '#f6e6c0')]);   // 小浴室：霧面窗
-        glassW(onY(U1), 6.4, 7.35, 4, 10.5); glassW(onY(U1), 7.8, 8.75, 4, 10.5); glassW(onX(T1), U0 + .4, U1 - .4, 4, 10.5);   // 竹：玻璃窗（南面三扇、東面一扇）
+        const shoji8 = (at, a0, a1, z0, z1, zc = z1) => { rect(at, a0, a1, z0, z1, '#f6f0e0'); for (let t = a0 + .2; t < a1 - .05; t += .2) rect(at, t - .02, t + .02, z0, z1, '#a8845a'); for (let zz = z0 + 2.5; zz < z1; zz += 2.5) rect(at, a0, a1, zz, zz + .4, '#a8845a');
+          if (night) { lit.push(['fn', () => { rect(at, a0, a1, z0, zc, '#f0dca4'); for (let t = a0 + .2; t < a1 - .05; t += .2) rect(at, t - .02, t + .02, z0, zc, '#b8955c'); for (let zz = z0 + 2.5; zz < zc - .4; zz += 2.5) rect(at, a0, a1, zz, zz + .4, '#b8955c'); }]); const [p, r] = at((a0 + a1) / 2, (z0 + z1) / 2); emit.push(() => glow(p, r + 4, 22, '255,205,130', .32)); } };
+        const glassW = (at, a0, a1, z0, z1, zc = z1) => { rect(at, a0 - .04, a1 + .04, z0 - .6, z1 + .6, '#f4f2ee'); rect(at, a0, a1, z0, z1, night ? '#ffe2a6' : '#9cc8d8'); rect(at, (a0 + a1) / 2 - .02, (a0 + a1) / 2 + .02, z0, z1, '#f4f2ee'); if (!night) rect(at, a0 + .05, a0 + .12, z0 + 1, z1 - 2, '#dff0f5');
+          if (night) { lit.push(['fn', () => { rect(at, a0, a1, z0, zc, '#ffe2a6'); rect(at, (a0 + a1) / 2 - .02, (a0 + a1) / 2 + .02, z0, zc, '#c9a46a'); rect(at, a0 + .06, a0 + .13, z0 + 1, zc - 1, '#fff6dc'); }]); const [p, r] = at((a0 + a1) / 2, (z0 + z1) / 2); emit.push(() => glow(p, r + 4, 24, '255,214,150', .42)); } };   // 第二輪審稿：晚上暖黃、比障子亮一點、一條反光
+        const ZC = WH2 - 1 - RO * 2 * TH;   // 屋簷擋住的那一截晚上也不亮（跟白天看到的一樣）
+        shoji8(onY(U1), .8, 1.6, 3, 11.2, ZC); shoji8(onY(U1), 2.05, 2.85, 3, 11.2, ZC); shoji8(onY(U1), 3.3, 4.1, 3, 11.2, ZC);   // 松：三扇障子
+        rect(onY(U1), 5.155, 5.605, 4.6, 10, '#e6ecee'); rect(onY(U1), 5.365, 5.395, 4.6, 10, '#b8c4c8'); if (night && ZC > 5) lit.push(['fn', () => rect(onY(U1), 5.155, 5.605, 4.6, ZC, '#f6e6c0')]);   // 小浴室：霧面窗
+        glassW(onY(U1), 6.4, 7.35, 3.4, 10.5, ZC); glassW(onY(U1), 7.8, 8.75, 3.4, 10.5, ZC); glassW(onX(T1), U0 + .4, U1 - .4, 3.4, 10.5, ZC);   // 竹：玻璃窗（南面三扇、東面一扇）
         box(T0, U1 + .05, T1 + .1, U1 + .5, 0, 2.2, '#a8784a', '#8a5a36'); for (let i = T0 + .1; i < T1 + .1; i += .25) q([iso(i, U1 + .05, 2.2), iso(i + .03, U1 + .05, 2.2), iso(i + .03, U1 + .5, 2.2), iso(i, U1 + .5, 2.2)], '#8a5a36');   // 緣側
         box(2.15, U1 + .6, 2.75, U1 + .95, 0, .7, ST.mid, ST.dk);   // 踏石（松的障子前面）
-        { const RY = (U0 + U1) / 2, rL = T0 + .8, rR = T1 - .8, EV = WH2, ER = EV - 1, SL = '#6b747c', SLD = '#4f575e', SLE = '#5c656d';
+        // 2026-12-23 加蓋二樓：一樓外圍一圈下屋（低一截的屋簷，外圈照舊、內圈靠著二樓的牆），上面二樓往內縮一點，南面由西到東：客房・梅（三扇障子）、樓梯間（小窗）、客房・蘭（三扇玻璃窗），一條木欄杆；最上面入母屋頂。二樓一層 10（一樓 13），錦鯉池、茶室都不擋
+        const SL = '#6b747c', SLD = '#4f575e', SLE = '#5c656d', t0 = T0 + .2, t1 = T1 - .2, u0 = U0 + .15, u1 = U1 - .25, SK = 15.8, W2 = 28.4, RU = .24, ZU = W2 - 1 - RU * 2 * TH, EV = WH2;
+        { const a0 = T0 - RO, a1 = T1 + RO, b0 = U0 - RO, b1 = U1 + RO;
+          q([iso(a0, b0, EV), iso(a1, b0, EV), iso(t1, u0, SK), iso(t0, u0, SK)], SLD); q([iso(a0, b0, EV), iso(a0, b1, EV), iso(t0, u1, SK), iso(t0, u0, SK)], SLD);
+          q([iso(a1, b0, EV), iso(a1, b1, EV), iso(t1, u1, SK), iso(t1, u0, SK)], SLE); q([iso(a0, b1, EV), iso(a1, b1, EV), iso(t1, u1, SK), iso(t0, u1, SK)], SL);
+          for (let k = 1; k < 4; k++) { const t = k / 4, L = (p, c) => p + (c - p) * t, z = L(SK, EV); q([iso(L(t0, a0), L(u1, b1), z), iso(L(t1, a1), L(u1, b1), z), iso(L(t1, a1), L(u1, b1) + .05, z - .6), iso(L(t0, a0), L(u1, b1) + .05, z - .6)], '#5a636b'); q([iso(L(t1, a1), L(u0, b0), z), iso(L(t1, a1), L(u1, b1), z), iso(L(t1, a1), L(u1, b1), z - .6), iso(L(t1, a1), L(u0, b0), z - .6)], '#4c545b'); }
+          for (const [p, c] of [[t1, a1]]) q([iso(p - .04, u1, SK), iso(p + .04, u1, SK), iso(c + .04, b1, EV + .4), iso(c - .04, b1, EV + .4)], '#3f4850');
+          q([iso(a0, b1, EV), iso(a1, b1, EV), iso(a1, b1, EV - 1), iso(a0, b1, EV - 1)], '#3f4850'); q([iso(a1, b0, EV), iso(a1, b1, EV), iso(a1, b1, EV - 1), iso(a1, b0, EV - 1)], '#363e45');
+          if (snowy) { NAT.faceSnow(x, iso(t1, u1, SK), iso(t1, u0, SK), iso(a1, b0, EV), iso(a1, b1, EV), NT, .45); NAT.faceSnow(x, iso(t0, u1, SK), iso(t1, u1, SK), iso(a1, b1, EV), iso(a0, b1, EV), NT, .55); }
+          roofs.push([iso(a0, b0, EV), iso(a1, b0, EV), iso(a1, b1, EV), iso(a0, b1, EV)], [iso(a0, b1, EV + 1), iso(a1, b1, EV + 1), iso(t1, u1, SK + 1), iso(t0, u1, SK + 1)]); }
+        siding(onY(u1), t0, t1, SK, W2, '#efe7d4'); siding(onX(t1), u0, u1, SK, W2, '#e2d8c2');
+        { const m0 = t0 + (t1 - t0) * 12 / 29, m1 = t0 + (t1 - t0) * 17 / 29;   // 梅 12、樓梯間 5、蘭 12 格
+          q([iso(t0, u1, SK), iso(t1, u1, SK), iso(t1, u1, SK + .8), iso(t0, u1, SK + .8)], '#cdc4b2');
+          [[t0, u1], [m0, u1], [m1, u1], [t1, u1], [t1, u0]].forEach(([i, j]) => box(i - .05, j - .05, i + .05, j + .05, SK, W2, '#5e3c22'));
+          rect(onY(u1), t0, t1, W2 - 1, W2, '#6e4528'); rect(onX(t1), u0, u1, W2 - 1, W2, '#5e3c22');
+          for (const c of [.18, .5, .82]) { const m = t0 + (m0 - t0) * c; shoji8(onY(u1), m - .36, m + .36, SK + 1, W2 - 2, ZU); }   // 梅：三扇障子
+          { const m = (m0 + m1) / 2; rect(onY(u1), m - .26, m + .26, SK + 3.4, W2 - 2.2, '#8a5a36'); shoji8(onY(u1), m - .22, m + .22, SK + 3.8, W2 - 2.6, ZU); }   // 樓梯間：一扇小窗
+          for (const c of [.18, .5, .82]) { const m = m1 + (t1 - m1) * c; glassW(onY(u1), m - .36, m + .36, SK + 1.6, W2 - 2.4, ZU); }   // 蘭：三扇玻璃窗
+          glassW(onX(t1), u0 + .45, u1 - .45, SK + 1.6, W2 - 2.4, ZU);
+          const rail = (at, a0, a1) => { rect(at, a0, a1, SK + 1.8, SK + 2.6, '#a8784a'); rect(at, a0, a1, SK - .6, SK, '#6e4528'); for (let a = a0; a <= a1 + .01; a += .24) rect(at, a - .02, a + .02, SK, SK + 1.8, '#8a5a36'); };
+          const rails = () => { rail(onY(u1 + .1), t0, t1 + .1); rail(onX(t1 + .1), u0, u1 + .1); }; rails(); if (night) lit.push(['fn', rails]); }
+        { const RY = (u0 + u1) / 2, rL = t0 + .9, rR = t1 - .9, RO = RU, EV = W2, ER = EV - 1, RZ = EV + 8.6, T0 = t0, T1 = t1, U0 = u0, U1 = u1;
           q([iso(T0 - RO, U0 - RO, EV), iso(T1 + RO, U0 - RO, EV), iso(rR, RY, RZ), iso(rL, RY, RZ)], SLD);
           q([iso(T1 + RO, U0 - RO, EV), iso(T1 + RO, U1 + RO, EV), iso(rR, RY, RZ)], SLE);
           q([iso(T0 - RO, U1 + RO, EV), iso(T1 + RO, U1 + RO, EV), iso(rR, RY, RZ), iso(rL, RY, RZ)], SL);

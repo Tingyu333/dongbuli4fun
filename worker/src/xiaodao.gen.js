@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：9947069079（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '9947069079';
+// 版本：09307882d1（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '09307882d1';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -44,13 +44,14 @@ var XIAODAO_RULES_VER = '9947069079';
       // closedFrom：還沒開放的時候網頁、後端設成 6（還沒蓋到陸的人看到「已經是最高級了」、不能蓋；已經是陸的照常升柒）
       // 捌「客滿莊園」（2026-12-16，企劃 docs/plans/jiayuan/mansion/lv8.md）：圖 290 × 153，頂端照舊在 y 377，往南多 49 顆（庭園南邊的別館 29×8 格和院子；院子底下島上補陸地）；
       //   燈的名單 = 柒的名單＋別館 12 盞（松的障子 6、小浴室 1、竹的玻璃窗 2、玄關 1、飛石兩頭的春日燈籠 2）＋竹的兩片玻璃窗整片暖黃（'P'，xiaodao-fx.js）
+      //   2026-12-23 加蓋的二樓再 10 盞（梅的障子 6、樓梯間 1、蘭的玻璃窗 3）＋蘭的三片玻璃窗（'P'）
       //   玖、拾的燈 = 捌的名單＋新加的（make_house910b.py 一起印出來；拾的圖往西多 30 顆，前面的燈 x 加 30）；窗、天窗、圓頂、溫室晚上另外疊 house9n.png、house10n.png（xiaodao-fx.js，照度假村）
       lights: [null, null, null, null, null,
         [[114,22,'e'],[123,22,'e'],[132,22,'e'],[140,34,'w'],[168,36,'w'],[102,5,'e'],[102,48,'e'],[112,5,'e'],[112,48,'e'],[122,5,'e'],[122,48,'e'],[132,5,'e'],[132,48,'e'],[142,5,'e'],[142,48,'e'],[152,5,'e'],[152,48,'e'],[162,5,'e'],[162,48,'e'],[172,5,'e'],[172,48,'e'],[99,18,'e'],[182,18,'e'],[99,28,'e'],[182,28,'e'],[99,38,'e'],[182,38,'e'],[27,74,'w'],[14,88,'e'],[36,88,'e'],[58,88,'e'],[80,88,'e'],[102,88,'e'],[124,88,'e'],[146,88,'e'],[168,88,'e'],[60,32,'F'],[140,30,'F']],
         [[78,40,'w'],[84,40,'w'],[90,40,'w'],[64,40,'e'],[46,55,'w'],[55,68,'w'],[103,44,'w'],[45,34,'w'],[204,22,'e'],[213,22,'e'],[222,22,'e'],[230,34,'w'],[258,36,'w'],[192,5,'e'],[192,48,'e'],[202,5,'e'],[202,48,'e'],[212,5,'e'],[212,48,'e'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[262,5,'e'],[262,48,'e'],[189,18,'e'],[272,18,'e'],[189,28,'e'],[272,28,'e'],[189,38,'e'],[272,38,'e'],[117,74,'w'],[104,88,'e'],[126,88,'e'],[148,88,'e'],[170,88,'e'],[192,88,'e'],[214,88,'e'],[236,88,'e'],[258,88,'e'],[150,32,'F'],[230,30,'F'],[30,57,'e'],[16,52,'F'],[76,72,'F']],
-        [[78,40,'w'],[84,40,'w'],[90,40,'w'],[64,40,'e'],[46,55,'w'],[55,68,'w'],[103,44,'w'],[45,34,'w'],[204,22,'e'],[213,22,'e'],[222,22,'e'],[230,34,'w'],[258,36,'w'],[192,5,'e'],[192,48,'e'],[202,5,'e'],[202,48,'e'],[212,5,'e'],[212,48,'e'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[262,5,'e'],[262,48,'e'],[189,18,'e'],[272,18,'e'],[189,28,'e'],[272,28,'e'],[189,38,'e'],[272,38,'e'],[117,74,'w'],[104,88,'e'],[126,88,'e'],[148,88,'e'],[170,88,'e'],[192,88,'e'],[214,88,'e'],[236,88,'e'],[258,88,'e'],[150,32,'F'],[230,30,'F'],[30,57,'e'],[16,52,'F'],[76,72,'F'],[13,137,'w'],[19,137,'w'],[32,137,'w'],[38,137,'w'],[51,137,'w'],[57,137,'w'],[78,137,'e'],[102,137,'w'],[122,137,'w'],[78,98,'e'],[46,94,'w'],[88,94,'w'],[97,136,'P',10,3],[117,136,'P',10,3]],
-        [[78,40,'w'],[84,40,'w'],[90,40,'w'],[64,40,'e'],[46,55,'w'],[55,68,'w'],[103,44,'w'],[45,34,'w'],[204,22,'e'],[213,22,'e'],[222,22,'e'],[230,34,'w'],[258,36,'w'],[192,5,'e'],[192,48,'e'],[202,5,'e'],[202,48,'e'],[212,5,'e'],[212,48,'e'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[262,5,'e'],[262,48,'e'],[189,18,'e'],[272,18,'e'],[189,28,'e'],[272,28,'e'],[189,38,'e'],[272,38,'e'],[117,74,'w'],[104,88,'e'],[126,88,'e'],[148,88,'e'],[170,88,'e'],[192,88,'e'],[214,88,'e'],[236,88,'e'],[258,88,'e'],[150,32,'F'],[230,30,'F'],[30,57,'e'],[16,52,'F'],[76,72,'F'],[13,137,'w'],[19,137,'w'],[32,137,'w'],[38,137,'w'],[51,137,'w'],[57,137,'w'],[78,137,'e'],[102,137,'w'],[122,137,'w'],[78,98,'e'],[46,94,'w'],[88,94,'w'],[97,136,'P',10,3],[117,136,'P',10,3],[151,101,'e'],[151,113,'e'],[151,125,'e'],[151,137,'e'],[151,149,'e'],[151,161,'e'],[151,173,'e'],[151,185,'e'],[151,197,'e'],[137,198,'e'],[36,174,'e'],[27,197,'w'],[64,194,'w'],[84,194,'w'],[109,195,'w'],[127,195,'w'],[109,211,'w'],[127,211,'w'],[19,224,'w'],[35,224,'w'],[55,224,'w'],[66,224,'w'],[77,224,'w'],[88,224,'w'],[99,224,'w'],[41,179,'e']],
-        [[108,40,'w'],[114,40,'w'],[120,40,'w'],[94,40,'e'],[76,55,'w'],[85,68,'w'],[133,44,'w'],[75,34,'w'],[234,22,'e'],[243,22,'e'],[252,22,'e'],[260,34,'w'],[288,36,'w'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[262,5,'e'],[262,48,'e'],[272,5,'e'],[272,48,'e'],[282,5,'e'],[282,48,'e'],[292,5,'e'],[292,48,'e'],[219,18,'e'],[302,18,'e'],[219,28,'e'],[302,28,'e'],[219,38,'e'],[302,38,'e'],[147,74,'w'],[134,88,'e'],[156,88,'e'],[178,88,'e'],[200,88,'e'],[222,88,'e'],[244,88,'e'],[266,88,'e'],[288,88,'e'],[180,32,'F'],[260,30,'F'],[60,57,'e'],[46,52,'F'],[106,72,'F'],[43,137,'w'],[49,137,'w'],[62,137,'w'],[68,137,'w'],[81,137,'w'],[87,137,'w'],[108,137,'e'],[132,137,'w'],[152,137,'w'],[108,98,'e'],[76,94,'w'],[118,94,'w'],[127,136,'P',10,3],[147,136,'P',10,3],[181,101,'e'],[181,113,'e'],[181,125,'e'],[181,137,'e'],[181,149,'e'],[181,161,'e'],[181,173,'e'],[181,185,'e'],[181,197,'e'],[167,198,'e'],[66,174,'e'],[57,197,'w'],[94,194,'w'],[114,194,'w'],[139,195,'w'],[157,195,'w'],[139,211,'w'],[157,211,'w'],[49,224,'w'],[65,224,'w'],[85,224,'w'],[96,224,'w'],[107,224,'w'],[118,224,'w'],[129,224,'w'],[71,179,'e'],[181,213,'e'],[181,223,'e'],[181,233,'e'],[73,237,'w'],[95,237,'w'],[121,232,'e'],[121,241,'e'],[12,296,'w'],[20,296,'w'],[28,296,'w'],[36,296,'w'],[100,296,'w'],[108,296,'w'],[116,296,'w'],[124,296,'w'],[55,296,'w'],[69,296,'w'],[83,296,'w'],[139,249,'e'],[156,249,'e'],[124,227,'e'],[124,247,'e'],[26,321,'e'],[54,321,'e'],[199,198,'e'],[207,198,'e'],[199,208,'e'],[207,208,'e']]],
+        [[78,40,'w'],[84,40,'w'],[90,40,'w'],[64,40,'e'],[46,55,'w'],[55,68,'w'],[103,44,'w'],[45,34,'w'],[204,22,'e'],[213,22,'e'],[222,22,'e'],[230,34,'w'],[258,36,'w'],[192,5,'e'],[192,48,'e'],[202,5,'e'],[202,48,'e'],[212,5,'e'],[212,48,'e'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[262,5,'e'],[262,48,'e'],[189,18,'e'],[272,18,'e'],[189,28,'e'],[272,28,'e'],[189,38,'e'],[272,38,'e'],[117,74,'w'],[104,88,'e'],[126,88,'e'],[148,88,'e'],[170,88,'e'],[192,88,'e'],[214,88,'e'],[236,88,'e'],[258,88,'e'],[150,32,'F'],[230,30,'F'],[30,57,'e'],[16,52,'F'],[76,72,'F'],[13,137,'w'],[19,137,'w'],[32,137,'w'],[38,137,'w'],[51,137,'w'],[57,137,'w'],[78,137,'e'],[102,137,'w'],[122,137,'w'],[78,98,'e'],[46,94,'w'],[88,94,'w'],[97,136,'P',10,3],[117,136,'P',10,3],[16,121,'w'],[21,121,'w'],[30,121,'w'],[35,121,'w'],[44,121,'w'],[49,121,'w'],[68,121,'e'],[89,121,'w'],[104,121,'w'],[119,121,'w'],[85,120,'P',9,3],[100,120,'P',9,3],[115,120,'P',9,3]],
+        [[78,40,'w'],[84,40,'w'],[90,40,'w'],[64,40,'e'],[46,55,'w'],[55,68,'w'],[103,44,'w'],[45,34,'w'],[204,22,'e'],[213,22,'e'],[222,22,'e'],[230,34,'w'],[258,36,'w'],[192,5,'e'],[192,48,'e'],[202,5,'e'],[202,48,'e'],[212,5,'e'],[212,48,'e'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[262,5,'e'],[262,48,'e'],[189,18,'e'],[272,18,'e'],[189,28,'e'],[272,28,'e'],[189,38,'e'],[272,38,'e'],[117,74,'w'],[104,88,'e'],[126,88,'e'],[148,88,'e'],[170,88,'e'],[192,88,'e'],[214,88,'e'],[236,88,'e'],[258,88,'e'],[150,32,'F'],[230,30,'F'],[30,57,'e'],[16,52,'F'],[76,72,'F'],[13,137,'w'],[19,137,'w'],[32,137,'w'],[38,137,'w'],[51,137,'w'],[57,137,'w'],[78,137,'e'],[102,137,'w'],[122,137,'w'],[78,98,'e'],[46,94,'w'],[88,94,'w'],[97,136,'P',10,3],[117,136,'P',10,3],[151,101,'e'],[151,113,'e'],[151,125,'e'],[151,137,'e'],[151,149,'e'],[151,161,'e'],[151,173,'e'],[151,185,'e'],[151,197,'e'],[137,198,'e'],[36,174,'e'],[27,197,'w'],[64,194,'w'],[84,194,'w'],[109,195,'w'],[127,195,'w'],[109,211,'w'],[127,211,'w'],[19,224,'w'],[35,224,'w'],[55,224,'w'],[66,224,'w'],[77,224,'w'],[88,224,'w'],[99,224,'w'],[41,179,'e'],[16,121,'w'],[21,121,'w'],[30,121,'w'],[35,121,'w'],[44,121,'w'],[49,121,'w'],[68,121,'e'],[89,121,'w'],[104,121,'w'],[119,121,'w'],[85,120,'P',9,3],[100,120,'P',9,3],[115,120,'P',9,3]],
+        [[108,40,'w'],[114,40,'w'],[120,40,'w'],[94,40,'e'],[76,55,'w'],[85,68,'w'],[133,44,'w'],[75,34,'w'],[234,22,'e'],[243,22,'e'],[252,22,'e'],[260,34,'w'],[288,36,'w'],[222,5,'e'],[222,48,'e'],[232,5,'e'],[232,48,'e'],[242,5,'e'],[242,48,'e'],[252,5,'e'],[252,48,'e'],[262,5,'e'],[262,48,'e'],[272,5,'e'],[272,48,'e'],[282,5,'e'],[282,48,'e'],[292,5,'e'],[292,48,'e'],[219,18,'e'],[302,18,'e'],[219,28,'e'],[302,28,'e'],[219,38,'e'],[302,38,'e'],[147,74,'w'],[134,88,'e'],[156,88,'e'],[178,88,'e'],[200,88,'e'],[222,88,'e'],[244,88,'e'],[266,88,'e'],[288,88,'e'],[180,32,'F'],[260,30,'F'],[60,57,'e'],[46,52,'F'],[106,72,'F'],[43,137,'w'],[49,137,'w'],[62,137,'w'],[68,137,'w'],[81,137,'w'],[87,137,'w'],[108,137,'e'],[132,137,'w'],[152,137,'w'],[108,98,'e'],[76,94,'w'],[118,94,'w'],[127,136,'P',10,3],[147,136,'P',10,3],[181,101,'e'],[181,113,'e'],[181,125,'e'],[181,137,'e'],[181,149,'e'],[181,161,'e'],[181,173,'e'],[181,185,'e'],[181,197,'e'],[167,198,'e'],[66,174,'e'],[57,197,'w'],[94,194,'w'],[114,194,'w'],[139,195,'w'],[157,195,'w'],[139,211,'w'],[157,211,'w'],[49,224,'w'],[65,224,'w'],[85,224,'w'],[96,224,'w'],[107,224,'w'],[118,224,'w'],[129,224,'w'],[71,179,'e'],[181,213,'e'],[181,223,'e'],[181,233,'e'],[73,237,'w'],[95,237,'w'],[121,232,'e'],[121,241,'e'],[12,296,'w'],[20,296,'w'],[28,296,'w'],[36,296,'w'],[100,296,'w'],[108,296,'w'],[116,296,'w'],[124,296,'w'],[55,296,'w'],[69,296,'w'],[83,296,'w'],[139,249,'e'],[156,249,'e'],[124,227,'e'],[124,247,'e'],[26,321,'e'],[54,321,'e'],[199,198,'e'],[207,198,'e'],[199,208,'e'],[207,208,'e'],[46,121,'w'],[51,121,'w'],[60,121,'w'],[65,121,'w'],[74,121,'w'],[79,121,'w'],[98,121,'e'],[119,121,'w'],[134,121,'w'],[149,121,'w'],[115,120,'P',9,3],[130,120,'P',9,3],[145,120,'P',9,3]]],
     },
     garage: {
       name: '車庫', mode: 'bl', ax: 550, ay: 440, door: 'b',
@@ -753,10 +754,17 @@ var XIAODAO_RULES_VER = '9947069079';
     //     酒窖 12×14（北牆整面酒架、西牆只到 y 4，影音室進來的門 y 6～7 空著）、健身房 14×14（gym 北牆一整面鏡子）。
     //   別館不接電梯（從庭園走過去）。
     const AN = { n: '別館', rooms: [{ id: 'guest1', name: '客房・松', w: 14, h: 8, tatG: 1, wa2: 1, noWin: 1, oshi: [9, 13], block: [[0, 0, 4, 1, 'toko']] },
-        { id: 'hall', name: '玄關・湯', w: 5, h: 8, noWin: 1, block: [[0, 0, 5, 2, 'genkan'], [0, 5, 5, 3, 'ofuro']] }, { id: 'guest2', name: '客房・竹', w: 10, h: 8 }] },
+        { id: 'hall', name: '玄關・湯', w: 5, h: 8, noWin: 1, block: [[0, 0, 5, 2, 'genkan'], [0, 5, 5, 1, 'bstair'], [0, 6, 5, 2, 'ofuro']] }, { id: 'guest2', name: '客房・竹', w: 10, h: 8 }] },
       B1 = { n: '地下室', rooms: [{ id: 'theater', name: '影音室', w: 16, h: 14, b1: 1, noWin: 1, cinema: 1, block: [LIFT, [0, 6, 9, 7, 'seats']] },   /* 2026-12-16 放大審稿：三排座位、每排 9 張，貼著西牆、電梯東邊留小前廳；布幕跟著座位寬 8 格（北牆一半） */
         { id: 'cellar', name: '酒窖', w: 12, h: 14, b1: 1, noWin: 1, block: [[0, 0, 12, 1, 'wine'], [0, 1, 1, 4, 'wine']] },
         { id: 'gym', name: '健身房', w: 14, h: 14, b1: 1, noWin: 1, gym: 1 }] };
+    // 別館加蓋二樓（2026-12-23 使用者：「客滿莊園 別館的客房太少了」）：跟一樓一樣寬 29。客房・梅 12×8（和室：十二疊、西牆障子、北牆一扇圓窗、床之間在東北角）｜樓梯間 5×8｜客房・蘭 12×8（洋室：北牆一扇往小陽台的落地門）。
+    //   樓梯：一樓玄關・湯的小浴室北邊那一排 [0, 5, 5, 1]（浴室在樓梯底下，本來就是房子附的格子，舊存檔的家具不會被擋到），東邊低、往西上去；二樓樓梯口 [2, 5, 3, 1]（一樓那間在 14～19、樓梯間在 12～17，樓梯的上半段剛好在樓梯口底下）
+    //   tab：分頁排在哪裡（照現有樓層的順序插隊）。電梯外觀照「第幾層」存在存檔裡（deco.liftFl），所以新的樓層一律接在陣列最後面、舊樓層的編號不能動，只有分頁換順序（floorTabs）
+    //   fixN：北牆 [起, 迄, 原因] 那一段是房子附的窗，不能掛畫
+    const A2 = { n: '別館二樓', tab: 5.5, rooms: [{ id: 'guest3', name: '客房・梅', w: 12, h: 8, tatG: 2, wa2: 1, noWin: 1, maru: 4, fixN: [[2, 6, '這裡是圓窗'], [8, 12, '這裡是床之間']], block: [[8, 0, 4, 1, 'toko']] },
+        { id: 'hall2', name: '樓梯間', w: 5, h: 8, noWin: 1, wsN: [1, 4], fixN: [[1, 4, '這裡是窗']], block: [[2, 5, 3, 1, 'wstair']] },
+        { id: 'guest4', name: '客房・蘭', w: 12, h: 8, noWin: 1, balc: [4, 8], fixN: [[3, 9, '這裡是落地門']] }] };
     // 玖「望樓宅邸」、拾「絆・大宅」（2026-12-18 接進遊戲，企劃 lv9-10.md 第六節；使用者：「一樣記得房間要大」→ 照捌地下室那樣，一層最寬 42 格）：捌的七層再加，舊的樓層順序、房間 id 都不變。
     //   南翼（一層 42 × 14）：圖書室 12 × 14（books：北牆、西牆整面書牆）｜宴會廳 18 × 14（ballWin：北牆半圓拱高窗；使用者 2026-12-18：夠大了，從「大餐廳」改回「宴會廳」）｜溫室花園 12 × 14（glass：北牆整面玻璃；噴水池）。
     //   望樓：塔頂 10 × 10（open 露天、tower 石砌女兒牆凹口；旋轉樓梯口，電梯不多一站，點了「電梯到不了，請爬 128 階。」；使用者 2026-12-18：分頁名從「瞭望台」改「塔頂」）。
@@ -771,7 +779,14 @@ var XIAODAO_RULES_VER = '9947069079';
         { id: 'grand', name: '絆之大廳', w: 20, h: 16, noWin: 1, grand: 1, galN: [1, 19], noPicN: '這面是大門和迴廊', noPicW: '這面是蓋章牆', block: [[2, 0, 4, 4, 'gstairL'], [14, 0, 4, 4, 'gstairR']] },
         { id: 'den', name: '主人書房', w: 12, h: 16, den: 1, wallBlk: 1, block: [[5, 0, 2, 1, 'fire'], [9, 2, 2, 2, 'model']] }] },
       PR = { n: '棧橋', rooms: [{ id: 'pier', name: '繫船平台', w: 8, h: 16, open: 1, pier: 1, block: [[0, 0, 2, 11, 'water'], [6, 0, 2, 11, 'water'], [7, 15, 1, 1, 'moor']] }] };
-    ROOMS.push([F1, F2, F3, RF], [F1, F2, F3, RF, GD], [F1, F2, F3, RF, GD, AN, B1], [F1, F2, F3, RF, GD, AN, B1, SW, TW], [F1, F2, F3, RF, GD, AN, B1, SW, TW, GR, PR]); }
+    // 客房再加（2026-12-23）：玖的望樓裡一間客房（塔頂下面一層 10×10；slit：石牆、細長的窗；旋轉樓梯跟塔頂同一格）。拾的大宅二樓 42×16：西翼客房 10×16｜交誼廳 20×16（atrium：往下看得到絆之大廳的挑空）｜東翼客房 12×16
+    const T2 = { n: '望樓', tab: 7.5, rooms: [{ id: 'guest5', name: '客房・月', w: 10, h: 10, noWin: 1, slit: 1, block: [[0, 0, 2, 2, 'spiral']] }] },
+      G2 = { n: '大宅二樓', tab: 9.5, rooms: [{ id: 'guest6', name: '客房・雪', w: 10, h: 16 },
+        { id: 'lounge', name: '交誼廳', w: 20, h: 16, noWin: 1, lounge: 1, fixN: [[6, 14, '這面是挑空']], block: [[6, 0, 8, 4, 'atrium']] },
+        { id: 'guest7', name: '客房・花', w: 12, h: 16 }] };
+    ROOMS.push([F1, F2, F3, RF], [F1, F2, F3, RF, GD], [F1, F2, F3, RF, GD, AN, B1, A2], [F1, F2, F3, RF, GD, AN, B1, SW, TW, A2, T2], [F1, F2, F3, RF, GD, AN, B1, SW, TW, GR, PR, A2, T2, G2]); }
+  // 分頁的順序：平常就是樓層本來的順序；有寫 tab 的插到那個位置（7.5＝排在第 7 層和第 8 層中間）。回 [樓層編號, …]
+  const tabOrder = fls => fls.map((f, i) => [f.tab != null ? f.tab : i, i]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
   // 頂樓露台 13×12 → 20×12（2026-12-11 使用者：太小）：往東長，蓋到套房加衣帽間的上面；泳池 [1, 1, 9, 4]、電梯都不動，多出來的地方都給家具
   // 衣帽間 7×6 → 7×12（2026-12-11 使用者：太小）：往南長，用掉衣帽間下面那半塊二樓屋頂；主浴照舊 7×6，下面照舊是屋頂。
   //   套房 ↔ 衣帽間的門照舊在第 3 格（doors），不照兩間都 12 深算出來的第 6 格：舊存檔衣帽間西牆掛到最南邊（第 5 格）的畫會碰到第 6 格的門，載入時會被收回倉庫。
@@ -785,7 +800,7 @@ var XIAODAO_RULES_VER = '9947069079';
   // 兩間相鄰的門開在共用那一段牆的中間（矮的那間深度的一半）；沒有隔壁就是自己深度的一半。屋內斜看、平面圖、掛畫擋門都用這個
   //   房間可以寫 doors: { 隔壁的 id: 第幾格 } 指定那一扇門（兩邊哪一間寫都算）；衣帽間用到（見上面）
   const doorMid = (r, nb) => { const d = !nb ? (r.eMid != null ? r.eMid : null) : r.doors && r.doors[nb.id] != null ? r.doors[nb.id] : nb.doors && nb.doors[r.id] != null ? nb.doors[r.id] : null; return d != null ? d : Math.floor(Math.min(r.h, nb ? nb.h : r.h) / 2); };
-  const BLOCK_NAME = { lift: '電梯', pool: '泳池', koi: '錦鯉池', kare: '枯山水', toko: '床之間', ro: '地爐', seats: '階梯座位', wine: '酒架', genkan: '玄關', ofuro: '浴室', books: '整面書牆', fount: '噴水池', spiral: '旋轉樓梯', gstairL: '大樓梯', gstairR: '大樓梯', fire: '壁爐', model: '島的模型', water: '水', moor: '繫船柱', brook: '小溪', tourou: '石燈籠' };   // 玖、拾（2026-12-18）   // 點了跳「房子附的，不能搬」用；沒有種類的是樓梯
+  const BLOCK_NAME = { lift: '電梯', pool: '泳池', koi: '錦鯉池', kare: '枯山水', toko: '床之間', ro: '地爐', seats: '階梯座位', wine: '酒架', genkan: '玄關', ofuro: '浴室', books: '整面書牆', fount: '噴水池', spiral: '旋轉樓梯', gstairL: '大樓梯', gstairR: '大樓梯', fire: '壁爐', model: '島的模型', water: '水', moor: '繫船柱', bstair: '樓梯', wstair: '樓梯口', atrium: '挑空', brook: '小溪', tourou: '石燈籠' };   // 玖、拾（2026-12-18）   // 點了跳「房子附的，不能搬」用；沒有種類的是樓梯
   const blockAt = (room, x, y) => (room && room.block || []).find(([bx, by, bw, bh]) => x >= bx && x < bx + bw && y >= by && y < by + bh) || null;
   // ---------- 衣服、藏品（第五批） ----------
   // 衣服：clothes.html 的 20 款（tools/xiaodao/dump_items.js → assets/xiaodao/clothes.png，colors[].d 是圖裡的位置）。一模一樣的（同款同色）疊在同一格記數量
@@ -1288,6 +1303,7 @@ var XIAODAO_RULES_VER = '9947069079';
       const p = west ? y : x, len = west ? room.h : room.w;
       if (p < 0 || p + f.w > len) return { ok: false, why: '牆不夠寬' };
       { const no = west ? room.noPicW : room.noPicN; if (no) return { ok: false, why: `${no}，沒地方掛` }; }   // 玖、拾（2026-12-18）：書牆、拱窗、玻璃、大鏡子、大門迴廊、蓋章牆
+      { const fx = !west && (room.fixN || []).find(([a, b]) => p < b && a < p + f.w); if (fx) return { ok: false, why: `${fx[2]}，沒地方掛` }; }
       if (!west && room.wallBlk && (room.block || []).some(([bx, by, bw]) => by === 0 && p < bx + bw && bx < p + f.w)) return { ok: false, why: '壁爐上面不能掛' };
       if (west && roomIdx(s, rid) > 0) { const fl = floorsOf(s).find(q => q.rooms.some(r2 => r2.id === rid)), mid = doorMid(room, fl.rooms[fl.rooms.findIndex(r2 => r2.id === rid) - 1]); if (y <= mid && y + f.w >= mid) return { ok: false, why: '這裡是門' }; }   // 不是第一間的西牆中間有門（1.2 格寬，跟屋內斜看的畫法一樣）
       if (others.some(t => layerOf(t.key) === 'pic' && picWest(t) === west && p < picAt(t) + FURN[t.key].w && picAt(t) < p + f.w)) return { ok: false, why: '這裡已經掛了一幅' };
@@ -1343,7 +1359,7 @@ var XIAODAO_RULES_VER = '9947069079';
   const furnCount = s => s.items.reduce((n, t) => n + (FURN[t.key] ? (t.in === 'depot' ? t.qty : 1) : 0), 0);
   const deco = s => s.items.find(t => t.key === 'deco') || { floors: [], papers: [] };
   // 沒換過的房間用的預設（2026-11-27 審稿，使用者同意）：廚房格子磁磚、臥室淺色木，其他木地板；壁紙都是第 0 種
-  const STYLE_NEW = { suite: [12, 19], closet: [12, 0], bath: [18, 18], roof: [2, 0], garden: [22, 0], tea: [5, 4], guest1: [5, 4], hall: [0, 4], guest2: [0, 0], theater: [21, 3], cellar: [26, 5], gym: [25, 19], library: [2, 3], banquet: [4, 2], glass: [11, 0], tower: [23, 0], gsuite: [12, 9], grand: [4, 22], den: [12, 20], pier: [23, 0] };   // 捌（2026-12-16）：松 榻榻米＋和紙、玄關・湯 淺色木＋和紙、竹 淺色木＋米色條紋、影音室 地毯式＋深藍、酒窖 酒窖石板＋紅磚、健身房 橡膠地墊＋清水模   // 陸、柒的新房間（2026-12-08）：海景套房人字拼＋清水模、衣帽間人字拼、主浴防滑磚＋白磁磚、頂樓深色木、庭園苔庭、茶室榻榻米＋和紙
+  const STYLE_NEW = { suite: [12, 19], closet: [12, 0], bath: [18, 18], roof: [2, 0], garden: [22, 0], tea: [5, 4], guest1: [5, 4], hall: [0, 4], guest2: [0, 0], theater: [21, 3], cellar: [26, 5], gym: [25, 19], library: [2, 3], banquet: [4, 2], glass: [11, 0], tower: [23, 0], gsuite: [12, 9], grand: [4, 22], den: [12, 20], pier: [23, 0], guest3: [5, 4], hall2: [0, 4], guest4: [12, 13], guest5: [2, 19], guest6: [12, 7], lounge: [4, 22], guest7: [12, 14] };   // 捌（2026-12-16）：松 榻榻米＋和紙、玄關・湯 淺色木＋和紙、竹 淺色木＋米色條紋、影音室 地毯式＋深藍、酒窖 酒窖石板＋紅磚、健身房 橡膠地墊＋清水模   // 陸、柒的新房間（2026-12-08）：海景套房人字拼＋清水模、衣帽間人字拼、主浴防滑磚＋白磁磚、頂樓深色木、庭園苔庭、茶室榻榻米＋和紙
   // 玖、拾（2026-12-18，企劃 lv9-10.md 第六節）：圖書室 深色木＋深藍、宴會廳 大理石＋金點、溫室花園 青石板（端午那款，預設送的不用買）、瞭望台和私人棧橋 柚木甲板、絆之大廳 大理石＋大理石牆、主人書房 人字拼＋木格柵
   const styleDefault = (s, rid) => STYLE_NEW[rid] ? { floor: STYLE_NEW[rid][0], paper: STYLE_NEW[rid][1] } : ({ floor: rid === 'kitchen' ? 3 : rid === 'bed' ? 0 : STYLE0.floor, paper: STYLE0.paper });
   const styleOf = (s, rid) => { const t = s.items.find(q => q.key === 'style' && q.room === rid); return t ? { floor: t.floor, paper: t.paper } : styleDefault(s, rid); };
@@ -1875,24 +1891,27 @@ var XIAODAO_RULES_VER = '9947069079';
   const worth = s => worthParts(s).total;
 
   // ---------- 睡著的朋友（捌「客滿莊園」，2026-12-16，企劃 lv8.md 第六節）----------
-  // 有朋友在訪客簿蓋章：蓋章那天（台灣日期）整天，留到隔天早上 06:00。別館兩間客房裡擺著的床（任何床，包括和室被褥；吊床不算）一張睡一位，最多兩位，床不夠就只睡得下床的數量。
+  // 有朋友在訪客簿蓋章：蓋章那天（台灣日期）整天，留到隔天早上 06:00。客房裡擺著的床（任何床，包括和室被褥；吊床不算）一張睡一位，床不夠就只睡得下床的數量。
+  // 2026-12-23 客房變多：最多幾位照家的階數（SLEEP_MAX：捌 4、玖 5、拾 8，也就是有幾間客房），先一間睡一位，每間都有人了才輪到第二張床。
   // 後端 Code.gs 的訪客簿（visitData 的 list：at、guest、name、avatar、erased）算出還在睡的人 sleepGuests()，跟著 islandLoad 的 book、visitBook 回給網頁；網頁用 sleepersOf() 分床。
   // 沒有全身圖的角色（雅鴨、伊藤開晴）和沒挑頭像的人：被子蓋過頭（'none'），不拿別的角色代替。
-  const SLEEP_MAX = 2, SLEEP_ROOMS = ['guest1', 'guest2', 'gsuite'], SLEEP_DRAW = ['julie', 'appleduck', 'raccoon', 'captain', 'cat', 'dog', 'mole', 'nugget', 'xiaowu'];
+  const SLEEP_MAX = { 8: 4, 9: 5, 10: 8 }, SLEEP_TOP = 8, SLEEP_ROOMS = ['guest1', 'guest2', 'guest3', 'guest4', 'guest5', 'gsuite', 'guest6', 'guest7'], SLEEP_DRAW = ['julie', 'appleduck', 'raccoon', 'captain', 'cat', 'dog', 'mole', 'nugget', 'xiaowu'];
   const sleepBed = k => !!FURN[k] && FURN[k].cat === '床' && k !== 'bed6';
   const sleepWho = av => SLEEP_DRAW.includes(av) ? av : 'none';
   // 從哪個時間以後蓋的章還在睡：現在過了今天 06:00 → 今天 00:00 以後；還沒到 06:00 → 昨天 00:00 以後（台灣時間）
   function sleepCut(now) { const tw = 8 * 3600e3, d0 = Math.floor((now + tw) / 864e5) * 864e5 - tw; return now >= d0 + 6 * 3600e3 ? d0 : d0 - 864e5; }
-  function sleepGuests(list, now) {
+  const sleepMax = s => SLEEP_MAX[level(s, 'house')] || 0;
+  function sleepGuests(list, now) {   // 最多回八位（拾的客房數）；這座島睡得下幾位在 sleepersOf 照家的階數算
     const cut = sleepCut(now), seen = new Set(), out = [];
-    (list || []).filter(e => e && e.at >= cut && e.at <= now + 60e3).sort((a, b) => b.at - a.at).forEach(e => { const k = e.guest || e.name; if (out.length >= SLEEP_MAX || seen.has(k)) return; seen.add(k); out.push({ name: String(e.name || '旅人').slice(0, 12), avatar: String(e.avatar || '') }); });
+    (list || []).filter(e => e && e.at >= cut && e.at <= now + 60e3).sort((a, b) => b.at - a.at).forEach(e => { const k = e.guest || e.name; if (out.length >= SLEEP_TOP || seen.has(k)) return; seen.add(k); out.push({ name: String(e.name || '旅人').slice(0, 12), avatar: String(e.avatar || '') }); });
     return out;
   }
-  // 床排好（先客房・松、客房・竹，拾再大宅客房（2026-12-18）；由北往南、由西往東），一張床一位：[{ id: 床的家具代號, room, name, avatar, who: 畫哪個角色（'none' 是被子蓋過頭） }]
+  // 排床：第一輪每間客房睡一位（照 SLEEP_ROOMS 的順序：松、竹、梅、蘭、月、大宅客房、雪、花），每間都有人了才從頭輪每間的第二張床；同一間由北往南、由西往東。
+  //   回 [{ id: 床的家具代號, room, name, avatar, who: 畫哪個角色（'none' 是被子蓋過頭） }]
   function sleepersOf(s, guests) {
-    if (level(s, 'house') < 8 || !guests || !guests.length) return [];
-    const beds = []; SLEEP_ROOMS.forEach(rid => placedIn(s, rid).filter(t => sleepBed(t.key)).sort((a, b) => a.at[1] - b.at[1] || a.at[0] - b.at[0]).forEach(t => beds.push({ id: t.id, room: rid })));
-    return beds.slice(0, Math.min(SLEEP_MAX, guests.length)).map((b, i) => Object.assign(b, { name: guests[i].name, avatar: guests[i].avatar, who: sleepWho(guests[i].avatar) }));
+    const max = sleepMax(s); if (!max || !guests || !guests.length) return [];
+    const beds = []; SLEEP_ROOMS.forEach((rid, k) => placedIn(s, rid).filter(t => sleepBed(t.key)).sort((a, b) => a.at[1] - b.at[1] || a.at[0] - b.at[0]).forEach((t, n) => beds.push([n, k, { id: t.id, room: rid }])));
+    return beds.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, Math.min(max, guests.length)).map(([, , b], i) => Object.assign(b, { name: guests[i].name, avatar: guests[i].avatar, who: sleepWho(guests[i].avatar) }));
   }
   // 拾「絆・大宅」的蓋章牆（2026-12-18 第四段）：絆之大廳西牆掛最近來蓋過章的 8 位（同一個人只掛一幅，擦掉的不掛）；[{ name, who: 畫哪個角色（'none' 是沒有全身圖、畫一個淡淡的剪影） }]
   //   後端 islandLoad（book.wall）、visitBook（wall）給，島主、作客的人都看得到；家門口「步道上的朋友」（玖、拾）是第一位
@@ -1910,7 +1929,7 @@ var XIAODAO_RULES_VER = '9947069079';
     if (!SLEEP_ROOMS.some(rid => placedIn(s, rid).some(t => sleepBed(t.key)))) return false;
     d.f.push('sleep1'); d.e.push([Math.floor((now || Date.now()) / 60000), 'sleep1']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
-  // 有朋友來蓋章、可是兩間客房都沒有床（第三輪審稿，2026-12-16）：家是捌才寫，小日記多一行 ['nobed']，一天最多一次（台灣日期），不洗版
+  // 有朋友來蓋章、可是客房都沒有床（第三輪審稿，2026-12-16）：家是捌才寫，小日記多一行 ['nobed']，一天最多一次（台灣日期），不洗版
   function diaryNoBed(s, now) {
     const d = diaryOf(s), m = Math.floor((now || Date.now()) / 60000), day = x => Math.floor((x + 480) / 1440);
     if (level(s, 'house') < 8 || SLEEP_ROOMS.some(rid => placedIn(s, rid).some(t => sleepBed(t.key)))) return false;
@@ -1918,7 +1937,7 @@ var XIAODAO_RULES_VER = '9947069079';
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, tabOrder, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, sleepMax, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(ROOT);   // 後端（Apps Script）用 globalThis

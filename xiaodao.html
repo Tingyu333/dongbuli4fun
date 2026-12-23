@@ -2280,7 +2280,7 @@
                 const day = m => { const d = new Date(m * 60000 + 8 * 3600e3); return `<span class="tcy">${d.getUTCMonth() + 1}</span>月<span class="tcy">${d.getUTCDate()}</span>日`; };
                 return `<span class="up-done">${NAMES.map((n, i) => `<span class="ud-col"><b>${n}</b><i>${when[i + 1] ? day(when[i + 1]) : ''}</i></span>`).join('')}</span><span class="up-done-end"><span class="up-kizuna">絆</span>十階蓋完了。接下來就是住。</span>`;
             }
-            const HOUSE_UP = { 6: '蓋好「三層豪宅」了。<br>家裡有電梯了。只有三層樓，按下去還是覺得自己很有錢。<br><small>屋裡多了三樓（海景套房、衣帽間、主浴）和頂樓的露台。</small>', 7: '「山海莊園」完工了。<br>庭園好了，錦鯉已經先搬進來了。<br><small>屋裡多了「庭園」一層：和風庭園、茶室。</small>', 8: '「客滿莊園」完工了。<br>朋友來作客，終於有地方可以住下來了。<br><small>多六間房：客房兩間、玄關・湯、影音室、酒窖、健身房。</small>', 9: '「望樓宅邸」完工了。<br>宴會廳排得下十二張椅子，先想想要請誰。<br><small>多四間房：南翼的圖書室、宴會廳、溫室花園，望樓的塔頂。</small>', 10: '' };   // 拾（2026-12-18）：「蓋完了」的直書紙條另外寫（houseDoneHtml）
+            const HOUSE_UP = { 6: '蓋好「三層豪宅」了。<br>家裡有電梯了。只有三層樓，按下去還是覺得自己很有錢。<br><small>屋裡多了三樓（海景套房、衣帽間、主浴）和頂樓的露台。</small>', 7: '「山海莊園」完工了。<br>庭園好了，錦鯉已經先搬進來了。<br><small>屋裡多了「庭園」一層：和風庭園、茶室。</small>', 8: '「客滿莊園」完工了。<br>朋友來作客，終於有地方可以住下來了。<br><small>多九間房：別館上下兩層，四間客房、玄關・湯、樓梯間；地下室是影音室、酒窖、健身房。</small>', 9: '「望樓宅邸」完工了。<br>宴會廳排得下十二張椅子，先想想要請誰。<br><small>多五間房：南翼的圖書室、宴會廳、溫室花園，望樓的客房和塔頂。</small>', 10: '' };   // 拾（2026-12-18）：「蓋完了」的直書紙條另外寫（houseDoneHtml）
 
             // ----- 換車／看船（點位子 → 下面挑一台；從倉庫按「停進去」會先選好那台，點位子就停） -----
             // 四種載具：停哪、怎麼叫（第三批多了飛機、火箭）
@@ -2440,7 +2440,7 @@
             let rview = 'iso', rri = 0, rio = null; try { if (localStorage.getItem('dongbuli-xiaodao-rview') === 'flat') rview = 'flat'; } catch (e) { }
             let tabScroll = false, stTry = null;   // 樓梯試穿中的那款（2026-12-04，還沒買，只畫不存）；陸以上是電梯外觀（2026-12-08）
             // 陸、柒的新房間（2026-12-08）：第一次出現時分頁旁邊一個朱色「新」，看過就消失（存在這支手機）
-            const NEW_ROOMS = ['suite', 'closet', 'bath', 'roof', 'garden', 'tea', 'guest1', 'hall', 'guest2', 'theater', 'cellar', 'gym', 'library', 'banquet', 'glass', 'tower', 'gsuite', 'grand', 'den', 'pier'];   // 玖、拾的新房間（2026-12-18）也掛
+            const NEW_ROOMS = ['suite', 'closet', 'bath', 'roof', 'garden', 'tea', 'guest1', 'hall', 'guest2', 'guest3', 'hall2', 'guest4', 'theater', 'cellar', 'gym', 'library', 'banquet', 'glass', 'guest5', 'tower', 'gsuite', 'grand', 'den', 'guest6', 'lounge', 'guest7', 'pier'];   // 玖、拾的新房間（2026-12-18）也掛
             // 捌「客滿莊園」・睡著的朋友（2026-12-16，企劃 lv8.md 第六節）：朋友在訪客簿蓋章那天，客房的床上多一個睡著的朋友，留到隔天 06:00（後端 book.sleep／visitBook 的 sleep，規則 sleepGuests、sleepersOf）
             //   點了床：房間圖下面那行換成「○○（角色）蓋完章就不走了」；有人睡的客房分頁掛朱色「客」，點過就消失（存在這支手機）；那天進屋直接開到那間
             const SLEEP_NAME = { julie: '茱莉鴨', appleduck: '蘋果鴨', raccoon: '浣熊大王', captain: '青江菜船長', cat: '店貓', dog: '坐洗部的狗', mole: '鼴鼠', nugget: '雞塊', xiaowu: '小吳鴨', yaya: '雅鴨', ito: '伊藤開晴' };
@@ -2584,7 +2584,7 @@
             // ----- 小日記（2026-12-01）：島上的大事自己寫進來，存檔只有代號，字在這裡寫 -----
             // 每個設施每一級各一句（2026-12-01 使用者：每個升級文案都不同）
             const DIARY_BUILD = {
-                house: { 6: '海景別墅往上加蓋了一層，頂樓多了一座泳池。電梯門打開的時候，海風先進來。', 7: '主屋旁邊多了一座和風庭園。錦鯉在池子裡繞圈，好像這裡本來就是牠們的。', 8: '庭園南邊多了一棟別館，地下室有影音室、酒窖、健身房。家裡大到吃飯要用 LINE 叫人。', 9: '庭園南邊多了一座望樓、一棟南翼。站在塔頂，終於收得到隔壁島的 Wi-Fi。', 10: '絆・大宅蓋好了。從帳篷到這裡一共十階，搬了九次家，只有拖鞋一直沒換。', 2: '帳篷收起來，住進木屋。下雨天終於不用聽帆布啪啪響。', 3: '搬進紅瓦平房，有門廊了。這本日記從此有桌子放。', 4: '蓋成兩層洋房。多了一層樓，也多了每天爬樓梯。', 5: '住進海景別墅。早上被海浪吵醒，這大概就是有錢人的煩惱。' },
+                house: { 6: '海景別墅往上加蓋了一層，頂樓多了一座泳池。電梯門打開的時候，海風先進來。', 7: '主屋旁邊多了一座和風庭園。錦鯉在池子裡繞圈，好像這裡本來就是牠們的。', 8: '庭園南邊多了一棟兩層樓的別館，地下室有影音室、酒窖、健身房。家裡大到吃飯要用 LINE 叫人。', 9: '庭園南邊多了一座望樓、一棟南翼。站在塔頂，終於收得到隔壁島的 Wi-Fi。', 10: '絆・大宅蓋好了。從帳篷到這裡一共十階，搬了九次家，只有拖鞋一直沒換。', 2: '帳篷收起來，住進木屋。下雨天終於不用聽帆布啪啪響。', 3: '搬進紅瓦平房，有門廊了。這本日記從此有桌子放。', 4: '蓋成兩層洋房。多了一層樓，也多了每天爬樓梯。', 5: '住進海景別墅。早上被海浪吵醒，這大概就是有錢人的煩惱。' },
                 garage: { 1: '蓋了腳踏車棚。車還沒買，先停自己的拖鞋。', 2: '腳踏車棚加了屋頂，升成車棚。下雨天車子不用再陪我淋雨。', 3: '車棚圍起牆、裝了鐵捲門，變成單車庫。第一次按遙控器，門慢到我以為壞了。', 4: '擴建成雙車庫，旁邊多一間工作坊。買了一整面牆的扳手，目前只會用一支。', 5: '車庫改成展示車廊，地板亮到照得出人影。車子住得比我還體面。' },
                 dock: { 1: '蓋了小木台。站在上面看海，覺得自己很有錢（其實沒有）。', 2: '小木台往海裡伸出去，變成木棧橋。走到盡頭坐下，腳剛好碰不到水。', 3: '蓋成漁港碼頭，多了繫船柱和一排漁網。海鷗開始固定來報到。', 4: '升成遊艇碼頭，浮橋一格一格排好。鄰居經過都放慢腳步，假裝沒在看。', 5: '整片海灣圍起來，成了私人港灣。浪到這裡也安靜了，大概是被氣場嚇到。' },
                 airfield: { 1: '整出一片草地起降場。草剪得很平，海鳥比飛機先來降落。', 2: '草地鋪成水泥、漆上大大的 H，升成直升機坪。從天上看，島終於有個簽名了。', 3: '蓋了小機場，跑道拉長、多一座小塔台。塔台裡只有我，自己跟自己說可以降落。', 4: '升成私人機場，跑道邊的燈一盞一盞亮起來。晚上看，像一條掛進海裡的項鍊。', 5: '航空站落成。有候機室、有廣播，雖然廣播只會喊我的名字。' },
@@ -2634,7 +2634,7 @@
                 if (c === 'guests') { const n = Number(a) || 1; return n === 1 ? '後來又來了一位朋友。' : n <= 4 ? `今天陸續又來了 ${n} 位朋友。` : `今天陸續又來了 ${n} 位朋友，門口都被踩出一條路了。`; }
                 if (c === 'sleep1') return '有朋友住下來了。冰箱裡的布丁，今晚是最後一次見面。';
                 if (c === 'wall1') return `大廳的牆上多了一幅${String(a || '旅人')}。本人來看過，站在畫前面拍了十張照片。`;   // 拾：第一次有朋友被掛上蓋章牆（2026-12-18，後端在客人蓋章時寫；畫的時候整行會過 esc）
-                if (c === 'nobed') return '有朋友想住下來，可是客房沒有床，只好回家了。';   // 捌：朋友蓋了章、兩間客房都沒有床（一天最多一次）   // 捌：第一次有朋友住在客房（後端在客人蓋章時寫）
+                if (c === 'nobed') return '有朋友想住下來，可是客房沒有床，只好回家了。';   // 捌：朋友蓋了章、每一間客房都沒有床（一天最多一次）   // 捌：第一次有朋友住在客房（後端在客人蓋章時寫）
                 if (c === 'plot1') return '買下第一塊地。海岸線往外長了一點，螃蟹好像有點不爽。';
                 if (c === 'yeshiok') return '度假村東邊的空地，總覺得少了一台鹹酥雞。';   // 夜市的條件第一次湊齊（2026-12-22）
                 if (c === 'play') return a === 'all' ? '夜市十三攤都打過招呼了。什麼都沒買，衣服上全是鹹酥雞的味道。' : a === 'rings' ? '在夜市套圈圈。老闆還在廁所，成績自己記。' : '在夜市撈金魚。網子破了，店貓看起來很滿意。';
@@ -2697,7 +2697,7 @@
                 closeCard(); closeSheet(); if (park) exitPark(); if (mode) roomFrom = null;
                 roomOn = true; $('view').hidden = true; setTabs(false); $('room').hidden = false;
                 if (newRoomGo && mode !== 'place' && X.floorsOf(S)[newRoomGo[0]]) { [rfl, rri] = newRoomGo; tabScroll = true; }
-                else if (mode !== 'place' && !VISIT) { const fl = X.floorsOf(S); fl.some((f, fi) => f.rooms.some((r, ri) => { if (!roomGuest(r.id)) return false; rfl = fi; rri = ri; tabScroll = true; return true; })); }   // 捌：有朋友睡在客房、還沒看過，進屋直接開那間
+                else if (mode !== 'place' && !VISIT) { const fl = X.floorsOf(S); X.tabOrder(fl).some(fi => fl[fi].rooms.some((r, ri) => { if (!roomGuest(r.id)) return false; rfl = fi; rri = ri; tabScroll = true; return true; })); }   // 捌：有朋友睡在客房、還沒看過，進屋直接開那間
                 newRoomGo = null;
                 rfl = Math.min(rfl, X.floorsOf(S).length - 1); rmode = 'view'; pm = null; rdeco = null;
                 if (mode === 'place') startPlace(pick);
@@ -2711,10 +2711,10 @@
                 $('rName').textContent = rmode === 'group' ? '整組搬' : X.FAC.house.levels[X.level(S, 'house') - 1];   // 多選的時候標題換掉，看得出現在在搬整組
                 if (rview === 'iso') {   // 斜看：每一間一顆鈕
                     rri = Math.min(rri, fls[rfl].rooms.length - 1);
-                    const all = []; fls.forEach((f, fi) => f.rooms.forEach((r, ri) => all.push([fi, ri, (fls.length > 1 ? f.n + '・' : '') + r.name])));
+                    const all = []; X.tabOrder(fls).forEach(fi => { const f = fls[fi]; f.rooms.forEach((r, ri) => all.push([fi, ri, (fls.length > 1 ? f.n + '・' : '') + r.name])); });   // 分頁照 tabOrder 排（2026-12-23 別館二樓接在別館後面；樓層編號存在存檔裡，不能動）
                     roomSeen(fls[rfl].rooms[rri].id); guestHoldMark('i' + rfl + ':' + rri + rview, [fls[rfl].rooms[rri].id]);
                     $('rFloors').innerHTML = all.length > 1 ? all.map(([fi, ri, n]) => `<button type="button" class="${fi === rfl && ri === rri ? 'on' : ''}" data-fl="${fi}" data-ri="${ri}">${n}${roomNew(fls[fi].rooms[ri].id) ? '<i class="rnew">新</i>' : ''}${roomGuestTab(fls[fi].rooms[ri].id) ? '<i class="rnew">客</i>' : ''}</button>`).join('') : `<span>${all[0][2]}</span>`;
-                } else { fls[rfl].rooms.forEach(r => roomSeen(r.id)); guestHoldMark('f' + rfl + rview, fls[rfl].rooms.map(r => r.id)); $('rFloors').innerHTML = fls.length > 1 ? fls.map((f, i) => `<button type="button" class="${i === rfl ? 'on' : ''}" data-fl="${i}">${f.n}・${f.rooms.map(r => r.name).join('、')}${f.rooms.some(r => roomNew(r.id)) ? '<i class="rnew">新</i>' : ''}${f.rooms.some(r => roomGuestTab(r.id)) ? '<i class="rnew">客</i>' : ''}</button>`).join('') : `<span>${fls[0].rooms.map(r => r.name).join('、')}</span>`; }
+                } else { fls[rfl].rooms.forEach(r => roomSeen(r.id)); guestHoldMark('f' + rfl + rview, fls[rfl].rooms.map(r => r.id)); $('rFloors').innerHTML = fls.length > 1 ? X.tabOrder(fls).map(i => [fls[i], i]).map(([f, i]) => `<button type="button" class="${i === rfl ? 'on' : ''}" data-fl="${i}">${f.n}・${f.rooms.map(r => r.name).join('、')}${f.rooms.some(r => roomNew(r.id)) ? '<i class="rnew">新</i>' : ''}${f.rooms.some(r => roomGuestTab(r.id)) ? '<i class="rnew">客</i>' : ''}</button>`).join('') : `<span>${fls[0].rooms.map(r => r.name).join('、')}</span>`; }
                 { const rf = $('rFloors'); rf.classList.remove('over'); rf.classList.toggle('over', rf.scrollWidth > rf.clientWidth + 1); }   // 放不下：右邊留白＋淡出，看得出能滑
                 { const on = $('rFloors').querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
                 if (tabScroll) { tabScroll = false; const tb = $('rFloors'), on = tb.querySelector('.on'); if (on) tb.scrollLeft = Math.max(0, on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2); }   // 分頁列捲到現在這間（剛升級直接開新房間時，「新」字才看得到）
@@ -3145,7 +3145,7 @@
             // 名牌小窗：id 是已經養的那隻；k 是要領養的種類
             function openPet(id, k) {
                 const t = id && X.petsOf(S).find(q => q.id === id); if (id && !t || VISIT) return; const f = X.PETS[t ? t.k : k], P = X.PET, m = $('vpet'), old = t ? (t.in === 'depot' ? '' : t.in.slice(5)) : null;
-                const rooms = X.floorsOf(S).flatMap(fl => fl.rooms), free = r => X.petsIn(S, r.id).length < P.room || r.id === old, here = roomOn && rview === 'iso' && X.floorsOf(S)[rfl] && X.floorsOf(S)[rfl].rooms[rri];
+                const rooms = X.tabOrder(X.floorsOf(S)).flatMap(i => X.floorsOf(S)[i].rooms), free = r => X.petsIn(S, r.id).length < P.room || r.id === old, here = roomOn && rview === 'iso' && X.floorsOf(S)[rfl] && X.floorsOf(S)[rfl].rooms[rri];
                 let to = t ? old : ((here && free(here) ? here : rooms.find(free)) || { id: '' }).id;
                 $('ptTitle').textContent = t ? '名牌' : `領養${f.name}`; $('ptImg').src = XiaodaoPets.portrait(t ? t.k : k, 3); $('ptNote').textContent = f.note; $('ptName').value = t && t.nm || ''; $('ptName').placeholder = `${f.name}（最多 ${P.name} 個字）`;
                 const draw = () => { $('ptRooms').innerHTML = rooms.map(r => `<button type="button" class="stab ${to === r.id ? 'on' : ''}" data-r="${r.id}" ${free(r) ? '' : 'disabled'}>${r.name}${free(r) ? '' : '・滿了'}</button>`).join('') + `<button type="button" class="stab ${to === '' ? 'on' : ''}" data-r="">先去阿嬤家住</button>`;
