@@ -6394,8 +6394,8 @@
   const cinemaScreen = r => { const b = (r.block || []).find(q => q[4] === 'seats') || [3, 6, 4, 5]; return { a0: b[0] + .5, a1: b[0] + b[2] - .5, z0: 3, z1: 43 }; };
   // 捌・客房・松（2026-12-16 放大成 14×8 十四疊，祝儀敷き，四個角不會碰在同一點）：每疊 2×4 格，[x, y, 寬, 深]；北牆的床之間、壁櫥蓋在上面
   const TATAMI_G = [[0, 0, 4, 2], [4, 0, 4, 2], [8, 0, 2, 4], [10, 0, 4, 2], [0, 2, 2, 4], [2, 2, 4, 2], [6, 2, 2, 4], [10, 2, 2, 4], [12, 2, 2, 4], [2, 4, 4, 2], [8, 4, 2, 4], [0, 6, 4, 2], [4, 6, 4, 2], [10, 6, 4, 2]];
-  // 捌・客房・梅（2026-12-23，別館二樓 12×8 十二疊，祝儀敷き，四個角不會碰在同一點）
-  const TATAMI_G2 = [[0, 0, 4, 2], [4, 0, 2, 4], [6, 0, 4, 2], [10, 0, 2, 4], [0, 2, 2, 4], [2, 2, 2, 4], [6, 2, 2, 4], [8, 2, 2, 4], [4, 4, 2, 4], [10, 4, 2, 4], [0, 6, 4, 2], [6, 6, 4, 2]];
+  // 捌・客房・梅（2026-12-23，別館二樓 12×8 十二疊，祝儀敷き，四個角不會碰在同一點；床之間前面那張跟床之間平行，審稿：短邊對著床之間是忌諱）
+  const TATAMI_G2 = [[0, 0, 2, 4], [2, 0, 4, 2], [6, 0, 2, 4], [8, 0, 4, 2], [2, 2, 2, 4], [4, 2, 2, 4], [8, 2, 2, 4], [10, 2, 2, 4], [0, 4, 2, 4], [6, 4, 2, 4], [2, 6, 4, 2], [8, 6, 4, 2]];
   function tatamiGPx(i, j, v) { const m = (v === 2 ? TATAMI_G2 : TATAMI_G).find(([a, b, w, h]) => i >= a && i < a + w && j >= b && j < b + h); if (!m) return null; const [a, b, w, h] = m, long = w > h;
     const dl = long ? Math.min(j - b, b + h - j) : Math.min(i - a, a + w - i), ds = long ? Math.min(i - a, a + w - i) : Math.min(j - b, b + h - j);
     if (dl < .1 || ds < .1) return Math.min(dl, ds) < .05 ? '#3a3d48' : '#4d5160';
@@ -6632,7 +6632,7 @@
         const I1 = bx + bw, J1 = by + bh;
         top(bx, by, I1, J1, .05, '#d9dee0'); for (let i = bx + .25; i < I1; i += .25) top(i, by, i + .02, J1, .06, '#b8c0c4'); for (let j = by + .25; j < J1; j += .25) top(bx, j, I1, j + .02, .06, '#b8c0c4');
         const W2 = onY(by); if (!(o.r.block || []).some(q2 => q2[4] === 'bstair')) { rect(W2, bx, I1, 0, 30, '#6e4f34'); rect(W2, bx + .06, (bx + I1) / 2 + .1, .6, 29.4, '#e9eef0'); rect(W2, (bx + I1) / 2 - .1, I1 - .06, .6, 29.4, '#dfe6e8'); rect(W2, (bx + I1) / 2 - .12, (bx + I1) / 2 + .12, 0, 30, '#6e4f34'); for (let zz = 6; zz < 29; zz += 6) rect(W2, bx, I1, zz, zz + .5, '#8a6a48'); }   // 霧面拉門（拉開一半看得到裡面）；2026-12-23 起隔間換成樓梯（bstair）
-        const ci = bx + bw * .6, cj = by + bh * .52, rr = bh < 3 ? .92 : Math.min(bw, bh) * .4;   /* 2026-12-16 審稿：檜木桶放大一圈 */ for (let z = 0; z < 9; z++) { const pts = []; for (let k = 0; k < 24; k++) { const t = k / 24 * Math.PI * 2; pts.push(iso(ci + Math.cos(t) * rr, cj + Math.sin(t) * rr, z)); } q(pts, z === 2 || z === 7 ? '#b08a3a' : z % 2 ? '#d9b27a' : '#cfa46c'); }
+        const ci = bx + bw * .6, cj = by + bh * .52, rr = bh < 3 ? .82 : Math.min(bw, bh) * .4;   /* 2026-12-16 審稿：檜木桶放大一圈 */ for (let z = 0; z < 9; z++) { const pts = []; for (let k = 0; k < 24; k++) { const t = k / 24 * Math.PI * 2; pts.push(iso(ci + Math.cos(t) * rr, cj + Math.sin(t) * rr, z)); } q(pts, z === 2 || z === 7 ? '#b08a3a' : z % 2 ? '#d9b27a' : '#cfa46c'); }
         { const pts = []; for (let k = 0; k < 24; k++) { const t = k / 24 * Math.PI * 2; pts.push(iso(ci + Math.cos(t) * (rr - .08), cj + Math.sin(t) * (rr - .08), 9)); } q(pts, '#e6c48e'); const pt2 = []; for (let k = 0; k < 24; k++) { const t = k / 24 * Math.PI * 2; pt2.push(iso(ci + Math.cos(t) * (rr - .14), cj + Math.sin(t) * (rr - .14), 8.6)); } q(pt2, '#8fc4cc'); const [a, c] = iso(ci - .2, cj - .15, 8.6); P(a, c, '#e2f4f6', 3, 1); }
         box(bx + .4, by + bh - 1, bx + .8, by + bh - .6, 0, 3, '#c9a06a', '#b08a5a');   // 小木凳
         return true; }
@@ -6649,9 +6649,9 @@
         return true; }
       if (kind === 'toko' && bx > 0) {   // 客房・梅的床之間（2026-12-23）：在東北角，床柱在西邊；掛軸是一枝梅，台上一個白瓷壺（跟松的那間左右相反、東西不一樣）
         const I1 = bx + bw, J1 = by + bh, B0 = bx + .12;
-        box(B0, by, I1, J1, 0, 3, '#2a2622', '#1e1b18', '#c9a072'); top(B0, by, I1, J1 - .18, 3, '#d4ae80'); q([iso(B0, J1, 3), iso(I1, J1, 3), iso(I1, J1, 2.2), iso(B0, J1, 2.2)], '#4a443d');
-        const on = (i, z) => iso(i, by + .02, z), m = bx + 2.1; rect(on, m - .55, m + .55, 29.5, 30.5, '#5e3c22'); rect(on, m - .48, m + .48, 6, 29.5, '#d9cfb8'); rect(on, m - .52, m + .52, 5, 6, '#5e3c22'); rect(on, m - .35, m + .35, 8.5, 27, '#f8f2e2');
-        { const [a, c] = on(m, 17.5), D = (u, v, col, w = 1, h = 1) => P(a + u, c + v, col, w, h); [[-4, 6], [-3, 5], [-3, 4], [-2, 3], [-1, 2], [-1, 1], [0, 0], [1, -1], [1, -2], [2, -3], [2, -4], [-1, -1], [-2, -2], [-3, -3]].forEach(([u, v]) => D(u, v, '#5e4636')); [[2, -5], [-4, -4], [2, 0], [-3, 2]].forEach(([u, v]) => { D(u - 1, v, '#d8788a', 3, 1); D(u, v - 1, '#d8788a', 1, 3); D(u, v, '#fbe3a0'); }); D(3, 7, '#b33a2f', 1, 2); }   // 掛軸：一枝梅、朱色落款
+        box(B0, by, I1, J1, 0, 3, '#3f3a36', '#35302c', '#c9a072'); top(B0, by, I1, J1 - .18, 3, '#d4ae80'); q([iso(B0, J1, 3), iso(I1, J1, 3), iso(I1, J1, 2.2), iso(B0, J1, 2.2)], '#4a443d');
+        const on = (i, z) => iso(i, by + .02, z), m = bx + 2.1; rect(on, m - .55, m + .55, 27.5, 28.5, '#5e3c22'); rect(on, m - .48, m + .48, 4.5, 27.5, '#d9cfb8'); rect(on, m - .52, m + .52, 3.6, 4.5, '#5e3c22'); rect(on, m - .35, m + .35, 7, 25, '#f8f2e2');
+        { const [a, c] = on(m, 15.5), D = (u, v, col, w = 1, h = 1) => P(a + u, c + v, col, w, h); [[-4, 6], [-3, 5], [-3, 4], [-2, 3], [-1, 2], [-1, 1], [0, 0], [1, -1], [1, -2], [2, -3], [2, -4], [-1, -1], [-2, -2], [-3, -3]].forEach(([u, v]) => D(u, v, '#5e4636')); [[2, -5], [-4, -4], [2, 0], [-3, 2]].forEach(([u, v]) => { D(u - 1, v, '#d8788a', 3, 1); D(u, v - 1, '#d8788a', 1, 3); D(u, v, '#fbe3a0'); }); D(3, 7, '#b33a2f', 1, 2); }   // 掛軸：一枝梅、朱色落款
         { const i = bx + 3.35, j = by + .5, [a, c] = iso(i, j, 3); [[2, 1], [3, 2], [3, 3], [3, 4], [2, 5], [1, 6], [1, 7]].forEach(([w, v]) => { P(a - w, c - v, '#e9ece9', w * 2 + 1, 1); P(a + w, c - v, '#b9c3c6'); P(a - w + 1, c - v, '#ffffff'); }); [[0, 8], [0, 9], [1, 10], [1, 11], [2, 12], [-1, 10], [-2, 11], [-3, 12]].forEach(([u, v]) => P(a + u, c - v, '#5e4636')); [[2, 13], [-3, 13], [1, 9], [-1, 12]].forEach(([u, v]) => P(a + u, c - v, '#e6909e', 2, 1)); }   // 白瓷壺插一枝紅梅
         { const pi = B0; box(pi - .06, J1 - .2, pi + .16, J1 + .02, 0, 44, '#9a7a52', '#7c5e3c'); for (let zz = 3; zz < 44; zz += 5) rect(onY(J1 + .02), pi - .06, pi + .16, zz, zz + .6, '#6e5338'); rect(onY(J1 + .02), pi - .02, pi + .04, 0, 44, '#b39268'); }   // 床柱
         rect(onY(J1), bx + .1, I1, 35, 37.5, '#5e3c22'); rect(onY(J1), bx + .1, I1, 37.5, 38, '#3d2a1a');   // 落掛
@@ -6782,19 +6782,19 @@
     const onY = j => (i, z) => iso(i, j, z), rect = (at, a0, a1, z0, z1, col) => q([at(a0, z0), at(a1, z0), at(a1, z1), at(a0, z1)], col);
     if (kind === 'bstair') {   // 箱階段：一階一階的木箱，東邊低、往西上到牆頂；朝南那一面上半是抽屜和小櫃門，西邊高的那一段底下是小浴室的霧面拉門
       const N = 10, F = onY(J1), zk = k => WH * (k + 1) / N, W = bw / N;
-      for (let k = N - 1; k >= 0; k--) { const i1 = I1 - k * W, i0 = i1 - W; box(i0, by, i1, J1, 0, zk(k), '#a8784a', '#8a5a36', '#c99a66'); rect(F, i0, i1, zk(k) - 1, zk(k), '#d2a672'); }   // 西邊最高的先畫（遠），東邊的在前面
+      for (let k = N - 1; k >= 0; k--) { const i1 = I1 - k * W, i0 = i1 - W; box(i0, by, i1, J1, 0, zk(k), '#b98a5a', '#9c6a42', '#dcb27c'); rect(F, i0, i1, zk(k) - 1, zk(k), '#e6c492'); }   // 西邊最高的先畫（遠），東邊的在前面
       for (let k = 0; k < N; k++) { const i1 = I1 - k * W, i0 = i1 - W; rect(F, i0, i0 + .035, 0, zk(k) - 1, '#6e4528'); }
       { const d0 = bx + .15, d1 = bx + 2.1, dm = (d0 + d1) / 2; rect(F, d0 - .08, d1 + .08, 0, 25.5, '#5e3c22'); rect(F, d0, d1, .5, 24.6, '#dfe6e8'); rect(F, d0, dm, .5, 24.6, '#e9eef0'); rect(F, dm - .05, dm + .05, 0, 25, '#6e4f34'); for (let zz = 6; zz < 24; zz += 6) rect(F, d0, d1, zz, zz + .5, '#8a6a48'); }   // 小浴室的霧面拉門（樓梯底下）
-      [[2.35, 3.05, 1.5, 9.5], [2.35, 3.05, 11, 18], [3.15, 3.85, 1.5, 9.5], [3.95, 4.42, 1.5, 6.5]].forEach(([a0, a1, z0, z1]) => { rect(F, bx + a0, bx + a1, z0, z1, '#6e4528'); rect(F, bx + a0 + .05, bx + a1 - .05, z0 + .6, z1 - .6, '#b98a5a'); rect(F, bx + (a0 + a1) / 2 - .06, bx + (a0 + a1) / 2 + .06, (z0 + z1) / 2 - .4, (z0 + z1) / 2 + .4, '#2a2622'); });   // 抽屜、小櫃門，黑鐵把手
+      [[2.35, 3.05, 1.5, 9.5], [2.35, 3.05, 11, 18], [3.15, 3.85, 1.5, 9.5], [3.95, 4.42, 1.5, 6.5]].forEach(([a0, a1, z0, z1]) => { rect(F, bx + a0, bx + a1, z0, z1, '#6e4528'); rect(F, bx + a0 + .05, bx + a1 - .05, z0 + .6, z1 - .6, '#b98a5a'); rect(F, bx + (a0 + a1) / 2 - .06, bx + (a0 + a1) / 2 + .06, (z0 + z1) / 2 - .4, (z0 + z1) / 2 + .4, '#3f3a36'); });   // 抽屜、小櫃門，黑鐵把手
       return true; }
     if (kind === 'wstair') {   // 二樓的樓梯口：地板開一個長方形的口，木階梯往東一階一階下去；北、南兩邊木欄杆，西邊是上來的地方
       const D = 26, N = 6, W = bw / N; x.save(); { const c = [iso(bx, by), iso(I1, by), iso(I1, J1), iso(bx, J1)]; x.beginPath(); c.forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.clip(); }
       top(bx, by, I1, J1, 0, '#5e4a3a'); for (let z = 0; z < D; z += 2) q([iso(bx, by, -z), iso(I1, by, -z), iso(I1, by, -z - 2), iso(bx, by, -z - 2)], sh('#8a6a4c', -.08 - z * .035));   // 井壁：越下面越暗
       q([iso(bx, by, 0), iso(bx, J1, 0), iso(bx, J1, -D), iso(bx, by, -D)], '#6e4528');
-      for (let k = 0; k < N; k++) { const i0 = bx + k * W, z = -(k + 1) * WH / 10, dk = -k * .07; q([iso(i0, by, z), iso(i0, J1, z), iso(i0, J1, z + WH / 10), iso(i0, by, z + WH / 10)], sh('#8a5a36', dk)); top(i0, by, i0 + W, J1, z, sh('#c99a66', dk)); q([iso(i0 + W - .05, by, z), iso(i0 + W, by, z), iso(i0 + W, J1, z), iso(i0 + W - .05, J1, z)], sh('#e0b98a', dk)); }
+      for (let k = 0; k < N; k++) { const i0 = bx + k * W, z = -(k + 1) * WH / 10, dk = -k * .07; q([iso(i0, by, z), iso(i0, J1, z), iso(i0, J1, z + WH / 10), iso(i0, by, z + WH / 10)], sh('#8a5a36', dk)); top(i0, by, i0 + W, J1, z, sh('#c99a66', dk)); q([iso(i0 + W - .1, by, z), iso(i0 + W, by, z), iso(i0 + W, J1, z), iso(i0 + W - .1, J1, z)], sh('#f0d2a4', dk)); }
       x.restore(); q([iso(bx, by, .05), iso(I1, by, .05), iso(I1, by + .07, .05), iso(bx, by + .07, .05)], '#d2a672'); q([iso(bx, J1 - .07, .05), iso(I1, J1 - .07, .05), iso(I1, J1, .05), iso(bx, J1, .05)], '#d2a672');   // 口的木收邊
-      const rail = j => { const C = '#7c5230', L = '#a8784a'; for (let i = bx + .5; i <= I1 + .001; i += .5) box(i - .025, j - .025, i + .025, j + .025, 0, 10, C, '#5e3c22'); box(bx, j - .05, I1, j + .05, 10, 11.4, L, C, '#c99a66'); box(bx - .02, j - .09, bx + .16, j + .09, 0, 13, C, '#5e3c22', L); };
-      rail(by); rail(J1);
+      const rail = j => { const C = '#7c5230', L = '#a8784a'; for (let i = bx + .5; i <= I1 + .001; i += .5) box(i - .025, j - .025, i + .025, j + .025, 0, 14, C, '#5e3c22'); box(bx, j - .05, I1, j + .05, 14, 15.4, L, C, '#c99a66'); box(bx - .02, j - .09, bx + .16, j + .09, 0, 17, C, '#5e3c22', L); };
+      rail(by); [bx, I1 - .16].forEach(i => box(i, J1 - .09, i + .16, J1 + .09, 0, 17, '#7c5230', '#5e3c22', '#a8784a'));   // 南邊只留兩根柱子，看得到往下的階梯（審稿）
       return true; }
     return false;
   };

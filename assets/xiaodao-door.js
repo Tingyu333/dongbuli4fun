@@ -856,7 +856,7 @@
           for (let k = 1; k < 4; k++) { const t = k / 4, L = (p, c) => p + (c - p) * t, z = L(SK, EV); q([iso(L(t0, a0), L(u1, b1), z), iso(L(t1, a1), L(u1, b1), z), iso(L(t1, a1), L(u1, b1) + .05, z - .6), iso(L(t0, a0), L(u1, b1) + .05, z - .6)], '#5a636b'); q([iso(L(t1, a1), L(u0, b0), z), iso(L(t1, a1), L(u1, b1), z), iso(L(t1, a1), L(u1, b1), z - .6), iso(L(t1, a1), L(u0, b0), z - .6)], '#4c545b'); }
           for (const [p, c] of [[t1, a1]]) q([iso(p - .04, u1, SK), iso(p + .04, u1, SK), iso(c + .04, b1, EV + .4), iso(c - .04, b1, EV + .4)], '#3f4850');
           q([iso(a0, b1, EV), iso(a1, b1, EV), iso(a1, b1, EV - 1), iso(a0, b1, EV - 1)], '#3f4850'); q([iso(a1, b0, EV), iso(a1, b1, EV), iso(a1, b1, EV - 1), iso(a1, b0, EV - 1)], '#363e45');
-          if (snowy) { NAT.faceSnow(x, iso(t1, u1, SK), iso(t1, u0, SK), iso(a1, b0, EV), iso(a1, b1, EV), NT, .45); NAT.faceSnow(x, iso(t0, u1, SK), iso(t1, u1, SK), iso(a1, b1, EV), iso(a0, b1, EV), NT, .55); }
+          if (snowy) { NAT.faceSnow(x, iso(t1, u1, SK), iso(t1, u0, SK), iso(a1, b0, EV), iso(a1, b1, EV), NT, .26); NAT.faceSnow(x, iso(t0, u1, SK), iso(t1, u1, SK), iso(a1, b1, EV), iso(a0, b1, EV), NT, .3); }   // 下屋的雪薄一點：深色屋簷要露出來，才分得出兩層（2026-12-23 審稿）
           roofs.push([iso(a0, b0, EV), iso(a1, b0, EV), iso(a1, b1, EV), iso(a0, b1, EV)], [iso(a0, b1, EV + 1), iso(a1, b1, EV + 1), iso(t1, u1, SK + 1), iso(t0, u1, SK + 1)]); }
         siding(onY(u1), t0, t1, SK, W2, '#efe7d4'); siding(onX(t1), u0, u1, SK, W2, '#e2d8c2');
         { const m0 = t0 + (t1 - t0) * 12 / 29, m1 = t0 + (t1 - t0) * 17 / 29;   // 梅 12、樓梯間 5、蘭 12 格
@@ -867,8 +867,8 @@
           { const m = (m0 + m1) / 2; rect(onY(u1), m - .26, m + .26, SK + 3.4, W2 - 2.2, '#8a5a36'); shoji8(onY(u1), m - .22, m + .22, SK + 3.8, W2 - 2.6, ZU); }   // 樓梯間：一扇小窗
           for (const c of [.18, .5, .82]) { const m = m1 + (t1 - m1) * c; glassW(onY(u1), m - .36, m + .36, SK + 1.6, W2 - 2.4, ZU); }   // 蘭：三扇玻璃窗
           glassW(onX(t1), u0 + .45, u1 - .45, SK + 1.6, W2 - 2.4, ZU);
-          const rail = (at, a0, a1) => { rect(at, a0, a1, SK + 1.8, SK + 2.6, '#a8784a'); rect(at, a0, a1, SK - .6, SK, '#6e4528'); for (let a = a0; a <= a1 + .01; a += .24) rect(at, a - .02, a + .02, SK, SK + 1.8, '#8a5a36'); };
-          const rails = () => { rail(onY(u1 + .1), t0, t1 + .1); rail(onX(t1 + .1), u0, u1 + .1); }; rails(); if (night) lit.push(['fn', rails]); }
+          const rail = (at, a0, a1, [c0, c1, c2]) => { rect(at, a0, a1, SK + 1.8, SK + 2.6, c0); rect(at, a0, a1, SK - .6, SK, c1); for (let a = a0; a <= a1 + .01; a += .24) rect(at, a - .02, a + .02, SK, SK + 1.8, c2); };
+          const rails = C => { rail(onY(u1 + .1), t0, t1 + .1, C); rail(onX(t1 + .1), u0, u1 + .1, C); }; rails(['#a8784a', '#6e4528', '#8a5a36']); if (night) lit.push(['fn', () => rails(['#5a4448', '#40343f', '#4c3a40'])]); }   // 晚上欄杆是窗前的剪影，不發光（審稿）
         { const RY = (u0 + u1) / 2, rL = t0 + .9, rR = t1 - .9, RO = RU, EV = W2, ER = EV - 1, RZ = EV + 8.6, T0 = t0, T1 = t1, U0 = u0, U1 = u1;
           q([iso(T0 - RO, U0 - RO, EV), iso(T1 + RO, U0 - RO, EV), iso(rR, RY, RZ), iso(rL, RY, RZ)], SLD);
           q([iso(T1 + RO, U0 - RO, EV), iso(T1 + RO, U1 + RO, EV), iso(rR, RY, RZ)], SLE);
