@@ -2187,13 +2187,13 @@
                 else if (a.t === 'deco') showToast(r.cost ? `買了・花 ${fmt(r.cost)}，之後每一間都能用` : '換好了');
                 else if (a.t === 'lift') { const ln = X.LIFTS[a.i].n, sc = r.fl != null ? `${(X.floorsOf(S)[r.fl] || {}).n || '這一層'}換成${ln}` : `每一層都換成${ln}`; showToast(r.gift ? `${sc}・送你的，買過的每一層都能用` : r.cost ? `買了${ln}電梯・花 ${fmt(r.cost)}・${sc}` : `${sc}了・不用錢`); }
                 else if (a.t === 'stair') { const sn = X.STAIRS[a.i].n; showToast(r.cost ? `買了${sn}${/[梯階]$/.test(sn) ? '' : '樓梯'}・花 ${fmt(r.cost)}，一樓和二樓一起換` : '樓梯換好了・一樓和二樓一起'); }
-                else if (a.t === 'clear') showToast(`收好了・${r.cleared} 件回到倉庫` + (r.staffOff ? `（${r.staffOff} 位雇員放假了）` : '') + (r.petsOff ? `・${r.petsOff} 隻寵物先去朋友家住` : ''));
+                else if (a.t === 'clear') showToast((r.cleared ? `收好了・${r.cleared} 件回到倉庫` + (r.staffOff ? `（${r.staffOff} 位雇員放假了）` : '') + (r.petsOff ? '・' : '') : '') + (r.petsOff ? `${r.petsOff} 隻寵物先去朋友家住` : ''));
                 else if (a.t === 'laysave') showToast(`存好了・${r.n} 件`); else if (a.t === 'laydel') showToast('刪掉了'); else if (a.t === 'layname') showToast('改好名字了');
                 else if (a.t === 'layload' || a.t === 'layback') { const cnt = {}; r.miss.forEach(k => { cnt[k] = (cnt[k] || 0) + 1; }); const ms = Object.keys(cnt).map(k => X.FURN[k].name + (cnt[k] > 1 ? '×' + cnt[k] : ''));
                     showToast('換好了' + (r.stowed ? `・${r.stowed} 件收回倉庫` : '') + (ms.length ? `・少了 ${ms.slice(0, 4).join('、')}${ms.length > 4 ? ` 等 ${ms.length} 樣` : ''}（倉庫沒有或擺不下）` : '') + (r.noDeco.length ? `・${r.noDeco.join('、')}還沒買，先不換` : '')); }
                 if (/^(adopt|pet)/.test(a.t)) {   // 寵物（2026-12-23）
                     const pt = X.petsOf(S).find(t => t.id === (r.pet || a.id)), nm = pt ? X.petCalled(pt) : '', rm = pt && pt.in !== 'depot' && X.roomOf(S, pt.in.slice(5));
-                    showToast(a.t === 'adopt' ? `${nm}來了・${rm ? `住在${rm.name}` : '先住朋友家'}` : a.t === 'petput' ? `${nm}搬進${rm.name}了` : a.t === 'petaway' ? `${nm}先去朋友家住幾天` : `以後叫牠「${nm}」`);
+                    showToast(a.t === 'adopt' ? `${nm}來了・${rm ? `住在${rm.name}` : '先住朋友家'}` : a.t === 'petput' ? `${nm}搬進${rm.name}了` : a.t === 'petaway' ? `${nm}先去朋友家住幾天` : `以後就叫「${nm}」`);
                     renderTop(); refreshUI(); if (roomOn) renderRoom(); return r;
                 }
                 const CL = a.k && X.CLOTH[a.k];
@@ -2597,7 +2597,7 @@
                 if (c === 'furn1') return `買了第一件家具「${nm(X.FURN, a)}」。先收在倉庫，捨不得擺。`;
                 if (c === 'place1') return `把「${nm(X.FURN, a)}」擺進屋裡。終於有點像個家了。`;
                 if (c === 'cloth1') return `買了第一件衣服「${nm(X.CLOTH, a)}」，在鏡子前轉了三圈。`;
-                if (c === 'pet1') return `${X.PETS[a] ? X.PETS[a].name : '寵物'}${b ? `「${esc(String(b))}」` : ''}來家裡住了。進門先繞一圈，然後挑了最貴的那張椅子。`;
+                if (c === 'pet1') return `${X.PETS[a] ? X.PETS[a].name : '寵物'}${b ? `「${esc(String(b))}」` : ''}來家裡住了。進門先繞一圈，然後躺在路中間。`;
                 if (c === 'deco1') return '第一次換地板壁紙。同一間房間，心情不一樣。';
                 if (c === 'case1') return `「${nm(X.COLL, a)}」放進展示櫃。每次經過都會看一眼。`;
                 if (c === 'rent1') return `第一次收租，${X.RENT_NAME[b] || ''}收了 ${fmt(a)}。躺著也有錢，原來是這種感覺。`;
@@ -2697,18 +2697,17 @@
             function renderRoomPanel() {
                 const P = $('rPanel'), ins = rlay ? rlay.rooms.flatMap(r => X.placedIn(S, r.id)) : [], hereSt = ins.filter(t => X.FURN[t.key].staff).length, here = ins.length - hereSt, herePt = rlay ? rlay.rooms.reduce((n, r) => n + X.petsIn(S, r.id).length, 0) : 0, hereTx = [here || !hereSt && !herePt ? `${here} 件家具` : '', hereSt ? `${hereSt} 位雇員` : '', herePt ? `${herePt} 隻寵物` : ''].filter(Boolean).join('、');   // 雇員分開算（2026-12-11 審稿）
                 if (rmode !== 'group') { P.style.minHeight = ''; P.style.display = ''; P.style.boxSizing = ''; }   // 多選的時候下面那塊保持跟擺放一樣高（房間的圖才不會上下跳）
+                // 提示只寫這間（平面圖是這層）真的有的櫃子（作客第二輪審稿；2026-12-23 自己家也一樣）
+                const ids = rlay ? rlay.rooms.map(r => r.id) : [], hs = S.items.filter(t => X.HOLD[t.key] && ids.some(id => t.in === 'room:' + id)).map(t => X.HOLD[t.key].t), tap = [hs.includes('case') ? '展示櫃' : '', hs.includes('wr') ? '衣櫃' : ''].filter(Boolean);
                 if (rmode === 'view' && VISIT) {   // 作客：只能看、點展示櫃衣櫃看裡面、存一張圖、搭船去下一座；不能擺、不能換地板壁紙、看不到佈置存檔
                     const where = rview === 'iso' ? '這間' : '這層';
-                    // 提示只寫這間（平面圖是這層）真的有的櫃子（第二輪審稿）
-                    const ids = rlay ? rlay.rooms.map(r => r.id) : [], hs = S.items.filter(t => X.HOLD[t.key] && ids.some(id => t.in === 'room:' + id)).map(t => X.HOLD[t.key].t);
-                    const tap = [hs.includes('case') ? '展示櫃' : '', hs.includes('wr') ? '衣櫃' : ''].filter(Boolean);
-                    rHint(here + hereSt + herePt ? `${where}${herePt ? '有' : '擺了'} ${hereTx}・兩指可以放大${tap.length ? `，點${tap.join('、')}看裡面` : ''}` : `${where}還空空的`);
+                    rHint(here + hereSt + herePt ? `${where}${herePt ? '有' : '擺了'} ${hereTx}${herePt ? '・點寵物會講話' : '・兩指可以放大'}${tap.length ? `，點${tap.join('、')}看裡面` : ''}` : `${where}還空空的`);
                     P.innerHTML = `<div class="rrow"><button type="button" class="btn" data-r="shot">${SaveImg.inApp ? '存一張圖' : navigator.canShare ? '分享一張圖' : '存一張圖'}</button><button type="button" class="btn" data-r="boat">搭船去下一座</button></div>`;
                     P.querySelector('[data-r=shot]').onclick = shotRoom; P.querySelector('[data-r=boat]').onclick = () => boatTo(VISIT.key);
                 } else if (rmode === 'view') {
                     const where = rview === 'iso' ? '這間' : '這層';
                     const noBed = rview === 'iso' && rlay && rlay.rooms.length === 1 && X.SLEEP_ROOMS && X.SLEEP_ROOMS.includes(rlay.rooms[0].id) && !X.placedIn(S, rlay.rooms[0].id).some(t => X.sleepBed(t.key));   // 客房還沒有床（2026-12-18 審稿）
-                    rHint(noBed ? '客房要擺一張床，朋友才會住下來' : here + hereSt + herePt ? `${where}${herePt ? '有' : '擺了'} ${hereTx}・兩指可以放大，點${hereSt ? '雇員聽他講話、' : ''}${herePt ? '寵物聽牠講話、' : ''}展示櫃、衣櫃看裡面` : `${where}還空空的，按「擺放」從倉庫拿家具出來`);
+                    rHint(noBed ? '客房要擺一張床，朋友才會住下來' : here + hereSt + herePt ? `${where}${herePt ? '有' : '擺了'} ${hereTx}${hereSt || herePt ? `・點${[hereSt ? '雇員' : '', herePt ? '寵物' : ''].filter(Boolean).join('、')}會講話` : '・兩指可以放大'}${tap.length ? `，點${tap.join('、')}看裡面` : ''}` : `${where}還空空的，按「擺放」從倉庫拿家具出來`);
                     P.innerHTML = `<div class="rrow"><button type="button" class="btn" data-r="deco">${LAY_ON ? '地板壁紙' : '地板・壁紙'}</button>${LAY_ON ? `<button type="button" class="btn" data-r="lay">佈置</button>` : ''}<button type="button" class="btn" data-r="shot">${LAY_ON ? (SaveImg.inApp ? '存圖' : navigator.canShare ? '分享' : '存圖') : SaveImg.inApp ? '存一張圖' : navigator.canShare ? '分享一張圖' : '存一張圖'}</button><button type="button" class="btn main" data-r="place">擺放</button></div>`;
                     P.querySelector('[data-r=deco]').onclick = () => { rmode = 'deco'; rdeco = rlay.rooms[0].id; snap(); renderRoom(); };
                     if (LAY_ON) P.querySelector('[data-r=lay]').onclick = () => { rmode = 'lay'; rdeco = rlay.rooms[0].id; snap(); renderRoom(); };
@@ -3099,7 +3098,7 @@
                 let to = t ? old : ((here && free(here) ? here : rooms.find(free)) || { id: '' }).id;
                 $('ptTitle').textContent = t ? '名牌' : `領養${f.name}`; $('ptImg').src = XiaodaoPets.portrait(t ? t.k : k, 3); $('ptNote').textContent = f.note; $('ptName').value = t && t.nm || ''; $('ptName').placeholder = `${f.name}（最多 ${P.name} 個字）`;
                 const draw = () => { $('ptRooms').innerHTML = rooms.map(r => `<button type="button" class="stab ${to === r.id ? 'on' : ''}" data-r="${r.id}" ${free(r) ? '' : 'disabled'}>${r.name}${free(r) ? '' : '・滿了'}</button>`).join('') + `<button type="button" class="stab ${to === '' ? 'on' : ''}" data-r="">先去朋友家住</button>`;
-                    $('ptTip').textContent = to === '' ? '隨時可以接回來，不用再付錢。' : t ? '不能賣，只能換房間，或先去朋友家住。' : `領養費 ${fmt(P.price)}，付一次就好。`; $('ptGo').textContent = t ? '好' : `帶回家 ${fmt(P.price)}`;
+                    $('ptTip').textContent = to === '' ? '隨時可以接回來，不用再付錢。' : t ? '是家人了，不能賣。換房間隨時可以。' : `領養費 ${fmt(P.price)}，付一次就好。`; $('ptGo').textContent = t ? '好' : `帶回家 ${fmt(P.price)}`;
                     $('ptRooms').querySelectorAll('.stab').forEach(b => b.onclick = () => { to = b.dataset.r; draw(); }); };
                 const kb = () => { const vv = window.visualViewport; if (!vv || m.hidden) return; m.style.top = vv.offsetTop + 'px'; m.style.height = vv.height + 'px'; m.classList.toggle('kb', vv.height < innerHeight * .8); };
                 const close = () => { $('ptName').blur(); m.hidden = true; m.style.top = m.style.height = ''; m.classList.remove('kb'); if (window.visualViewport) visualViewport.removeEventListener('resize', kb); };
@@ -3168,7 +3167,7 @@
                         <p class="sm" style="margin-top:6px">買了先放進屋裡的衣櫃（一樣的疊在同一格），沒有衣櫃或滿了才放倉庫。${X.level(S, 'house') === 3 ? '平房的曬衣繩會晾你的衣服。' : ''}</p>` + shown.filter(k => ccatOf(k) === ccat).map(k => {
                         const f = X.CLOTH[k], c = ccol[k] || 0, have = S.items.filter(t => t.key === k).reduce((n, t) => n + t.qty, 0), can = money >= f.price;
                         return `<div class="row"><div class="thumb c">${clIco(k, c)}</div>
-                            <div class="info"><p class="nm">${f.name}${have ? `<span class="sm" style="margin-left:6px">有 ${have}</span>` : ''}</p><p class="sm">${f.season ? X.SEASONS[f.season].name + '限定・' : ''}${f.tier}${f.note ? '・' + f.note : ''}・${fmt(f.price)}</p>
+                            <div class="info"><p class="nm">${f.name}${have ? `<span class="sm" style="margin-left:6px">有 ${have}</span>` : ''}</p><p class="sm">${f.season ? X.SEASONS[f.season].name + '限定・' : ''}${f.tier}${f.note ? '・' + f.note : ''}${can ? '' : '・' + fmt(f.price)}</p>
                             <p class="sm">${f.colors.length > 1 ? `<span class="cdots">${f.colors.map((cc, j) => `<button type="button" class="${j === c ? 'on' : ''}" style="background:${cc.sw}" data-ck="${k}" data-cc="${j}" aria-label="${cc.n}"></button>`).join('')}</span> ` : ''}${f.colors[c].n}</p></div>
                             <button type="button" class="buy" data-buyc="${k}" ${can ? '' : 'disabled'}>${can ? `${have ? '再買' : '買'}<br>${fmt(f.price)}` : '錢包不夠'}</button></div>`;
                     }).join('') + LEGAL;

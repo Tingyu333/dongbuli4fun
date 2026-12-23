@@ -81,7 +81,7 @@
       say: ['我沒有在瞪你，那是眉毛。', '尾巴？我只是在檢查。', '你說你的，我有在聽。（沒有）'] },
     pm1: { sp: 'mutt', n: '黃狗', note: '你下樓拿個包裹，他以為你走了三年', c: { B: '#d2a25c', W: '#efd9ac', C: '#efd9ac', P: '#efd9ac', k: '#3a2a22', n: '#33292a', i: '#b87f52', e: '#5e4224', m: '#e58088' }, ink: '#5e4428', flop: 1, grin: 1, at: (ch, u, v) => ch === 'E' ? '#bd8743' : null,   // 半垂耳、張著嘴笑（黑嘴邊＋圓立耳像鬣狗）
       say: ['你回來了！你剛剛去哪裡！', '有人敲門！沒有。也可能有。', '（尾巴打到桌腳）不會痛。'] },
-    pm2: { sp: 'mutt', n: '黑狗', note: '以前顧一整條街，現在顧你', c: { B: '#4a4d54', W: '#a8a49e', C: '#565a62', P: '#ece5d8', k: '#dca24a', n: '#33373c', i: '#6e5c60', e: '#9298a4', m: '#e58088' }, ink: '#30353a', at: (ch, u, v) => ch === 'H' || ch === 'E' ? '#5c6069' : null,   // 老狗：嘴邊白了；頭比身體亮一階，吃、睡才不會糊成一團
+    pm2: { sp: 'mutt', n: '黑狗', note: '以前顧一整條街，現在顧你', c: { B: '#4a4d54', W: '#a8a49e', C: '#565a62', P: '#ece5d8', k: '#4a2f1c', s: '#dca24a', n: '#33373c', i: '#6e5c60', e: '#9298a4', m: '#e58088' }, ink: '#30353a', glintUp: 1, at: (ch, u, v) => ch === 'H' || ch === 'E' ? '#5c6069' : null,   // 老狗：嘴邊白了；頭比身體亮一階，吃、睡才不會糊成一團
       say: ['這一帶我很熟。', '沙發太軟了，我還在習慣。', '（尾巴在搖）我沒有很高興。'] },
     pr1: { sp: 'rabbit', n: '白兔', note: '走路沒聲音，生氣會跺腳', c: { B: '#f5f1e9', W: '#fbf8f2', C: '#fbf8f2', P: '#fbf8f2', T: '#ffffff', k: '#b8403c', n: '#e8929a', i: '#eeb0b4', e: '#8a7468' }, ink: '#7c6c62',
       say: ['我站起來是在看路，不是要抱。', '電線不是我咬的。', '（鼻子動了三下）'] },
@@ -142,13 +142,14 @@
     if (K.grin && !back && (act === 'walk' || act === 'stand')) { const c = [...cells.values()].find(q => q.ch === 'n'); if (c) { put(c.x + 2, c.y + 3, 'm'); put(c.x + 3, c.y + 3, 'm'); } }
     if (K.brow && act !== 'sleep') { const ys = [...cells.values()].filter(c => c.ch === 'y'); ys.forEach(c => { c.ch = 'H'; }); ys.forEach(c => put(c.x, c.y - 1, 'y')); }
     if (K.glint && !back) [...cells.values()].filter(c => c.ch === 'k').forEach(c => put(c.x - 1, c.y, 's'));
+    if (K.glintUp && !back) [...cells.values()].filter(c => c.ch === 'k').forEach(c => put(c.x, c.y - 1, 's'));   // 黑狗：深咖啡眼睛、上面一顆琥珀色亮點（白點像翻白眼、整顆橘色像狼，2026-12-23 兩位審稿折衷）
     // 上色
     const box = {}; cells.forEach(c => { const g = 'HWkenys'.includes(c.ch) ? 'H' : c.ch; c.g = g; const b = box[g] || (box[g] = [99, 99, -99, -99]); b[0] = Math.min(b[0], c.x); b[1] = Math.min(b[1], c.y); b[2] = Math.max(b[2], c.x); b[3] = Math.max(b[3], c.y); });
     const uv = c => { const b = box[c.g]; return [(c.x - b[0]) / Math.max(1, b[2] - b[0]), (c.y - b[1]) / Math.max(1, b[3] - b[1])]; }, has = (x, y) => cells.has(x + ',' + y), out = [], fx = x => flip ? cx - x : x - cx;
     const at0 = (x, y) => (cells.get(x + ',' + y) || {}).g, neck = c => at0(c.x - 1, c.y) === 'H' || at0(c.x, c.y - 1) === 'H' || at0(c.x - 1, c.y) === 'E' || at0(c.x, c.y - 1) === 'E';   // 頭後面、下巴下面暗一階，頭和身體才分得開
     const faceless = back || act === 'sitback', white = hex(K.c.B).reduce((a, b) => a + b) > 690, dark = hex(K.c.B)[0] < 90;   // 黑的：背上那排亮邊加亮，晚上才看得到
     cells.forEach(c => { let ch = c.ch; const P = K.c; let col = K.at && !(faceless && ch === 'H' && K.lop) && !(faceless && key === 'pc3') ? K.at(ch, ...uv(c)) : null;
-      if (!col) col = ch === 'L' ? (K.sp === 'shiba' && c.y > -3 && !c.far ? P.P : P.B) : ch === 's' ? '#f6eedf' : ch === 'y' ? (P.y && !back ? P.y : P.B) : ch === 'Q' ? sh(P.P, white || hex(P.P)[0] > 200 ? -.17 : .3) : P[ch] || P.B;
+      if (!col) col = ch === 'L' ? (K.sp === 'shiba' && c.y > -3 && !c.far ? P.P : P.B) : ch === 's' ? P.s || '#f6eedf' : ch === 'y' ? (P.y && !back ? P.y : P.B) : ch === 'Q' ? sh(P.P, white || hex(P.P)[0] > 200 ? -.17 : .3) : P[ch] || P.B;
       if (back && ('ken'.includes(ch) || act === 'leap' && ch === 'W')) col = K.at && act === 'leap' ? K.at('H', ...uv(c)) || P.B : P.B;
       if (act === 'peek' && key === 'pc1' && ch === 'E' && !has(c.x + (flip ? 1 : -1), c.y) && !has(c.x, c.y - 1)) col = '#a4aab8';   // 窩裡的黑貓：耳朵外緣亮一顆
       else if (!'kenmiys'.includes(ch)) { const L = !has(c.x + (flip ? 1 : -1), c.y), U = !has(c.x, c.y - 1), Rr = !has(c.x + (flip ? -1 : 1), c.y), D = !has(c.x, c.y + 1);   // 光從左上來（左右翻的時候也一樣）

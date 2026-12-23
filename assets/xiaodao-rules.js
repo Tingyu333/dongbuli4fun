@@ -1489,7 +1489,7 @@
     else if (t === 'buyf') diaryAdd(s, now, 'furn1', ['furn1', k]);
     else if (t === 'place') diaryAdd(s, now, 'place1', ['place1', k]);
     else if (t === 'buyc') diaryAdd(s, now, 'cloth1', ['cloth1', k]);
-    else if (t === 'adopt') diaryAdd(s, now, 'pet1', ['pet1', k, petName(act.nm)]);   // 第一隻寵物
+    else if (t === 'adopt' || t === 'petput') { const p = petsOf(s).find(q => q.id === (r.pet || act.id)); if (p && p.in !== 'depot') diaryAdd(s, now, 'pet1', ['pet1', p.k, p.nm || '']); }   // 第一隻真的住進房間的寵物（先去朋友家住的不算）
     else if ((t === 'deco' || t === 'stair' || t === 'lift') && r.cost > 0) diaryAdd(s, now, 'deco1', ['deco1']);
     else if (t === 'casein') diaryAdd(s, now, 'case1', ['case1', k]);
     // 度假村（2026-12-07）：碼頭、島的等級、南岸的地第一次湊齊（還沒蓋）就寫一行，只寫一次

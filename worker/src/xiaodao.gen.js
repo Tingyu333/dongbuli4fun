@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：43df08be15（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '43df08be15';
+// 版本：711c2f813b（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '711c2f813b';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -1496,7 +1496,7 @@ var XIAODAO_RULES_VER = '43df08be15';
     else if (t === 'buyf') diaryAdd(s, now, 'furn1', ['furn1', k]);
     else if (t === 'place') diaryAdd(s, now, 'place1', ['place1', k]);
     else if (t === 'buyc') diaryAdd(s, now, 'cloth1', ['cloth1', k]);
-    else if (t === 'adopt') diaryAdd(s, now, 'pet1', ['pet1', k, petName(act.nm)]);   // 第一隻寵物
+    else if (t === 'adopt' || t === 'petput') { const p = petsOf(s).find(q => q.id === (r.pet || act.id)); if (p && p.in !== 'depot') diaryAdd(s, now, 'pet1', ['pet1', p.k, p.nm || '']); }   // 第一隻真的住進房間的寵物（先去朋友家住的不算）
     else if ((t === 'deco' || t === 'stair' || t === 'lift') && r.cost > 0) diaryAdd(s, now, 'deco1', ['deco1']);
     else if (t === 'casein') diaryAdd(s, now, 'case1', ['case1', k]);
     // 度假村（2026-12-07）：碼頭、島的等級、南岸的地第一次湊齊（還沒蓋）就寫一行，只寫一次
