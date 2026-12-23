@@ -187,29 +187,70 @@
     if (t.key !== 'pet2') return []; const rot = (t.rot | 0) & 3, [u, v] = rot === 1 ? [1.93, .45] : rot === 2 ? [.07, .45] : [1.45, 1.8], [bi, bj] = tf(u, v), R = .72;
     const c = [[bi - R, bj, 1], [bi, bj - R, 0]].map(([i, j, dir]) => ({ i, j, dir })).filter(q => { const inside = q.i > t.at[0] && q.i < t.at[0] + 2 && q.j > t.at[1] && q.j < t.at[1] + 2; return inside || free(Math.floor(q.i), Math.floor(q.j)); });
     if (!c.length) return []; const near = [[0, 2], [1, 2], [2, 0], [2, 1], [-1, 0], [-1, 1], [0, -1], [1, -1]].map(([a, b]) => [t.at[0] + a, t.at[1] + b]).filter(([a, b]) => free(a, b)), q = c.find(p => (rot === 0 && p.dir === 1) || (rot === 3 && p.dir === 0)) || null; if (!q) return [];   // 門口那片是空的，站得下；從旁邊看不到門的方向就不吃
-    const ent = near.sort((a, b) => Math.hypot(a[0] + .5 - q.i, a[1] + .5 - q.j) - Math.hypot(b[0] + .5 - q.i, b[1] + .5 - q.j)).slice(0, 1); return ent.length ? [{ id: t.id + ':bowl', lock: t.id + ':door', fid: t.id, kind: 'bowl', for: 'dog', i: q.i, j: q.j, z: 0, ent, dir: q.dir }] : [];
+    const ent = near.sort((a, b) => Math.hypot(a[0] + .5 - q.i, a[1] + .5 - q.j) - Math.hypot(b[0] + .5 - q.i, b[1] + .5 - q.j)).slice(0, 1); return ent.length ? [{ id: t.id + ':bowl', lock: t.id + ':door', fid: t.id, kind: 'bowl', for: 'dog', i: q.i, j: q.j, z: 0, ent, dir: q.dir, rim: rot === 0 ? ['j', t.at[1] + 2] : ['i', t.at[0] + 2] }] : [];
   }
   const sp4 = w => w.sp === 'cat' ? 'cat' : w.sp === 'rabbit' ? 'rabbit' : 'dog';
+  // 住在這間的寵物，起點那一格：沒給 at 就自己挑（2026-12-23 接進遊戲：存檔只記住哪一間）。每隻對每一格算一個固定的號碼，挑最大的——同一間、同一隻每次都一樣，家具搬動也只有被佔掉的那隻換位子
+  // 先挑連在一起最大的那塊空地、前面沒有家具擋住、不貼著別隻的；不靠前面矮牆、不在門口；真的沒有才放寬，整間都滿了回 null
+  function home(p, grid, group, R) {
+    const all = [], comp = new Map(), size = []; for (let y = 0; y < R.h; y++) for (let x = 0; x < R.w; x++) if (grid.free(x, y)) all.push([x, y]);
+    all.forEach(([x, y]) => { if (comp.has(ck(x, y))) return; const n = size.length, q = [[x, y]]; comp.set(ck(x, y), n); for (let k = 0; k < q.length; k++) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const a = q[k][0] + dx, b = q[k][1] + dy; if (!comp.has(ck(a, b)) && grid.free(a, b)) { comp.set(ck(a, b), n); q.push([a, b]); } }); size.push(q.length); });
+    const big = size.indexOf(Math.max(...size)), cs = all.filter(([x, y]) => !group.get(ck(x, y))), rim = ([x, y]) => x >= R.w - 1 || y >= R.h - 1, open = ([x, y]) => grid.free(x + 1, y) && grid.free(x, y + 1) && grid.free(x + 1, y + 1);
+    const lone = ([x, y]) => { for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) if (group.get(ck(x + u, y + v))) return false; return true; }, main = c => comp.get(ck(...c)) === big;
+    const id = [...String(p.id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, KEYS.indexOf(p.key) + 7), no = ([x, y]) => hash(x * 37 + id, y * 53 + id * 3);
+    const L = [c => !rim(c) && main(c) && open(c) && lone(c), c => !rim(c) && main(c) && lone(c), c => !rim(c) && main(c), c => !rim(c), () => true].map(ok => cs.filter(ok)).find(l => l.length);
+    return L ? L.reduce((a, b) => no(b) > no(a) ? b : a) : null;
+  }
+  const roomOf = p => p.room || String(p.in || '').replace(/^room:/, '');
+  // 回 null：整間沒有空地，先不出現
   function walker(p, grid, opt = {}) {
-    const K = KIND[p.key], [ax, ay] = p.at, seen = new Set([ck(ax, ay)]), q = [[ax, ay]], cells = [];
+    const K = KIND[p.key], group = opt.group || new Map(), R = opt.room || { w: 8, h: 8 }, given = p.at && p.at.length === 2 ? p.at : null, sp4K = sp4({ sp: K.sp }), mat = new Set((R.mat || []).map(([x, y]) => ck(x, y)));
+    // 重畫房間（放大縮小、斜看切平面圖）時接著上一次的位置和動作：人還在同一間、家具沒有搬到牠身上才接
+    const o0 = opt.keep && opt.keep.get(p.id), o = o0 && o0.pet && o0.key === p.key && (o0.room && o0.room.id) === R.id && (!given || !o0.given || ck(...given) === ck(...o0.given)) ? o0 : null, mineK = kk => { const q = group.get(kk); return !q || q.i != null && ck(Math.floor(q.i), Math.floor(q.j)) !== kk; };   // 只有真的站在那格的才算佔走（別隻只是踩到邊，不算）
+    let sp = null, from = null;
+    if (o) { const oc = [Math.floor(o.i), Math.floor(o.j)], okC = c => c && mineK(ck(...c)) && (grid.free(...c) || o.greet && mat.has(ck(...c)));
+      if (o.spot) { const q = (opt.spots || []).find(e => e.id === o.spot.id && Math.abs(e.i - o.spot.i) + Math.abs(e.j - o.spot.j) < .01 && !group.get(e.lock)); from = q && [o.spot.out].concat(q.ent).find(c => c && grid.free(...c)) || null; if (from) sp = Object.assign({}, q, { out: from }); }
+      else if (okC(oc)) from = oc; }
+    const kept = !!from; if (!from) from = given || home(p, grid, group, R); if (!from) return null;
+    const [ax, ay] = from, seen = new Set([ck(ax, ay)]), q = [[ax, ay]], cells = [];
     while (q.length && seen.size < 500) { const [x0, y0] = q.shift(); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const x1 = x0 + dx, y1 = y0 + dy, kk = ck(x1, y1); if (seen.has(kk) || !grid.free(x1, y1)) return; seen.add(kk); q.push([x1, y1]); cells.push([x1, y1]); }); }
     if (grid.free(ax, ay)) cells.unshift([ax, ay]);
-    const mat = new Set((opt.room && opt.room.mat || []).map(([x, y]) => ck(x, y)));
-    const sd = hash(ax * 31 + KEYS.indexOf(p.key) * 57 + 5, ay * 17 + String(p.id).length * 3 + (parseInt(String(p.id).replace(/\D/g, ''), 10) || 0));
-    const w = { pet: true, t: { id: p.id, key: p.key, at: p.at }, key: p.key, sp: K.sp, cells, ok: kk => seen.has(kk) || w.greet === 'run' && mat.has(kk), i: ax + .5, j: ay + .5, z: 0, dir: sd < .5 ? 0 : 1, path: [], act: 'sit', actT: 1 + sd * 3, ph: sd * 5, hop: 0, seed: sd, n: 0, say: -1, sayT: 0, block: 0, spot: null, goal: null, move: null,
-      night: !!opt.night, group: opt.group || new Map(), claims: [], room: opt.room || null, greet: '', bubble: '', spots: (opt.spots || []).filter(sp => sp.for === sp4({ sp: K.sp }) && sp.ent.some(([x, y]) => seen.has(ck(x, y)))) };
-    const o = opt.keep && opt.keep.get(p.id);   // 重畫房間時接著上一次的位置和動作
-    if (o && o.pet && o.key === p.key && !o.move && o.t.at[0] === ax && o.t.at[1] === ay) { const spOk = o.spot && w.spots.find(q2 => q2.id === o.spot.id); if (spOk || !o.spot && (seen.has(ck(Math.floor(o.i), Math.floor(o.j))) || o.greet && mat.has(ck(Math.floor(o.i), Math.floor(o.j))))) { ['i', 'j', 'z', 'dir', 'act', 'actT', 'ph', 'n', 'say', 'sayT'].forEach(k => { w[k] = o[k]; }); w.spot = spOk || null; if (w.spot) w.group.set(w.spot.lock, w); } }
-    if (edge(w, Math.floor(w.i), Math.floor(w.j)) && w.act === 'sit') w.act = 'stand';
-    claim(w); if (o && o.pet && o.greet) { w.greet = o.greet; w.bubble = o.bubble; w.plan = o.greet === 'run' ? 1 : 0; } else if (!o && opt.greet && GREET[p.key]) { w.greet = 'run'; w.plan = 1; }   // 重畫的時候（keep 裡有牠）不會再跑一次；跑到一半就接著跑
+    const [hx, hy] = given || from, sd = o ? o.seed : hash(hx * 31 + KEYS.indexOf(p.key) * 57 + 5, hy * 17 + String(p.id).length * 3 + (parseInt(String(p.id).replace(/\D/g, ''), 10) || 0));
+    const w = { pet: true, t: { id: p.id, key: p.key, at: [hx, hy] }, given, nm: p.nm, key: p.key, sp: K.sp, cells, ok: kk => seen.has(kk) || w.greet === 'run' && mat.has(kk), i: ax + .5, j: ay + .5, z: 0, dir: sd < .5 ? 0 : 1, path: [], act: 'sit', actT: 1 + sd * 3, ph: sd * 5, hop: 0, seed: sd, n: 0, say: -1, sayT: 0, block: 0, spot: null, goal: null, move: null,
+      night: !!opt.night, group, claims: [], room: opt.room || null, greet: '', bubble: '', spots: (opt.spots || []).filter(e => e.for === sp4K && e.ent.some(([x, y]) => seen.has(ck(x, y)))) };
+    if (kept) { ['i', 'j', 'z', 'dir', 'act', 'actT', 'ph', 'hop', 'n', 'say', 'sayT'].forEach(k => { w[k] = o[k]; });
+      if (sp) { const i0 = w.spots.findIndex(e => e.id === sp.id); if (i0 >= 0) w.spots[i0] = sp; w.spot = sp; group.set(sp.lock, w); if (o.move) w.move = { legs: o.move.legs, k: o.move.k, t: o.move.t, from: o.move.from.slice(), out: o.move.out }; }   // 跳到一半、鑽到一半：接著跳完
+      else if (o.greet !== 'run' && o.path.length && o.path.every(([x, y]) => seen.has(ck(Math.floor(x), Math.floor(y))))) { const g2 = o.goal && w.spots.find(e => e.id === o.goal.id) || null; if (g2 || !o.goal) { w.path = o.path.map(e => e.slice()); w.goal = g2; } } }
+    if (edge(w, Math.floor(w.i), Math.floor(w.j)) && w.act === 'sit' && !w.greet) w.act = 'stand';
+    if (kept) { w.claims = o.claims.slice(); w.claims.forEach(kk => group.set(kk, w)); }   // 原本登記的格子還是牠的：先建好的人可能已經把那格當成下一步，會走到牠身上
+    claim(w); if (o0 && o0.pet && o0.greet) { if (kept || o0.greet === 'run') { w.greet = o0.greet; w.bubble = o0.bubble; w.plan = o0.greet === 'run' ? 1 : 0; } } else if (!o0 && opt.greet && GREET[p.key]) { w.greet = 'run'; w.plan = 1; }   // 重畫的時候（keep 裡有牠）不會再跑一次；跑到一半就接著跑
     return w;
+  }
+  // 一間房間的寵物一起建（斜看、平面圖、存圖共用）：list 是 opt.pets（可以放好幾間的，用 room 或 in 分），placed 是這間擺著的家具；接著上一次的先站好，新的再挑空位；沒空地的不出現
+  function crew(list, s, r, fi, grid, opt = {}) {
+    const placed = (opt.placed || X.placedIn(s, r.id)).filter(t => X.FURN[t.key]), busy = new Set(), front = fi === 0 && r.id === 'main';
+    placed.forEach(t => { const f = X.FURN[t.key]; if (!f.staff && f.kind !== 'pic' && X.layerOf(t.key) !== 'rug' && X.layerOf(t.key) !== 'ceil') X.cellsOf(t.key, t.rot).forEach(([cx, cy]) => busy.add((t.at[0] + cx) + ',' + (t.at[1] + cy))); });
+    const spots = placed.flatMap(t => { if (t.key !== 'pet1' && t.key !== 'pet2') return []; const f = X.FURN[t.key], [x0, y0] = t.at, tf = [(u, v) => [x0 + u, y0 + v], (u, v) => [x0 + (f.h - v), y0 + u], (u, v) => [x0 + (f.w - u), y0 + (f.h - v)], (u, v) => [x0 + v, y0 + (f.w - u)]][t.rot & 3]; return spotsFor(t, tf, grid.free).concat(bowlSpot(t, tf, grid.free)); });
+    const room = { id: r.id, w: r.w, h: r.h, door: front ? [r.w / 2, r.h - .5] : null, mat: [...grid.door].map(k => k.split(',').map(Number)).filter(([cx, cy]) => front && cy === r.h - 1 && Math.abs(cx + .5 - r.w / 2) <= 1 && !busy.has(cx + ',' + cy)) };   // mat：大門裡面那幾格（平常不停人，只有迎門的時候站）
+    const mineL = (list || []).map(p => p.key === 'pet' ? Object.assign({}, p, { key: p.k }) : p).filter(p => KIND[p.key] && (!roomOf(p) || roomOf(p) === r.id)), out = new Map(), o = Object.assign({}, opt, { spots, room, group: opt.group || new Map() }), old = p => opt.keep && opt.keep.get(p.id);
+    mineL.filter(old).concat(mineL.filter(p => !old(p) && p.at), mineL.filter(p => !old(p) && !p.at)).forEach(p => out.set(p, walker(p, grid, o)));
+    return mineL.map(p => out.get(p)).filter(Boolean);
+  }
+  // 靜止的一張（存圖、petsStill）：同一套位置，姿勢只有坐、睡，或待在平台、窩裡；keep 有給就停在現在的位置。雇員這時候站在自己擺的那一格，先佔起來
+  function stillCrew(list, s, r, fi, opt = {}) {
+    const grid = root.XiaodaoStaff.walkGrid(s, r, fi), group = new Map(), placed = opt.placed || X.placedIn(s, r.id); placed.forEach(t => { if (X.FURN[t.key] && X.FURN[t.key].staff) group.set(ck(t.at[0], t.at[1]), t); });
+    return crew(list, s, r, fi, grid, { night: opt.night, group, keep: opt.keep, placed }).map(w => { const was = opt.keep && opt.keep.get(w.t.id);
+      if (w.move) { const m = w.move; w.move = null; m.out ? gone(w) : arrive(w); }
+      const e = edge(w, Math.floor(w.i), Math.floor(w.j)), zz = w.act === 'sleep' || !was && hash(Math.floor(w.seed * 977), 5) < (w.night ? .7 : .4);
+      if (w.act !== 'peek' && w.act !== 'eat') w.act = e && !w.spot ? 'stand' : zz ? 'sleep' : 'sit'; if (w.dir > 1) w.dir = w.dir === 2 ? 1 : 0;
+      w.path = []; w.goal = null; w.greet = w.bubble = ''; w.sayT = 0; w.hop = 0; w.ph = 1; return w; });
   }
   // 黃狗迎門：一打開房間就跑到大門口搖尾巴（只有牠會）。頁面第一次畫房間時給 greet: true；w.bubble 有字的時候在頭上冒話框
   const GREET = { pm1: '你回來了！你剛剛去哪裡！' }, RUN = 2.6;
   function run(w) {
     const R = w.room || { w: 8, h: 8 }, [gx, gy] = R.door || [R.w * .62, R.h * .62], far = ([x, y]) => Math.hypot(x + .5 - gx, y + .5 - gy), mat = (R.mat || []).filter(([x, y]) => mine(w, ck(x, y)));
     const cs = mat.concat(w.cells.filter(([x, y]) => !edge(w, x, y) && mine(w, ck(x, y)))).sort((a, b) => far(a) - far(b));   // 先挑大門踏墊裡面那幾格；被家具擋住就挑最近的空位；沒有大門的房間跑到前面靠中間
-    w.greet = 'run'; w.path = []; w.act = 'stand'; w.actT = 0; for (const [x, y] of cs.slice(0, 12)) { if (Math.floor(w.i) === x && Math.floor(w.j) === y) break; w.path = pathTo(w, x, y, true); if (w.path.length) break; }   // 先往門那邊跑、再左右對齊（原本先往右走一段才轉）
+    w.greet = 'run'; w.path = []; w.act = 'stand'; w.actT = 0; for (const [x, y] of cs.slice(0, 12)) { if (Math.floor(w.i) === x && Math.floor(w.j) === y) break; w.path = dash(w, x, y); if (w.path.length) break; }
     const e = w.path[w.path.length - 1]; if (e && mat.length > 1 && mat.some(([x, y]) => ck(x, y) === ck(Math.floor(e[0]), Math.floor(e[1])))) { const xs = mat.map(m => m[0]).sort((a, b) => a - b); if (xs[0] < gx && xs[xs.length - 1] + 1 > gx) w.path.push([gx, e[1]]); }   // 兩格都空著：坐在門的正中間
     if (!w.path.length) hello(w); claim(w);
   }
@@ -219,15 +260,23 @@
     const cs = new Set(); [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].forEach(([dx, dy]) => cs.add(ck(Math.floor(w.i + dx), Math.floor(w.j + dy)))); if (w.path.length) cs.add(ck(Math.floor(w.path[0][0]), Math.floor(w.path[0][1])));
     w.claims = [...cs].filter(kk => mine(w, kk)); w.claims.forEach(kk => w.group.set(kk, w));
   }
-  function pathTo(w, gx, gy, down) {   // down：先試往前面（+y）走
+  function pathTo(w, gx, gy) {
     const sx = Math.floor(w.i), sy = Math.floor(w.j), prev = new Map([[ck(sx, sy), null]]), q = [[sx, sy]];
-    while (q.length) { const [x0, y0] = q.shift(); if (x0 === gx && y0 === gy) break; (down ? [[0, 1], [1, 0], [-1, 0], [0, -1]] : [[1, 0], [-1, 0], [0, 1], [0, -1]]).forEach(([dx, dy]) => { const x1 = x0 + dx, y1 = y0 + dy, kk = ck(x1, y1); if (prev.has(kk) || !w.ok(kk) || !mine(w, kk)) return; prev.set(kk, [x0, y0]); q.push([x1, y1]); }); }
+    while (q.length) { const [x0, y0] = q.shift(); if (x0 === gx && y0 === gy) break; [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const x1 = x0 + dx, y1 = y0 + dy, kk = ck(x1, y1); if (prev.has(kk) || !w.ok(kk) || !mine(w, kk)) return; prev.set(kk, [x0, y0]); q.push([x1, y1]); }); }
     if (!prev.has(ck(gx, gy))) return []; const out = []; let cur = [gx, gy]; while (cur && !(cur[0] === sx && cur[1] === sy)) { out.unshift([cur[0] + .5, cur[1] + .5]); cur = prev.get(ck(cur[0], cur[1])); } return out;
+  }
+  // 迎門的路：一樣是最短的，但是轉彎最少、左右那段留到最靠近門的地方才走（一路往門口衝，不會中間拐一下再拐回來）
+  function dash(w, gx, gy) {
+    const D = [[0, 1], [1, 0], [-1, 0], [0, -1]], sx = Math.floor(w.i), sy = Math.floor(w.j), H = (w.room || { h: 20 }).h, best = new Map(), open = [{ x: sx, y: sy, d: -1, c: 0, p: null }];
+    while (open.length) { let m = 0; for (let k = 1; k < open.length; k++) if (open[k].c < open[m].c) m = k; const n = open.splice(m, 1)[0];
+      if (n.x === gx && n.y === gy) { const out = []; for (let q = n; q.p; q = q.p) out.unshift([q.x + .5, q.y + .5]); return out; }
+      D.forEach(([dx, dy], d) => { const x = n.x + dx, y = n.y + dy, kk = ck(x, y); if (!w.ok(kk) || !mine(w, kk)) return; const c = n.c + 1 + (n.d >= 0 && n.d !== d ? .1 : 0) + (dx ? .002 * (H - y) : 0), id = kk + '|' + d; if (best.has(id) && best.get(id) <= c + 1e-9) return; best.set(id, c); open.push({ x, y, d, c, p: n }); }); }
+    return [];
   }
   const dirOf = (dx, dy) => Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 0 : 2);
   const set = (w, act, T) => { w.act = act; w.actT = T; w.ph = 0; if (act !== 'stand' && act !== 'spin' && w.dir > 1) w.dir = w.dir === 2 ? 1 : 0; };   // 坐、睡、招牌動作都轉回看得到臉的那面
   // 上去、進去、下來：一段一段的（mv.to 一個點；jump 有弧線）
-  function glide(w, legs, done) { w.move = { legs, k: 0, t: 0, from: [w.i, w.j, w.z], done }; aim(w, w.move); }
+  function glide(w, legs, out) { w.move = { legs, k: 0, t: 0, from: [w.i, w.j, w.z], out: !!out }; aim(w, w.move); }
   function aim(w, m) {   // 臉朝這一段要去的方向；只挪一點點的那種（對準門洞）直接看下一段，才不會先轉過頭
     const at = k => k ? m.legs[k - 1].to : m.from, v = k => [m.legs[k].to[0] - (k === m.k ? m.from : at(k))[0], m.legs[k].to[1] - (k === m.k ? m.from : at(k))[1]]; let [dx, dy] = v(m.k); if (Math.hypot(dx, dy) < .3 && m.k + 1 < m.legs.length) [dx, dy] = v(m.k + 1); if (Math.hypot(dx, dy) > .05) w.dir = dirOf(dx, dy); }
   // 前面兩排靠矮牆，睡著、坐著臉會被牆切掉：只路過，不停下來做事
@@ -241,20 +290,23 @@
   }
   function enter(w) {   // 站在入口那格了：跳上平台、鑽進窩裡、走到碗旁邊
     const s = w.goal; w.goal = null; if (w.group.get(s.lock) && w.group.get(s.lock) !== w) return rest(w); w.group.set(s.lock, w); w.spot = s; s.out = [Math.floor(w.i), Math.floor(w.j)];
-    if (s.kind === 'plat') return glide(w, [{ to: [s.i, s.j, s.z], jump: 9, T: .55 }], () => rnd(w) < (w.night ? .75 : .5) ? set(w, 'sleep', 14 + rnd(w) * 12) : set(w, 'sit', 6 + rnd(w) * 6));
-    if (s.kind === 'bowl') return glide(w, [{ to: [s.i, s.j, 0] }], () => { w.dir = s.dir; set(w, 'eat', 4 + rnd(w) * 3); });
-    glide(w, [{ to: [s.oi, s.oj, 0] }, { to: [s.qi, s.qj, s.z], door: 1 }], () => { w.i = s.i; w.j = s.j; w.z = s.z; w.dir = s.dir; w.act = 'peek'; w.ph = 0; w.actT = 12 + rnd(w) * 12; });   // 整隻走進洞裡，再從裡面把頭伸出來
+    if (s.kind === 'plat') return glide(w, [{ to: [s.i, s.j, s.z], jump: 9, T: .55 }]);
+    if (s.kind === 'bowl') return glide(w, [{ to: [s.i, s.j, 0] }]);
+    glide(w, [{ to: [s.oi, s.oj, 0] }, { to: [s.qi, s.qj, s.z], door: 1 }]);   // 整隻走進洞裡，再從裡面把頭伸出來（arrive）
   }
+  function arrive(w) { const s = w.spot; w.i = s.i; w.j = s.j; w.z = s.z;
+    if (s.kind === 'plat') return rnd(w) < (w.night ? .75 : .5) ? set(w, 'sleep', 14 + rnd(w) * 12) : set(w, 'sit', 6 + rnd(w) * 6);
+    w.dir = s.dir; if (s.kind === 'bowl') return set(w, 'eat', 4 + rnd(w) * 3); w.act = 'peek'; w.ph = 0; w.actT = 12 + rnd(w) * 12; }
+  function gone(w) { const s = w.spot, [x, y] = s.out; w.group.delete(s.lock); w.spot = null; s.out = null; w.i = x + .5; w.j = y + .5; w.z = 0; claim(w); set(w, 'stand', .4 + rnd(w)); }
   function leave(w) { const s = w.spot, [x, y] = s.out; if (!mine(w, ck(x, y))) { w.actT = 1; return; }
     if (w.act === 'peek') { w.act = 'duck'; w.ph = 0; w.actT = .3; return; }   // 先把頭縮回去，再走出來
     if (s.door) { w.i = s.qi; w.j = s.qj; }
-    const done = () => { w.group.delete(s.lock); w.spot = null; s.out = null; w.i = x + .5; w.j = y + .5; w.z = 0; claim(w); set(w, 'stand', .4 + rnd(w)); };
-    glide(w, s.kind === 'plat' ? [{ to: [x + .5, y + .5, 0], jump: 5, T: .5 }] : s.kind === 'bowl' ? [{ to: [x + .5, y + .5, 0] }] : [{ to: [s.oi, s.oj, 0], door: 1 }, { to: [x + .5, y + .5, 0] }], done); claim(w); }
+    glide(w, s.kind === 'plat' ? [{ to: [x + .5, y + .5, 0], jump: 5, T: .5 }] : s.kind === 'bowl' ? [{ to: [x + .5, y + .5, 0] }] : [{ to: [s.oi, s.oj, 0], door: 1 }, { to: [x + .5, y + .5, 0] }], true); claim(w); }
   function tick(w, dt) {
     w.ph += dt;
     if (w.move) { const m = w.move, L = m.legs[m.k], d = Math.hypot(L.to[0] - m.from[0], L.to[1] - m.from[1]), T = L.T || Math.max(.05, d / SPEED[w.sp]); m.t = Math.min(T, m.t + dt); const t = m.t / T;
       aim(w, m); w.i = m.from[0] + (L.to[0] - m.from[0]) * t; w.j = m.from[1] + (L.to[1] - m.from[1]) * t; w.z = m.from[2] + (L.to[2] - m.from[2]) * t + (L.jump ? Math.sin(Math.PI * t) * L.jump : 0);
-      if (t >= 1) { m.k++; m.t = 0; m.from = L.to.slice(); if (m.k < m.legs.length) aim(w, m); if (m.k >= m.legs.length) { w.move = null; m.done(); } } claim(w); return; }
+      if (t >= 1) { m.k++; m.t = 0; m.from = L.to.slice(); if (m.k < m.legs.length) aim(w, m); if (m.k >= m.legs.length) { w.move = null; m.out ? gone(w) : arrive(w); } } claim(w); return; }
     if (w.sayT > 0) { w.sayT -= dt; claim(w); return; }   // 被點：停下來
     if (w.greet === 'run' && w.plan) { w.plan = 0; run(w); }   // 等大家都站好位置才找路（不然會算出穿過別隻的路）
     if (w.path.length) {
@@ -299,5 +351,58 @@
   const still = t => ({ still: true, t, ph: hash(t.at[0] * 7 + 3, t.at[1] * 5 + 1) * 9 });
   function stillFrame(w) { const p = w.ph % 9; return w.t.key === 'pet1' ? (p < .3 || p > .6 && p < .9 ? 'tail' : p > 4 && p < 5.2 ? 'eye' : '') : p < .18 || p > .36 && p < .54 || p > 5 && p < 5.18 ? 'hop' : ''; }
 
-  root.XiaodaoPets = { GREET, PLAT_V, KIND, KEYS, pixels, walker, tick, frameOf, talk, spotsFor, bowlSpot, still, stillFrame, SLEEP_SAY };
+  // ---------- 平面圖：從正上方看（頭朝下畫好，照方向轉；光一樣從左上來）----------
+  // E 耳朵、H 頭、W 鼻樑嘴邊、n 鼻子、k 眼睛、B 身體、T 尾巴、P 腳掌；中間是 (0, 0)
+  const TOPV = {
+    cat: { walk: [['...T..', '...T..', '..TT..', '.BBBB.', 'PBBBB.', '.BBBBP', 'E.BB.E', 'EHHHHE', 'HHHHHH', 'HkHHkH', '.WnnW.'], ['..T...', '..T...', '..TT..', '.BBBB.', '.BBBBP', 'PBBBB.', 'E.BB.E', 'EHHHHE', 'HHHHHH', 'HkHHkH', '.WnnW.']],
+      sit: ['T.......', 'TTBBBB..', '.TBBBBB.', '..BBBBB.', '.E.BB.E.', '.EHHHHE.', '.HHHHHH.', '.HkHHkH.', '..WnnW..'],
+      sleep: ['....BBBB..', '..BBBBBBB.', 'E..EBBBBBB', 'EHHEBBBBBB', 'HHHHBBBBTB', 'kHHkBTTTT.', '.nnWTTTT..'] },
+    shiba: { walk: [['..TTT..', '.TTWT..', '.BTTBB.', 'PBBBBB.', '.BBBBBP', 'E.BBB.E', 'EHHHHHE', 'HHHHHHH', 'HkHHHkH', '.WWWWW.', '..WnW..'], ['..TTT..', '..TWTT.', '.BBTTB.', '.BBBBBP', 'PBBBBB.', 'E.BBB.E', 'EHHHHHE', 'HHHHHHH', 'HkHHHkH', '.WWWWW.', '..WnW..']],
+      sit: ['..TTT..', '.BTWTB.', 'BBTTBBB', 'BBBBBBB', 'E.BBB.E', 'EHHHHHE', 'HHHHHHH', 'HkHHHkH', '.WWWWW.', '..WnW..'],
+      sleep: ['....BBBBB.', 'E..EBBBBBB', 'EHHEBBBBBB', 'HHHHHBBBTT', 'HkHkHBBTWT', 'WWWWWBBTT.', '.WnWPPBB..'] },
+    mutt: { walk: [['...T...', '...T...', '..T....', '.BBBBB.', 'PBBBBB.', '.BBBBB.', '.BBBBBP', '..BBB..', 'EHHHHHE', 'EHHHHHE', 'EkHHHkE', '..WWW..', '..WnW..'], ['...T...', '...T...', '....T..', '.BBBBB.', '.BBBBBP', '.BBBBB.', 'PBBBBB.', '..BBB..', 'EHHHHHE', 'EHHHHHE', 'EkHHHkE', '..WWW..', '..WnW..']],
+      sit: ['T........', 'TT.......', '.TBBBBB..', '.BBBBBBB.', '..BBBBB..', '.EHHHHHE.', '.EHHHHHE.', '.EkHHHkE.', '...WWW...', '...WnW...'],
+      sleep: ['....BBBBB..', '...BBBBBBB.', '.HHHBBBBBBB', 'EHHHEBBBBBB', 'EHHHEBBBBTT', 'EkHkEPPBTT.', '.WWWPP.TT..', '.WnW.......'] },
+    rabbit: { walk: [['..TT..', '.BTTB.', 'BBBBBB', 'BBBBBB', 'BEBBEB', '.EBBE.', 'HEHHEH', 'kHHHHk', '.WnnW.'], ['..TT..', '.BTTB.', 'PBBBBP', 'PBBBBP', '.BBBB.', '.EBBE.', '.EBBE.', 'HEHHEH', 'kHHHHk', 'PWnnWP']],
+      sleep: ['..TTBBB..', '.BTTBBBB.', 'BBBBBBBBB', 'BEBBEBBB.', '.EBBEBB..', 'HEHHEH...', 'kHHHHk...', '.WnnW....'] },
+  };
+  TOPV.rabbit.sit = TOPV.rabbit.walk[0];
+  const lopTop = g => { const y = g.findIndex(q => q.includes('H')); return g.map((q, i) => { q = q.replace(/E/g, i < y ? 'B' : 'H'); return i >= y - 1 && i <= y + 1 ? 'E' + q + 'E' : '.' + q + '.'; }); };   // 垂耳：耳朵從背上拿掉，頭兩邊各垂一條
+  const flatCache = new Map();
+  // o：frameOf() 那一張；half：只畫頭（窩裡、狗屋門口）。回 [[dx, dy, 色, 發光]]
+  function flat(key, o = {}) {
+    const K = KIND[key], S = TOPV[K.sp], act = o.act, nm = act === 'sleep' ? 'sleep' : act === 'walk' || act === 'leap' || act === 'air' || act === 'stand' && K.sp !== 'rabbit' || act === 'eat' || act === 'stretch' ? 'walk' : 'sit', f = nm === 'walk' ? act === 'air' || act === 'walk' && (o.f & 4) ? 1 : 0 : 0, head = act === 'peek', wag = act === 'happy' ? o.f % 3 : 1, dir = o.dir & 3, id = key + nm + f + head + wag + dir; if (flatCache.has(id)) return flatCache.get(id);
+    let g = nm === 'walk' ? S.walk[f] : S[nm]; if (K.lop) g = lopTop(g);
+    if (head) g = g.slice(g.findIndex(q => /H/.test(q))).map(q => q.replace(/^\.?B|B\.?$/g, m => '.'.repeat(m.length)));
+    const W = g[0].length, H = g.length, cs = new Map(), turn = (x, y) => dir === 0 ? [x, y] : dir === 1 ? [y, -x] : dir === 2 ? [-x, -y] : [-y, x], cx = (W - 1) / 2, cy = head ? 0 : (H - 1) / 2 + (nm === 'sleep' ? 0 : .5), box = {};
+    g.forEach((q, y) => [...q].forEach((ch, x) => { if (ch === '.') return; const G = 'HWkn'.includes(ch) ? 'H' : ch, b = box[G] || (box[G] = [99, 99, -99, -99]); b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }));
+    g.forEach((q, y) => [...q].forEach((ch, x) => { if (ch === '.') return; const G = 'HWkn'.includes(ch) ? 'H' : ch, b = box[G], u = (x - b[0]) / Math.max(1, b[2] - b[0]), v = (y - b[1]) / Math.max(1, b[3] - b[1]), P = K.c, sleep = nm === 'sleep';
+      let sx = x - cx + (ch === 'T' && !head ? wag - 1 : 0), sy = y - cy; if (nm === 'sleep' && dir) { sx = dir === 1 ? -sx : sx; const c = [Math.round(sx), Math.round(sy)]; add(c); } else add(turn(sx, sy).map(Math.round));
+      function add([a, b2]) { let col = K.at && 'HEBT'.includes(ch) ? (key === 'pr2' ? (ch === 'H' && u > .36 && u < .64 ? '#f2ede6' : null) : key === 'pc3' && ch === 'H' ? null : K.at(ch, u, v)) : null; if (!col) col = ch === 'k' && sleep ? P.e : ch === 'T' ? P.T || P.B : P[ch] || P.B; cs.set(a + ',' + b2, [a, b2, ch, col]); } }));
+    const has = (x, y) => cs.has(x + ',' + y), out = [], white = hex(K.c.B).reduce((a, b) => a + b) > 690, dark = hex(K.c.B)[0] < 90, P1 = K.c, part = c => 'HWknE'.includes(c), at = (x, y) => (cs.get(x + ',' + y) || [])[2];
+    cs.forEach(([x, y, ch, col]) => { if (!'kn'.includes(ch)) { const L = !has(x - 1, y) || !has(x, y - 1), D = !has(x + 1, y) || !has(x, y + 1), nk = ch === 'B' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => { const q = at(x + u, y + v); return q && (part(q) || q === 'T'); }); col = nk ? sh(col, white ? -.14 : -.22) : D && !L ? sh(col, -.14) : L && !D ? sh(col, white ? 0 : dark ? .3 : .2) : col; if (ch === 'E' && K.sp === 'rabbit' && !K.lop) col = sh(P1.i, .15); else if (ch === 'E' && (K.sp === 'mutt' || K.sp === 'shiba')) col = sh(col, dark ? -.25 : -.2); }
+      out.push([x, y, floorDark(col), key === 'pc1' && ch === 'k' ? 1 : 0]); });
+    const ink = floorDark(K.ink), seen = new Set(); cs.forEach(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([u, v]) => { const k2 = (x + u) + ',' + (y + v); if (!cs.has(k2) && !seen.has(k2)) { seen.add(k2); out.unshift([x + u, y + v, ink, 0]); } }));
+    flatCache.set(id, out); return out;
+  }
+  // 平面圖上這一隻現在要畫哪幾顆：{ x, y（格子座標）, px }；鑽在窩裡、狗屋裡的那一半不畫（屋頂蓋著），待在裡面的只露一顆頭；T：一格幾顆
+  function flatOf(w, T) {
+    const a = Math.round((w.i - w.j) * TW), fo = frameOf(w, a); if (fo.rise > 50) return { fo, px: [] }; const D0 = w.spot && w.spot.door, D = D0 && { axis: D0.axis, plane: Math.ceil(D0.plane - .01) }; let i = w.i, j = w.j, px = flat(w.key, fo);   // 平面圖的狗屋、貓跳台畫成整塊屋頂：門算在那塊的邊上
+    if (w.spot && w.spot.kind === 'bowl') { const m = w.move, L = m && m.legs[m.k], d = m ? Math.min(1, m.t / Math.max(.05, L.T || Math.hypot(L.to[0] - m.from[0], L.to[1] - m.from[1]) / SPEED[w.sp])) : 1, f = m && m.out ? 1 - d : d, [ax, v] = w.spot.rim; if (ax === 'j') j += Math.max(0, v + .45 - j) * f; else i += Math.max(0, v + .45 - i) * f; }   // 碗在屋頂底下：站到門口那一側吃
+    if (fo.act === 'peek') { if (D.axis === 'j') j = D.plane + .12; else i = D.plane + .12; if (fo.rise) { if (D.axis === 'j') j -= .3; else i -= .3; } }
+    const cut = D && (fo.act === 'peek' || w.move && w.move.legs[w.move.k].door), lim = cut ? Math.round((D.plane - (D.axis === 'j' ? j : i)) * T) : 0; if (cut) px = px.filter(([x, y]) => (D.axis === 'j' ? y : x) >= lim);
+    return { fo, i, j, px };
+  }
+
+  // ---------- 大頭照（話框）、小圖（領養清單）----------
+  // 坐著、正面，方的 22 × 22 顆，每顆 z；小圖的 z 大一點的時候，每種各自放大到差不多大（整數倍，像素還是方的）
+  const picCache = new Map();
+  function pic(key, z, fit) {
+    const id = key + z + fit; if (picCache.has(id)) return picCache.get(id); if (typeof document === 'undefined' || !KIND[key]) return '';
+    const px = pixels(key, { act: 'sit', f: 0, dir: 0 }), xs = px.map(p => p[0]), ys = px.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 + 1, h = Math.max(...ys) - y0 + 1, N = 22 * z, k = fit ? Math.max(1, Math.floor((N - z) / Math.max(w, h))) : z, ox = Math.round((N - w * k) / 2), oy = fit ? Math.round((N - h * k) / 2) : N - (h + 1) * k;
+    const cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'); px.forEach(([a, b, c]) => { x.fillStyle = c; x.fillRect(ox + (a - x0) * k, oy + (b - y0) * k, k, k); }); const u = cv.toDataURL(); picCache.set(id, u); return u;
+  }
+  const portrait = (key, z = 3) => pic(key, z, false), thumb = (key, z = 4) => pic(key, z, true);
+
+  root.XiaodaoPets = { GREET, PLAT_V, KIND, KEYS, pixels, walker, crew, stillCrew, home, tick, frameOf, talk, spotsFor, bowlSpot, still, stillFrame, SLEEP_SAY, flat, flatOf, portrait, thumb };
 })(typeof window !== 'undefined' ? window : globalThis);

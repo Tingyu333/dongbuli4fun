@@ -3089,7 +3089,7 @@
                     body.querySelectorAll('[data-adopt]').forEach(b => b.onclick = () => openPet(null, b.dataset.adopt)); return;
                 }
                 body.innerHTML = `<p class="sm" style="margin-top:6px">${mine.length ? `一共 ${mine.length} 隻。改名字、換房間、先去朋友家住，都在名牌上。` : '還沒有寵物。商店的「寵物」可以領養。'}</p>` + mine.map(t => `<div class="row"><div class="thumb p"><img src="${XiaodaoPets.thumb(t.k, 4)}" alt=""></div>
-                    <div class="info"><p class="nm">${esc(X.petCalled(t))}</p><p class="sm">${X.PETS[t.k].name}</p><p class="sm">${petHome(t)}</p></div><button type="button" class="buy" data-pet="${t.id}">名牌</button></div>`).join('');
+                    <div class="info"><p class="nm">${esc(X.petCalled(t))}</p><p class="sm">${t.nm ? X.PETS[t.k].name + '・' : ''}${petHome(t)}</p><p class="sm">${X.PETS[t.k].note}</p></div><button type="button" class="buy" data-pet="${t.id}">名牌</button></div>`).join('');
                 body.querySelectorAll('[data-pet]').forEach(b => b.onclick = () => openPet(b.dataset.pet));
             }
             // 名牌小窗：id 是已經養的那隻；k 是要領養的種類

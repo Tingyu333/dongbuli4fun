@@ -7128,8 +7128,9 @@
       const sg = stSc.getContext('2d'); sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(X0, Y0, bw, bh); sg.imageSmoothingEnabled = false; sg.setTransform(z, 0, 0, z, 0, 0);
       const L0 = x; x = sg; fn(); x = L0; const d = sg.getImageData(X0, Y0, bw, bh).data, id = stIds.boxes.length; stIds.boxes.push(box);
       for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) if (d[(yy * bw + xx) * 4 + 3] > 8) stIds.ids[(Y0 + yy) * cv.width + X0 + xx] = id; }
-    STILL_OUT = !!(opt.pets && opt.staff);   // 寵物（2026-12-23）：opt.pets 是這一間的寵物 [{ id, key, at }]，沒給就跟以前一模一樣
-    const staffOut = !!opt.staff;   // 雇員（2026-12-11）：看房間的時候（'anim'）不跟家具一起畫，另一層走動；'mask' 是算誰擋住誰的那一次
+    STILL_OUT = !!(opt.pets && opt.staff && !opt.petsStill);   // 寵物（2026-12-23）：opt.pets 是這一間的寵物 [{ id, key, at }]，沒給就跟以前一模一樣
+    const staffOut = !!opt.staff && !opt.petsStill;   // petsStill 的 'mask'：存圖要畫靜止的寵物，雇員照樣站在原地擋人
+     // 雇員（2026-12-11）：看房間的時候（'anim'）不跟家具一起畫，另一層走動；'mask' 是算誰擋住誰的那一次
     const items = placed.filter(t => X.FURN[t.key].kind !== 'pic' && !(koiOut && X.FURN[t.key].koi) && !(staffOut && X.FURN[t.key].staff)).map(t => itemFor(t));
     if (g && X.FURN[g.k].kind !== 'pic') items.push(itemFor({ id: '_ghost', key: g.k, c: g.c, rot: g.rot, at: [g.x, g.y] }, true, g.bad));
     if (opt.group) opt.group.list.forEach(t => items.push(itemFor({ id: '_ghost', key: t.key, c: t.c, rot: t.rot, at: t.at }, true, opt.group.bad)));
@@ -7386,11 +7387,15 @@
       const F = document.createElement('canvas'); F.width = W; F.height = H; const fx = F.getContext('2d'), img = fx.createImageData(W, H);
       staffAnim = { z, W, H, ids: mr.staffIds.ids, boxes: mr.staffIds.boxes, base, F, fx, img, buf: new Uint32Array(img.data.buffer), iso, night, prev: [], last: null, shown: [],
         walkers: stList.map(t => root.XiaodaoStaff.walker(t, grid, { night, group, keep: opt.staffKeep })) };   /* staffKeep：重畫時接著上一次的位置（2026-12-17） */
-      if (PT) { const busy = new Set(); placed.forEach(t => { const f = X.FURN[t.key]; if (!f.staff && f.kind !== 'pic' && X.layerOf(t.key) !== 'rug' && X.layerOf(t.key) !== 'ceil') X.cellsOf(t.key, t.rot).forEach(([cx, cy]) => busy.add((t.at[0] + cx) + ',' + (t.at[1] + cy))); });   // mat：大門裡面那幾格（平常不停人，只有迎門的時候站）
-        const spots = placed.flatMap(t => { if (t.key !== 'pet1' && t.key !== 'pet2') return []; const tf = itemFor(t).tf; return PT.spotsFor(t, tf, grid.free).concat(PT.bowlSpot(t, tf, grid.free)); });
-        staffAnim.stills = stills; staffAnim.front = mr.staffIds.front; staffAnim.pets = opt.pets.map(p => PT.walker(p, grid, { night, group, spots, keep: opt.staffKeep, greet: opt.greet, room: { w: r.w, h: r.h, door: fi === 0 && r.id === 'main' ? [r.w / 2, r.h - .5] : null, mat: [...grid.door].map(k => k.split(',').map(Number)).filter(([cx, cy]) => fi === 0 && r.id === 'main' && cy === r.h - 1 && Math.abs(cx + .5 - r.w / 2) <= 1 && !busy.has(cx + ',' + cy)) } })); }
+      if (PT) { staffAnim.stills = stills; staffAnim.front = mr.staffIds.front; staffAnim.pets = PT.crew(opt.pets, s, r, fi, grid, { night, group, keep: opt.staffKeep, greet: opt.greet, placed }); }
       staffAnim.frame = (ctx, t, mid) => staffFrame(staffAnim, ctx, t, mid); staffAnim.hit = (px, py) => staffHit(staffAnim, px, py);
     }
+    // 靜止的一張（存圖，2026-12-23）：給了 pets 就把寵物坐著、睡著畫上去；擺放中（有 see、ghost、hide、sel、group）不畫，petsStill 給 true／false 就照它。跟走動同一張遮擋表，這一次雇員也算進去
+    else if (opt.pets && opt.pets.length && !opt.staff && root.XiaodaoStaff && root.XiaodaoPets && (opt.petsStill != null ? opt.petsStill : !(opt.see || opt.ghost || opt.hide || opt.sel || opt.group))) {
+      const P2 = root.XiaodaoPets, list = P2.stillCrew(opt.pets, s, r, fi, { night, keep: opt.staffKeep, placed });
+      if (list.length) { const mr = render(s, fi, rid, { canvas: document.createElement('canvas'), z: 1, night: false, staff: 'mask', koi: 'mask', petsStill: true, hide: opt.hide, stair: opt.stair, lift: opt.lift, pets: opt.pets }), F = document.createElement('canvas'); F.width = W; F.height = H; const fx = F.getContext('2d'), img = fx.createImageData(W, H), A = { W, H, ids: mr.staffIds.ids, boxes: mr.staffIds.boxes, front: mr.staffIds.front, buf: new Uint32Array(img.data.buffer), iso, night };
+        list.sort((p, q) => (p.i + p.j) - (q.i + q.j)).forEach(w => { const [a, b] = iso(w.i, w.j, w.z); petPaint(A, P2, w, Math.round(a), Math.round(b)); });
+        fx.putImageData(img, 0, 0); const cx2 = cv.getContext('2d'); cx2.save(); cx2.setTransform(1, 0, 0, 1, 0, 0); cx2.imageSmoothingEnabled = false; cx2.drawImage(F, 0, 0, W * z, H * z); cx2.restore(); } }
     STILL_OUT = false;
     return { canvas: cv, layout: { W, H, n: R.fl.n, name: r.name, rooms: [r] }, z, pick, hit, cell, cover, koiAnim, staffAnim, staffIds: stIds };
   }

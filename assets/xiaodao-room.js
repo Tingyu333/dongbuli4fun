@@ -480,28 +480,34 @@
     else if (night) { x.fillStyle = 'rgba(20,24,48,.28)'; x.fillRect(0, 0, L.W, L.H); }
     x.setTransform(1, 0, 0, 1, 0, 0);
     // 雇員走動（2026-12-11 審稿：平面圖跟斜看同一套規則走 XiaodaoStaff.walkGrid／walker）：雇員不跟家具一起畫，另一層一格一格走
-    let staffAnim = null;
-    if (opt.staff === 'anim' && root.XiaodaoStaff) { const SF = root.XiaodaoStaff, walkers = [];
-      L.rooms.forEach(r => { const st = X.placedIn(s, r.id).filter(t => X.FURN[t.key].staff && t.id !== opt.hide); if (!st.length) return; const grid = SF.walkGrid(s, r, fi), group = new Map(); st.forEach(t => { const w = SF.walker(t, grid, { night, group, keep: opt.staffKeep }); w.rx = r.x0; walkers.push(w); }); });
-      if (walkers.length) { const base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height; base.getContext('2d').drawImage(cv, 0, 0);
-        staffAnim = { flat: true, z, walkers, base, night, prev: [], last: null, shown: [] }; staffAnim.frame = (ctx, t, mid) => staffFrameFlat(staffAnim, ctx, t, mid); staffAnim.hit = (px, py) => (staffAnim.shown || []).slice().reverse().find(o => px >= o.x0 && px < o.x0 + T && py >= o.y0 && py < o.y0 + T) || null; } }
+    // 寵物（2026-12-23）：opt.pets 是這一層的寵物 [{ id, key, room（住哪一間）, nm }]，跟斜看同一套（XiaodaoPets.crew）；沒給就跟以前一模一樣
+    let staffAnim = null; const PT = opt.pets && opt.pets.length && root.XiaodaoStaff && root.XiaodaoPets || null, dimOf = r => r.b1 ? (r.cinema ? [16, 18, 36, .62] : null) : night ? [20, 24, 48, .28] : null, petsOf = r => opt.pets.filter(p => { const q = p.room || String(p.in || '').replace(/^room:/, ''); return q ? q === r.id : r === L.rooms[0]; }), placedOf = r => X.placedIn(s, r.id).filter(t => t.id !== opt.hide);
+    if (opt.staff === 'anim' && root.XiaodaoStaff) { const SF = root.XiaodaoStaff, walkers = [], pets = [];
+      L.rooms.forEach(r => { const st = X.placedIn(s, r.id).filter(t => X.FURN[t.key].staff && t.id !== opt.hide), ps = PT ? petsOf(r) : []; if (!st.length && !ps.length) return; const grid = SF.walkGrid(s, r, fi), group = new Map(); st.forEach(t => { const w = SF.walker(t, grid, { night, group, keep: opt.staffKeep }); w.rx = r.x0; walkers.push(w); });
+        if (ps.length) PT.crew(ps, s, r, fi, grid, { night, group, keep: opt.staffKeep, greet: opt.greet, placed: placedOf(r) }).forEach(w => { w.rx = r.x0; w.dim = dimOf(r); pets.push(w); }); });
+      if (walkers.length || pets.length) { const base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height; base.getContext('2d').drawImage(cv, 0, 0);
+        staffAnim = { flat: true, z, walkers, pets, base, night, prev: [], last: null, shown: [] }; staffAnim.frame = (ctx, t, mid) => staffFrameFlat(staffAnim, ctx, t, mid); staffAnim.hit = (px, py) => (staffAnim.shown || []).slice().reverse().find(o => px >= o.x0 && px < o.x0 + T && py >= o.y0 && py < o.y0 + T) || null; } }
+    // 靜止的一張（存圖）：給了 pets 就坐著、睡著畫上去；擺放中（有 ghost、hide）不畫，petsStill 給 true／false 就照它
+    else if (PT && opt.staff == null && (opt.petsStill != null ? opt.petsStill : !(opt.ghost || opt.hide))) { x.save(); x.setTransform(z, 0, 0, z, 0, 0); L.rooms.forEach(r => { const ps = petsOf(r); if (ps.length) PT.stillCrew(ps, s, r, fi, { night, keep: opt.staffKeep, placed: placedOf(r) }).sort((p, q) => p.j - q.j).forEach(w => { w.rx = r.x0; w.dim = dimOf(r); petFlat(x, PT, w); }); }); x.restore(); }
     return { canvas: cv, layout: L, z, staffAnim };
   }
   // 平面圖的雇員走一格（動畫迴圈呼叫）：上一張、這一張那幾格先貼回原圖，再畫從上面看的小圖（晚上蓋一層跟房間一樣的夜色）
-  const flatNight = new Map();
+  const flatNight = new Map(), dimC = new Map(), dim = (c, d) => { const id = c + d[3]; let v = dimC.get(id); if (!v) { v = '#' + [1, 3, 5].map((i, k) => Math.round(parseInt(c.slice(i, i + 2), 16) * (1 - d[3]) + d[k] * d[3]).toString(16).padStart(2, '0')).join(''); dimC.set(id, v); } return v; };
+  // 平面圖的寵物：從正上方看（XiaodaoPets.flatOf），一顆一顆畫；晚上照房間的夜色調暗（黑貓的眼睛不調）
+  function petFlat(ctx, PT, w) { const o = PT.flatOf(w, T); if (!o.px.length) return; const cx = Math.round(w.rx + o.i * T), cy = Math.round(TOP + o.j * T); o.px.forEach(([a, b, c, g]) => { ctx.fillStyle = w.dim && !g ? dim(c, w.dim) : c; ctx.fillRect(cx + a, cy + b, 1, 1); }); }
   function staffFrameFlat(A, ctx, t, mid) {
-    const SF = root.XiaodaoStaff, dt = A.last == null ? 0 : Math.max(0, Math.min(.25, t - A.last)); A.last = t; A.walkers.forEach(w => SF.tick(w, dt));
-    const z = A.z, list = A.walkers.map(w => ({ w, x0: Math.round(w.rx + (w.i - .5) * T), y0: Math.round(TOP + (w.j - .5) * T) })).sort((p, q) => p.y0 - q.y0);
-    const cur = list.map(o => [o.x0 - 1, o.y0 - 1, T + 4, T + 4]), rects = A.prev.concat(cur);
+    const SF = root.XiaodaoStaff, dt = A.last == null ? 0 : Math.max(0, Math.min(.25, t - A.last)); A.last = t; A.walkers.forEach(w => SF.tick(w, dt)); const PT = root.XiaodaoPets; A.pets.forEach(w => PT.tick(w, dt));
+    const z = A.z, list = A.walkers.concat(A.pets).map(w => ({ w, x0: Math.round(w.rx + (w.i - .5) * T), y0: Math.round(TOP + (w.j - .5) * T) })).sort((p, q) => p.y0 - q.y0);
+    const cur = list.map(o => o.w.pet ? [o.x0 - 4, o.y0 - 4, T + 8, T + 8] : [o.x0 - 1, o.y0 - 1, T + 4, T + 4]), rects = A.prev.concat(cur);
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
     rects.forEach(([x0, y0, w, h]) => ctx.drawImage(A.base, x0 * z, y0 * z, w * z, h * z, x0 * z, y0 * z, w * z, h * z));
     if (mid) mid();
     ctx.setTransform(z, 0, 0, z, 0, 0);
-    list.forEach(({ w, x0, y0 }) => { const rot = SF.ROT_DIR[w.dir], tl = tile(w.key, w.c, rot, false);
+    list.forEach(({ w, x0, y0 }) => { if (w.pet) return petFlat(ctx, PT, w); const rot = SF.ROT_DIR[w.dir], tl = tile(w.key, w.c, rot, false);
       if (!A.night) { drawFurn(ctx, w.key, w.c, rot, x0, y0, false); return; }
       const id = w.key + w.c + rot; let nt = flatNight.get(id); if (!nt) { nt = document.createElement('canvas'); nt.width = tl.width; nt.height = tl.height; const g = nt.getContext('2d'); g.drawImage(tl, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(20,24,48,.28)'; g.fillRect(0, 0, nt.width, nt.height); flatNight.set(id, nt); }
       ctx.drawImage(nt, x0, y0); });
-    ctx.restore(); A.prev = cur; A.shown = list.map(o => Object.assign(o, { hx: o.x0 + T / 2, hy: o.y0 - 1 }));
+    ctx.restore(); A.prev = cur; A.shown = list.map(o => Object.assign(o, { hx: o.x0 + T / 2, hy: o.y0 - (o.w.pet ? 2 : 1) }));
   }
   // 地板、壁紙的小樣（商店、換地板壁紙用）：回 dataURL
   function swatch(kind, i, w = 40, h = 30, lv = 3) {   // lv：帳篷、小木屋的第 0 種壁紙／第 1 種地板長得不一樣
