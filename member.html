@@ -532,7 +532,7 @@
             stack: e => `疊了 ${e.times} 場，賺 ${fmt(e.total)}（最多一場 ${fmt(e.best)}）`,
             mine: e => `挖了 ${e.times} 關，賺 ${fmt(e.total)}（最多一關 ${fmt(e.best)}）`,
             wish: e => `許了 ${e.times} 天的願，${fmt(e.total)}`,
-            company: e => `從公司帳戶轉進錢包 ${e.times} 次，${fmt(e.total)}`,
+            company: e => `從公司帳戶轉進錢包 ${e.times} 次，賺 ${fmt(e.total)}`,
             island: e => `收了 ${e.times} 次租，${fmt(e.total)}`,
             fair: e => `辦了 ${e.times} 場廟會，${fmt(e.total)}`,
             steal: e => `摸了 ${e.times} 次・共 ${fmt(e.total)}${e.times >= 2 ? `・最大一筆 ${fmt(e.best)}` : ''}`,
@@ -688,6 +688,11 @@
             let hb = null;
             try { const c = JSON.parse(localStorage.getItem('dongbuli-hongbao-ledger') || 'null'); const who = (localStorage.getItem('dongbuli-session') || '').slice(0, 8); hb = Line.loggedIn && c && c.who === who ? c : null; } catch (e) { }
             if (hb && hb.sent > 0) parts.push([Math.min(hb.sent, Math.max(0, w.spent - parts.reduce((t, x) => t + x[0], 0))), '發紅包']);
+            // 囝仔・養（2026-12-23）：收養費、學費以前算成刮刮樂。花掉的＝畢業拿回來的總共 − 畢業生的淨賺賠 ＋ 正在養的花的（跟後端花錢・榜一樣算），數字是囝仔頁存在這支手機的，沒有就當作打平
+            let gi = null;
+            try { const c = JSON.parse(localStorage.getItem('dongbuli-ginna-ledger') || 'null'); gi = c && c.who === (localStorage.getItem('dongbuli-session') || '').slice(0, 8) ? c : null; } catch (e) { }
+            const giSpent = Math.min(Math.max(0, ((w.earned && w.earned.ginna || {}).total || 0) - (gi ? gi.net || 0 : 0) + (gi ? gi.kid || 0 : 0)), Math.max(0, w.spent - parts.reduce((t, x) => t + x[0], 0)));
+            if (giSpent > 0) parts.push([giSpent, '養囝仔']);
             const scratchSpent = Math.max(0, w.spent - parts.reduce((t, x) => t + x[0], 0));
             if (scratchSpent) parts.push([scratchSpent, '刮刮樂']);
             if (w.spent) rows.push(`<div class="flex gap-3"><dt class="w-16 shrink-0 text-stone-400">花掉</dt><dd class="flex-1">${fmt(w.spent)}${parts.length > 1 ? `（${parts.map(x => `${x[1]} ${fmt(x[0])}`).join('、')}）` : parts.length ? `（都拿去${parts[0][1]}了）` : ''}</dd></div>`);

@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-23a';
+var BACKEND_VERSION = '2026-12-23b';
 
 var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -1470,6 +1470,9 @@ function hbSpent() {
   return out;
 }
 
+// 囝仔・養每個人的帳 { line_id: { net 畢業生的淨賺賠加起來, kid 正在養的花了多少 } }：雲端存檔只有新後端有（worker/src/d1/read.js 給），這裡沒有資料
+function ginnaBook() { return {}; }
+
 // --- 聚寶盆（2026-12-08）：有道具的人每天免費刮一張票價 $100,000 的刮刮樂 ---
 // 刮刮樂本身是純前端，但這張是白拿的，開獎放後端：一個帳號一天（台灣時間）一張，錢直接加進帳號（earned.jubao），網頁照開出來的獎金畫票面讓人刮。
 // 獎金表：回收率 88%（跟其他刮刮樂差不多），中獎率約 64%；表要跟 scratch.html 的 GAMES.jubao.table 一樣（網頁的獎金表、機率顯示用那份）。
@@ -2270,7 +2273,7 @@ function buildBoard() {
   var st = loadBoardState();
   var washBest = boardScan(st, 'Washes'), cleanBest = boardScan(st, 'Cleans'), wifis = boardScan(st, 'Wifis'), served = boardScan(st, 'Zaocans'), ships = boardScan(st, 'Ships'), desserts = boardScan(st, 'Desserts'), stacks = boardScan(st, 'Stacks'), mines = boardScan(st, 'Mines'), fishes = boardScan(st, 'Fishes');
   try { saveBoardState(st); } catch (e) { console.warn('Board 分頁存不進去：' + e); }
-  var rows = playersSheet().getDataRange().getValues()._rc('buildBoard'), out = [], cos = companyBoard(), isl = islandBoard(), hbs = hbSpent();
+  var rows = playersSheet().getDataRange().getValues()._rc('buildBoard'), out = [], cos = companyBoard(), isl = islandBoard(), hbs = hbSpent(), gin = ginnaBook();
   for (var i = 1; i < rows.length; i++) {
     var id = String(rows[i][1] || '');
     if (!id) continue;
@@ -2308,7 +2311,10 @@ function buildBoard() {
     try { shop = JSON.parse(rows[i][9] || '{}') || {}; } catch (e) { }
     var num = function (v) { v = Number(v); return isFinite(v) && v > 0 ? Math.round(v) : 0; };
     var sp = { total: num(rows[i][5]), shop: num(shop.spent), donate: num(gd.donated), lamp: num(gd.lit), company: co ? co.paid : 0, island: il ? il.paid : 0, hongbao: Math.max(0, hbs[id] || 0) };   // hongbao：發出去的紅包（2026-12-15）
-    sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island - sp.hongbao);   // 發紅包也不算刮刮樂（2026-12-15）   // 小島用錢包買的也不算刮刮樂（2026-12-01）   // 公司用錢包付的（簽約金、設備、加班費…，存檔的 paid）不算刮刮樂（2026-11-26）
+    // 囝仔・養（2026-12-23）：收養費、學費以前全算成刮刮樂。花掉的＝畢業拿回來的總共 − 每個畢業生的淨賺賠 ＋ 正在養的那個花的；查不到淨賺賠的當作打平
+    var gn = gin[id] || {};
+    sp.ginna = Math.round(Math.max(0, Math.min(sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island - sp.hongbao, num((earned.ginna || {}).total) - (Number(gn.net) || 0) + (Number(gn.kid) || 0))));
+    sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island - sp.hongbao - sp.ginna);   // 發紅包也不算刮刮樂（2026-12-15）   // 小島用錢包買的也不算刮刮樂（2026-12-01）   // 公司用錢包付的（簽約金、設備、加班費…，存檔的 paid）不算刮刮樂（2026-11-26）
     sp.won = num((earned.scratch || {}).total) + num((earned.caishen || {}).total);  // 刮中的（含財神加碼）
     if (!x.n && !c.n && !fm.n && !wf.n && !zc.n && !sh.n && !ds.n && !sk.n && !mn.n && !fi.n && x.best == null && c.best == null && !sp.total && !co && !il) continue;
     // 有暱稱、指定頭像就用它，沒有才用 LINE 的
@@ -5326,9 +5332,23 @@ function perkInfo(perk, lib) {
   return { name: perk, effect: '', line: '' };
 }
 
+// 投資的賺賠（2026-12-23 使用者：後台的賺過、花過缺資料）：這幾種刻意不算進 earned、spent（排行榜才不受影響），後台另外列。都是已經結束的，手上還沒賣的不算。
+// { line: { line_id: { stock, coin, sport, insure } }, isl: { 玩家代號: 小島賣東西拿回來的 } }。新後端用 SQL 算同樣的東西（worker/src/d1/admin.js 的 INVEST）
+function gaInvest() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), line = {}, isl = {};
+  var rowsOf = function (name) { var s = ss.getSheetByName(name); return s && s.getLastRow() > 1 ? s.getDataRange().getValues()._rc('gaInvest').slice(1) : []; };
+  var add = function (id, k, v) { id = String(id || ''); if (!id) return; var x = line[id] || (line[id] = { stock: 0, coin: 0, sport: 0, insure: 0 }); x[k] += Math.round(Number(v) || 0); };
+  rowsOf('Players').forEach(function (r) { add(r[1], 'stock', stockParse(r[11]).pl); add(r[1], 'coin', coinParse(r[14]).pl); });
+  rowsOf('CoinTrades').forEach(function (r) { if (r[3] === 'open') add(r[1], 'coin', -(Number(r[9]) || 0)); });   // 放大倍數下單的手續費不在 pl 裡，另外扣
+  rowsOf('Bets').forEach(function (r) { if (r[7] !== 'open') add(r[2], 'sport', (Number(r[8]) || 0) - (Number(r[6]) || 0)); });
+  rowsOf('Policies').forEach(function (r) { if (r[8] === 'surrendered') add(r[2], 'insure', (Number(r[10]) || 0) - (Number(r[4]) || 0)); });
+  rowsOf('IslandLog').forEach(function (r) { if (r[3] === '賣出') isl[String(r[1])] = (isl[String(r[1])] || 0) + (Number(r[6]) || 0); });
+  return { line: line, isl: isl };
+}
+
 // 玩家：暱稱、頭像、錢、賺、花、店面、功德、最近同步；外加他身上的道具
 function gaPlayerRows() {
-  var rows = playersSheet().getDataRange().getValues()._rc('gaPlayerRows'), out = [];
+  var rows = playersSheet().getDataRange().getValues()._rc('gaPlayerRows'), out = [], iv = gaInvest();
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i], lineId = String(r[1] || '');
     if (!lineId) continue;
@@ -5339,11 +5359,12 @@ function gaPlayerRows() {
     var earnedTotal = 0, bySource = {};
     Object.keys(earned).forEach(function (k) { var t = Number(earned[k] && earned[k].total) || 0; earnedTotal += t; bySource[k] = { total: t, times: Number(earned[k].times) || 0, best: Number(earned[k].best) || 0 }; });
     var lv = 0, items = 0; Object.keys(shop.lv || {}).forEach(function (k) { lv += Number(shop.lv[k]) || 0; items++; });
+    var li = iv.line[lineId] || {}, inv = { stock: li.stock || 0, coin: li.coin || 0, sport: li.sport || 0, insure: li.insure || 0, island: iv.isl[playerKey(lineId)] || 0 };
     var nick = String(r[12] || '').replace(/^'/, '').trim().slice(0, 12), av = String(r[13] || '');
     var t = function (v) { return v instanceof Date ? v.getTime() : (Date.parse(v) || 0); };
     out.push({ lineId: lineId, key: playerKey(lineId), name: nick || String(r[2] || '') || '旅人', lineName: String(r[2] || ''), nick: nick,
       picture: String(r[3] || ''), avatar: AVATAR_KEYS.indexOf(av) >= 0 ? av : '',
-      money: Number(r[4]) || 0, spent: Number(r[5]) || 0, earned: earnedTotal, sources: bySource,
+      money: Number(r[4]) || 0, spent: Number(r[5]) || 0, earned: earnedTotal, sources: bySource, inv: inv,
       shopLv: lv, shopItems: items, shopSpent: Number(shop.spent) || 0, donated: Number(gongde.donated) || 0, lit: Number(gongde.lit) || 0,
       created: t(r[0]), updated: t(r[7]) });
   }
@@ -5491,6 +5512,10 @@ function gaEcon() {
     shopSpent: sum(ps.map(function (p) { return p.shopSpent; })), donated: sum(ps.map(function (p) { return p.donated; })), lit: sum(ps.map(function (p) { return p.lit; })),
     sources: Object.keys(sources).map(function (k) { return { key: k, name: ECON_NAMES[k] || k, total: sources[k].total, times: sources[k].times, people: sources[k].people, share: earnedAll ? Math.round(sources[k].total / earnedAll * 1000) / 10 : 0 }; })
       .sort(function (a, b) { return b.total - a.total; }),
+    invest: ['stock', 'coin', 'sport', 'insure', 'island'].map(function (k) {   // 每一種全站總共賺賠、幾個人賺、幾個人賠
+      var v = ps.map(function (p) { return p.inv[k]; });
+      return { key: k, total: sum(v), win: v.filter(function (x) { return x > 0; }).length, lose: v.filter(function (x) { return x < 0; }).length };
+    }),
     top: top, flags: flags.slice(0, 30)
   };
 }
@@ -5607,6 +5632,12 @@ function companyMoves(stage) {  // 搬到這一階總共花掉多少
   for (var i = 1; i <= stage && i < COMPANY_STAGES.length; i++) n += COMPANY_STAGES[i].cost;
   return n;
 }
+// 增資還有多少本金沒拿回來（2026-12-23）：轉進錢包先算拿回本金、不算賺，超過的才進 earned.company。meta.back＝已經拿回的本金。
+// 以前的公司沒有 back：之前轉出去的當作先還本金（那些已經整筆算進「賺過」了，不回頭改，也不會再多算一次）
+function companyOwe(m) {
+  if (m.back === undefined) m.back = Math.min(m.inj || 0, m.out || 0);
+  return Math.max(0, (m.inj || 0) - m.back);
+}
 function companyEarned(save, meta) { return save.acct + (meta.out || 0) - (meta.inj || 0) + companyMoves(save.stage); }
 
 function companyGuard(input) {
@@ -5622,7 +5653,7 @@ function companyGuard(input) {
 
 function companyOut(rec, extra) {
   var out = { result: 'success', save: rec ? rec.data : null, rev: rec ? rec.rev : 0, now: Date.now() };
-  if (rec && rec.meta) { out.inject = { d: rec.meta.injD || '', amt: rec.meta.injAmt || 0 }; out.ledger = { inj: rec.meta.inj || 0, out: rec.meta.out || 0, ot: rec.meta.ot || 0 }; }   // ledger：會員中心錢包的帳用
+  if (rec && rec.meta) { out.inject = { d: rec.meta.injD || '', amt: rec.meta.injAmt || 0 }; out.ledger = { inj: rec.meta.inj || 0, out: rec.meta.out || 0, ot: rec.meta.ot || 0, owe: companyOwe(rec.meta) }; }   // ledger：會員中心錢包的帳用
   Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
   return out;
 }
@@ -5693,6 +5724,7 @@ function companyInject(input) {
     if (!p) return { result: 'unauthorized' };
     if (p.money < amount) return { result: 'error', error: '錢包不夠' };
     p.money -= amount;          // 搬錢，不算花掉（跟保險一樣不加 spent）
+    companyOwe(m);              // 以前的公司先補好 back，再加這次的本金
     s.acct += amount; m.inj = (m.inj || 0) + amount; m.injAmt += amount;
     s.inject = { d: day, amt: m.injAmt };
     m.E = companyEarned(s, m);  // 帳戶和增資一起加，累計淨賺不變
@@ -5702,7 +5734,7 @@ function companyInject(input) {
   });
 }
 
-// 轉進錢包：公司帳戶 → 錢包。{ save, rev, amount }，算在錢包的 earned.company
+// 轉進錢包：公司帳戶 → 錢包。{ save, rev, amount }。先拿回增資的本金（不算賺），超過的算在錢包的 earned.company（2026-12-23，以前整筆都算賺）
 function companyCashOut(input) {
   var g = companyGuard(input);
   if (g.error) return g.error;
@@ -5715,10 +5747,11 @@ function companyCashOut(input) {
     if (amount > s.acct) return { result: 'error', error: '公司帳戶沒有那麼多' };
     var p = findPlayer(g.lineId);
     if (!p) return { result: 'unauthorized' };
-    s.acct -= amount; m.out = (m.out || 0) + amount;
+    var back = Math.min(amount, companyOwe(m)), profit = amount - back;
+    s.acct -= amount; m.out = (m.out || 0) + amount; m.back += back;
     m.E = companyEarned(s, m);
     p.money = Math.min(WALLET_MAX, p.money + amount);
-    p.earned = addEarned(p.earned, { company: { times: 1, total: amount, best: amount } });
+    p.earned = addEarned(p.earned, { company: { times: 1, total: profit, best: profit } });
     writeWallet(p);
     writeSave(g.lineId, 'company', rec);
     return companyOut(rec, { wallet: walletView(p), amount: amount });

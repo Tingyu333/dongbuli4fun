@@ -61,7 +61,7 @@ const BOARD_GAME = { Washes: 'wash', Cleans: 'clean', Wifis: 'wifi', Zaocans: 'z
 export async function leaderboard(env, input) {
   if (input.month === 'now' || input.month === 'prev') return monthBoard(env, input);
   const me = input.session ? await sessionUser(env, input.session) : null;
-  const [p, e, b, s, h] = await env.DB.batch([
+  const [p, e, b, s, h, g] = await env.DB.batch([
     env.DB.prepare('SELECT line_id, name, picture, nick, avatar, money, spent, gongde, shop, created_at, updated_at FROM players ORDER BY rowid'),
     env.DB.prepare('SELECT line_id, kind, times, total, best FROM player_earned'),
     env.DB.prepare('SELECT game, line_id, best FROM board_best'),
@@ -71,6 +71,9 @@ export async function leaderboard(env, input) {
       FROM saves WHERE game IN ('company', 'xiaodao') ORDER BY rowid`),
     // 紅包・發（2026-12-15）：花錢・榜只要每個人發了多少、退回多少
     env.DB.prepare('SELECT sender, sum(amount) AS amount, sum(refund) AS refund FROM hongbao GROUP BY sender'),
+    // 囝仔・養（2026-12-23）：畢業生的淨賺賠加起來、正在養的花了多少（花錢・榜才不會把收養費算成刮刮樂）
+    env.DB.prepare(`SELECT line_id, coalesce((SELECT sum(j.value ->> '$.net') FROM json_each(saves.data, '$.grads') j), 0) AS net, coalesce(data ->> '$.kid.kid.spent', 0) AS kid
+      FROM saves WHERE game = 'ginna'`),
   ]);
   const earned = {}, best = {};
   rows(e).forEach(r => { (earned[r.line_id] ||= {})[r.kind] = { times: r.times, total: r.total, best: r.best }; });
@@ -79,7 +82,7 @@ export async function leaderboard(env, input) {
   const out = rulesWith({
     sheets: { Players: rows(p).map(r => toRow.players(r, earned[r.line_id])), Saves: rows(s).map(toRow.saves), Hongbao: rows(h).map(r => Object.assign(Array(15).fill(''), { 2: r.sender, 6: r.amount, 13: r.refund })) },
     props: await props(env, 'COMPANY_FOUNDER'),
-    over: { sessionUser: () => me, loadBoardState: () => ({}), saveBoardState() {}, boardCacheGet: () => null, boardCachePut(b) { board = b; }, boardScan: (st, name) => best[BOARD_GAME[name]] || {} },
+    over: { ginnaBook: () => Object.fromEntries(rows(g).map(r => [r.line_id, r])), sessionUser: () => me, loadBoardState: () => ({}), saveBoardState() {}, boardCacheGet: () => null, boardCachePut(b) { board = b; }, boardScan: (st, name) => best[BOARD_GAME[name]] || {} },
   }).leaderboard(input);
   return addTitles(out, board, await titleMap(env));
 }

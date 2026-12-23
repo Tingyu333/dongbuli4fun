@@ -64,6 +64,7 @@ export function rulesWith({ sheets = {}, props = {}, over = {}, cache, web, setP
     // 資料庫一列放得下整份存檔，不用像試算表拆成很多格
     saveSplit: text => [text].concat(Array(16).fill('')), saveJoin: v => String(v[5] ?? ''),
     visitCacheGet: () => null, visitCachePut() {},
+    gaInvest: () => ({ line: {}, isl: {} }), ginnaBook: () => ({}),   // 後台的投資賺賠（admin.js）、花錢・榜的囝仔（read.js）：用得到的地方自己給，其他地方不用撈
     CacheService: { getScriptCache: () => (cache ? { ...limitCache, get: k => cache(k) ?? limitCache.get(k), put(k, v, sec) { if (!cache.put?.(k, v, sec)) limitCache.put(k, v, sec); } } : limitCache) },
     UrlFetchApp: web || { fetch: missing('UrlFetchApp') },
     stockNow: () => new Date(), sportNow: () => new Date(),

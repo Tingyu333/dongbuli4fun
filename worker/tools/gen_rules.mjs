@@ -37,7 +37,7 @@ const ROOTS = [
 // Worker 給的：Google 的服務、會讀寫試算表又不能照搬的
 const SERVICES = ['XiaodaoRules', 'XIAODAO_RULES_VER', 'SpreadsheetApp', 'CacheService', 'PropertiesService', 'LockService', 'UrlFetchApp', 'Utilities'];
 const HOST = ['sessionUser', 'loadBoardState', 'boardScan', 'saveBoardState', 'boardCacheGet', 'boardCachePut', 'stockRows', 'stockReadNews', 'coinChunk', 'withLock', 'verifyLineToken', 'dropSession', 'logGate',
-  'stockNow', 'sportNow', 'stockEnsure', 'sportSync', 'sendOwnerMail', 'sendGuestMail', 'visitIndex', 'visitCacheGet', 'visitCachePut', 'saveSplit', 'saveJoin'];
+  'stockNow', 'sportNow', 'stockEnsure', 'sportSync', 'sendOwnerMail', 'sendGuestMail', 'visitIndex', 'visitCacheGet', 'visitCachePut', 'saveSplit', 'saveJoin', 'gaInvest', 'ginnaBook'];
 
 const SRC = fileURLToPath(new URL('../../apps-script/Code.gs', import.meta.url));
 const OUT = fileURLToPath(new URL('../src/rules.gen.js', import.meta.url));

@@ -1,11 +1,11 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-23a，597 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-23b，598 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
-export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin"];
+export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin","gaInvest","ginnaBook"];
 export function makeRules(host) {
 var _wv = function (v) { return v; }, _w1 = _wv, _wn = _wv, _wc = function () {};
-var XiaodaoRules = host.XiaodaoRules, XIAODAO_RULES_VER = host.XIAODAO_RULES_VER, SpreadsheetApp = host.SpreadsheetApp, CacheService = host.CacheService, PropertiesService = host.PropertiesService, LockService = host.LockService, UrlFetchApp = host.UrlFetchApp, Utilities = host.Utilities, sessionUser = host.sessionUser, loadBoardState = host.loadBoardState, boardScan = host.boardScan, saveBoardState = host.saveBoardState, boardCacheGet = host.boardCacheGet, boardCachePut = host.boardCachePut, stockRows = host.stockRows, stockReadNews = host.stockReadNews, coinChunk = host.coinChunk, withLock = host.withLock, verifyLineToken = host.verifyLineToken, dropSession = host.dropSession, logGate = host.logGate, stockNow = host.stockNow, sportNow = host.sportNow, stockEnsure = host.stockEnsure, sportSync = host.sportSync, sendOwnerMail = host.sendOwnerMail, sendGuestMail = host.sendGuestMail, visitIndex = host.visitIndex, visitCacheGet = host.visitCacheGet, visitCachePut = host.visitCachePut, saveSplit = host.saveSplit, saveJoin = host.saveJoin;
+var XiaodaoRules = host.XiaodaoRules, XIAODAO_RULES_VER = host.XIAODAO_RULES_VER, SpreadsheetApp = host.SpreadsheetApp, CacheService = host.CacheService, PropertiesService = host.PropertiesService, LockService = host.LockService, UrlFetchApp = host.UrlFetchApp, Utilities = host.Utilities, sessionUser = host.sessionUser, loadBoardState = host.loadBoardState, boardScan = host.boardScan, saveBoardState = host.saveBoardState, boardCacheGet = host.boardCacheGet, boardCachePut = host.boardCachePut, stockRows = host.stockRows, stockReadNews = host.stockReadNews, coinChunk = host.coinChunk, withLock = host.withLock, verifyLineToken = host.verifyLineToken, dropSession = host.dropSession, logGate = host.logGate, stockNow = host.stockNow, sportNow = host.sportNow, stockEnsure = host.stockEnsure, sportSync = host.sportSync, sendOwnerMail = host.sendOwnerMail, sendGuestMail = host.sendGuestMail, visitIndex = host.visitIndex, visitCacheGet = host.visitCacheGet, visitCachePut = host.visitCachePut, saveSplit = host.saveSplit, saveJoin = host.saveJoin, gaInvest = host.gaInvest, ginnaBook = host.ginnaBook;
 var SITE_URL = 'https://tingyu333.github.io/dongbuli4fun/';
 var ADMIN_URL = SITE_URL + 'admin_dashboard.html';
 var STATUSES = ['pending', 'confirmed', 'cancelled'];
@@ -51,7 +51,7 @@ var FISH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次魚缸�
 var FISH_ROWS_PER_HOUR = 2000;
 var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
 var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
-var BACKEND_VERSION = '2026-12-23a';
+var BACKEND_VERSION = '2026-12-23b';
 function movedAt() {
   var cache = CacheService.getScriptCache(), hit = cache.get('moved');
   if (hit !== null) return Number(hit) || 0;
@@ -1216,7 +1216,7 @@ function buildBoard() {
   var st = loadBoardState();
   var washBest = boardScan(st, 'Washes'), cleanBest = boardScan(st, 'Cleans'), wifis = boardScan(st, 'Wifis'), served = boardScan(st, 'Zaocans'), ships = boardScan(st, 'Ships'), desserts = boardScan(st, 'Desserts'), stacks = boardScan(st, 'Stacks'), mines = boardScan(st, 'Mines'), fishes = boardScan(st, 'Fishes');
   try { saveBoardState(st); } catch (e) { console.warn('Board 分頁存不進去：' + e); }
-  var rows = playersSheet().getDataRange().getValues(), out = [], cos = companyBoard(), isl = islandBoard(), hbs = hbSpent();
+  var rows = playersSheet().getDataRange().getValues(), out = [], cos = companyBoard(), isl = islandBoard(), hbs = hbSpent(), gin = ginnaBook();
   for (var i = 1; i < rows.length; i++) {
     var id = String(rows[i][1] || '');
     if (!id) continue;
@@ -1254,7 +1254,10 @@ function buildBoard() {
     try { shop = JSON.parse(rows[i][9] || '{}') || {}; } catch (e) { }
     var num = function (v) { v = Number(v); return isFinite(v) && v > 0 ? Math.round(v) : 0; };
     var sp = { total: num(rows[i][5]), shop: num(shop.spent), donate: num(gd.donated), lamp: num(gd.lit), company: co ? co.paid : 0, island: il ? il.paid : 0, hongbao: Math.max(0, hbs[id] || 0) };   // hongbao：發出去的紅包（2026-12-15）
-    sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island - sp.hongbao);   // 發紅包也不算刮刮樂（2026-12-15）   // 小島用錢包買的也不算刮刮樂（2026-12-01）   // 公司用錢包付的（簽約金、設備、加班費…，存檔的 paid）不算刮刮樂（2026-11-26）
+    // 囝仔・養（2026-12-23）：收養費、學費以前全算成刮刮樂。花掉的＝畢業拿回來的總共 − 每個畢業生的淨賺賠 ＋ 正在養的那個花的；查不到淨賺賠的當作打平
+    var gn = gin[id] || {};
+    sp.ginna = Math.round(Math.max(0, Math.min(sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island - sp.hongbao, num((earned.ginna || {}).total) - (Number(gn.net) || 0) + (Number(gn.kid) || 0))));
+    sp.scratch = Math.max(0, sp.total - sp.shop - sp.donate - sp.lamp - sp.company - sp.island - sp.hongbao - sp.ginna);   // 發紅包也不算刮刮樂（2026-12-15）   // 小島用錢包買的也不算刮刮樂（2026-12-01）   // 公司用錢包付的（簽約金、設備、加班費…，存檔的 paid）不算刮刮樂（2026-11-26）
     sp.won = num((earned.scratch || {}).total) + num((earned.caishen || {}).total);  // 刮中的（含財神加碼）
     if (!x.n && !c.n && !fm.n && !wf.n && !zc.n && !sh.n && !ds.n && !sk.n && !mn.n && !fi.n && x.best == null && c.best == null && !sp.total && !co && !il) continue;
     // 有暱稱、指定頭像就用它，沒有才用 LINE 的
@@ -3455,7 +3458,7 @@ function perkInfo(perk, lib) {
   return { name: perk, effect: '', line: '' };
 }
 function gaPlayerRows() {
-  var rows = playersSheet().getDataRange().getValues(), out = [];
+  var rows = playersSheet().getDataRange().getValues(), out = [], iv = gaInvest();
   for (var i = 1; i < rows.length; i++) {
     var r = rows[i], lineId = String(r[1] || '');
     if (!lineId) continue;
@@ -3466,11 +3469,12 @@ function gaPlayerRows() {
     var earnedTotal = 0, bySource = {};
     Object.keys(earned).forEach(function (k) { var t = Number(earned[k] && earned[k].total) || 0; earnedTotal += t; bySource[k] = { total: t, times: Number(earned[k].times) || 0, best: Number(earned[k].best) || 0 }; });
     var lv = 0, items = 0; Object.keys(shop.lv || {}).forEach(function (k) { lv += Number(shop.lv[k]) || 0; items++; });
+    var li = iv.line[lineId] || {}, inv = { stock: li.stock || 0, coin: li.coin || 0, sport: li.sport || 0, insure: li.insure || 0, island: iv.isl[playerKey(lineId)] || 0 };
     var nick = String(r[12] || '').replace(/^'/, '').trim().slice(0, 12), av = String(r[13] || '');
     var t = function (v) { return v instanceof Date ? v.getTime() : (Date.parse(v) || 0); };
     out.push({ lineId: lineId, key: playerKey(lineId), name: nick || String(r[2] || '') || '旅人', lineName: String(r[2] || ''), nick: nick,
       picture: String(r[3] || ''), avatar: AVATAR_KEYS.indexOf(av) >= 0 ? av : '',
-      money: Number(r[4]) || 0, spent: Number(r[5]) || 0, earned: earnedTotal, sources: bySource,
+      money: Number(r[4]) || 0, spent: Number(r[5]) || 0, earned: earnedTotal, sources: bySource, inv: inv,
       shopLv: lv, shopItems: items, shopSpent: Number(shop.spent) || 0, donated: Number(gongde.donated) || 0, lit: Number(gongde.lit) || 0,
       created: t(r[0]), updated: t(r[7]) });
   }
@@ -3604,6 +3608,10 @@ function gaEcon() {
     shopSpent: sum(ps.map(function (p) { return p.shopSpent; })), donated: sum(ps.map(function (p) { return p.donated; })), lit: sum(ps.map(function (p) { return p.lit; })),
     sources: Object.keys(sources).map(function (k) { return { key: k, name: ECON_NAMES[k] || k, total: sources[k].total, times: sources[k].times, people: sources[k].people, share: earnedAll ? Math.round(sources[k].total / earnedAll * 1000) / 10 : 0 }; })
       .sort(function (a, b) { return b.total - a.total; }),
+    invest: ['stock', 'coin', 'sport', 'insure', 'island'].map(function (k) {   // 每一種全站總共賺賠、幾個人賺、幾個人賠
+      var v = ps.map(function (p) { return p.inv[k]; });
+      return { key: k, total: sum(v), win: v.filter(function (x) { return x > 0; }).length, lose: v.filter(function (x) { return x < 0; }).length };
+    }),
     top: top, flags: flags.slice(0, 30)
   };
 }
@@ -3681,6 +3689,10 @@ function companyMoves(stage) {  // 搬到這一階總共花掉多少
   for (var i = 1; i <= stage && i < COMPANY_STAGES.length; i++) n += COMPANY_STAGES[i].cost;
   return n;
 }
+function companyOwe(m) {
+  if (m.back === undefined) m.back = Math.min(m.inj || 0, m.out || 0);
+  return Math.max(0, (m.inj || 0) - m.back);
+}
 function companyEarned(save, meta) { return save.acct + (meta.out || 0) - (meta.inj || 0) + companyMoves(save.stage); }
 function companyGuard(input) {
   var lineId = sessionUser(input.session);
@@ -3694,7 +3706,7 @@ function companyGuard(input) {
 }
 function companyOut(rec, extra) {
   var out = { result: 'success', save: rec ? rec.data : null, rev: rec ? rec.rev : 0, now: Date.now() };
-  if (rec && rec.meta) { out.inject = { d: rec.meta.injD || '', amt: rec.meta.injAmt || 0 }; out.ledger = { inj: rec.meta.inj || 0, out: rec.meta.out || 0, ot: rec.meta.ot || 0 }; }   // ledger：會員中心錢包的帳用
+  if (rec && rec.meta) { out.inject = { d: rec.meta.injD || '', amt: rec.meta.injAmt || 0 }; out.ledger = { inj: rec.meta.inj || 0, out: rec.meta.out || 0, ot: rec.meta.ot || 0, owe: companyOwe(rec.meta) }; }   // ledger：會員中心錢包的帳用
   Object.keys(extra || {}).forEach(function (k) { out[k] = extra[k]; });
   return out;
 }
@@ -3757,6 +3769,7 @@ function companyInject(input) {
     if (!p) return { result: 'unauthorized' };
     if (p.money < amount) return { result: 'error', error: '錢包不夠' };
     p.money -= amount;          // 搬錢，不算花掉（跟保險一樣不加 spent）
+    companyOwe(m);              // 以前的公司先補好 back，再加這次的本金
     s.acct += amount; m.inj = (m.inj || 0) + amount; m.injAmt += amount;
     s.inject = { d: day, amt: m.injAmt };
     m.E = companyEarned(s, m);  // 帳戶和增資一起加，累計淨賺不變
@@ -3777,10 +3790,11 @@ function companyCashOut(input) {
     if (amount > s.acct) return { result: 'error', error: '公司帳戶沒有那麼多' };
     var p = findPlayer(g.lineId);
     if (!p) return { result: 'unauthorized' };
-    s.acct -= amount; m.out = (m.out || 0) + amount;
+    var back = Math.min(amount, companyOwe(m)), profit = amount - back;
+    s.acct -= amount; m.out = (m.out || 0) + amount; m.back += back;
     m.E = companyEarned(s, m);
     p.money = Math.min(WALLET_MAX, p.money + amount);
-    p.earned = addEarned(p.earned, { company: { times: 1, total: amount, best: amount } });
+    p.earned = addEarned(p.earned, { company: { times: 1, total: profit, best: profit } });
     writeWallet(p);
     writeSave(g.lineId, 'company', rec);
     return companyOut(rec, { wallet: walletView(p), amount: amount });

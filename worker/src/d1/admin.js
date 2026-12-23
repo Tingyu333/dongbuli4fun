@@ -44,6 +44,20 @@ const front = fn => only('admin', fn), game = fn => only('gadmin', fn);
 // 玩家：股市、紀念幣的持倉很長，後台用不到就不撈
 const PLAYERS = "SELECT line_id, name, picture, money, spent, gongde, shop, nick, avatar, created_at, updated_at, '' stock, '' coin FROM players ORDER BY rowid";
 const EARNED = 'SELECT * FROM player_earned';
+// 投資的賺賠（2026-12-23）：跟 Code.gs 的 gaInvest 算一樣的東西，請資料庫加好。island_log 的 line_id 存的是玩家代號
+const PL = c => `CASE WHEN json_valid(${c}) THEN coalesce(${c} ->> '$.pl', 0) ELSE 0 END`;
+const INVEST = [
+  [`SELECT line_id, 'stock' k, ${PL('stock')} v FROM players UNION ALL SELECT line_id, 'coin', ${PL('coin')} FROM players
+    UNION ALL SELECT line_id, 'coin', -sum(fee) FROM coin_trades WHERE kind = 'open' GROUP BY line_id
+    UNION ALL SELECT line_id, 'sport', sum(payout - amount) FROM bets WHERE status <> 'open' GROUP BY line_id
+    UNION ALL SELECT line_id, 'insure', sum(coalesce(payout, 0) - amount) FROM policies WHERE status = 'surrendered' GROUP BY line_id`],
+  ["SELECT line_id, sum(amount) v FROM island_log WHERE cat = '賣出' GROUP BY line_id"],
+];
+const investOf = (rows, isl) => {
+  const line = {};
+  rows.forEach(r => { const x = (line[r.line_id] ||= { stock: 0, coin: 0, sport: 0, insure: 0 }); x[r.k] += Math.round(r.v); });
+  return { gaInvest: () => ({ line, isl: Object.fromEntries(isl.map(r => [r.line_id, r.v])) }) };
+};
 const playerRows = (players, earned) => {
   const by = {};
   earned.forEach(r => { (by[r.line_id] ||= {})[r.kind] = { times: r.times, total: r.total, best: r.best }; });
@@ -93,10 +107,10 @@ export const gaBonusList = game(bonus('bonusList')), gaBonusCreate = game(bonus(
 // ===== 玩家、道具 =====
 // 打開玩家列表也可能會寫：道具庫少了新的效果會自動補（Code.gs 的 readLib）
 const people = rule => game((env, input) => run(env, async () => {
-  const [p, e, k, lib, gifts, kv] = await read(env, [PLAYERS], [EARNED], ['SELECT * FROM perks ORDER BY rowid'], ['SELECT * FROM perk_lib ORDER BY rowid'],
-    ['SELECT min(created_at) created_at, line_id, sum(n) n FROM jubao_gifts GROUP BY line_id'], KV('COMPANY_FOUNDER'));
+  const [p, e, k, lib, gifts, kv, ...inv] = await read(env, [PLAYERS], [EARNED], ['SELECT * FROM perks ORDER BY rowid'], ['SELECT * FROM perk_lib ORDER BY rowid'],
+    ['SELECT min(created_at) created_at, line_id, sum(n) n FROM jubao_gifts GROUP BY line_id'], KV('COMPANY_FOUNDER'), ...INVEST);
   return {
-    props: kvOf(kv), sets: ['COMPANY_FOUNDER'],
+    over: investOf(...inv), props: kvOf(kv), sets: ['COMPANY_FOUNDER'],
     sheets: { Players: playerRows(p, e), Perks: new Sheet(R0.PERK_HEADERS, k.map(toRow.perks)), PerkLib: new Sheet(R0.LIB_HEADERS, lib.map(toRow.perkLib)), JubaoGifts: new Sheet(R0.JUBAO_GIFT_HEADERS, gifts.map(toRow.jubaoGifts)) },
   };
 }, {}, R => R[rule](input)));
@@ -104,7 +118,10 @@ export const gaPlayers = people('gaPlayers'), gaPerkGrant = people('gaPerkGrant'
 export const gaJubaoGift = people('gaJubaoGift'), gaFounderSet = people('gaFounderSet');
 
 // ===== 經濟體檢、真人工資 =====
-export const gaEcon = game(async env => rulesWith({ sheets: { Players: playerRows(...await read(env, [PLAYERS], [EARNED])) } }).gaEcon());
+export const gaEcon = game(async env => {
+  const [p, e, ...inv] = await read(env, [PLAYERS], [EARNED], ...INVEST);
+  return rulesWith({ over: investOf(...inv), sheets: { Players: playerRows(p, e) } }).gaEcon();
+});
 // 只拿算工資用得到的欄，排成十張分頁給原本的算法。六千多列一列一列轉太花運算（免費版一次 10 毫秒），所以請資料庫整張包成一份 JSON。
 // 沒有「店面」欄的分頁不能多給，不然「沒記」會變成「沒升級」
 const WAGE = (({ Washes: w, Cleans: c, Farms: f, Wifis: i, Zaocans: z, Ships: s, Desserts: d, Stacks: k, Mines: m, Fishes: x }) => [['wash', 'Washes', w], ['clean', 'Cleans', c], ['farm', 'Farms', f], ['wifi', 'Wifis', i], ['zaocan', 'Zaocans', z], ['ship', 'Ships', s], ['dessert', 'Desserts', d], ['stack', 'Stacks', k], ['mine', 'Mines', m], ['fish', 'Fishes', x]])(

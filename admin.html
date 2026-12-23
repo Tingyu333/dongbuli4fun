@@ -425,6 +425,10 @@
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
         const fmt = n => '$' + Math.round(Number(n) || 0).toLocaleString('zh-TW');
         const short = n => { n = Number(n) || 0; return n >= 1e8 ? (n / 1e8).toFixed(n >= 1e9 ? 0 : 1) + ' 億' : n >= 1e4 ? (n / 1e4).toFixed(n >= 1e5 ? 0 : 1) + ' 萬' : Math.round(n).toLocaleString('zh-TW'); };
+        // 投資（2026-12-23）：不算進賺過、花過的賺賠。賺是朱色、賠是綠色（跟股市頁一樣）
+        const pm = n => { n = Number(n) || 0; return (n > 0 ? '+' : n < 0 ? '−' : '') + short(Math.abs(n)); };
+        const pmTone = n => n > 0 ? 'color:rgb(var(--wabi-shu))' : n < 0 ? 'color:#3d7a55' : '';
+        const INV = { stock: '股市', coin: '紀念幣', sport: '運動・押', insure: '保險提早解約', island: '小島賣東西拿回' };
         const ago = t => {
             if (!t) return '—';
             const s = (Date.now() - t) / 1000;
@@ -521,7 +525,9 @@
                         <div><span>店面</span><b>${p.shopLv} 級</b></div>
                         <div><span>升級花</span><b>${short(p.shopSpent)}</b></div>
                         <div><span>功德</span><b>${short(p.donated + p.lit)}</b></div>
+                        ${p.inv ? ['stock', 'coin', 'sport'].map(k => `<div><span>${INV[k]}</span><b style="${pmTone(p.inv[k])}">${pm(p.inv[k])}</b></div>`).join('') : ''}
                     </div>
+                    ${p.inv && (p.inv.insure || p.inv.island) ? `<p class="mt-2 text-[11px] font-sans tracking-wider text-stone-400">${['insure', 'island'].filter(k => p.inv[k]).map(k => `${INV[k]} ${pm(p.inv[k])}`).join('・')}</p>` : ''}
                     <div class="mt-2 text-right"><button type="button" class="text-[11px] font-sans tracking-wider text-stone-400 underline underline-offset-4" data-founder="${esc(p.key)}">${p.founder ? '取消創始執行長' : '設為公司・開的創始執行長'}</button></div>
                 </article>`).join('') || '<p class="py-10 text-center text-xs font-sans tracking-widest text-stone-400">找不到</p>';
         }
@@ -714,6 +720,10 @@
                         <div class="flex justify-between text-[12px] font-sans tracking-wide"><span class="text-wabi-dark">${esc(s.name)}</span><span class="text-stone-400">${short(s.total)}・${s.share}%・${s.people} 人・${s.times.toLocaleString('zh-TW')} 次</span></div>
                         <div class="bar mt-1"><i style="width:${(s.total / max * 100).toFixed(1)}%"></i></div>
                     </div>`).join('') || '<p class="text-xs font-sans text-stone-400">還沒有人賺錢。</p>'}</div>
+                ${e.invest ? `<h3 class="mt-8 text-sm tracking-[0.3em] text-wabi-dark">投資賺賠</h3>
+                <p class="mt-1 text-[11px] font-sans tracking-wider text-stone-400">不算進上面的賺過、花掉，手續費已經扣掉。手上還沒賣、還沒收回、還沒開獎的不算。小島是 12/8 有帳本以後才有。</p>
+                <div class="mt-2">${e.invest.map(v => `
+                    <div class="flex justify-between items-baseline py-2 border-b border-stone-100 text-sm"><span class="text-wabi-dark">${INV[v.key] || esc(v.key)}</span><span class="font-sans text-xs text-stone-500"><b class="font-normal" style="${pmTone(v.total)}">${pm(v.total)}</b>・${v.key === 'island' ? `${v.win} 人賣過` : v.key === 'insure' ? `${v.lose} 人解約過` : `${v.win} 人賺、${v.lose} 人賠`}</span></div>`).join('')}</div>` : ''}
                 <h3 class="mt-8 text-sm tracking-[0.3em] text-wabi-dark">最有錢的五個</h3>
                 <div class="mt-2">${e.top.map((p, i) => `
                     <div class="flex justify-between items-baseline py-2 border-b border-stone-100 text-sm"><span class="text-wabi-dark"><span class="font-sans text-xs text-stone-400 mr-2">${i + 1}</span>${esc(p.name)}</span><span class="font-sans text-xs text-stone-500">錢包 ${short(p.money)}・賺 ${short(p.earned)}・花 ${short(p.spent)}</span></div>`).join('')}</div>
@@ -868,7 +878,7 @@
             $('bonusList').innerHTML = bonuses.map(bonusCard).join('');
         }
         // ===== 後端・況（2026-12-01 從預約後台搬來） =====
-        const BACKEND_EXPECT = '2026-12-23a';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
+        const BACKEND_EXPECT = '2026-12-23b';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
         const CRON_NAME = { cronNews: '20:58 晚報', cronSport: '00:00 運動派彩', cronBackup: '03:00 備份', cronMonthly: '每月 1 號 04:00 清舊注單、舊登入' };
         async function loadHealth() {
             const box = $('health');

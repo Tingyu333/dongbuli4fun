@@ -318,9 +318,15 @@
     try { DONE = JSON.parse(localStorage.getItem(KEY + '-done') || '[]') || []; } catch (e) { DONE = []; }
     if (G && G.v2 && !G.gid) { G.gid = newGid(); G.n = ((G.kid.age || 6) - 6) * 3 + (G.kid.half || 0); }   // 有雲端存檔以前收養的，補一個編號
     try { DEX = JSON.parse(localStorage.getItem(KEY + '-dex') || '{}') || {}; } catch (e) { DEX = {}; }
-    const store = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); localStorage.setItem(GKEY, JSON.stringify(GRADS.slice(0, 30))); if (V2) { localStorage.setItem(KEY + '-dex', JSON.stringify(DEX)); localStorage.setItem(KEY + '-done', JSON.stringify(DONE)); } } catch (e) { } };
+    const store = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); localStorage.setItem(GKEY, JSON.stringify(GRADS.slice(0, 30))); if (V2) { localStorage.setItem(KEY + '-dex', JSON.stringify(DEX)); localStorage.setItem(KEY + '-done', JSON.stringify(DONE)); } } catch (e) { }  ledger(); };
     const ALL_ENDS = () => R.ENDS.concat(R.RARE);
     const save = () => { store(); cloudPush(); };
+    // 會員中心「花掉」分得出養囝仔花的（2026-12-23）：畢業生的淨賺賠、正在養的花了多少
+    function ledger() {
+        if (!LIVE) return;
+        try { localStorage.setItem('dongbuli-ginna-ledger', JSON.stringify({ who: (localStorage.getItem('dongbuli-session') || '').slice(0, 8), net: GRADS.slice(0, 30).reduce((t, g) => t + (Number(g.net) || 0), 0), kid: G && G.kid && G.phase !== 'done' ? Number(G.kid.spent) || 0 : 0 })); } catch (e) { }
+    }
+    ledger();   // 打開頁面就記一次（以前養過的也補得到）
     if (V2 && GRADS.length) {   // 以前的畢業生（第一版沒存 id）用名字補進圖鑑；圖鑑裡已經有的不動
         const byName = { '國家文化資產傳承人': 'heritage', '電競世界冠軍': 'champion' }, had = new Set(Object.keys(DEX));   // 這兩個第二版改過名字 ALL_ENDS().forEach(e => { byName[e.name] = e.id; if (e.nameF) byName[e.nameF] = e.id; });
         GRADS.forEach(g => { const id = g.id && ALL_ENDS().some(e => e.id === g.id) ? g.id : byName[g.end]; if (id && !had.has(id)) DEX[id] = (DEX[id] || 0) + 1; });
