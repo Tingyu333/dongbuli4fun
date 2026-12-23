@@ -2800,7 +2800,7 @@
                     P.querySelector('[data-r=rot]').onclick = rotateGhost;
                     P.querySelector('[data-r=stow]').onclick = () => { const id = pm.move, k = pm.k; pm.move = null; pm.ghost = null; pm.k = null; act({ t: 'stow', id, k }); };   // k：紙條用（雇員寫「放假了」）
                     P.querySelector('[data-r=put]').onclick = putGhost;
-                    if (!pm.k) rHint(stacks.length ? '點下面一件家具，再點房間裡的一格；點擺好的家具可以移動' : '點擺好的家具可以移動、收回');
+                    if (!pm.k) rHint(stacks.length ? ($('room').classList.contains('two') ? '點一件家具，再點要放的格子' : '點下面一件家具，再點房間裡的一格；點擺好的家具可以移動') : '點擺好的家具可以移動、收回');
                     if (GROUP_ON) placeH = P.offsetHeight;
                 } else if (rmode === 'group') {   // 多選（2026-12-04）：一件一件點要搬的家具，按住其中一件拖，整組一起走
                     const n = gm.ids.length;
