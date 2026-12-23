@@ -6,7 +6,7 @@
 //   不疊在一起、門口不停人、每款不同的走動範圍（救生員繞泳池）、作客版台詞、晚上的動作（張嘴、瞇眼、飄 z；手機冷光、頭往前）
 (function (root) {
   const X = root.XiaodaoRules, hash = X.hash;
-  const GW = 15, GH = 35, CX = 7, FOOT = 34, LEGN = 13;   // LEGN：站著腿有幾排（男；女少一排）
+  const GW = 15, GH = 35, CX = 7, FOOT = 34, LEGN = 13;   // LEGN：站著腿有幾排
   const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), toHex = a => '#' + a.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
   const sh = (c, f) => { const a = hex(c); return toHex(f > 0 ? a.map(v => v + (255 - v) * f) : a.map(v => v * (1 + f))); };
   const mix = (a, b, t) => { const p = hex(a), q = hex(b); return toHex(p.map((v, i) => v + (q[i] - v) * t)); };
@@ -19,7 +19,7 @@
   // 髮色：很深的先提亮一點，髮流才看得出來；h 本色、H L 亮面、d g 暗、o 描邊、b 眉毛
   const HAIR_UP = { '#2a2622': '#464250', '#3a2a20': '#503a2e' }, DYE = { '#c9c4bc': { H: '#dedbd6', L: '#f3f1ee', d: '#8b867f', g: '#aaa59e', o: '#625d58', b: '#8f8a84' }, '#c8a060': { H: '#e2c184', L: '#f6e0ae', d: '#94703a', g: '#b28b4e', o: '#6a4c26', b: '#96733e' } };
   const hairOf = c0 => { const c = HAIR_UP[c0] || c0; if (DYE[c]) return { h: c, ...DYE[c] }; const q = hex(c), cool = Math.max(...q) - Math.min(...q) < 26 ? '#a9a6c4' : '#ffc78c'; return { h: c, H: mix(c, cool, .24), L: mix(c, cool, .42), d: dk(mix(c, '#3a1c22', .36)), g: dk(mix(c, '#3a1c22', .18)), o: dk(mix(c, '#2a1418', .55)), b: c }; };
-  const IRIS = { brown: ['#5a3628', '#8a5230', '#c98a4e'], black: ['#3c3a44', '#565463', '#8b8a9c'], gray: ['#4a5060', '#7d8698', '#b9c1ce'], blue: ['#34497a', '#4f79b4', '#93c0e4'], green: ['#35543f', '#5a8a5c', '#a4c98a'], amber: ['#6a4020', '#a8702c', '#e0b05a'] };
+  const IRIS = { brown: ['#5a3628', '#8a5230', '#c98a4e'], black: ['#3c3a44', '#565463', '#8b8a9c'], gray: ['#4a5060', '#7d8698', '#b9c1ce'], blue: ['#34497a', '#4f79b4', '#93c0e4'], green: ['#35543f', '#5a8a5c', '#a4c98a'], forest: ['#2f4436', '#425e4a', '#6a8a70'], smoke: ['#3f4048', '#5f616b', '#878993'], amber: ['#5a3620', '#8e5e2c', '#bb8b48'] };
 
   // 屋裡走動的頭：17 欄，第 8 欄是身體中間（畫的是朝左前）；y 是第一排在第幾排（脖子在第 11 排）
   // h 頭髮、d 髮流和縫隙、H 分線旁邊那條亮的、I 髮圈（tie）、s 皮膚；f 正面、b 背面（朝左後）
@@ -27,25 +27,26 @@
   const FACE_F = { y: 1, r: ['....ssssssss.....', '....ssssssss.....', '....ssssssss.....', '....ssssssss.....', '....ssssssss.....', '....ssssssss.....', '....ssssssss.....', '....ssssssss.....', '.....ssssss......', '......ssss.......'] };
   const NAPE = { y: 5, r: ['...ssssssssss....', '...ssssssssss....', '...ssssssssss....', '....ssssssss.....', '.....ssssss......', '......ssss.......'] };
   const HEAD = {
-    short: { f: { y: 0, r: ['.....hhh.hh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhdhhdhhhh....', '...hd.hd.hdhh....', '...d........h....', '............h....'] },
+    short: { f: { y: 0, r: ['.....hhh.hh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhdhdhdhhh....', '...hd......hh....', '...d........h....', '............h....'] },
       b: { y: 0, r: ['.....hhh.hh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhhdhhdhhh....', '...hhhdhhdhhh....', '....hhdhhhdh.....', '....dhhdhhhd.....', '.....d.hd.d......'] } },
     // 油頭：全部往後梳，額頭整片露出來，頂上厚一點
     slick: { f: { y: 0, r: ['....hhhhhhh......', '...hhhhhhhhh.....', '...hhdhhdhhhh....', '...hdhhdhhdhh....', '...d......dhh....', '...........hh....', '...........hh....', '............h....'] },
-      b: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhdhhdhhdh....', '...hhdhhdhhdh....', '...hhdhhdhhdh....', '...hhdhhdhhdh....', '....hdhhdhdh.....', '....dhhdhhhd.....', '.....dddddd......'] } },
+      b: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhdhhdhhdh....', '...hhdhhdhhdh....', '...hdhhhdhhdh....', '....dhhdhhhd.....', '....dhhdhhd......', '.....dddddd......'] } },
     // 寸頭：貼著頭皮薄薄一層
-    buzz: { f: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '....hhhhhhhhh....', '....dddddddhh....', '...........dh....', '...........dh....', '............d....'] },
-      b: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...dhhhhhhhhd....', '....dddddddd.....'] } },
-    curly: { f: { y: -1, r: ['.....hhh.hhh.....', '...hhhdhhhhhhh...', '..hhhddhhhhdhhh..', '..dhhhhhhhdhhhh..', '..hhhdhhhhhhhdh..', '..hhhd.dhhdhhhh..', '..dhd...dd.dhhd..', '...d........hh...', '............d....'] },
+    buzz: { flat: 1, f: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '....hhhhhhhhh....', '....hddddddhh....', '....d......dh....', '...........dh....'] },
+      b: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...dhhhhhhhhd....', '....dhhhhhhd.....', '.....dddddd......'] } },
+    curly: { f: { y: -1, r: ['.....hhh.hhh.....', '...hhhdhhhhhhh...', '..hhhddhhhhdhhh..', '..dhhhhhhhdhhhh..', '..hhhdhhhhhhhdh..', '..hhhd.dhd.dhhh..', '..dhd......dhhd..', '...d........hh...', '............d....'] },
       b: { y: -1, r: ['.....hhh.hhh.....', '...hhhdhhhhhhh...', '..hhhhdhhhhhhhh..', '..hhhddhhhhdhhh..', '..dhhhhhhhdhhhd..', '..hhhdhhdhhhhhh..', '..hhhddhhhhdhhh..', '..dhhhhhhhddhhd..', '...hhhdhhhhhhh...', '....dhhhddhhd....', '.....d.hh.d......'] } },
-    long: { f: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhdhhdhdhh....', '...h.d.hd..hh....', '...h........h....', '...h........h....', '...h........h....', '...h........h....', '...h........h....', '..hh........hh...', '..hh........hh...', '..hd........dh...', '..d..........d...'] },
+    long: { f: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhd.hd.dhh....', '...h.......hh....', '...h........h....', '...h........h....', '...h........h....', '...h........h....', '...h........h....', '..hh........hh...', '..hh........hh...', '..hd........dh...', '..d..........d...'] },
       b: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhhdhhhhhh....', '...hhhdhhdhhh....', '...hhhdhhdhhh....', '...hhdhhhdhhh....', '...hhdhhhhdhh....', '...hhdhhhhdhh....', '...hhdhhdhdhh....', '...hhhdhdhhhh....', '...hhhdhdhhhh....', '....hhdhhdhh.....', '....dhhhhhhd.....', '.....dd.ddd......'] } },
-    bob: { f: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhdhhhh....', '...hhhhd.dhhh....', '...hhhd...dhh....', '...hd......hh....', '...h........h....', '...h........h....', '..hh........hh...', '..hhd.......hh...', '..hhhd.....dhh...', '...dd......dd....'] },
-      b: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '...hhhdhhhhhh....', '...hhhdhhdhhh....', '...hhdhhhdhhh....', '..hhhdhhhhdhhh...', '..hhhdhhhhdhhh...', '..hhhhdhhdhhhh...', '...dd.dddd.dd....'] } },
-    pony: { f: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhdhhhI...', '...hhhhdd.dhhIhh.', '...hhd.....hh.hhh', '...hd.......h.dhh', '...h........h.hhh', '...h..........hhh', '...h..........hd.', '...d..........hh.', '...............d.'] },
-      b: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhdIIdhhh....', '...hhdhhhhdhh....', '...hhdhhhhdhh....', '....hdhhdhdh.....', '....hdhhdhdh.....', '.....dhhdhd......', '.....dhdhhd......', '......hdhh.......', '......dhdh.......', '.......hhd.......', '.......dd........'] } },
+    bob: { f: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhdhhhh....', '...hhhhd.dhhh....', '..hhhd...dhhhh...', '..hhd......hhh...', '..hh........hh...', '..hh........hh...', '..hhd.......hh...', '...hhd.....dh....', '....dd....dd.....'] },
+      b: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhhhhhhhh....', '..hhhhhhhhhhhh...', '..hhhhdhhhhhhh...', '..hhhdhhhdhhhh...', '..hhhdhhhhdhhh...', '..hhdhhhhhdhhh...', '...hhhdhhdhhh....', '....dddddddd.....'] } },
+    // 低馬尾（原本綁得高高的看起來年紀小）：綁在後頸，尾巴垂到肩膀前面
+    pony: { f: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhdhhh....', '...hhhhdd.dhh....', '...hhd.....hh....', '...hd......hh....', '...h.......dh....', '...h........h....', '...h........II...', '...d........hhh..', '............hhh..', '............hhh..', '.............hh..', '.............hd..', '.............d...'] },
+      b: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhhdhhhhh....', '...hhhdhhdhhh....', '...hhdhhhhdhh....', '...hhdhhhhdhh....', '....hhdhhdhh.....', '....dhhhhhhd.....', '......dIId.......', '......hhhh.......', '......hdhh.......', '......hdhh.......', '......hhdh.......', '.......hd........', '.......dd........'] } },
     // 包頭：圓髻在後腦上方（身高才不會多出一截）
-    bun: { f: { y: -2, r: ['.........hhh.....', '........hhhhh....', '.....hhhhhdhh....', '....hhhhhhIII....', '...hhhhhdhhhh....', '...hhhdd.dhhh....', '...hdd.....hh....', '...h.......dh....', '...h........h....', '...h........h....', '...d.............'] },
-      b: { y: -2, r: ['......hhhh.......', '.....hhhhhh......', '.....hhdhhh......', '....hhIIIIhh.....', '...hhhhdhhhhh....', '...hhhdhhdhhh....', '...hhdhhhhdhh....', '...hhhhhhhhhh....', '....hhhhhhhh.....', '....hhhhhhhh.....', '.....dhhhhd......'] } },
+    bun: { f: { y: -1, r: ['.........hhhh....', '.....hhhhhhdhh...', '....hhhhhhIIi....', '...hhhhhdhhhh....', '...hhhdd.dhhh....', '...hdd.....hh....', '...h.......dh....', '...h........h....', '...h........h....', '...d.............'] },
+      b: { y: -1, r: ['.....hhhhhh......', '.....hhdhhh......', '....hhIiIIhh.....', '...hhhhdhhhhh....', '...hhhdhhdhhh....', '...hhdhhhhdhh....', '...hhhhhhhhhh....', '....hhhhhhhh.....', '....hhhhhhhh.....', '.....dhhhhd......'] } },
     // 低髮髻：頭頂平整，髻盤在後腦低處（正面只在右後方露一塊）
     lowbun: { f: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhdhhhh....', '...hhhdd.dhhh....', '...hdd.....hh....', '...h.......dh....', '...h........hh...', '...h........hhh..', '...d.........hd..', '.............d...'] },
       b: { y: 0, r: ['.....hhhhhh......', '....hhhhhhhh.....', '...hhhhhhhhhh....', '...hhhhdhhhhh....', '...hhhdhhdhhh....', '...hhdhhhhdhh....', '....hhhhhhhh.....', '....hhhhhhhh.....', '....hhdhhdhh.....', '....hhhddhhh.....', '.....dhhhhd......'] } },
@@ -59,21 +60,22 @@
     const at = (x, y) => m.get(id(x, y)), P = (x, y) => (at(x, y) || {}).part; let top0 = 99; m.forEach(c => { if (c.part === 'hair' && c.y > -1) top0 = Math.min(top0, c.y); });
     m.forEach(c => { const { x, y, ch } = c;
       if (c.part === 'face') { c.o = K.o; c.c = P(x, y - 1) === 'hair' ? K.k : P(x + 1, y) !== 'face' ? K.k : P(x - 1, y) !== 'face' && y > 4 ? K.l : K.b; if (!front) c.c = P(x, y - 1) === 'hair' || x > 0 ? K.k : K.b; return; }
-      c.o = HC.o; if (ch === 'I') { c.c = x > 2 ? sh(tie, -.18) : tie; c.o = sh(tie, -.45); return; } if (ch === 'd') { c.c = HC.d; return; } if (ch === 'H') { c.c = HC.H; return; }
+      c.o = HC.o; if (ch === 'i') { c.c = '#e8c35a'; c.o = '#8a6a20'; return; } if (ch === 'I') { c.c = x > 2 ? sh(tie, -.18) : tie; c.o = sh(tie, -.45); return; } if (ch === 'd') { c.c = HC.d; return; } if (ch === 'H') { c.c = HC.H; return; }
       const R1 = P(x + 1, y) == null, R2 = P(x + 2, y) == null, low = P(x, y + 1) == null; c.c = R1 || low ? HC.g : R2 && y > 1 ? HC.g : HC.h; });
     if (front && Math.abs(lum(HC.h) - lum(K.b)) < 45) m.forEach(c => { if (c.part === 'hair' && c.ch === 'h' && [[1, 0], [-1, 0], [0, 1]].some(([u, v]) => P(c.x + u, c.y + v) === 'face')) { c.c = HC.d; c.ch = 'd'; } });   // 髮色跟膚色太接近：碰到臉的那一圈加深
-    for (let x = -6; x <= 4; x++) { const y = top0 + 2 + Math.round(((x + 1) / 5.5) ** 2 * 2.4), c = at(x, y); if (c && c.part === 'hair' && c.ch === 'h' && x !== 2) c.c = x >= -4 && x <= 0 ? HC.L : HC.H; const e = at(x, y - 1); if (e && e.part === 'hair' && e.ch === 'h' && x >= -5 && x <= -1) e.c = HC.H; }   // 頭頂一道弧形的亮面
+    if (HEAD[who.hs].flat) m.forEach(c => { if (c.part === 'hair' && c.ch === 'h') c.c = (c.x + c.y) % 2 ? HC.h : c.x < 2 && c.y < 3 ? HC.H : HC.g; });   // 寸頭：短短的髮根，不要亮面（像安全帽）
+    else for (let x = -6; x <= 4; x++) { const y = top0 + 2 + Math.round(((x + 1) / 5.5) ** 2 * 2.4), c = at(x, y); if (c && c.part === 'hair' && c.ch === 'h' && x !== 2) c.c = x >= -4 && x <= 0 ? HC.L : HC.H; const e = at(x, y - 1); if (e && e.part === 'hair' && e.ch === 'h' && x >= -5 && x <= -1) e.c = HC.H; }   // 頭頂一道弧形的亮面
     if (!front && art.r.length > 13) for (let x = -5; x <= 3; x++) { const c = at(x, top0 + 8 + Math.round(((x + 1) / 5) ** 2 * 1.4)); if (c && c.part === 'hair' && c.ch === 'h') c.c = HC.H; }
-    if (front) { const deep = lum(K.b) < 150, EY = deep ? '#3f2a2a' : '#472e30', ir = IRIS[who.iris || 'brown'], E = { L: EY, l: mix(EY, K.b, .55), J: deep ? EY : ir[1] }, dn = mood === 'phone' ? 1 : 0, set = (c, y, q) => { const p = at(fx(c - 8), y); if (p && p.part === 'face') p.c = q; }, mo = who.lip ? mix(K.m, '#c8344c', .6) : deep ? mix(K.m, '#e08a7c', .3) : K.m;
+    if (front) { const deep = lum(K.b) < 150, EY = deep ? '#3f2a2a' : '#472e30', ir = IRIS[who.iris || 'brown'], E = { L: EY, l: mix(EY, K.b, .55), J: deep ? EY : lum(ir[1]) > 100 ? ir[0] : ir[1] }, dn = mood === 'phone' ? 1 : 0, set = (c, y, q) => { const p = at(fx(c - 8), y); if (p && p.part === 'face') p.c = q; }, mo = who.lip ? mix(K.m, '#c8344c', .3) : deep ? mix(K.m, '#e08a7c', .3) : K.m;
       if (deep && mood !== 'yawn') [4, 7, 8, 11].forEach(c => { set(c, 6 + dn, K.l); set(c, 7 + dn, K.l); }); [4, 11].forEach(c => set(c, 8, mix(K.G, K.b, who.g === 'm' ? .55 : .25)));
       if (mood === 'yawn') { [[5, 7], [6, 7], [9, 7], [10, 7]].forEach(([c, y]) => set(c, y, EY)); [[7, 9], [8, 9]].forEach(([c, y]) => { set(c, y, '#8a3a3a'); }); set(7, 10, mix('#8a3a3a', '#c85a62', .5)); set(8, 10, mix('#8a3a3a', '#c85a62', .5)); }
-      else { set(7, 9, mo); set(8, 9, mix(mo, K.b, .45)); if (who.lip) set(8, 9, mix(mo, K.b, .2));
+      else { set(7, 9, mo); set(8, 9, mix(mo, K.b, .45));
         [5, 9].forEach((c, k) => EYES[k].forEach((r, v) => [...r].forEach((ch, u) => { if (ch !== '.') set(c + u, 6 + v + dn, E[ch]); }))); }
       if (who.mark) who.mark(set, K, HC, mood);
-      if (mood === 'phone') m.forEach(c => { if (c.part === 'face' && c.y >= 9) { c.c = mix(sh(c.c, -.42), '#9fc4ec', .38); c.glow = 1; } }); }   // 手機照在下半張臉的冷光（只在晚上，不再調暗）
+      if (mood === 'phone') m.forEach(c => { if (c.part !== 'face' || c.x < -4 || c.x > 3) return; const f = (c.y >= 9 ? .34 : c.y === 8 ? .2 : 0) * (deep ? .62 : 1); if (!f) return; const a = hex(c.c); c.c = mix(toHex([a[0] * .357 + 20, a[1] * .38 + 20, a[2] * .537 + 26]), '#b9d2f2', f); c.glow = 1; }); }   // 手機照在下半張臉的冷光：先換成晚上的顏色再混一點藍，分兩階（只在晚上，不再調暗）
     return [...m.values()];
   }
-  // ---------- 身體（第 11～21 排）、腳（第 22～34 排）：2026-12-23 頭換新以後，身體短一排、腿長兩排（美女長一排）----------
+  // ---------- 身體（第 11～21 排）、腳（第 22～34 排）：2026-12-23 頭換新以後，身體短一排、腿長兩排----------
   // T 上衣、K 上臂（袖子或皮膚）、a 前臂、n 手、b 腰帶、B 褲子（臀）、u 大腿、l 小腿、o 鞋
   // 男（第一輪審稿：要看得出猛）：胸寬 7、腰寬 5（倒三角）；上臂 3 顆寬、外側凸一顆（二頭肌），上色時亮／本色／暗三階
   const BODY = {
@@ -87,19 +89,19 @@
       2: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.oo.....', '.....oo.oo.....', '....ooo........'],   // 抬腳
     },
     f: {
-      0: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....oo.oo.....', '....ooo.oo.....'],
-      1: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '....uu...uu....', '....ll...ll....', '....ll...ll....', '...ll.....ll...', '...ll.....ll...', '...ll.....ll...', '..ooo.....oo...', '..oo......oo...'],
-      2: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.oo.....', '.....oo.oo.....', '....ooo........'],
+      0: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....oo.oo.....', '....ooo.oo.....'],
+      1: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '....uu...uu....', '....ll...ll....', '....ll...ll....', '...ll.....ll...', '...ll.....ll...', '...ll.....ll...', '...ll.....ll...', '..ooo.....oo...', '..oo......oo...'],
+      2: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.oo.....', '.....oo.oo.....', '....ooo........'],
     },
     // 美女穿高跟鞋（侍者、調酒師、接待）：鞋尖往前、腳跟下面一根細跟
     fh: {
-      0: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '....ooo.ooo....', '......o...o....'],
-      1: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '....uu...uu....', '....ll...ll....', '....ll...ll....', '...ll.....ll...', '...ll.....ll...', '...ll.....ll...', '..ooo.....ooo..', '....o.......o..'],
-      2: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.oo.....', '....ooo..o.....', '......o........'],
+      0: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '....ooo.ooo....', '......o...o....'],
+      1: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '....uu...uu....', '....ll...ll....', '....ll...ll....', '...ll.....ll...', '...ll.....ll...', '...ll.....ll...', '...ll.....ll...', '..ooo.....ooo..', '....o.......o..'],
+      2: ['.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....uu.uu.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.ll.....', '.....ll.oo.....', '....ooo..o.....', '......o........'],
     },
   };
   // 女將的和服（2026-12-15）：上面九排跟美女站姿一樣（反正被下擺蓋住），只有最下面兩排的腳掌在動＝小碎步
-  { const top = LEGS.f[0].slice(0, 10); LEGS.kim = { 0: top.concat(['.....oo.oo.....', '....ooo.oo.....']), 1: top.concat(['....oo...oo....', '...ooo...oo....']), 2: top.concat(['.....oo.oo.....', '....ooo........']) }; }
+  { const top = LEGS.f[0].slice(0, 11); LEGS.kim = { 0: top.concat(['.....oo.oo.....', '....ooo.oo.....']), 1: top.concat(['....oo...oo....', '...ooo...oo....']), 2: top.concat(['.....oo.oo.....', '....ooo........']) }; }
   // 坐在救生員高腳監視椅上（2026-12-15）：腰以上照站姿；大腿朝鏡頭縮成兩排短橫塊（比腰寬一顆，第二排 v 暗一階＝膝蓋）、小腿從坐面前緣垂下三排（站姿的一半）、腳掌一排踩在踏板上；
   //   比站著短五排，上半身往下五顆（第二輪審稿：第一版像站在椅子上）
   const SIT = {
@@ -121,7 +123,7 @@
   const bare = (G, fr, flip) => BARE[fr ? 'f' : 'b'].forEach((row, i) => [...row].forEach((ch, k) => { if (ch !== '.') G.set(12 + i, flip ? 10 - k : 4 + k, ch); }));
   const ROLE = {
     st1: { g: 'm', walk: 3, pal: { K: 'skin', a: 'skin', c: '#f6f3ec', x: '#232323', b: '#232323', B: '#2c2c2c', u: '#2c2c2c', l: '#2c2c2c', o: '#1a1a1a' },   // 猛男侍者：光上身，只有白領子、黑領結、白袖口，黑長褲，端托盤（制服只發了領子和袖口）
-      dress: (G, fr, flip) => { bare(G, fr, flip); if (fr) { G.set(12, 5, 'c'); G.set(12, 6, 'c'); G.set(12, 7, 'x'); G.set(12, 8, 'c'); G.set(12, 9, 'c'); G.put(11, 7, 'x'); } else G.row(12, 5, 9, 'c'); G.row(19, 1, 3, 'c'); G.row(19, 11, 13, 'c'); },
+      dress: (G, fr, flip) => { bare(G, fr, flip); if (fr) { G.row(11, 6, 8, 'c'); G.set(12, 5, 'c'); G.set(12, 9, 'c'); G.set(12, 6, 'x'); G.set(12, 7, 'X'); G.set(12, 8, 'x'); } else G.row(12, 5, 9, 'c'); G.row(19, 1, 3, 'c'); G.row(19, 11, 13, 'c'); },
       hold: 'tray' },
     st2: { g: 'm', walk: 1, pal: { K: 'skin', a: 'skin', V: '#26282c', b: '#232323', B: '#2c2c2c', u: '#2c2c2c', l: '#2c2c2c', o: '#232323' },   // 猛男調酒師：黑背心敞開、裡面不穿，光手臂，拿雪克杯
       dress: (G, fr, flip) => { bare(G, fr, flip); if (fr) { [12, 13, 14, 15].forEach(r => { G.set(r, 4, 'V'); G.set(r, 10, 'V'); }); [16, 17, 18, 19].forEach(r => { G.set(r, 5, 'V'); G.set(r, 9, 'V'); }); G.set(12, 5, 'V'); G.set(12, 9, 'V'); } else G.box(12, 4, 19, 10, 'V'); },
@@ -130,21 +132,21 @@
       dress: (G, fr, flip) => { bare(G, fr, flip); if (fr) { G.set(12, 6, 'y'); G.set(12, 8, 'y'); G.set(13, 7, 'w'); } [24, 25, 26].forEach(r => { G.row(r, 4, 10, 'l'); }); G.col(21, 23, fr ? (flip ? 9 : 5) : 5, 'c'); },
       hold: 'ring' },
     st4: { g: 'm', walk: 3, pal: { K: '#26282c', a: '#26282c', V: '#26282c', n: '#f6f3ec', x: '#232323', c: '#f6f3ec', b: '#26282c', B: '#26282c', u: '#26282c', l: '#26282c', o: '#1a1a1a' },   // 猛男管家：黑燕尾服敞開、裡面不穿，白領子、黑領結、白袖口、白手套，左手臂掛白毛巾
-      dress: (G, fr, flip) => { bare(G, fr, flip); if (fr) { [12, 13, 14, 15].forEach(r => { G.set(r, 4, 'V'); G.set(r, 10, 'V'); }); [16, 17, 18, 19, 20, 21].forEach(r => { G.set(r, 5, 'V'); G.set(r, 9, 'V'); }); G.set(12, 6, 'c'); G.set(12, 7, 'x'); G.set(12, 8, 'c'); G.put(11, 7, 'x'); } else G.box(12, 4, 21, 10, 'V');
+      dress: (G, fr, flip) => { bare(G, fr, flip); if (fr) { [12, 13, 14, 15].forEach(r => { G.set(r, 4, 'V'); G.set(r, 10, 'V'); }); [16, 17, 18, 19, 20, 21].forEach(r => { G.set(r, 5, 'V'); G.set(r, 9, 'V'); }); G.row(11, 6, 8, 'c'); G.set(12, 6, 'x'); G.set(12, 7, 'X'); G.set(12, 8, 'x'); } else G.box(12, 4, 21, 10, 'V');
         G.row(18, 1, 3, 'c'); G.row(18, 11, 13, 'c'); G.row(19, 1, 3, 's'); G.row(19, 11, 13, 's'); if (fr) { G.row(16, 0, 3, 'c'); G.row(17, 1, 3, 'c'); } },
       hold: null },
     // 美女（2026-12-11 使用者：美女也要調、「制服也不要穿這麼多」）：衣服清涼一點（尺度跟猛男光上身對等，像夏季制服、海灘），職業和顏色照舊；
     //   腰 3 顆、臀 5 顆（有曲線）、長睫毛、口紅、腮紅、髮型有造型（大波浪、馬尾髮圈、包頭髮簪），侍者、調酒師、接待穿高跟鞋（legs: 'fh'），救生員赤腳
     st5: { g: 'f', legs: 'fh', walk: 3, pal: { T: '#2c2c2c', K: 'skin', a: 'skin', c: '#f6f3ec', A: '#f6f3ec', q: '#2c2c2c', b: '#2c2c2c', B: '#2c2c2c', u: 'skin', l: 'skin', o: '#1a1a1a' },   // 美女侍者：黑色無袖合身短洋裝（到大腿中段）、白色小圍裙、光腿、黑高跟鞋，端托盤
-      dress: (G, fr) => { if (fr) { G.set(12, 6, 'c'); G.set(12, 7, 's'); G.set(12, 8, 'c'); } G.skirt(19, 24, 'q');
-        if (fr) { G.row(19, 5, 9, 'A'); G.box(20, 6, 23, 8, 'A'); G.row(24, 6, 8, 'Q'); } else { G.row(19, 6, 8, 'c'); G.set(20, 7, 'c'); } },
+      dress: (G, fr) => { if (fr) { G.set(12, 6, 'c'); G.set(12, 7, 's'); G.set(12, 8, 'c'); } G.skirt(19, 25, 'q');
+        if (fr) { G.row(19, 5, 9, 'A'); G.box(20, 6, 24, 8, 'A'); G.row(25, 6, 8, 'Q'); } else { G.row(19, 6, 8, 'c'); G.set(20, 7, 'c'); } },
       hold: 'tray' },
     st6: { g: 'f', legs: 'fh', walk: 1, pal: { T: '#7a2a32', K: 'skin', a: 'skin', x: '#2c2c2c', q: '#232323', b: '#232323', B: '#232323', u: 'skin', l: 'skin', o: '#232323' },   // 美女調酒師：酒紅色無袖背心（露手臂、一點鎖骨）、黑領結、黑短裙、黑高跟鞋，拿雪克杯
-      dress: (G, fr) => { if (fr) { G.set(12, 6, 's'); G.set(12, 7, 's'); G.set(12, 8, 's'); G.set(11, 7, 'x'); [14, 16, 18].forEach(r => G.set(r, 7, 'd')); } G.skirt(19, 24, 'q'); },
+      dress: (G, fr) => { if (fr) { G.set(12, 6, 's'); G.set(12, 7, 's'); G.set(12, 8, 's'); G.set(11, 7, 'x'); [14, 16, 18].forEach(r => G.set(r, 7, 'd')); } G.skirt(19, 25, 'q'); },
       hold: 'shaker' },
     st7: { g: 'f', legs: 'fh', walk: 1, pal: { T: '#34476e', K: 'skin', a: 'skin', x: '#6d8fb0', w: '#e8c35a', q: '#34476e', b: '#34476e', B: '#34476e', u: 'skin', l: 'skin', o: '#2f3a55' },   // 美女接待：海軍藍無袖上衣、淺藍絲巾、金色名牌、A 字短裙（到大腿中段，下緣比上衣寬一顆）、光腿、深藍高跟鞋，拿文件夾
       dress: (G, fr) => { if (fr) { G.set(12, 6, 'x'); G.set(12, 7, 'x'); G.set(12, 8, 's'); G.set(13, 6, 'x'); G.set(14, 8, 'w'); }
-        [[19, 5, 9], [20, 5, 9], [21, 5, 9], [22, 4, 10], [23, 4, 10], [24, 4, 10]].forEach(([r, a, b]) => { for (let c2 = a; c2 <= b; c2++) G.put(r, c2, 'q'); }); G.row(24, 4, 10, 'Q'); },
+        [[19, 5, 9], [20, 5, 9], [21, 5, 9], [25, 4, 10], [22, 4, 10], [23, 4, 10], [24, 4, 10]].forEach(([r, a, b]) => { for (let c2 = a; c2 <= b; c2++) G.put(r, c2, 'q'); }); G.row(25, 4, 10, 'Q'); },
       hold: 'board' },
     st8: { g: 'f', walk: 'guard', pal: { T: 'skin', K: 'skin', a: 'skin', V: '#d83a34', J: '#f6f3ec', w: '#e8c35a', b: '#d83a34', B: 'skin', u: 'skin', l: 'skin', o: 'skin' },   // 美女救生員：紅色比基尼（正常泳裝）、白短外套綁在腰上、哨子、紅色救生浮條、赤腳
       dress: (G, fr) => { G.set(12, 5, 'V'); G.set(12, 9, 'V'); G.row(13, 5, 9, 'V');
@@ -157,12 +159,12 @@
     st9: { g: 'f', legs: 'kim', walk: 3, pal: { T: 'kimono', K: 'kimono', a: 'kimono', q: 'kimono', b: 'kimono', B: 'kimono', u: 'kimono', l: 'kimono', c: '#f6f3ec', A: '#f6f3ec', x: 'obi', w: '#c0392f', o: '#f6f3ec' },
       dress: (G, fr, flip, v, H) => { const low = v && v.hs === 'lowbun';   // 低髮髻：髮簪插在後腦的髮髻上
         for (let r = 15; r <= 19; r++) for (let c2 = 5; c2 <= 9; c2++) G.put(r, c2, 'T');   // 和服是直筒，腰不收
-        for (let r = 20; r <= 31; r++) for (let c2 = 4; c2 <= 10; c2++) G.put(r, c2, r === 31 ? 'Q' : 'q');   // 下擺蓋到腳踝
-        G.box(20, 0, 31, 3, 'q'); G.box(20, 11, 31, 14, 'q');   // 碎步時腳張開的那幾顆也收進下擺
+        for (let r = 20; r <= 32; r++) for (let c2 = 4; c2 <= 10; c2++) G.put(r, c2, r === 32 ? 'Q' : 'q');   // 下擺蓋到腳踝
+        G.box(20, 0, 32, 3, 'q'); G.box(20, 11, 32, 14, 'q');   // 碎步時腳張開的那幾顆也收進下擺
         [[17, 2], [18, 2], [19, 2], [20, 2], [19, 3], [20, 3], [17, 12], [18, 12], [19, 12], [20, 12], [19, 11], [20, 11]].forEach(([r, c2]) => G.put(r, c2, 'K'));   // 袖子垂下來
         G.row(17, 5, 9, 'x'); G.row(18, 5, 9, 'x'); G.row(19, 5, 9, 'x'); G.row(18, 5, 9, 'w');   // 寬腰帶、中間一條紅帶締
         if (fr) { G.set(12, 6, 'c'); G.set(12, 7, 's'); G.set(12, 8, 'c'); G.set(13, 7, 'c'); [14, 15, 16].forEach(r => G.set(r, 8, 'd'));   // 白半襟（V 領）、右前襟壓左前襟一條暗線
-          for (let r = 20; r <= 29; r++) for (let c2 = 5; c2 <= 9; c2++) G.put(r, c2, 'A');   // 白圍裙（到小腿，下面露兩排和服）
+          for (let r = 20; r <= 30; r++) for (let c2 = 5; c2 <= 9; c2++) G.put(r, c2, 'A');   // 白圍裙（到小腿，下面露兩排和服）
           if (low) { H.put(6, 13, 'I'); H.put(7, 12, 'O'); } else { H.put(0, 13, 'I'); H.put(1, 12, 'O'); } }   // 髮簪：紅珠、金簪腳（插在髮髻旁邊）
         else { for (let r = 13; r <= 16; r++) for (let c2 = 4; c2 <= 9; c2++) G.put(r, c2, 'X'); for (let c2 = 4; c2 <= 10; c2++) G.put(17, c2, 'w'); G.row(18, 5, 9, 'x'); G.row(19, 5, 9, 'x'); if (low) { H.put(9, 9, 'O'); H.put(8, 10, 'O'); H.put(7, 11, 'I'); } else { H.put(-1, 11, 'I'); H.put(0, 10, 'O'); } } },   // 背面（第二輪審稿）：腰帶上面一個往外凸的太鼓結（6 × 4，比腰帶亮一階），下緣一條紅帶締穿過
       hold: 'teatray' },
@@ -195,24 +197,24 @@
   const variant = (k, c) => { const f = X.FURN[k]; return (f && (f.colors[c] || f.colors[0])) || {}; };
   // pose：'' 站／走、'yawn' 打哈欠、'phone' 偷看手機；dir：0 朝左前、1 朝右前、2 朝右後、3 朝左後；step：0 站、1 跨步、2 抬腳
   // ---------- 每一位的長相（2026-12-23：不要九個人同一張臉）----------
-  // face 臉型、eye 眼睛、brow 眉毛、iris 瞳色、lip 口紅、grin 笑開露牙、tie 髮圈髮簪的顏色、mir 髮型左右翻；extra 大頭照上另外加的（痣、皺紋、耳環、雀斑…）、mark 屋裡小小的那顆頭要不要也點一顆
+  // face 臉型、eye 眼睛、brow 眉毛、iris 瞳色、lip 口紅、smile 講話時的嘴、arc 笑的時候眼睛彎起來、tie 髮圈髮簪的顏色、mir 髮型左右翻；extra 大頭照上另外加的（痣、皺紋、耳環、雀斑…）、mark 屋裡小小的那顆頭要不要也點一顆
   const WHO = {
-    st1: { face: 'square', eye: 'flat', brow: 'thick', iris: 'brown', grin: 1, wide: 1, extra: ({ both, K, open }) => { both(24, 41, mix(K.k, K.b, open ? 0 : .3)); both(24, 40, mix(K.k, K.b, .4)); } },   // 侍者：方臉、濃眉、笑起來露一排牙、嘴邊兩個酒窩
-    st2: { face: 'long', eye: 'droop', brow: 'flat', iris: 'gray', mir: 1, extra: ({ set, at, K, HC, half }) => { const q = mix(K.b, HC.b, .2); for (let y = 39; y < 48; y++) for (let x = 18; x < 46; x++) { const a = Math.abs(x - 31.5), w = half(y + .5); if (a < 4.5 && y < 44 || a < w - 4 && y < 44) continue; if ((x + y) % 2 === 0 && a < w - .6) set(x, y, mix(at(x, y) && at(x, y).c || K.b, q, .9)); } } },   // 調酒師：長臉、垂眼、下巴一圈鬍渣
-    st3: { face: 'broad', eye: 'sport', brow: 'mid', iris: 'blue', grin: 1, blush: 0, extra: ({ set, K }) => { for (let x = 27; x < 37; x++) set(x, 34, x < 29 || x > 34 ? mix('#fffdf6', K.b, .35) : '#fffdf6'); for (let x = 28; x < 36; x++) set(x, 35, mix('#f4efe4', K.b, .15)); }, mark: (set, K) => { set(7, 8, '#fffdf6'); set(8, 8, mix('#fffdf6', K.b, .3)); } },   // 救生員：寬臉、藍眼睛、鼻樑上一道白色防曬（台詞：防曬擦了三層）
-    st4: { face: 'long', eye: 'slim', brow: 'arch', iris: 'black', blush: .8, extra: ({ both, K, HC, open }) => { const w = mix(K.k, K.o, .12), t = HC.b; [[24, 37], [23, 38], [23, 39], [23, 40]].forEach(([x, y]) => both(x, y, w)); both(19, 33, w); both(20, 34, w); both(24, 34, w); both(23, 35, w); for (let u = 0; u < 6; u++) both(31 - u, 38 + (u > 3 ? 1 : 0), u === 5 ? mix(t, K.b, .4) : t); for (let u = 1; u < 5; u++) both(31 - u, 39, u < 4 ? t : mix(t, K.b, .3)); }, mark: (set, K, HC) => { set(6, 8, HC.b); set(7, 8, HC.b); set(8, 8, mix(HC.b, K.b, .2)); set(9, 8, mix(HC.b, K.b, .5)); } },   // 管家：年紀最大——細長眼、挑眉、眼尾和嘴邊的細紋、修得很整齊的小鬍子
-    st5: { face: 'round', eye: 'lash', brow: 'soft', iris: 'brown', lip: 1, tie: '#c0392f', extra: ({ set, K }) => { set(41, 37, mix(K.o, K.b, .1)); } },   // 侍者：圓臉、大眼睛、垂眉、右眼下面一顆小痣
-    st6: { face: 'heart', eye: 'cat', brow: 'arch', iris: 'amber', lip: 1, mir: 1, tie: '#d4a83c', extra: ({ set, both, any, K }) => { set(26, 42, mix(K.o, K.b, .1)); [17, 46].forEach(x => { any(x, 34, '#e8c35a', '#8a6a20'); any(x, 35, '#c99a30', '#8a6a20'); }); } },   // 調酒師：鳳眼、挑眉、嘴角一顆痣、小小的金耳環
-    st7: { face: 'oval', eye: 'lash', brow: 'thin', iris: 'gray', lip: 1, tie: '#5f80a8', extra: ({ any }) => { [17, 46].forEach(x => { any(x, 34, '#fbf7ef', '#a89c8a'); any(x, 35, '#e2d9c8', '#a89c8a'); }); } },   // 接待：鵝蛋臉、細眉、灰眼睛、一對珍珠耳環
-    st8: { face: 'round', eye: 'sport', brow: 'mid', iris: 'green', blush: 0, grin: 1, mir: 1, tie: '#e8c35a', extra: ({ both, set, K }) => { const f = mix(K.k, K.o, .3); [[27, 35], [24, 37], [21, 34], [29, 34]].forEach(([x, y]) => both(x, y, f)); set(25, 35, f); } },   // 救生員：健康的圓臉、綠眼睛、鼻子兩邊的雀斑
-    st9: { face: 'slim', eye: 'soft', brow: 'soft', iris: 'black', lip: 1, blush: .35, tie: '#c9a24a', extra: ({ both, any, K }) => { both(19, 33, mix(K.k, K.o, .1)); [[46, 5], [47, 4], [48, 3], [49, 2]].forEach(([x, y]) => any(x, y, '#e8c35a', '#8a6a20')); [[50, 1], [51, 1], [50, 2], [51, 2]].forEach(([x, y]) => any(x, y, y === 1 && x === 50 ? '#e87a68' : '#c0392f', '#7a2018')); } } };   // 女將：瘦長臉、細長眼、眼尾一條淡淡的笑紋、髮簪紅珠
+    st1: { face: 'square', eye: 'flat', brow: 'thick', iris: 'brown', smile: 'grin', wide: 1, extra: ({ both, K, open }) => { if (open) { both(24, 41, mix(K.k, K.o, .15)); both(24, 40, K.k); } } },   // 侍者：方臉、濃眉、笑起來露一排牙；酒窩只在笑的時候出現
+    st2: { face: 'long', eye: 'droop', brow: 'flat', iris: 'smoke', smile: 'smirk', mir: 1, extra: ({ set, at, K, HC, half }) => { const q = mix(K.k, HC.b, .26); for (let y = 40; y < 48; y++) for (let x = 18; x < 46; x++) { const a = Math.abs(x + .5 - 32), w = half(y + .5); if (a < w && a > w - (y > 45 ? 9 : 2.6 + (y - 40) * .36)) set(x, y, x > 32 ? mix(q, K.o, .1) : q); } } },   // 調酒師：長臉、垂眼、下巴邊緣深一階的鬍渣，講話只翹一邊嘴角
+    st3: { face: 'broad', eye: 'sport', brow: 'mid', iris: 'brown', smile: 'grin', blush: .35, extra: ({ set, K }) => { const pale = lum(K.b) > 205; for (let y = 31; y < 36; y++) { const a = y > 33 ? 30 : 31, b = y > 33 ? 34 : 33; for (let x = a; x < b; x++) set(x, y, x === b - 1 && y > 31 ? mix('#dfe6ea', K.b, .12) : '#fffdf6'); if (pale) { set(a - 1, y, '#b4d0e0'); set(b, y, '#a9c6d8'); } } if (pale) for (let x = 30; x < 34; x++) set(x, 36, '#a9c6d8'); }, mark: (set, K) => { set(7, 8, lum(K.b) > 205 ? '#cfe2ec' : '#fffdf6'); set(7, 7, lum(K.b) > 205 ? '#e6f0f4' : '#fffdf6'); } },   // 救生員：寬臉、鼻樑上一道白色防曬（台詞：防曬擦了三層）；白皙那款加淡藍邊
+    st4: { face: 'long', eye: 'slim', brow: 'arch', iris: 'black', smile: 'small', blush: .8, extra: ({ both, K, HC }) => { const w = mix(K.k, K.o, .14), t = HC.b; both(19, 33, w); both(18, 34, w); both(23, 38, w); both(22, 39, w); [[1, 38], [2, 38], [3, 38], [4, 39], [5, 39], [6, 39], [7, 38]].forEach(([u, y], n) => both(31 - u, y, n === 6 ? mix(t, K.b, .35) : t)); both(29, 39, mix(t, K.b, .3)); both(28, 39, mix(t, K.b, .1)); }, mark: (set, K, HC) => { [6, 9].forEach(c => set(c, 8, mix(HC.b, K.b, .25))); } },   // 管家：年紀最大——細長眼、挑眉、眼尾一條、嘴邊一條細紋；小鬍子是往兩邊延伸的兩撇，中間留空
+    st5: { face: 'adult', eye: 'relax', brow: 'thin', iris: 'brown', smile: 'soft', lip: 1, tie: '#c0392f', extra: ({ set, K }) => { set(41, 37, mix(K.o, K.b, .1)); } },   // 侍者：長一點的鵝蛋臉（明顯是大人）、眼皮放鬆、慢半拍，右眼下面一顆小痣
+    st6: { face: 'heart', eye: 'cat', brow: 'one', iris: 'amber', smile: 'smirk', lip: 1, mir: 1, tie: '#c0392f', extra: ({ any, art }) => { if (art.ear) [17, 46].forEach(x => { any(x, 34, '#e8c35a', '#8a6a20'); any(x, 35, '#c99a30', '#8a6a20'); }); } },   // 調酒師：眼尾高一格、只挑一邊眉毛、小小的金耳環，講話只翹一邊嘴角
+    st7: { face: 'oval', eye: 'lash', brow: 'thin', iris: 'gray', smile: 'small', lip: 1, tie: '#5f80a8', extra: ({ any, art }) => { if (art.ear) [17, 46].forEach(x => { any(x, 34, '#fbf7ef', '#a89c8a'); any(x, 35, '#e2d9c8', '#a89c8a'); }); } },   // 接待：端正的鵝蛋臉、細眉、灰眼睛、珍珠耳環（耳朵露出來的髮型才有），講話嘴只開一點點
+    st8: { face: 'adult', eye: 'relax', brow: 'mid', iris: 'forest', smile: 'soft', blush: .3, mir: 1, tie: '#c0392f', extra: ({ both, K }) => { const f = mix(K.k, K.o, .12); [[26, 35], [23, 36], [28, 36]].forEach(([x, y]) => both(x, y, f)); } },   // 救生員：曬得很健康、深綠眼睛、鼻子兩邊淡淡的雀斑、很平靜
+    st9: { face: 'oval', eye: 'soft', brow: 'soft', iris: 'black', smile: 'small', arc: 1, lip: 1, blush: .3, tie: '#c9a24a', extra: ({ both, any, K, who }) => { both(19, 33, mix(K.k, K.o, .06)); const low = who.hs === 'lowbun'; (low ? [[49, 34], [50, 33], [51, 32]] : [[43, 7], [44, 6], [45, 5], [46, 4]]).forEach(([x, y]) => any(x, y, '#e8c35a', '#8a6a20')); const [a, b] = low ? [52, 30] : [47, 2]; [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([u, v]) => any(a + u, b + v, u + v ? '#c0392f' : '#e87a68', '#7a2018')); } } };   // 女將：客氣的鵝蛋臉、眼睛彎彎的、眼尾一條笑紋；髮簪金腳紅珠
   function whoOf(k, c) { const v = variant(k, c), R = ROLE[k]; return Object.assign({ g: R.g, hs: v.hs || (R.g === 'm' ? 'short' : 'bob'), hair: v.hair || '#2a2622', skin: v.skin || '#f2cfae' }, WHO[k]); }
   const cache = new Map();
   function pixels(k, c, o = {}) {
     const dir = o.dir | 0, step = o.step | 0, pose = o.pose || '', sit = !!o.sit, id = k + c + dir + step + pose + (sit ? 's' : '');
     if (cache.has(id)) return cache.get(id);
     const R = ROLE[k], v = variant(k, c), who = whoOf(k, c), front = dir < 2, flip = dir === 1 || dir === 2, view = front ? 'f' : 'b', gd = R.g, m = gd === 'm', G = grid(), TOP = grid();   // TOP：畫在頭前面的（摀嘴的手、手機、髮簪）
-    const legs = sit ? SIT[gd] : LEGS[R.legs || gd][step], drop = LEGN - legs.length; stamp(G, legs, FOOT - legs.length + 1);   // 跨步那張短一排，上半身往下一顆；坐著短七排；美女比猛男矮一顆
+    const legs = sit ? SIT[gd] : LEGS[R.legs || gd][step], drop = LEGN - legs.length; stamp(G, legs, FOOT - legs.length + 1);   // 跨步那張短一排，上半身往下一顆；坐著短七排
     stamp(G, BODY[gd], 11 + drop);
     const rel = Q => Object.assign(Object.create(Q), { set: (r, c2, ch) => Q.set(r + drop, c2, ch), put: (r, c2, ch) => Q.put(r + drop, c2, ch), row: (r, a, b, ch) => Q.row(r + drop, a, b, ch), col: (r0, r1, c2, ch) => Q.col(r0 + drop, r1 + drop, c2, ch), box: (r0, c0, r1, c1, ch) => Q.box(r0 + drop, c0, r1 + drop, c1, ch), skirt: (r0, r1, ch) => Q.skirt(r0 + drop, r1 + drop, ch) });
     const D = rel(G), DT = rel(TOP), lean = front && pose === 'phone' ? -1 : 0;   // 滑手機：頭往前傾一顆
@@ -248,7 +250,7 @@
         else if ('TKVBqul'.includes(ch) && at(r, c2 - 1) === '.') col = sk(col, .12);   // 左邊亮一點
         put(c2 - CX, r - FOOT, col, base === skin || '1234'.includes(ch) ? K.o : lum(base) > 200 ? mix(base, '#6e5140', .46) : sh(base, -.5), ch === 'p'); } };
     paint(G); headCells(who, front, flip, pose).forEach(q => { const x = q.x + (flip ? -lean : lean), y = q.y + drop - FOOT; if (!front && y - drop + FOOT > 10 && !G.g[q.y + drop][flip ? CX - x : CX + x].match(/[.TVqsKJcxXd1234]/)) return; put(x, y, q.c, q.o, q.glow); }); paint(TOP);
-    const seen = new Map(), out = []; cells.forEach(q => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([u, w]) => { const n = key(q.x + u, q.y + w); if (cells.has(n)) return; const e = dk(q.o), o2 = seen.get(n); if (!o2 || lum(e) < lum(o2[2])) seen.set(n, [q.x + u, q.y + w, e, 0]); }));   // 外面描一圈，用旁邊那顆的深色（跟小人一樣）
+    const seen = new Map(), out = []; cells.forEach(q => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([u, w]) => { const n = key(q.x + u, q.y + w); if (cells.has(n)) return; const yr = q.y + FOOT - drop, e = dk(q.o), o2 = seen.get(n), nip = !m && yr > 13 && yr < 20 && (q.o === K.o || o2 && o2[2] === dk(K.o)); if (nip ? q.o === K.o : !o2 || lum(e) < lum(o2[2])) seen.set(n, [q.x + u, q.y + w, e, 0]); }));   // 外面描一圈，用旁邊那顆的深色（跟小人一樣）；美女手臂和腰中間那一欄用膚色的深色，腰才不會變粗（服裝設計師）
     cells.forEach(q => out.push([q.x, q.y, dk(q.c), q.glow ? 1 : 0])); const res = [...seen.values()].concat(out); cache.set(id, res); return res;
   }
   // 打哈欠時頭上飄的白色 z（3 × 3）
@@ -377,8 +379,8 @@
   const FACES = {
     oval: [[12, 11], [18, 12.8], [25, 13.4], [31.6, 13.4], [36.2, 12.2], [39.6, 10.2], [42.4, 7.4], [44.4, 4.6], [45.6, 2.4]],   // 鵝蛋臉（小人那張）
     round: [[12, 11.2], [18, 13], [25, 13.6], [31.6, 13.6], [36.4, 12.8], [40, 10.8], [42.8, 8], [44.6, 5.2], [45.6, 3]],
-    slim: [[12, 10.8], [18, 12.4], [25, 12.8], [31, 12.6], [36, 11], [39.8, 8.8], [42.8, 6], [44.8, 3.6], [46, 2]],
-    heart: [[12, 11.4], [18, 13.2], [25, 13.6], [31, 13.2], [36, 11.4], [39.6, 9], [42.4, 6.2], [44.4, 3.8], [45.6, 2]],
+    adult: [[12, 11], [18, 12.7], [25, 13.1], [31.6, 13], [36.6, 11.9], [40.4, 9.9], [43.4, 7], [45.6, 4.2], [46.8, 2.2]],   // 長一點的鵝蛋臉（美女侍者：要看得出是大人）
+    heart: [[12, 11.4], [18, 13.1], [25, 13.4], [31, 13], [36, 11.4], [39.8, 9], [42.8, 6.2], [45, 3.8], [46.2, 2]],
     square: [[12, 11], [18, 13], [25, 13.6], [32, 13.6], [37.4, 13], [41.4, 11.2], [44.2, 8.4], [46, 5.6], [47, 3.4]],   // 猛男：下顎有角
     long: [[12, 10.8], [18, 12.4], [25, 13], [32, 12.9], [37.6, 12], [41.6, 10], [44.6, 7], [46.6, 4.4], [47.6, 2.6]],
     broad: [[12, 11.2], [18, 13], [25, 13.8], [32, 13.8], [37, 13.2], [41, 11.8], [44, 9.2], [46, 6.4], [47, 4.2]],
@@ -387,11 +389,13 @@
   const EYE = {
     lash: { p: ['L.LLLL.', '.LLLLLL', '.LDDDDl', '.WDPPDW', '.WIPPIW', '..IJJI.', '..uuu..'], hi: [[2, 2], [2, 3]] },
     flat: { p: ['.......', '.LLLLL.', '.lDDDDl', '.WDPPDW', '.WIPPIW', '..IJJI.', '.......'], hi: [[2, 2], [2, 3]] },
-    cat: { p: ['L......', 'LL.LLL.', '.LLLLLL', '.LDPPDl', '.WDPPIW', '..IJJI.', '...uuu.'], hi: [[2, 3], [2, 4]] },   // 鳳眼：眼尾往上
-    droop: { p: ['.......', '..LLLL.', '.LLLLLL', '.lDPPDW', '.WIPPIW', '..IJJI.', '.u.....'], hi: [[2, 3], [2, 4]] },   // 垂眼：眼皮蓋一點
+    cat: { p: ['L......', '.LLLLL.', '.LLLLLL', '.WDPPDW', '.WIPPIW', '..IJJI.', '..uuu..'], hi: [[2, 3], [2, 4]] },   // 眼尾高一格
+    relax: { p: ['.......', 'L.LLLL.', '.LLLLLL', '.lDPPDW', '.WIPPIW', '..IJJI.', '..uuu..'], hi: [[2, 3], [2, 4]] },   // 眼皮放鬆一點、慢半拍
+    droop: { p: ['.......', '..LLLL.', '.LLLLLL', '.lDPPDW', '.WIPPIW', '..IJJI.', '..uuu..'], hi: [[2, 3], [2, 4]] },   // 垂眼：眼皮蓋一點
     slim: { p: ['.......', '.......', '.LLLLL.', 'LlDPPDl', '.WIPPIW', '..uuu..', '.......'], hi: [[2, 3], [2, 4]] },   // 細長眼
-    soft: { p: ['.......', 'L..LLL.', '.LLLLLL', '.lDPPDl', '..IPPI.', '..uuu..', '.......'], hi: [[2, 3], [2, 4]] },   // 細長、笑起來彎彎的
+    soft: { p: ['.......', '..LLL..', '.LLLLLL', 'LlDPPDl', '.WIPPI.', '..uuu..', '.......'], hi: [[2, 3], [2, 4]] },   // 彎彎的
     sport: { p: ['.......', '..LLLL.', '.LDDDDL', '.WDPPDW', '.WIPPIW', '..IJJI.', '..uuu..'], hi: [[2, 2], [2, 3]] } };
+  const ARC = ['', '', '', '.LLLL..', 'LL..LL.'];   // 笑到眼睛彎起來（女將）
   const SHUT = { f: ['', '', '', 'LL....l.', '..LLLL..'], m: ['', '', '', '.l....l.', '..LLLL..'] };
   const FHAIR = {
     short: { ear: 1, back: [[[17, 33], [14.6, 27, 14.4, 20], [14.4, 5.4, 32, 5.4], [49.6, 5.4, 49.6, 20], [49.4, 27, 47, 33], [44, 33], [44, 14], [20, 14], [20, 33]]],
@@ -401,39 +405,42 @@
     curly: { ear: 1, curl: 1, back: [[[17, 33], [13, 27, 13, 20], [14.4, 6, 32, 6], [49.6, 6, 51, 20], [51, 27, 47, 33], [44, 33], [44, 14], [20, 14], [20, 33]]],
       front: [[[17.6, 32.6], [15, 31, 14.6, 28], [11.4, 28.6], [13.2, 25, 13, 21.6], [10.4, 19.6], [13.6, 17.4, 14.6, 14], [14.2, 10], [18, 10, 20.6, 7.8], [21.6, 4.6], [25, 6.4, 29, 4.8], [32.6, 2.4], [33.6, 4.6, 37.4, 5], [41.6, 3.8], [42, 6.6, 45, 9.2], [49.4, 9.4], [48.6, 12.6, 50.4, 16], [53.6, 18.4], [50.8, 20.6, 51, 24], [52.6, 27], [49.4, 28, 47.6, 32.6], [45.4, 30], [46, 24, 44, 19], [32, 12, 20, 19], [19, 25, 17.6, 32.6]],
         [[45, 12], [48.6, 16, 47.6, 22], [47, 26, 44.4, 28], [42.4, 23, 41, 18]], [[24, 11], [16, 14, 16.8, 21], [17.4, 26, 18.6, 28.6], [22, 26, 23.4, 21], [25, 17, 28, 14]], [[41, 11], [44.6, 16, 42.6, 21], [40.6, 25, 37.6, 26.4], [36, 22, 34.6, 17]], [[29, 11], [22, 14, 23, 20], [23.6, 24, 22.4, 26.8], [27, 25.6, 28.8, 21], [30.6, 17, 32, 13]], [[36, 11], [29, 13, 30, 19], [30.6, 23, 29.6, 25.6], [34.4, 24.4, 35.8, 20], [37, 16, 38, 12]]] },
-    bob: { ear: 0, back: [[[32, 4.4], [48, 4.4, 49, 19], [49.6, 33, 51.4, 42], [52, 48.6, 46, 49.6], [18, 49.6], [12, 48.6, 12.6, 42], [14.4, 33, 15, 19], [16, 4.4, 32, 4.4]]],
-      front: [[[34, 4.8], [48, 4.8, 49, 19], [49.6, 33, 51.4, 42], [52.6, 50.4, 45.6, 50.6], [41.6, 49.6, 44.4, 44], [46.6, 34, 45, 24], [42, 17, 34, 11]], [[34, 4.8], [16, 4.8, 15, 19], [14.4, 33, 12.6, 42], [11.4, 50.4, 18.4, 50.6], [22.4, 49.6, 19.6, 44], [17.4, 34, 19, 24], [22, 17, 34, 11]], [[34, 8], [40.4, 11, 44, 17], [46.6, 22, 45.8, 29], [43, 23, 39.6, 19.4], [35, 14.6, 34, 8]], [[34.4, 7.6], [25, 10.4, 20.4, 18], [17.6, 23, 18.4, 29], [22, 24, 26, 21], [32.6, 15.4, 34.4, 7.6]]] },
+    bob: { ear: 0, back: [[[32, 4.4], [48, 4.4, 49.4, 19], [52, 30, 50.6, 38], [49.4, 46.4, 43, 46.6], [21, 46.6], [14.6, 46.4, 13.4, 38], [12, 30, 14.6, 19], [16, 4.4, 32, 4.4]]],
+      front: [[[34, 4.8], [48, 4.8, 49.4, 19], [52, 30, 50.6, 38], [49.4, 46.6, 43, 46.8], [40.6, 45.6, 43.4, 41], [46.6, 34, 45, 24], [42, 17, 34, 11]], [[34, 4.8], [16, 4.8, 14.6, 19], [12, 30, 13.4, 38], [14.6, 46.6, 21, 46.8], [23.4, 45.6, 20.6, 41], [17.4, 34, 19, 24], [22, 17, 34, 11]], [[34, 8], [40.4, 11, 44, 17], [46.6, 22, 45.8, 29], [43, 23, 39.6, 19.4], [35, 14.6, 34, 8]], [[34.4, 7.6], [25, 10.4, 20.4, 18], [17.6, 23, 18.4, 29], [22, 24, 26, 21], [32.6, 15.4, 34.4, 7.6]]] },
     bun: { ear: 1, balls: [[34, 6.6]], back: [[[27.4, 11], [25, 4.4, 31, 1.6], [37, -.8, 41, 3.4], [43.4, 7.6, 40, 11.6]], [[17, 33], [14.6, 27, 14.6, 21], [15, 7.6, 32, 7.6], [49, 7.6, 49.4, 21], [49.4, 27, 47, 33], [44, 33], [44, 14], [20, 14], [20, 33]]], ties: [[[28, 9.4], [34, 7.6, 40.4, 9.6], [40, 12], [34, 10.2, 28.4, 11.8]]],
       front: [[[37, 9.4], [47.4, 9.4, 49, 20], [49.6, 28, 47, 33], [45.8, 28, 45.4, 23], [43.4, 17, 37, 13.4]], [[39, 9.4], [18, 6, 14.8, 20], [14, 32, 15.8, 43], [18, 39, 17.8, 31], [18.6, 25, 22, 21.4], [30, 17, 39, 13.6]], [[38.4, 10.4], [27, 10, 20.6, 17], [17.4, 21.6, 18, 27.6], [21.6, 23.8, 26, 21.4], [35, 16.6, 38.4, 10.4]]] },
-    pony: { ear: 1, tail: 1, back: [[[46, 9], [60.6, 8, 59.4, 24], [59, 36, 52.4, 46], [53.4, 38, 50.6, 33], [47.6, 26, 47, 16]], [[17, 33], [14.6, 27, 14.4, 20], [14.4, 4.8, 32, 4.8], [49.6, 4.8, 49.6, 20], [49.4, 27, 47, 33], [44, 33], [44, 14], [20, 14], [20, 33]]], ties: [[[45.6, 8], [49, 7.6], [50.4, 14.6], [47, 16]]],
+    pony: { ear: 1, tail: 1, back: [[[45, 36], [53, 35.6, 54.6, 44], [55.4, 54, 50.4, 61], [50.8, 53, 48, 49], [44.4, 43, 45, 36]], [[17, 33], [14.6, 27, 14.4, 20], [14.4, 4.8, 32, 4.8], [49.6, 4.8, 49.6, 20], [49.8, 30, 48, 38], [44, 38], [44, 14], [20, 14], [20, 33]]], ties: [[[44.6, 35], [48.6, 34.4], [50, 38], [46, 39]]],
       front: [[[37, 5], [47.4, 5.4, 49, 17.6], [49.6, 26, 47, 32.6], [45.6, 28, 45.2, 22], [43.4, 16, 37, 11]], [[39, 5.6], [18, 1.6, 14.6, 17], [13.8, 31, 15.6, 43], [18, 38, 17.6, 30], [18.4, 24, 22, 20], [30, 15, 39, 10.4]], [[38.4, 7], [27, 7.4, 20.6, 15.6], [17.2, 20.6, 17.8, 27], [21.6, 22.8, 26, 20.4], [35, 14.6, 38.4, 7]]] },
     // 油頭：髮際線露出來，整片往後往右梳
     slick: { ear: 1, back: [[[17, 33], [14.8, 27, 14.6, 20], [14.6, 5, 32, 5], [49.4, 5, 49.4, 20], [49.4, 27, 47, 33], [44, 33], [44, 14], [20, 14], [20, 33]]],
       front: [[[17.8, 31.6], [15.2, 26, 14.8, 19], [14.4, 9, 21, 5.4], [29, 1.6, 39, 2.8], [47.6, 4.6, 49.2, 14], [50.2, 23, 46.8, 31.6], [45.6, 28, 45.2, 23.4], [44.6, 18, 40, 16], [31, 12.6, 22.6, 16.6], [18.8, 19, 18.6, 25]], [[22, 16.6], [19, 10, 25, 6], [33, 1.4, 42.6, 5.4], [38, 7, 33.6, 13.6], [27, 13.4, 22, 16.6]]] },
     // 寸頭：貼著頭皮、髮際線平平的
     buzz: { ear: 1, dots: 1, back: [[[17.6, 31], [16, 26, 16, 20], [16.4, 8.4, 32, 8.4], [47.6, 8.4, 48, 20], [48, 26, 46.4, 31], [44, 31], [44, 14], [20, 14], [20, 31]]],
-      front: [[[18, 29.6], [16.4, 25, 16.4, 19.4], [17, 8.4, 32, 8.4], [47, 8.4, 47.6, 19.4], [47.6, 25, 46, 29.6], [45.4, 26], [45, 20.6], [43.4, 17.2], [40, 16.4], [24, 16.4], [20.6, 17.2], [19, 20.6], [18.6, 26]]] },
+      front: [[[18, 29.6], [16.4, 25, 16.4, 19.4], [17, 8.4, 32, 8.4], [47, 8.4, 47.6, 19.4], [47.6, 25, 46, 29.6], [45.4, 26], [45, 22], [44, 17.6, 38.6, 16.6], [25.4, 16.6], [20, 17.6, 19, 22], [18.6, 26]]] },
     // 低髮髻：旁分，髻盤在後頸右邊露一塊
     lowbun: { ear: 1, balls: [[48.4, 41]], back: [ring(48.4, 41, 6.4, 6), [[17, 33], [14.6, 27, 14.6, 20], [15, 5, 32, 5], [49, 5, 49.4, 20], [49.4, 32, 48, 38], [44, 38], [44, 14], [20, 14], [20, 33]]],
       front: [[[37, 6], [47.4, 6, 49, 18], [49.8, 28, 47.6, 35], [45.8, 29, 45.4, 23], [43.4, 16, 37, 11]], [[39, 6.2], [18, 2.6, 14.8, 18], [14.2, 27, 16.6, 33], [18, 29, 18.4, 25], [20, 20, 25, 17.4], [33, 14.4, 39, 11]], [[38.4, 7.4], [27, 7.6, 20.6, 15.4], [17.4, 20, 18, 26.4], [21.6, 22, 26, 19.4], [35, 14.4, 38.4, 7.4]]] },
   };
-  const STRAND = { slick: [[[24, 15], [28, 8, 38, 4.6]], [[29, 14], [34, 8, 43, 7]], [[35, 14], [40, 9.6, 46.4, 11]], [[40, 15.6], [44, 13.4, 48, 17]], [[20, 17], [18.4, 11, 25, 6.4]]], lowbun: [[[36, 7], [26, 7, 18, 15]], [[38, 7.6], [44, 9, 47, 17]], [[46.4, 22], [47.6, 30, 46.8, 36]]], bob: [[[34, 5], [25, 7, 20, 15]], [[34, 5], [43, 7, 46, 16]], [[16.4, 28], [15.4, 38, 15.6, 47]], [[47.6, 28], [48.6, 38, 48.4, 47]]], bun: [[[36, 9], [26, 9, 18, 17]], [[38, 9.6], [44, 11, 47, 19]]], pony: [[[39, 6], [26, 5, 18, 14]], [[40, 6], [45, 9, 47, 18]], [[52, 12], [57, 22, 54, 37]], [[49.6, 13], [53.6, 24, 52, 36]]], short: [[[31, 5], [24, 7, 21, 13]], [[34, 5], [38, 8, 40, 14]], [[37, 5], [44, 9, 46, 16]], [[27, 5], [19, 9, 17, 16]]], long: [[[32, 5], [25, 7, 21, 14]], [[32, 5], [39, 7, 43, 14]], [[16, 26], [15.4, 38, 15, 50]], [[47.6, 26], [48.2, 38, 48.6, 50]]],  };
+  const STRAND = { slick: [[[24, 15], [28, 8, 38, 4.6]], [[29, 14], [34, 8, 43, 7]], [[35, 14], [40, 9.6, 46.4, 11]], [[40, 15.6], [44, 13.4, 48, 17]], [[20, 17], [18.4, 11, 25, 6.4]]], lowbun: [[[36, 7], [26, 7, 18, 15]], [[38, 7.6], [44, 9, 47, 17]], [[46.4, 22], [47.6, 30, 46.8, 36]]], bob: [[[34, 5], [25, 7, 20, 15]], [[34, 5], [43, 7, 46, 16]], [[16, 26], [14.4, 34, 17, 44]], [[48, 26], [49.6, 34, 47, 44]]], bun: [[[36, 9], [26, 9, 18, 17]], [[38, 9.6], [44, 11, 47, 19]]], pony: [[[39, 6], [26, 5, 18, 14]], [[40, 6], [45, 9, 47, 18]], [[49, 39], [52.6, 46, 51.4, 57]]], short: [[[31, 5], [24, 7, 21, 13]], [[34, 5], [38, 8, 40, 14]], [[37, 5], [44, 9, 46, 16]], [[27, 5], [19, 9, 17, 16]]], long: [[[32, 5], [25, 7, 21, 14]], [[32, 5], [39, 7, 43, 14]], [[16, 26], [15.4, 38, 15, 50]], [[47.6, 26], [48.2, 38, 48.6, 50]]],  };
   // 蓬鬆微捲：[圓心 x, y, 半徑, 從幾度, 到幾度, 亮 1／暗 0]
   const CURLS = [[24, 14.4, 5.6, 165, 310, 1], [34, 10.6, 5, 170, 305, 1], [43.6, 14.6, 4.4, 175, 305, 1], [17.4, 24, 3.6, 170, 300, 1], [28.6, 20, 4, 180, 300, 1], [47.6, 23.4, 3, 170, 290, 1], [21.6, 13, 5.6, 15, 105, 0], [31.8, 9.6, 5, 15, 105, 0], [41, 13, 5, 10, 100, 0], [15.6, 20.6, 4, 5, 95, 0], [45.6, 21, 3.8, 20, 110, 0]];
   // ---- 胸口：u 離中線（負的是畫面左邊）、a 絕對值、y 第幾排（約 48～63）、P 這一款的顏色；回傳顏色，或 's' 皮膚、'l' 亮一點、'k' 暗一點、'K' 更暗（肌肉、鎖骨的線） ----
   const crew = (u, y) => Math.hypot(u / 1.2, y - 48.5);
-  const bareM = (u, a, y) => y === 56 && a > 2.6 && a < 11 || y === 55 && a >= 11 && a < 15 ? 'k' : a < .6 && y > 58 ? 'K' : a > 19.5 + (y - 56) * .1 && a < 21 && y > 58 ? 'k' : 's';   // 猛男光上身：鎖骨、胸口中線、手臂跟胸口的交界
+  const bareM = (u, a, y) => y === 56 && a > 2.6 && a < 11 || y === 55 && a >= 11 && a < 15 ? 'k' : a < .6 && y > 60 ? 'K' : a > 19.5 + (y - 56) * .1 && a < 21 && y > 58 ? 'k' : 's';   // 猛男光上身：鎖骨、胸口中線、手臂跟胸口的交界
   const bareF = (u, a, y) => y === 56 && a > 2.4 && a < 9 || y === 55 && a >= 9 && a < 12 ? 'k' : a > 18.5 && a < 19.6 && y > 58 ? 'k' : 's';
   const bow = (u, a, y, c) => a < 1.2 && y > 50 && y < 54 ? sh(c, .3) : a < 5.6 && Math.abs(y - 52) < .8 + a * .42 ? c : null;   // 領結
   const collar = (u, a, y) => a < 8.4 && y > 48 && y < 53 ? (y === 49 ? '#ffffff' : a > 7 ? '#d9d4c8' : '#f6f3ec') : null;   // 只有領子
   const CHEST = {
     st1: (u, a, y) => bow(u, a, y, '#33363d') || collar(u, a, y) || bareM(u, a, y),
-    st2: (u, a, y) => { const e = 10.5 + (63 - y) * .28; return a > e && a < 19 ? a < e + 1.2 ? '#565b66' : '#383b43' : bareM(u, a, y); },
+    st2: (u, a, y) => { const e = 8.6 + (y - 52) * .3; return y > 51 && a > e && a < 21 ? a < e + 1.1 ? '#6a6f7c' : a < e + 4.6 - (y - 52) * .1 ? '#474b56' : '#383b43' : bareM(u, a, y); },   // 黑背心敞開
     st3: (u, a, y) => { const w = 9 - (y - 50) * .62; return y > 49 && y < 61 && Math.abs(a - w) < .8 ? '#9aa0a8' : a < 2.6 && y > 60 ? u < -.6 && y === 61 ? '#f6e3a0' : '#e8c35a' : bareM(u, a, y); },   // 哨子
     st4: (u, a, y) => { const e = 5.2 + (63 - y) * .5; return bow(u, a, y, '#33363d') || collar(u, a, y) || (a < e ? bareM(u, a, y) : a < e + 1.2 ? '#6a6f7c' : a < e + 5.6 - (y - 52) * .22 ? '#474b56' : '#34373f'); },
     st5: (u, a, y) => { const c = '#3a3d45'; if (a > 16.5) return bareF(u, a, y); if (y < 55 && a < 16.5 && a > 13.4) return c; const n = 55 + Math.max(0, 6 - a) * .55; if (y < 54) return 's'; if (a < 11 && y < n) return a < 5 - (y - 54) * .9 ? 's' : '#f6f3ec'; if (a < 11 && y < n + 1) return '#cfc9bd'; return a >= 11 && y < 56 && a < 13.4 ? 's' : c; },
     st6: (u, a, y) => { const c = '#8a3240', n = 58.6 - Math.max(0, a - 7) * .5; if (bow(u, a, y, '#33363d')) return bow(u, a, y, '#33363d'); if (a > 16.5) return bareF(u, a, y); if (y < n) return a > 12 ? c : bareF(u, a, y); return y < n + 1 ? sh(c, .22) : a < .6 ? sh(c, -.3) : a < 1.6 && y === 62 ? '#e8c35a' : c; },
-    st7: (u, a, y) => { const c = '#3d517c', s = '#86a9cb'; if (y < 54 && a < 8.6) return y === 49 ? sh(s, .35) : (Math.floor(u + 40) + y) % 5 === 0 ? sh(s, .3) : s; if (u < 2 && u > -5 && y < 60 && y > 53 && Math.abs(u + 1.4) < 1 + (y - 53) * .5) return y > 58 ? sh(s, -.16) : s; if (a > 16.5) return bareF(u, a, y); if (y < 55 + Math.max(0, 9 - a) * .16) return a > 13 ? c : bareF(u, a, y); if (u > 6 && u < 13 && (y === 60 || y === 61)) return y === 60 ? '#f6e3a0' : '#e8c35a'; return c; },
+    st7: (u, a, y) => { const c = '#3d517c', s = '#86a9cb', x = u + 31.5, kn = x >= 28 && x <= 32 && y > 51 && y < 56;   // 絲巾：一個結、兩片巾角（左邊長、右邊短）
+      if (kn) return x > 31 || y === 55 ? sh(s, -.24) : y === 52 ? sh(s, .3) : s; if (y < 53 && a < 8.6) return y === 49 ? sh(s, .35) : (Math.floor(u + 40) + y) % 5 === 0 ? sh(s, .3) : y === 52 ? sh(s, -.12) : s;
+      const L = x - (28.6 - (y - 55) * 1.1), Q = x - (32 + (y - 55) * 1.3); if (y > 54 && y < 60 && L > -2 && L < 2.2) return L > 1.2 ? sh(s, -.22) : L < -1 ? sh(s, .3) : s; if (y > 54 && y < 59 && Q > -2 && Q < 1.8) return Q > .8 ? sh(s, -.26) : sh(s, -.08);
+      if (a > 16.5) return bareF(u, a, y); if (y < 55 + Math.max(0, 9 - a) * .16) return a > 13 ? c : bareF(u, a, y); if (u > 7 && u < 14 && (y === 60 || y === 61)) return y === 60 ? '#f6e3a0' : '#e8c35a'; return c; },
     st8: (u, a, y) => { const c = '#dc4038', st = Math.abs(a - (12.6 - (y - 49) * .22)) < 1; if (y > 60 - Math.max(0, a - 9) * .1 && a < 15 && a > 1.6) return y < 62 ? sh(c, .2) : c; if (st) return c; return a < 1.4 && y > 57 && y < 61 ? '#e8c35a' : Math.abs(a - (7 - (y - 50) * .72)) < .7 && y < 58 ? '#9aa0a8' : bareF(u, a, y); },
     st9: (u, a, y, P) => { const w = (62 - y) * .62, L = u < 0 ? 0 : 1; if (a < w - 1.6) return y > 54 ? 's' : 's'; if (a < w + 1.6) return a > w + .6 ? '#d9d4c8' : '#f8f5ee'; if (a < w + 2.6) return sh(P.c, -.3); return !L && u + (y - 60) > -2.4 && u + (y - 60) < -1.2 && y > 60 ? sh(P.c, -.3) : a > 9 && ((Math.floor(u + 40) * 3 + y * 5) % 23) === 0 ? sh(P.c, .32) : P.c; } };
   const ports = new Map();
@@ -458,7 +465,7 @@
       else if (part === 'neck' && y > 48 && chs(x, y)[0] === '#') cloth(c, chs(x, y), x);
       else if (part === 'neck') { c.o = K.o; const d = y - y1; c.c = d < 2.4 - Math.abs(x + .5 - AX) * .1 || x > (men ? 38 : 36) && y < 53 ? mix(K.k, K.o, .3) : d < 4 || x > (men ? 37 : 35) ? K.k : K.b; }
       else if (part === 'tie') { c.o = sh(tie, -.45); c.c = R !== 'tie' || pt(x, y + 1) !== 'tie' ? sh(tie, -.18) : tie; }
-      else if (part === 'cloth') { const q = chs(x, y), u = x + .5 - AX; if (q[0] === '#') return cloth(c, q, x); c.o = K.o; const side = u > (men ? 24.5 : 19.5); c.c = q === 'K' ? mix(K.k, K.o, .35) : q === 'k' ? K.k : side ? K.k : q === 'l' || u < (men ? -24 : -19.5) ? K.l : K.b; }
+      else if (part === 'cloth') { const q = chs(x, y), u = x + .5 - AX; if (q[0] === '#') return cloth(c, q, x); c.o = K.o; const side = u > (men ? 24.5 : 19.5); c.c = q === 'K' ? mix(K.k, K.o, .14) : q === 'k' ? K.k : side ? K.k : q === 'l' || u < (men ? -24 : -19.5) ? K.l : K.b; }
       else { c.o = HC.o; const n = c.n, q = at(x + 1, y), b = at(x, y + 1), a = at(x - 1, y); if (n >= 20) { c.c = HC.d; if (art.tail && n === 20) { c.c = !q || q.part !== 'hair' && q.part !== 'tie' || !b ? HC.d : y > 38 ? HC.g : HC.h; return; } if (art.balls && n < 20 + art.balls.length) { const [cx, cy] = mir(art.balls[n - 20]), d = Math.hypot(x + .5 - cx + 1.6, y + .5 - cy + 1.8); c.c = d < 2.8 ? HC.H : d < 6.4 ? HC.h : HC.g; } return; }
         const eR = !q || q.part !== 'hair' || q.n < n && q.n < 20, eB = !b || b.part !== 'hair', eL = a && a.part === 'hair' && a.n < n; c.c = eR && x < 48 && (y > 14 || !q || q.part !== 'hair') ? HC.d : eB ? HC.d : x > 47 || y > 54 ? HC.g : eL && y > 12 || x > 45 ? HC.g : HC.h; } });
     (STRAND[who.hs] || []).forEach(pts => curve(mp(pts)).forEach(([x, y], i, A) => { const [X, Y] = A[i + 1] || [x, y]; for (let t = 0; t < 1; t += .2) { const c = at(Math.floor(x + (X - x) * t), Math.floor(y + (Y - y) * t)); if (c && c.part === 'hair' && c.n < 20 && c.c === HC.h) c.c = who.hs === 'slick' ? HC.d : HC.g; } }));
@@ -468,20 +475,25 @@
     if (art.balls) art.balls.map(mir).forEach(([cx, cy]) => { for (let a = -30; a < 520; a += 7) { const r = 1 + a / 104, c = at(Math.floor(cx - Math.cos(a * Math.PI / 180) * r), Math.floor(cy + Math.sin(a * Math.PI / 180) * r * .92)); if (c && c.part === 'hair' && c.n >= 20 && c.n < 20 + art.balls.length) c.c = HC.d; } });
     // ---- 五官 ----
     const set = (x, y, q) => { const c = at(x, y); if (c && c.part === 'face') c.c = q; }, both = (x, y, q) => { set(x, y, q); set(63 - x, y, q); }, any = (x, y, q, o) => { const c = at(x, y); if (c) { c.c = q; if (o) c.o = o; } else g.set(id(x, y), { x, y, part: 'acc', c: q, o: o || sh(q, -.5) }); };
-    const EY = deep ? '#3f2a2a' : '#472e30', [Di, I, J] = IRIS[who.iris || 'brown'], WH = deep ? '#f3ece6' : '#fffdfa', E = { L: EY, l: mix(EY, K.b, .4), D: Di, I, J, P: dk(sh(Di, -.25)), W: WH, u: mix(EY, K.b, deep ? .62 : .72) };
-    const open = mood === 'smile', ey = EYE[who.eye || (men ? 'flat' : 'lash')], x0 = AX - 4 - 7, Y = 28, br = who.brow || (men ? 'thick' : 'thin'), b = mix(HC.b, K.b, men ? .16 : br === 'mid' ? .28 : .38), by = open ? 23 : 24;
-    // 眉毛：thin 細、mid 中等、thick 粗、arch 挑眉、flat 平的、soft 往下彎
-    for (let u = 1; u < 7; u++) { const d = br === 'arch' ? u < 2 ? 1 : u < 4 ? -1 : 0 : br === 'soft' ? u < 2 ? 2 : u < 4 ? 0 : 0 : br === 'flat' ? 1 : u < 2 ? 1 : 0; both(x0 + u, by + d, b); if ((br === 'thick' || br === 'flat' && men) && u > 1) both(x0 + u, by + d + 1, mix(b, K.b, .3)); if (br === 'mid' && u > 3) both(x0 + u, by + d + 1, mix(b, K.b, .45)); }
+    const EY = deep ? '#3f2a2a' : '#472e30', [Di, I, J] = IRIS[deep && who.iris === 'gray' ? 'black' : who.iris || 'brown'], WH = deep ? '#f3ece6' : '#fffdfa', E = { L: EY, l: mix(EY, K.b, .4), D: Di, I, J, P: dk(sh(Di, -.25)), W: WH, u: mix(EY, K.b, deep ? .62 : .72) };
+    const open = mood === 'smile', ey = EYE[who.eye || (men ? 'flat' : 'lash')], x0 = AX - 4 - 7, Y = 28, br = who.brow || (men ? 'thick' : 'thin'), b = mix(br === 'thick' ? sh(HC.b, -.16) : HC.b, K.b, men ? br === 'thick' ? .04 : .16 : br === 'mid' ? .28 : .38), by = open && who.smile !== 'small' ? 23 : 24;
+    // 眉毛：thin 細、mid 中等、thick 粗、arch 挑眉、flat 平的、soft 彎彎的、one 只挑一邊
+    [0, 1].forEach(z => { const st = br === 'one' ? z ? 'arch' : 'thin' : br, pt3 = (u, y, c) => set(z ? 63 - x0 - u : x0 + u, y, c); for (let u = 1; u < 7; u++) { const d = st === 'arch' ? u < 2 ? 1 : u < 4 ? -1 : 0 : st === 'soft' ? u < 2 ? 1 : 0 : st === 'flat' ? 1 : u < 2 ? 1 : 0; pt3(u, by + d, b); if ((st === 'thick' || st === 'flat' && men) && u > 1) pt3(u, by + d + 1, mix(b, K.b, st === 'thick' ? .14 : .3)); if (st === 'mid' && u > 3) pt3(u, by + d + 1, mix(b, K.b, .45)); } });
     both(31, 36, mix(K.k, K.b, .35)); if (men) set(32, 35, mix(K.k, K.b, .4));
     const bl = who.blush == null ? men ? .5 : .1 : who.blush; for (let u = 0; u < 4; u++) both(x0 - 1 + u, 35, mix(K.G, K.b, bl)); for (let u = 0; u < 3; u++) both(x0 + u, 36, mix(K.G, K.b, bl + .15));
     { const lip = who.lip, li = mix(K.m, '#c8344c', .6), m = lip ? li : men ? mix(K.m, K.o, .3) : K.m, d = lip ? mix(li, '#5e2426', .34) : mix(K.m, '#5e2426', .5), my = men ? 1 : 0, p = (u, y, c) => both(31 - u, y + my, c);   // 嘴：使用者選的「開口笑」；平常一條短線、嘴角微揚
-      if (open) { const w = who.grin ? 4 : 3; for (let u = 0; u < w; u++) p(u, 39, lip ? li : d); p(w, 39, mix(d, K.b, .45)); for (let u = 0; u < w - 1; u++) p(u, 40, who.grin && u < 3 ? '#fbf6ee' : mix(d, '#c85a62', .55)); p(w - 1, 40, lip ? li : d); p(0, 41, '#e58a90'); p(1, 41, lip ? li : who.grin ? '#e58a90' : mix(d, K.b, .15)); if (who.grin) p(2, 41, mix(d, K.b, .15)); p(0, 42, lip ? mix(li, K.b, .3) : mix(d, K.b, .5)); }
+      // 講話的嘴照個性分（文組妹妹）：grin 露一排牙的大笑、soft 小小張開、small 客氣地開一點點、smirk 只翹一邊嘴角
+      if (open && who.smile === 'grin') { for (let u = 0; u < 4; u++) p(u, 39, d); p(4, 39, mix(d, K.b, .45)); for (let u = 0; u < 3; u++) p(u, 40, '#fbf6ee'); p(3, 40, d); p(0, 41, '#e58a90'); p(1, 41, '#e58a90'); p(2, 41, mix(d, K.b, .15)); p(0, 42, mix(d, K.b, .5)); }
+      else if (open && who.smile === 'small') { p(0, 39, lip ? li : d); p(1, 39, lip ? li : d); p(2, 39, mix(m, K.b, .6)); p(0, 40, mix(d, '#c85a62', .5)); p(1, 40, mix(d, K.b, .25)); p(0, 41, lip ? mix(li, K.b, .35) : mix(d, K.b, .6)); }
+      else if (open && who.smile === 'smirk') { const s1 = (x, y, c) => set(x, y + my, c), z = lip ? li : d; for (let x = 29; x < 34; x++) s1(x, 40, z); s1(34, 39, z); s1(35, 38, mix(z, K.b, .3)); s1(31, 41, mix(d, '#c85a62', .5)); s1(32, 41, mix(d, '#c85a62', .5)); s1(33, 41, z); s1(34, 40, z); s1(32, 42, mix(z, K.b, .4)); s1(33, 42, mix(z, K.b, .4)); }
+      else if (open) { p(0, 39, lip ? li : d); p(1, 39, lip ? li : d); p(2, 39, lip ? li : d); p(3, 38, mix(m, K.b, .6)); p(0, 40, mix(d, '#c85a62', .55)); p(1, 40, mix(d, '#c85a62', .55)); p(2, 40, mix(d, K.b, .4)); p(0, 41, lip ? li : mix(d, K.b, .3)); p(1, 41, mix(lip ? li : d, K.b, .5)); }
       else { const w = who.wide ? 3 : 2; for (let u = 0; u < w; u++) p(u, 40, m); p(w, 39, mix(m, K.b, .6)); if (lip) p(0, 41, mix(li, K.b, .45)); p(0, 42, K.k); } }
     [0, 1].forEach(q => { const X = u => q ? 63 - x0 - u : x0 + u;
-      if (mood === 'close') { SHUT[men ? 'm' : 'f'].forEach((r, w) => [...r].forEach((ch, u) => { if (ch !== '.') set(X(u), Y + w, E[ch]); })); return; }
-      const pat = open ? ey.p.slice(0, -2).concat([ey.p[ey.p.length - 2].replace(/[^.]/g, 'u')]) : ey.p;
+      if (mood === 'close') { SHUT[men ? 'm' : 'f'].forEach((r, w) => [...r].forEach((ch, u) => { if (ch !== '.') set(X(u), Y + w, deep ? EY : E[ch]); })); return; }
+      if (open && who.arc) { ARC.forEach((r, w) => [...r].forEach((ch, u) => { if (ch !== '.') set(X(u), Y + w, EY); })); return; }
+      const pat = open && who.smile !== 'small' && who.smile !== 'smirk' ? ey.p.slice(0, -2).concat([ey.p[ey.p.length - 2].replace(/[^.]/g, 'u')]) : ey.p;
       pat.forEach((r, w) => [...r].forEach((ch, u) => { if (ch !== '.') set(X(u), Y + w, E[ch]); })); ey.hi.filter(z => z[1] < pat.length - 1).forEach(([u, w], i) => { const x = q ? 63 - x0 - (6 - u) : x0 + u; set(x, Y + w, i ? mix('#ffffff', J, .35) : '#ffffff'); }); });
-    if (who.extra) who.extra({ set, both, any, at, K, HC, mood, open, half, x0, deep });
+    if (who.extra) who.extra({ set, both, any, at, K, HC, mood, open, half, x0, deep, art, who }); if (who.hs === 'bun' && !who.arc) { const gx = who.mir ? 28 : 35; [[gx, 9], [gx, 10]].forEach(([x, y], n) => { const c = at(x, y); if (c) { c.c = n ? '#c99a30' : '#f6dc8a'; } }); }   // 包頭：綁帶上一顆金色（原本的金髮簪）
     const out = new Map(); g.forEach(c => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([u, w]) => { const x = c.x + u, y = c.y + w; if (x < 0 || y < 0 || x >= N || y >= N || at(x, y)) return; const q = dk(c.o), o = out.get(id(x, y)); if (!o || lum(q) < lum(o[2])) out.set(id(x, y), [x, y, q]); }));
     const res = [...out.values()].concat([...g.values()].map(c => [c.x, c.y, dk(c.c)])); ports.set(pid, res); return res;
   }
