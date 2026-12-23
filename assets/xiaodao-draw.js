@@ -442,6 +442,7 @@
     // 捌的別館院子底下補出來的陸地（PADS）不是能買的地：旁邊那塊（54）的淡色、虛線不畫到這塊陸地上（2026-12-16 美術審稿）；一般的島 PADS 是空的，畫法不變
     PADS.forEach(([x0, y0, x1, y1]) => { for (let v = Math.max(0, y0 - 16); v < Math.min(HH, y1 + 16); v++) for (let u = Math.max(0, x0 - 16); u < Math.min(WW, x1 + 16); u++) { const k = v * WW + u; if (T.F[k] >= .25) M.d[k * 4 + 3] = 0; } });
     if (opt.locks !== false) { const done = new Set(); buyable.forEach(p => { const g = Wd.lots.of[p]; if (g) { if (done.has(g)) return; done.add(g); } const [cx, cy] = lockAt(s, p); lockIcon(M, Math.round(cx), Math.round(cy)); }); }
+    if (NAT && NAT.snow > 0 && NAT.snow < 1) NA().leftover(B, T, forest(new Buf(WW, HH), T, occ, seed));   // 雪停隔天：先問樹會種在哪，雪剩在樹下
     const trees = forest(B, T, occ, seed);
     // 工地記號：還沒蓋、可以蓋（或只差地）的設施——跟畫面上原本的白框同一個條件
     const signs = {};

@@ -196,7 +196,7 @@
     let x = off.getContext('2d'); x.imageSmoothingEnabled = false;   // 院子和房子都先畫在一倍的透明底上，最後放大貼過去
     let koiIso = null, DXI = 0; const iso = (i, j, zz = 0) => [OX + (i + DXI - j) * TW, OY + (i + DXI + j) * TH - zz];   // DXI：柒的主屋整棟往東挪（西邊是庭園）
     // 四季和天氣（opt.nature，2026-12-23）：綠色換成那個季節的，屋頂、樹籬、樹頂積雪；沒給的話跟以前一顆不差
-    const NT = opt.nature && root.XiaodaoNature ? { ...opt.nature, night: !!opt.night } : null, NAT = root.XiaodaoNature, snowy = !!NT && NT.snow > 0; let keepC = 0;   // keepC：椰子樹、屋頂不換色
+    const NT = opt.nature && root.XiaodaoNature ? { ...opt.nature, night: !!opt.night } : null, NAT = root.XiaodaoNature, snowy = !!NT && NT.snow > 0, dull = !!NT && !opt.night && (NT.weather === 'rain' || NT.weather === 'snow'); let keepC = 0;   // keepC：椰子樹、屋頂不換色
     const nc = c => NT && !keepC ? NAT.col(c, NT) : c;
     const q = (pts, col) => poly(x, pts, nc(col));
     const P = (a, b, col, w = 1, h = 1) => { x.fillStyle = nc(col); x.fillRect(Math.round(a), Math.round(b), w, h); };
@@ -219,7 +219,7 @@
     else if (night) for (let k = 0; k < 50; k++) { main.fillStyle = hash(k, k) > .7 ? '#f4eed8' : '#8f96b8'; main.fillRect(Math.round(hash(k, 1) * W), Math.round(hash(2, k) * H * .45), 1, 1); }
     else [[.12, .1], [.78, .07], [.88, .17]].forEach(([a, b]) => { const px = Math.round(a * W), py = Math.round(b * H); main.fillStyle = '#ffffff'; main.fillRect(px, py, 18, 4); main.fillRect(px + 4, py - 3, 10, 3); main.fillStyle = '#e8f1f4'; main.fillRect(px, py + 3, 18, 1); });
     if (lv >= 5) {   // 遠方的海
-      const sy = Math.round(H * .42); main.fillStyle = night ? '#1b2a4a' : '#4fbcd0'; main.fillRect(0, sy, W, H - sy); main.fillStyle = night ? '#26385e' : '#9ee6dc'; main.fillRect(0, sy, W, 2);
+      const sy = Math.round(H * .42); main.fillStyle = night ? '#1b2a4a' : '#4fbcd0'; main.fillRect(0, sy, W, H - sy); main.fillStyle = night ? '#26385e' : '#9ee6dc'; main.fillRect(0, sy, W, 2); if (dull) { main.fillStyle = 'rgba(70,96,120,.18)'; main.fillRect(0, sy, W, H - sy); }
       for (let k = 0; k < (NT && (NT.weather === 'rain' || NT.weather === 'snow') ? 14 : 40); k++) { main.fillStyle = night ? 'rgba(200,215,255,.5)' : 'rgba(255,255,255,.8)'; main.fillRect(Math.round(hash(k, 9) * W), sy + 4 + Math.round(hash(9, k) * (H - sy - 4)), 3, 1); }
       if (night && !(NT && NT.weather !== 'sun')) { const mx = Math.round(CROP ? CROP[0] + (CROP[2] - CROP[0]) * .82 : W * .82), my = Math.round(CROP ? CROP[1] + 6 : H * .12); main.fillStyle = '#f6efc9'; main.fillRect(mx, my, 5, 5); for (let k = 0; k < 8; k++) { main.fillStyle = 'rgba(246,239,201,.5)'; main.fillRect(mx - 3 + (k % 2) * 3, Math.max(sy, CROP ? CROP[1] + 8 : 0) + 3 + k * 4, 8 - (k % 3), 1); } }
     }
@@ -232,11 +232,11 @@
         if (i < 0 || j < 0 || i >= YW || j >= YD) continue;
         const h0 = hash(px, py), h1 = hash(px >> 2, py >> 1); let col = h1 > .55 ? '#8fbf62' : '#86b65a'; if (h0 > .9) col = '#a6cf74'; else if (h0 < .07) col = '#6f9e48';
         if (lv === 1 && hash(px >> 1, py) > .8) col = '#7aa94f';
-        if (NT) { col = (lv < 8 || j < 12.2) && NAT.grassSnow(px, py, NT) || nc(col); } const k = (py * W + px) * 4, [r, g, bb] = hex(col); d[k] = r; d[k + 1] = g; d[k + 2] = bb; d[k + 3] = 255; }
+        if (NT) { col = (lv < 8 || j < 12.2) && NAT.grassSnow(px, py, NT) || NT.season === 'spring' && NAT.lawnPetal(px, py) || nc(col); } const k = (py * W + px) * 4, [r, g, bb] = hex(col); d[k] = r; d[k + 1] = g; d[k + 2] = bb; d[k + 3] = 255; }
       x.putImageData(img, 0, 0); }
 
     if (lv >= 8) {   // 捌：前面多的 4 格（j 12～16）：西半邊（i 0～6）是別館的苔地；東半邊是內灣（第一輪審稿：不畫底座，海直接接到後面的海）：一條沙灘、再過去是海
-      const J0 = 12.2, BI = 9.7, SEA = night ? '#1b2a4a' : '#4fbcd0';
+      const J0 = 12.2, BI = 9.7, SEA = night ? '#1b2a4a' : dull ? '#4dabc0' : '#4fbcd0';
       x.save(); x.globalCompositeOperation = 'destination-out';
       q([iso(BI, J0, 1), iso(YW + .5, J0, 1), iso(YW + .5, YD + .5, 1), iso(YW + .5, YD + .5, -SLAB - 2), iso(BI, YD + .5, -SLAB - 2), iso(BI, YD + .5, 1)], '#000'); q([iso(YW, J0, 0), iso(YW, YD, 0), iso(YW, YD, -SLAB - 1), iso(YW, J0, -SLAB - 1)], '#000'); x.restore();   // 東半邊的底座整塊拿掉
       x.save(); x.globalCompositeOperation = 'destination-out'; q([iso(BI, J0), iso(YW, J0), iso(YW, YD + 3), iso(BI, YD + 3)], '#000'); x.restore();   // 海：挖空，直接看到後面的海（晚上調暗也一樣）
@@ -262,7 +262,7 @@
       if (kind === 'pine') { x.fillStyle = '#6e4528'; x.fillRect(a - 1, b - 6, 3, 6); for (let k = 0; k < 4; k++) { const w = (10 - k * 2) * s, yy = b - 6 - k * 7 * s; for (let r = 0; r < 9 * s; r++) { const ww = Math.round(w * (r / (9 * s))); P(a - ww, yy - 9 * s + r, r < 3 ? '#4f7a3e' : '#3b5e2e', ww * 2 + 1, 1); } } if (snowy) NAT.pineSnow(P, a, b, s, NT); return; }
       x.fillStyle = '#6e4528'; x.fillRect(a - 1, b - 14 * s, 3, 14 * s); x.fillStyle = '#8a5a36'; x.fillRect(a - 1, b - 14 * s, 1, 14 * s);
       const R = 12 * s; for (let yy = -R; yy <= R; yy++) for (let xx = -R; xx <= R; xx++) { const e = (xx * xx + yy * yy) / (R * R); if (e > 1 || hash(xx + 40, yy + 40) > .97) continue; P(a + xx, b - 26 * s + yy, yy + xx * .3 < -4 * s ? '#7fae58' : yy < 4 * s ? '#5e8e44' : '#4a7436'); } }
-    function bush(i, j, r = 3, col = '#5e8e44', zz = 0) { const [a, b] = iso(i, j, zz); for (let yy = -r; yy <= 1; yy++) for (let xx = -r - 2; xx <= r + 2; xx++) if (xx * xx / ((r + 2) * (r + 2)) + yy * yy / (r * r) <= 1) P(a + xx, b - 2 + yy, yy < -r / 2 ? sh(col, .2) : col); if (snowy) NAT.blobSnow(P, a, b, r, NT); }
+    function bush(i, j, r = 3, col = '#5e8e44', zz = 0) { const [a, b] = iso(i, j, zz); for (let yy = -r; yy <= 1; yy++) for (let xx = -r - 2; xx <= r + 2; xx++) if (xx * xx / ((r + 2) * (r + 2)) + yy * yy / (r * r) <= 1) P(a + xx, b - 2 + yy, yy < -r / 2 ? sh(col, .2) : col); if (snowy) NAT.blobSnow(P, a, b, r, NT); else if (NT && NT.season === 'spring') NAT.bloom(P, a, b - 3, r + 1, r); }
     // 花（2026-11-27 審稿：原本單顆的點像糖粉）：一叢一叢，葉子墊底、三朵 2×2 的花頭，左上亮一顆
     function flowers(i0, j0, i1, j1, n = 14, zz = 3) { const COL = [['#e46a5c', '#f2958a'], ['#f2c14e', '#f8dc8a'], ['#f5f0e6', '#ffffff'], ['#c49ae0', '#dcc0f0']];
       if (NT && NT.season === 'winter') { for (let k = 0; k < Math.ceil(n / 3); k++) { const i = i0 + .15 + hash(k, 5) * (i1 - i0 - .3), j = j0 + .1 + hash(5, k) * (j1 - j0 - .2), [a, b] = iso(i, j, zz); P(a - 3, b - 1, '#6d7a5c', 7, 2); P(a - 2, b - 2, snowy ? '#ffffff' : '#8a957a', 5, 1); } return; }   // 冬天花圃只剩葉子
@@ -551,6 +551,7 @@
       q([iso(PX0, PY0, .6), iso(PX0, PY1, .6), iso(PX0, PY1, -12), iso(PX0, PY0, -12)], night ? '#4fb3c3' : '#8fd8e2');
       q([iso(PX0, PY0, .6), iso(PX1, PY0, .6), iso(PX1, PY0, -12), iso(PX0, PY0, -12)], night ? '#5cc0cf' : '#a3e0e8');
       for (let k = 0; k < 60; k++) { const [a, b] = iso(PX0 + hash(k, 21) * (PX1 - PX0), PY0 + hash(21, k) * (PY1 - PY0), .6); P(a, b, night ? '#7fe0ec' : '#c8f0f4', 3, 1); }
+      if (NT && NT.season === 'spring') NAT.petals(P, (u, v) => iso(PX0 + (PX1 - PX0) * u, PY0 + (PY1 - PY0) * v, .6), 44);   // 花瓣
       x.restore();
       [[PX1 - .6, PY0 + .02]].forEach(([i, j]) => { [0, .3].forEach(d => box(i + d, j, i + d + .05, j + .05, -3, 6, '#c3c8c9')); for (let zz = 0; zz < 6; zz += 2) q([iso(i, j + .02, zz), iso(i + .35, j + .02, zz), iso(i + .35, j + .02, zz + .4), iso(i, j + .02, zz + .4)], '#c3c8c9'); });
       if (night) { emit.push(() => { const [a, b] = iso((PX0 + PX1) / 2, (PY0 + PY1) / 2, 0); glow(a, b, 70, '90,220,235', .35); }); lit.push(['pool', pool]); }
@@ -616,6 +617,7 @@
       q([iso(PX0, PY0, .6), iso(PX0, PY1, .6), iso(PX0, PY1, -12), iso(PX0, PY0, -12)], night ? '#4fb3c3' : '#8fd8e2');
       q([iso(PX0, PY0, .6), iso(PX1, PY0, .6), iso(PX1, PY0, -12), iso(PX0, PY0, -12)], night ? '#5cc0cf' : '#a3e0e8');
       for (let k = 0; k < 60; k++) { const [a, b] = iso(PX0 + hash(k, 21) * (PX1 - PX0), PY0 + hash(21, k) * (PY1 - PY0), .6); P(a, b, night ? '#7fe0ec' : '#c8f0f4', 3, 1); }
+      if (NT && NT.season === 'spring') NAT.petals(P, (u, v) => iso(PX0 + (PX1 - PX0) * u, PY0 + (PY1 - PY0) * v, .6), 44);   // 花瓣
       x.restore();
       // ===== 主屋（陸、柒共用；2026-12-07 審稿第一輪重畫）=====
       // 跟島上的圖同一個樣子：一樓整塊，西半邊是低棟（屋頂花園、太陽能板、曬衣架），東半邊是高棟（二、三樓）；高棟南緣跟一樓對齊；
@@ -728,7 +730,8 @@
       const cloudPads = (pads, trunk) => { if (trunk) { const [i, j, hz] = trunk, [a, b] = iso(i, j); x.fillStyle = '#6e4528'; x.fillRect(Math.round(a) - 1, Math.round(b) - hz, 3, hz); x.fillStyle = '#8a5a36'; x.fillRect(Math.round(a) - 1, Math.round(b) - hz, 1, hz); }
         pads.forEach(([i, j, zz, rx, ry]) => { const [a, b] = iso(i, j, zz); for (let v = -ry; v <= ry; v++) for (let u = -rx; u <= rx; u++) { const e = u * u / (rx * rx) + v * v / (ry * ry); if (e > 1) continue; const n = hash(u + a | 0, v + b | 0);
             P(a + u, b + v, e > .75 ? (v > 0 || u > 0 ? '#34482a' : '#4a6634') : v < -ry * .2 && u < rx * .3 ? (n > .6 ? '#9cb96f' : '#7a9a55') : n > .85 ? '#7a9a55' : '#5d7c43'); if (snowy && v + (n - .5) * 2 < -ry * (NT.snow < 1 ? .7 : .2)) P(a + u, b + v, u > rx * .4 ? NAT.pickSnow(NT).s : NAT.pickSnow(NT).w); } }); };
-      const shrub = (i, j, s = 1) => { const [a, b] = iso(i, j); x.save(); x.fillStyle = 'rgba(30,40,30,.2)'; x.beginPath(); x.ellipse(a + 3, b + 1, 8 * s, 3.5 * s, 0, 0, Math.PI * 2); x.fill(); x.restore(); cloudPads([[i, j, 4 * s, Math.round(7 * s), Math.round(4 * s)], [i - .15, j + .05, 9 * s, Math.round(5 * s), Math.round(3 * s)]]); };
+      const shrub = (i, j, s = 1) => { shrub0(i, j, s); if (NT && NT.season === 'spring') { const [a, b] = iso(i, j, 6.5 * s); NAT.bloom(P, a, b, 7 * s, 5 * s); } };
+      const shrub0 = (i, j, s = 1) => { const [a, b] = iso(i, j); x.save(); x.fillStyle = 'rgba(30,40,30,.2)'; x.beginPath(); x.ellipse(a + 3, b + 1, 8 * s, 3.5 * s, 0, 0, Math.PI * 2); x.fill(); x.restore(); cloudPads([[i, j, 4 * s, Math.round(7 * s), Math.round(4 * s)], [i - .15, j + .05, 9 * s, Math.round(5 * s), Math.round(3 * s)]]); };
       // ---------- 石燈籠：雪見（寬寬的笠、矮，池邊）、春日（高、六角笠＋寶珠）；晚上火袋跟路燈一樣的暖光 ----------
       const lanternLight = (i, j, zz, big) => { if (!night) return; emitG(() => { const [a, b] = iso(i, j, zz), [ga, gb] = iso(i, j, 0); [[a, b, big ? 8 : 6, .26, 1], [ga, gb, big ? 24 : 15, big ? .42 : .36, .5]].forEach(([u, v, r, al, sy]) => { x.save(); x.translate(u, v); x.scale(1, sy); const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(255,176,88,${al})`); g.addColorStop(.55, `rgba(255,176,88,${al * .45})`); g.addColorStop(1, 'rgba(255,176,88,0)'); x.fillStyle = g; x.fillRect(-r, -r, r * 2, r * 2); x.restore(); }); }); litG(() => { const [a, b] = iso(i, j, zz); P(a - 1, b - 1, '#ffd98a', 2, 2); }); };   // 柒第一輪審稿：原本太白太大、院子像起霧，改成跟屋內一樣暖黃、中心不白、半徑小一半
       const yukimi = (i, j) => { [[-.28, -.2], [.28, -.2], [0, .3]].forEach(([u, v]) => box(i + u - .04, j + v - .04, i + u + .04, j + v + .04, 0, 6, ST.mid, ST.dk));
