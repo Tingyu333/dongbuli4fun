@@ -6845,7 +6845,7 @@
     const hole = f => { x.save(); const c = [iso(bx, by), iso(I1, by), iso(I1, J1), iso(bx, J1)]; x.beginPath(); c.forEach((p, k) => k ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.clip(); f(); x.restore(); };
     if (kind === 'gwellL' || kind === 'gwellR') {   // 拾・交誼廳北邊兩個角的樓梯口：從樓下迴廊的兩頭上來（西北角那道往西上、東北角那道往東上），上來往南走進交誼廳；酒紅地毯、金色欄杆，跟絆之大廳同一套
       const L = kind === 'gwellL', N = 4, W = bw / N; hole(() => { top(bx, by, I1, J1, 0, '#5e4c44'); for (let z = 0; z < 16; z += 2) q([iso(bx, by, -z), iso(I1, by, -z), iso(I1, by, -z - 2), iso(bx, by, -z - 2)], sh('#cfc6b4', -.05 - z * .025));
-        for (let n = 0; n < N; n++) { const k = L ? n : N - 1 - n, i0 = bx + n * W, e0 = L ? i0 + W - .08 : i0, z = -(k + 1) * 1.9, dk = -k * .13; q([iso(i0, by, z), iso(i0, J1, z), iso(i0, J1, z + 1.9), iso(i0, by, z + 1.9)], sh('#cbbfa8', dk)); top(i0, by, i0 + W, J1, z, sh('#ece6da', dk)); top(i0, by + .22, i0 + W, J1 - .22, z + .1, sh('#8a3440', dk)); top(e0, by, e0 + .08, J1, z + .1, sh('#fffaf0', dk)); } });
+        for (let n = 0; n < N; n++) { const k = L ? n : N - 1 - n, i0 = bx + n * W, e0 = L ? i0 + W - .08 : i0, z = -(k + 1) * 1.9, dk = -k * .09; q([iso(i0, by, z), iso(i0, J1, z), iso(i0, J1, z + 1.9), iso(i0, by, z + 1.9)], sh('#cbbfa8', dk)); top(i0, by, i0 + W, J1, z, sh('#ece6da', dk)); top(i0, by + .22, i0 + W, J1 - .22, z + .1, sh('#8a3440', dk)); top(e0, by, e0 + .08, J1, z + .1, sh('#fffaf0', dk)); } });
       const s0 = L ? bx + .1 : bx, s1 = L ? I1 : I1 - .1; if (L) grail([I1, by], [I1, J1]); else grail([bx, by], [bx, J1]); gpost(L ? I1 : bx, J1); gpost(L ? s0 : s1, J1);   // 南邊整段是出入口，只留兩根柱子（審稿：手機上才看得到階梯，人也走得出去）
       return true; }
     if (kind === 'atrium') {   // 拾・交誼廳正中間的挑空：一圈金色欄杆，往下看得到絆之大廳的大理石地板和那盞大水晶燈（吊鏈一路接到這一層的天花板）
