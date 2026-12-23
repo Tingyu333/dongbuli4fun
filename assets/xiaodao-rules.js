@@ -826,9 +826,21 @@
     plush6: { name: '鼴鼠布偶裝', cat: '布偶裝', tier: '豪華', note: '穿上去什麼都看不到，很像本人', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#7a5646', d: [25,145,24,28] }] },
   };
   const CLOTH_KEYS = Object.keys(CLOTH), CLOTH_MAX = 300;
+  // ---------- 寵物（2026-12-23）----------
+  // 會在房間裡走動的貓、狗、兔子（畫法和走路在 assets/xiaodao-pets.js）。使用者定的：領養費一次 $3,000、不分品種；一間最多 5 隻；可以取名字（6 個字）；
+  //   跟雇員一樣可以收起來（「先去朋友家住」），但不能賣、不退錢，不算進身價。同一種可以養兩隻
+  // 存檔一隻一筆 { id: 'p3', key: 'pet', k: 'pc1', in: 'room:main' | 'depot', nm: '名字' }，只記住哪一間，不記站在哪一格。key 用 'pet' 是因為 pr1 這種代號家具用掉了
+  const PETS = {
+    pc1: { name: '黑貓', cat: '貓', note: '關燈以後，只剩兩顆眼睛' }, pc2: { name: '三花貓', cat: '貓', note: '這個家的主人' }, pc3: { name: '賓士貓', cat: '貓', note: '天生穿西裝，沒有要去上班' }, pc4: { name: '白貓', cat: '貓', note: '看起來很乖，只是看起來' },
+    ps1: { name: '赤柴', cat: '狗', note: '散步走到一半會停下來，不走了' }, ps2: { name: '黑柴', cat: '狗', note: '眉毛很有意見' }, pm1: { name: '黃狗', cat: '狗', note: '你下樓拿個包裹，他以為你走了三年' }, pm2: { name: '黑狗', cat: '狗', note: '以前顧一整條街，現在顧你' },
+    pr1: { name: '白兔', cat: '兔子', note: '走路沒聲音，生氣會跺腳' }, pr2: { name: '垂耳兔', cat: '兔子', note: '耳朵垂著，比較聽不到工作' },
+  };
+  const PET_KEYS = Object.keys(PETS), PET = { price: 3000, room: 5, max: 30, name: 6, closed: 0 };   // max：整座島最多幾隻；closed：還沒開放時網頁、後端設 1（只擋領養，已經養的照常）
+  const petName = v => [...String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff\ufffd<>&"'`]/g, '').replace(/\s+/g, ' ').trim()].filter(c => !/^[\ud800-\udfff]$/.test(c)).slice(0, PET.name).join('').trim();
+  const petsOf = s => s.items.filter(t => t.key === 'pet'), petsIn = (s, rid) => s.items.filter(t => t.key === 'pet' && t.in === 'room:' + rid), petCalled = t => t.nm || PETS[t.k].name;
   // 這件衣服現在買不買得到（2026-12-23）：還沒開賣的批次（cloth2）網頁、後端照開關設 closed；季節限定看檔期。買過的永遠留著
   function clothInfo(k) {
-    const f = CLOTH[k]; if (!f) return { ok: false, err: '沒有這件' };
+    const f = CLOTH_KEYS.includes(k) ? CLOTH[k] : null; if (!f) return { ok: false, err: '沒有這件' };
     if (f.closed) return { ok: false, closed: true, err: '還沒開賣' };
     if (f.season && !seasonOpen(f.season)) return { ok: false, err: `${SEASONS[f.season].name}限定，${SEASONS[f.season].when}才買得到` };
     return { ok: true };
@@ -1065,7 +1077,7 @@
     const plots = [...new Set(W.start.concat(isl.plots.filter(p => Number.isInteger(p) && p >= 0 && p < W.P)))].sort((a, b) => a - b);
     const items = [{ id: 'i1', key: 'island', plots, bought: Math.max(0, Math.floor(Number(isl.bought) || 0)) }];
     FAC_KEYS.forEach(k => { const it = s.items.find(i => i && i.key === k), max = FAC[k].levels.length; const lv = it ? Math.max(0, Math.min(max, Math.floor(Number(it.lv) || 0))) : (START[k] || 0); if (lv) items.push({ id: 'f-' + k, key: k, lv, in: 'i1', at: k }); });
-    const seenV = new Set();
+    const seenV = new Set(), petRooms = new Set(floorsOf({ items }).flatMap(fl => fl.rooms.map(r => r.id)));
     s.items.forEach(i => {
       if (!i || i.key === 'island' || FAC[i.key]) return;
       if (VEH[i.key]) {   // 車、船：每種一台；停的位子不對就收進寄放處
@@ -1079,6 +1091,11 @@
         if (i.in === 'depot') { const q = Math.max(0, Math.min(FURN_MAX, Math.floor(Number(i.qty) || 0))); if (q) addStack(items, i.key, c, q); return; }
         if (typeof i.in === 'string' && i.in.indexOf('room:') === 0 && Array.isArray(i.at) && /^u\d{1,6}$/.test(String(i.id))) { const rot = Math.floor(Number(i.rot) || 0) & 3; items.push({ id: i.id, key: i.key, c, in: i.in, at: grownWall(i.in.slice(5), i.key, [Math.floor(Number(i.at[0]) || 0), Math.floor(Number(i.at[1]) || 0)], rot), rot }); return; }
         addStack(items, i.key, c, 1); return;
+      }
+      if (i.key === 'pet') {   // 寵物（2026-12-23）：一隻一筆；房間不在了、超過一間的上限就先去朋友家住
+        if (!PET_KEYS.includes(i.k) || !/^p\d{1,6}$/.test(String(i.id)) || items.some(t => t.id === i.id) || items.filter(t => t.key === 'pet').length >= PET.max) return;
+        const o = { id: i.id, key: 'pet', k: i.k, in: 'depot' }, nm = petName(i.nm), rid = typeof i.in === 'string' && i.in.indexOf('room:') === 0 ? i.in.slice(5) : ''; if (nm) o.nm = nm;
+        if (rid && petRooms.has(rid) && items.filter(t => t.key === 'pet' && t.in === i.in).length < PET.room) o.in = i.in; items.push(o); return;
       }
       if (CLOTH[i.key]) {   // 衣服：倉庫或某個衣櫃裡（疊數量）；衣櫃在不在、裝不裝得下最後 fixHolds() 再看
         const c = Math.max(0, Math.min(CLOTH[i.key].colors.length - 1, Math.floor(Number(i.c) || 0))), q = Math.max(0, Math.min(CLOTH_MAX, Math.floor(Number(i.qty) || 0)));
@@ -1431,7 +1448,7 @@
   // 島上的大事自己寫進存檔：items 裡一筆 { id: 'diary', key: 'diary', e: [[分鐘, 代號, 參數…], …], f: [寫過的「第一次」] }
   // 存檔只放代號，字是畫面照代號寫（之後改文案不用動存檔）。只記第一次和大事，最多留 DIARY_MAX 條（舊的先丟）。
   const DIARY_MAX = 60;
-  const DIARY_CODES = ['sleep1', 'nobed', 'plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests', 'thief', 'resortok', 'wall1', 'yeshiok', 'play'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章；thief：前夫的備份鑰匙（2026-12-07）
+  const DIARY_CODES = ['sleep1', 'nobed', 'plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests', 'thief', 'resortok', 'wall1', 'yeshiok', 'play', 'pet1'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章；thief：前夫的備份鑰匙（2026-12-07）
   function diaryOf(s) { TIDY.delete(s); let d = s.items.find(t => t.key === 'diary'); if (!d) { d = { id: 'diary', key: 'diary', e: [], f: [] }; s.items.push(d); } if (!Array.isArray(d.e)) d.e = []; if (!Array.isArray(d.f)) d.f = []; return d; }
   // 有朋友來蓋章（拜訪小島第二階段，2026-12-05，後端 visitStamp 叫）：同一天前 3 位各寫一行 ['guest', 名字, 第幾種寫法]，
   // 第 4 位起合併成同一天一行 ['guests', 又來了幾位]（拿掉舊的那行、放到最新），不洗版。同一天同一個名字只記一次（後端也只在那天第一次蓋章時叫）
@@ -1472,6 +1489,7 @@
     else if (t === 'buyf') diaryAdd(s, now, 'furn1', ['furn1', k]);
     else if (t === 'place') diaryAdd(s, now, 'place1', ['place1', k]);
     else if (t === 'buyc') diaryAdd(s, now, 'cloth1', ['cloth1', k]);
+    else if (t === 'adopt') diaryAdd(s, now, 'pet1', ['pet1', k, petName(act.nm)]);   // 第一隻寵物
     else if ((t === 'deco' || t === 'stair' || t === 'lift') && r.cost > 0) diaryAdd(s, now, 'deco1', ['deco1']);
     else if (t === 'casein') diaryAdd(s, now, 'case1', ['case1', k]);
     // 度假村（2026-12-07）：碼頭、島的等級、南岸的地第一次湊齊（還沒蓋）就寫一行，只寫一次
@@ -1635,6 +1653,20 @@
       if (addCloth(s.items, k, c, where, 1)) return { ok: false, err: '同一款最多疊 99 件' };
       return { ok: true, cost: f.price, state: s, into: to ? to.id : null };
     }
+    if (act.t === 'adopt') {   // 領養寵物（2026-12-23）：一次 $3,000，直接住進選的那一間；沒選、滿了就先去朋友家住
+      const k = String(act.k || ''), rid = String(act.room || ''); if (!PET_KEYS.includes(k)) return { ok: false, err: '沒有這種寵物' }; if (PET.closed) return { ok: false, err: '還沒開放領養' };
+      if (petsOf(s).length >= PET.max) return { ok: false, err: `寵物最多 ${PET.max} 隻` }; if (!(money >= PET.price)) return { ok: false, err: '錢包不夠' };
+      if (rid && !roomOf(s, rid)) return { ok: false, err: '沒有這間房間' }; if (rid && petsIn(s, rid).length >= PET.room) return { ok: false, err: `這間已經有 ${PET.room} 隻了` };
+      const o = { id: 'p' + (petsOf(s).reduce((m, t) => Math.max(m, +t.id.slice(1)), 0) + 1), key: 'pet', k, in: rid ? 'room:' + rid : 'depot' }, nm = petName(act.nm); if (nm) o.nm = nm;
+      s.items.push(o); return { ok: true, cost: PET.price, state: s, pet: o.id };
+    }
+    if (act.t === 'petput' || act.t === 'petaway' || act.t === 'petname') {   // 帶進某一間（換房間）、收起來、取名字：都不花錢
+      const p = petsOf(s).find(t => t.id === act.id); if (!p) return { ok: false, err: '找不到這隻寵物' };
+      if (act.t === 'petname') { const nm = petName(act.nm); if (nm) p.nm = nm; else delete p.nm; return { ok: true, cost: 0, state: s }; }
+      if (act.t === 'petaway') { p.in = 'depot'; return { ok: true, cost: 0, state: s }; }
+      const rid = String(act.room || ''); if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' }; if (p.in === 'room:' + rid) return { ok: false, err: '本來就住在這間' };
+      if (petsIn(s, rid).length >= PET.room) return { ok: false, err: `這間已經有 ${PET.room} 隻了` }; p.in = 'room:' + rid; return { ok: true, cost: 0, state: s };
+    }
     if (act.t === 'sellc') {   // 賣倉庫裡的衣服（一件、一半）
       const k = String(act.k || ''), c = Math.floor(Number(act.c) || 0), st = CLOTH[k] && s.items.find(t => t.key === k && t.c === c && t.in === 'depot');
       if (!st || !st.qty) return { ok: false, err: '倉庫裡沒有這件' };
@@ -1702,9 +1734,10 @@
     }
     if (act.t === 'clear') {   // 全部收回（2026-12-18 使用者：佈置裡一次清空整間）：這間擺著的家具（地板、牆上、天花板、錦鯉、雇員）一次收回倉庫，跟一件一件 stow 一樣（衣櫃、展示櫃裡的東西 fixHolds 收回）；地板、壁紙、佈置存檔不動
       const rid = String(act.room || ''); if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' };
-      const pool = s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid); if (!pool.length) return { ok: false, err: '這間已經是空的' };
+      const pool = s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid), pets = petsIn(s, rid); if (!pool.length && !pets.length) return { ok: false, err: '這間已經是空的' };
+      pets.forEach(t => { t.in = 'depot'; });   // 寵物也一起先去朋友家住（2026-12-23）
       s.items = s.items.filter(t => !pool.includes(t)); pool.forEach(t => addStack(s.items, t.key, t.c, 1));
-      return { ok: true, cost: 0, state: s, cleared: pool.length, staffOff: pool.filter(t => FURN[t.key].staff).length };
+      const out = { ok: true, cost: 0, state: s, cleared: pool.length, staffOff: pool.filter(t => FURN[t.key].staff).length }; if (pets.length) out.petsOff = pets.length; return out;
     }
     if (act.t === 'stow') {   // 收回倉庫
       const it = s.items.find(t => t.id === act.id && FURN[t.key] && t.in !== 'depot'); if (!it) return { ok: false, err: '找不到這件' };
@@ -1878,7 +1911,7 @@
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis

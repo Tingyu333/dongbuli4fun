@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：899c60d00f（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '899c60d00f';
+// 版本：43df08be15（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '43df08be15';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -807,8 +807,48 @@ var XIAODAO_RULES_VER = '899c60d00f';
     dress3: { name: '吊帶褲', cat: '連身・和風', tier: '平價', note: '', price: 700, colors: [{ n: '丹寧', sw: '#5a7aa0', d: [275,58,24,28] },{ n: '卡其', sw: '#b8a070', d: [300,58,24,28] },{ n: '紅', sw: '#a8342a', d: [325,58,24,28] }] },
     special1: { name: '船長外套', cat: '特別款', tier: '豪華', note: '跟青江菜船長同款', price: 60000, colors: [{ n: '白', sw: '#f3f1ec', d: [350,58,24,28] }] },
     special2: { name: '國王紅披風', cat: '特別款', tier: '豪華', note: '浣熊大王同款', price: 60000, colors: [{ n: '朱', sw: '#b33a2f', d: [375,58,24,28] },{ n: '深紫', sw: '#5a3a6a', d: [400,58,24,28] }] },
+    // 第二批 20 款（2026-12-22 畫、12-23 接進來）：cloth2 還沒開賣（網頁 CLOTH2_ON、後端 CLOTH2_OPEN）；season 只有檔期買得到；shape 是曬衣繩、開放式衣桿的形狀（short 短的、swim 沒袖子、suit 連身有腿）
+    cnyc1: { name: '唐裝外套', cat: '外套', tier: '高級', note: '穿上去，小孩會來跟你要紅包', cloth2: 1, season: 'cny', shape: 'coat', price: 5000, colors: [{ n: '朱', sw: '#b8362a', d: [425,58,24,28] },{ n: '黑', sw: '#3d4246', d: [450,58,24,28] },{ n: '深藍', sw: '#2f4166', d: [475,58,24,28] }] },
+    cnyc2: { name: '旗袍', cat: '連身・和風', tier: '豪華', note: '初一穿得下，初五不一定', cloth2: 1, season: 'cny', shape: 'dress', price: 28000, colors: [{ n: '朱', sw: '#b8362a', d: [0,87,24,28] },{ n: '墨綠', sw: '#3f6a5a', d: [25,87,24,28] },{ n: '青花', sw: '#dbe4ea', d: [50,87,24,28] }] },
+    cnyc3: { name: '花布棉襖', cat: '外套', tier: '平價', note: '穿上去，手就放不下來了', cloth2: 1, season: 'cny', shape: 'coat', price: 800, colors: [{ n: '大紅', sw: '#c0392c', d: [75,87,24,28] },{ n: '桃紅', sw: '#c8567a', d: [100,87,24,28] }] },
+    cnyc4: { name: '紅包大學T', cat: '上衣', tier: '高級', note: '紅包是印上去的，別摳', cloth2: 1, season: 'cny', shape: 'top', price: 2800, colors: [{ n: '米', sw: '#e8dbc2', d: [125,87,24,28] },{ n: '黑', sw: '#3d4246', d: [150,87,24,28] },{ n: '灰', sw: '#a9aeb1', d: [175,87,24,28] }] },
+    cnyc5: { name: '大紅內褲', cat: '下身', tier: '平價', note: '今年會轉運，去年也這樣說', cloth2: 1, season: 'cny', shape: 'short', price: 300, colors: [{ n: '素面', sw: '#c0392c', d: [200,87,24,28] },{ n: '銅錢', sw: '#c9a24a', d: [225,87,24,28] },{ n: '大吉', sw: '#e8923a', d: [250,87,24,28] }] },
+    xmasc1: { name: '醜毛衣', cat: '上衣', tier: '高級', note: '阿姨織的，兩隻袖子不一樣長', cloth2: 1, season: 'xmas', shape: 'top', price: 2500, colors: [{ n: '紅', sw: '#a8342a', d: [275,87,24,28] },{ n: '綠', sw: '#4f7a3e', d: [300,87,24,28] },{ n: '藍', sw: '#45557a', d: [325,87,24,28] }] },
+    xmasc2: { name: '聖誕老人裝', cat: '外套', tier: '豪華', note: '不附鬍子', cloth2: 1, season: 'xmas', shape: 'coat', price: 25000, colors: [{ n: '朱', sw: '#b33a2f', d: [350,87,24,28] },{ n: '深綠', sw: '#46703a', d: [375,87,24,28] }] },
+    xmasc3: { name: '麋鹿連身睡衣', cat: '連身・和風', tier: '高級', note: '上廁所要整件脫', cloth2: 1, season: 'xmas', shape: 'suit', price: 4000, colors: [{ n: '鹿棕', sw: '#a5703f', d: [400,87,24,28] },{ n: '奶茶', sw: '#cfae88', d: [425,87,24,28] }] },
+    home1: { name: '格紋睡衣', cat: '居家・泳裝', tier: '平價', note: '倒垃圾也穿這套', cloth2: 1, shape: 'top', price: 700, colors: [{ n: '藍格', sw: '#5a7aa0', d: [450,87,24,28] },{ n: '紅格', sw: '#a8443a', d: [475,87,24,28] },{ n: '灰格', sw: '#8b9296', d: [0,116,24,28] }] },
+    home2: { name: '浴袍', cat: '居家・泳裝', tier: '高級', note: '27 樓的，主人還在找', cloth2: 1, shape: 'coat', price: 3500, colors: [{ n: '白', sw: '#ece9e2', d: [25,116,24,28] },{ n: '灰藍', sw: '#8fa8b8', d: [50,116,24,28] },{ n: '枯茶', sw: '#a08f7c', d: [75,116,24,28] }] },
+    home3: { name: '阿嬤牌衛生衣', cat: '居家・泳裝', tier: '平價', note: '阿嬤覺得你會冷', cloth2: 1, shape: 'top', price: 500, colors: [{ n: '駝色', sw: '#d9b391', d: [100,116,24,28] },{ n: '暗紅', sw: '#8a3f4c', d: [125,116,24,28] },{ n: '灰', sw: '#a9aeb1', d: [150,116,24,28] }] },
+    home4: { name: '泳褲', cat: '居家・泳裝', tier: '平價', note: '買的時候以為是平口的', cloth2: 1, shape: 'short', price: 400, colors: [{ n: '深藍', sw: '#2f4166', d: [175,116,24,28] },{ n: '亮黃', sw: '#e0b03c', d: [200,116,24,28] },{ n: '湖水綠', sw: '#3f93a6', d: [225,116,24,28] }] },
+    home5: { name: '連身泳衣', cat: '居家・泳裝', tier: '高級', note: '買了三年，還沒碰過水', cloth2: 1, shape: 'swim', price: 2200, colors: [{ n: '藍白條', sw: '#3d5a80', d: [250,116,24,28] },{ n: '紅點點', sw: '#b8433a', d: [275,116,24,28] },{ n: '黑', sw: '#3d4246', d: [300,116,24,28] }] },
+    home6: { name: '夏威夷襯衫', cat: '居家・泳裝', tier: '高級', note: '穿上去就下班了', cloth2: 1, shape: 'top', price: 2800, colors: [{ n: '海藍', sw: '#3f7fa0', d: [325,116,24,28] },{ n: '朱', sw: '#c0503e', d: [350,116,24,28] },{ n: '葉綠', sw: '#5e8a56', d: [375,116,24,28] }] },
+    plush1: { name: '雞塊布偶裝', cat: '布偶裝', tier: '豪華', note: '一份六塊，這是其中一塊', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#d9a044', d: [400,116,24,28] }] },
+    plush2: { name: '茱莉鴨布偶裝', cat: '布偶裝', tier: '豪華', note: '想轉頭，要整個人一起轉', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#f6f4ee', d: [425,116,24,28] }] },
+    plush3: { name: '浣熊大王布偶裝', cat: '布偶裝', tier: '豪華', note: '皇冠是塑膠的', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#9a9ca6', d: [450,116,24,28] }] },
+    plush4: { name: '青江菜船長布偶裝', cat: '布偶裝', tier: '豪華', note: '葉子太寬，進門要側身', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#d5e6a8', d: [475,116,24,28] }] },
+    plush5: { name: '坐洗部的狗布偶裝', cat: '布偶裝', tier: '豪華', note: '頭上的泡泡沖不掉', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#e6d0a4', d: [0,145,24,28] }] },
+    plush6: { name: '鼴鼠布偶裝', cat: '布偶裝', tier: '豪華', note: '穿上去什麼都看不到，很像本人', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#7a5646', d: [25,145,24,28] }] },
   };
   const CLOTH_KEYS = Object.keys(CLOTH), CLOTH_MAX = 300;
+  // ---------- 寵物（2026-12-23）----------
+  // 會在房間裡走動的貓、狗、兔子（畫法和走路在 assets/xiaodao-pets.js）。使用者定的：領養費一次 $3,000、不分品種；一間最多 5 隻；可以取名字（6 個字）；
+  //   跟雇員一樣可以收起來（「先去朋友家住」），但不能賣、不退錢，不算進身價。同一種可以養兩隻
+  // 存檔一隻一筆 { id: 'p3', key: 'pet', k: 'pc1', in: 'room:main' | 'depot', nm: '名字' }，只記住哪一間，不記站在哪一格。key 用 'pet' 是因為 pr1 這種代號家具用掉了
+  const PETS = {
+    pc1: { name: '黑貓', cat: '貓', note: '關燈以後，只剩兩顆眼睛' }, pc2: { name: '三花貓', cat: '貓', note: '這個家的主人' }, pc3: { name: '賓士貓', cat: '貓', note: '天生穿西裝，沒有要去上班' }, pc4: { name: '白貓', cat: '貓', note: '看起來很乖，只是看起來' },
+    ps1: { name: '赤柴', cat: '狗', note: '散步走到一半會停下來，不走了' }, ps2: { name: '黑柴', cat: '狗', note: '眉毛很有意見' }, pm1: { name: '黃狗', cat: '狗', note: '你下樓拿個包裹，他以為你走了三年' }, pm2: { name: '黑狗', cat: '狗', note: '以前顧一整條街，現在顧你' },
+    pr1: { name: '白兔', cat: '兔子', note: '走路沒聲音，生氣會跺腳' }, pr2: { name: '垂耳兔', cat: '兔子', note: '耳朵垂著，比較聽不到工作' },
+  };
+  const PET_KEYS = Object.keys(PETS), PET = { price: 3000, room: 5, max: 30, name: 6, closed: 0 };   // max：整座島最多幾隻；closed：還沒開放時網頁、後端設 1（只擋領養，已經養的照常）
+  const petName = v => [...String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff\ufffd<>&"'`]/g, '').replace(/\s+/g, ' ').trim()].filter(c => !/^[\ud800-\udfff]$/.test(c)).slice(0, PET.name).join('').trim();
+  const petsOf = s => s.items.filter(t => t.key === 'pet'), petsIn = (s, rid) => s.items.filter(t => t.key === 'pet' && t.in === 'room:' + rid), petCalled = t => t.nm || PETS[t.k].name;
+  // 這件衣服現在買不買得到（2026-12-23）：還沒開賣的批次（cloth2）網頁、後端照開關設 closed；季節限定看檔期。買過的永遠留著
+  function clothInfo(k) {
+    const f = CLOTH_KEYS.includes(k) ? CLOTH[k] : null; if (!f) return { ok: false, err: '沒有這件' };
+    if (f.closed) return { ok: false, closed: true, err: '還沒開賣' };
+    if (f.season && !seasonOpen(f.season)) return { ok: false, err: `${SEASONS[f.season].name}限定，${SEASONS[f.season].when}才買得到` };
+    return { ok: true };
+  }
   // 藏品：collectibles.html 的 29 款，全部只能扭（使用者定的）；r 是稀有度 n 普通、r 稀有、l 傳說（assets/xiaodao/collect.png）
   const COLL = {
     c_julie: { name: '茱莉鴨', g: '公仔', r: 'r', d: [0,0,24,24] },
@@ -1041,7 +1081,7 @@ var XIAODAO_RULES_VER = '899c60d00f';
     const plots = [...new Set(W.start.concat(isl.plots.filter(p => Number.isInteger(p) && p >= 0 && p < W.P)))].sort((a, b) => a - b);
     const items = [{ id: 'i1', key: 'island', plots, bought: Math.max(0, Math.floor(Number(isl.bought) || 0)) }];
     FAC_KEYS.forEach(k => { const it = s.items.find(i => i && i.key === k), max = FAC[k].levels.length; const lv = it ? Math.max(0, Math.min(max, Math.floor(Number(it.lv) || 0))) : (START[k] || 0); if (lv) items.push({ id: 'f-' + k, key: k, lv, in: 'i1', at: k }); });
-    const seenV = new Set();
+    const seenV = new Set(), petRooms = new Set(floorsOf({ items }).flatMap(fl => fl.rooms.map(r => r.id)));
     s.items.forEach(i => {
       if (!i || i.key === 'island' || FAC[i.key]) return;
       if (VEH[i.key]) {   // 車、船：每種一台；停的位子不對就收進寄放處
@@ -1055,6 +1095,11 @@ var XIAODAO_RULES_VER = '899c60d00f';
         if (i.in === 'depot') { const q = Math.max(0, Math.min(FURN_MAX, Math.floor(Number(i.qty) || 0))); if (q) addStack(items, i.key, c, q); return; }
         if (typeof i.in === 'string' && i.in.indexOf('room:') === 0 && Array.isArray(i.at) && /^u\d{1,6}$/.test(String(i.id))) { const rot = Math.floor(Number(i.rot) || 0) & 3; items.push({ id: i.id, key: i.key, c, in: i.in, at: grownWall(i.in.slice(5), i.key, [Math.floor(Number(i.at[0]) || 0), Math.floor(Number(i.at[1]) || 0)], rot), rot }); return; }
         addStack(items, i.key, c, 1); return;
+      }
+      if (i.key === 'pet') {   // 寵物（2026-12-23）：一隻一筆；房間不在了、超過一間的上限就先去朋友家住
+        if (!PET_KEYS.includes(i.k) || !/^p\d{1,6}$/.test(String(i.id)) || items.some(t => t.id === i.id) || items.filter(t => t.key === 'pet').length >= PET.max) return;
+        const o = { id: i.id, key: 'pet', k: i.k, in: 'depot' }, nm = petName(i.nm), rid = typeof i.in === 'string' && i.in.indexOf('room:') === 0 ? i.in.slice(5) : ''; if (nm) o.nm = nm;
+        if (rid && petRooms.has(rid) && items.filter(t => t.key === 'pet' && t.in === i.in).length < PET.room) o.in = i.in; items.push(o); return;
       }
       if (CLOTH[i.key]) {   // 衣服：倉庫或某個衣櫃裡（疊數量）；衣櫃在不在、裝不裝得下最後 fixHolds() 再看
         const c = Math.max(0, Math.min(CLOTH[i.key].colors.length - 1, Math.floor(Number(i.c) || 0))), q = Math.max(0, Math.min(CLOTH_MAX, Math.floor(Number(i.qty) || 0)));
@@ -1407,7 +1452,7 @@ var XIAODAO_RULES_VER = '899c60d00f';
   // 島上的大事自己寫進存檔：items 裡一筆 { id: 'diary', key: 'diary', e: [[分鐘, 代號, 參數…], …], f: [寫過的「第一次」] }
   // 存檔只放代號，字是畫面照代號寫（之後改文案不用動存檔）。只記第一次和大事，最多留 DIARY_MAX 條（舊的先丟）。
   const DIARY_MAX = 60;
-  const DIARY_CODES = ['sleep1', 'nobed', 'plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests', 'thief', 'resortok', 'wall1', 'yeshiok', 'play'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章；thief：前夫的備份鑰匙（2026-12-07）
+  const DIARY_CODES = ['sleep1', 'nobed', 'plot1', 'tier', 'build', 'veh1', 'vehbig', 'gacha1', 'coll', 'furn1', 'place1', 'cloth1', 'deco1', 'case1', 'rent1', 'rentbig', 'guest', 'guests', 'thief', 'resortok', 'wall1', 'yeshiok', 'play', 'pet1'];   // guest、guests：拜訪小島第二階段（2026-12-05）有人來蓋章；thief：前夫的備份鑰匙（2026-12-07）
   function diaryOf(s) { TIDY.delete(s); let d = s.items.find(t => t.key === 'diary'); if (!d) { d = { id: 'diary', key: 'diary', e: [], f: [] }; s.items.push(d); } if (!Array.isArray(d.e)) d.e = []; if (!Array.isArray(d.f)) d.f = []; return d; }
   // 有朋友來蓋章（拜訪小島第二階段，2026-12-05，後端 visitStamp 叫）：同一天前 3 位各寫一行 ['guest', 名字, 第幾種寫法]，
   // 第 4 位起合併成同一天一行 ['guests', 又來了幾位]（拿掉舊的那行、放到最新），不洗版。同一天同一個名字只記一次（後端也只在那天第一次蓋章時叫）
@@ -1448,6 +1493,7 @@ var XIAODAO_RULES_VER = '899c60d00f';
     else if (t === 'buyf') diaryAdd(s, now, 'furn1', ['furn1', k]);
     else if (t === 'place') diaryAdd(s, now, 'place1', ['place1', k]);
     else if (t === 'buyc') diaryAdd(s, now, 'cloth1', ['cloth1', k]);
+    else if (t === 'adopt') diaryAdd(s, now, 'pet1', ['pet1', k, petName(act.nm)]);   // 第一隻寵物
     else if ((t === 'deco' || t === 'stair' || t === 'lift') && r.cost > 0) diaryAdd(s, now, 'deco1', ['deco1']);
     else if (t === 'casein') diaryAdd(s, now, 'case1', ['case1', k]);
     // 度假村（2026-12-07）：碼頭、島的等級、南岸的地第一次湊齊（還沒蓋）就寫一行，只寫一次
@@ -1601,7 +1647,7 @@ var XIAODAO_RULES_VER = '899c60d00f';
       v.in = 'depot'; delete v.at; return { ok: true, cost: 0, state: s };
     }
     if (act.t === 'buyc') {   // 買衣服：先放進擺著的衣櫃（同一格疊、或有空格的），都滿了才放倉庫
-      const k = String(act.k || ''), f = CLOTH[k]; if (!f) return { ok: false, err: '沒有這件' };
+      const k = String(act.k || ''), f = CLOTH[k], ci = clothInfo(k); if (!ci.ok) return ci;
       const c = Math.floor(Number(act.c) || 0); if (!(c >= 0 && c < f.colors.length)) return { ok: false, err: '沒有這個顏色' };
       if (clothCount(s) >= CLOTH_MAX) return { ok: false, err: `衣服最多 ${CLOTH_MAX} 件` };
       if (!(money >= f.price)) return { ok: false, err: '錢包不夠' };
@@ -1610,6 +1656,20 @@ var XIAODAO_RULES_VER = '899c60d00f';
       if (!to && s.items.some(t => t.key === k && t.c === c && t.in === 'depot' && t.qty >= 99)) return { ok: false, err: '同一款最多疊 99 件' };
       if (addCloth(s.items, k, c, where, 1)) return { ok: false, err: '同一款最多疊 99 件' };
       return { ok: true, cost: f.price, state: s, into: to ? to.id : null };
+    }
+    if (act.t === 'adopt') {   // 領養寵物（2026-12-23）：一次 $3,000，直接住進選的那一間；沒選、滿了就先去朋友家住
+      const k = String(act.k || ''), rid = String(act.room || ''); if (!PET_KEYS.includes(k)) return { ok: false, err: '沒有這種寵物' }; if (PET.closed) return { ok: false, err: '還沒開放領養' };
+      if (petsOf(s).length >= PET.max) return { ok: false, err: `寵物最多 ${PET.max} 隻` }; if (!(money >= PET.price)) return { ok: false, err: '錢包不夠' };
+      if (rid && !roomOf(s, rid)) return { ok: false, err: '沒有這間房間' }; if (rid && petsIn(s, rid).length >= PET.room) return { ok: false, err: `這間已經有 ${PET.room} 隻了` };
+      const o = { id: 'p' + (petsOf(s).reduce((m, t) => Math.max(m, +t.id.slice(1)), 0) + 1), key: 'pet', k, in: rid ? 'room:' + rid : 'depot' }, nm = petName(act.nm); if (nm) o.nm = nm;
+      s.items.push(o); return { ok: true, cost: PET.price, state: s, pet: o.id };
+    }
+    if (act.t === 'petput' || act.t === 'petaway' || act.t === 'petname') {   // 帶進某一間（換房間）、收起來、取名字：都不花錢
+      const p = petsOf(s).find(t => t.id === act.id); if (!p) return { ok: false, err: '找不到這隻寵物' };
+      if (act.t === 'petname') { const nm = petName(act.nm); if (nm) p.nm = nm; else delete p.nm; return { ok: true, cost: 0, state: s }; }
+      if (act.t === 'petaway') { p.in = 'depot'; return { ok: true, cost: 0, state: s }; }
+      const rid = String(act.room || ''); if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' }; if (p.in === 'room:' + rid) return { ok: false, err: '本來就住在這間' };
+      if (petsIn(s, rid).length >= PET.room) return { ok: false, err: `這間已經有 ${PET.room} 隻了` }; p.in = 'room:' + rid; return { ok: true, cost: 0, state: s };
     }
     if (act.t === 'sellc') {   // 賣倉庫裡的衣服（一件、一半）
       const k = String(act.k || ''), c = Math.floor(Number(act.c) || 0), st = CLOTH[k] && s.items.find(t => t.key === k && t.c === c && t.in === 'depot');
@@ -1678,9 +1738,10 @@ var XIAODAO_RULES_VER = '899c60d00f';
     }
     if (act.t === 'clear') {   // 全部收回（2026-12-18 使用者：佈置裡一次清空整間）：這間擺著的家具（地板、牆上、天花板、錦鯉、雇員）一次收回倉庫，跟一件一件 stow 一樣（衣櫃、展示櫃裡的東西 fixHolds 收回）；地板、壁紙、佈置存檔不動
       const rid = String(act.room || ''); if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' };
-      const pool = s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid); if (!pool.length) return { ok: false, err: '這間已經是空的' };
+      const pool = s.items.filter(t => FURN[t.key] && t.in === 'room:' + rid), pets = petsIn(s, rid); if (!pool.length && !pets.length) return { ok: false, err: '這間已經是空的' };
+      pets.forEach(t => { t.in = 'depot'; });   // 寵物也一起先去朋友家住（2026-12-23）
       s.items = s.items.filter(t => !pool.includes(t)); pool.forEach(t => addStack(s.items, t.key, t.c, 1));
-      return { ok: true, cost: 0, state: s, cleared: pool.length, staffOff: pool.filter(t => FURN[t.key].staff).length };
+      const out = { ok: true, cost: 0, state: s, cleared: pool.length, staffOff: pool.filter(t => FURN[t.key].staff).length }; if (pets.length) out.petsOff = pets.length; return out;
     }
     if (act.t === 'stow') {   // 收回倉庫
       const it = s.items.find(t => t.id === act.id && FURN[t.key] && t.in !== 'depot'); if (!it) return { ok: false, err: '找不到這件' };
@@ -1854,7 +1915,7 @@ var XIAODAO_RULES_VER = '899c60d00f';
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis
