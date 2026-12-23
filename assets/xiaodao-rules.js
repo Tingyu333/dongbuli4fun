@@ -746,6 +746,8 @@
     //   地下室（b1：不分白天晚上，一直開著燈；cinema 影音室一直是放映中的暗燈）：影音室 16×14（電梯照舊在 [9, 6]、樓層顯示 B1；三排階梯座位 [0, 6, 9, 7]、北牆寬銀幕跟座位一樣寬）、
     //     酒窖 12×14（北牆整面酒架、西牆只到 y 4，影音室進來的門 y 6～7 空著）、健身房 14×14（gym 北牆一整面鏡子）。
     //   別館不接電梯（從庭園走過去）。
+    // 玖、拾客房的名字（2026-12-23 文組妹妹：捌是松竹梅蘭，玖、拾是花鳥風月）。拾一樓 gsuite 原本叫「大宅客房」；要換回來只改這一行：gsuite: '大宅客房', guest6: '客房・雪'（其他兩間不變）
+    const GN = { guest5: '客房・月', gsuite: '客房・風', guest6: '客房・鳥', guest7: '客房・花' };
     const AN = { n: '別館', rooms: [{ id: 'guest1', name: '客房・松', w: 14, h: 8, tatG: 1, wa2: 1, noWin: 1, oshi: [9, 13], block: [[0, 0, 4, 1, 'toko']] },
         { id: 'hall', name: '玄關・湯', w: 5, h: 8, noWin: 1, block: [[0, 0, 5, 2, 'genkan'], [0, 5, 5, 1, 'bstair'], [0, 6, 5, 2, 'ofuro']] }, { id: 'guest2', name: '客房・竹', w: 10, h: 8 }] },
       B1 = { n: '地下室', rooms: [{ id: 'theater', name: '影音室', w: 16, h: 14, b1: 1, noWin: 1, cinema: 1, block: [LIFT, [0, 6, 9, 7, 'seats']] },   /* 2026-12-16 放大審稿：三排座位、每排 9 張，貼著西牆、電梯東邊留小前廳；布幕跟著座位寬 8 格（北牆一半） */
@@ -768,15 +770,15 @@
         { id: 'banquet', name: '宴會廳', w: 18, h: 14, noWin: 1, ballWin: 1, noPicN: '這面是拱窗', noPicW: '這面是大鏡子' },
         { id: 'glass', name: '溫室花園', w: 12, h: 14, noWin: 1, glass: 1, noPicN: '這面是玻璃', noPicW: '這面是玻璃', block: [[4, 6, 4, 3, 'fount']] }] },
       TW = { n: '望樓', rooms: [{ id: 'tower', name: '塔頂', w: 10, h: 10, open: 1, tower: 1, block: [[0, 0, 2, 2, 'spiral']] }] },
-      GR = { n: '大宅', rooms: [{ id: 'gsuite', name: '大宅客房', w: 10, h: 16 },
+      GR = { n: '大宅', rooms: [{ id: 'gsuite', name: GN.gsuite, w: 10, h: 16 },
         { id: 'grand', name: '絆之大廳', w: 20, h: 16, noWin: 1, grand: 1, galN: [1, 19], noPicN: '這面是大門和迴廊', noPicW: '這面是蓋章牆', block: [[2, 0, 4, 4, 'gstairL'], [14, 0, 4, 4, 'gstairR']] },
         { id: 'den', name: '主人書房', w: 12, h: 16, den: 1, wallBlk: 1, block: [[5, 0, 2, 1, 'fire'], [9, 2, 2, 2, 'model']] }] },
       PR = { n: '棧橋', rooms: [{ id: 'pier', name: '繫船平台', w: 8, h: 16, open: 1, pier: 1, block: [[0, 0, 2, 11, 'water'], [6, 0, 2, 11, 'water'], [7, 15, 1, 1, 'moor']] }] };
     // 客房再加（2026-12-23）：玖的望樓裡一間客房（塔頂下面一層 10×10；slit：石牆、細長的窗；旋轉樓梯跟塔頂同一格）。拾的大宅二樓 42×16：西翼客房 10×16｜交誼廳 20×16（atrium：往下看得到絆之大廳的挑空）｜東翼客房 12×16
-    const T2 = { n: '望樓', tab: 7.5, rooms: [{ id: 'guest5', name: '客房・月', w: 10, h: 10, noWin: 1, slit: 1, block: [[0, 0, 2, 2, 'spiral']] }] },
-      G2 = { n: '大宅二樓', tab: 9.5, rooms: [{ id: 'guest6', name: '客房・雪', w: 10, h: 16 },
+    const T2 = { n: '望樓', tab: 7.5, rooms: [{ id: 'guest5', name: GN.guest5, w: 10, h: 10, noWin: 1, slit: 1, block: [[0, 0, 2, 2, 'spiral']] }] },
+      G2 = { n: '大宅二樓', tab: 9.5, rooms: [{ id: 'guest6', name: GN.guest6, w: 10, h: 16 },
         { id: 'lounge', name: '交誼廳', w: 20, h: 16, noWin: 1, lounge: 1, fixN: [[6, 14, '這裡往下是大廳']], block: [[6, 0, 8, 4, 'atrium']] },
-        { id: 'guest7', name: '客房・花', w: 12, h: 16 }] };
+        { id: 'guest7', name: GN.guest7, w: 12, h: 16 }] };
     ROOMS.push([F1, F2, F3, RF], [F1, F2, F3, RF, GD], [F1, F2, F3, RF, GD, AN, B1, A2], [F1, F2, F3, RF, GD, AN, B1, SW, TW, A2, T2], [F1, F2, F3, RF, GD, AN, B1, SW, TW, GR, PR, A2, T2, G2]); }
   // 分頁的順序：平常就是樓層本來的順序；有寫 tab 的插到那個位置（7.5＝排在第 7 層和第 8 層中間）。回 [樓層編號, …]
   const tabOrder = fls => fls.map((f, i) => [f.tab != null ? f.tab : i, i]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
