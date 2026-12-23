@@ -184,9 +184,12 @@
     8: [[15.85, 7.6, 3.5], [14.2, 11.2, 0], [9.2, 10.6, 0], [17.2, 6.2, 0], [11.6, 11.2, 0]],
     10: [[8.9, 24.15, 0], [9.2, 25.1, 0], [8.25, 24.95, 0], [3.6, 27.15, 0]],   // 拾（2026-12-18）：家門口往西南取景，客人在大宅的前庭、南邊花園（玖照捌的）
   };
+  // 半個雪人（第一場雪留三天、聖誕兩天每年都有）站在哪：[身體腳底 i, j, 那幾天讓出來的座位]；頭在右邊地上，整個約 36×21 顆，避開大門、門口的路、信箱、小日記
+  const SNOWMAN = { 1: [8.17, 5.67, []], 2: [7.17, 8, [1, 3]], 3: [9.4, 8.2, [3]], 4: [9.3, 8.5, [3]], 5: [12.4, 7.2, [3]], 6: [12.4, 7.2, [3]], 7: [17.4, 7.2, [3]], 8: [17.4, 7.2, [3]], 9: [17.4, 7.2, [3]], 10: [3.4, 27.55, [3]] };
   function render(lv, opt = {}) {
     const sp = SPEC[lv] || SPEC[3]; let { YW, YD } = sp; const night = !!opt.night, z = Math.max(1, Math.round(opt.z || 1)), cat = false, mail = opt.mail !== false, flagUp = opt.flag !== false, flagDom = opt.flag === true; let flagAt = null, doorFoot = null;   // flag：信箱的小旗子（明信片，2026-12-05）：有新信豎起來（true，沒給也是豎著＝以前的樣子），沒有新信放下來（false）   // 店貓 2026-11-24 起改用 guests 畫（catAt 不用了）
     const guests = night ? [] : (opt.guests || (opt.cat === false ? [] : ['cat'])), seats = (SEATS[lv] || SEATS[Math.min(lv, 8)] || []).slice();
+    const man = opt.nature && opt.nature.snowman && root.XiaodaoNature ? SNOWMAN[lv] : null; if (man) man[2].slice().reverse().forEach(n => seats.splice(n, 1));
     const OX = M + YD * TW, OY = M + sp.top, W = OX + YW * TW + M, H = OY + (YW + YD) * TH + SLAB + M;
     // 玖、拾（2026-12-18）：最後切掉多的天空和海；拾再往西南取景，大宅、前庭、棧橋在正中間（第一段審稿：原本主屋還是主角）。月亮跟著畫在切過的天空裡
     const CROP = lv >= 9 && !opt.full ? [lv >= 10 ? Math.max(0, Math.round(OX - 29 * TW)) : 0, lv >= 10 ? Math.round(OY + 26) : Math.max(0, Math.round(OY - 42)), lv >= 10 ? Math.round(OX - 1 * TW) : W, Math.min(H, Math.round(OY + (9.7 + YD) * TH + SLAB + 8))] : null;
@@ -1046,6 +1049,7 @@
         spot('walker', [a - 7, b - 15, 14, 16]); }
     }
     guests.slice(0, seats.length).map((k, n) => [k, seats[n]]).sort((A, B) => (A[1][0] + A[1][1]) - (B[1][0] + B[1][1])).forEach(([k, [i, j, zz]]) => { const [a, b] = iso(i, j, zz); guest(x, k, Math.round(a * 2) / 2, Math.round(b * 2) / 2); gspots.push({ k, r: [a - 6, b - 17, 12, 18] }); });
+    if (man) { const [a, b] = iso(man[0], man[1]); NAT.snowman(x, Math.round(a), Math.round(b), night); }
     if (NT && opt.critters !== false && opt.critterDraw) opt.critterDraw(x, iso, NT, night);   // 小動物（第二段改成網頁另外一層會動的）
     if (NT && opt.still) { x = main; NAT.doorWeather(main, W, H, NT, night); }
     main.setTransform(1, 0, 0, 1, 0, 0);

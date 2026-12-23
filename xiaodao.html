@@ -31,14 +31,15 @@
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/xiaodao-rules.js?v=20261223a"></script>
-    <script src="assets/xiaodao-draw.js?v=20261222b"></script>
-    <script src="assets/xiaodao-fx.js?v=20261222b"></script>
+    <script src="assets/xiaodao-nature.js?v=20261223b"></script>
+    <script src="assets/xiaodao-draw.js?v=20261223b"></script>
+    <script src="assets/xiaodao-fx.js?v=20261223b"></script>
     <script src="assets/xiaodao-room.js?v=20261223a"></script>
     <script src="assets/xiaodao-staff.js?v=20261217o"></script>
     <script src="assets/xiaodao-pets.js?v=20261223a"></script>
     <script src="assets/xiaodao-iso.js?v=20261223a"></script>
     <script src="assets/xiaodao-share.js?v=20261222f"></script>
-    <script src="assets/xiaodao-door.js?v=20261223a"></script>
+    <script src="assets/xiaodao-door.js?v=20261223b"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -947,6 +948,8 @@
         const STAFF_ON = true;   // 2026-12-17 使用者說上線（「我想上 僱員」）；跟雇員一起開的家具（staffGear）也跟著開
         const PETS_ON = PREVIEW || BETA;   // 會走動的寵物（2026-12-23）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 PETS_OPEN 一起改。已經養的不受影響
         X.PET.closed = PETS_ON ? 0 : 1;
+        const NATURE_ON = PREVIEW || BETA;   // 四季、天氣、積雪、會飄的雪、半個雪人（2026-12-23）：還沒上線，只有試玩看得到。使用者說「上線」改 true（純畫面，後端不用改）；畫法 assets/xiaodao-nature.js
+        let NAT_AT = null;   // 試玩假裝是哪一天（&season= 節慶、&day=），平常 null＝今天
         const CLOTH2_ON = PREVIEW || BETA;   // 第二批衣服 20 款（2026-12-23 接進來，rules 裡 cloth2: 1）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 CLOTH2_OPEN 一起改
         if (!CLOTH2_ON) X.CLOTH_KEYS.forEach(k => { if (X.CLOTH[k].cloth2) X.CLOTH[k].closed = 1; });
         const clothShow = f => (CLOTH2_ON || !f.cloth2) && seasonShow(f.season, f);   // 商店看得到哪些衣服（季節限定只有檔期出現）
@@ -981,7 +984,7 @@
         function selfUrl(visit, not) {
             const q = new URLSearchParams(location.search), out = [];
             if (PREVIEW) out.push('preview'); if (BETA) out.push('beta');
-            ['season', 'isle', 'bookdemo'].forEach(k => { if (PREVIEW && q.get(k) != null) out.push(q.get(k) === '' ? k : k + '=' + encodeURIComponent(q.get(k))); });   // bookdemo：試玩的假訪客簿（回訪回來還在）
+            ['season', 'weather', 'day', 'isle', 'bookdemo'].forEach(k => { if (PREVIEW && q.get(k) != null) out.push(q.get(k) === '' ? k : k + '=' + encodeURIComponent(q.get(k))); });   // bookdemo：試玩的假訪客簿（回訪回來還在）
             if (visit != null) out.push('visit=' + encodeURIComponent(visit));
             if (not) out.push('not=' + encodeURIComponent(not));
             return 'xiaodao.html' + (out.length ? '?' + out.join('&') : '');
@@ -990,7 +993,10 @@
             // 2026-12-05 拜訪小島審稿：紙條不要蓋到左上角「夜」鈕——放到島（或家門口、屋內那條深色標題）下面一點
             try { const t = document.querySelector('body > .toast:last-of-type'), app = $('app'); if (t && app && !app.hidden) { const box = [$('view'), $('door'), $('room')].find(e => e && !e.hidden); if (box) t.style.top = Math.max(96, Math.round(box.getBoundingClientRect().top + 54)) + 'px'; } } catch (e) { } }; }
         const hideToasts = () => document.querySelectorAll('body > .toast').forEach(e => e.remove());   // 打開小窗、卡片時先把紙條收掉   // 小島頁（2026-12-04 審稿）：新的紙條出來先把舊的收掉，不要好幾張疊成一團（共用的 theme.js 不動）
-        if (PREVIEW) { const m = /[?&]season=(xmas|cny|duanwu|qixi|zhongqiu|halloween)\b/.exec(location.search); if (m) X.setNow(Date.parse({ cny: '2027-02-01T12:00:00+08:00', duanwu: '2027-06-01T12:00:00+08:00', qixi: '2027-08-01T20:00:00+08:00', zhongqiu: '2027-09-08T20:00:00+08:00', halloween: '2027-10-15T20:00:00+08:00' }[m[1]] || '2026-12-15T12:00:00+08:00')); }   // 試玩：網址加 &season=cny 假裝是過年、&season=duanwu 假裝是端午前（2027-06-01）、&season=qixi 假裝是七夕前（2027-08-01）、&season=zhongqiu 假裝是中秋前（2027-09-08）、&season=halloween 假裝是萬聖節的 10 月（2027-10-15）（只影響這支手機的試玩）
+        if (PREVIEW) { const m = /[?&]season=(xmas|cny|duanwu|qixi|zhongqiu|halloween)\b/.exec(location.search); if (m) X.setNow(NAT_AT = Date.parse({ cny: '2027-02-01T12:00:00+08:00', duanwu: '2027-06-01T12:00:00+08:00', qixi: '2027-08-01T20:00:00+08:00', zhongqiu: '2027-09-08T20:00:00+08:00', halloween: '2027-10-15T20:00:00+08:00' }[m[1]] || '2026-12-15T12:00:00+08:00')); }   // 試玩：網址加 &season=cny 假裝是過年、&season=duanwu 假裝是端午前（2027-06-01）、&season=qixi 假裝是七夕前（2027-08-01）、&season=zhongqiu 假裝是中秋前（2027-09-08）、&season=halloween 假裝是萬聖節的 10 月（2027-10-15）（只影響這支手機的試玩）
+        if (PREVIEW) { const m = /[?&]day=(\d{4}-\d\d-\d\d)\b/.exec(location.search), t = m && Date.parse(m[1] + 'T12:00:00+08:00'); if (t) X.setNow(NAT_AT = t); }   // 試玩：&day=2026-12-24 直接看某一天（節慶裝飾也照那天）
+        // 試玩指定：&season=winter（春夏秋冬 spring summer autumn winter；節慶照上面那行）、&weather=snow（sun cloud rain fog snow），可以一起用
+        const NAT_SET = PREVIEW ? { season: (/[?&]season=(spring|summer|autumn|winter)\b/.exec(location.search) || [])[1], weather: (/[?&]weather=(sun|cloud|rain|fog|snow)\b/.exec(location.search) || [])[1] } : {};
         const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
         const NUM = ['', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖', '拾'];
         const short = n => n >= 1e8 ? (n / 1e8).toFixed(n >= 1e9 ? 1 : 2).replace(/\.?0+$/, '') + ' 億' : n >= 1e4 ? Math.floor(n / 1e4).toLocaleString('en-US') + ' 萬' : '$' + Math.round(n).toLocaleString('en-US');
@@ -1574,9 +1580,50 @@
                 const tx = Math.max(r.x + 8, Math.min(r.x + r.w - 8, sx));
                 return [[sx, sy], [sx - 4, (sy + ty) / 2], [tx, ty]];
             }
+            // ----- 四季和天氣（2026-12-23，開關 NATURE_ON）：照台灣時間的日期算，同一天每個人都一樣（作客也一樣）；關著的時候回 undefined，畫法跟以前一顆不差 -----
+            let natC = null, natDrawn = null;
+            const natOff = VISIT && boot.now ? boot.now - Date.now() : 0, natNow = () => NAT_AT != null ? NAT_AT : LIVE ? nowMs() : Date.now() + natOff;   // 自己的島、作客都照後端的時間（手機時鐘不準也一樣）；試玩照手機
+            function nature() {
+                if (!NATURE_ON || !window.XiaodaoNature) return undefined;
+                const t = natNow(), n = Math.floor((t + 288e5) / 864e5); if (!natC || natC.n !== n) natC = XiaodaoNature.today(new Date(t), NAT_SET); return natC;
+            }
+            // 會飄的雪：下雪那天才多一張透明畫布（點得穿、在按鈕和字的下面），不下雪就拿掉；「減少動態效果」只有積雪、不飄
+            //   島的雪跟著 paint() 一起畫（不多跑迴圈），家門口的自己一個小迴圈；開著商店、小窗、切走分頁、捲出畫面都停
+            //   雪花畫布最多 2 倍解析度（量過：3 倍的話家門口的主執行緒忙一倍，看起來沒差）
+            const snowL = {}, snowVis = { view: true, dStage: true }; let dsT = 0, dsR = 0, snowIO = null;
+            const snowing = () => { const N = nature(); return !!N && N.weather === 'snow' && !calm; };
+            const covered = () => !!document.querySelector('.sheet.on, .rdim, .up:not([hidden]), .vmodal:not([hidden]), .gfx:not([hidden]), .stealfx:not([hidden])');
+            function snowLayer(k, under) {   // k：'isle' 島、'door' 家門口；under：蓋在哪張畫布上面
+                if (!snowing()) { if (snowL[k]) { snowL[k].el.remove(); snowL[k] = null; } return null; }
+                if (!snowL[k]) {
+                    const el = document.createElement('canvas'); el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:absolute;pointer-events:none;image-rendering:pixelated'; under.insertAdjacentElement('afterend', el);
+                    snowL[k] = { el, fx: XiaodaoNature.snowfall(el), at: null };
+                    if (!snowIO && window.IntersectionObserver) { snowIO = new IntersectionObserver(es => es.forEach(e => { snowVis[e.target.id] = e.isIntersecting; if (e.isIntersecting && e.target.id === 'dStage') doorSnow(); })); snowIO.observe($('view')); snowIO.observe($('dStage')); }
+                }
+                return snowL[k];
+            }
+            function isleSnow(night) {
+                if (!vw || !vh) return; const L = snowLayer('isle', cv); if (!L) return; if (!snowVis.view || covered()) { L.fx.stop(); L.at = null; return; }
+                if (L.w !== vw || L.h !== vh) { L.w = vw; L.h = vh; L.el.style.left = L.el.style.top = '0'; L.el.style.width = vw + 'px'; L.el.style.height = vh + 'px'; L.fx.size(vw, vh, Math.min(2, dpr)); }
+                // 拖動：雪跟著島走同樣的距離（不黏在螢幕上）；放大縮小：只跟畫面中心走，雪花照樣小小一顆
+                const c = [cam.x + vw / 2 / cam.s, cam.y + vh / 2 / cam.s]; if (L.at) { const dx = (L.at[0] - c[0]) * cam.s, dy = (L.at[1] - c[1]) * cam.s; if (dx || dy) L.fx.shift(dx, dy); } L.at = c;
+                L.fx.frame(performance.now(), night);
+            }
+            function doorSnow() {   // 家門口：renderDoor() 排好位置以後開始，離開家門口就停
+                clearTimeout(dsT); cancelAnimationFrame(dsR); dsT = dsR = 0;
+                const L = doorOn && snowL.door; if (!L || document.hidden || !snowVis.dStage) { if (L) L.fx.stop(); return; }
+                const hold = covered(); if (hold) L.fx.stop(); else L.fx.frame(performance.now(), isNight());
+                dsT = setTimeout(() => { dsT = 0; dsR = requestAnimationFrame(doorSnow); }, hold ? 400 : 45);   // 每秒約 17 張
+            }
+            function placeDoorSnow() {   // 跟家門口那張圖一樣大、貼在上面
+                const L = snowLayer('door', $('dcv')); if (!L) return; const a = $('dcv').getBoundingClientRect(), b = $('dStage').getBoundingClientRect(), s = L.el.style;
+                s.left = (a.left - b.left) + 'px'; s.top = (a.top - b.top) + 'px'; s.width = a.width + 'px'; s.height = a.height + 'px'; L.fx.size(a.width, a.height, Math.min(2, window.devicePixelRatio || 1)); doorSnow();
+            }
+            if (NATURE_ON) document.addEventListener('visibilitychange', () => { if (!document.hidden) doorSnow(); });
             function isleBuild() {
                 isleLay = null; if (!ISLE_ON || !window.GongdeyuDraw || !GongdeyuDraw.mapIcon) return;
-                const key = isleInfo.built + ':' + isleInfo.fairToday, L = isleCache[key] || (isleCache[key] = GongdeyuDraw.mapIcon(isleInfo.built, { fair: isleInfo.fairToday }));
+                const key = isleInfo.built + ':' + isleInfo.fairToday, L0 = isleCache[key] || (isleCache[key] = GongdeyuDraw.mapIcon(isleInfo.built, { fair: isleInfo.fairToday })), nat = nature();
+                let L = L0; if (nat) { L0.natKey = key; L = XiaodaoNature.img('hill', L0, nat); L.lights = L0.lights; }   // 小山也換季節、積雪
                 const N = document.createElement('canvas'); N.width = L.width; N.height = L.height; const nx = N.getContext('2d'); nx.drawImage(L, 0, 0); XiaodaoFX.nightify(nx, N.width, N.height, L);
                 (L.lights || []).forEach(([a, b]) => { const g = nx.createRadialGradient(a + .5, b + .5, 0, a + .5, b + .5, 6); g.addColorStop(0, 'rgba(255,214,140,.55)'); g.addColorStop(1, 'rgba(255,214,140,0)'); nx.fillStyle = g; nx.fillRect(a - 6, b - 6, 13, 13); nx.fillStyle = '#ffd98a'; nx.fillRect(a, b, 1, 2); });   // 晚上山頂的廟點一顆暖燈
                 const x0 = ISLE_AT[0] - 33, y0 = ISLE_AT[1] - 52;
@@ -1613,9 +1660,10 @@
             // 度假村多出來那位躺在沙灘上的客人（純好看）：作客的人看到自己；島主看到最近來蓋章的那位（沒有就不畫）
             function resortVisitor() { if (VISIT) return (window.Line && Line.profile && Line.profile.name) || (PREVIEW ? '試玩的你' : '你'); return (hostBook && hostBook.lastName) || ''; }
             function rebuild(refit) {
-                out = D.render(S, { canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail(), xmas: seasonShow('xmas'), cny: seasonShow('cny'), duanwu: seasonShow('duanwu'), qixi: seasonShow('qixi'), zhongqiu: seasonShow('zhongqiu'), halloween: seasonShow('halloween') });
+                natDrawn = nature();
+                out = D.render(S, { nature: natDrawn, canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail(), xmas: seasonShow('xmas'), cny: seasonShow('cny'), duanwu: seasonShow('duanwu'), qixi: seasonShow('qixi'), zhongqiu: seasonShow('zhongqiu'), halloween: seasonShow('halloween') });
                 isleBuild();
-                fx = XiaodaoFX.make(S, out, { waves: !calm, visitor: resortVisitor });
+                fx = XiaodaoFX.make(S, out, { waves: !calm, visitor: resortVisitor, nature: natDrawn });
                 seaPat = { day: null, night: null }; marksN = null;
                 $('loading').hidden = true;
                 renderTop();
@@ -1657,6 +1705,7 @@
                 // 地塊記號（能買的地、虛線、鎖）另外一層，夜裡淡一點疊在夜景上
                 if (out.marks && !VISIT) ctx.drawImage(night ? nightMarks() : out.marks, 0, 0);   // 作客：不畫能買的地
                 if (fx) fx.paint(ctx, performance.now(), night, calm);
+                if (NATURE_ON) isleSnow(night);
                 // 工地：還沒蓋、可以蓋的設施，地上已經有木樁和麻繩（xiaodao-draw.js 的 siteMarks），平常不再畫白色虛線框；選到才畫
                 // 選到的地／設施
                 const Wd = X.world();
@@ -1721,6 +1770,7 @@
             const islandVisible = () => world && !$('app').hidden && !$('view').hidden && document.visibilityState === 'visible';
             function tick() {
                 loopOn = false; if (!islandVisible()) return;
+                if (NATURE_ON && natDrawn && nature() !== natDrawn) { rebuild(false); return; }   // 開著頁面跨過半夜（台灣時間）：換成新的一天
                 const now = performance.now();
                 if (!calm && !park && fx && now > nextAmb) {
                     nextAmb = now + 9000 + Math.random() * 8000;
@@ -2516,10 +2566,11 @@
                 if (!doorOn) return;
                 const lv = X.level(S, 'house'), st = $('dStage').getBoundingClientRect(), info = XiaodaoDoor.SPEC[lv];
                 $('dName').textContent = X.FAC.house.levels[lv - 1];
-                const o = XiaodaoDoor.render(lv, { canvas: $('dcv'), z: 4, night: isNight(), koi: KOI_ANIM ? 'anim' : undefined, clothes: myClothes(), mail: VISIT_ON && !VISIT ? cardUnseen() > 0 : false, flag: VISIT_ON ? (VISIT ? guestFlag : cardUnseen() > 0) : undefined, guests: XiaodaoDoor.todayGuests(), walker: stampWallList()[0] || null, guestBoat: !!VISIT });   // walker：玖、拾步道上的朋友；guestBoat：作客那天繫船平台多靠一艘客人的船（2026-12-18）   // 信箱：有新的明信片，小旗子豎起來、投信口露出一角信（第三階段）   // 白天隨機來兩三個角色，晚上回家
+                const o = XiaodaoDoor.render(lv, { nature: nature(), canvas: $('dcv'), z: 4, night: isNight(), koi: KOI_ANIM ? 'anim' : undefined, clothes: myClothes(), mail: VISIT_ON && !VISIT ? cardUnseen() > 0 : false, flag: VISIT_ON ? (VISIT ? guestFlag : cardUnseen() > 0) : undefined, guests: XiaodaoDoor.todayGuests(), walker: stampWallList()[0] || null, guestBoat: !!VISIT });   // walker：玖、拾步道上的朋友；guestBoat：作客那天繫船平台多靠一艘客人的船（2026-12-18）   // 信箱：有新的明信片，小旗子豎起來、投信口露出一角信（第三階段）   // 白天隨機來兩三個角色，晚上回家
                 doorKoi = o.koiAnim || null; koiStart();
                 dspots = o.spots; dguests = o.guests || []; dscale = Math.min((st.width - 8) / o.W, (st.height - 24) / o.H);
                 $('dcv').style.width = Math.round(o.W * dscale) + 'px'; $('dcv').style.height = Math.round(o.H * dscale) + 'px';
+                if (NATURE_ON) placeDoorSnow();
                 placeFlag(o, pop);   // 小旗子的旗面（明信片）：有新信／作客寄出了才有
                 placeSteps(o);   // 前夫的備份鑰匙：腳印畫布
                 hostBookUI();

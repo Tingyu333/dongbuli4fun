@@ -112,9 +112,9 @@
   // 紅楓：春天嫩紅、冬天褐，夏秋照原本；換季那幾天慢慢換
   const MAPLE = { spring: { '#a84a26': '#b8402f', '#c8642f': '#dc6148', '#e08a4a': '#f29a80' }, winter: { '#a84a26': '#7c4a34', '#c8642f': '#9c6444', '#e08a4a': '#bd8c68' } }, isMaple = c => c in MAPLE.winter;
   const mapleC = (c, N) => { if (!isMaple(c)) return c; const at = q => hex((MAPLE[q] || {})[c] || c); return toHex(lerp(at(N.mix.a), at(N.mix.b), N.mix.t)); };
-  const imgCache = new Map();
-  function img(key, im, N) {
-    if (!im || !im.width) return im; const id = key + '|' + N.id; if (imgCache.has(id)) return imgCache.get(id);
+  let imgCache = new Map(), imgDay = '';   // 換了一天（季節、天氣不一樣）就整批丟掉，開著很多天也不會越存越多
+  function img(key, im, N) {   // im.natKey：同一個 key 有好幾張圖的時候分開記（功德・山蓋到第幾階、今天辦過廟會沒）
+    if (!im || !im.width) return im; if (imgDay !== N.id) { imgCache = new Map(); imgDay = N.id; } const id = key + (im.natKey || '') + '|' + N.id; if (imgCache.has(id)) return imgCache.get(id);
     const W = im.width, H = im.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
     const I = x.getImageData(0, 0, W, H), d = I.data, o = Uint8ClampedArray.from(d), palms = PALM[key] || [], nearPalm = (a, b) => palms.some(([p, q]) => Math.hypot(a - p, b - q) < 12.5);
     const op = (a, b) => a >= 0 && b >= 0 && a < W && b < H && o[(b * W + a) * 4 + 3] === 255, G = new Uint8Array(W * H);
@@ -176,6 +176,8 @@
   // ---------- 島的大圖（xiaodao-draw.js 在 opt.nature 的時候叫）----------
   // 草地的雪：大塊雜訊先扭過、轉個角度，才不會看到格子的直角
   const snowN = (i, j) => { const a = i + (vn(i, j, 13, 501) - .5) * 26, b = j + (vn(i, j, 13, 503) - .5) * 26, c = Math.cos(.6), d = Math.sin(.6); return vn(i, j, 6, 163) * .18 + vn(a * c - b * d + 2000, (a * d + b * c + 2000) * 1.4, 31, 167) * .82; };
+  // 島的大圖每一顆算一次就記著：蓋東西、買地會整座重畫，第二次以後不用再算（多 300 顆寬：雪地的亮面是同一張往右挪 300）
+  let snowF = null, snowW = 0; const snowAt = (i, j, W, H) => { if (!snowF || snowW !== W + 300) { snowW = W + 300; snowF = new Float32Array(snowW * H).fill(-1); } const k = j * snowW + i; return snowF[k] >= 0 ? snowF[k] : (snowF[k] = snowN(i, j)); };
   const COVER = .33, GRASS = .755;   // 雪蓋草地大約八成；離沙灘 2～3 顆以內留草
   // 地上的東西：春天一叢一叢的小花、秋天的落葉、下雪天草地邊緣和梯田邊的雪、沙灘薄薄一點、岩石上緣
   function ground(B, T, N, occ) {
@@ -185,10 +187,10 @@
       if (f > .73 && spring > .3 && vn(i, j, 11, 140) > .72 && hash(j + 3, i) < .1 * spring) { const c = ['#ffffff', '#f7c6d4', '#f6dd7a'][Math.floor(hash(i, j + 3) * 3)]; B.P(i, j, c); if (hash(i, j) > .5) B.P(i + 1, j, c); }
       if (f > .73 && autumn > .3 && vn(i, j, 13, 151) > .6 && hash(j + 3, i) < .035 * autumn) { const c = ['#c56a2b', '#e29848', '#a4483a', '#e8c65e'][Math.floor(hash(i, j + 3) * 4)]; B.P(i, j, c); B.P(i + 1, j, c); }
       if (!m) continue;
-      const beach = f < .71, n = vn(i, j, 7, 163) * .6 + vn(i, j, 23, 167) * .4;
+      const beach = f < .71, n = beach || T.rock[k] ? vn(i, j, 7, 163) * .6 + vn(i, j, 23, 167) * .4 : 0;
       if (T.rock[k]) { if (!T.rock[k - W] || (n > .52 && hash(i, j) > .3)) m[k] = 1; }
       else if (beach) { if (f > .6 && n > .66 - (f - .6) * .8 && hash(i >> 1, j) > .45) m[k] = 1; }
-      else if (S >= 1 && f > GRASS && snowN(i, j) > COVER) m[k] = 1; }
+      else if (S >= 1 && f > GRASS && snowAt(i, j, W, H) > COVER) m[k] = 1; }
     if (m) paintSnow(B, T, m, S);
   }
   // 雪停隔天（xiaodao-draw.js 種樹以前叫，trees 是等一下要種的樹）：只剩兩三成，留在樹下（陰的那邊多一點）和梯田邊
@@ -196,7 +198,7 @@
     const W = B.W, H = B.H, F = T.F, lv = T.lv, w = new Float32Array(W * H), m = new Uint8Array(W * H);
     trees.forEach(([a, b, r]) => { const R = r + 14; for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) { const i = Math.round(a + u), j = Math.round(b + v); if (i < 0 || j < 0 || i >= W || j >= H) continue; const d = Math.hypot(u - 2, (v - 2) * 1.25), q = Math.max(0, 1 - Math.max(0, d - r) / 13); if (q > w[j * W + i]) w[j * W + i] = q; } });
     for (let j = 11; j < H - 11; j++) for (let i = 11; i < W - 11; i++) { const k = j * W + i; if (F[k] <= GRASS || T.rock[k]) continue; let rim = 0; for (let t = 1; t <= 11; t++) if (lv[k - t * W] > lv[k] || lv[k - t] > lv[k] || (t < 6 && (lv[k + t * W] < lv[k] || lv[k + t] < lv[k]))) { rim = 1 - (t - 1) / 11; break; }   // 坎下面（背光）寬一點、坎上面窄一點
-      if (Math.max(w[k], rim * .8) * .62 + snowN(i, j) > .8) m[k] = 1; }
+      if (Math.max(w[k], rim * .8) * .62 + snowAt(i, j, W, H) > .8) m[k] = 1; }
     paintSnow(B, T, m, .4);
   }
   function paintSnow(B, T, m, S) {
@@ -204,7 +206,7 @@
     for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i, grass = F[k] >= .71 && !T.rock[k];
       if (!m[k]) { if (S >= 1 && grass && F[k] > .74) B.P(i, j, 'rgba(206,214,206,.38)'); if (m[k - W] && grass) B.P(i, j, 'rgba(70,96,130,.22)'); continue; }   // 露出來的草也灰一點、霜一點
       const low = !m[k + W] || !m[k + 1], up = !m[k - W] || !m[k - 1];
-      if (grass) B.P(i, j, low && !up ? GS.s : up ? GS.w : hash(i, j + 5) > .965 ? GS.s : snowN(i + 300, j) > .62 ? GS.w : GS.m);
+      if (grass) B.P(i, j, low && !up ? GS.s : up ? GS.w : hash(i, j + 5) > .965 ? GS.s : snowAt(i + 300, j, W, H) > .62 ? GS.w : GS.m);
       else B.P(i, j, !T.rock[k] ? '#f3efe4' : low && !up ? SNOW.s : hash(i, j + 5) > .93 ? SNOW.s : up ? SNOW.w : SNOW.m); }
   }
   function tree(B, a, b, r, N, K) {   // 樹：季節色；冬天有的只剩枝條；下雪時樹頂一塊雪（左上厚、右下缺口）
@@ -347,5 +349,29 @@
     if (N.weather === 'rain') { m.fillStyle = night ? 'rgba(12,18,40,.14)' : 'rgba(60,80,100,.13)'; m.fillRect(0, 0, W, H); for (let k = 0; k < 70; k++) { const a = R(k, 1) * W, b = R(k, 2) * H; m.fillStyle = night ? 'rgba(180,200,235,.4)' : 'rgba(236,245,250,.72)'; for (let q = 0; q < 7; q++) m.fillRect(Math.round(a - q / 3), Math.round(b + q), 1, 1); } }
     if (N.weather === 'snow') for (let k = 0; k < 70; k++) { m.fillStyle = night ? 'rgba(214,226,248,.85)' : '#ffffff'; const s = k % 4 === 0 ? 2 : 1; m.fillRect(Math.round(R(k, 3) * W), Math.round(R(k, 4) * H), s, s); }
     if (N.weather === 'fog') for (let k = 0; k < 4; k++) { m.fillStyle = night ? 'rgba(150,164,196,.1)' : 'rgba(240,244,244,.3)'; const y = H * (.24 + k * .06); m.fillRect(0, Math.round(y), W, Math.round(H * .05)); } }
-  root.XiaodaoNature = { today, mapleC, nightImg, pickSnow, col, rgb, img, ground, leftover, bloom, petals, lawnPetal, tree, cap, palmCap, treePal, SNOW, SEASONS, vn, weatherStill, LINES, SPR, sprite, snowman, fireflies, doorSky, doorClouds, doorTree, pineSnow, blobSnow, flatSnow, slopeSnow, faceSnow, grassSnow, doorWeather };
+  // ---------- 會飄的雪（疊在島、家門口上面的另一張透明畫布，底圖不用重畫）----------
+  // cv 透明畫布；size(寬, 高, dpr) 網頁的 px；shift(dx, dy) 鏡頭拖動時雪跟著島走；frame(現在, 晚上嗎) 畫一格
+  // 雪花大小照螢幕算（放大島的時候不會變成一大塊）、兩種大小兩種速度、左右輕輕晃；最多 100 顆
+  function snowfall(cv) {
+    const x = cv.getContext('2d'), F = []; let w = 0, h = 0, k = 1, last = 0, old = [];
+    const mod = (a, b) => ((a % b) + b) % b;
+    return {
+      get n() { return F.length; },
+      size(w2, h2, dpr) {
+        w2 = Math.round(w2); h2 = Math.round(h2); if (w2 === w && h2 === h && dpr === k) return; if (!w2 || !h2) return;
+        F.forEach(f => { f.x *= w2 / w; f.y *= h2 / h; }); w = w2; h = h2; k = dpr; cv.width = Math.round(w * k); cv.height = Math.round(h * k); old = [];
+        const n = Math.max(24, Math.min(100, Math.round(w * h / 3000)));
+        while (F.length < n) { const i = F.length, big = i % 3 === 0; F.push({ x: hash(i, 3) * w, y: hash(3, i) * h, big, v: big ? 30 + hash(i, 5) * 6 : 17 + hash(i, 5) * 5, a: big ? 5 : 3, f: .5 + hash(5, i) * .5, p: hash(i, 7) * 6.3 }); } F.length = n;
+      },
+      shift(dx, dy) { F.forEach(f => { f.x += dx; f.y += dy; }); },
+      frame(now, night) {
+        const dt = last ? Math.min(.1, (now - last) / 1000) : 0, t = now / 1000, W = w + 12, H = h + 12, s1 = Math.max(1, Math.round(1.6 * k)), s2 = Math.max(2, Math.round(2.8 * k)); last = now;
+        old.forEach(([a, b, s]) => x.clearRect(a, b, s, s)); old = []; x.fillStyle = night ? 'rgba(214,226,248,.82)' : 'rgba(255,255,255,.94)';
+        F.forEach(f => { f.y += f.v * dt; if (f.y > h + 6 && f.y < h + 9) f.x = Math.random() * w; f.x = mod(f.x + 6, W) - 6; f.y = mod(f.y + 6, H) - 6;   // 落到底從上面再來，換一個地方
+          const s = f.big ? s2 : s1, a = Math.round((f.x + Math.sin(t * f.f + f.p) * f.a) * k), b = Math.round(f.y * k); x.fillRect(a, b, s, s); old.push([a, b, s]); });
+      },
+      stop() { last = 0; },   // 停一陣子再回來：不要一下跳很遠
+    };
+  }
+  root.XiaodaoNature = { snowfall, today, mapleC, nightImg, pickSnow, col, rgb, img, ground, leftover, bloom, petals, lawnPetal, tree, cap, palmCap, treePal, SNOW, SEASONS, vn, weatherStill, LINES, SPR, sprite, snowman, fireflies, doorSky, doorClouds, doorTree, pineSnow, blobSnow, flatSnow, slopeSnow, faceSnow, grassSnow, doorWeather };
 })(window);
