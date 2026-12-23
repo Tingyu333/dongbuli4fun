@@ -1162,6 +1162,18 @@
             $('app').hidden = false;
             // ----- 存檔：試玩存在這支手機；正式（boot 是後端回來的）每做一件事都送到後端，後端照同一份規則再做一次、從真的錢包扣錢 -----
             const TRIAL_KEY = 'dongbuli-xiaodao-preview3', TRIAL_MONEY = 50000000;
+            // 試玩捷徑（2026-12-23）：?preview&house=8（1～10）直接蓋到那一階、客房和交誼廳先擺好示範家具；另外存一份，不蓋掉平常的試玩存檔
+            const TRIAL_HOUSE = PREVIEW ? Math.min(10, Number((/[?&]house=(\d+)\b/.exec(location.search) || [])[1]) || 0) : 0, TRIAL_SAVE = TRIAL_KEY + (TRIAL_HOUSE ? '-h' + TRIAL_HOUSE : '');
+            const TRIAL_ROOMS = { guest3: 'bed5 1 1 0 0,bed5 4 1 0 1,w4 3 1 0 0,table11 8 3 0 0,ws4 0 6 3 0,ws3 0 2 1 0,w6 6 0 0 0', guest4: 'bed2 0 0 0 0,store12 3 0 0 0,rug5 5 2 0 0,sofa11 5 3 3 0,sofa11 9 3 1 0,table6 7 3 1 0,plant3 10 0 0 0,table10 0 6 3 0,table16 1 6 0 0,lamp2 4 6 0 0,pic1 10 -1 0 0', hall2: 'plant8 0 0 0 0,w4 4 1 0 0', hall: 'store9 0 5 3 0,gr5 0 2 0 0', guest1: 'bed5 5 1 0 0,bed5 8 1 0 0', guest2: 'bed2 1 0 0 0,bed1 7 0 0 0', guest5: 'bed2 5 0 0 0,store12 4 0 0 0,lamp1 8 0 0 0,cp8 9 1 0 0,sofa11 0 4 3 0,store7 0 8 3 0,rug2 3 4 0 0,zs7 2 6 0 0,lamp2 9 9 0 0,plant3 8 7 0 0', gsuite: 'bed2 3 0 0 0,store12 2 0 0 0,store12 6 0 0 0,cl6 3 4 0 0,rug5 2 8 0 0,sofa3 4 7 0 0,table6 4 10 0 0,store2 0 1 3 0,plant3 0 14 0 0,lamp2 9 8 0 0', guest6: 'bed3 0 2 3 0,store12 0 1 3 0,store12 0 6 3 0,cl6 4 2 1 0,store2 7 0 0 0,rug5 3 8 0 0,sofa3 5 7 0 0,table6 5 10 0 0,sofa11 3 9 3 0,table15 4 13 0 0,plant3 0 14 0 0,lamp2 9 2 0 0,sofa11 5 1 0 0', guest7: 'bed2 5 0 0 0,store12 4 0 0 0,lamp1 8 0 0 0,cl6 5 4 0 0,store2 0 1 3 0,table10 0 4 3 0,table16 1 4 0 0,rug5 5 9 0 0,sofa4 5 8 0 0,table6 6 11 0 0,sofa8 2 11 3 0,plant3 0 14 0 0,plant10 10 13 0 0,lamp4 11 8 0 0', lounge: 'ent5 2 3 0 0,ent4 3 9 0 0,ent6 0 3 3 0,sofa4 7 11 0 0,rug5 7 11 0 0,table6 8 13 0 0,sofa11 12 12 1 0,sofa11 5 12 3 0,cny2 15 3 0 0,table11 15 8 0 0,plant3 18 14 0 0,store4 0 10 3 0,kitchen6 0 14 3 0,lamp2 18 2 0 0,music1 2 12 0 0,pic1 6 -1 0 0,pic1 12 -1 0 0' };
+            function trialHouse(n) {
+                const lv = { house: n, garage: 5, dock: 5, airfield: 5, launchpad: 3 }, st = X.fresh(), W = X.world(), isl = X.island(st), P = new Set(isl.plots);
+                for (const k in lv) X.needPlots(k, lv[k]).plots.forEach(q => P.add(q));
+                for (let q = 0; q < W.P; q++) if (!W.border[q]) P.add(q);
+                isl.plots = [...P].sort((x, y) => x - y); isl.bought = Math.max(isl.bought || 0, isl.plots.length);
+                for (const k in lv) { const it = st.items.find(t => t.key === k); if (it) it.lv = lv[k]; else st.items.push({ id: 'f-' + k, key: k, lv: lv[k], in: 'i1', at: k }); }
+                let id = 0; X.floorsOf(st).forEach(f => f.rooms.forEach(r => (TRIAL_ROOMS[r.id] || '').split(',').filter(Boolean).forEach(q => { const [key, x, y, rot, c] = q.split(' '); st.items.push({ id: 'u' + (++id), key, in: 'room:' + r.id, at: [+x, +y], rot: +rot, c: +c }); })));
+                return st;
+            }
             const VISIT = boot && boot.visit ? boot.visit : null;   // 拜訪別人的島（2026-12-05）：唯讀，不存、不送後端、不碰錢包
             const LIVE = !!boot && !VISIT;
             let hostBook = LIVE ? boot.book || null : null;   // 拜訪小島第二階段：自己島的訪客簿摘要（家門口的紅點、好想住；islandLoad 回的 book）
@@ -1383,11 +1395,11 @@
             let S, money, rent = {}, trace = {}, shift = 0, clockOff = 0, rev = 0;   // trace：被前夫摸過的設施（前夫的備份鑰匙，2026-12-07）   // rent：每個設施的金庫 { at, bank }；shift：試玩快轉了多久；clockOff：後端的時鐘 − 這支手機
             const nowMs = () => Date.now() + (LIVE ? clockOff : shift);
             function loadTrial() {
-                let d = null; try { d = JSON.parse(localStorage.getItem(TRIAL_KEY)); } catch (e) { }
-                S = X.clean(d && d.s); money = d && d.money >= 0 ? d.money : TRIAL_MONEY;
+                let d = null; try { d = JSON.parse(localStorage.getItem(TRIAL_SAVE)); } catch (e) { }
+                S = X.clean(d ? d.s : TRIAL_HOUSE ? trialHouse(TRIAL_HOUSE) : d); money = d && d.money >= 0 ? d.money : TRIAL_MONEY;
                 shift = d && d.shift > 0 ? d.shift : 0; rent = X.rentSettle(d && d.rent, S, nowMs());
             }
-            function save() { if (LIVE || VISIT) return; try { localStorage.setItem(TRIAL_KEY, JSON.stringify({ s: S, money, rent, shift })); } catch (e) { } }
+            function save() { if (LIVE || VISIT) return; try { localStorage.setItem(TRIAL_SAVE, JSON.stringify({ s: S, money, rent, shift })); } catch (e) { } }
             let synced = !(boot && boot.cached);
             if (VISIT) { S = X.clean(boot.save); money = 0; rent = {}; }
             else if (LIVE) {
@@ -1399,7 +1411,7 @@
                 $('trial').hidden = false;
                 $('addMoney').onclick = () => { money += 10000000; save(); renderTop(); refreshUI(); showToast('試玩錢包多了 1000 萬'); };
                 $('ffRent').onclick = () => { shift += 3 * 3600000; save(); renderTop(); refreshUI(); refreshTags(); showToast('時間快轉 3 小時・金庫多存了一點'); };
-                $('resetTrial').onclick = () => { try { localStorage.removeItem(TRIAL_KEY); localStorage.removeItem('dongbuli-xiaodao-share-trial'); shareUI = null; localStorage.removeItem('dongbuli-xiaodao-tut'); localStorage.removeItem('dongbuli-xiaodao-seen'); } catch (e) { } tutStep = 0; tutFlags.door = tutFlags.rent = false; loadTrial(); sel = null; closeCard(); rebuild(true); refreshTags(); showToast('島回到第一天了'); };
+                $('resetTrial').onclick = () => { try { localStorage.removeItem(TRIAL_SAVE); localStorage.removeItem('dongbuli-xiaodao-share-trial'); shareUI = null; localStorage.removeItem('dongbuli-xiaodao-tut'); localStorage.removeItem('dongbuli-xiaodao-seen'); } catch (e) { } tutStep = TRIAL_HOUSE ? TUT.length + 1 : 0; tutFlags.door = tutFlags.rent = false; loadTrial(); sel = null; closeCard(); rebuild(true); refreshTags(); showToast(TRIAL_HOUSE ? '家具擺回原本的樣子了' : '島回到第一天了'); };
             }
             // 上次的島存一份在這支手機（下次打開先畫這個）
             function cacheWrite(r) { if (r.trace) setTimeout(() => adoptTrace(r.trace), 0); if (r.key) myKey = r.key; if ('book' in r) hostBook = r.book || null; try { localStorage.setItem(CACHE_KEY, JSON.stringify({ who: whoAmI(), boot: { save: r.save, rev: r.rev, rent: r.rent || {}, now: r.now, wallet: r.wallet, ledger: r.ledger, key: myKey, book: hostBook } })); } catch (e) { } }
@@ -2162,7 +2174,7 @@
             const tutFlags = { door: false, rent: false };
             let tutStep = 0;
             try { const v = localStorage.getItem(TUT_KEY); tutStep = v === 'done' ? TUT.length + 1 : Math.max(0, Number(v) || 0); } catch (e) { }
-            if (VISIT) tutStep = TUT.length + 1;   // 作客：沒有教學（也不動這支手機記的教學進度）
+            if (VISIT || TRIAL_HOUSE) tutStep = TUT.length + 1;   // 作客：沒有教學（也不動這支手機記的教學進度）
             function tutSave() { if (VISIT) return; try { localStorage.setItem(TUT_KEY, tutStep > TUT.length ? 'done' : String(tutStep)); } catch (e) { } }
             function tutCheck() {
                 if (tutStep > TUT.length) return;
