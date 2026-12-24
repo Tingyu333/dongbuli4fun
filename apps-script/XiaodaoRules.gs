@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：4316398aeb（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '4316398aeb';
+// 版本：e112877148（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'e112877148';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -842,7 +842,7 @@ var XIAODAO_RULES_VER = '4316398aeb';
     home2: { name: '浴袍', cat: '居家・泳裝', tier: '高級', note: '27 樓的，主人還在找', cloth2: 1, shape: 'coat', price: 3500, colors: [{ n: '白', sw: '#ece9e2', d: [25,116,24,28] },{ n: '灰藍', sw: '#8fa8b8', d: [50,116,24,28] },{ n: '枯茶', sw: '#a08f7c', d: [75,116,24,28] }] },
     home3: { name: '阿嬤牌衛生衣', cat: '居家・泳裝', tier: '平價', note: '阿嬤覺得你會冷', cloth2: 1, shape: 'top', price: 500, colors: [{ n: '駝色', sw: '#d9b391', d: [100,116,24,28] },{ n: '暗紅', sw: '#8a3f4c', d: [125,116,24,28] },{ n: '灰', sw: '#a9aeb1', d: [150,116,24,28] }] },
     home4: { name: '泳褲', cat: '居家・泳裝', tier: '平價', note: '買的時候以為是平口的', cloth2: 1, shape: 'short', price: 400, colors: [{ n: '深藍', sw: '#2f4166', d: [175,116,24,28] },{ n: '亮黃', sw: '#e0b03c', d: [200,116,24,28] },{ n: '湖水綠', sw: '#3f93a6', d: [225,116,24,28] }] },
-    home5: { name: '連身泳衣', cat: '居家・泳裝', tier: '高級', note: '買了三年，還沒碰過水', cloth2: 1, shape: 'swim', price: 2200, colors: [{ n: '深藍', sw: '#2f4a78', d: [250,116,24,28] },{ n: '酒紅', sw: '#8f3a4a', d: [275,116,24,28] },{ n: '黑', sw: '#3d4246', d: [300,116,24,28] }] },
+    home5: { name: '連身泳衣', cat: '居家・泳裝', tier: '高級', note: '買了三年，還沒碰過水', cloth2: 1, shape: 'swim', price: 2200, colors: [{ n: '墨綠', sw: '#2f6650', d: [250,116,24,28] },{ n: '酒紅', sw: '#8f3a4a', d: [275,116,24,28] },{ n: '黑', sw: '#3d4246', d: [300,116,24,28] }] },
     home6: { name: '夏威夷襯衫', cat: '居家・泳裝', tier: '高級', note: '穿上去就下班了', cloth2: 1, shape: 'top', price: 2800, colors: [{ n: '海藍', sw: '#3f7fa0', d: [325,116,24,28] },{ n: '朱', sw: '#c0503e', d: [350,116,24,28] },{ n: '葉綠', sw: '#5e8a56', d: [375,116,24,28] }] },
     plush1: { name: '雞塊布偶裝', cat: '布偶裝', tier: '豪華', note: '一份六塊，這是其中一塊', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#d9a044', d: [400,116,24,28] }] },
     plush2: { name: '茱莉鴨布偶裝', cat: '布偶裝', tier: '豪華', note: '想轉頭，要整個人一起轉', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#f6f4ee', d: [425,116,24,28] }] },
@@ -946,11 +946,12 @@ var XIAODAO_RULES_VER = '4316398aeb';
   const partOf = k => CLOTH[k].part || (PART.low.includes(k) ? 'low' : PART.set.includes(k) ? 'set' : 'up');
   // 店裡分男生款、女生款（2026-12-24 使用者同意；名單是服裝設計師給的）：沒列的是都可以。只影響店裡怎麼分類，買和穿都不限制。同一件兩種穿法可以分別標（ways，空字串是都可以）
   const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9'.split(' '),
-    f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 idol4f fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 pin1 pin2 ear3'.split(' '),
+    f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 pin1 pin2 ear3'.split(' '),
     ways: { idol3: ['', 'f'], idol7: ['', 'f'] } };
   const sxOf = (k, way) => way != null && SX.ways[k] ? SX.ways[k][way] || '' : SX.m.includes(k) ? 'm' : SX.f.includes(k) ? 'f' : '';   // 'm'、'f'、''（都可以）
   // 外表全部免費。髮型、髮色、膚色、瞳色跟 xiaodao-avatar.js 的 HS、HAIRS、SKINS、IRIS、EYES 一樣；hair、skin 存的是第幾個，以後只能往後加、不能插隊。第一個不是預設，預設在 def
   const LOOK = { closed: 1, hs: ['short', 'comma', 'long', 'lowbun', 'part', 'curly', 'bob', 'bun', 'pony', 'wolf', 'fade', 'slick', 'mid', 'pixie', 'waves'], hair: 8, skin: 3, iris: ['brown', 'black', 'gray', 'blue', 'green'], eye: ['lash', 'flat'], face: ['f', 'm'], slots: 5, name: 8,
+    start: { m: { face: 'm', eye: 'flat', hs: 'part', hair: 0 }, f: { face: 'f', eye: 'lash', hs: 'waves', hair: 1 } },   // 第一次照鏡子選男生、女生，先給的樣子（髮型、髮色先照設計圖，等髮型設計師挑好的）
     def: { hs: 'waves', hair: 1, skin: 0, iris: 'brown', eye: 'lash', glam: 0, lip: 0 } };
   // 存檔兩種：{ id: 'me', key: 'me', hs, hair, skin, iris, eye, glam, lip, face, wear, acc } 現在的樣子，只有一筆；face 臉型只有 'm' 才寫，沒寫就是 'f'；
   //   { id: 'mylook-0', key: 'mylook', slot, name, hs, hair, eye, glam, lip, wear, acc } 掛起來的搭配，最多五筆（膚色、瞳色、臉型不記）
