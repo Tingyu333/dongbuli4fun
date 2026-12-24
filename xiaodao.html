@@ -39,7 +39,7 @@
     <script src="assets/xiaodao-pets.js?v=20261223a"></script>
     <script src="assets/xiaodao-iso.js?v=20261223d"></script>
     <script src="assets/xiaodao-share.js?v=20261222f"></script>
-    <script src="assets/xiaodao-door.js?v=20261225a"></script>
+    <script src="assets/xiaodao-door.js?v=20261226a"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -569,6 +569,18 @@
         .dbtns .btn { position: relative; }
         .dlike { margin: -2px 0 4px; text-align: center; font-family: 'Noto Sans TC', sans-serif; font-size: 11.5px; letter-spacing: .12em; color: #c9b9a0; }   /* 家門口標題正下方一行純文字「好想住 7」 */
         .dlike[hidden] { display: none; }
+        /* 家門口過年：右上角一張小紅紙「春聯」，點了用紙條把整副寫出來 */
+        .dny { position: absolute; right: 12px; top: 10px; z-index: 6; width: 44px; height: 68px; padding: 0; border: 0; background: none; }
+        .dny[hidden] { display: none; }
+        .dny span { display: flex; align-items: center; justify-content: center; width: 32px; height: 62px; margin: 0 auto; writing-mode: vertical-rl; background: #b33a2f; color: #fbeecb; box-shadow: inset 0 0 0 1px #d4a83c, 0 2px 6px rgba(0, 0, 0, .3); font-family: 'Noto Serif TC', serif; font-size: 15px; letter-spacing: .25em; text-indent: .25em; }
+        .rnote.ny { text-align: center; }
+        .nyset { display: grid; grid-template-columns: 52px minmax(0, 132px) 52px; grid-template-rows: auto 1fr; justify-content: center; gap: 12px 14px; margin: 4px 0 14px; font-family: 'Noto Serif TC', serif; color: #2c2c2c; }
+        .nyset p { margin: 0; background: #c2412f; box-shadow: inset 0 0 0 1px #d4a83c, inset 0 0 0 3px #c2412f, inset 0 0 0 4px rgba(212, 168, 60, .45); font-weight: 700; line-height: 1; }
+        .nyset .h { grid-column: 2; padding: 11px 0; font-size: 22px; letter-spacing: .12em; text-indent: .12em; white-space: nowrap; }
+        .nyset .v { writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; height: 238px; font-size: 25px; letter-spacing: .24em; text-indent: .24em; }
+        .nyset .l { grid-column: 1; grid-row: 1 / 3; } .nyset .r { grid-column: 3; grid-row: 1 / 3; }
+        .nyset canvas { grid-column: 2; grid-row: 2; align-self: end; width: 100%; image-rendering: pixelated; }
+        .rnote.ny .say { margin: 0; font-family: 'Noto Serif TC', serif; font-size: 13px; line-height: 1.8; letter-spacing: .06em; color: #4a4a4a; }
         .dlike b { font-weight: 700; color: #f3ead8; }
         .hdot { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #b33a2f; box-shadow: 0 0 0 1px #fcfaf8; z-index: 4; pointer-events: none; }   /* 島上的家：有新客人蓋章 */
         .hdot[hidden] { display: none; }
@@ -762,7 +774,7 @@
         <div id="door" class="room" hidden>
             <div class="rbar"><span><button type="button" id="dBack">← 回島上</button></span><b id="dName"></b><span><button type="button" class="main" id="dIn">進屋</button></span></div>
             <p id="dLike" class="dlike" hidden></p>
-            <div id="dStage" class="rstage"><canvas id="dcv" aria-label="家門口"></canvas><canvas id="dsteps" aria-hidden="true"></canvas><i id="mflag" class="mflag" hidden aria-hidden="true"><svg viewBox="0 0 10 8" shape-rendering="crispEdges"><rect width="10" height="8" fill="#5a2620"/><rect x="1" y="1" width="8" height="6" fill="#b33a2f"/><rect x="1" y="1" width="8" height="1" fill="#d65a4d"/><rect class="hl" x="1" y="1" width="8" height="1" fill="#fbf3e2"/><rect x="2" y="3" width="5" height="1" fill="#c94a3c"/></svg></i><p id="dHint" class="rhint">按下面的「進屋」進去，也可以直接點大門</p></div>
+            <div id="dStage" class="rstage"><canvas id="dcv" aria-label="家門口"></canvas><button type="button" id="dNy" class="dny" aria-label="看春聯" hidden><span>春聯</span></button><canvas id="dsteps" aria-hidden="true"></canvas><i id="mflag" class="mflag" hidden aria-hidden="true"><svg viewBox="0 0 10 8" shape-rendering="crispEdges"><rect width="10" height="8" fill="#5a2620"/><rect x="1" y="1" width="8" height="6" fill="#b33a2f"/><rect x="1" y="1" width="8" height="1" fill="#d65a4d"/><rect class="hl" x="1" y="1" width="8" height="1" fill="#fbf3e2"/><rect x="2" y="3" width="5" height="1" fill="#c94a3c"/></svg></i><p id="dHint" class="rhint">按下面的「進屋」進去，也可以直接點大門</p></div>
             <div class="rpanel"><div class="dbtns" id="dBtns"><button type="button" class="btn" data-d="vbook" hidden>訪客簿<i class="rdot" hidden></i></button><button type="button" class="btn" data-d="mail" hidden>信箱</button><button type="button" class="btn" data-d="diary">小日記</button><button type="button" class="btn main" data-d="door">進屋</button></div></div>
         </div>
 
@@ -971,6 +983,9 @@
         X.PET.closed = PETS_ON ? 0 : 1;
         const NATURE_ON = true;   // 四季、天氣、積雪、會飄的雪、半個雪人：2026-12-23 上線（使用者「下雪可以上線」）；改 false 就下架（純畫面，後端不用改）；畫法 assets/xiaodao-nature.js
         const NATURE2_ON = NATURE_ON && (PREVIEW || BETA);   // 雨絲、霧、雲影、換季那天的一句話、比較省的下雪（2026-12-24）：還沒上線，只有試玩看得到。使用者說「上線」改成 NATURE_ON。關著的時候雨天、霧天只有天色變暗，跟以前一顆不差
+        // 家門口過年（2026-12-24，還沒上線）：春聯、燈籠、金桔、鞭炮，除夕前兩週到元宵自動出現（檔期照新春家具），不用買、不進存檔、後端不用改；畫法和字在 assets/xiaodao-newyear.js，檔期內才載
+        //   要看：?preview&newyear&day=2027-02-05；使用者說「上線」改成 true，要下架改回 false
+        const NEWYEAR_ON = PREVIEW && /[?&]newyear\b/.test(location.search), NEWYEAR_VER = '20261224a';
         let NAT_AT = null;   // 試玩假裝是哪一天（&season= 節慶、&day=），平常 null＝今天
         const CLOTH2_ON = PREVIEW || BETA;   // 第二批衣服 20 款（2026-12-23 接進來，rules 裡 cloth2: 1）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 CLOTH2_OPEN 一起改
         if (!CLOTH2_ON) X.CLOTH_KEYS.forEach(k => { if (X.CLOTH[k].cloth2) X.CLOTH[k].closed = 1; });
@@ -2695,12 +2710,28 @@
             if (window.IntersectionObserver) ['rcv', 'dcv'].forEach(id => new IntersectionObserver(es => { koiVis[id] = es[es.length - 1].isIntersecting; koiStart(); }).observe($(id)));
             document.addEventListener('visibilitychange', () => { if (document.hidden) koiStop(); else koiStart(); });
             function closeDoor() { doorKoi = null; koiStop(); doorOn = false; $('door').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
+            // ----- 家門口過年（2026-12-24）：今天是過年第幾天（初一 0、除夕 -1、元宵 14），不在檔期 null；檔期內才載畫法 -----
+            let nyJs = null, nySpots = null;
+            function nyDay() {
+                if (!NEWYEAR_ON || !X.cnyYear(natNow())) return null; if (window.XiaodaoNewyear) return XiaodaoNewyear.dayOf(X, natNow());
+                if (!nyJs) { nyJs = document.createElement('script'); nyJs.src = 'assets/xiaodao-newyear.js?v=' + NEWYEAR_VER; nyJs.onload = () => { if (doorOn) renderDoor(); }; nyJs.onerror = () => { nyJs.remove(); setTimeout(() => { nyJs = null; }, 20000); }; document.head.appendChild(nyJs); } return null;
+            }
+            setTimeout(nyDay, 1500);   // 檔期內先載好，第一次按「回家」就看得到
+            function openCouplet() {   // 整副春聯：上聯在左、下聯在右、橫批從左讀到右（文組妹妹：照現在的讀法，才不會讀反）
+                const lv = X.level(S, 'house'), d = nyDay(), c = d != null && XiaodaoNewyear.COUPLET[lv]; if (!c || $('door').querySelector('.rnote')) return;
+                const dim = document.createElement('div'), box = document.createElement('div'); dim.className = 'rdim'; box.className = 'rnote ny';
+                box.innerHTML = `<div class="nyset" role="img" aria-label="上聯：${c[0]}。下聯：${c[1]}。橫批：${c[2]}。"><p class="v l">${c[0]}</p><p class="h">${c[2]}</p><p class="v r">${c[1]}</p></div><p class="say">${XiaodaoNewyear.LINE(d)}</p><button type="button" class="ok">好</button>`;
+                if (dspots && dspots.door) { const r = dspots.door, z = $('dcv').width / Math.round($('dcv').width / 4), w = 66, h = 78, [ox, oy] = XiaodaoNewyear.LOOK[lv] || [0, 0], sx = Math.max(0, r[0] + r[2] / 2 - w / 2 + ox), sy = Math.max(0, r[1] + r[3] / 2 - h * .45 + oy), k = document.createElement('canvas'); k.width = w * 4; k.height = h * 4; const g = k.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage($('dcv'), sx * z, sy * z, w * z, h * z, 0, 0, w * 4, h * 4); box.querySelector('.nyset').appendChild(k); }   // 中間放門口的特寫
+                const close = () => { dim.remove(); box.remove(); }; dim.onclick = close; box.querySelector('.ok').onclick = close; $('door').appendChild(dim); $('door').appendChild(box);
+            }
+            $('dNy').onclick = openCouplet;
             function renderDoor(pop) {
                 if (!doorOn) return;
                 const lv = X.level(S, 'house'), st = $('dStage').getBoundingClientRect(), info = XiaodaoDoor.SPEC[lv];
                 $('dName').textContent = X.FAC.house.levels[lv - 1];
-                const o = XiaodaoDoor.render(lv, { nature: nature(), n2: NATURE2_ON, canvas: $('dcv'), z: 4, night: isNight(), koi: KOI_ANIM ? 'anim' : undefined, clothes: myClothes(), mail: VISIT_ON && !VISIT ? cardUnseen() > 0 : false, flag: VISIT_ON ? (VISIT ? guestFlag : cardUnseen() > 0) : undefined, guests: XiaodaoDoor.todayGuests(), walker: stampWallList()[0] || null, guestBoat: !!VISIT });   // walker：玖、拾步道上的朋友；guestBoat：作客那天繫船平台多靠一艘客人的船（2026-12-18）   // 信箱：有新的明信片，小旗子豎起來、投信口露出一角信（第三階段）   // 白天隨機來兩三個角色，晚上回家
+                const o = XiaodaoDoor.render(lv, { nature: nature(), n2: NATURE2_ON, canvas: $('dcv'), z: 4, night: isNight(), koi: KOI_ANIM ? 'anim' : undefined, clothes: myClothes(), mail: VISIT_ON && !VISIT ? cardUnseen() > 0 : false, flag: VISIT_ON ? (VISIT ? guestFlag : cardUnseen() > 0) : undefined, guests: XiaodaoDoor.todayGuests(), walker: stampWallList()[0] || null, guestBoat: !!VISIT, cny: nyDay() });   // walker：玖、拾步道上的朋友；guestBoat：作客那天繫船平台多靠一艘客人的船（2026-12-18）   // 信箱：有新的明信片，小旗子豎起來、投信口露出一角信（第三階段）   // 白天隨機來兩三個角色，晚上回家
                 doorKoi = o.koiAnim || null; koiStart();
+                nySpots = o.ny || null; $('dNy').hidden = !o.ny;
                 dspots = o.spots; dguests = o.guests || []; dscale = Math.min((st.width - 8) / o.W, (st.height - 24) / o.H);
                 $('dcv').style.width = Math.round(o.W * dscale) + 'px'; $('dcv').style.height = Math.round(o.H * dscale) + 'px';
                 if (NATURE_ON) placeDoorSnow();
@@ -2852,7 +2883,8 @@
                 if (gq) { const L = XiaodaoDoor.GUEST_SAY[gq.k]; showToast(`${XiaodaoDoor.GUEST_NAME[gq.k]}：「${L[Math.floor(Math.random() * L.length)].replace(/。$/, '')}」`); return; }
                 const hitK = (VISIT ? (VISIT_ON ? ['door', 'mail'] : ['door']) : VISIT_ON ? ['door', 'diary', 'mail'] : ['door', 'diary']).find(k => { const r = dspots[k]; return r && px >= r[0] - 4 && px <= r[0] + r[2] + 4 && py >= r[1] - 4 && py <= r[1] + r[3] + 4; });
                 if (hitK) { doorDo(hitK); return; }
-                if (doorC) { const k = doorC.d.hit(px, py, dscale); if (k) showToast(doorC.d.tap(k)); }   // 小動物：門、信箱、小日記、客人都沒點到才輪到牠
+                if (doorC) { const k = doorC.d.hit(px, py, dscale); if (k) { showToast(doorC.d.tap(k)); return; } }   // 小動物：門、信箱、小日記、客人都沒點到才輪到牠
+                if (nySpots && nySpots.some(r => px >= r[0] - 2 && px <= r[0] + r[2] + 2 && py >= r[1] - 2 && py <= r[1] + r[3] + 2)) openCouplet();   // 過年的燈籠、金桔、鞭炮：看整副春聯
             });
             new ResizeObserver(() => { if (doorOn) renderDoor(); }).observe($('dStage'));
 
