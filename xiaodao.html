@@ -30,7 +30,7 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261224h"></script>
+    <script src="assets/xiaodao-rules.js?v=20261224i"></script>
     <script src="assets/xiaodao-nature.js?v=20261225a"></script>
     <script src="assets/xiaodao-draw.js?v=20261223d"></script>
     <script src="assets/xiaodao-fx.js?v=20261225a"></script>
@@ -2703,7 +2703,7 @@
             function meOpt() {
                 const m = MIRROR_ON && X.meOf(S); if (!m) return null; const A = window.XiaodaoAvatar;
                 if (!A || !window.XiaodaoMe) { if (!meP) meP = (async () => { if (!A) await mirJs('xiaodao-avatar'); if (!window.XiaodaoMe) await mirJs('xiaodao-me'); })().then(() => { if (roomOn && rmode === 'view') renderRoom(); }, () => { meP = null; }); return null; }
-                return { who: { hs: m.hs, hair: A.HAIRS[m.hair], skin: A.SKINS[m.skin], iris: m.iris, eye: m.eye, glam: m.glam, lip: m.lip, acc: m.acc || {} }, wear: m.wear.set ? { set: X.drawOf(m.wear.set) } : m.wear, items: S.items, visit: !!VISIT, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, mirrorAt: meMirrorAt, keep: meW };
+                return { who: { hs: m.hs, hair: A.HAIRS[m.hair], skin: A.SKINS[m.skin], iris: m.iris, eye: m.eye, glam: m.glam, lip: m.lip, face: m.face || 'f', acc: m.acc || {} }, wear: m.wear.set ? { set: X.drawOf(m.wear.set) } : m.wear, items: S.items, visit: !!VISIT, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, mirrorAt: meMirrorAt, keep: meW };
             }
             const meName = () => VISIT ? esc(VISIT.name || '島主') : '我', meSay = w => staffBubble(w, meName(), XiaodaoMe.talk(w));
             const faceOf = (w, mood) => w.me ? XiaodaoMe.face(w.who, w.bed ? XiaodaoMe.sleepWear(w.items, w.wear) : w.wear, w.bed ? 'close' : mood) : XiaodaoStaff.portrait(w.key, w.c, 1, mood);   // 自己的小人睡著：閉著眼、穿睡衣
@@ -2758,7 +2758,7 @@
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20261224k', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20261224l', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {

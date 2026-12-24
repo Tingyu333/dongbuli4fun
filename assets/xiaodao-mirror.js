@@ -29,11 +29,11 @@
     let x0 = 99, x1 = -99, y0 = 99, y1 = -99; for (const [x, y] of px) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { w: x1 - x0 + 1, h: y1 - y0 + 1, px, a: -x0, b: -y0 };
   }
   const toCv = (w, h, d) => { const c = blank(w, h); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buffer), w, h), 0, 0); return c; };
-  const who = l => ({ hs: l.hs, hair: A.HAIRS[l.hair], skin: A.SKINS[l.skin], iris: l.iris, eye: l.eye, glam: l.glam, lip: l.lip, acc: l.acc }), wearFor = w => w.set ? { set: X.drawOf(w.set) } : w;
-  const ak = l => l.acc && Object.keys(l.acc).length ? J(l.acc) : '', lk = l => [l.hs, l.hair, l.skin, l.iris, l.eye, l.glam, l.lip].join('.') + ak(l);
+  const who = l => ({ hs: l.hs, hair: A.HAIRS[l.hair], skin: A.SKINS[l.skin], iris: l.iris, eye: l.eye, glam: l.glam, lip: l.lip, face: l.face || 'f', acc: l.acc }), wearFor = w => w.set ? { set: X.drawOf(w.set) } : w;
+  const ak = l => l.acc && Object.keys(l.acc).length ? J(l.acc) : '', lk = l => [l.hs, l.hair, l.skin, l.iris, l.eye, l.glam, l.lip, l.face || 'f'].join('.') + ak(l);
   const face = (l, w, mood = 'normal') => ({ id: 'f' + lk(l) + J(w) + mood, w: 64, h: 64, f: 'portrait', q: [who(l), wearFor(w), mood], a: 0, b: 0 });
   const eyes = l => ({ id: 'e' + lk({ ...l, acc: null }), w: 40, h: 14, f: 'portrait', q: [who({ ...l, acc: null }), {}, 'normal'], a: -12, b: -22 });
-  const fig = (l, w, o = {}) => ({ id: 'b' + [l.hs, l.hair, l.skin, l.iris].join('.') + ak(l) + J(w) + (o.dir || 0) + (o.sit ? 's' : ''), w: 34, h: 46, f: 'pixels', q: [who(l), wearFor(w), { dir: o.dir || 0, sit: !!o.sit }], a: 17, b: 44 });   // 左右各 17 顆：背著包包最寬 16 顆
+  const fig = (l, w, o = {}) => ({ id: 'b' + [l.hs, l.hair, l.skin, l.iris, l.face || 'f'].join('.') + ak(l) + J(w) + (o.dir || 0) + (o.sit ? 's' : ''), w: 34, h: 46, f: 'pixels', q: [who(l), wearFor(w), { dir: o.dir || 0, sit: !!o.sit }], a: 17, b: 44 });   // 左右各 17 顆：背著包包最寬 16 顆
   const icon = (k, c, box) => ({ id: 'i' + k + '.' + c, w: 1, h: 1, f: 'cut', q: [k, c, X.ACC[k].slot], box });   // 大小畫好才知道，放進 box 見方的格子
   const have = p => { const c = art.get(p.id); if (c) { art.delete(p.id); art.set(p.id, c); } return c; }, keep1 = (id, c) => { art.set(id, c); if (art.size > 420) art.delete(art.keys().next().value); return c; };
   const make = p => { let c = have(p); if (!c) { const r = p.f === 'cut' ? cut(A, ...p.q) : { w: p.w, h: p.h, px: A[p.f](...p.q), a: p.a, b: p.b }; c = keep1(p.id, toCv(r.w, r.h, raster(r.w, r.h, r.px, r.a, r.b))); } return c; };
@@ -65,7 +65,7 @@
   const $ = q => el.querySelector(q), pan = () => $('.pan'), S = () => host.S(), fmt = n => host.fmt(n);
   const me = () => { const m = X.meOf(S()); return m || { ...X.LOOK.def, wear: {} }; }, cur = () => tryW || me().wear, own = v => X.hasCloth(S(), v[0], v[1]), curA = () => tryA || me().acc || {}, ownA = v => v[0] === 'off' || X.hasAcc(S(), v[0], v[1]), dressed = () => ({ ...me(), acc: curA() });
   const unpaid = () => (tryW ? PARTS.filter(p => tryW[p] && !own(tryW[p])).map(p => tryW[p]) : []).concat(tryA ? X.ACC_SLOTS.filter(p => tryA[p] && !ownA(tryA[p])).map(p => tryA[p]) : []), cost = v => X.ACC[v[0]] ? X.ACC[v[0]].price : price(v[0]);   // 還沒買的：衣服、配件一起算
-  const plain = m => { const o = { hs: m.hs, hair: m.hair, skin: m.skin, iris: m.iris, eye: m.eye, glam: m.glam, lip: m.lip, wear: copy(m.wear), acc: copy(m.acc || {}) }; return o; };   // acc 一定要送：沒送的話後端當成舊網頁、留著原本戴的
+  const plain = m => { const o = { hs: m.hs, hair: m.hair, skin: m.skin, iris: m.iris, eye: m.eye, glam: m.glam, lip: m.lip, face: m.face || 'f', wear: copy(m.wear), acc: copy(m.acc || {}) }; return o; };   // acc、face 一定要送：沒送的話後端當成舊網頁、留著原本的
   const put = (w, k, c, way) => { const p = X.partOf(k); if (p === 'set') return { set: way ? [k, c, way] : [k, c] }; const o = w.set ? {} : { ...w }; o[p] = [k, c]; return o; };
   const send = m => { const r = host.act({ t: 'me', ...m }); if (r) touched = true; return r; };
   const change = q => { const m = plain(me()); if (send({ ...m, ...q })) { undo.push(m); if (undo.length > 20) undo.shift(); } };   // 每改一下就存好，另外記一步給「上一步」

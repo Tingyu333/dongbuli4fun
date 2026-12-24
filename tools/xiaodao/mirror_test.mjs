@@ -28,7 +28,7 @@ ok('每件衣服都有位置', X.CLOTH_KEYS.concat(X.MIRROR_KEYS).every(k => ['s
 ok('畫的代號：學院風百褶裙、團服短褲、滑下來', J(X.drawOf(['idol3', 2, 1])) === '["idol3b",2,0]' && J(X.drawOf(['idol7', 4, 1])) === '["idol7f",4,0]' && J(X.drawOf(['fit5', 1, 1])) === '["fit5",1,1]' && J(X.drawOf(['idol3', 0])) === '["idol3",0,0]');
 
 const accArt = { ...A.BODY_ACC, ...A.ACC }, noArt = X.ACC_KEYS.filter(k => !accArt[k]);   // 配件：一樣，小人檔有了才比
-X.ACC_KEYS.filter(k => accArt[k]).forEach(k => ok(`配件 ${k} 位置、名字、說明、顏色一樣`, J([accArt[k].slot, accArt[k].name, accArt[k].note.replace('旁邊掛的平安符', '包包上掛著平安符'), accArt[k].colors.map(c => [c.n, c.sw])]) === J([X.ACC[k].slot, X.ACC[k].name, X.ACC[k].note, X.ACC[k].colors.map(c => [c.n, c.sw])])));
+X.ACC_KEYS.filter(k => accArt[k]).forEach(k => ok(`配件 ${k} 位置、名字、說明、顏色一樣`, J([accArt[k].slot, accArt[k].name, accArt[k].note, accArt[k].colors.map(c => [c.n, c.sw])]) === J([X.ACC[k].slot, X.ACC[k].name, X.ACC[k].note, X.ACC[k].colors.map(c => [c.n, c.sw])])));
 ok('配件 25 樣，小人檔沒有多出來的', X.ACC_KEYS.length === 25 && Object.keys(accArt).every(k => X.ACC[k]) && X.ACC_SLOTS.length === 7 && X.ACC_KEYS.every(k => X.ACC_SLOTS.includes(X.ACC[k].slot)));
 const tierOf = p => p >= 60000 ? '特別款' : p >= 20000 ? '豪華' : p >= 2000 ? '高級' : '平價';
 ok('價錢都在 MIRROR_PRICE，一個不多一個不少，等級跟價錢對得上', J(Object.keys(X.MIRROR_PRICE).sort()) === J(X.MIRROR_KEYS.concat(X.ACC_KEYS).sort()) && X.MIRROR_KEYS.every(k => X.CLOTH[k].price === X.MIRROR_PRICE[k] && X.CLOTH[k].tier === tierOf(X.CLOTH[k].price)) && X.ACC_KEYS.every(k => X.ACC[k].price === X.MIRROR_PRICE[k] && X.ACC[k].tier === tierOf(X.ACC[k].price)));
@@ -103,6 +103,16 @@ wr({ set: ['fit5', 2, 1] }); r = go({ t: 'sellc', k: 'fit5', c: 2 }); ok('整套
   ok('以後的新代號不算身價、不會壞', X.worth(ld([{ key: 'accs', own: ['zz9.1'] }])) === X.worth(X.fresh()));
   ok('身上戴著沒有的：拿下來（不管排在前面後面）', J(X.meOf(ld([{ key: 'me', acc: { hat: ['hat1', 0], ear: ['ear1', 0], neck: 5 } }, { key: 'accs', own: ['hat1.0'] }])).acc) === '{"hat":["hat1",0]}');
   ok('沒有配件的舊存檔：讀進來一字不差', (() => { const o = X.clean(ld([{ key: 'top6', c: 2, in: 'depot', qty: 1 }, { key: 'me', wear: { up: ['top6', 2] } }, { key: 'mylook', slot: 0, name: 'a', wear: {} }])); return !/acc/.test(J(o)) && J(X.clean(copy(o))) === J(o); })()); }
+
+// ---- 臉型、男生款女生款 ----
+{ s = X.fresh(); const f = () => X.meOf(s).face; go({ t: 'me', hs: 'fade' }); ok('臉型沒送：當 f，存檔不多寫一格（舊存檔一字不差）', !('face' in X.meOf(s)));
+  ok('選男生', go({ t: 'me', hs: 'fade', face: 'm' }).ok && f() === 'm'); ok('沒送臉型（舊網頁換頭髮）：留著', go({ t: 'me', hs: 'bob' }).ok && f() === 'm' && go({ t: 'me', hs: 'bob', face: null }).ok && f() === 'm');
+  go({ t: 'looksave', slot: 0 }); ok('掛起來的不記臉型', !('face' in X.looksOf(s)[0])); ok('換回女生', go({ t: 'me', hs: 'bob', face: 'f' }).ok && !('face' in X.meOf(s)));
+  for (const v of ['x', 'M', '', 0, 1, true, ['m'], {}, 'constructor']) { const b = J(s); ok('臉型只收兩個值 ' + J(v), !go({ t: 'me', hs: 'bob', face: v }).ok && J(s) === b); }
+  ok('壞掉的存檔：怪的臉型拿掉', !('face' in X.meOf(X.clean({ v: 1, items: X.fresh().items.concat({ key: 'me', face: 'zz' }) }))) && X.meOf(X.clean({ v: 1, items: X.fresh().items.concat({ key: 'me', face: 'm' }) })).face === 'm');
+  const all = X.CLOTH_KEYS.concat(X.MIRROR_KEYS, X.ACC_KEYS); ok('男女名單：代號都有、沒有同時在兩邊、穿法數量對', X.SX.m.concat(X.SX.f).every(k => all.includes(k)) && !X.SX.m.some(k => X.SX.f.includes(k)) && Object.entries(X.SX.ways).every(([k, w]) => X.CLOTH[k].ways.length === w.length && w.every(q => ['', 'm', 'f'].includes(q))));
+  ok('同一件兩種穿法分別標', X.sxOf('idol3') === '' && X.sxOf('idol3', 0) === '' && X.sxOf('idol3', 1) === 'f' && X.sxOf('home4') === 'm' && X.sxOf('fit5', 1) === 'f' && X.sxOf('top1') === '');
+  { const b = X.apply(X.fresh(), { t: 'buyc', k: 'fit3', c: 0 }, 1e9).state; ok('標籤不擋買和穿：男生臉穿女生款', X.apply(b, { t: 'me', face: 'm', wear: { set: ['fit3', 0] } }, 0).ok); } }
 
 // ---- 第二批（cloth2）：兩個開關都開才買得到 ----
 { const two = X.CLOTH_KEYS.filter(k => X.CLOTH[k].cloth2), was = two.map(k => X.CLOTH[k].closed), at = { xmas: '2026-12-24T12:00:00+08:00', cny: '2027-02-06T12:00:00+08:00' }, day = k => X.setNow(new Date(at[X.CLOTH[k].season] || at.xmas).getTime()), set = v => two.forEach(k => { X.CLOTH[k].closed = v; }), buy = k => { day(k); return X.apply(X.fresh(), { t: 'buyc', k, c: 0 }, 1e9); };
