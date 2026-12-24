@@ -111,6 +111,7 @@ wr({ set: ['fit5', 2, 1] }); r = go({ t: 'sellc', k: 'fit5', c: 2 }); ok('整套
   for (const v of ['x', 'M', '', 0, 1, true, ['m'], {}, 'constructor']) { const b = J(s); ok('臉型只收兩個值 ' + J(v), !go({ t: 'me', hs: 'bob', face: v }).ok && J(s) === b); }
   ok('壞掉的存檔：怪的臉型拿掉', !('face' in X.meOf(X.clean({ v: 1, items: X.fresh().items.concat({ key: 'me', face: 'zz' }) }))) && X.meOf(X.clean({ v: 1, items: X.fresh().items.concat({ key: 'me', face: 'm' }) })).face === 'm');
   const all = X.CLOTH_KEYS.concat(X.MIRROR_KEYS, X.ACC_KEYS); ok('男女名單：代號都有、沒有同時在兩邊、穿法數量對', X.SX.m.concat(X.SX.f).every(k => all.includes(k)) && !X.SX.m.some(k => X.SX.f.includes(k)) && Object.entries(X.SX.ways).every(([k, w]) => X.CLOTH[k].ways.length === w.length && w.every(q => ['', 'm', 'f'].includes(q))));
+  ok('第一次的兩個開場樣子：送得進去、存下來一樣', ['m', 'f'].every(k => { const r = X.apply(X.fresh(), { t: 'me', wear: {}, ...X.LOOK.start[k] }, 0), m = X.meOf(r.state); return Object.entries(X.LOOK.start[k]).every(([a, v]) => (m[a] || (a === 'face' ? 'f' : m[a])) === v); }) && X.LOOK.start.m.eye === 'flat' && X.LOOK.start.m.hs === 'short' && A.HAIRS[X.LOOK.start.m.hair] === '#4f4a55' && A.HAIRS[X.LOOK.start.f.hair] === '#6b4a3a');
   ok('同一件兩種穿法分別標', X.sxOf('idol3') === '' && X.sxOf('idol3', 0) === '' && X.sxOf('idol3', 1) === 'f' && X.sxOf('home4') === 'm' && X.sxOf('fit5', 1) === 'f' && X.sxOf('top1') === '');
   { const b = X.apply(X.fresh(), { t: 'buyc', k: 'fit3', c: 0 }, 1e9).state; ok('標籤不擋買和穿：男生臉穿女生款', X.apply(b, { t: 'me', face: 'm', wear: { set: ['fit3', 0] } }, 0).ok); } }
 

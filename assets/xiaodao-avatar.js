@@ -1,6 +1,7 @@
 // 玩家自己的小人（2026-12-23 定案：大頭照用「簡單」那張臉、開口笑，身形跟雇員一樣高；還沒接頁面、還沒進規則）
 // XiaodaoAvatar.pixels(who, wear, { dir, step, sit }) → [[dx, dy, 顏色, 0], ...]，腳底中間是 (0, 0)，跟雇員（xiaodao-staff.js）同一種格式，畫雇員的那支可以直接畫
 //   who：{ hs: 髮型, hair: 髮色, skin: 膚色, iris: 瞳色, acc: 配件 }（髮型不分男女，誰都能選）；
+//     face：'m' 男生的臉，沒寫（或 'f'）是原本的臉；只有大頭照不一樣，房間裡的小人一樣。衣服、髮型、配件不分，誰都能穿
 //     acc：{ neck: ['sc1', 0], bag: ['bg1', 2], hand: ['um1', 1] } 脖子、包包、手上各一樣，每格放 [代號, 第幾色]，沒戴就不寫（名字、價錢在 BODY_ACC 表）。存檔照這個樣子存
 //     頭上四格：hat 帽子、pin 髮飾、glass 眼鏡、ear 耳環，一樣放 [代號, 第幾色]（名字、價錢在 ACC 表）；hat: ['off'] 是把衣服自己附的帽子拿下來。帽子和髮飾同時有只畫帽子；accHint 會說哪些搭配看不到
 //   wear：{ up: ['top6', 2], low: ['bottom3', 2] } 上身、下身自己配（只給一半，另一半穿家裡那套的）；{ set: ['fit5', 2, 1] } 整套 [代號, 第幾色, 第幾種穿法]（有寫 ways 的才有第二種）；{} 家裡那套（洗舊的素色 T、牛仔短褲、拖鞋）。存檔照這個樣子存
@@ -755,7 +756,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
 
   function pixels(who, wear, o = {}) {
     if (o.act && who.acc) who = actAcc(who, o.act);
-    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
+    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
     const C = noDup(W.C, who), wh = who; who = underHat(C, who); const AC = C.plush ? [] : bodyAcc(who), front = dir < 2 || !!(C.plush && o.act === 'sleep'), flip = dir === 1 || dir === 2, cells = new Map(), key = (x, y) => y * 64 + x + 1000, skin = who.skin, K = skinOf(skin), plush = C.plush;
     const put = (x, y, part, c0, fx, ol) => { if (c0 === NONE) return; const c = c0 === SKINC ? skin : c0 === SKIND ? K.k : c0; return cells.set(key(x + XO, y), { x: x + XO, y, part, c, fx: !!fx, ol }); }, get = (x, y) => cells.get(key(x + XO, y)), fd = v => flip ? -v : v;   // 身體用畫面座標；只有「朝哪邊」的東西（頭、腳尖、跨步）先翻
     let XO = 0;   // 坐著的時候：上半身往後（坐在椅面上）、小腿往前，中間大腿斜斜接起來
@@ -819,12 +820,14 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       const deck = { front, sit, f: front ? fd(-1) : 0, sway: step % 2 ? fd(1) : 0, b: fd(1), px: (x, y, c) => put(CX + x, ty(y), 'deck', c), thin: (x, y, c) => { put(CX + x, ty(y), 'deck', c, 1); get(CX + x, ty(y)).nl = 1; } }; if (C.hind) C.hind(deck);
       for (let v = 0; v <= n; v++) { const w = half(v); for (let x = CX - w; x <= CX + w; x++) put(x, ty(top + v), 'plush', crumb(x, top + v)); }
       [0, 1].forEach(k => { for (let v = 0; v < 6; v++) for (let u = 0; u < 3; u++) { if ((v === 0 || v === 5) && u === (k ? 2 : 0)) continue; put(k ? CX + R + u : CX - R - u, ty(15) + v + (step % 2 && k === (step === 1 ? 0 : 1) ? -1 : 0), 'arm' + k, nug ? crumb(u * 7 + k, v + 30) : v > 5 - C.pawN ? C.paw : p); } });
-      if (front) { const fcx = fd(-1), hx = fd(-.5), inn = (x, y, a = 3.9, b = 5.6) => ((x - hx) / a) ** 2 + ((y - 6.8) / b) ** 2 <= 1, HC = hairOf(who.hair);   // 臉洞：長長的橢圓，露出額頭和下巴；裡面就是玩家自己的瀏海，不要壓到眼睛，才不會像小孩
-        for (let y = 0; y < 15; y++) for (let x = -8; x <= 8; x++) if (inn(x, y) && y > 9 && Math.abs(x - hx) > 2) put(CX + x, ty(y), 'rim', sh(C.rim || mix(p, '#fff2cc', .5), -.2), 1); else if (inn(x, y)) put(CX + x, ty(y), y < 5 ? 'hair' : 'neck0', y < 5 ? HC.d : mix(K.k, K.o, y > 9 ? .5 : .12), 1); else if (inn(x, y, 5, 6.4)) put(CX + x, ty(y), 'rim', C.rim || mix(p, '#fff2cc', .5), 1);   // 洞口一圈亮一點的邊；下巴下面是影子
-        const flat = HAIR[who.hs].flat;
-        headCells(who, true, flip, inn).forEach(q => put(CX + q.x, ty(q.y), q.part, flat && q.part === 'hair' ? (q.x + q.y) % 2 ? HC.d : mix(HC.d, HC.g, .35) : q.c, 1));   // 寸頭深兩階，不然淺膚色時像光頭
+      if (front) { const fcx = fd(-1), hx = fd(-.5), inn = (x, y, a = 3.9, b = 5.6) => ((x - hx) / a) ** 2 + ((y - 6.8) / b) ** 2 <= 1, HC = hairOf(who.hair), flat = HAIR[who.hs].flat;   // 臉洞：長長的橢圓，露出額頭和下巴；裡面就是玩家自己的瀏海，不要壓到眼睛，才不會像小孩
+        // 髮色跟衣服的主色、斑點太接近：整頂頭髮換成同色系、比最深的那個再深一階（也要比臉深），縮小才看得到頭髮。所有布偶裝、髮型、髮色都走這一條
+        const far = (a, b) => { const u = hex(a), v = hex(b); return Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2]); }, used = flat ? [HC.d, mix(HC.d, HC.g, .35)] : [HC.h, HC.g], close = (nug ? [p, sh(p, -.18), sh(p, .4), sh(p, -.24)] : [p, sh(p, -.18)]).filter(c => used.some(q => far(q, c) < 33));   // -.18 是衣服暗的那一側
+        const deepTo = close.length && Math.min(...close.map(lum), nug ? lum(sh(p, -.24)) : 999, lum(K.k)) * .76, top0 = lum(used[flat ? 1 : 0]), hr = c => { if (!close.length) return c; const [R0, G0, B0] = hex(HC.d), b = R0 > G0 && G0 > B0 ? mix(HC.d, '#7a3c14', .5) : HC.d, a = hex(b), t = Math.max(54, deepTo * Math.max(.78, Math.min(1.16, lum(c) / top0))); return toHex(a.map(v => v * t / lum(b))); };   // 棕、金這類暖色往咖啡走，不然變橄欖綠
+        for (let y = 0; y < 15; y++) for (let x = -8; x <= 8; x++) if (inn(x, y) && y > 9 && Math.abs(x - hx) > 2) put(CX + x, ty(y), 'rim', sh(C.rim || mix(p, '#fff2cc', .5), -.2), 1); else if (inn(x, y)) put(CX + x, ty(y), y < 5 ? 'hair' : 'neck0', y < 5 ? hr(HC.d) : mix(K.k, K.o, y > 9 ? .5 : .12), 1); else if (inn(x, y, 5, 6.4)) put(CX + x, ty(y), 'rim', C.rim || mix(p, '#fff2cc', .5), 1);   // 洞口一圈亮一點的邊；下巴下面是影子
+        headCells(who, true, flip, inn).forEach(q => put(CX + q.x, ty(q.y), q.part, q.part !== 'hair' ? q.c : hr(flat ? (q.x + q.y) % 2 ? HC.d : mix(HC.d, HC.g, .35) : q.c), 1));   // 寸頭深兩階，不然淺膚色時像光頭
         const tight = Math.abs(lum(who.hair) - lum(K.b)) < 60;   // 臉的兩側各一格頭髮，從額頭到耳朵（每一款髮型都有；寸頭只有短短的鬢角）：沒有的話臉會圓一圈，像小嬰兒
-        for (let y = 3; y < 10; y++) [0, 1].forEach(k => { const x = fd(y < 5 ? k ? 2 : -3 : k ? 3 : -4), q = get(CX + x, ty(y)), low = y > (flat ? 5 : 7); if (!q || q.part === 'rim' || q.part === 'hair' && !low) return; if (low) { if (q.part !== 'hair') put(CX + x, ty(y), 'neck0', mix(K.k, K.o, .5), 1); } else put(CX + x, ty(y), 'hair', flat ? mix(HC.d, K.k, y > 4 ? .1 : 0) : tight || y === 7 ? HC.d : k ? HC.g : HC.h, 1); });
+        for (let y = 3; y < 10; y++) [0, 1].forEach(k => { const x = fd(y < 5 ? k ? 2 : -3 : k ? 3 : -4), q = get(CX + x, ty(y)), low = y > (flat ? 5 : 7); if (!q || q.part === 'rim' || q.part === 'hair' && !low) return; if (low) { if (q.part !== 'hair') put(CX + x, ty(y), 'neck0', mix(K.k, K.o, .5), 1); } else put(CX + x, ty(y), 'hair', hr(flat ? mix(HC.d, K.k, y > 4 ? .1 : 0) : tight || y === 7 ? HC.d : k ? HC.g : HC.h), 1); });
         if (nug) { const ey = 16, ex = 3; [-ex, ex].forEach(dx => { for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) put(CX + fcx + dx + (dx < 0 ? a : a - 1), ty(ey + b), 'plush', a === 0 && b === 0 ? '#ffffff' : '#3a3230', 1); });   // 雞塊的臉：兩顆圓眼睛、腮紅、笑開的嘴
         [-ex - 1, ex + 1].forEach(dx => put(CX + fcx + dx, ty(ey + 2), 'plush', '#e8926e', 1)); for (let x = -1; x <= 1; x++) put(CX + fcx + x, ty(ey + 2), 'plush', '#8a2f26', 1); put(CX + fcx, ty(ey + 3), 'plush', '#d8604e', 1); } }
       if (C.deco) C.deco(deck);
@@ -854,6 +857,16 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
   const inside = (P, x, y) => { let r = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) r = !r; } return r; };
   const ring = (x, y, r, ry = r) => Array.from({ length: 24 }, (_, i) => [x + Math.cos(i * Math.PI / 12) * r, y + Math.sin(i * Math.PI / 12) * ry]);
   const FACES = [[12, 11], [18, 12.7], [25, 13.1], [31.6, 13], [36.6, 11.9], [40.4, 9.9], [43.4, 7], [45.6, 4.2], [46.8, 2.2]];   // [排, 半邊寬]；長一點的鵝蛋臉（要明顯是成年人，跟雇員的 adult 同一張）
+  // 男生的臉（who.face = 'm'，2026-12-24）：下巴方一點、長一排，脖子粗一點；眼睛跟大家同一種慵懶的平眼
+  const FACE_M = [[12, 11], [18, 12.6], [25, 12.9], [32, 12.7], [37, 12.4], [40.4, 11.8], [43, 9.6], [46.2, 6.4], [48, 4.8]], NECK_M = [[25, 42], [39, 42], [39.2, 50], [40.4, 53], [32, 58.8, 23.6, 53], [24.8, 50]];
+  // 粗一點的平眉、鼻樑右邊一道影子和鼻翼、淡淡的腮紅、嘴低一排、顏色淡
+  function manFace({ both, set, K, x0, b, open, smile, lip }) {
+    const q0 = mix(b, K.b, lum(b) > 150 ? 0 : .12), q = Math.abs(lum(q0) - lum(K.b)) < 40 ? sh(q0, -.34) : q0, y = smile ? 24 : 25, n = mix(K.k, K.o, .12);
+    for (let u = 0; u < 8; u++) { if (u > 1 && u < 7) both(x0 + u, y, u > 5 ? mix(q, K.b, .35) : q); both(x0 + u, y + 1, u < 1 || u > 6 ? mix(q, K.b, .5) : q); }
+    [33, 34, 35].forEach(v => set(33, v, mix(K.k, K.b, .45))); set(33, 36, K.k); both(31, 37, n); both(30, 37, mix(n, K.b, .6));
+    for (let u = 0; u < 3; u++) both(x0 + u, 36, mix(K.G, K.b, .68));
+    mouth((x, v, c) => both(x, v + 1, c), lip ? K : { ...K, m: mix(K.m, K.k, .15) }, true, open, lip);
+  }
   // L 睫毛、l 淡一點、D I J 虹膜由深到亮、P 瞳孔、W 眼白、u 下眼線；shut 閉眼、wink 眨眼（往上彎）
   const EYE = { gap: 8, y: 28, hi: { lash: [[2, 3], [2, 4]], flat: [[2, 4], [2, 5]] }, lash: ['.......', 'L.LLLL.', '.LLLLLL', '.lDPPDW', '.WIPPIW', '..IJJI.', '..uuu..'], flat: ['.......', '.......', '.LLLLL.', '.LLLLLL', '.lDPPDl', '.WIPPIW', '..uuu..'],
     shut: { lash: ['', '', '', 'LL....l.', '..LLLL..'], flat: ['', '', '', '.l....l.', '..LLLL..'] }, wink: { lash: ['', '', '', '..LLL..', 'LL...L.'], flat: ['', '', '', '..LLL..', '.L...L.'] } };
@@ -915,14 +928,14 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
   const CURLS = [[24, 14.4, 5.6, 165, 310, 1], [34, 10.6, 5, 170, 305, 1], [43.6, 14.6, 4.4, 175, 305, 1], [17.4, 24, 3.6, 170, 300, 1], [28.6, 20, 4, 180, 300, 1], [47.6, 23.4, 3, 170, 290, 1], [21.6, 13, 5.6, 15, 105, 0], [31.8, 9.6, 5, 15, 105, 0], [41, 13, 5, 10, 100, 0], [15.6, 20.6, 4, 5, 95, 0], [45.6, 21, 3.8, 20, 110, 0]];
   const ports = new Map();
   function portrait(who, wear, mood = 'normal') {
-    const { id: wid, C, ck: wk, cc: wc } = wearOf(wear), pid = [JSON.stringify(who.acc || 0), who.hs, who.hair, who.skin, who.eye, who.iris, who.lip, who.glam, who.heart, wid, mood].join('|'); if (ports.has(pid)) return ports.get(pid);
-    const wh = who; who = underHat(C, who); const ht = accOf(who, 'hat'); if (ht && !C.plush) { if (ht.k === 'hat5') C.cap = ht.c; if (ht.k === 'hat6') C.straw = ht.c; } const plush = !!C.plush, chest = hidesOwn(C, who) && CHEST[wk + 'p'] || CHEST[wk] || CHEST.base, N = 64, AX = 32, K = skinOf(who.skin), HC = hairOf(who.hair), flat = who.eye === 'flat', art = FHAIR[who.hs], deep = lum(K.b) < 150, g = new Map(), id = (x, y) => y * 100 + x, at = (x, y) => g.get(id(x, y)), pt = (x, y) => (at(x, y) || {}).part;
+    const { id: wid, C, ck: wk, cc: wc } = wearOf(wear), pid = [JSON.stringify(who.acc || 0), who.hs, who.hair, who.skin, who.face, who.eye, who.iris, who.lip, who.glam, who.heart, wid, mood].join('|'); if (ports.has(pid)) return ports.get(pid);
+    const wh = who; who = underHat(C, who); const ht = accOf(who, 'hat'); if (ht && !C.plush) { if (ht.k === 'hat5') C.cap = ht.c; if (ht.k === 'hat6') C.straw = ht.c; } const plush = !!C.plush, chest = hidesOwn(C, who) && CHEST[wk + 'p'] || CHEST[wk] || CHEST.base, N = 64, AX = 32, K = skinOf(who.skin), HC = hairOf(who.hair), man = who.face === 'm', flat = who.eye === 'flat' || man && who.eye !== 'lash', art = FHAIR[who.hs], deep = lum(K.b) < 150, g = new Map(), id = (x, y) => y * 100 + x, at = (x, y) => g.get(id(x, y)), pt = (x, y) => (at(x, y) || {}).part;
     const lay = (pts, part, n = 0) => { const P = curve(pts), X = P.map(q => q[0]), Y = P.map(q => q[1]); for (let y = Math.max(0, Math.floor(Math.min(...Y))); y <= Math.min(N - 1, Math.max(...Y)); y++) for (let x = Math.max(0, Math.floor(Math.min(...X))); x <= Math.min(N - 1, Math.max(...X)); x++) if (inside(P, x + .5, y + .5)) g.set(id(x, y), { x, y, part, n }); };
     // 臉：每一排的半邊寬（中間用平滑曲線接）
-    const F = FACES, jaw = y => (flat || who.hs === 'short') && y > 32 ? Math.min(1, (y - 32) / 3) : 0, half = y => jaw(y) + full(y), full = y => { let i = 0; while (i < F.length - 2 && y > F[i + 1][0]) i++; const p0 = F[Math.max(0, i - 1)], p1 = F[i], p2 = F[i + 1], p3 = F[Math.min(F.length - 1, i + 2)], t = Math.max(0, Math.min(1, (y - p1[0]) / (p2[0] - p1[0]))), m1 = (p2[1] - p0[1]) / Math.max(1, p2[0] - p0[0]) * (p2[0] - p1[0]), m2 = (p3[1] - p1[1]) / Math.max(1, p3[0] - p1[0]) * (p2[0] - p1[0]); return (2 * t ** 3 - 3 * t * t + 1) * p1[1] + (t ** 3 - 2 * t * t + t) * m1 + (-2 * t ** 3 + 3 * t * t) * p2[1] + (t ** 3 - t * t) * m2; }, y0 = F[0][0], y1 = F[F.length - 1][0];
+    const F = man ? FACE_M : FACES, jaw = y => !man && (flat || who.hs === 'short') && y > 32 ? Math.min(1, (y - 32) / 3) : 0, half = y => jaw(y) + full(y), full = y => { let i = 0; while (i < F.length - 2 && y > F[i + 1][0]) i++; const p0 = F[Math.max(0, i - 1)], p1 = F[i], p2 = F[i + 1], p3 = F[Math.min(F.length - 1, i + 2)], t = Math.max(0, Math.min(1, (y - p1[0]) / (p2[0] - p1[0]))), m1 = (p2[1] - p0[1]) / Math.max(1, p2[0] - p0[0]) * (p2[0] - p1[0]), m2 = (p3[1] - p1[1]) / Math.max(1, p3[0] - p1[0]) * (p2[0] - p1[0]); return (2 * t ** 3 - 3 * t * t + 1) * p1[1] + (t ** 3 - 2 * t * t + t) * m1 + (-2 * t ** 3 + 3 * t * t) * p2[1] + (t ** 3 - t * t) * m2; }, y0 = F[0][0], y1 = F[F.length - 1][0];
     if (!plush) art.back.forEach((q, i) => lay(q, 'hair', 20 + i));
     lay([[25, 50], [17, 53.6, 11, 55.6], [6.6, 57.6, 5.4, 64], [58.6, 64], [57.4, 57.6, 53, 55.6], [47, 53.6, 39, 50]], 'cloth');
-    lay([[26.6, 42], [37.4, 42], [37.6, 50], [39, 53], [32, 58.6, 25, 53], [26.4, 50]], 'neck');
+    lay(man ? NECK_M : [[26.6, 42], [37.4, 42], [37.6, 50], [39, 53], [32, 58.6, 25, 53], [26.4, 50]], 'neck');
     if (art.ear && !plush) [[17.6, -1], [46.4, 1]].slice(art.ear === 'r' ? 1 : 0, art.ear === 'l' ? 1 : 2).forEach(([x, m]) => lay([[x, 26], [x + m * 3.4, 25.4, x + m * 2.8, 29.4], [x + m * 2, 33.4, x - m * .6, 33.2]], 'ear'));
     for (let y = y0; y < y1; y++) { const w = Math.round(half(y + .5)); for (let x = AX - w; x < AX + w; x++) g.set(id(x, y), { x, y, part: 'face', n: 0 }); }
     if (!plush) { art.front.forEach((q, i) => lay(q, 'hair', i + 1)); if (art.ties) art.ties.forEach(q => lay(q, 'tie')); }
@@ -930,7 +943,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const e = ((x + .5 - 32) / 14.6) ** 2 + ((y + .5 - 29.4) / 17.4) ** 2, k = id(x, y); if (e <= 1) { if (!g.has(k) || g.get(k).part === 'neck' || g.get(k).part === 'cloth' || g.get(k).n >= 20) g.set(k, { x, y, part: 'neck', n: 0 }); } else if (inside(out, x + .5, y + .5)) g.set(k, { x, y, part: 'plush', n: 0, rim: e < 1.3 }); else g.delete(k); } }
     // ---- 打光 ----
     g.forEach(c => { const { x, y, part } = c, R = pt(x + 1, y), Lf = pt(x - 1, y);
-      if (part === 'face') { c.o = K.o; const w = half(y + .5), dx = x + .5 - AX, sha = pt(x, y - 1) === 'plush' || pt(x, y - 1) === 'hair' || pt(x, y - 2) === 'hair', rim = dx > w - 1.6 && y > 24 || dx > w - 2.6 && y > 34 || y > y1 - 2; c.c = sha || rim || Lf === 'hair' && y < 40 && x < 20 ? K.k : dx < -w + 1.4 && y > 30 && y < 38 ? K.l : K.b; }
+      if (part === 'face') { c.o = K.o; const w = half(y + .5), dx = x + .5 - AX, sha = pt(x, y - 1) === 'plush' || pt(x, y - 1) === 'hair' || pt(x, y - 2) === 'hair', rim = dx > w - 1.6 && y > 24 || dx > w - 2.6 && y > 34 || y > y1 - 2 || man && y > 39 && (dx < 1.2 - w || dx > w - 3.6); c.c = sha || rim || Lf === 'hair' && y < 40 && x < 20 ? K.k : dx < -w + 1.4 && y > 30 && y < 38 ? K.l : K.b; }
       else if (part === 'ear') { c.o = K.o; c.c = x > AX || y > 31 || Math.abs(x + .5 - AX) < 15.4 ? K.k : K.b; }
       else if (part === 'neck' && y >= (HIGH[wk] || 99) && chest(x + .5 - AX, Math.abs(x + .5 - AX), y, wc | 0, C.c) !== SKINC) { const q = chest(x + .5 - AX, Math.abs(x + .5 - AX), y, wc | 0, C.c); c.o = lum(q) > 200 ? mix(q, '#6e5140', .46) : sh(q, -.46); c.c = x > 35 ? sh(q, -.08) : q; }   // 高領、立領：連脖子一起蓋
       else if (part === 'neck') { c.o = K.o; const d = y - y1; c.c = d < 2.4 - Math.abs(x + .5 - AX) * .1 || x > 36 && y < 53 ? mix(K.k, K.o, .3) : d < 4 || x > 35 ? K.k : K.b; }
@@ -952,8 +965,9 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
     const set = (x, y, q) => { const c = at(x, y); if (c && c.part === 'face') { c.c = q; c.f = 1; } }, both = (x, y, q) => { set(x, y, q); set(63 - x, y, q); };
     const EY = deep ? '#3f2a2a' : '#472e30', [D, I, J] = IRIS[who.iris || 'brown'], WH = deep ? '#f3ece6' : '#fffdfa', E = { L: EY, l: mix(EY, K.b, .4), D, I, J, P: dk(sh(D, -.25)), W: WH, w: mix(WH, '#b9a4b4', .42), u: mix(EY, K.b, deep ? .62 : .72) };
     const kind = flat ? 'flat' : 'lash', pat = EYE[kind], W = 7, x0 = AX - EYE.gap / 2 - W, open = mood === 'smile' || mood === 'wink', b = mix(HC.b || who.hair, K.b, flat ? .2 : .38), by = mood === 'smile' ? 23 : 24;
-    for (let u = 1; u < 7; u++) { both(x0 + u, by + (u < 2 ? 1 : 0), b); if (flat && u > 1) both(x0 + u, by + 1, mix(b, K.b, .35)); }   // 眉毛
-    both(31, 36, mix(K.k, K.b, .35)); for (let u = 0; u < 4; u++) both(x0 - 1 + u, 35, mix(K.G, K.b, .35)); for (let u = 0; u < 3; u++) both(x0 + u, 36, mix(K.G, K.b, .5)); mouth(both, K, flat, open, who.lip);   // 鼻子、腮紅、嘴
+    if (man) manFace({ both, set, K, x0, b: HC.b || who.hair, open, smile: mood === 'smile', lip: who.lip });
+    else { for (let u = 1; u < 7; u++) { both(x0 + u, by + (u < 2 ? 1 : 0), b); if (flat && u > 1) both(x0 + u, by + 1, mix(b, K.b, .35)); }   // 眉毛
+    both(31, 36, mix(K.k, K.b, .35)); for (let u = 0; u < 4; u++) both(x0 - 1 + u, 35, mix(K.G, K.b, .35)); for (let u = 0; u < 3; u++) both(x0 + u, 36, mix(K.G, K.b, .5)); mouth(both, K, flat, open, who.lip); }   // 鼻子、腮紅、嘴
     if (who.glam) { const sd = mix(K.b, deep ? '#c0607a' : '#d8708e', .5); [0, 1].forEach(k => { const X = u => k ? 63 - x0 - u : x0 + u, d = mood === 'close' ? 3 : mood === 'wink' && k ? 2 : 0; for (let u = 1; u < 7; u++) set(X(u), EYE.y + d - (d ? 1 : 0), sd); if (!d) { set(X(0), EYE.y + 1, sd); set(X(-1), EYE.y + 1, sd); } }); }   // 舞台妝：眼皮一抹粉
     [0, 1].forEach(k => { const X = u => k ? 63 - x0 - u : x0 + u, shut = mood === 'close' || mood === 'wink' && k === 1 || 0;
       if (shut) { (mood === 'wink' ? EYE.wink : EYE.shut)[kind].forEach((r, v) => [...r].forEach((ch, u) => { if (ch !== '.') set(X(u), EYE.y + v, E[ch]); })); return; }

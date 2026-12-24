@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：e112877148（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'e112877148';
+// 版本：ce60f1b89d（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'ce60f1b89d';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -954,7 +954,7 @@ var XIAODAO_RULES_VER = 'e112877148';
   const sxOf = (k, way) => way != null && SX.ways[k] ? SX.ways[k][way] || '' : SX.m.includes(k) ? 'm' : SX.f.includes(k) ? 'f' : '';   // 'm'、'f'、''（都可以）
   // 外表全部免費。髮型、髮色、膚色、瞳色跟 xiaodao-avatar.js 的 HS、HAIRS、SKINS、IRIS、EYES 一樣；hair、skin 存的是第幾個，以後只能往後加、不能插隊。第一個不是預設，預設在 def
   const LOOK = { closed: 1, hs: ['short', 'comma', 'long', 'lowbun', 'part', 'curly', 'bob', 'bun', 'pony', 'wolf', 'fade', 'slick', 'mid', 'pixie', 'waves'], hair: 8, skin: 3, iris: ['brown', 'black', 'gray', 'blue', 'green'], eye: ['lash', 'flat'], face: ['f', 'm'], slots: 5, name: 8,
-    start: { m: { face: 'm', eye: 'flat', hs: 'part', hair: 0 }, f: { face: 'f', eye: 'lash', hs: 'waves', hair: 1 } },   // 第一次照鏡子選男生、女生，先給的樣子（髮型、髮色先照設計圖，等髮型設計師挑好的）
+    start: { m: { face: 'm', eye: 'flat', iris: 'brown', hs: 'short', hair: 0 }, f: { face: 'f', eye: 'lash', iris: 'brown', hs: 'waves', hair: 1 } },   // 第一次照鏡子選男生、女生，先給的樣子（髮型設計師 2026-12-24 定案）
     def: { hs: 'waves', hair: 1, skin: 0, iris: 'brown', eye: 'lash', glam: 0, lip: 0 } };
   // 存檔兩種：{ id: 'me', key: 'me', hs, hair, skin, iris, eye, glam, lip, face, wear, acc } 現在的樣子，只有一筆；face 臉型只有 'm' 才寫，沒寫就是 'f'；
   //   { id: 'mylook-0', key: 'mylook', slot, name, hs, hair, eye, glam, lip, wear, acc } 掛起來的搭配，最多五筆（膚色、瞳色、臉型不記）
