@@ -1662,7 +1662,7 @@
                 const c = [cam.x + vw / 2 / cam.s, cam.y + vh / 2 / cam.s]; if (L.at) { const dx = (L.at[0] - c[0]) * cam.s, dy = (L.at[1] - c[1]) * cam.s; if (dx || dy) L.fx.shift(dx, dy); } L.at = c;
                 L.fx.run(snowVis.view && !covered());
             }
-            const airNow = now => covered() ? isleAir.t || now : (isleAir.t = now);   // 開著小窗：停在原地
+            const airNow = now => covered() || snowVis.view === false ? isleAir.t || now : (isleAir.t = now);   // 開著小窗、捲出畫面：停在原地
             function isleAir(night, now) {   // 島的雨圈、雲影：畫在島上面、能買的地的記號下面
                 const w = wxOf(); if (!out || (w !== 'rain' && w !== 'cloud')) return; const v = { x: cam.x, y: cam.y, w: vw / cam.s, h: vh / cam.s }; now = airNow(now);
                 if (w === 'rain') XiaodaoNature.rings(ctx, out, v, now, night, calm); else XiaodaoNature.shades(ctx, D.bounds(S, 24), now, night, calm);
