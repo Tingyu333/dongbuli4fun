@@ -6183,7 +6183,10 @@ function visitSave(rec) {
     if (R.FURN[t.key]) { if (String(t.in || '').indexOf('room:') === 0) out.push(t); return; }
     if (R.CLOTH[t.key]) { out.push(t); return; }
     if (t.key === 'pet') { if (t.in !== 'depot') out.push(t); return; }   // 寵物（2026-12-23）：在家的才給，名字作客的人看得到
-    if (t.key === 'me') { out.push(t); return; }   // 小人現在的樣子（2026-12-24）：作客的人看得到（連身上戴著的配件 acc）；掛起來的搭配 mylook、買過哪些配件 accs 不給
+    if (t.key === 'me') { out.push(t);
+      var worn = R.ACC_SLOTS.map(function (p) { return (t.acc || {})[p]; }).filter(function (v) { return v && v[0] !== 'off'; }).map(function (v) { return v[0] + '.' + v[1]; });
+      if (worn.length) out.push({ id: 'accs', key: 'accs', own: worn });   // 配件只給身上戴著的那幾樣：網頁整理存檔時要看得到「有買」，不然會拿下來
+      return; }   // 小人現在的樣子（2026-12-24）：作客的人看得到（連身上戴著的配件 acc）；掛起來的搭配 mylook、沒戴著的配件不給
     if (R.COLL[t.key]) { if (String(t.in || '').indexOf('case:') === 0) out.push(t); return; }
     if (t.key === 'deco') { var d = { id: 'deco', key: 'deco', floors: [], papers: [] }; if (t.stair) { d.stairs = [t.stair]; d.stair = t.stair; }   // 只留現在用的樓梯（買過哪些不用給）
       var used = {}; if (t.lift) used[t.lift] = 1; if (t.liftFl) Object.keys(t.liftFl).forEach(function (k) { used[t.liftFl[k]] = 1; });   // 電梯外觀（2026-12-08，每一層各自選）：只給現在用著的那幾款和每一層用哪款
