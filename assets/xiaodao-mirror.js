@@ -14,7 +14,7 @@
   const GROUPS = [['平常出門', 'fit5 cool1 cool4 fit1 fit2 fit6 fit7 cool2 cool3 bold7 bold6 idol2 idol4 idol4f idol6 idol6f idol3 dress2 dress3'], ['上台、上鏡頭', 'idol1 idol5 idol7 fit4 bold1 bold3 bold5 bold4'], ['在家不出門', 'home1 home2 home3'], ['有人請吃飯', 'fit3 fit8 bold2 fit10 bold8'], ['去海邊', 'fit9 bold9 home6 home4 home5'],
     ['逢年過節', 'cnyc2 cnyc1 cnyc3 cnyc4 cnyc5 ny1 ny2 ny3 ny4 xmasc1 xmasc2 dress1'], ['穿了會被笑', 'plush1 plush2 plush3 plush4 plush5 plush6 xmasc3'], ['可以自己配的', 'top1 top2 top3 top4 top5 top6 top7 coat1 coat2 coat3 coat4 special1 special2 bottom1 bottom2 bottom3 bottom4']].map(([n, L]) => [n, L.split(' ')]);
   const PICK = [['m', '男生', '剛睡醒'], ['f', '女生', '也剛睡醒']];   // 第一次先選哪一個；樣子在規則檔 LOOK.start
-  const HOLD = new Set(['plush1', 'plush2', 'plush3', 'plush4', 'plush5', 'plush6', 'xmasc3', 'home4', 'home5', 'cnyc5']);   // 還在改圖、審過才拿掉（2026-12-24）：布偶裝、麋鹿睡衣、泳褲、連身泳衣、大紅內褲
+  const HOLD = new Set(['plush1']);   // 還在改圖、審過才拿掉（2026-12-24）：雞塊布偶裝
   const drawn = k => { if (HOLD.has(k)) return false; const p = X.partOf(k); return p === 'up' ? A.UP.includes(k) : p === 'low' ? A.LOW.includes(k) : (X.CLOTH[k].draw || [k]).every(q => A.CLOTHES.includes(q)); };   // 小人畫好了沒
   const name = k => X.CLOTH[k].name, price = k => X.CLOTH[k].price, noteOf = v => { const f = X.CLOTH[v[0]]; return f.notes && f.notes[v[2] || 0] || f.note || ''; };
 
