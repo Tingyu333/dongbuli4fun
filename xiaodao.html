@@ -31,7 +31,7 @@
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/xiaodao-rules.js?v=20261223d"></script>
-    <script src="assets/xiaodao-nature.js?v=20261224r"></script>
+    <script src="assets/xiaodao-nature.js?v=20261224t"></script>
     <script src="assets/xiaodao-draw.js?v=20261223d"></script>
     <script src="assets/xiaodao-fx.js?v=20261223b"></script>
     <script src="assets/xiaodao-room.js?v=20261223d"></script>
@@ -39,7 +39,7 @@
     <script src="assets/xiaodao-pets.js?v=20261223a"></script>
     <script src="assets/xiaodao-iso.js?v=20261223d"></script>
     <script src="assets/xiaodao-share.js?v=20261222f"></script>
-    <script src="assets/xiaodao-door.js?v=20261224r"></script>
+    <script src="assets/xiaodao-door.js?v=20261224t"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -420,6 +420,7 @@
         .theme-toggle { display: none !important; }
         /* 拜訪小島（2026-12-05 第一階段，只能看；第一輪審稿後整套改成「搭船去朋友家作客」）：自己島上左上角「串門子」、作客時上面換成「○○ 的小島・作客中」、下面換成兩顆鈕 */
         .vbtn { position: absolute; left: 52px; top: 10px; height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(243, 241, 236, .6); background: rgba(30, 40, 30, .5); color: #f3f1ec; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .2em; touch-action: manipulation; }
+        #view.foggy .vbtn, #view.foggy .dn, #view.foggy .hint { background: rgba(30, 40, 30, .64); }   /* 起霧那天海變白：浮在上面的鈕底色深一點，字才看得清楚（NATURE2_ON 才會加 foggy） */
         /* 「作客中」：實心朱底白字的方章（像排行榜的「壹」），跟細框的「島 肆」分開；晚上亮一階 */
         .vseal { display: inline-flex; align-items: center; padding: 3px 6px 3px 8px; background: #b33a2f; color: #fff; font-family: 'Noto Serif TC', serif; font-size: 12px; letter-spacing: .2em; line-height: 1.2; transform: rotate(-3deg); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); white-space: nowrap; }
         html.night .vseal { background: #d2574b; }
@@ -1667,7 +1668,8 @@
             }
             // 島的霧：霧飄一格的時候，把海、島、小山、霧先疊成一張底圖；每一張畫面只畫這張，不用一直疊一整面半透明的霧
             function isleFog(night, base) {
-                if (wxOf() !== 'fog' || !out) { mistI = null; return null; } const v = { x: cam.x, y: cam.y, w: vw / cam.s, h: vh / cam.s };
+                const foggy = wxOf() === 'fog'; if (foggy !== $('view').classList.contains('foggy')) $('view').classList.toggle('foggy', foggy);
+                if (!foggy || !out) { mistI = null; return null; } const v = { x: cam.x, y: cam.y, w: vw / cam.s, h: vh / cam.s };
                 if (!mistI || mistI.out !== out || mistI.night !== night || mistI.lay !== isleLay || !mistI.m.fits(v)) { const c = document.createElement('canvas'), m = XiaodaoNature.isleMist(out, X.FAC_KEYS.filter(k => X.level(S, k)).map(k => X.rect(k, X.level(S, k))), night, v); c.width = m.w; c.height = m.h; mistI = { out, night, lay: isleLay, m, c }; }
                 const { m, c } = mistI;
                 if (m.frame(calm ? 0 : airNow(performance.now()))) {
