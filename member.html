@@ -147,8 +147,8 @@
         }
 
         /* ===== 黃金主題「黃金・亮」（2026-12-19 使用者：替收入過億的玩家設計；選了累計賺過 1 億、只有會員中心、自動套用可以關。
-           第一版是淡金箔紙，使用者說「想要金光閃閃一點、土豪氣一點」→ 第二版：香檳金底、金屬漸層框、金幣圓章、會閃的星光、紅底金字「億萬富豪」彩帶、錢包流光、進來下一陣金幣雨）。2026-12-24 第四版：金條、粒子流動的背景；使用者說「科技好躁」，星光和掃光拿掉
-           晚上配夜之絆是黑金。手機設定「減少動態」就不閃、不下金幣雨 */
+           第一版是淡金箔紙，使用者說「想要金光閃閃一點、土豪氣一點」→ 第二版：香檳金底、金屬漸層框、金幣圓章、會閃的星光、紅底金字「億萬富豪」彩帶、錢包流光、進來下一陣金幣雨）。2026-12-24 第四版：金條、粒子流動的背景；使用者說「科技好躁」，星光、掃光拿掉，金幣雨會卡也拿掉
+           晚上配夜之絆是黑金。手機設定「減少動態」就不動 */
         html.gold {
             --wabi-bg: 246 233 196;
             --wabi-card: 255 248 225;
@@ -274,16 +274,12 @@
         .gold-btn { min-height: 32px; display: inline-flex; align-items: center; gap: .4rem; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .15em; color: rgb(var(--wabi-accent)); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         .gold-btn b { font-weight: 500; color: rgb(var(--wabi-dark)); }
         .gold-btn i { font-style: normal; text-decoration: underline; text-underline-offset: 4px; }
-        /* 金幣雨（進來那一下） */
-        .gold-coin { position: fixed; top: -40px; z-index: 50; pointer-events: none; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6cc, #f4cf6a 35%, #c8922a 75%, #8a5e12); box-shadow: inset 0 0 0 2px rgba(255, 236, 170, .8), 0 2px 3px rgba(90, 58, 4, .4); display: flex; align-items: center; justify-content: center; color: #7a4f08; font: 700 11px 'Noto Serif TC', serif; }
         @media (prefers-reduced-motion: no-preference) {
             html.gold main h2, html.gold .group-name { animation: goldShine 3.5s linear infinite; }
             html.gold .gold-seal { animation: sealBeat 2.4s ease-in-out infinite; }
-            .gold-coin { animation: coinFall linear forwards; }
         }
         @keyframes goldShine { 0% { background-position: 200% 0; } 100% { background-position: 0 0; } }
         @keyframes sealBeat { 0%, 100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(-8deg) scale(1.15); } }
-        @keyframes coinFall { 0% { transform: translateY(0) rotateY(0deg); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(110vh) rotateY(1080deg); opacity: 0; } }
     </style>
     <!-- 先打包好的 Tailwind（CDN 被擋或太慢時排版也不會跑掉；放在 head 最後，跟 CDN 插入的位置一樣） -->
     <link rel="stylesheet" href="assets/tailwind.css?v=20261218a">
@@ -695,7 +691,7 @@
         }
         // 晝夜切換時換一張背景
         new MutationObserver(() => { if (document.documentElement.classList.contains('gold')) goldBg(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-        // 金幣雨：只有開著黃金主題才有；金幣雨每次打開這頁（同一個分頁一次）下一陣
+        // 開關黃金主題時，動的東西（金條、粒子）一起開關
         let sparksOn = false;
         function goldFx(on) {
             const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -703,13 +699,6 @@
             goldLive(on, still);
             if (!on || still) return;
             sparksOn = true;
-            let rained = false; try { rained = sessionStorage.getItem('dongbuli-gold-rain') === '1'; sessionStorage.setItem('dongbuli-gold-rain', '1'); } catch (e) { }
-            if (rained) return;
-            for (let i = 0; i < 26; i++) {
-                const c = document.createElement('span'); c.className = 'gold-coin'; c.textContent = '億';
-                c.style.cssText = `left:${Math.random() * 94}vw;animation-duration:${(1.6 + Math.random() * 1.4).toFixed(2)}s;animation-delay:${(Math.random() * .9).toFixed(2)}s;transform:scale(${(.7 + Math.random() * .6).toFixed(2)})`;
-                document.body.appendChild(c); setTimeout(() => c.remove(), 4000);
-            }
         }
         // 金條和金粉（2026-12-24）：流動的金屬在 120×30 的小畫布上一點一點算（一秒約 14 張），摸金條噴的金粉是一張蓋滿畫面的透明畫布。
         // 跟背景的粒子共用一個迴圈，一秒約 30 張；分頁切走就停，金條捲出畫面就不算金條。關掉動態效果的手機只畫一張、不飄金粉
