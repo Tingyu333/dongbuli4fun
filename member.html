@@ -156,11 +156,13 @@
             --wabi-accent: 128 86 12;
             --wabi-sub: 226 196 120;
             --wabi-dark: 70 46 8;
+            --ring-a: rgba(214, 150, 30, .55); --ring-b: #e8a417; --mark-hot: #c98a14;
             --gold-metal: linear-gradient(115deg, #8a5e12 0%, #c8962e 18%, #ffe9a6 34%, #e2b24a 48%, #9c6a14 62%, #f6d27a 80%, #a8761c 100%);
             /* 字用的金：白天底很亮，字不能有太淺的段落，不然會看不見 */
             --gold-text: linear-gradient(115deg, #5e3b04 0%, #8f600a 22%, #b87a12 38%, #744a06 52%, #a56f0e 70%, #5e3b04 100%);
         }
         html.gold.night {
+            --ring-a: rgba(255, 226, 140, .55); --ring-b: #fff9e6; --mark-hot: #fffbea;
             --wabi-bg: 18 14 6;
             --wabi-card: 30 23 10;
             --wabi-text: 236 210 150;
@@ -184,8 +186,14 @@
         html.gold .game, html.gold .recent { border-color: rgba(200, 150, 46, .75); background: linear-gradient(160deg, rgba(255, 244, 200, .7), rgba(255, 255, 255, 0) 60%); }
         html.gold.night .game, html.gold.night .recent { background: linear-gradient(160deg, rgba(230, 182, 74, .12), transparent 60%); }
         /* 遊戲圓章變金幣 */
-        /* 圓章（2026-12-24 重做）：黑漆描金，外圈金邊、裡面一圈細金線；朱色那幾個是暗紅漆。以前是亮金球，像塑膠鈕扣 */
+        /* 圓章（2026-12-24 重做）：外圈金邊、裡面一圈細金線。白天象牙白底深金字（朱色那幾個是朱紅字），晚上黑漆描金（朱色的是暗紅漆）。以前是亮金球，像塑膠鈕扣 */
         html.gold .game-mark, html.gold .theme-toggle {
+            border: 1.5px solid transparent; color: #7a4f0c; font-weight: 600;
+            background: radial-gradient(circle at 50% 30%, #fffefa 0%, #fdf5df 55%, #f3e1b4 100%) padding-box, linear-gradient(145deg, #f3d486 0%, #c08a24 30%, #8a5e12 52%, #dcb152 75%, #8a5e12 100%) border-box;
+            box-shadow: inset 0 0 0 2px #fff9ea, inset 0 0 0 2.75px rgba(176, 124, 28, .6), 0 2px 4px -1px rgba(120, 80, 10, .4);
+        }
+        html.gold .game-mark.is-shu { color: #a3221a; }
+        html.gold.night .game-mark, html.gold.night .theme-toggle {
             border: 1.5px solid transparent; color: #f3d48c; font-weight: 500; text-shadow: 0 1px 1px rgba(0, 0, 0, .6);
             background: linear-gradient(170deg, rgba(255, 230, 170, .2) 0%, rgba(255, 230, 170, 0) 45%) padding-box, radial-gradient(circle at 50% 35%, #3a2910 0%, #1d1306 60%, #120b03 100%) padding-box, linear-gradient(145deg, #fff0bf 0%, #c8962e 30%, #7a5210 52%, #e9c469 75%, #8a5e12 100%) border-box;
             box-shadow: inset 0 0 0 2px #171004, inset 0 0 0 2.75px rgba(236, 196, 104, .55), 0 2px 5px -1px rgba(60, 38, 4, .5);
@@ -194,10 +202,10 @@
         html.gold .game-mark { position: relative; }
         html.gold .game-mark::after {
             content: ''; position: absolute; inset: -2.5px; border-radius: 50%; pointer-events: none; opacity: 0;
-            background: conic-gradient(from 0deg, transparent 0 48%, rgba(255, 226, 140, .55) 72%, #fff9e6 94%, #fff 98%, transparent 100%);
+            background: conic-gradient(from 0deg, transparent 0 48%, var(--ring-a) 72%, var(--ring-b) 94%, #fff 98%, transparent 100%);
             -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
         }
-        html.gold .game-mark.is-shu {
+        html.gold.night .game-mark.is-shu {
             color: #fbe0a2;
             background: linear-gradient(170deg, rgba(255, 214, 180, .22) 0%, rgba(255, 214, 180, 0) 45%) padding-box, radial-gradient(circle at 50% 35%, #8e1d17 0%, #5a0d0c 60%, #3a0607 100%) padding-box, linear-gradient(145deg, #fff0bf 0%, #c8962e 30%, #7a5210 52%, #e9c469 75%, #8a5e12 100%) border-box;
             box-shadow: inset 0 0 0 2px #4a0a0a, inset 0 0 0 2.75px rgba(246, 210, 130, .6), 0 2px 5px -1px rgba(60, 20, 4, .5);
@@ -232,14 +240,12 @@
         html.gold.night main > .text-center span, html.gold.night main > .text-center p { color: #f2d48a; text-shadow: 0 0 5px rgba(10, 7, 2, .95), 0 0 10px rgba(10, 7, 2, .9); }
         html.gold .gold-seal { display: inline-flex; }
         .gold-ribbon { display: none; }
+        /* 牌子（2026-12-24）：暗紅漆描金、四角內凹，跟圓章同一套。以前是大紅緞帶 */
         html.gold .gold-ribbon {
-            display: block; position: relative; margin: -.25rem auto 1rem; width: max-content; padding: .3rem 1.6rem; z-index: 2;
-            background: linear-gradient(180deg, #d4352a, #9c1a12); color: #ffe7a3; font-size: .85rem; font-weight: 700; letter-spacing: .5em; text-indent: .5em;
-            border-top: 2px solid #f1c95c; border-bottom: 2px solid #f1c95c; box-shadow: 0 4px 10px rgba(120, 20, 10, .35); text-shadow: 0 1px 0 #6e0f08;
+            display: flex; align-items: center; justify-content: center; margin: 14px auto 1rem; width: 200px; height: 38px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 38'%3E%3Cdefs%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%238f1f19'/%3E%3Cstop offset='.45' stop-color='%236a100f'/%3E%3Cstop offset='1' stop-color='%23430709'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0bf'/%3E%3Cstop offset='.28' stop-color='%23c8962e'/%3E%3Cstop offset='.5' stop-color='%238a5e12'/%3E%3Cstop offset='.74' stop-color='%23f0cf7c'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3ClinearGradient id='h' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffe3c4' stop-opacity='.22'/%3E%3Cstop offset='.5' stop-color='%23ffe3c4' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M8 1H192A7 7 0 0 0 199 8V30A7 7 0 0 0 192 37H8A7 7 0 0 0 1 30V8A7 7 0 0 0 8 1Z' fill='url(%23f)' stroke='url(%23g)' stroke-width='1.8'/%3E%3Cpath d='M8.3 1.9H191.7A6.4 6.4 0 0 0 198.1 8.3V29.700000000000003A6.4 6.4 0 0 0 191.7 36.1H8.3A6.4 6.4 0 0 0 1.9 29.700000000000003V8.3A6.4 6.4 0 0 0 8.3 1.9Z' fill='url(%23h)'/%3E%3Cpath d='M10.6 4.6H189.4A6 6 0 0 0 195.4 10.6V27.4A6 6 0 0 0 189.4 33.4H10.6A6 6 0 0 0 4.6 27.4V10.6A6 6 0 0 0 10.6 4.6Z' fill='none' stroke='%23e9c469' stroke-opacity='.65' stroke-width='.7'/%3E%3Cpath d='M20 19l3.4-3.4L26.8 19l-3.4 3.4ZM173.200 19l3.4-3.4L180 19l-3.4 3.4Z' fill='%23e9c469'/%3E%3C/svg%3E") center / 100% 100% no-repeat; filter: drop-shadow(0 3px 5px rgba(70, 14, 8, .35));
+            color: #f7dc98; font-size: .85rem; font-weight: 600; letter-spacing: .5em; text-indent: .5em; line-height: 1; text-shadow: 0 1px 1px rgba(30, 0, 0, .7);
         }
-        html.gold .gold-ribbon::before, html.gold .gold-ribbon::after { content: ''; position: absolute; top: 6px; width: 16px; height: 100%; background: #8a150e; z-index: -1; }
-        html.gold .gold-ribbon::before { left: -12px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
-        html.gold .gold-ribbon::after { right: -12px; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
         /* ===== 黃金主題第三版（2026-12-21 使用者傳了一張 Gemini 改過的截圖「給你看看」）：
            金色散景閃粉底（canvas 畫一次當背景）、導覽列變金條＋皇冠捲草紋、大卡片四角捲草雕花、遊戲卡片金邊立體按鈕、字改回深色比較好讀 */
         html.gold body { background: #e9c56a; }
@@ -257,7 +263,6 @@
         /* 王冠（2026-12-24 重畫：鏤空、珍珠、一顆深紅寶石；使用者說第一版沒有高級感）。跟著頁面捲走、壓在導覽列下面，不會蓋住內容 */
         html.gold .gold-crown { display: block; position: absolute; left: 50%; transform: translateX(-50%); z-index: 39; pointer-events: none; width: 206px; height: 44px; color: #8a5e12; filter: drop-shadow(0 2px 2px rgba(60, 38, 4, .35)); }
         html.gold.night .gold-crown { color: #f0cd7e; }
-        html.gold .gold-ribbon { margin-top: 14px; }
         html.gold main .bg-white {
             background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%23d9a632'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 30 V8 Q3 3 8 3 H30'/%3E%3Cpath d='M8 22 Q8 8 22 8'/%3E%3Cpath d='M22 8 q6 0 6 5 q0 4 -4 4 q-3 0 -3 -3'/%3E%3Cpath d='M8 22 q0 6 5 6 q4 0 4 -4 q0 -3 -3 -3'/%3E%3C/g%3E%3Ccircle cx='8' cy='8' r='2.6' fill='url(%23g)'/%3E%3C/svg%3E") left 6px top 6px / 30px no-repeat padding-box,
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%23d9a632'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='matrix(-1 0 0 1 40 0)'%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 30 V8 Q3 3 8 3 H30'/%3E%3Cpath d='M8 22 Q8 8 22 8'/%3E%3Cpath d='M22 8 q6 0 6 5 q0 4 -4 4 q-3 0 -3 -3'/%3E%3Cpath d='M8 22 q0 6 5 6 q4 0 4 -4 q0 -3 -3 -3'/%3E%3C/g%3E%3Ccircle cx='8' cy='8' r='2.6' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") right 6px top 6px / 30px no-repeat padding-box,
@@ -302,7 +307,7 @@
         }
         @keyframes goldShine { 0% { background-position: 200% 0; } 100% { background-position: 0 0; } }
         @keyframes markRing { 0% { transform: rotate(0); opacity: 0; } 18%, 72% { opacity: 1; } 100% { transform: rotate(400deg); opacity: 0; } }
-        @keyframes markWarm { 0%, 100% { color: #f3d48c; } 50% { color: #fffbea; } }
+        @keyframes markWarm { 50% { color: var(--mark-hot); } }
         @keyframes sealBeat { 0%, 100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(-8deg) scale(1.15); } }
     </style>
     <!-- 先打包好的 Tailwind（CDN 被擋或太慢時排版也不會跑掉；放在 head 最後，跟 CDN 插入的位置一樣） -->
