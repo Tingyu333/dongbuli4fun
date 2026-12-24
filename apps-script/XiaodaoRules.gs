@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：ce60f1b89d（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'ce60f1b89d';
+// 版本：01f9a91f60（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '01f9a91f60';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -853,7 +853,7 @@ var XIAODAO_RULES_VER = 'ce60f1b89d';
   };
   const CLOTH_KEYS = Object.keys(CLOTH), CLOTH_MAX = 300;   // 照鏡子的新衣服不在 CLOTH_KEYS 裡，見下面 MIRROR_KEYS
   // ---------- 小人「照鏡子」（2026-12-24，docs/pages/xiaodao.md「小人照鏡子」）----------
-  // 新衣服 32 款（34 套，加新年 4 套共 36 款；學院風外套、練習室團服是同一件兩種穿法），全部是整套；代號、顏色跟 assets/xiaodao-avatar.js 的 FIT、IDOL 一樣（測試 tools/xiaodao/mirror_test.mjs 會比）。
+  // 新衣服 32 款（34 套，加新年 4 套、男裝 6 套共 42 款；學院風外套、練習室團服是同一件兩種穿法），全部是整套；代號、顏色跟 assets/xiaodao-avatar.js 的 FIT、IDOL 一樣（測試 tools/xiaodao/mirror_test.mjs 會比）。
   //   故意不放進 CLOTH_KEYS，另外記在 MIRROR_KEYS：商店、圖鑑照 CLOTH_KEYS 列，舊網頁配到新的規則檔也不會冒出還沒開放的。一開始就是關的（closed），網頁 MIRROR_ON、後端 mirrorAllowed 才打開。
   //   ways：幾種穿法（買一次都能穿）；draw：那種穿法在 xiaodao-avatar.js 是另一個代號的；notes：每種穿法各一句說明（沒有就用 note）；衣架小圖（colors[].d）還沒畫：先指到 clothes.png 右下角的空白（舊網頁拿不到位置會整個壞掉），記 noIco；畫好了把 d 寫進來，noIco 就沒有了
   // 照鏡子賣的東西價錢都在這一張（建議價，等使用者定）：改這裡就好，買、賣（一半）、身價都跟著變。tier（平價、高級、豪華）只是商店寫的字，跨級要一起改
@@ -862,6 +862,8 @@ var XIAODAO_RULES_VER = 'ce60f1b89d';
     cool3: 4000, cool2: 5000, bold7: 5000, fit1: 6000, fit6: 6000, idol2: 6000, bold6: 6000, cool1: 7000, idol4: 8000, idol4f: 8000, fit7: 9000,
     idol6: 9000, idol6f: 9000, fit5: 12000, fit2: 22000, cool4: 25000, bold1: 9000, idol3: 15000, bold3: 16000, idol1: 18000, idol7: 20000,
     idol5: 25000, fit4: 28000, bold4: 30000, bold5: 40000, fit3: 7000, fit8: 20000, bold2: 20000, fit10: 40000, bold8: 45000, bold9: 5000, fit9: 8000,
+    // 男裝 6 套
+    man1: 32000, man2: 9000, man3: 42000, man4: 7000, man5: 9000, man6: 8000,
     // 新年 4 套
     ny1: 38000, ny2: 26800, ny3: 9800, ny4: 4800,
     // 配件 25 樣：脖子、包包、手上／帽子、髮飾、眼鏡、耳環（頭上 16 樣使用者 2026-12-24 定案，其他是建議價）
@@ -901,6 +903,13 @@ var XIAODAO_RULES_VER = 'ce60f1b89d';
     bold8: { name: '亮片長禮服', cat: '有人請吃飯', tier: '豪華', note: '走紅毯穿的。紅毯還沒鋪，先走浴室踏墊', shape: 'dress', colors: [{ n: '翠綠', sw: '#2f7a5e' }, { n: '黑金', sw: '#474b58' }, { n: '玫瑰紅', sw: '#b9466a' }] },
     bold9: { name: '衝浪短褲披毛巾', cat: '去海邊', tier: '高級', note: '衝浪板太貴，先買毛巾', shape: 'short', colors: [{ n: '海藍', sw: '#3f7fb5' }, { n: '黃配深藍', sw: '#ecc844' }, { n: '黑配藍綠', sw: '#474b58' }] },
     fit9: { name: '海邊花裙配草帽', cat: '去海邊', tier: '高級', note: '適合站在海邊拍照，拍完就說太曬，回房間了', shape: 'dress', colors: [{ n: '珊瑚紅', sw: '#e2604f' }, { n: '海藍配黃', sw: '#3f7fb5' }, { n: '黑底紅花', sw: '#474b58' }] },
+    // 男裝 6 套（2026-12-24，使用者同意畫的）。man5 商店放「連身・和風」，鏡子放「逢年過節」
+    man1: { name: '雙排釦西裝', cat: '有人請吃飯', tier: '豪華', note: '六顆釦子只有一顆在上班，跟我們部門一樣', shape: 'suit', colors: [{ n: '深藍配淺灰', sw: '#3b4d78' }, { n: '炭灰配酒紅', sw: '#6a6f7d' }, { n: '駝色配黑', sw: '#b58e62' }] },
+    man2: { name: '針織衫配格紋西裝褲', cat: '有人請吃飯', tier: '高級', note: '皮帶繫得很高，吃到第三道菜就鬆了一格', shape: 'suit', colors: [{ n: '米白配棕格', sw: '#efe6d4' }, { n: '黑配灰格', sw: '#474b58' }, { n: '墨綠配駝格', sw: '#3f6a58' }] },
+    man3: { name: '絲絨晚宴外套', cat: '有人請吃飯', tier: '豪華', note: '只坐了一下店貓的椅子，現在是貓毛外套', shape: 'suit', colors: [{ n: '黑', sw: '#41434f' }, { n: '梅子', sw: '#6b3a5c' }, { n: '巧克力', sw: '#6a4636' }] },
+    man4: { name: '亞麻襯衫配短褲', cat: '去海邊', tier: '高級', note: '亞麻一坐就皺。不要燙，皺的才叫度假', shape: 'suit', colors: [{ n: '米白配駝', sw: '#efe6d2' }, { n: '淺藍配米白', sw: '#a9c4d8' }, { n: '鼠尾草配深藍', sw: '#9fb094' }] },
+    man5: { name: '祭典短外褂', cat: '連身・和風', tier: '高級', note: '我負責喊口號，神轎是別人在扛', shape: 'suit', colors: [{ n: '深藍配白', sw: '#35497a' }, { n: '朱紅配黑', sw: '#c2402f' }, { n: '黑配金', sw: '#474b58' }] },
+    man6: { name: '羽絨背心配帽 T', cat: '平常出門', tier: '高級', note: '身體很暖，兩隻手自己想辦法', shape: 'suit', colors: [{ n: '寶藍配灰', sw: '#3f62b0' }, { n: '黑配米白', sw: '#474b58' }, { n: '墨綠配米', sw: '#3f6a58' }] },
     ny1: { name: '尾牙主持人西裝', cat: '逢年過節', tier: '豪華', note: '講了三個小時，自己一個獎都沒抽到', shape: 'suit', colors: [{ n: '朱紅', sw: '#a8323a' }, { n: '墨綠', sw: '#2f6a58' }, { n: '寶藍', sw: '#3f55a0' }] },
     ny2: { name: '織金馬面裙', cat: '逢年過節', tier: '豪華', note: '裙子很大，旁邊那個位子也算我的', shape: 'dress', colors: [{ n: '米白配朱紅', sw: '#b8362a' }, { n: '杏色配墨綠', sw: '#2f6a58' }, { n: '酒紅配黑', sw: '#a03a48' }] },
     ny3: { name: '捲毛羊外套', cat: '逢年過節', tier: '高級', note: '穿去朋友家坐一下，大家數著數著就睡著了', shape: 'suit', colors: [{ n: '白羊', sw: '#f1e7d3' }, { n: '黑羊', sw: '#565563' }, { n: '焦糖羊', sw: '#d2b08c' }] },
@@ -945,7 +954,7 @@ var XIAODAO_RULES_VER = 'ce60f1b89d';
   const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
   const partOf = k => CLOTH[k].part || (PART.low.includes(k) ? 'low' : PART.set.includes(k) ? 'set' : 'up');
   // 店裡分男生款、女生款（2026-12-24 使用者同意；名單是服裝設計師給的）：沒列的是都可以。只影響店裡怎麼分類，買和穿都不限制。同一件兩種穿法可以分別標（ways，空字串是都可以）
-  const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9'.split(' '),
+  const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9 man1 man2 man3 man4 man5 man6'.split(' '),
     f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 pin1 pin2 ear3'.split(' '),
     ways: { idol3: ['', 'f'], idol7: ['', 'f'] } };
   const sxOf = (k, way) => way != null && SX.ways[k] ? SX.ways[k][way] || '' : SX.m.includes(k) ? 'm' : SX.f.includes(k) ? 'f' : '';   // 'm'、'f'、''（都可以）

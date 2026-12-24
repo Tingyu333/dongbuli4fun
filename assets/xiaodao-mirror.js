@@ -11,8 +11,8 @@
   const HAIR = [['短', [['fade', '漸層寸頭'], ['slick', '後梳油頭'], ['short', '短髮'], ['part', '旁分'], ['mid', '中分短髮']]], ['中', [['pixie', '精靈短髮'], ['comma', '逗號瀏海'], ['curly', '蓬鬆微捲'], ['bob', '及肩'], ['wolf', '狼尾']]], ['長', [['long', '長直髮'], ['waves', '大波浪'], ['pony', '馬尾'], ['lowbun', '低髮髻'], ['bun', '丸子頭']]]];
   const HN = ['黑', '深棕', '栗色', '粉紅', '銀灰', '藍紫', '酒紅', '奶金'], SN = ['淺', '中', '深'], IN = { brown: '棕', black: '黑', gray: '灰', blue: '藍', green: '綠' };
   // 店裡的場合分類（照順序，不分男女）；還沒畫、不在檔期的不出現，整類都沒有就不出標題。單件在「上身」「下身」也看得到
-  const GROUPS = [['平常出門', 'fit5 cool1 cool4 fit1 fit2 fit6 fit7 cool2 cool3 bold7 bold6 idol2 idol4 idol4f idol6 idol6f idol3 dress2 dress3'], ['上台、上鏡頭', 'idol1 idol5 idol7 fit4 bold1 bold3 bold5 bold4'], ['在家不出門', 'home1 home2 home3'], ['有人請吃飯', 'fit3 fit8 bold2 fit10 bold8'], ['去海邊', 'fit9 bold9 home6 home4 home5'],
-    ['逢年過節', 'cnyc2 cnyc1 cnyc3 cnyc4 cnyc5 ny1 ny2 ny3 ny4 xmasc1 xmasc2 dress1'], ['穿了會被笑', 'plush1 plush2 plush3 plush4 plush5 plush6 xmasc3'], ['可以自己配的', 'top1 top2 top3 top4 top5 top6 top7 coat1 coat2 coat3 coat4 special1 special2 bottom1 bottom2 bottom3 bottom4']].map(([n, L]) => [n, L.split(' ')]);
+  const GROUPS = [['平常出門', 'fit5 cool1 cool4 man6 fit1 fit2 fit6 fit7 cool2 cool3 bold7 bold6 idol2 idol4 idol4f idol6 idol6f idol3 dress2 dress3'], ['上台、上鏡頭', 'idol1 idol5 idol7 fit4 bold1 bold3 bold5 bold4'], ['在家不出門', 'home1 home2 home3'], ['有人請吃飯', 'fit3 fit8 bold2 fit10 bold8 man1 man3 man2'], ['去海邊', 'fit9 bold9 man4 home6 home4 home5'],
+    ['逢年過節', 'cnyc2 cnyc1 cnyc3 cnyc4 cnyc5 man5 ny1 ny2 ny3 ny4 xmasc1 xmasc2 dress1'], ['穿了會被笑', 'plush1 plush2 plush3 plush4 plush5 plush6 xmasc3'], ['可以自己配的', 'top1 top2 top3 top4 top5 top6 top7 coat1 coat2 coat3 coat4 special1 special2 bottom1 bottom2 bottom3 bottom4']].map(([n, L]) => [n, L.split(' ')]);
   const PICK = [['m', '男生', '剛睡醒'], ['f', '女生', '也剛睡醒']];   // 第一次先選哪一個；樣子在規則檔 LOOK.start
   const HOLD = new Set([]);   // 還在改圖、審過才拿掉（2026-12-24）：雞塊布偶裝
   const drawn = k => { if (HOLD.has(k)) return false; const p = X.partOf(k); return p === 'up' ? A.UP.includes(k) : p === 'low' ? A.LOW.includes(k) : (X.CLOTH[k].draw || [k]).every(q => A.CLOTHES.includes(q)); };   // 小人畫好了沒
@@ -77,7 +77,7 @@
   const cell = (cls, on, im, t, sub, at) => `<button type="button" class="cell ${cls}${on ? ' on' : ''}" aria-pressed="${!!on}" ${at}><div class="im">${im}</div><span>${t}</span>${sub || ''}</button>`;
   // 折行（文組妹妹 2026-12-24）：句子放不下時只在逗號、句號、頓號後面換行，字裡的 | 是「放不下就先從這裡換」；衣服名字的斷點寫在 CUT（有「配」的從「配」前面斷），切開還是放不下就照原本的
   const box1 = t => `<span class="sg">${t}</span>`, seg = t => '<span>' + t.split('|').map(q => box1((q.match(/[^，。、]+[，。、]*/g) || [q]).map(box1).join(''))).join('') + '</span>';
-  const CUT = new Map(['工作服|綁在腰上', '二十七號|球衣', '麋鹿|連身睡衣', '阿嬤牌|衛生衣', '茱莉鴨|布偶裝', '浣熊大王|布偶裝', '青江菜船長|布偶裝', '坐洗部的狗|布偶裝', '練習生|大學 T', '寬到飛起來的|牛仔外套', '機場|毛衣開衫', '機場毛衣開衫・|牛仔褲版', '皮衣|短褲長靴', '音樂祭|牛仔裝', '緞面襯衫|開三顆釦', '樓頂練習室|團服', '單袖|亮片短裙', '流蘇|亮片短洋裝', '露背|掛脖洋裝', '衝浪短褲|披毛巾', '尾牙主持人|西裝', '阿嬤的|超長圍巾'].map(t => [t.replace('|', ''), t.indexOf('|')]));
+  const CUT = new Map(['工作服|綁在腰上', '二十七號|球衣', '麋鹿|連身睡衣', '阿嬤牌|衛生衣', '茱莉鴨|布偶裝', '浣熊大王|布偶裝', '青江菜船長|布偶裝', '坐洗部的狗|布偶裝', '練習生|大學 T', '寬到飛起來的|牛仔外套', '機場|毛衣開衫', '機場毛衣開衫・|牛仔褲版', '皮衣|短褲長靴', '音樂祭|牛仔裝', '緞面襯衫|開三顆釦', '樓頂練習室|團服', '單袖|亮片短裙', '流蘇|亮片短洋裝', '露背|掛脖洋裝', '衝浪短褲|披毛巾', '尾牙主持人|西裝', '絲絨|晚宴外套', '阿嬤的|超長圍巾'].map(t => [t.replace('|', ''), t.indexOf('|')]));
   const brk = n => { const i = CUT.get(n) || n.indexOf('配'), w = Math.floor((Math.min(innerWidth, 560) - 42) / 48), a = n.slice(0, i).replace(/・$/, ''); return i > 0 && n.length > w && a.length <= w && n.length - i <= w ? `<i>${a}</i><i>${n.slice(i)}</i>` : n; };
   const tile = (k, c, sub, on, slot, cls = '') => cell(cls, on, (on ? `<i class="wear">${!k || own([k, c]) ? '穿著' : '試穿'}</i>` : '') + C(fig(dressed(), k ? put(cur(), k, c) : half()), 2, slot), k ? brk(name(k)) : '家裡那套', sub ? `<small>${sub}</small>` : '', `data-k="${k}" data-kc="${c}"`);
   function mine() { const L = S().items.filter(t => X.CLOTH[t.key] && t.qty > 0 && drawn(t.key)), had = new Set(), out = []; L.forEach(t => { const id = t.key + '.' + t.c; if (!had.has(id)) { had.add(id); out.push([t.key, t.c]); } });   // 衣櫃、倉庫都算；一模一樣的只列一次
@@ -98,14 +98,14 @@
     <div class="lab">妝<small>走遠就看不出來了，化給自己看的</small></div><div class="g3">${[['eye', '睫毛', m.eye === 'lash', '有刷', '沒空刷'], ['lip', '口紅', m.lip, '有擦', '忘了擦'], ['glam', '舞台妝', m.glam, '有上', '素顏']].map(([k, n, v, y, z]) => `<button type="button" class="tg ${v ? 'on' : ''}" data-mk="${k}" aria-pressed="${!!v}">${n}<i>${v ? y : z}</i></button>`).join('')}</div>`; }
   // 配件：上面七格是現在戴的（點了換下面那一類），下面第一個永遠是不戴。名字、價錢在規則檔 ACC，畫法在小人檔；提醒的字都在 accTip()（文組妹妹 2026-12-24 定稿，跟 XiaodaoAvatar.accHint 不一樣的以這裡為準）
   const SLOTS = [['hat', '帽子'], ['pin', '髮飾'], ['glass', '眼鏡'], ['ear', '耳環'], ['neck', '圍巾'], ['bag', '包包'], ['hand', '手上']], ONHEAD = ['hat', 'pin', 'glass', 'ear'], SAY = { bag: ['不背', '背著', '試背', '什麼都沒背', '點一樣背背看，不用錢'], hand: ['空手', '拿著', '試拿', '兩手空空', '點一樣拿拿看，不用錢'] }, sayOf = p => SAY[p] || ['不戴', '戴著', '試戴', '什麼都沒戴', '點一樣試戴看看，不用錢'];
-  const OWNHAT = ['fit5', 'fit9'], ownHat = () => { const s = cur().set; return !!s && OWNHAT.includes(s[0]); }, wrapped = () => { const s = cur().set; return !!s && (/^plush/.test(s[0]) || s[0] === 'xmasc3'); };   // 衣服自己附帽子的；整個人包住的（布偶裝、麋鹿睡衣）
+  const OWNCAP = ['fit5', 'fit9'], OWNTIE = ['man5'], setK = () => (cur().set || [])[0], ownCap = () => OWNCAP.includes(setK()), ownTie = () => OWNTIE.includes(setK()), ownHat = () => ownCap() || ownTie(), wrapped = () => { const s = cur().set; return !!s && (/^plush/.test(s[0]) || s[0] === 'xmasc3'); };   // 衣服自己附帽子的、附毛巾的（毛巾也能拿下來，但丸子頭不用放低）；整個人包住的（布偶裝、麋鹿睡衣）
   const accArt = k => (A.ACC || {})[k] || (A.BODY_ACC || {})[k], accOn = () => X.ACC_KEYS.some(accArt), accCol = k => { const v = curA()[X.ACC[k].slot]; if (v && v[0] === k) return v[1]; return Math.max(0, X.ACC[k].colors.findIndex((q, i) => X.hasAcc(S(), k, i))); };
   function accTip(k) {   // 買之前先講：回 [字, 要不要「換頭髮」]
-    const p = X.ACC[k].slot, m = me(), hat = curA().hat, cap = hat && hat[0] !== 'off', bust = (accArt(k) || {}).bustOnly, hs = (cap || !hat && ownHat()) && m.hs === 'bun' ? 'lowbun' : m.hs, ears = A.earsOf ? A.earsOf(hs) : 2;
+    const p = X.ACC[k].slot, m = me(), hat = curA().hat, cap = hat && hat[0] !== 'off', bust = (accArt(k) || {}).bustOnly, hs = (cap || !hat && ownCap()) && m.hs === 'bun' ? 'lowbun' : m.hs, ears = A.earsOf ? A.earsOf(hs) : 2;
     if (wrapped() && p !== 'glass') return ['這件把整個人包住了，戴了也看不到'];
     if (p === 'ear' && !ears) return ['現在的頭髮蓋住耳朵，戴了看不到。|換髮型免費，先換再買', 1]; if (p === 'ear' && ears === 1) return [bust ? '這個髮型只看得到一邊，還要照鏡子才看得到。|買來自己開心的' : '這個髮型只看得到一邊。另一邊也有戴'];
-    if (k === 'pin2' && hs === 'fade') return ['頭髮太短，夾不住']; if (p === 'pin' && (cap || !hat && ownHat())) return ['戴著帽子，髮飾看不到。帽子先拿下來'];
-    if (p === 'hat' && m.hs === 'bun') return ['戴帽子的時候，丸子會放低盤到後面']; if (p === 'hat' && ownHat()) return ['這件衣服本來就附一頂帽子，會換成你選的這頂'];
+    if (k === 'pin2' && hs === 'fade') return ['頭髮太短，夾不住']; if (p === 'pin' && !hat && ownTie()) return ['頭上綁著毛巾，髮飾看不到。毛巾先拿下來']; if (p === 'pin' && (cap || !hat && ownCap())) return ['戴著帽子，髮飾看不到。帽子先拿下來'];
+    if (p === 'hat' && m.hs === 'bun') return ['戴帽子的時候，丸子會放低盤到後面']; if (p === 'hat' && ownTie()) return ['這件衣服本來就綁一條毛巾，會換成你選的這頂']; if (p === 'hat' && ownCap()) return ['這件衣服本來就附一頂帽子，會換成你選的這頂'];
     return [bust ? '照鏡子才看得到，在房間裡看不出來。|買來自己開心的' : ''];
   }
   function drawAcc() {
@@ -115,7 +115,7 @@
         return cell((hd ? 'hd' : '') + (slot === 'ear' ? ' ei' : ''), on, (on ? `<i class="wear">${w[ownA(v) ? 1 : 2]}</i>` : '') + pic(k, c), brk(X.ACC[k].name), `<small>${any ? '有了' : fmt(X.ACC[k].price)}</small>`, `data-ak="${k}" data-ac="${c}"`); }).join('')}</div>`;
   }
   function accInfo() {
-    const v = curA()[slot], w = sayOf(slot), t = SLOTS.find(q => q[0] === slot)[1]; if (!v || v[0] === 'off') return `<div class="m-info"><div class="t"><b>${t}</b><small>${slot === 'hat' && !v && ownHat() ? '衣服自己附的那頂' : w[3]}</small></div></div><div class="m-sub"><p>${seg(w[4])}</p></div>`;
+    const v = curA()[slot], w = sayOf(slot), t = SLOTS.find(q => q[0] === slot)[1]; if (!v || v[0] === 'off') return `<div class="m-info"><div class="t"><b>${t}</b><small>${slot === 'hat' && !v && ownHat() ? ownTie() ? '衣服自己附的毛巾' : '衣服自己附的那頂' : w[3]}</small></div></div><div class="m-sub"><p>${seg(w[4])}</p></div>`;
     const [k, c] = v, f = X.ACC[k], [tip, hair] = accTip(k);
     return `<div class="m-info"><div class="t"><b>${f.name}</b><small>${f.colors[c].n}${ownA(v) ? '' : '・' + fmt(f.price)}</small></div><div class="m-dots" role="group" aria-label="顏色">${f.colors.map((q, i) => `<button type="button" class="${i === c ? 'on' : ''}${X.hasAcc(S(), k, i) ? ' own' : ''}" aria-pressed="${i === c}" data-ak="${k}" data-ac="${i}" aria-label="${q.n}"><i style="background:${q.sw}"></i></button>`).join('')}</div></div><div class="m-sub">${tip ? `<p class="m-tip">${seg(tip)}</p>` : `<p>${seg(f.note)}</p>`}${hair ? '<button type="button" class="m-ln" data-tab="hair">換頭髮</button>' : ''}</div>`;
   }
