@@ -4,7 +4,7 @@
 // 每點一下就是送一個動作（me），沒有「存」這顆鈕；試穿的不送。店裡那排照 X.partOf 分上身、下身、整套
 // 之後要加的：
 //   分頁：PAGES 加一列（例如配件 ['acc', '配件', draw]），五個分頁在 320 寬也放得下；動作放在小房間右下角「坐」「轉身」那一排（ACTS）
-//   存檔：配件加在 me 的 wear 裡：wear.acc = { neck, bag, hand, hat, pin, glass, ear }，每個是 [代號, 顏色]。規則的 me 動作要寫成「沒送 acc 就留著原本的」——舊網頁換衣服送的是整筆 wear，沒有這一條會把配件洗掉；這裡的 put()、half() 換衣服時也要把 acc 帶著
+//   存檔：配件放在 me.acc = { neck, bag, hand, hat, pin, glass, ear }（跟髮型同一層，每個是 [代號, 顏色]；小人那支吃 who.acc）。這裡要改 plain()、who()、lk() 和 fig() 的 id；規則的 me 動作要寫成「沒送 acc 就留著原本的」——舊網頁送的整筆沒有 acc，沒有這一條會把配件洗掉
 (function (root) {
   'use strict';
   const X = root.XiaodaoRules, A = root.XiaodaoAvatar, J = v => JSON.stringify(v), copy = v => JSON.parse(J(v)), PARTS = ['set', 'up', 'low'], NARROW = 350;
