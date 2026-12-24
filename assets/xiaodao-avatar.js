@@ -1,6 +1,7 @@
 // 玩家自己的小人（2026-12-23 定案：大頭照用「簡單」那張臉、開口笑，身形跟雇員一樣高；還沒接頁面、還沒進規則）
 // XiaodaoAvatar.pixels(who, wear, { dir, step, sit }) → [[dx, dy, 顏色, 0], ...]，腳底中間是 (0, 0)，跟雇員（xiaodao-staff.js）同一種格式，畫雇員的那支可以直接畫
-//   who：{ hs: 髮型, hair: 髮色, skin: 膚色, iris: 瞳色 }（髮型不分男女，誰都能選）；wear：[代號, 第幾色, 第幾種穿法]（穿法只有寫了 ways 的衣服才有；'base' 是沒買衣服的人穿的橫紋 T、牛仔短褲、拖鞋）
+//   who：{ hs: 髮型, hair: 髮色, skin: 膚色, iris: 瞳色 }（髮型不分男女，誰都能選）；
+//   wear：{ up: ['top6', 2], low: ['bottom3', 2] } 上身、下身自己配（只給一半，另一半穿家裡那套的）；{ set: ['fit5', 2, 1] } 整套 [代號, 第幾色, 第幾種穿法]（有寫 ways 的才有第二種）；{} 家裡那套（橫紋 T、牛仔短褲、拖鞋）。存檔照這個樣子存
 //   dir：0 朝左前、1 朝右前、2 朝右後、3 朝左後；step：0 站、1 跨步、2 收腳、3 換一隻腳跨步；sit：坐著（腳踩地）
 // XiaodaoAvatar.portrait(who, wear, mood) → [[x, y, 顏色]]，64×64 的大頭照（who 可以多給 eye 有沒有刷睫毛、glam 舞台妝、lip 口紅、heart 手比愛心）
 // 做法：先決定每一顆是哪一塊（頭、身體、左袖、右袖、腿、鞋），再問衣服「這一塊的第幾欄第幾排是什麼顏色」，最後才統一打光、描邊。
@@ -178,6 +179,42 @@
       acc: ({ head, front, bare }) => cap(q.cap, bare, head, front) }; };
   const NET = (u, v, K) => (u + v) % 2 ? mix(K.b, '#33343c', .82) : lum(K.b) < 150 ? mix(K.b, K.l, .7) : mix(K.b, '#33343c', .38);   // 網襪
   const seq = q => (u, v) => (u + v * 2) % 5 === 0 ? q.e : (u + v * 2) % 5 === 2 ? sh(q.p, .22) : q.p, G = '#e8c35a';   // 整件亮片
+  // ---- 店裡賣的單件（2026-12-24）：代號、顏色順序跟 xiaodao-rules.js 的 CLOTH 一樣，樣子照店裡的衣架圖 ----
+  // 上身：c 底色、sleeve、top、arm、hem（衣襬蓋到腿上幾排）、hemw（衣襬從第幾排開始左右寬一顆）、lap（坐著的時候蓋住大腿幾排）、tuck（紮進去：最下面那排讓給褲頭）、neckC／roll 領子、big 袖子寬一顆、back／wrap 披風（身體後面那層、蓋在身體外面那層）
+  // 下身：pants 或 skirt、pc／sc 底色、waist 褲頭、leg、shoe。任何上身配任何下身都接得起來（合起來在 mixOf）
+  const lo = (p, f = 1) => sh(p, (lum(p) > 200 ? -.13 : -.22) * f), up1 = (p, f = 1) => sh(p, (lum(p) > 200 ? .5 : .24) * f), GD = '#e3a92f', GB = '#c9a24a';
+  const gplaid = (p, u, v) => { const a = ((u % 4) + 4) % 4 === 1, b = ((v % 3) + 3) % 3 === 1; return a ? sh(p, b ? .12 : .3) : b ? sh(p, -.2) : null; };
+  const quilt = (p, v) => v % 3 === 0 ? up1(p, lum(p) > 200 ? 1 : 1.1) : v % 3 === 2 ? lo(p, 1.1) : null;
+  // 國王紅披風：half 那一排披風半邊多寬；毛領 F（白毛、黑點）
+  const FUR = '#f3efe6', furAt = (x, y) => (x * 3 + y * 5 + 40) % 9 === 0 ? '#4a4550' : FUR, capeW = y => y < 2 ? 5 : y < 6 ? 6 : y < 12 ? 7 : 8, CROWN = ['g..g..g', 'g..g..g', 'gg.g.gg', 'ggggggg', 'grgbgrg', 'ggggggg'];
+  const UP = {
+    top1: c => { const p = col('top1', c); return { c: p, sleeve: .5, hem: 1, top: (u, v, i) => i.front && v === 0 && Math.abs(u - 3) <= 1 ? lo(p) : null }; },
+    top2: c => { const p = col('top2', c), s = ['#4f708f', '#b33a2f', '#f3f1ec'][c]; return { c: p, sleeve: .5, hem: 1, top: (u, v, i) => i.front && v === 0 && Math.abs(u - 3) <= 1 ? lo(p) : v % 2 && v < i.h - 1 ? s : null, arm: (u, v) => v === 3 ? s : null }; },
+    top3: c => { const p = col('top3', c); return { c: p, sleeve: 1, hem: 1, arm: () => SKINC, top: (u, v, i) => { const a = Math.abs(u - 3); if (v < 2) return a === 2 ? p : v && !i.front && a < 2 ? p : SKINC; if (v === 2) return a === 3 ? SKINC : a < 2 && i.front ? lo(p, .6) : null; return null; } }; },
+    top4: c => { const p = col('top4', c), S = ['.rrr.', 'rrwrr', 'rwrwr', 'rrwrr', '.rrr.']; return { c: p, dup: 1, sleeve: .5, hem: 1, top: (u, v, i) => { if (!i.front) return null; if (v === 0) return Math.abs(u - 3) <= 1 ? lo(p) : null; const q = S[v - 2] && S[v - 2][u - 1]; return q === 'r' ? '#b33a2f' : q === 'w' ? '#fbf3ea' : null; } }; },
+    top5: c => { const p = col('top5', c), w = c === 2 ? sh(p, .34) : sh(p, .5), d = lo(p, .8), q = (u, v) => c === 2 ? gplaid(p, u, v) : null; return { c: p, sleeve: 1, tuck: 1, neckC: w, top: (u, v, i) => { const a = Math.abs(u - 3); if (!i.front) return v === 0 ? w : q(u, v); if (v === 0) return a === 0 ? SKINC : a < 3 ? w : null; if (v === 1 && a === 1) return w; if (a === 0) return v % 2 ? d : '#fbf8f0'; return v === 3 && (u === 1 || u === 2) ? d : q(u, v); }, arm: (u, v, i) => v === i.h - 1 ? w : v === i.h - 2 ? d : q(u + (i.right ? 9 : 2), v) }; },
+    top6: c => { const p = col('top6', c), d = lo(p, 1.1), h = up1(p, .7); return { c: p, dup: 1, sleeve: 1, hem: 1, neckC: d, top: (u, v, i) => { const a = Math.abs(u - 3); if (v >= i.h - 1) return u % 2 ? d : h; if (v === 0) return a < 2 ? d : null; if (a === 3 || v < 2) return null; return a === 0 ? h : (u + v) % 2 ? d : h; }, arm: (u, v, i) => v >= i.h - 2 ? (v === i.h - 1 ? d : h) : u === (i.right ? 0 : 1) && v > 1 && v % 2 ? d : null }; },
+    top7: c => { const p = col('top7', c), d = lo(p), h = up1(p, .6), w = '#f4f1ea'; return { c: p, sleeve: 1, hem: 1, big: 1, cuff: 1, neckC: d, roll: 1, top: (u, v, i) => { const a = Math.abs(u - 3); if (v === i.h - 1) return d; if (!i.front) return v < 2 ? a < 3 ? h : null : v === 2 ? a < 2 ? h : a === 2 ? d : null : v === 3 && a < 2 ? d : null; if (v === 0) return a === 0 ? lo(p, 1.6) : a < 3 ? h : null; if (a === 1 && v < 4) return w; return v === 6 && a < 3 ? d : v > 6 && a < 3 ? lo(p, .55) : null; }, arm: (u, v, i) => v === i.h - 1 ? d : null }; },
+    coat1: c => { const p = col('coat1', c), g = c === 2 ? '#c08a3a' : GD, h = up1(p, .9), d = lo(p); return { c: p, sleeve: 1, neckC: h, top: (u, v, i) => { const a = Math.abs(u - 3); if (v === 8) return u % 2 ? g : d; if (!i.front) return v === 2 ? g : v > 2 && a === 1 ? h : null; if (v === 0) return a === 0 ? d : a < 3 ? h : null; if (v === 1) return a === 0 ? d : a === 1 ? h : null; if (v === 3 && a > 1) return g; if (a === 0) return v === 5 || v === 7 ? g : d; return a > 1 && v === 5 ? d : a === 1 && v > 2 ? sh(p, -.08) : null; }, arm: (u, v, i) => v === i.h - 2 ? d : v === i.h - 1 ? h : null }; },
+    coat2: c => { const p = col('coat2', c), h = up1(p), d = lo(p, 1.2), b = c === 0 ? '#6b4f34' : sh(p, .5); return { c: p, sleeve: 1, hem: 5, hemw: 1, lap: 3, neckC: h, top: (u, v, i) => { const a = Math.abs(u - 3); if (v === 6) return i.front && a === 0 ? GD : d; if (!i.front) return v === 0 ? h : v === 3 ? d : v > 8 && a === 0 ? d : null; if (v < 3) return a === 0 ? v ? d : SKINC : a <= 2 - (v > 1 ? 1 : 0) ? h : v === 2 && a === 2 ? d : null; if ((v === 4 || v === 8) && a === 2 || v === 10 && a === 2) return b; return a === 0 && v > 6 ? d : null; }, arm: (u, v, i) => v === i.h - 2 ? d : null }; },
+    coat3: c => { const p = col('coat3', c); return { c: p, dup: 1, sleeve: 1, hem: 2, lap: 1, big: 1, bigAt: 1, neckC: up1(p, .7), roll: 1, top: (u, v, i) => i.front && u === 3 ? lo(p, 1.7) : quilt(p, v), arm: (u, v, i) => v === i.h - 1 ? lo(p, 1.4) : quilt(p, v + 1) }; },
+    coat4: c => { const p = col('coat4', c), d = lo(p, c === 2 ? 1.3 : 1.1), l = c === 2 ? d : up1(p, .55), w = '#f8f5ee', r = '#b33a2f', g = c === 2 ? '#7a6a50' : GD; return { c: p, sleeve: 1, hem: 2, lap: 1, neckC: w, top: (u, v, i) => { const a = Math.abs(u - 3); if (!i.front) return v === 0 ? l : v > 6 && a === 0 ? d : null; if (v === 0) return a < 2 ? w : a === 2 ? l : null; if (v === 1) return a === 0 ? r : a === 1 ? w : a === 2 ? l : null; if (v === 2 || v === 3) return a === 0 ? r : a === 1 ? v === 2 ? w : l : a === 2 && v === 2 ? l : null; if (v === 4) return a === 0 ? l : u === 1 ? r : null; if (a === 0) return v === 5 || v === 7 ? g : v > 8 ? d : null; return v === 7 && a === 2 ? d : null; }, arm: (u, v, i) => v === i.h - 1 ? w : null }; },
+    special1: c => { const p = col('special1', c), n = '#2f4166', E = '#c9a24a'; return { c: p, sleeve: 1, hem: 2, lap: 1, neckC: n, top: (u, v, i) => { const a = Math.abs(u - 3); if (v === i.h - 1) return n; if (v === 0) return a === 3 ? E : a < 2 || !i.front ? n : null; if (!i.front) return v === 6 ? E : a === 0 && v > 6 ? lo(p) : null; if (v === 1) return a === 0 ? n : null; return a === 1 && v % 2 === 1 ? GD : a === 0 ? lo(p, .8) : null; }, arm: (u, v, i) => v < 2 ? v ? GD : E : v === 2 ? u % 2 ? GD : null : v === i.h - 1 ? n : v === i.h - 2 ? GD : null }; },
+    // 國王紅披風：白毛領（黑點）、金扣、兩邊垂到腳踝、下襬一圈金；正面敞開看得到裡面的白襯衫和下身，背面整片、繡一頂金皇冠
+    special2: c => { const p = col('special2', c), d = lo(p, 1.1), h = up1(p, .8), n = '#474b58'; const fold = (x, y) => { const k = ((x + (y > 9 && x ? Math.sign(x) : 0)) % 4 + 4) % 4; return k === 2 ? d : k === 0 && y > 3 ? h : p; };
+      return { c: n, sleeve: 1, neckC: n, roll: 0, cape: p,
+        top: (u, v, i) => { const a = Math.abs(u - 3); return v === 8 ? GB : a === 3 ? FUR : a === 0 && v % 2 ? GD : a === 1 && v > 3 ? sh(n, .14) : null; }, arm: (u, v, i) => u === (i.right ? 1 : 0) && v < i.h - 2 ? p : v === i.h - 1 ? '#ffffff' : v === i.h - 2 ? GD : null,
+        back: ({ px, front, n: N, sway }) => { for (let y = 1; y <= N; y++) { const w = capeW(y), s = y > N - 9 ? sway : 0; for (let x = -w; x <= w; x++) { const a = Math.abs(x); px(x + s, y, y === N ? GB : y === N - 1 ? a % 2 ? GD : d : !front ? p : a === 4 && y > 8 ? furAt(x, y) : a < 4 ? sh(p, -.36) : fold(x, y)); } } },
+        wrap: ({ px, front, n: N, sway }) => { if (!front) for (let y = 0; y <= N; y++) { const w = capeW(y), s = y > N - 9 ? sway : 0; for (let x = -w; x <= w; x++) { const r = CROWN[y - 5], q = r && r[x + 3]; px(x + s, y, y === N ? GB : y === N - 1 ? x % 2 ? GD : d : q === 'g' ? '#efc24a' : q === 'r' ? '#fff3c4' : q === 'b' ? c ? '#e05a5a' : '#5a7fd0' : fold(x, y)); } }
+          for (let y = 0; y < 4; y++) { const w = [4, 5, 5, 5][y]; for (let x = -w; x <= w; x++) { const a = Math.abs(x); if (front && (y === 0 && a < 2 || y === 3 && a < 2) || y === 3 && a % 2 === (front ? 0 : 1)) continue; px(x, y, front && a === 0 && y > 0 ? y === 1 ? '#fff3c4' : GD : front && y === 2 && a === 1 ? GB : furAt(x, y)); } } } }; },
+  };
+  const LOW = {
+    bottom1: c => { const p = col('bottom1', c), d = lo(p), h = up1(p, .8), g = c === 2 ? '#c08a3a' : null; return { pants: 1, pc: p, waist: { c: d, b: GD }, shoe: { col: '#f0ede8', sole: '#a8a49c' }, leg: (u, v, i) => i.w < 3 ? null : v === 0 ? d : (u === 0 || u === 5) && v < 3 ? h : (u === 1 || u === 4) && v > 2 && v < 8 && !i.sit ? sh(p, .16) : v === i.h - 1 ? g && u % 2 ? g : h : null }; },
+    bottom2: c => { const p = col('bottom2', c), d = lo(p), h = up1(p); return { pants: .42, pc: p, waist: { c: d, b: GD }, sock: 2, shoe: { col: '#e9e4da', sole: '#a8a49c' }, leg: (u, v, i) => v === 0 ? d : i.sit ? v === 6 ? h : v > 6 ? SKINC : null : v === 4 ? h : null }; },
+    // 百褶裙：過膝一點點、深色褲襪配短靴（不配白長襪，才不會像校服）
+    bottom3: c => { const p = col('bottom3', c), d = lo(p, 1.1), l = c === 0 ? '#d98a7c' : up1(p, .8); return { skirt: .54, sc: p, flare: 2, flare2: 6, bell: .3, sitleg: 1, waist: { c: d }, bare: () => '#4a4550', shoe: { col: '#5a4238' }, leg: (u, v, i) => { const k = Math.min(6, Math.round(u * 6 / (i.w - 1))); return v === 0 ? d : c === 0 && v % 3 === 2 ? k % 2 ? sh(l, -.2) : l : k % 2 ? d : v === i.h - 1 && c ? l : null; } }; },
+    bottom4: c => { const p = col('bottom4', c), d = lo(p), h = up1(p, .7); return { pants: 1, pc: p, waist: { c: d, b: GD }, shoe: { col: c === 2 ? '#6b4a3a' : '#3d4246' }, leg: (u, v, i) => v === 0 ? d : u === 1 || u === 4 ? h : null }; },
+  };
   const CLOTHES = {
     base: () => ({ c: '#f6f1e6', sleeve: .5, pants: .5, pc: '#7f9cbb', shoe: SLP,   // 米白橫紋 T、淺藍領口袖口、淡牛仔短褲、拖鞋
       top: (u, v, i) => i.front && v === 0 && Math.abs(u - i.m) <= 1 ? '#6f93b8' : v === 3 || v === 5 ? '#8fb0cc' : null, arm: (u, v, i) => v === i.h - 1 ? '#6f93b8' : v === 3 ? '#8fb0cc' : null, leg: (u, v) => v === 0 ? sh('#7f9cbb', -.16) : null }),
@@ -301,6 +338,22 @@
       top: (u, v, i) => { const a = Math.abs(u - 3); if (v > 6) return v === 7 ? i.front && !a ? q.w : sh(q.p, -.2) : a === 3 ? q.w : q.p; if (v === 0) return a === 2 ? hi : SKINC; if (v === 1) return a === 3 ? SKINC : i.front && a < 2 ? hi : null; return a === 2 ? hi : null; },
       leg: (u, v, i) => v > 5 ? SKINC : v === 5 ? sh(q.p, -.2) : !i.sit && (u === 0 || u === 5) ? q.w : q.p,
       acc: ({ px, front }) => { for (let y = 0; y < (front ? 7 : 4); y++) for (let x = 0; x < 3; x++) px((front ? 2 : -4) + x, y, y % 3 === 2 ? x === 2 ? sh(q.t, -.2) : q.t : x === 2 ? '#c9c2b4' : '#f8f5ee'); } }; },
+    // ---- 店裡賣的整套（2026-12-24）----
+    // 浴衣：右衽（畫面左邊那片在下面）、金腰帶紅繩、寬袖；背後一個大蝴蝶結
+    dress1: c => { const p = col('dress1', c), w = ['#f3f1ec', '#f4dc95', '#4f6f88'][c], d = lo(p, 1.1), X4 = (u, v, at) => at.some(([a, b]) => Math.abs(u - a) === 1 && Math.abs(v - b) === 1 || u === a && v === b); return { c: p, sleeve: .67, big: 1, bigAt: 1, neckC: w, skirt: .92, slit: 1, bell: .3, sitleg: 1, dup: 3, shoe: { col: '#b33a2f', slip: 1, sole: '#a5744a' },
+      top: (u, v, i) => { const a = Math.abs(u - 3); if (v > 3 && v < 7) return v === 4 ? '#f4dc95' : v === 5 && a < 2 && i.front ? a ? '#d0503f' : '#b33a2f' : v === 6 ? '#a9853a' : GB; if (!i.front) return v === 0 && a < 2 ? w : null; if (v === 0) return a === 0 ? SKINC : a === 1 ? w : null; if (v < 4 && u === 4 - v) return w; return v === 1 && u === 2 || v < 4 && u === 5 - v ? v === 1 && u === 2 ? w : d : null; },
+      arm: (u, v, i) => v === i.h - 1 ? d : v === 2 && u === (i.right ? 0 : 1) || v === 4 && u === (i.right ? 1 : 0) ? w : null,
+      leg: (u, v, i) => { if (v === i.h - 1) return d; if (X4(u, v, i.sit ? [[2, 2], [4, 7]] : [[2, 3], [4, 6], [2, 10]])) return w; return i.front && u === 3 && v > 0 ? d : null; },
+      wrap: ({ px, front, ex }) => { if (!front) ['gG...Gg', 'gGGrGGg', 'dGgrgGd', '.dgrgd.', '..g.g..', '..d.d..'].forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') px(x - 3, y + 3 + ex, { g: GB, G: '#f4dc95', d: '#a9853a', r: '#b33a2f' }[ch]); })); } }; },
+    // 連身洋裝：V 領、寬肩帶、腰上一條亮的腰帶、過膝的大裙襬；碎花、小點
+    dress2: c => { const p = col('dress2', c), s = ['#f6f1e6', GB, '#f6f3ec'][c], d = lo(p), fl = (u, v) => c === 0 ? flower(u, v, [[1, 2], [5, 5], [2, 7]], '#f6dcd4', '#f4dc95') : (u + v * 2) % 5 === 1 && v > 1 && u > 0 && u < 6 ? c === 1 ? '#b9bfc2' : '#e3f2ec' : null; return { c: p, sleeve: .22, thin: 1, fit: 1, skirt: .62, flare: 2, flare2: 5, bell: .45, sitleg: 1, arm: bareArm, shoe: { col: ['#6b4a3a', '#3d4246', '#f0ede8'][c] },
+      top: (u, v, i) => { const a = Math.abs(u - 3); if (v === 0) return a === 2 ? up1(p, .8) : SKINC; if (v === 1) return a === 3 || a === 0 && i.front ? SKINC : null; return v === 5 ? i.front && a === 0 ? sh(s, -.2) : s : c === 0 && v === 3 && u === 4 ? '#f4dc95' : c === 0 && (v === 2 && u === 5 || v === 4 && u === 3) ? '#f6dcd4' : null; },
+      leg: (u, v, i) => v === i.h - 1 ? d : fl(u, v) || (!i.sit && v > 1 && u % 3 === 0 ? lo(p, .5) : null) }; },
+    // 吊帶褲：白 T 恤外面、金扣、胸前一塊金標、褲管外側一排淺色車線、褲腳反折
+    dress3: c => { const p = col('dress3', c), d = lo(p), h = up1(p, 1.1), w = '#f6f3ec'; return { c: w, sleeve: .5, pants: 1, pc: p, wide: 1, flareAt: 7, shoe: { col: '#6b4a3a' },
+      top: (u, v, i) => { const a = Math.abs(u - 3); if (v > 5) return v === 6 && i.front && u === 0 ? GD : null || p; if (!i.front) return v < 2 && a === 2 - v || v === 2 && a < 2 || v === 3 && a < 2 || v > 3 && a < 3 ? v < 4 ? d : p : null; if (v < 2) return a === 2 ? d : v === 0 && a < 2 ? '#d9d5cb' : null; if (v === 2) return a === 2 ? GD : null; if (a === 3) return null; return v === 3 ? h : v === 4 && a < 2 ? GD : p; },
+      arm: (u, v, i) => v === i.h - 1 ? '#d9d5cb' : null,
+      leg: (u, v, i) => v === i.h - 1 ? h : (u < 1 || u > 4) && v % 2 && !i.sit ? h : v > 0 && v < 3 && (u === 2 || u === 3) ? d : null }; },
     plush1: () => ({ c: col('plush1', 0), plush: 'nugget' }),
     // wide 寬褲、big 袖子寬一顆（衣服比人大）、boot 靴子到小腿第幾排、sock 襪子、flare 裙襬張開、sitleg 坐著的時候整片裙子都問 leg
     idol1: c => { const p = col('idol1', c), g = c === 1 ? '#e8edf6' : '#dcb04a', w = c ? '#f6f3ec' : '#5b6072', pc = c ? '#eae6e0' : '#5c6172', dot = c ? sh(p, .75) : '#f4d684', sq = (u, v) => (u + v * 2) % 5 === 0 ? dot : null; return { c: p, sleeve: 1, pants: 1, pc, wide: 1, shoe: { col: '#f0ede8' }, neckC: w,   // 亮片短外套：只到腰、敞開、亮片排成斜的、肩章和一圈亮邊、高腰寬褲
@@ -320,42 +373,59 @@
       top: (u, v, i) => { const d = u - i.m; if (v > 6) return v === 7 ? A : v === 8 ? g : pc; if (v === 6) return g; if (!i.front) return v === 2 ? A : null; if (u === 5 - v || u === 6 - v) return A; return !d && v % 2 ? g : null; }, arm: (u, v, i) => v <= 1 ? g : v === i.h - 1 ? A : null }; },
   };
 
+  // 上身＋下身合成一套；少一半就拿家裡那套的那一半
+  const mixOf = (up, low) => { const B = CLOTHES.base(0), U = up ? UP[up[0]](up[1]) : { c: B.c, sleeve: B.sleeve, top: B.top, arm: B.arm, tuck: 1 }, L = low ? LOW[low[0]](low[1]) : { pants: B.pants, pc: B.pc, shoe: B.shoe, leg: B.leg, waist: { c: sh(B.pc, -.16) } }, C = { ...L, ...U }, w = L.waist;
+    if (U.tuck && w) C.top = (u, v, i) => v === 8 ? i.front && u === 3 && w.b || w.c : U.top(u, v, i);
+    if (U.lap) C.leg = (u, v, i) => { const n = U.lap + (L.skirt ? 0 : 1); return i.sit && v < n ? v === n - 1 ? lo(U.c) : U.c : L.leg(u, v, i); };
+    return C; };
+  // 穿什麼（存檔就是這個樣子）→ { id 快取用、C 一套衣服、ck cc 大頭照胸口用哪一件的第幾色 }
+  //   { up: ['top6', 2], low: ['bottom3', 2] } 上身、下身（可以只有一半）；{ set: ['fit5', 2, 1] } 整套 [代號, 第幾色, 第幾種穿法]；{} 是家裡那套。
+  //   舊寫法 ['fit5', 2, 1] 也可以；直接給單件 ['top6', 2] 就是只穿那一件（商店試穿用）。不認得的代號、顏色退回家裡那套、第一色
+  const wearOf = w => { if (typeof w === 'string') w = [w, 0]; if (Array.isArray(w)) w = { set: w }; w = w || {}; let { set, up, low } = w; if (set && UP[set[0]]) { up = set; set = null; } else if (set && LOW[set[0]]) { low = set; set = null; }
+    const ok = (T, q) => { if (!q || !Object.prototype.hasOwnProperty.call(T, q[0])) return null; const f = X.CLOTH[q[0]]; return [q[0], f && !f.colors[q[1] | 0] ? 0 : q[1] | 0, q[2] | 0]; }; set = ok(CLOTHES, set);
+    if (set) { const [k, c, way] = set; return { id: set.join('.'), C: CLOTHES[k](c, way), ck: way && CHEST[k + 'w' + way] ? k + 'w' + way : k, cc: c }; }
+    up = ok(UP, up); low = ok(LOW, low); return { id: '+' + (up || []).join('.') + '/' + (low || []).join('.'), C: up || low ? mixOf(up, low) : CLOTHES.base(0), ck: up ? up[0] : 'base', cc: up ? up[1] : 0 }; };
+
   // ---------- 畫一個人 ----------
   // 身形：頭小、身體短、腿長（約 3.5 頭身），總高度跟雇員一樣。身體 v0～8（第 T0 排起）、腿 r0～14（第 L0 排起，最後兩排是鞋子）。合身的衣服自己寫 fit，v4～5 收一顆
   const H = 35, T0 = 11, T1 = 19, HW = 3, NECK = 10, AN = 9, AW = 2, L0 = 20, LN = 15, PW = 3, SW = 2, TH = 5, SN = 8, KN = 6;   // 身高、身體從第幾排到第幾排和半寬、脖子、袖子長寬、腿從第幾排和幾排、褲管和光腿多寬、坐著的大腿和小腿、膝蓋往前幾顆
   const SOCK = '#f4f1ea';
   const cache = new Map();
   function pixels(who, wear, o = {}) {
-    const [wk, wc, way = 0] = Array.isArray(wear) ? wear : [wear, 0], dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [who.iris, who.hs, who.hair, who.skin, wk, wc, way, dir, step, sit].join('|'); if (cache.has(id)) return cache.get(id);
-    const C = (CLOTHES[wk] || CLOTHES.base)(wc | 0, way), front = dir < 2, flip = dir === 1 || dir === 2, cells = new Map(), key = (x, y) => y * 64 + x + 1000, skin = who.skin, K = skinOf(skin), plush = C.plush;
+    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit].join('|'); if (cache.has(id)) return cache.get(id);
+    const C = W.C, front = dir < 2, flip = dir === 1 || dir === 2, cells = new Map(), key = (x, y) => y * 64 + x + 1000, skin = who.skin, K = skinOf(skin), plush = C.plush;
     const put = (x, y, part, c0, fx, ol) => { if (c0 === NONE) return; const c = c0 === SKINC ? skin : c0 === SKIND ? K.k : c0; return cells.set(key(x + XO, y), { x: x + XO, y, part, c, fx: !!fx, ol }); }, get = (x, y) => cells.get(key(x + XO, y)), fd = v => flip ? -v : v;   // 身體用畫面座標；只有「朝哪邊」的東西（頭、腳尖、跨步）先翻
     let XO = 0;   // 坐著的時候：上半身往後（坐在椅面上）、小腿往前，中間大腿斜斜接起來
     const drop = sit ? LN - TH - SN - 1 : step % 2 ? 1 : 0, ty = y => y + drop, DUP = sit ? C.dup == null ? 2 : C.dup : 99, tv = v => v > DUP ? v - 1 : v, near = flip ? 0 : 1;   // drop：上半身往下幾顆；near：靠鏡頭的那隻腳
+
+    // back 披風後面那層（最先畫）、wrap 蓋在身體外面、頭髮下面那層；y 從肩膀那排算起，n 是垂到哪一排，sway 走路時往後飄幾顆，ex 坐著上半身多幾排
+    const drape = fn => fn && fn({ front, sit, ex: sit ? 1 : 0, n: sit ? 16 : 21 - drop, sway: step % 2 ? fd(1) : 0, px: (x, y, c) => put(CX + x, ty(T0) + y, 'cape', c) });
+    if (sit) XO = fd(2); if (front) drape(C.back);
 
     // ---- 腿、鞋 ----
     const legX = (k, w) => k ? CX + 1 : CX - w, info = (w, h, x) => ({ front, w, h, m: (w - 1) / 2, right: x > CX });   // k 0 左腿、1 右腿（中間空一顆）
     const legPath = (k, v) => { const t = v / (LN - 1), s = k === near ? -1 : 1; if (step % 2) return [Math.round(fd(s > 0 ? -2.6 : 2.4) * t * (C.skirt > .8 ? .55 : 1.35)), 0]; if (step === 2 && s < 0) return [Math.round(fd(1.2) * t), -Math.round(1.6 * t)]; return [0, 0]; };
     const shoeAt = (x, y, k, w) => { const s = C.shoe || SLP, sl = s.slip && !plush, c = plush ? C.c : s.col, tip = flip ? x + w : x - 1; for (let u = 0; u < w; u++) { put(x + u, y - 1, 'shoe' + k, sl ? skin : c); put(x + u, y, 'shoe' + k, s.sole && !plush ? s.sole : c); } put(tip, y, 'shoe' + k, sl ? skin : s.sole && !plush ? s.sole : c); if (sl) { const m = flip ? x + w - 1 : x; put(m, y - 1, 'shoe' + k, c); if (w > 2) put(flip ? m - 1 : m + 1, y - 1, 'shoe' + k, c); } };   // 拖鞋：腳背露出來、一條帶子、腳趾
     if (sit) { const skirt = C.coat ? 0 : C.skirt, y0 = H - SN - TH, KNEE = -KN, cv = plush || C.pants > .7, w = cv ? PW : SW;
-      XO = fd(2); [1 - near, near].forEach(k => { const x = legX(k, w), lo = k === near ? 1 : 0, c0 = plush || skirt ? C.c : C.pants ? C.pc : skin;   // 靠鏡頭那隻腳低一顆
+      XO = fd(2); [1 - near, near].forEach(k => { const x = legX(k, w), lo = k === near ? 1 : 0, c0 = plush || skirt ? C.sc || C.c : C.pants ? C.pc : skin;   // 靠鏡頭那隻腳低一顆
         for (let v = 0; v <= TH; v++) { const d = Math.round(fd(KNEE) * v / TH), n = PW; if (!skirt) for (let u = 0; u < n; u++) put(x + u + d, y0 + v + lo - 1, 'leg' + k, C.leg && !plush ? C.leg(u + (k ? PW : 0), v + 1, { ...info(n, 12, x), sit: 1 }) || c0 : c0); }
         const kx = x + fd(KNEE), y1 = y0 + TH + lo, cl = cv ? SN - 2 : 0; for (let v = 0; v < SN - 2; v++) for (let u = 0; u < w; u++) put(kx + u, y1 + v, 'leg' + k, C.boot && v >= SN - 2 - C.boot + 1 ? C.bootc && C.bootc(k ? u : w - 1 - u, v) || C.shoe.col : v < cl ? C.leg && !plush ? C.leg(u + (k ? PW : 0), v + 5, info(w, 5 + cl, x)) || c0 : c0 : C.sock && v >= SN - 2 - C.sock ? SOCK : C.bare ? C.bare(u, v + 6, K) : skin); if (C.wide && cv) for (let v = 1; v < SN - 2; v++) put(kx + (k ? w : -1), y1 + v, 'leg' + k, C.side || C.leg && C.leg(k ? 6 : -1, v + 5, info(w, 5 + cl, x)) || C.pc); shoeAt(kx, y1 + SN - 2, k, w); });
       if (skirt) { const mini = C.skirt < .45 || C.sock, B = mini ? C.sock ? TH : TH - 1 : TH + Math.round((SN - 2) * C.skirt), i = { ...info(HW * 2 + 1, B, CX), front: false, sit: 1 }, sx = v => Math.round(fd(KNEE) * Math.min(1, v / (TH - 1.5)));   // 短裙蓋滿大腿、膝蓋露出來；長裙到膝蓋再往下垂。整片連著，中間不能有縫，不然像褲子
         if (mini) [1 - near, near].forEach(k => { const x = legX(k, SW), lo = k === near ? 1 : 0; for (let v = 1; v <= TH; v++) for (let u = 0; u < PW; u++) put(x + u + sx(v), y0 + v + lo - 1, 'leg' + k, C.bare ? C.bare(u, v, K) : skin); });
-        if (mini) for (let v = 0; v <= B; v++) for (let u = -1; u <= HW * 2 + 1; u++) { if ((u < 0 || u > HW * 2) && v < 2) continue; const x = CX - HW + u, lo = (near ? x > CX : x < CX) ? 1 : 0, q = v > 1 ? v - lo : v; if (q < B) put(x + sx(v), y0 + v - 1, 'leg', (C.sitleg || q > TH + 1) && C.leg(Math.max(0, Math.min(6, u)), q, i) || C.c); }
-        else for (let v = 0, up = C.bell > .4; v < B - (up ? 1 : 0); v++) { const q = v === B - (up ? 2 : 1) ? B - 1 : v, e = fd(-1), back = C.bell ? Math.round(KN * Math.min(1, v / (TH - 1.5)) * C.bell) : 0, f = v >= TH ? 1 : 0; for (let t = -f; t <= HW * 2 + f + back; t++) put(CX + e * HW + sx(v) - e * t, y0 + v - 1, 'leg', (C.sitleg || v > TH + 1) && C.leg(e < 0 ? Math.max(0, Math.min(6, t)) : 6 - Math.max(0, Math.min(6, t)), q, i) || C.c); } }
+        if (mini) for (let v = 0; v <= B; v++) for (let u = -1; u <= HW * 2 + 1; u++) { if ((u < 0 || u > HW * 2) && v < 2) continue; const x = CX - HW + u, lo = (near ? x > CX : x < CX) ? 1 : 0, q = v > 1 ? v - lo : v; if (q < B) put(x + sx(v), y0 + v - 1, 'leg', (C.sitleg || q > TH + 1) && C.leg(Math.max(0, Math.min(6, u)), q, i) || C.sc || C.c); }
+        else for (let v = 0, up = C.bell > .4; v < B - (up ? 1 : 0); v++) { const q = v === B - (up ? 2 : 1) ? B - 1 : v, e = fd(-1), back = C.bell ? Math.round(KN * Math.min(1, v / (TH - 1.5)) * C.bell) : 0, f = v >= TH ? 1 : 0; for (let t = -f; t <= HW * 2 + f + back; t++) put(CX + e * HW + sx(v) - e * t, y0 + v - 1, 'leg', (C.sitleg || v > TH + 1) && C.leg(e < 0 ? Math.max(0, Math.min(6, t)) : 6 - Math.max(0, Math.min(6, t)), q, i) || C.sc || C.c); } }
     } else {
       [near, 1 - near].forEach(k => { const long = plush ? 1 : C.pants || 0, n = Math.round((LN - 2) * long); let last = [0, 0];
         for (let v = step % 2 ? 1 : 0; v < LN - 2; v++) { const cover = v < n, w = cover ? PW : SW, x = legX(k, w), [dx, dy] = last = legPath(k, v); for (let u = 0; u < w; u++) put(x + u + dx, L0 + v + dy, 'leg' + k, cover ? (C.leg && !plush && !C.skirt && C.leg(u + (k ? PW : 0), v, info(w, LN - 2, x)) || (plush ? C.c : C.pc)) : C.sock && v >= LN - 2 - C.sock ? SOCK : C.bare ? C.bare(u, v, K) : skin); if (C.boot && v >= LN - 2 - C.boot) for (let u = 0; u < w; u++) put(x + u + dx, L0 + v + dy, 'boot' + k, C.bootc && C.bootc(k ? u : w - 1 - u, v - LN + 2 + C.boot) || (v === LN - 2 - C.boot ? sh(C.shoe.col, .3) : C.shoe.col)); if (C.wide && cover && v > (C.flareAt ? C.flareAt - 1 : 2)) put(x + dx + (k ? w : -1), L0 + v + dy, 'leg' + k, C.side || C.leg && C.leg(k ? 6 : -1, v, info(w, LN - 2, x)) || C.pc); }
         const w = plush || long > .7 ? PW : SW; shoeAt(legX(k, w) + last[0] + (!step && !plush && k === near ? k * 2 - 1 : 0), H - 1 + (step === 2 ? last[1] : step % 2 && (fd(last[0]) > 0) === (step === 1) ? -1 : 0), k, w); });
-      if (C.skirt) { const n = Math.round((LN - 1) * C.skirt) - (step % 2 && C.skirt > .95 ? 1 : 0), spread = step % 2 && !C.slit ? 1 : 0; for (let v = 0; v < n; v++) { const w = HW + (C.flare ? v >= Math.max(2, C.flare) ? C.flare2 && v >= C.flare2 ? 2 : 1 : 0 : v > n * .6 ? spread : 0); for (let x = CX - w; x <= CX + w; x++) put(x, ty(L0) + v, 'tor', C.leg(x - CX + w, v, info(w * 2 + 1, n, x)) || C.c); } }
+      if (C.skirt) { const n = Math.round((LN - 1) * C.skirt) - (step % 2 && C.skirt > .95 ? 1 : 0), spread = step % 2 && !C.slit ? 1 : 0; for (let v = 0; v < n; v++) { const w = HW + (C.flare ? v >= Math.max(2, C.flare) ? C.flare2 && v >= C.flare2 ? 2 : 1 : 0 : v > n * .6 ? spread : 0); for (let x = CX - w; x <= CX + w; x++) put(x, ty(L0) + v, 'tor', C.leg(x - CX + w, v, info(w * 2 + 1, n, x)) || C.sc || C.c); } }
     }
 
     if (!plush) {
       // ---- 身體、袖子、手 ----
       const th = T1 - T0 + 1 + (sit ? 0 : C.hem || 0), ex = sit ? 1 : 0;   // 坐著上半身多一排：重複第 DUP 排，圖案才不會跑掉
       for (let x = CX - 1; x <= CX + 1; x++) put(x, ty(NECK), 'neck', skin);
-      for (let v0 = 0; v0 < th + ex; v0++) for (let x = CX - HW, v = tv(v0); x <= CX + HW; x++) { if (Math.abs(x - CX) === HW && C.fit && (v === 4 || v === 5)) continue; put(x, ty(T0) + v0, 'tor', (C.top && C.top(x - CX + HW, v, { ...info(HW * 2 + 1, th, CX), sit })) || C.c); }
+      for (let v0 = 0; v0 < th + ex; v0++) for (let W1 = HW + (!sit && C.hemw != null && v0 >= 9 + C.hemw ? 1 : 0), x = CX - W1, v = tv(v0); x <= CX + W1; x++) { if (Math.abs(x - CX) === HW && C.fit && (v === 4 || v === 5)) continue; put(x, ty(T0) + v0, 'tor', (C.top && C.top(Math.max(0, Math.min(6, x - CX + HW)), v, { ...info(HW * 2 + 1, th, CX), sit })) || C.c); }
       if (C.neckC) { const r = C.roll ? 2 : 1; for (let x = CX - r; x <= CX + r; x++) if (!(front && r > 1 && x - CX === fd(2))) put(x, ty(NECK), 'col', C.neckC); }
       [0, 1].forEach(k => { const long = C.longR && k === (front ? 1 : 0) ? AN + 6 : 0, n = long || Math.max(1, Math.round(AN * (C.sleeve == null ? 1 : C.sleeve))), sw = step % 2 && !long && (k !== near) === (step === 1) ? 1 : 0;   // 走路：一隻手往前擺一顆
         const X0 = k ? CX + HW + 1 : CX - HW - AW, tot = sit && !long ? AN : Math.max(AN, n), rim = k ? AW - 1 : 0;
@@ -364,6 +434,7 @@
         if (C.big) for (let v = C.bigAt || 2; v < n - (C.cuff || 0); v++) put((k ? X0 + AW : X0 - 1) + (sw && v > AN / 2 ? fd(-1) : 0), ty(T0) + v, 'arm' + k, C.arm && C.arm(k ? AW - 1 : 0, v, info(AW, n, X0)) || C.c);   // 衣服比人大：袖子寬一顆
         if (!long && !sit) for (let v = 0; v < 2; v++) for (let u = 0; u < AW; u++) { if (C.thin ? u !== rim : v && u === rim) continue; put(X0 + u + (sw ? fd(-1) : 0), ty(T0) + tot + v, 'hand' + k, C.hand || skin); } });
       if (sit && !(C.longR && near === (front ? 1 : 0))) { const x = near ? CX + HW + 1 : CX - HW - AW, y = ty(T0) + AN; for (let v = 0; v < 2; v++) for (let u = 0; u < 2; u++) put(x + u + fd(-1 - v), y + v, 'hand' + near, C.hand || skin); }   // 坐著只畫靠鏡頭的手，從袖口接下來放在腿上
+      drape(C.wrap);
       headCells(who, front, flip).forEach(q => put(CX + q.x, ty(q.y), q.part, q.c, 1, q.o));
       if (C.acc) C.acc({ front, sit, px: (x, y, c) => put(CX + x, ty(T0 + y) + (y > DUP ? 1 : 0), 'acc', c, 1), back: (x, y, c) => put(CX + fd(x + .5) - .5, ty(T0 + y) + (y > DUP ? 1 : 0), 'acc', c, 1), head: (x, y, c) => put(CX + fd(x), ty(y), 'acc', c, 1), cells, bare: y => cells.forEach((c, k) => { if (c.part === 'hair' && c.y < ty(y)) cells.delete(k); }) });   // 配件：px、back 從肩膀那排算起（back 會跟著朝向翻面），head 從頭頂算起
     } else {
@@ -389,7 +460,7 @@
     const seen = new Map(); cells.forEach(c => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([u, v]) => { const k = key(c.x + u, c.y + v); if (cells.has(k)) return; const q = dk(c.ol || (lum(c.c) > 200 ? mix(c.c, '#6e5140', .46) : sh(c.c, -.5))), o2 = seen.get(k); if (!o2 || lum(q) < lum(o2[2])) seen.set(k, [c.x + u - CX, c.y + v - H + 1, q, 0]); }));
     // 四邊都被圍住的單顆空格（手和裙襬中間）補成描邊色，不然會像破一個洞
     const all = k => seen.get(k) || cells.has(k), fill = new Map(); seen.forEach((q, k) => [1, -1, 64, -64].forEach(d => { const t = k + d; if (all(t) || ![1, -1, 64, -64].every(e => all(t + e))) return; fill.set(t, [q[0] + (Math.abs(d) === 1 ? d : 0), q[1] + (Math.abs(d) === 64 ? d / 64 : 0), q[2], 0]); }));
-    const res = [...seen.values()].concat([...fill.values()], out); cache.set(id, res); return res;
+    const res = [...seen.values()].concat([...fill.values()], out); res.edge = seen.size + fill.size; cache.set(id, res); return res;   // edge：前面幾顆是描邊（檢查用）
   }
 
   // ---------- 大頭照（「打扮」畫面、對話框用）：64×64 顆，正面，只到胸口 ----------
@@ -461,8 +532,8 @@
   const CURLS = [[24, 14.4, 5.6, 165, 310, 1], [34, 10.6, 5, 170, 305, 1], [43.6, 14.6, 4.4, 175, 305, 1], [17.4, 24, 3.6, 170, 300, 1], [28.6, 20, 4, 180, 300, 1], [47.6, 23.4, 3, 170, 290, 1], [21.6, 13, 5.6, 15, 105, 0], [31.8, 9.6, 5, 15, 105, 0], [41, 13, 5, 10, 100, 0], [15.6, 20.6, 4, 5, 95, 0], [45.6, 21, 3.8, 20, 110, 0]];
   const ports = new Map();
   function portrait(who, wear, mood = 'normal') {
-    const [wk, wc, way = 0] = Array.isArray(wear) ? wear : [wear, 0], pid = [who.hs, who.hair, who.skin, who.eye, who.iris, who.lip, who.glam, who.heart, wk, wc, way, mood].join('|'); if (ports.has(pid)) return ports.get(pid);
-    const C = (CLOTHES[wk] || CLOTHES.base)(wc | 0, way), plush = !!C.plush, chest = CHEST[wk + (way ? 'w' + way : '')] || CHEST[wk] || CHEST.base, N = 64, AX = 32, K = skinOf(who.skin), HC = hairOf(who.hair), flat = who.eye === 'flat', art = FHAIR[who.hs], deep = lum(K.b) < 150, g = new Map(), id = (x, y) => y * 100 + x, at = (x, y) => g.get(id(x, y)), pt = (x, y) => (at(x, y) || {}).part;
+    const { id: wid, C, ck: wk, cc: wc } = wearOf(wear), pid = [who.hs, who.hair, who.skin, who.eye, who.iris, who.lip, who.glam, who.heart, wid, mood].join('|'); if (ports.has(pid)) return ports.get(pid);
+    const plush = !!C.plush, chest = CHEST[wk] || CHEST.base, N = 64, AX = 32, K = skinOf(who.skin), HC = hairOf(who.hair), flat = who.eye === 'flat', art = FHAIR[who.hs], deep = lum(K.b) < 150, g = new Map(), id = (x, y) => y * 100 + x, at = (x, y) => g.get(id(x, y)), pt = (x, y) => (at(x, y) || {}).part;
     const lay = (pts, part, n = 0) => { const P = curve(pts), X = P.map(q => q[0]), Y = P.map(q => q[1]); for (let y = Math.max(0, Math.floor(Math.min(...Y))); y <= Math.min(N - 1, Math.max(...Y)); y++) for (let x = Math.max(0, Math.floor(Math.min(...X))); x <= Math.min(N - 1, Math.max(...X)); x++) if (inside(P, x + .5, y + .5)) g.set(id(x, y), { x, y, part, n }); };
     // 臉：每一排的半邊寬（中間用平滑曲線接）
     const F = FACES, jaw = y => (flat || who.hs === 'short') && y > 32 ? Math.min(1, (y - 32) / 3) : 0, half = y => jaw(y) + full(y), full = y => { let i = 0; while (i < F.length - 2 && y > F[i + 1][0]) i++; const p0 = F[Math.max(0, i - 1)], p1 = F[i], p2 = F[i + 1], p3 = F[Math.min(F.length - 1, i + 2)], t = Math.max(0, Math.min(1, (y - p1[0]) / (p2[0] - p1[0]))), m1 = (p2[1] - p0[1]) / Math.max(1, p2[0] - p0[0]) * (p2[0] - p1[0]), m2 = (p3[1] - p1[1]) / Math.max(1, p3[0] - p1[0]) * (p2[0] - p1[0]); return (2 * t ** 3 - 3 * t * t + 1) * p1[1] + (t ** 3 - 2 * t * t + t) * m1 + (-2 * t ** 3 + 3 * t * t) * p2[1] + (t ** 3 - t * t) * m2; }, y0 = F[0][0], y1 = F[F.length - 1][0];
@@ -515,7 +586,7 @@
     const res = [...out.values()].concat([...g.values()].map(c => [c.x, c.y, dk(c.c)])); ports.set(pid, res); return res;
   }
   // ---- 胸口：u 離中線（-0.5、0.5 是正中間兩欄，負的是畫面左邊）、a 絕對值、y 第幾排（約 50～63）、c 第幾色、p 主色；回傳 SKINC 或顏色 ----
-  const HIGH = { cnyc1: 48, cnyc2: 48, xmasc1: 47, cool4: 47, bold2: 48, fit7: 48, fit9: 50 };   // 高領、立領：脖子從第幾排開始也是衣服
+  const HIGH = { cnyc1: 48, cnyc2: 48, xmasc1: 47, cool4: 47, coat3: 47, special1: 48, bold2: 48, fit7: 48, fit9: 50 };   // 高領、立領：脖子從第幾排開始也是衣服
   const crew = (u, y) => Math.hypot(u / 1.2, y - 48.5), epau = (a, y) => a > 13 && a < 22 && y < 55 + (a - 13) * .42, F64 = (u, y, at, pet, mid) => { for (const [a, b] of at) { const d = Math.max(Math.abs(u - a), Math.abs(y - b)), e = Math.abs(u - a) + Math.abs(y - b); if (d < 1) return mid; if (e < 2.2) return pet; } return null; };
   // 敞開的外套：e 開口半邊寬、裡面圓領；翻領、邊線
   const jacket = (u, a, y, p, e, inn, rim, wide = 5) => a < e ? crew(u, y) < 8 ? SKINC : inn : a < e + 1.3 && y > 57 ? rim : a < e + wide - (y - 52) * .26 ? sh(p, u < 0 ? .3 : .18) : null;
@@ -523,6 +594,23 @@
   const team = (u, a, y, c, p) => { const A = col('idol7', c), G = '#d9ac48', b = u - 13 + (y - 53) * 1.25, r = crew(u, y); return Math.abs(b) < 2.6 ? b > 1.4 ? sh(A, -.18) : A : epau(a, y) ? (Math.floor(u + 40) + y) % 3 ? G : sh(G, .4) : r < 8 ? r > 6.8 ? sh(G, -.16) : G : a < .6 && y > 58 ? y % 2 ? G : '#d8d2c6' : Math.abs(a - 17.5) < .6 && y > 60 ? '#dbd6cc' : p; };
   const tank = (q, a, y) => { const n = 58.5 + (a < 8 ? (1 - a / 8) * 1.4 : 0); return y < n ? a >= 8 && a < 11 ? q.p : SKINC : y < n + 1 ? '#f4f1ea' : q.p; };
   const CHEST = {
+    // 店裡賣的（2026-12-24）
+    top1: (u, a, y, c, p) => { const r = crew(u, y); return r < 8.4 ? SKINC : r < 10 ? lo(p) : Math.abs(a - 18.5) < .6 && y > 58 ? lo(p, .6) : p; },
+    top2: (u, a, y, c, p) => { const r = crew(u, y); return r < 8.4 ? SKINC : r < 10 ? lo(p) : y > 54 && (y - 55) % 4 < 2 ? ['#4f708f', '#b33a2f', '#f3f1ec'][c] : p; },
+    top3: (u, a, y, c, p) => { const n = 55.5 + (a < 8.4 ? Math.sqrt(1 - (a / 8.4) ** 2) * 4 : 0), o = 14 + Math.max(0, y - 57) * .5; return a >= o || y < n && a < 8.4 ? SKINC : a > o - 1.2 || y < n + 1.2 && a < 9.2 ? lo(p) : p; },
+    top4: (u, a, y, c, p) => { const r = crew(u, y), d = Math.abs(y - 59.5), q = Math.hypot(u, y - 59.5); if (r < 6.8) return SKINC; if (r < 8.2) return lo(p); return q < 4 ? a > 1 && a < 2 && d < 1 || a < 1 && d > 1 && d < 2 ? '#fbf3ea' : '#b33a2f' : Math.abs(a - 18.5) < .6 && y > 58 ? lo(p, .6) : p; },
+    top5: (u, a, y, c, p) => { const w = (56.5 - y) * 1.1, l = w + 7 - (y - 51) * .34, h = c === 2 ? sh(p, .34) : sh(p, .5); if (a < w) return SKINC; if (y < 60 && a < l) return a > l - 1.1 || y === 59 ? lo(p, .8) : h; if (a < 1) return y % 4 === 1 ? '#fffdf6' : lo(p, .8); if (u < -9 && u > -17 && y === 61) return lo(p); return c === 2 ? gplaid(p, Math.floor((u + 40) / 2.2), Math.floor(y / 2.2)) || p : p; },
+    top6: (u, a, y, c, p) => { const r = crew(u, y), d = lo(p, 1.1), h = up1(p, .7), k = Math.floor(u + 40); if (r < 7.4) return SKINC; if (r < 10.4) return k % 2 ? d : h; if (a > 19) return y % 3 ? p : lo(p, .6); if (a < 1.1 || Math.abs(a - 9) < 1) return h; return (Math.floor(k / 2) + Math.floor(y / 2)) % 2 ? d : h; },
+    top7: (u, a, y, c, p) => { const r = Math.hypot(u / 1.5, y - 47); return r < 6.4 ? SKINC : r < 7.7 ? lo(p, 1.4) : r < 11 ? up1(p, .6) : r < 12 ? lo(p) : Math.abs(a - 4) < .9 ? '#f4f1ea' : p; },
+    coat1: (u, a, y, c, p) => { const w = (54.5 - y) * 1.6, l = w + 9 - (y - 51) * .8, g = c === 2 ? '#c08a3a' : GD; if (a < w) return SKINC; if (y < 60 && a < l) return a > l - 1.2 || y === 59 ? lo(p) : up1(p, .9); if (a < 1.1) return y === 58 || y === 62 ? g : lo(p); return a > 5 && a < 17 ? y === 60 ? g : y > 60 ? lo(p, .5) : p : p; },
+    coat2: (u, a, y, c, p) => { const w = (55 - y) * 1.3, l = w + 11 - (y - 51) * .72, d = lo(p, 1.2); if (a < w) return SKINC; if (a < l) return a > l - 1.2 ? d : u < 0 ? up1(p, 1.2) : up1(p); if (a > 13 && a < 22 && y < 54.6 + (a - 13) * .42) return lo(p, .6); if (Math.abs(a - 9.5) < 1 && y > 60 && y < 63) return c ? sh(p, .5) : '#6b4f34'; return p; },
+    coat3: (u, a, y, c, p) => { if (a < 1.1) return lo(p, 1.7); if (a < 8.8 && y < 54) return y % 4 === 1 ? lo(p) : y % 4 === 2 ? up1(p) : p; const q = Math.floor(y - a * .12) % 5; return q === 0 ? lo(p, 1.1) : q === 1 ? up1(p, 1.1) : p; },
+    coat4: (u, a, y, c, p) => { const w = 5.4 + (63 - y) * .6, d = lo(p, c === 2 ? 1.3 : 1.1); if (a < 2.4 && y > 53) return y < 56 ? '#8f2c23' : '#b33a2f'; if (a < w) return y < 53 && a < 5 ? SKINC : y < 56 && a > w - 3 ? '#dfe3ea' : '#f8f5ee'; if (a < w + 1) return d; if (a < w + 6 - (y - 52) * .14) return c === 2 ? sh(p, -.13) : up1(p, .55); return u < -15 && u > -20 && y > 58 && y < 61 ? '#b33a2f' : p; },
+    special1: (u, a, y, c, p) => { const n = '#2f4166'; if (a < 8.4 && y < 54) return y === 53 ? GD : a < .6 ? sh(n, -.3) : n; if (epau(a, y + 1)) return (Math.floor(u + 40) + y) % 3 ? GB : '#f4dc95'; if (a > 13 && a < 22 && y < 57.6 + (a - 13) * .42) return Math.floor(a) % 2 ? GD : p; if (Math.abs(a - 5.5) < 1 && (y === 56 || y === 57 || y === 61 || y === 62)) return y % 5 === 1 ? '#f4dc95' : GD; return a < .6 ? lo(p) : p; },
+    special2: (u, a, y, c) => { const p = col('special2', c), r = crew(u, y), k = Math.floor(u + 40), R = 14 + (k % 4 < 2 ? .9 : 0) + Math.max(0, a - 12) * .1; if (r < 6.6) return SKINC; if (r < 7.8) return '#e2dccd'; if (a < 3.2 && y > 57 && y < 62) return a < 1.4 && y > 58 && y < 61 ? '#fff3c4' : GD; if (a < 1.2 && y > 61) return '#474b58'; if (r < R) return (k * 3 + y * 5) % 23 === 0 || (k * 3 + (y - 1) * 5) % 23 === 0 ? '#4a4550' : k % 5 === 0 && y % 3 === 0 ? '#ddd6c8' : FUR; return k % 6 === 0 ? lo(p, 1.1) : k % 6 === 2 ? up1(p, .8) : p; },
+    dress1: (u, a, y, c, p) => { const w = ['#f3f1ec', '#f4dc95', '#4f6f88'][c], E = 7 - (y - 50) * 1.2, M = -E; if (u > E + 1.9) return u < E + 3 ? lo(p) : F64(u, y, [[14, 58], [21, 61.5]], w, w) || p; if (u > E - 1.9) return w; if (y < 56 && u > M + 1.9) return SKINC; if (y < 57 && u > M - 1.9) return w; return F64(u, y, [[-14, 58], [-20, 61.5]], w, w) || p; },
+    dress2: (u, a, y, c, p) => { const w = (61 - y) * .95; if (a < w || a > 15.6 + Math.max(0, y - 58) * .3) return SKINC; if (a < w + 1.2) return up1(p, .9); return c === 0 ? F64(u, y, [[-9, 59], [8, 61], [-3, 63]], '#f6dcd4', '#f4dc95') || p : (Math.floor(u + 40) % 6 === 2 && y % 4 === 2) ? c === 1 ? '#b9bfc2' : '#e3f2ec' : p; },
+    dress3: (u, a, y, c, p) => { const r = crew(u, y), P = col('dress3', c); if (y > 60 && a < 12.6) return y === 61 ? up1(P, 1.1) : a < 5 ? GD : P; if (a > 8.4 && a < 11.8 && y > 51) return y > 58 && y < 61 ? GD : lo(P); return r < 7.6 ? SKINC : r < 9 ? '#d9d5cb' : p; },
     fit5: (u, a, y, c) => { const q = PAL.fit5[c], e = 9 + (63 - y) * .3; if (a >= e) return a < e + 1.4 ? lum(q.p) > 200 ? '#aeb4c2' : '#f4f1ea' : a < e + 5 - (y - 52) * .3 ? sh(q.j, .35) : Math.abs(a - 21.5) < 1 && y > 57 ? '#f4f1ea' : u > 22 ? sh(q.j, -.18) : q.j; return tank(q, a, y); },
     fit5w1: (u, a, y, c) => { const q = PAL.fit5[c], n = 58 + (24 - a) * .5; return a > 15 && y > n ? y < n + 1.6 ? sh(q.j, .35) : a < 17 ? '#f4f1ea' : u > 20 ? sh(q.j, -.18) : q.j : a > 17 ? SKINC : tank(q, a, y); },
     base: (u, a, y, c, p) => { const r = crew(u, y); return r < 8.4 ? SKINC : r < 10 ? '#6f93b8' : y === 60 || y === 61 ? '#8fb0cc' : Math.abs(a - 18.5) < .6 && y > 59 ? sh(p, -.1) : p; },
@@ -568,5 +656,5 @@
   const mouth = (both, K, flat, open, lip) => { const li = flat ? mix(K.m, '#b8404e', .45) : mix(K.m, '#c8344c', .6), m = lip ? li : flat ? mix(K.m, K.o, .3) : K.m, d = lip ? mix(li, '#5e2426', .34) : mix(K.m, '#5e2426', .5), p = (u, y, c) => both(31 - u, y, c);
     if (open) { for (let u = 0; u < 3; u++) p(u, 39, lip ? li : d); p(3, 39, mix(m, K.b, .5)); p(3, 38, mix(m, K.b, .86)); p(0, 40, mix(d, '#c85a62', .55)); p(1, 40, mix(d, '#c85a62', .55)); p(2, 40, mix(d, K.b, .4)); p(0, 41, lip ? li : mix(d, K.b, .3)); p(1, 41, mix(lip ? li : d, K.b, .5)); return; }
     p(0, 40, m); p(1, 40, m); p(2, 40, mix(m, K.b, .5)); p(2, 39, mix(m, K.b, .86)); if (lip) p(0, 41, mix(li, K.b, .45)); p(0, 42, K.k); };
-  root.XiaodaoAvatar = { pixels, portrait, HS, HAIRS, IRIS: Object.keys(IRIS), EYES: ['lash', 'flat'], SKINS: Object.keys(SKIN), IDOL, FIT, CLOTHES: Object.keys(CLOTHES) };
+  root.XiaodaoAvatar = { pixels, portrait, HS, HAIRS, IRIS: Object.keys(IRIS), EYES: ['lash', 'flat'], SKINS: Object.keys(SKIN), IDOL, FIT, CLOTHES: Object.keys(CLOTHES), UP: Object.keys(UP), LOW: Object.keys(LOW) };   // CLOTHES 整套、UP 上身、LOW 下身的代號
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -21,9 +21,9 @@ ok('髮型、瞳色、睫毛一樣，順序也一樣', J(X.LOOK.hs) === J(A.HS) 
 ok('髮色、膚色幾種一樣', X.LOOK.hair === A.HAIRS.length && X.LOOK.skin === A.SKINS.length);
 const art = { ...A.IDOL, ...A.FIT }, used = new Set(X.MIRROR_KEYS.flatMap(k => X.CLOTH[k].draw || [k]));
 ok('34 套一套都沒漏、沒有多', used.size === 34 && Object.keys(art).every(k => used.has(k)) && [...used].every(k => art[k] && A.CLOTHES.includes(k)));
-X.MIRROR_KEYS.forEach(k => { const f = X.CLOTH[k]; (f.draw || [k]).forEach(q => ok(`${k}/${q} 顏色一樣`, J(f.colors.map(c => [c.n, c.sw])) === J(art[q].colors.map(c => [c.n, c.sw])))); if (!f.draw) ok(`${k} 名字、說明、穿法一樣`, f.name === art[k].name && f.note === art[k].note && J(f.ways) === J(art[k].ways)); });
+X.MIRROR_KEYS.forEach(k => { const f = X.CLOTH[k]; (f.draw || [k]).forEach(q => ok(`${k}/${q} 顏色一樣`, J(f.colors.map(c => [c.n, c.sw])) === J(art[q].colors.map(c => [c.n, c.sw])))); if (k === 'idol3') ok('學院風外套：放平常出門、兩種穿法各一句（字以這裡為準，小人檔裡的還是舊名字）', f.name === '學院風外套' && f.cat === '平常出門' && f.ways.length === 2 && f.notes.length === 2 && f.note === f.notes[0]); else if (f.draw) ok(`${k} 每種穿法的說明一樣`, J(f.notes) === J(f.draw.map(q => art[q].note)) && f.note === f.notes[0] && f.ways.length === f.draw.length); else ok(`${k} 名字、說明、穿法一樣`, f.name === art[k].name && f.note === art[k].note && J(f.ways) === J(art[k].ways)); });
 ok('每件衣服都有位置', X.CLOTH_KEYS.concat(X.MIRROR_KEYS).every(k => ['set', 'up', 'low'].includes(X.partOf(k))) && X.MIRROR_KEYS.every(k => X.partOf(k) === 'set'));
-ok('畫的代號：校服百褶裙、團服短褲、滑下來', J(X.drawOf(['idol3', 2, 1])) === '["idol3b",2,0]' && J(X.drawOf(['idol7', 4, 1])) === '["idol7f",4,0]' && J(X.drawOf(['fit5', 1, 1])) === '["fit5",1,1]' && J(X.drawOf(['idol3', 0])) === '["idol3",0,0]');
+ok('畫的代號：學院風百褶裙、團服短褲、滑下來', J(X.drawOf(['idol3', 2, 1])) === '["idol3b",2,0]' && J(X.drawOf(['idol7', 4, 1])) === '["idol7f",4,0]' && J(X.drawOf(['fit5', 1, 1])) === '["fit5",1,1]' && J(X.drawOf(['idol3', 0])) === '["idol3",0,0]');
 
 // ---- 動作 ----
 open(1); let s = X.fresh(); const go = (a, m = 1e9) => { const r = X.apply(s, a, m, () => .5); if (r.ok) { s = r.state; ok(a.t + ' 做完再整理一次一樣', J(X.clean(copy(s))) === J(s)); } return r; };
@@ -46,9 +46,9 @@ ok('後面自己又買到：同色才算', (go({ t: 'buyc', k: 'top6', c: 0 }), 
 // ---- 搭配 ----
 wr({ up: ['top6', 2], low: ['bottom3', 1] }); r = go({ t: 'looksave', slot: 0, name: '上班', wear: { set: ['plush1', 0] }, hs: 'fade' });
 ok('掛起來：掛的是身上這套，不收手機送的', r.ok && J(X.looksOf(s)[0]) === J({ id: 'mylook-0', key: 'mylook', slot: 0, name: '上班', hs: 'bob', hair: 1, eye: 'lash', glam: 0, lip: 0, wear: { up: ['top6', 2], low: ['bottom3', 1] } }));
-ok('沒取名字的有預設', go({ t: 'looksave', slot: 4 }).ok && X.looksOf(s)[1].name === '搭配 5');
+ok('沒取名字的有預設', go({ t: 'looksave', slot: 4 }).ok && X.looksOf(s)[1].name === '第 5 套');
 ok('最多五個衣架', [5, -1, 1.5, '0', null, undefined, NaN].every(q => !go({ t: 'looksave', slot: q }).ok && !go({ t: 'lookname', slot: q, name: 'x' }).ok && !go({ t: 'lookdel', slot: q }).ok));
-ok('名字 8 個字、符號拿掉', go({ t: 'lookname', slot: 0, name: ' <b>一二三四五六七八九十 ' }).ok && X.looksOf(s)[0].name === 'b一二三四五六七' && go({ t: 'lookname', slot: 0, name: '' }).ok && X.looksOf(s)[0].name === '搭配 1');
+ok('名字 8 個字、符號拿掉', go({ t: 'lookname', slot: 0, name: ' <b>一二三四五六七八九十 ' }).ok && X.looksOf(s)[0].name === 'b一二三四五六七' && go({ t: 'lookname', slot: 0, name: '' }).ok && X.looksOf(s)[0].name === '第 1 套');
 ok('蓋掉：名字留著', (go({ t: 'lookname', slot: 0, name: '約會' }), wr({}), go({ t: 'looksave', slot: 0 }).ok && X.looksOf(s)[0].name === '約會' && J(X.looksOf(s)[0].wear) === '{}'));
 ok('空的衣架不能改名、不能拿掉', !go({ t: 'lookname', slot: 2, name: 'x' }).ok && !go({ t: 'lookdel', slot: 2 }).ok);
 ok('拿掉', go({ t: 'lookdel', slot: 0 }).ok && X.looksOf(s).length === 1);

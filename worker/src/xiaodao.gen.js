@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：db646501d0（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'db646501d0';
+// 版本：dea0eaca67（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'dea0eaca67';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -856,9 +856,9 @@ var XIAODAO_RULES_VER = 'db646501d0';
   };
   const CLOTH_KEYS = Object.keys(CLOTH), CLOTH_MAX = 300;   // 照鏡子的新衣服不在 CLOTH_KEYS 裡，見下面 MIRROR_KEYS
   // ---------- 小人「照鏡子」（2026-12-24，docs/pages/xiaodao.md「小人照鏡子」）----------
-  // 新衣服 32 款（34 套，校服風制服、練習室團服是同一件兩種穿法），全部是整套；代號、顏色跟 assets/xiaodao-avatar.js 的 FIT、IDOL 一樣（測試 tools/xiaodao/mirror_test.mjs 會比）。
+  // 新衣服 32 款（34 套，學院風外套、練習室團服是同一件兩種穿法），全部是整套；代號、顏色跟 assets/xiaodao-avatar.js 的 FIT、IDOL 一樣（測試 tools/xiaodao/mirror_test.mjs 會比）。
   //   故意不放進 CLOTH_KEYS，另外記在 MIRROR_KEYS：商店、圖鑑照 CLOTH_KEYS 列，舊網頁配到新的規則檔也不會冒出還沒開放的。一開始就是關的（closed），網頁 MIRROR_ON、後端 mirrorAllowed 才打開。
-  //   ways：幾種穿法（買一次都能穿）；draw：那種穿法在 xiaodao-avatar.js 是另一個代號的；衣架小圖（colors[].d）還沒畫：先指到 clothes.png 右下角的空白（舊網頁拿不到位置會整個壞掉），記 noIco；畫好了把 d 寫進來，noIco 就沒有了
+  //   ways：幾種穿法（買一次都能穿）；draw：那種穿法在 xiaodao-avatar.js 是另一個代號的；notes：每種穿法各一句說明（沒有就用 note）；衣架小圖（colors[].d）還沒畫：先指到 clothes.png 右下角的空白（舊網頁拿不到位置會整個壞掉），記 noIco；畫好了把 d 寫進來，noIco 就沒有了
   const MIRROR_CLOTH = {
     cool3: { name: '二十七號球衣', cat: '平常出門', tier: '高級', note: '二十七是樓層，不是得分。得分是零', shape: 'suit', price: 4000, colors: [{ n: '白配藍邊', sw: '#f3f0e8' }, { n: '黑配金邊', sw: '#474b58' }, { n: '紅配白邊', sw: '#bf3a40' }] },
     cool2: { name: '工作服綁在腰上', cat: '平常出門', tier: '高級', note: '看起來什麼都會修，其實只會關掉再打開', shape: 'suit', price: 5000, colors: [{ n: '深藍', sw: '#41578a' }, { n: '芥末黃', sw: '#c4952f' }, { n: '軍綠', sw: '#73794c' }] },
@@ -877,10 +877,10 @@ var XIAODAO_RULES_VER = 'db646501d0';
     fit2: { name: '皮衣短褲長靴', cat: '平常出門', tier: '豪華', note: '看起來很不好惹，開口都先說不好意思', shape: 'suit', price: 22000, colors: [{ n: '黑', sw: '#4c5160' }, { n: '酒紅', sw: '#8a3a44' }, { n: '米白', sw: '#ebe6dc' }] },
     cool4: { name: '長大衣配高領', cat: '平常出門', tier: '豪華', note: '走路有風，口袋裡都是上個月的發票', shape: 'suit', price: 25000, colors: [{ n: '駝色', sw: '#c0965f' }, { n: '黑配白高領', sw: '#4c505e' }, { n: '灰藍', sw: '#7c90ab' }] },
     bold1: { name: '音樂祭牛仔裝', cat: '上台、上鏡頭', tier: '高級', note: '搶到第一排，第三首就開始找椅子', shape: 'suit', price: 9000, colors: [{ n: '紅配淺丹寧', sw: '#cc4242' }, { n: '桃紅配白', sw: '#d84a7c' }, { n: '青綠配深丹寧', sw: '#3f8a7a' }] },
-    idol3: { name: '校服風制服', cat: '上台、上鏡頭', tier: '高級', note: '畢業十年了，穿起來還是像遲到', ways: ['長褲', '百褶裙'], draw: ['idol3', 'idol3b'], shape: 'suit', price: 15000, colors: [{ n: '海軍藍', sw: '#46557c' }, { n: '墨綠', sw: '#476b5c' }, { n: '酒紅', sw: '#87404c' }] },
+    idol3: { name: '學院風外套', cat: '平常出門', tier: '高級', note: '論文寫了零頁，停車位找了一小時', ways: ['配長褲', '配百褶裙'], draw: ['idol3', 'idol3b'], notes: ['論文寫了零頁，停車位找了一小時', '轉圈很好看，轉完要扶牆'], shape: 'suit', price: 15000, colors: [{ n: '海軍藍', sw: '#46557c' }, { n: '墨綠', sw: '#476b5c' }, { n: '酒紅', sw: '#87404c' }] },
     bold3: { name: '緞面襯衫開三顆釦', cat: '上台、上鏡頭', tier: '高級', note: '開三顆釦是造型，第四顆是真的掉了', shape: 'suit', price: 16000, colors: [{ n: '墨綠配奶白', sw: '#2f6a58' }, { n: '寶藍配黑', sw: '#3f5fb0' }, { n: '紫配淺灰', sw: '#5c4a86' }] },
     idol1: { name: '亮片短外套', cat: '上台、上鏡頭', tier: '高級', note: '亮片是手工黏的，掉了請自己撿', shape: 'suit', price: 18000, colors: [{ n: '珍珠白', sw: '#ece7ee' }, { n: '夜藍', sw: '#4a5688' }, { n: '玫瑰', sw: '#c2566e' }] },
-    idol7: { name: '樓頂練習室團服', cat: '上台、上鏡頭', tier: '豪華', note: '五個人穿才會發光。一個人穿，像走丟的儀隊', ways: ['長褲', '短褲'], draw: ['idol7', 'idol7f'], shape: 'suit', price: 20000, colors: [{ n: '粉紅', sw: '#e0708a' }, { n: '天藍', sw: '#5f8fd0' }, { n: '紫', sw: '#7a6ec0' }, { n: '綠', sw: '#3fa088' }, { n: '紅', sw: '#cc4242' }] },
+    idol7: { name: '樓頂練習室團服', cat: '上台、上鏡頭', tier: '豪華', note: '五個人穿才會發光。一個人穿，像走丟的儀隊', ways: ['長褲', '短褲'], draw: ['idol7', 'idol7f'], notes: ['五個人穿才會發光。一個人穿，像走丟的儀隊', '樓頂沒有冷氣，褲子先剪短了。靴子忘了剪'], shape: 'suit', price: 20000, colors: [{ n: '粉紅', sw: '#e0708a' }, { n: '天藍', sw: '#5f8fd0' }, { n: '紫', sw: '#7a6ec0' }, { n: '綠', sw: '#3fa088' }, { n: '紅', sw: '#cc4242' }] },
     idol5: { name: '亮面短皮衣', cat: '上台、上鏡頭', tier: '豪華', note: '很帥，也很熱。帥的人不能喊熱', shape: 'suit', price: 25000, colors: [{ n: '黑', sw: '#4c5160' }, { n: '酒紅', sw: '#8a3a44' }, { n: '奶油', sw: '#e4d8c2' }] },
     fit4: { name: '單袖亮片短裙', cat: '上台、上鏡頭', tier: '豪華', note: '另一隻袖子還在趕工，先上台再說', shape: 'dress', price: 28000, colors: [{ n: '銀', sw: '#959fb8' }, { n: '寶藍', sw: '#3f5fb0' }, { n: '玫紅配黑', sw: '#d2486e' }] },
     bold4: { name: '流蘇亮片短洋裝', cat: '上台、上鏡頭', tier: '豪華', note: '音樂一下，旁邊的人請退後兩步。流蘇會打人', shape: 'dress', price: 30000, colors: [{ n: '金', sw: '#c08a1e' }, { n: '黑銀', sw: '#474b58' }, { n: '桃紅', sw: '#c8508e' }] },
@@ -1201,7 +1201,7 @@ var XIAODAO_RULES_VER = 'db646501d0';
       if (i.key === 'me') { if (!meOf({ items })) items.push(Object.assign({ id: 'me', key: 'me' }, lookFix(i, true), { wear: wearFix(i.wear) })); return; }   // 小人現在的樣子（2026-12-24）；身上的衣服還在不在，最後 fixWear() 再看
       if (i.key === 'mylook') {   // 掛起來的搭配
         if (!(Number.isInteger(i.slot) && i.slot >= 0 && i.slot < LOOK.slots) || items.some(t => t.key === 'mylook' && t.slot === i.slot)) return;
-        items.push(Object.assign({ id: 'mylook-' + i.slot, key: 'mylook', slot: i.slot, name: lookName(i.name) || '搭配 ' + (i.slot + 1) }, lookFix(i), { wear: wearFix(i.wear) })); return;
+        items.push(Object.assign({ id: 'mylook-' + i.slot, key: 'mylook', slot: i.slot, name: lookName(i.name) || '第 ' + (i.slot + 1) + ' 套' }, lookFix(i), { wear: wearFix(i.wear) })); return;
       }
       if (CLOTH[i.key]) {   // 衣服：倉庫或某個衣櫃裡（疊數量）；衣櫃在不在、裝不裝得下最後 fixHolds() 再看
         const c = Math.max(0, Math.min(CLOTH[i.key].colors.length - 1, Math.floor(Number(i.c) || 0))), q = Math.max(0, Math.min(CLOTH_MAX, Math.floor(Number(i.qty) || 0)));
@@ -1780,9 +1780,9 @@ var XIAODAO_RULES_VER = 'db646501d0';
       if (LOOK.closed) return { ok: false, err: '鏡子還沒開放' }; const put = o => { const n = s.items.findIndex(t => t.id === o.id); if (n < 0) s.items.push(o); else s.items[n] = o; return { ok: true, cost: 0, state: s }; };
       if (act.t === 'me') { const w = wearCheck(s, act.wear); if (w.err) return { ok: false, err: w.err }; return put(Object.assign({ id: 'me', key: 'me' }, lookFix(act, true), { wear: w.wear })); }   // { t: 'me', hs, hair, skin, iris, eye, glam, lip, wear }：整筆換
       const slot = act.slot, L = looksOf(s).find(t => t.slot === slot); if (!(Number.isInteger(slot) && slot >= 0 && slot < LOOK.slots)) return { ok: false, err: '沒有這個衣架' };
-      if (act.t === 'looksave') { const m = meOf(s); if (!m) return { ok: false, err: '鏡子裡還沒有人' }; return put(Object.assign({ id: 'mylook-' + slot, key: 'mylook', slot, name: lookName(act.name) || (L && L.name) || '搭配 ' + (slot + 1) }, lookFix(m), { wear: dup(m.wear) })); }   // 掛的是後端記著的那一身，不收手機送的
+      if (act.t === 'looksave') { const m = meOf(s); if (!m) return { ok: false, err: '鏡子裡還沒有人' }; return put(Object.assign({ id: 'mylook-' + slot, key: 'mylook', slot, name: lookName(act.name) || (L && L.name) || '第 ' + (slot + 1) + ' 套' }, lookFix(m), { wear: dup(m.wear) })); }   // 掛的是後端記著的那一身，不收手機送的
       if (!L) return { ok: false, err: '這個衣架是空的' };
-      if (act.t === 'lookname') { L.name = lookName(act.name) || '搭配 ' + (slot + 1); return { ok: true, cost: 0, state: s }; }
+      if (act.t === 'lookname') { L.name = lookName(act.name) || '第 ' + (slot + 1) + ' 套'; return { ok: true, cost: 0, state: s }; }
       s.items = s.items.filter(t => t !== L); return { ok: true, cost: 0, state: s };
     }
     if (act.t === 'sellc') {   // 賣倉庫裡的衣服（一件、一半）
