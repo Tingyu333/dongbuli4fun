@@ -182,7 +182,7 @@
   function sample(tr, t) { const g = tr.segs.find(q => t < q.t0 + q.dur) || tr.segs[tr.segs.length - 1]; const u = Math.max(0, Math.min(1, (t - g.t0) / g.dur)); return { g, p: at(g, u), u }; }
 
   function make(s, out, opt = {}) {
-    const fxs = { s, out, actors: [], hide: new Set(), parked: parked(s), smoke: [] };
+    const fxs = { s, out, actors: [], hide: new Set(), clean: new Set(), parked: parked(s), smoke: [] };
     const b = D.bounds(s, 60); fxs.waves = opt.waves === false ? null : waveFrames(out, b, out.sites && out.sites.yeshi ? ['', 'n'].map(t => [D.IMG['yeshi' + X.level(s, 'yeshi') + t], out.sites.yeshi.x, out.sites.yeshi.y]) : null);
     let nightC = null;
     fxs.night = world => nightC || (nightC = nightWorld(s, out, world, opt.nature));
@@ -237,9 +237,10 @@
     fxs.trip = (f, pick) => {
       const free = fxs.parked.filter(v => v.f === f && !fxs.hide.has(v.id) && (!pick || v.id === pick));
       if (!free.length) return false; const v = free[Math.floor(Math.random() * free.length)];
-      if (f === 'launchpad') return isRocket(v.key) ? rocketLaunch(v) : false;
+      if (f === 'launchpad') { if (opt.vehSnow && isRocket(v.key)) fxs.clean.add(v.id); return isRocket(v.key) ? rocketLaunch(v) : false; }
+      const shake = () => { if (!opt.vehSnow || fxs.clean.has(v.id)) return; fxs.clean.add(v.id); const V = vparts(v.img); for (let i = 0; i < 7; i++) puff([v.x + V.w * Math.random(), v.y + V.h * Math.random()], 1, 7); };
       const tr = f === 'garage' ? carTrip(v) : f === 'dock' ? boatTrip(v) : f === 'airfield' ? planeTrip(v) : null;
-      return tr ? start(v, tr, f === 'airfield' ? 'plane' : f) : false;
+      if (tr) shake(); return tr ? start(v, tr, f === 'airfield' ? 'plane' : f) : false;
     };
     fxs.can = f => fxs.parked.some(v => v.f === f && !fxs.hide.has(v.id) && (f !== 'launchpad' || isRocket(v.key)));
     fxs.busy = () => fxs.actors.length > 0 || fxs.smoke.length > 0;
@@ -253,7 +254,7 @@
         const n = W.frames.length, k = Math.floor(now / 3400 * n) % n; x.globalAlpha = night ? .42 : 1; x.drawImage(W.frames[k], W.x0, W.y0); x.globalAlpha = 1;
         W.spark.forEach(([a, b2, ph, sp]) => { const v = Math.pow(Math.max(0, Math.sin(now / 1000 * sp * .5 + ph)), 14); if (v < .05) return; x.fillStyle = night ? `rgba(200,215,255,${v * .7})` : `rgba(255,255,255,${v})`; x.fillRect(a, b2, 2, 1); });
       }
-      fxs.parked.forEach(v => { if (fxs.hide.has(v.id)) return; const V = vparts(v.img); x.drawImage(night ? V.nimg : v.img, v.x, v.y); });
+      fxs.parked.forEach(v => { if (fxs.hide.has(v.id)) return; const im = opt.vehSnow && !fxs.clean.has(v.id) ? opt.vehSnow(v.key, v.img, isRocket(v.key)) : v.img, V = vparts(im); x.drawImage(night ? V.nimg : im, v.x, v.y); });   // vehSnow（2026-12-24）：停著的積雪；開出去過的雪抖掉了，回來就是乾淨的
       paintResort(x, now, night);
       // 會動的
       for (let i = fxs.actors.length - 1; i >= 0; i--) { const a = fxs.actors[i]; if (a.kind === 'rocket' ? drawRocket(x, a, dt, night) : drawActor(x, a, dt, night)) { fxs.actors.splice(i, 1); fxs.hide.delete(a.v.id); } }

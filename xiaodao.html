@@ -30,16 +30,16 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261223w"></script>
-    <script src="assets/xiaodao-nature.js?v=20261223d"></script>
+    <script src="assets/xiaodao-rules.js?v=20261224a"></script>
+    <script src="assets/xiaodao-nature.js?v=20261225a"></script>
     <script src="assets/xiaodao-draw.js?v=20261223d"></script>
-    <script src="assets/xiaodao-fx.js?v=20261223b"></script>
-    <script src="assets/xiaodao-room.js?v=20261223u"></script>
+    <script src="assets/xiaodao-fx.js?v=20261225a"></script>
+    <script src="assets/xiaodao-room.js?v=20261224a"></script>
     <script src="assets/xiaodao-staff.js?v=20261224b"></script>
     <script src="assets/xiaodao-pets.js?v=20261223a"></script>
     <script src="assets/xiaodao-iso.js?v=20261223d"></script>
     <script src="assets/xiaodao-share.js?v=20261222f"></script>
-    <script src="assets/xiaodao-door.js?v=20261223d"></script>
+    <script src="assets/xiaodao-door.js?v=20261225a"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -420,6 +420,7 @@
         .theme-toggle { display: none !important; }
         /* 拜訪小島（2026-12-05 第一階段，只能看；第一輪審稿後整套改成「搭船去朋友家作客」）：自己島上左上角「串門子」、作客時上面換成「○○ 的小島・作客中」、下面換成兩顆鈕 */
         .vbtn { position: absolute; left: 52px; top: 10px; height: 34px; padding: 0 13px; border-radius: 999px; border: 1px solid rgba(243, 241, 236, .6); background: rgba(30, 40, 30, .5); color: #f3f1ec; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; letter-spacing: .2em; touch-action: manipulation; }
+        #view.foggy .vbtn, #view.foggy .dn, #view.foggy .hint { background: rgba(30, 40, 30, .64); }   /* 起霧那天海變白：浮在上面的鈕底色深一點，字才看得清楚（NATURE2_ON 才會加 foggy） */
         /* 「作客中」：實心朱底白字的方章（像排行榜的「壹」），跟細框的「島 肆」分開；晚上亮一階 */
         .vseal { display: inline-flex; align-items: center; padding: 3px 6px 3px 8px; background: #b33a2f; color: #fff; font-family: 'Noto Serif TC', serif; font-size: 12px; letter-spacing: .2em; line-height: 1.2; transform: rotate(-3deg); border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); white-space: nowrap; }
         html.night .vseal { background: #d2574b; }
@@ -963,6 +964,7 @@
         const PETS_ON = PREVIEW || BETA;   // 會走動的寵物（2026-12-23）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 PETS_OPEN 一起改。已經養的不受影響
         X.PET.closed = PETS_ON ? 0 : 1;
         const NATURE_ON = true;   // 四季、天氣、積雪、會飄的雪、半個雪人：2026-12-23 上線（使用者「下雪可以上線」）；改 false 就下架（純畫面，後端不用改）；畫法 assets/xiaodao-nature.js
+        const NATURE2_ON = NATURE_ON && (PREVIEW || BETA);   // 雨絲、霧、雲影、換季那天的一句話、比較省的下雪（2026-12-24）：還沒上線，只有試玩看得到。使用者說「上線」改成 NATURE_ON。關著的時候雨天、霧天只有天色變暗，跟以前一顆不差
         let NAT_AT = null;   // 試玩假裝是哪一天（&season= 節慶、&day=），平常 null＝今天
         const CLOTH2_ON = PREVIEW || BETA;   // 第二批衣服 20 款（2026-12-23 接進來，rules 裡 cloth2: 1）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 CLOTH2_OPEN 一起改
         if (!CLOTH2_ON) X.CLOTH_KEYS.forEach(k => { if (X.CLOTH[k].cloth2) X.CLOTH[k].closed = 1; });
@@ -1010,6 +1012,7 @@
         if (PREVIEW) { const m = /[?&]season=(xmas|cny|duanwu|qixi|zhongqiu|halloween)\b/.exec(location.search); if (m) X.setNow(NAT_AT = Date.parse({ cny: '2027-02-01T12:00:00+08:00', duanwu: '2027-06-01T12:00:00+08:00', qixi: '2027-08-01T20:00:00+08:00', zhongqiu: '2027-09-08T20:00:00+08:00', halloween: '2027-10-15T20:00:00+08:00' }[m[1]] || '2026-12-15T12:00:00+08:00')); }   // 試玩：網址加 &season=cny 假裝是過年、&season=duanwu 假裝是端午前（2027-06-01）、&season=qixi 假裝是七夕前（2027-08-01）、&season=zhongqiu 假裝是中秋前（2027-09-08）、&season=halloween 假裝是萬聖節的 10 月（2027-10-15）（只影響這支手機的試玩）
         if (PREVIEW) { const m = /[?&]day=(\d{4}-\d\d-\d\d)\b/.exec(location.search), t = m && Date.parse(m[1] + 'T12:00:00+08:00'); if (t) X.setNow(NAT_AT = t); }   // 試玩：&day=2026-12-24 直接看某一天（節慶裝飾也照那天）
         // 試玩指定：&season=winter（春夏秋冬 spring summer autumn winter；節慶照上面那行）、&weather=snow（sun cloud rain fog snow），可以一起用
+        const NAT_CRIT = PREVIEW && (/[?&]crit=([\w,]+)/.exec(location.search) || [])[1] ? /[?&]crit=([\w,]+)/.exec(location.search)[1].split(',') : null;   // 試玩：&crit=whale,turtle 指定今天有哪些小動物（gulls gullPost dolphin whale turtle crab butterfly sparrow gullRoof firefly）
         const NAT_SET = PREVIEW ? { season: (/[?&]season=(spring|summer|autumn|winter)\b/.exec(location.search) || [])[1], weather: (/[?&]weather=(sun|cloud|rain|fog|snow)\b/.exec(location.search) || [])[1] } : {};
         const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
         const NUM = ['', '壹', '貳', '參', '肆', '伍', '陸', '柒', '捌', '玖', '拾'];
@@ -1578,7 +1581,7 @@
             // 蓋到第幾階、今天辦過廟會沒：後端 islandLoad 回的 isle（舊後端沒有就用 gongdeyu.html 存在這支手機的那份；試玩可以帶 ?isle=0～4）
             const ISLE_KEY = 'dongbuli-isle', ISLE_TEMPLE = ['還在霧裡', '土地公祠', '單殿小廟', '三川殿＋正殿', '三進兩廊'];
             const twToday = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-            let isleInfo = { built: 0, fairToday: false }, isleLay = null, isleHinted = false; const isleCache = {};
+            let isleInfo = { built: 0, fairToday: false }, isleLay = null, isleHinted = false, turnSaid = false; const isleCache = {};
             // 功德位階：後端 islandLoad 回的 isle.eligible（新後端），沒有就看錢包裡的功德累計；跟廟蓋到哪、今天辦過沒一起存在這支手機（dongbuli-isle），下次一打開就是對的，不會先變路人
             const ISLE_TIERS = [0, 10000, 50000, 200000, 1000000], ISLE_NAMES = ['路人', '善信', '功德主', '大護法', '活菩薩'];
             const walletTier = () => { const d = (window.Wallet && Wallet.gongde && Wallet.gongde.donated) || 0; let t = 0; ISLE_TIERS.forEach((m, i) => { if (d >= m) t = i; }); return t; };
@@ -1611,19 +1614,19 @@
             const natOff = VISIT && boot.now ? boot.now - Date.now() : 0, natNow = () => NAT_AT != null ? NAT_AT : LIVE ? nowMs() : Date.now() + natOff;   // 自己的島、作客都照後端的時間（手機時鐘不準也一樣）；試玩照手機
             function nature() {
                 if (!NATURE_ON || !window.XiaodaoNature) return undefined;
-                const t = natNow(), n = Math.floor((t + 288e5) / 864e5); if (!natC || natC.n !== n) natC = XiaodaoNature.today(new Date(t), NAT_SET); return natC;
+                const t = natNow(), n = Math.floor((t + 288e5) / 864e5); if (!natC || natC.n !== n) { natC = XiaodaoNature.today(new Date(t), NAT_SET); if (NAT_CRIT) natC.critters = NAT_CRIT; } return natC;
             }
             // 會飄的雪：下雪那天才多一張透明畫布（點得穿、在按鈕和字的下面），不下雪就拿掉；「減少動態效果」只有積雪、不飄
             //   島的雪跟著 paint() 一起畫（不多跑迴圈），家門口的自己一個小迴圈；開著商店、小窗、切走分頁、捲出畫面都停
             //   雪花畫布最多 2 倍解析度（量過：3 倍的話家門口的主執行緒忙一倍，看起來沒差）
-            const snowL = {}, snowVis = { view: true, dStage: true }; let dsT = 0, dsR = 0, snowIO = null;
+            const snowL = {}, snowVis = { view: true, dStage: true }; let dsT = 0, dsR = 0, dsN = 0, snowIO = null;
             const snowing = () => { const N = nature(); return !!N && N.weather === 'snow' && !calm; };
             const covered = () => !!document.querySelector('.sheet.on, .rdim, .up:not([hidden]), .vmodal:not([hidden]), .gfx:not([hidden]), .stealfx:not([hidden])');
             function snowLayer(k, under) {   // k：'isle' 島、'door' 家門口；under：蓋在哪張畫布上面
-                if (!snowing()) { if (snowL[k]) { snowL[k].el.remove(); snowL[k] = null; } return null; }
+                if (!snowing()) { if (snowL[k]) { if (snowL[k].fx.off) snowL[k].fx.off(); snowL[k].el.remove(); snowL[k] = null; } return null; }
                 if (!snowL[k]) {
                     const el = document.createElement('canvas'); el.setAttribute('aria-hidden', 'true'); el.style.cssText = 'position:absolute;pointer-events:none;image-rendering:pixelated'; under.insertAdjacentElement('afterend', el);
-                    snowL[k] = { el, fx: XiaodaoNature.snowfall(el), at: null };
+                    snowL[k] = { el, fx: NATURE2_ON ? XiaodaoNature.snowfallFast(el) : XiaodaoNature.snowfall(el), at: null };
                     if (!snowIO && window.IntersectionObserver) { snowIO = new IntersectionObserver(es => es.forEach(e => { snowVis[e.target.id] = e.isIntersecting; if (e.isIntersecting && e.target.id === 'dStage') doorSnow(); })); snowIO.observe($('view')); snowIO.observe($('dStage')); }
                 }
                 return snowL[k];
@@ -1638,12 +1641,90 @@
             function doorSnow() {   // 家門口：renderDoor() 排好位置以後開始，離開家門口就停
                 clearTimeout(dsT); cancelAnimationFrame(dsR); dsT = dsR = 0;
                 const L = doorOn && snowL.door; if (!L || document.hidden || !snowVis.dStage) { if (L) L.fx.stop(); return; }
-                const hold = covered(); if (hold) L.fx.stop(); else L.fx.frame(performance.now(), isNight());
-                dsT = setTimeout(() => { dsT = 0; dsR = requestAnimationFrame(doorSnow); }, hold ? 400 : 45);   // 每秒約 17 張
+                const hold = covered(); if (hold) L.fx.stop(); else { if (doorC && ++dsN % 4 === 0) doorC.d.tick(180); L.fx.frame(performance.now(), isNight()); }   // 下雪天的小動物跟著雪同一拍動
+                dsT = setTimeout(() => { dsT = 0; dsR = requestAnimationFrame(doorSnow); }, hold ? 400 : doorC ? 54 : 45);   // 每秒約 17 張（有小動物在的時候 15 張，兩樣加起來不比只有雪重）
             }
             function placeDoorSnow() {   // 跟家門口那張圖一樣大、貼在上面
                 const L = snowLayer('door', $('dcv')); if (!L) return; const a = $('dcv').getBoundingClientRect(), b = $('dStage').getBoundingClientRect(), s = L.el.style;
                 s.left = (a.left - b.left) + 'px'; s.top = (a.top - b.top) + 'px'; s.width = a.width + 'px'; s.height = a.height + 'px'; L.fx.size(a.width, a.height, Math.min(2, window.devicePixelRatio || 1)); doorSnow();
+            }
+            // ----- 雨、霧、雲影（2026-12-24，開關 NATURE2_ON）-----
+            // 雨：蓋在圖上、點得穿的一塊，用瀏覽器自己的位移動畫，主執行緒不用一直重畫。島的霧和雲影畫在島的畫布上（地塊記號、車船的下面），家門口的是一張一倍的小畫布，一秒只換三到六張
+            // 停的規矩跟雪一樣：開著小窗、切走分頁、捲出畫面都停；「減少動態效果」只留靜止的
+            const wxOf = () => { const N = NATURE2_ON && nature(); return N && /^(rain|fog|cloud)$/.test(N.weather) ? N.weather : ''; };
+            let rainI = null, mistI = null, doorWx = null, doorWxT = 0;
+            const wxBox = under => { const d = document.createElement('div'); d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;pointer-events:none'; under.insertAdjacentElement('afterend', d); return d; };
+            function isleWx(night) {   // 島的雨：每次 paint() 順便看要不要停、有沒有拖動
+                if (wxOf() !== 'rain' || !vw || !vh) { if (rainI) { rainI.fx.off(); rainI.el.remove(); rainI = null; } return; }
+                if (rainI && rainI.night !== night) { rainI.fx.off(); rainI.el.remove(); rainI = null; }
+                if (!rainI) { const el = wxBox(cv); rainI = { el, night, fx: XiaodaoNature.rainfall(el, night, calm), at: null }; }
+                const L = rainI; if (L.w !== vw || L.h !== vh) { L.w = vw; L.h = vh; Object.assign(L.el.style, { left: 0, top: 0, width: vw + 'px', height: vh + 'px' }); L.fx.size(vw, vh, 1); }
+                const c = [cam.x + vw / 2 / cam.s, cam.y + vh / 2 / cam.s]; if (L.at) { const dx = (L.at[0] - c[0]) * cam.s, dy = (L.at[1] - c[1]) * cam.s; if (dx || dy) L.fx.shift(dx, dy); } L.at = c;
+                L.fx.run(snowVis.view && !covered());
+            }
+            const airNow = now => covered() || snowVis.view === false ? isleAir.t || now : (isleAir.t = now);   // 開著小窗、捲出畫面：停在原地
+            function isleAir(night, now) {   // 島的雨圈、雲影：畫在島上面、能買的地的記號下面
+                const w = wxOf(); if (!out || (w !== 'rain' && w !== 'cloud')) return; const v = { x: cam.x, y: cam.y, w: vw / cam.s, h: vh / cam.s }; now = airNow(now);
+                if (w === 'rain') XiaodaoNature.rings(ctx, out, v, now, night, calm); else XiaodaoNature.shades(ctx, D.bounds(S, 24), now, night, calm);
+            }
+            // 島的霧：霧飄一格的時候，把海、島、小山、霧先疊成一張底圖；每一張畫面只畫這張，不用一直疊一整面半透明的霧
+            function isleFog(night, base) {
+                const foggy = wxOf() === 'fog'; if (foggy !== $('view').classList.contains('foggy')) $('view').classList.toggle('foggy', foggy);
+                if (!foggy || !out) { mistI = null; return null; } const v = { x: cam.x, y: cam.y, w: vw / cam.s, h: vh / cam.s };
+                if (!mistI || mistI.out !== out || mistI.night !== night || mistI.lay !== isleLay || !mistI.m.fits(v)) { const c = document.createElement('canvas'), m = XiaodaoNature.isleMist(out, X.FAC_KEYS.filter(k => X.level(S, k)).map(k => X.rect(k, X.level(S, k))), night, v); c.width = m.w; c.height = m.h; mistI = { out, night, lay: isleLay, m, c }; }
+                const { m, c } = mistI;
+                if (m.frame(calm ? 0 : airNow(performance.now()))) {
+                    const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.setTransform(1, 0, 0, 1, -m.x, -m.y); x.fillStyle = seaPattern(base, night); x.fillRect(m.x, m.y, m.w, m.h); x.drawImage(base, 0, 0);
+                    if (isleLay) x.drawImage(night ? isleLay.night : isleLay.day, isleLay.x, isleLay.y); x.drawImage(m.cv, m.x, m.y, m.w, m.h);
+                }
+                return mistI;
+            }
+            function doorWxOff() { clearTimeout(doorWxT); doorWxT = 0; if (doorWx) { doorWx.els.forEach(e => e.remove()); if (doorWx.rain) doorWx.rain.off(); (doorWx.anims || []).forEach(a => a.cancel()); doorWx = null; } }
+            function placeDoorWx(o) {   // 家門口：renderDoor() 排好位置以後疊上去
+                doorWxOff(); const w = wxOf(), night = isNight(); if (!w || !o.land) return;
+                const a = $('dcv').getBoundingClientRect(), b = $('dStage').getBoundingClientRect(), put = el => { Object.assign(el.style, { position: 'absolute', pointerEvents: 'none', imageRendering: 'pixelated', left: (a.left - b.left) + 'px', top: (a.top - b.top) + 'px', width: a.width + 'px', height: a.height + 'px' }); el.setAttribute('aria-hidden', 'true'); (doorWx.els[doorWx.els.length - 1] || $('dcv')).insertAdjacentElement('afterend', el); doorWx.els.push(el); return el; };
+                doorWx = { els: [], w };
+                if (w === 'rain') {
+                    const sp = XiaodaoNature.doorSplash(o.land, night, o.sea); doorWx.anims = [];
+                    sp.forEach((c, n) => { put(c); if (calm || !c.animate) { c.style.opacity = n ? 0 : 1; return; } doorWx.anims.push(c.animate([{ opacity: 1, offset: 0, easing: 'step-end' }, { opacity: 0, offset: .34, easing: 'step-end' }, { opacity: 0, offset: 1 }], { duration: 660, delay: -220 * n, iterations: Infinity })); });
+                    const el = put(document.createElement('div')); doorWx.rain = XiaodaoNature.rainfall(el, night, calm); doorWx.rain.size(a.width, a.height, Math.max(1, a.width / o.W));
+                } else { doorWx.air = (w === 'fog' ? XiaodaoNature.doorMist : XiaodaoNature.doorShade)(o.land, night, $('dcv')); put(doorWx.air.cv); doorWx.air.frame(0); }
+                doorWxTick();
+            }
+            function doorWxTick() {
+                clearTimeout(doorWxT); doorWxT = 0; if (!doorWx) return; if (!doorOn) { doorWxOff(); return; }
+                const go = !document.hidden && snowVis.dStage !== false && !covered();
+                if (doorWx.rain) { doorWx.rain.run(go); doorWx.anims.forEach(q => go ? q.play() : q.pause()); } else if (go && !calm) { doorWx.t = (doorWx.t || 0) + 170; doorWx.air.frame(doorWx.t); if (doorC) doorC.d.tick(170); }
+                if (!calm && !document.hidden) doorWxT = setTimeout(doorWxTick, doorWx.rain || !go ? 400 : 170);
+            }
+            if (NATURE2_ON) { document.addEventListener('visibilitychange', () => { if (!document.hidden) { doorWxTick(); return; } if (rainI) rainI.fx.run(false); if (doorWx && doorWx.rain) { doorWx.rain.run(false); doorWx.anims.forEach(q => q.pause()); } }); if (window.IntersectionObserver) { const io = new IntersectionObserver(es => es.forEach(e => { snowVis[e.target.id] = e.isIntersecting; })); io.observe($('view')); io.observe($('dStage')); } }
+            // ----- 小動物（2026-12-24，開關 NATURE2_ON；畫法、動作在 assets/xiaodao-critters.js，開關開著、今天有動物才載）-----
+            const CRIT_VER = '20261225a'; let critJs = null, isleC = null, isleCKey = null, doorC = null, doorCT = 0;
+            function critLoad() { if (window.XiaodaoCritters) return true; if (!critJs) { critJs = document.createElement('script'); critJs.src = 'assets/xiaodao-critters.js?v=' + CRIT_VER; critJs.onload = () => { if (doorOn) renderDoor(); else draw(); }; critJs.onerror = () => { critJs.remove(); setTimeout(() => { critJs = null; }, 20000); }; document.head.appendChild(critJs); } return false; }
+            function isleCrit(night) {
+                const N = nature(); if (!N || !out || !N.critters.length || !critLoad()) { isleC = null; return; }
+                if (!isleC || isleCKey !== out) { isleCKey = out; isleC = XiaodaoCritters.isle(S, out, N, { b: D.bounds(S, 24), calm }); }
+                isleC.step(performance.now(), snowVis.view !== false && !covered(), { x: cam.x, y: cam.y, w: vw / cam.s, h: vh / cam.s }, night);
+            }
+            function placeDoorCrit(o) {   // 家門口：一隻一張小畫布，蓋在圖上、雨雪霧的下面；換大小、開關小旗子重畫時接著原本的位置
+                const N = nature(), night = isNight(), lv = X.level(S, 'house'), key = lv + '|' + (N && N.ymd + N.id + N.critters) + '|' + night;
+                if (!N || !N.critters.length || !critLoad()) { doorCritOff(); return; }
+                if (!doorC || doorC.key !== key) { doorCritOff(); const el = document.createElement('div'); el.setAttribute('aria-hidden', 'true'); doorC = { key, el, d: XiaodaoCritters.door(lv, o, N, { night, calm }) }; }
+                const a = $('dcv').getBoundingClientRect(), b = $('dStage').getBoundingClientRect(); doorC.el.style.cssText = `position:absolute;pointer-events:none;overflow:hidden;left:${a.left - b.left}px;top:${a.top - b.top}px;width:${a.width}px;height:${a.height}px`;
+                $('dcv').insertAdjacentElement('afterend', doorC.el); doorC.d.place(doorC.el, a.width / o.W); doorCritTick();
+            }
+            function doorCritOff() { clearTimeout(doorCT); doorCT = 0; if (doorC) { doorC.d.off(); doorC.el.remove(); doorC = null; } }
+            function doorCritTick() {
+                clearTimeout(doorCT); doorCT = 0; if (!doorC) return; if (!doorOn) { doorCritOff(); return; }
+                const go = !document.hidden && snowVis.dStage !== false && !covered(); const air = (doorWx && doorWx.air) || snowL.door; doorC.d.run(go); if (go && !air) doorC.d.tick(110);   // 起霧、多雲、下雪那天跟著霧、雲影、雪同一拍動（doorWxTick、doorSnow），手機少畫幾次
+                if (!calm && !document.hidden) doorCT = setTimeout(doorCritTick, go && !air && doorC.d.needTick() ? 110 : 400);
+            }
+            if (NATURE2_ON) document.addEventListener('visibilitychange', () => { if (!document.hidden) doorCritTick(); else if (doorC) doorC.d.run(false); });
+            // 換季那天（3/1、6/1、9/1、12/1）打開小島跳一句，一天一次；作客不跳
+            function turnNote() {
+                const N = NATURE2_ON && !VISIT && nature(), line = N && N.turn && XiaodaoNature.LINES.turn[N.turn]; if (!line) return;
+                try { if (NAT_AT == null && localStorage.getItem('dongbuli-isle-turn') === N.ymd) return; } catch (e) { }
+                setTimeout(function say(n) { if (islandVisible() && !covered() && !document.querySelector('body > .toast')) { showToast(line); try { localStorage.setItem('dongbuli-isle-turn', N.ymd); } catch (e) { } } else if ((n | 0) < 12) setTimeout(() => say((n | 0) + 1), 1500); }, 2000);
             }
             if (NATURE_ON) document.addEventListener('visibilitychange', () => { if (!document.hidden) doorSnow(); });
             function isleBuild() {
@@ -1689,12 +1770,13 @@
                 natDrawn = nature();
                 out = D.render(S, { nature: natDrawn, canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail(), xmas: seasonShow('xmas'), cny: seasonShow('cny'), duanwu: seasonShow('duanwu'), qixi: seasonShow('qixi'), zhongqiu: seasonShow('zhongqiu'), halloween: seasonShow('halloween') });
                 isleBuild();
-                fx = XiaodaoFX.make(S, out, { waves: !calm, visitor: resortVisitor, nature: natDrawn });
+                fx = XiaodaoFX.make(S, out, { waves: !calm, visitor: resortVisitor, nature: natDrawn, vehSnow: NATURE2_ON && natDrawn && natDrawn.snow > 0 ? (k, im, tall) => XiaodaoNature.vehSnow(k, im, natDrawn, tall) : undefined });
                 seaPat = { day: null, night: null }; marksN = null;
                 $('loading').hidden = true;
                 renderTop();
                 if (refit) fit(); else { clampCam(); draw(); }
                 refreshUI(); nextFrame();
+                if (NATURE2_ON && !turnSaid) { turnSaid = true; turnNote(); }
             }
 
             let raf = 0;
@@ -1717,9 +1799,10 @@
                 const night = isNight(), base = night && fx ? fx.night(world) : world;
                 const k = dpr * cam.s; ctx.imageSmoothingEnabled = false;
                 ctx.setTransform(k, 0, 0, k, -cam.x * k, -cam.y * k);
-                ctx.fillStyle = seaPattern(base, night); ctx.fillRect(cam.x - 2, cam.y - 2, cv.width / k + 4, cv.height / k + 4);
-                ctx.drawImage(base, 0, 0);
-                if (isleLay) ctx.drawImage(night ? isleLay.night : isleLay.day, isleLay.x, isleLay.y);   // 功德・山（家後面山坡上的小圖示）
+                const fog = NATURE2_ON && isleFog(night, base);
+                if (fog) ctx.drawImage(fog.c, fog.m.x, fog.m.y);
+                else { ctx.fillStyle = seaPattern(base, night); ctx.fillRect(cam.x - 2, cam.y - 2, cv.width / k + 4, cv.height / k + 4); ctx.drawImage(base, 0, 0); }
+                if (isleLay && !fog) ctx.drawImage(night ? isleLay.night : isleLay.day, isleLay.x, isleLay.y);   // 功德・山（家後面山坡上的小圖示）
                 // 2026-12-02 使用者：「要怎麼知道有功德山」→ 今天還沒辦廟會，廟前冒香煙、屋頂上一顆朱色小點上下晃（辦完就不冒）
                 if (isleLay && !VISIT && ((isleInfo.built >= 1 && !isleInfo.fairToday) || isleInfo.eligible > isleInfo.built)) {   // 位階到了可以擴建（含還在霧裡、可以蓋第一座）也冒
                     const [lx, ly] = (isleLay.day.lights && isleLay.day.lights[0]) || [33, 32], noTemple = !(isleLay.day.lights && isleLay.day.lights[0]), bx = isleLay.x + lx, by = isleLay.y + ly, t = calm ? 0 : performance.now();
@@ -1728,10 +1811,13 @@
                     ctx.fillStyle = 'rgba(30,40,30,.25)'; ctx.fillRect(mx - 1, by - 8, 3, 1);
                     ctx.fillStyle = '#b33a2f'; ctx.fillRect(mx - 1, my - 1, 3, 3); ctx.fillStyle = '#e0705f'; ctx.fillRect(mx - 1, my - 1, 1, 1);
                 }
+                if (NATURE2_ON) { isleAir(night, performance.now()); isleCrit(night); if (isleC) isleC.under(ctx, night); }
                 // 地塊記號（能買的地、虛線、鎖）另外一層，夜裡淡一點疊在夜景上
                 if (out.marks && !VISIT) ctx.drawImage(night ? nightMarks() : out.marks, 0, 0);   // 作客：不畫能買的地
                 if (fx) fx.paint(ctx, performance.now(), night, calm);
+                if (isleC) isleC.over(ctx, night);
                 if (NATURE_ON) isleSnow(night);
+                if (NATURE2_ON) isleWx(night);
                 // 工地：還沒蓋、可以蓋的設施，地上已經有木樁和麻繩（xiaodao-draw.js 的 siteMarks），平常不再畫白色虛線框；選到才畫
                 // 選到的地／設施
                 const Wd = X.world();
@@ -1814,7 +1900,7 @@
             $('dn').onclick = () => { const t = document.querySelector('.theme-toggle'); if (t) t.click(); else document.documentElement.classList.toggle('night'); };
             new MutationObserver(() => { dnLabel(); draw(); if (typeof roomOn !== 'undefined' && roomOn) renderRoom(); if (typeof doorOn !== 'undefined' && doorOn) renderDoor(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
             dnLabel();
-            if (PREVIEW || BETA) window.__xiaodao = { staff: () => roomStaff, staffTap: n => { const h = roomStaff && roomStaff.shown[n]; if (h) staffSay(h.w); return !!h; }, koiAnim: on => { KOI_ANIM = !!on; if (!on) { roomKoi = doorKoi = null; koiStop(); } }, traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), sleep: list => { hostBook = Object.assign({}, hostBook, { sleep: list }); if (roomOn) renderRoom(); }, wall: list => { hostBook = Object.assign({}, hostBook, { wall: X.stampWall(list) }); if (roomOn) renderRoom(); }, sleepTap: () => { const z = sleepNow()[0]; if (z) rHint(sleepLine(z)); return z ? sleepLine(z) : ''; }, openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
+            if (PREVIEW || BETA) window.__xiaodao = { crit: () => ({ isle: isleC, door: doorC && doorC.d }), staff: () => roomStaff, staffTap: n => { const h = roomStaff && roomStaff.shown[n]; if (h) staffSay(h.w); return !!h; }, koiAnim: on => { KOI_ANIM = !!on; if (!on) { roomKoi = doorKoi = null; koiStop(); } }, traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), sleep: list => { hostBook = Object.assign({}, hostBook, { sleep: list }); if (roomOn) renderRoom(); }, wall: list => { hostBook = Object.assign({}, hostBook, { wall: X.stampWall(list) }); if (roomOn) renderRoom(); }, sleepTap: () => { const z = sleepNow()[0]; if (z) rHint(sleepLine(z)); return z ? sleepLine(z) : ''; }, openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
             // 設施卡片的「出去一趟」
             const TRIP = { garage: '開一台出去兜風', dock: '開一艘出海繞一圈', airfield: '飛一架起來', launchpad: '發射' };
             const TRIP_V = { garage: '看它開出去兜一圈', dock: '看它出海繞一圈', airfield: '看它飛一圈', launchpad: '看它發射' };   // 作客：主人的車船，看看就好
@@ -1861,9 +1947,11 @@
                 // 設施（蓋好的、或可以蓋的工地）
                 const hit = X.FAC_KEYS.slice().reverse().find(k => { const lv = X.level(S, k); if (!lv && !siteVisible(k)) return false; if (lv && X.FAC[k].hit && X.FAC[k].hit[lv]) return X.boxesOf(k, lv).some(r => wx >= r.x && wx < r.x + r.w && wy >= r.y && wy < r.y + r.h); const r = siteR(k); return wx >= r.x && wx < r.x + r.w && wy >= r.y && wy < (r.shore != null && !lv ? r.shore : r.y + r.h); });   // 家的玖、拾照小框點（2026-12-18：點內灣的水不會跳出家的卡片）
                 if (hit && !(VISIT && !X.level(S, hit))) { sel = { t: 'fac', k: hit }; openFac(hit); draw(); focusFac(hit); return; }   // 作客：只有蓋好的設施點得到
-                if (VISIT) { closeCard(); return; }   // 作客：地不能買
+                const critAt = tight => { const k = isleC && !isNight() && isleC.hit(wx, wy, cam.s, tight); if (k) showToast(isleC.tap(k)); return !!k; };   // 小動物：排在設施、訪客後面；底下是能買的地時，要點在牠身上才算
+                if (VISIT) { if (!critAt(false)) closeCard(); return; }   // 作客：地不能買
                 const cx = Math.floor(wx / X.C), cy = Math.floor(wy / X.C);
                 const p = cx >= 0 && cy >= 0 && cx < X.GW && cy < X.GH ? X.world().id[cy * X.GW + cx] : -1;
+                if (isleC && critAt(p >= 0 && X.plotInfo(S, p).ok)) return;
                 if (p >= 0 && X.plotInfo(S, p).ok) { sel = { t: 'plot', p }; openPlot(p); draw(); focus(...X.lotCenter(p)); return; }
                 if (p >= 0 && X.island(S).plots.includes(p)) { closeCard(); return; }
                 closeCard();
@@ -2593,11 +2681,12 @@
                 if (!doorOn) return;
                 const lv = X.level(S, 'house'), st = $('dStage').getBoundingClientRect(), info = XiaodaoDoor.SPEC[lv];
                 $('dName').textContent = X.FAC.house.levels[lv - 1];
-                const o = XiaodaoDoor.render(lv, { nature: nature(), canvas: $('dcv'), z: 4, night: isNight(), koi: KOI_ANIM ? 'anim' : undefined, clothes: myClothes(), mail: VISIT_ON && !VISIT ? cardUnseen() > 0 : false, flag: VISIT_ON ? (VISIT ? guestFlag : cardUnseen() > 0) : undefined, guests: XiaodaoDoor.todayGuests(), walker: stampWallList()[0] || null, guestBoat: !!VISIT });   // walker：玖、拾步道上的朋友；guestBoat：作客那天繫船平台多靠一艘客人的船（2026-12-18）   // 信箱：有新的明信片，小旗子豎起來、投信口露出一角信（第三階段）   // 白天隨機來兩三個角色，晚上回家
+                const o = XiaodaoDoor.render(lv, { nature: nature(), n2: NATURE2_ON, canvas: $('dcv'), z: 4, night: isNight(), koi: KOI_ANIM ? 'anim' : undefined, clothes: myClothes(), mail: VISIT_ON && !VISIT ? cardUnseen() > 0 : false, flag: VISIT_ON ? (VISIT ? guestFlag : cardUnseen() > 0) : undefined, guests: XiaodaoDoor.todayGuests(), walker: stampWallList()[0] || null, guestBoat: !!VISIT });   // walker：玖、拾步道上的朋友；guestBoat：作客那天繫船平台多靠一艘客人的船（2026-12-18）   // 信箱：有新的明信片，小旗子豎起來、投信口露出一角信（第三階段）   // 白天隨機來兩三個角色，晚上回家
                 doorKoi = o.koiAnim || null; koiStart();
                 dspots = o.spots; dguests = o.guests || []; dscale = Math.min((st.width - 8) / o.W, (st.height - 24) / o.H);
                 $('dcv').style.width = Math.round(o.W * dscale) + 'px'; $('dcv').style.height = Math.round(o.H * dscale) + 'px';
                 if (NATURE_ON) placeDoorSnow();
+                if (NATURE2_ON) { placeDoorWx(o); placeDoorCrit(o); }
                 placeFlag(o, pop);   // 小旗子的旗面（明信片）：有新信／作客寄出了才有
                 placeSteps(o);   // 前夫的備份鑰匙：腳印畫布
                 hostBookUI();
@@ -2709,7 +2798,8 @@
                 if (dspots.walker) { const r = dspots.walker; if (px >= r[0] - 2 && px <= r[0] + r[2] + 2 && py >= r[1] - 2 && py <= r[1] + r[3] + 2) { const w = stampWallList()[0]; if (w) showToast(`${w.name}在步道上散步`); return; } }   // 玖、拾：步道上的朋友（最近來蓋過章的那位）
                 if (gq) { const L = XiaodaoDoor.GUEST_SAY[gq.k]; showToast(`${XiaodaoDoor.GUEST_NAME[gq.k]}：「${L[Math.floor(Math.random() * L.length)].replace(/。$/, '')}」`); return; }
                 const hitK = (VISIT ? (VISIT_ON ? ['door', 'mail'] : ['door']) : VISIT_ON ? ['door', 'diary', 'mail'] : ['door', 'diary']).find(k => { const r = dspots[k]; return r && px >= r[0] - 4 && px <= r[0] + r[2] + 4 && py >= r[1] - 4 && py <= r[1] + r[3] + 4; });
-                if (hitK) doorDo(hitK);
+                if (hitK) { doorDo(hitK); return; }
+                if (doorC) { const k = doorC.d.hit(px, py, dscale); if (k) showToast(doorC.d.tap(k)); }   // 小動物：門、信箱、小日記、客人都沒點到才輪到牠
             });
             new ResizeObserver(() => { if (doorOn) renderDoor(); }).observe($('dStage'));
 

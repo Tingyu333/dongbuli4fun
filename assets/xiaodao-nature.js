@@ -251,7 +251,7 @@
     gullB: { p: G0, g: ['..........ww..........', '......wwwwwwwwww......', '...wwwwwwwwwwwwwwww...', '..wwwwggwwwwwwggwwww..', '.gwwgg..swwwws..ggwwg.', '.gwg.....swws.....gwg.', 'kkg.......yy.......gkk', 'kk..................kk', 'k....................k'] },
     gullPost: { p: G0, g: ['......wwww...', '.....wwwwww..', '.....wwwwew..', '.....wwwwwyyy', '.....swwwwyy.', '...ggwwwww...', '..ggggwwwww..', '.gggggggwww..', 'kkggggggwww..', 'kkkkgggwwws..', '.k..ssssss...', '......y..y...', '.....yy.yy...'] },
     dolphin: { p: { a: '#5a6474', l: '#8b97a6', d: '#414a59', w: '#f2f0ea', f: '#f4fcfa', c: '#bfe4ec', e: '#30353a' }, g: ['..................a...........', '.........lllllllaaa...........', '.......llllllllaaaa...........', '......llllllllaaaaaa..........', '.....llllaaaaaaaaaaaa.........', '....llllaaaaaaaaaaaaaa........', '...lllaaaaaawwwwwwaaaaa.......', '...lllaaawwddwwwwwdaaaaa......', '...llaaawwddd.......daaaa.....', '..llaaewwwdd..........daa.....', '..llaaww..d............aaa....', '.lllaww...............aadaa...', 'llalaw................ad..aa..', 'aalaaw.....................a..', '..f..f...............f...f....', '.fff.ff.f...........ff.fff.f..', 'fffffffff...........fffffffff.', '.ffccfff.............fffccff..'] },
-    whale: { p: { a: '#434f66', l: '#66758f', d: '#363f52', w: '#f4fcfa', s: '#c3ced8', c: '#c4e6ee', f: '#f4fcfa', e: '#30353a' }, g: ['..........cc......cc............................', '.........cwwc....cwwc...........................', '........cww.wc..cw.wwc..........................', '........cw...ww.ww..wc..........................', '........c.....www....c..........................', '..............www...............................', '...............ww...............................', '...............wc.....................aa.....aa.', '..............cww.....................aaaa.aaaa.', '...............ww......................aaaaaaad.', '...........llllll........................aaadd..', '........lllllllllllllll..................aaad...', '......llllllaalllllllllllll.............aaaad...', '.....lllaaaaaaaaaaaaaallllllll..........aaadd...', '....llleaaaaaaaaaaaaaaaaaalllllll......aaaadd...', '...llaaadaaaaaaaaaaaaaaaaaaaaallllaa..aaaadd....', '..lwwwwwwwwwwwwwwdddaaaaaaaaaaaaalaaaaa.........', '.llssssssssssssssdddddddddddddddddddddddd.......', 'lldwwwwwwwwwwwwwwdddddddddddddddddddddddd.......', 'ffdsfffssfffssfffddfffddfffddfffddfffddfff......', 'ffffcffffffffcffffffffcffffffffcffffffffcfffff..', '....fff.ff.fff.ff.fff.ff.fff.ff.fff.ff.fff.f....'] },
+    whale: { p: { a: '#434f66', l: '#66758f', d: '#363f52', w: '#f4fcfa', s: '#c3ced8', c: '#c4e6ee', f: '#f4fcfa', e: '#30353a' }, g: ['..........cc......cc............................', '.........cwwc....cwwc...........................', '........cww.wc..cw.wwc..........................', '........cw...ww.ww..wc..........................', '........c.....www....c..........................', '..............www...............................', '...............ww...............................', '...............wc.....................aa.....aa.', '..............cww.....................aaaa.aaaa.', '...............ww......................aaaaaaad.', '...........llllll........................aaadd..', '........lllllllllllllll..................aaad...', '......llllllaalllllllllllll.............aaaad...', '.....lllaaaaaaaaaaaaaallllllll..........aaadd...', '....llleaaaaaaaaaaaaaaaaaalllllll......aaaadd...', '...llaaadaaaaaaaaaaaaaaaaaaaaallllaa..aaaadd....', '..lwwwwwwwwwwdddddddaaaaaaaaaaaaalaaaaa.........', '.llssssssssssssdddddddddddddddddddddddddd.......', 'lldwwwwwwwwwwwwwwdddddddddddddddddddddddd.......', 'ffdsfffssfffssfffddfffddfffddfffddfffddfff......', 'ffffcffffffffcffffffffcffffffffcffffffffcfffff..', '....fff.ff.fff.ff.fff.ff.fff.ff.fff.ff.fff.f....'] },
     turtle: { p: { a: '#5e8a5a', l: '#8fb37a', d: '#3f6248', s: '#d6c594', e: '#30353a' }, g: ['..............ss....', '.............sss....', '.ss....dddd.sss.....', '..ss.daadaasss......', '....daaldaaaad......', '...dalllllaaaadsss..', '...dalldldaaaddsess.', '.s.aaaddlddaaadssss.', '...daaadadaaaddsess.', '...daaaadaaaaddsss..', '....daaadaaadd......', '..ss.ddddddsss......', '.ss....dddd.sss.....', '.............sss....', '..............ss....'] },
     // 家門口（一顆在手機上大約 1.5～2px）
     crab: { p: { a: '#d8604a', l: '#f08a6e', d: '#a83f30', e: '#30353a', w: '#ffffff' }, g: ['aa.........aa', 'a.a.w...w.a.a', 'aaa.e...e.aaa', '.a..a...a..a.', '..alllllllaa.', '..aallaaaaad.', '.daaaaaaaaad.', 'd.daaaaaaad.d', 'd..d.....d..d'] },
@@ -272,23 +272,23 @@
   }
   // 點到說的話（用現在點角色的那種紙條）；前面五句是使用者那邊給的，其他先寫一版
   const LINES = {
-    gullRoof: ['不是在看你，是在看你手上的', '這是牠的屋頂，你只是有登記', '牠每天來，沒有一次先通知'],
-    crab: ['你買地的事，牠還在生氣', '牠橫著走，因為直的那條是你的'],
+    gullRoof: ['不是在看你，是在看你手上的', '這是牠的屋頂，你只是有登記', '牠想來就來，沒有一次先通知'],
+    crab: ['你買地的事，牠還在生氣', '直的那條路你買走了，牠只好橫著走'],
     turtle: ['游了三天才到，看一眼就走了', '牠說只是路過，已經路過三次了'],
     firstSnow: ['身體好了，頭也好了，沒有人要搬', '頭看著自己的身體，看了一整天'],
     rain: ['衣服一晾好就會下', '傘在門口，你在屋裡，剛好'],
     gulls: ['三隻都說是另外兩隻帶錯路', '飛過去了。沒有要停的意思'],
-    gullPost: ['牠站的那根，是整座碼頭最好的位置', '牠在等船。不是你的船'],
-    dolphin: ['跳得很整齊，練過的', '你一轉頭牠就跳，你一看就沒了'],
-    whale: ['噴一下就走，連照片都來不及拍', '牠比你的房子大，所以沒有要買'],
-    butterfly: ['每一朵都聞過，最後停在信箱上', '抓不到的。不要試'],
-    sparrow: ['在開會，議題是你掉的餅乾屑', '你一靠近，牠們就想起有事'],
-    firefly: ['沒有電費', '牠們下班的時候會關燈'],
+    gullPost: ['停在碼頭沒有付錢，牠說牠又不是船', '牠在等船。不是你的船'],
+    dolphin: ['一前一後，練過的', '你剛好看到。沒看到的那次跳得比較高'],
+    whale: ['噴兩下就走，照片拍到的都是海', '牠看過你的島了，說太小，住不下'],
+    butterfly: ['每一朵都聞過，最喜歡的是信箱', '抓不到的。不要試'],
+    sparrow: ['散會了。議題是你掉的餅乾屑', '你一靠近，牠們就想起有事'],
+    firefly: ['不用插電，也沒有電費', '牠們下班會記得關燈，你不會'],
     fog: ['對面的島還在，只是還沒醒', '船說看不到，今天慢慢開'],
     snow: ['很美。等一下要鏟', '椰子樹假裝自己是松樹'],
     leaves: ['掃完一轉身又一地', '樹在換季，沒有要幫你掃'],
     blossom: ['風一吹，全部送給隔壁島'],
-    turn: { spring: '春天到了，草比你早知道', summer: '夏天到了，椰子樹說它早就準備好了', autumn: '秋天到了，先把掃把找出來', winter: '冬天到了，去年那條圍巾還在嗎' },   // 換季那天（3/1、6/1、9/1、12/1）一句
+    turn: { spring: '春天到了，草比你早知道', summer: '夏天到了，椰子樹說它早就準備好了', autumn: '秋天到了，先把掃把找出來', winter: '冬天到了，去年那條圍巾還在嗎？' },   // 換季那天（3/1、6/1、9/1、12/1）一句
   };
   // 螢火蟲（夏天晚上）：一顆亮的加一圈淡淡的光，零零散散、高高低低
   function fireflies(x, iso, lv, n = 11) { const [w, h] = { 1: [9, 8], 2: [10, 9], 3: [12, 10], 4: [13, 11], 5: [14, 12], 6: [14, 12] }[lv] || [19, 12]; for (let k = 0; k < n; k++) { const [a, b] = iso(.6 + hash(k, 31) * (w - 1.2), h - .5 - hash(31, k) * 3.4, 3 + hash(k, 37) * 20), u = Math.round(a), v = Math.round(b), on = k % 3; x.fillStyle = 'rgba(214,240,120,.16)'; if (on) { x.fillRect(u - 3, v - 2, 8, 6); x.fillRect(u - 2, v - 3, 6, 8); } x.fillStyle = 'rgba(224,246,130,.4)'; x.fillRect(u - 1, v, 4, 2); x.fillRect(u, v - 1, 2, 4); x.fillStyle = on ? '#fbffc8' : '#c6dc7a'; x.fillRect(u, v, 2, 2); } }
@@ -375,5 +375,103 @@
       stop() { last = 0; },   // 停一陣子再回來：不要一下跳很遠
     };
   }
-  root.XiaodaoNature = { snowfall, today, mapleC, nightImg, pickSnow, col, rgb, img, ground, leftover, bloom, petals, lawnPetal, tree, cap, palmCap, treePal, SNOW, SEASONS, vn, weatherStill, LINES, SPR, sprite, snowman, fireflies, doorSky, doorClouds, doorTree, pineSnow, blobSnow, flatSnow, slopeSnow, faceSnow, grassSnow, doorWeather };
+  // ---------- 雨、霧、雲影（2026-12-24，網頁的開關 NATURE2_ON；關著的時候這一段都不會被叫到）----------
+  // 雪搬到背景執行緒畫（畫面一樣，主執行緒只送一句「畫下一格」）；瀏覽器不支援就照舊在主執行緒畫
+  function snowfallFast(cv) {
+    if (!cv.transferControlToOffscreen || !root.Worker || !root.Blob || !root.OffscreenCanvas) return snowfall(cv);
+    let w, u; try { u = URL.createObjectURL(new Blob([`const hash=${hash};${snowfall};let f;onmessage=e=>{const[k,...a]=e.data;if(k==='cv')f=snowfall(a[0]);else f[k](...a)}`], { type: 'text/javascript' })); w = new Worker(u); } catch (e) { return snowfall(cv); }
+    try { const o = cv.transferControlToOffscreen(); w.postMessage(['cv', o], [o]); } catch (e) { w.terminate(); return snowfall(cv); }
+    setTimeout(() => URL.revokeObjectURL(u), 4000); const go = k => (...a) => w.postMessage([k, ...a]);
+    return { size: go('size'), shift: go('shift'), frame: go('frame'), stop: go('stop'), off: () => w.terminate() };
+  }
+  // 雨絲：兩層磚（遠的細短、近的長一點），磚重複鋪滿、用瀏覽器自己的位移動畫往左下掉——主執行緒不用每一格重畫；still：減少動態效果，只留靜止的
+  //   box 是蓋在圖上面、點得穿的一塊（網頁擺好大小）；px 一顆在網頁上多大；回 { size, shift, run, off }
+  const wrap = (a, b) => ((a % b) + b) % b;
+  function rainTile(w, h, n, len, night, near) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    for (let k = 0; k < n; k++) { const a = Math.floor((k + hash(k, w) * .8) / n * w), b = Math.floor(((k * .618034 + hash(w, k * 5 + 1) * .06) % 1) * h), L = len + Math.floor(hash(k, 3) * 3); for (let q = 0; q < L; q++) { const v = near * (q < 2 ? .45 : 1); x.fillStyle = night ? `rgba(178,200,236,${v * .62})` : `rgba(240,248,252,${v})`; x.fillRect(wrap(a - Math.floor(q / 3), w), wrap(b + q, h), 1, 1); } }
+    return c.toDataURL(); }
+  function rainfall(box, night, still) {
+    box.style.overflow = 'hidden'; box.style.background = night ? 'rgba(12,18,40,.14)' : 'rgba(52,74,98,.12)';
+    const LAY = [{ w: 120, h: 360, n: 34, len: 7, a: .36, v: 300 }, { w: 176, h: 528, n: 34, len: 13, a: .56, v: 430 }].map(q => { const hold = document.createElement('i'), el = document.createElement('i'); hold.style.cssText = 'position:absolute;inset:0;display:block'; el.style.cssText = 'position:absolute;display:block;image-rendering:pixelated;will-change:transform'; el.style.backgroundImage = `url(${rainTile(q.w, q.h, q.n, q.len, night, q.a)})`; hold.appendChild(el); box.appendChild(hold); return { ...q, hold, el, an: null }; });
+    let on = true, px = 1, ox = 0, oy = 0;
+    const place = () => LAY.forEach(q => { q.hold.style.transform = `translate(${wrap(ox, q.w * px).toFixed(1)}px,${wrap(oy, q.h * px).toFixed(1)}px)`; });
+    return {
+      size(W, H, p) { px = p; LAY.forEach(q => { const w = q.w * p, h = q.h * p; Object.assign(q.el.style, { left: -w + 'px', top: -h * 2 + 'px', width: W + w * 2 + 'px', height: H + h * 2 + 'px', backgroundSize: `${w}px ${h}px` }); if (q.an) q.an.cancel(); q.an = null; const n = Math.max(8, Math.round(h / (q.v * Math.max(1, p * .8)) * 24));   // 一秒 24 格、兩層同時動，手機少畫一半以上
+        if (!still && q.el.animate) { q.an = q.el.animate([{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${-w / 1}px,${h}px,0)` }], { duration: n / 24 * 1000, easing: `steps(${n})`, iterations: Infinity }); if (!on) q.an.pause(); } }); place(); },
+      shift(dx, dy) { ox += dx; oy += dy; place(); },   // 拖動島的時候雨跟著走，不黏在螢幕上
+      run(v) { if (v === on) return; on = v; LAY.forEach(q => { if (q.an) v ? q.an.play() : q.an.pause(); }); },
+      off() { LAY.forEach(q => q.an && q.an.cancel()); },
+    };
+  }
+  // 海面的雨圈（畫在島的畫布上，世界座標）：一點、一小圈、一大圈就不見；只畫看得到的
+  function rings(x, out, v, now, night, still) { const W = out.W, H = out.H, F = out.F; x.fillStyle = night ? 'rgba(170,198,236,.3)' : 'rgba(214,240,246,.62)';
+    for (let k = 0; k < 170; k++) { const t = still ? .5 : now / 1300 + hash(k, 41), n = Math.floor(t), f = t - n; if (f > .75) continue; const a = Math.floor(hash(k * 3 + n % 97, 43) * W), b = Math.floor(hash(43, k * 5 + n % 89) * H); if (a < v.x - 4 || b < v.y - 3 || a > v.x + v.w + 4 || b > v.y + v.h + 3 || F[b * W + a] > .12) continue;
+      if (f < .2) x.fillRect(a, b, 1, 1); else if (f < .45) { x.fillRect(a - 1, b - 1, 2, 1); x.fillRect(a - 2, b, 1, 1); x.fillRect(a + 1, b, 1, 1); x.fillRect(a - 1, b + 1, 2, 1); } else { x.fillRect(a - 2, b - 2, 4, 1); x.fillRect(a - 2, b + 1, 4, 1); x.fillRect(a - 3, b - 1, 1, 2); x.fillRect(a + 2, b - 1, 1, 2); } } }
+  // 霧的磚：左右上下接得起來，一片一片橫的、四階濃淡、邊緣一顆一顆散開
+  const mistMemo = {};
+  function mistTile(night, s, z) { const id = (night ? 'n' : 'd') + s + z; if (mistMemo[id]) return mistMemo[id]; const W = z > 1 ? 768 : 384, H = W / 2, w = W / z, c = document.createElement('canvas'); c.width = w; c.height = H / z; const x = c.getContext('2d'), I = x.createImageData(w, H / z), C = night ? [150, 164, 196] : [240, 245, 246];
+    const n2 = (a, b, gx, gy, sd) => { const nx = W / gx, ny = H / gy, i = Math.floor(a / gx), j = Math.floor(b / gy), u = a / gx - i, v = b / gy - j, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v), h = (p, q) => hash((p % nx) + sd, (q % ny) + sd * 3); return (h(i, j) * (1 - su) + h(i + 1, j) * su) * (1 - sv) + (h(i, j + 1) * (1 - su) + h(i + 1, j + 1) * su) * sv; };
+    for (let j = 0; j < H; j += z) for (let i = 0; i < W; i += z) { const wu = z > 1 ? i + W + (n2(i, j, 96, 64, 221 + s) - .5) * 64 : i, wv = z > 1 ? j + H + (n2(i, j, 64, 64, 227 + s) - .5) * 48 : j, n = z > 1 ? n2(wu, wv, 96, 64, 201 + s) * .6 + n2(wu, wv, 48, 32, 207 + s) * .28 + n2(i, j, 24, 16, 211 + s) * .12 : n2(i, j, 96, 32, 201 + s) * .6 + n2(i, j, 32, 12, 207 + s) * .4, al = z > 1 ? .4 + .6 * Math.floor(Math.max(0, Math.min(1, (n - .3) * 2.2)) * 8 + hash(i, j)) / 8 : Math.floor(Math.max(0, Math.min(1, (n - .34) * 2.6)) * 4 + hash(i, j) * .6) / 4, k = (j / z * w + i / z) * 4; I.data[k] = C[0]; I.data[k + 1] = C[1]; I.data[k + 2] = C[2]; I.data[k + 3] = Math.min(1, al) * 255; }
+    x.putImageData(I, 0, 0); return mistMemo[id] = c; }
+  // 兩層霧慢慢錯開飄過去，再照 mask（哪裡濃、哪裡不要有）修掉；cv 是一倍的小畫布，飄一顆才重畫一次；z = 2 是一半大小（島用，畫得少、重畫也少一半）
+  function mist(cv, mask, night, z = 1) { const TW = z > 1 ? 768 : 384, W = cv.width = mask.width, H = cv.height = mask.height, x = cv.getContext('2d'), P = [0, 9].map(s => x.createPattern(mistTile(night, s, z), 'repeat')); let last = -1;
+    return { frame(now) { const t = Math.floor(now / 330 / z); if (t === last) return false; last = t; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H);
+      [[t, 0, .75], [-Math.floor(t * .6) + 90 / z, 70 / z, .5]].forEach(([a, b, al], k) => { x.setTransform(1, 0, 0, 1, a % (TW / z), b); x.globalAlpha = al; x.fillStyle = P[k]; x.fillRect(-384, -192, W + 768, H + 192); });
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(mask, 0, 0); x.globalCompositeOperation = 'source-over'; return true; } }; }
+  // 島的霧：海上濃、靠岸淡，陸地只有一點點，設施（碼頭、度假村伸進海裡的）旁邊讓開；rects 是設施的框，v 是現在看到的範圍（手機比較長，島的圖外面也要有霧）
+  function isleMist(out, rects, night, v) { const W = out.W, H = out.H, F = out.F, X0 = Math.min(0, Math.floor(v.x) - 30), Y0 = Math.min(0, Math.floor(v.y) - 30), w = Math.max(W, Math.ceil(v.x + v.w) + 30) - X0, h = Math.max(H, Math.ceil(v.y + v.h) + 30) - Y0, hw = Math.ceil(w / 2), hh = Math.ceil(h / 2), m = document.createElement('canvas'); m.width = hw; m.height = hh; const x = m.getContext('2d'), I = x.createImageData(hw, hh), top = night ? .5 : .66;
+    for (let q = 0; q < hh; q++) for (let p = 0; p < hw; p++) { const i = p * 2 + X0, j = q * 2 + Y0, f = i >= 0 && j >= 0 && i < W && j < H ? F[j * W + i] : 0; let e = f >= .74 ? .5 : f >= .4 ? .5 + .5 * (1 - (f - .4) / .34) : 1;
+      if (e > .6) for (const r of rects) { const a = Math.max(0, r.x - i, i - r.x - r.w), b = Math.max(0, r.y - j, j - r.y - r.h), d = a * a + b * b; if (d < 6400) { const t = Math.max(0, Math.min(1, (Math.sqrt(d) - vn(i, j, 34, 419) * 20) / 60)); e = Math.min(e, .6 + .4 * t * t * (3 - 2 * t)); } } I.data[(q * hw + p) * 4 + 3] = e * top * 255; }
+    x.putImageData(I, 0, 0); const cv = document.createElement('canvas'), M = mist(cv, m, night, 2); return { cv, x: X0, y: Y0, w: hw * 2, h: hh * 2, frame: M.frame, fits: u => u.x >= X0 && u.y >= Y0 && u.x + u.w <= X0 + w && u.y + u.h <= Y0 + h }; }
+  // 雲的影子：三朵，慢慢往右飄；一朵先畫好一張小圖（邊緣一顆一顆不齊）
+  const shadeMemo = {}, SHW = 290, SHH = 146;
+  function shadeImg(night, k) { const id = (night ? 'n' : 'd') + k; if (shadeMemo[id]) return shadeMemo[id]; const c = document.createElement('canvas'); c.width = SHW; c.height = SHH; const x = c.getContext('2d'); const SA = night ? [.08, .15, .22] : [.055, .11, .16], SC = night ? '8,12,30' : '28,48,72';
+    for (let y = 0; y < SHH; y++) for (let u = 0; u < SHW; u++) { const a = (u - SHW / 2) / (SHW / 2), b = (y - SHH / 2) / (SHH / 2), n = vn(u + k * 400 + 3, y * 1.3, 38, 401) * .66 + vn(u + k * 400 + 3, y * 1.3, 15, 403) * .34, e = n + .62 - (a * a + b * b) * .86; const q = e + (hash(u, y) - .5) * .03; if (q > .5) { x.fillStyle = `rgba(${SC},${SA[q > .62 ? 2 : q > .56 ? 1 : 0]})`; x.fillRect(u, y, 1, 1); } }   // 一大片鬆鬆的，邊緣一顆一顆散開（太小、太整齊會像海裡的大魚）
+    return shadeMemo[id] = c; }
+  function shades(x, b, now, night, still, sp = 5) { const t = still ? 0 : now / 1000 * sp; for (let k = 0; k < 3; k++) { const L = b.w + SHW + 40, a = b.x - SHW - 10 + wrap([.5, .82, .16][k] * L + t * (1 + k * .13), L), c = b.y + [.02, .36, .6][k] * b.h; x.drawImage(shadeImg(night, k), Math.round(a), Math.round(c)); } }
+  // ----- 家門口：land 是院子和房子（xiaodao-door.js 回的，透明的地方是天空和海）-----
+  // 房子後面的天和海起霧（畫底圖的時候叫，房子還沒畫上去）；晚上多雲、下雨的天空加幾朵暗的雲
+  function backFog(m, W, H, night, sy) { const c = night ? '96,108,142' : '236,240,240', y0 = sy - 26; for (let y = Math.round(y0); y < H; y++) { const d = y < sy ? (y - y0) / 26 : Math.max(.34, 1 - (y - sy) / 120), al = Math.floor(d * 40) / 40 * (night ? .5 : .82); m.fillStyle = `rgba(${c},${al.toFixed(3)})`; m.fillRect(0, y, W, 1); } }
+  function nightClouds(m, W, H) { for (let k = 0; k < 5; k++) cloud(m, (k * .23 + .04 + hash(k, 5) * .1) * W, H * (.05 + hash(5, k) * .13), .9 + hash(k, 8) * .5, '#2f3750', '#262d44'); }
+  function doorMist(land, night) { const W = land.width, H = land.height, d = land.getContext('2d').getImageData(0, 0, W, H).data, m = document.createElement('canvas'); m.width = W; m.height = H; const x = m.getContext('2d'), I = x.createImageData(W, H);
+    for (let i = 0; i < W; i++) { let b = H - 1; while (b > 0 && !d[(b * W + i) * 4 + 3]) b--;   // 這一欄院子最前面那一排
+      for (let j = 0; j < H; j++) { const k = (j * W + i) * 4, on = d[k + 3] > 0; let e = on ? Math.max(.05, .34 - (b - j) / 46) : Math.min(1, j / H * 4) * .54 + .08 * j / H; I.data[k + 3] = e * (night ? .55 : 1) * 255; } }
+    x.putImageData(I, 0, 0); const cv = document.createElement('canvas'); return { cv, frame: mist(cv, m, night).frame }; }
+  function doorShade(land, night, pic) {   // pic：晚上的成圖，亮著的窗、燈不要被影子蓋暗
+    if (night && pic) { const W = land.width, H = land.height, t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(pic, 0, 0, W, H); const A = x.getImageData(0, 0, W, H), B = land.getContext('2d').getImageData(0, 0, W, H); for (let k = 0; k < A.data.length; k += 4) A.data[k + 3] = B.data[k + 3] && A.data[k] < 118 ? 255 : 0; x.putImageData(A, 0, 0); land = t; }
+    const cv = document.createElement('canvas'), W = cv.width = land.width, H = cv.height = land.height, x = cv.getContext('2d'); let last = -1;
+    return { cv, frame(now) { const t = Math.floor(now / 170); if (t === last) return false; last = t; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H); shades(x, { x: 0, y: H * .34, w: W, h: H * .62 }, t * 170, night, false, 6); x.globalCompositeOperation = 'destination-in'; x.drawImage(land, 0, 0); return true; } }; }
+  // 雨打在草地上的小水花、海面的雨圈、泳池的小雨圈（2026-12-24 美術審稿）：三張輪流亮（瀏覽器自己的透明度動畫，不用重畫）；回三張畫布
+  function doorSplash(land, night, sea) { const W = land.width, H = land.height, d = land.getContext('2d').getImageData(0, 0, W, H).data;
+    const wet = (a, b) => { const q = (b * W + a) * 4; return a >= 0 && b >= 0 && a < W && b < H && d[q + 3] === 255 && d[q + 1] - d[q] > d[q + 1] * .34 && d[q + 2] > d[q + 1] * .98; }, pool = [];   // 泳池、池塘的水（窗玻璃比較灰，不會算進來）
+    for (let b = 2; b < H - 2; b++) for (let a = 4; a < W - 4; a++) if ([[-4, 0], [4, 0], [0, -2], [0, 2], [-3, -1], [3, 1]].every(([u, v]) => wet(a + u, b + v))) pool.push([a, b]);
+    return [0, 1, 2].map(n => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); for (let k = 0; k < 420; k++) { const a = Math.floor(hash(k + n * 500, 47) * (W - 6)) + 3, b = Math.floor(hash(47, k + n * 500) * (H - 4)) + 2, q = (b * W + a) * 4;
+        if (!d[q + 3]) { if (sea == null || b < sea + 4 || k % 3) continue; x.fillStyle = night ? 'rgba(170,198,236,.4)' : 'rgba(220,242,246,.75)'; x.fillRect(a - 2, b - 1, 4, 1); x.fillRect(a - 3, b, 1, 1); x.fillRect(a + 2, b, 1, 1); x.fillRect(a - 2, b + 1, 4, 1); continue; }
+        if (!(d[q + 1] > d[q] && d[q + 1] > d[q + 2] * 1.1)) continue; x.fillStyle = night ? 'rgba(180,204,240,.5)' : 'rgba(240,248,250,.85)'; x.fillRect(a, b, 1, 1); x.fillRect(a - 2, b - 2, 1, 1); x.fillRect(a + 2, b - 2, 1, 1); if (k % 2) x.fillRect(a, b - 3, 1, 1); }
+      for (let k = 0, m = Math.min(16, Math.round(pool.length / 190)); k < m; k++) { const [a, b] = pool[Math.floor(hash(k * 3 + n, 59) * pool.length)]; x.fillStyle = night ? 'rgba(190,214,244,.42)' : 'rgba(240,250,252,.8)'; if (k % 3) { x.fillRect(a - 1, b - 1, 2, 1); x.fillRect(a - 2, b, 1, 1); x.fillRect(a + 1, b, 1, 1); x.fillRect(a - 1, b + 1, 2, 1); } else x.fillRect(a, b, 2, 1); }
+      return c; }); }
+
+  // 停著的車船飛機積雪（從上面看的圖：車頂、船艙、機翼蓋一層，邊緣、玻璃、輪子留著；火箭是站著的，只有尖頭和凸出來的上緣）
+  const vehMemo = new Map();
+  function vehSnow(key, im, N, tall) {
+    if (!im || !im.width || !(N.snow > 0)) return im; const id = key + '|' + N.snow; if (vehMemo.has(id)) return vehMemo.get(id);
+    const W = im.width, H = im.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const I = x.getImageData(0, 0, W, H), d = I.data, o = Uint8ClampedArray.from(d), S = N.snow, seed = key.length * 7 + key.charCodeAt(0) + key.charCodeAt(key.length - 1);
+    const on = (a, b) => a >= 0 && b >= 0 && a < W && b < H && o[(b * W + a) * 4 + 3] > 200, dark = (a, b) => { const k = (b * W + a) * 4, l = lum([o[k], o[k + 1], o[k + 2]]); return l < 46 || (o[k + 2] > o[k] + 22 && o[k + 1] > o[k] && (l > 130 ? l < 215 : /^(yacht|show|sail|camper)/.test(key))); }, m = new Uint8Array(W * H);   // dark：玻璃、輪子
+    const car = /^(sedan|jeep|camper|classic|sport|super)/.test(key), bike = /^(bike|moto)/.test(key);
+    const navy = (a, b) => { const k = (b * W + a) * 4, e = o[k + 2] - o[k]; return e > 12 && e < 50 && o[k + 1] > o[k] && lum([o[k], o[k + 1], o[k + 2]]) < 110; };   // 深色玻璃（藍色的車比較藍，不算）
+    // 汽車：車頂、引擎蓋、車尾各一整片，車身的顏色留一圈，玻璃旁邊也讓開；腳踏車、機車：只有坐墊、龍頭一小條（隨機灑的話深色車會像乳牛，2026-12-24）
+    const gap = (a, b, n) => { for (let v = -n; v <= n; v++) for (let u = -n; u <= n; u++) if (u * u + v * v <= n * n + 1 && !on(a + u, b + v)) return true; return false; };
+    let bx0 = W, bx1 = 0, by0 = H, by1 = 0, rowW = []; if (bike) for (let b = 0; b < H; b++) { let l = W, q = -1; for (let a = 0; a < W; a++) if (on(a, b)) { l = Math.min(l, a); q = a; } rowW.push(q < 0 ? 0 : q - l + 1); if (q >= 0) { bx0 = Math.min(bx0, l); bx1 = Math.max(bx1, q); by0 = Math.min(by0, b); by1 = b; } }
+    if (bike) { const cx = Math.round((bx0 + bx1) / 2), h = by1 - by0, bar = rowW.reduce((t, w, b) => b > by0 + h * .4 && w > rowW[t] ? b : t, Math.round(by0 + h * .4));
+      for (let b = Math.round(by0 + h * .2); b <= by0 + h * (S < 1 ? .32 : .44); b++) for (let a = cx - 1; a <= cx + 1; a++) if (on(a, b) && (on(a - 1, b) && on(a + 1, b) || a === cx)) m[b * W + a] = 2;
+      if (S >= 1) for (let a = cx - 2; a <= cx + 2; a++) if (on(a, bar)) m[bar * W + a] = 1; }
+    else if (car) { for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) if (on(a, b) && !dark(a, b) && !navy(a, b) && !gap(a, b, S < 1 ? 3 : 2) && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => dark(a + u, b + v) && lum([0, 1, 2].map(q => o[((b + v) * W + a + u) * 4 + q])) > 46)) m[b * W + a] = S < 1 ? 1 : 2; }
+    else for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) { if (!on(a, b)) continue;
+      if (tall) { let t = 0; while (t < 3 && on(a, b - t)) t++; if (t < (S < 1 ? 2 : 3)) { let n = 1; while (n < 6 && on(a, b + n)) n++; if (n >= 5) m[b * W + a] = 1; } continue; }
+      if (dark(a, b)) continue; const big = Math.min(W, H) > 13, rim = !on(a - 1, b) || !on(a + 1, b) || !on(a, b + 1) || (big && !on(a, b - 1)), n = vn(a, b, 5, seed) * .6 + vn(a, b, 11, seed + 7) * .4; if (!rim && n > (S < 1 ? .58 : .4)) m[b * W + a] = n > (S < 1 ? .68 : .47) ? 2 : 1; }
+    for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) { const k = b * W + a; if (!m[k]) continue; const low = !(b + 1 < H && m[k + W]), top = !(b && m[k - W]), v = hex(low ? SNOW.s : top ? SNOW.w : SNOW.m), L = q => lum([o[q * 4], o[q * 4 + 1], o[q * 4 + 2]]), seam = Math.max(L(k - 1), L(k + 1), L(k - W), L(k + W)) - L(k) > 26, t = tall ? 1 : seam ? .35 : m[k] > 1 ? .94 : .55;   // 中間厚、邊緣薄，接縫和線條透出來（整塊同一種白會像蓋白布、像乳牛）
+      for (let q = 0; q < 3; q++) d[k * 4 + q] = o[k * 4 + q] + (v[q] - o[k * 4 + q]) * t; }
+    x.putImageData(I, 0, 0); vehMemo.set(id, c); return c;
+  }
+  root.XiaodaoNature = { vehSnow, snowfall, snowfallFast, rainfall, rings, isleMist, shades, backFog, nightClouds, doorMist, doorShade, doorSplash, today, mapleC, nightImg, pickSnow, col, rgb, img, ground, leftover, bloom, petals, lawnPetal, tree, cap, palmCap, treePal, SNOW, SEASONS, vn, weatherStill, LINES, SPR, sprite, snowman, fireflies, doorSky, doorClouds, doorTree, pineSnow, blobSnow, flatSnow, slopeSnow, faceSnow, grassSnow, doorWeather };
 })(window);
