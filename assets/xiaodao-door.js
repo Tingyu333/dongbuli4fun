@@ -227,6 +227,8 @@
       if (night && !(NT && NT.weather !== 'sun')) { const mx = Math.round(CROP ? CROP[0] + (CROP[2] - CROP[0]) * .82 : W * .82), my = Math.round(CROP ? CROP[1] + 6 : H * .12); main.fillStyle = '#f6efc9'; main.fillRect(mx, my, 5, 5); for (let k = 0; k < 8; k++) { main.fillStyle = 'rgba(246,239,201,.5)'; main.fillRect(mx - 3 + (k % 2) * 3, Math.max(sy, CROP ? CROP[1] + 8 : 0) + 3 + k * 4, 8 - (k % 3), 1); } }
     }
 
+    const n2 = !!NT && !!opt.n2 && opt.koi !== 'mask', SEA_Y = Math.round(H * .42); if (n2) { if (night && (NT.weather === 'cloud' || NT.weather === 'rain')) NAT.nightClouds(main, W, H); if (NT.weather === 'fog') NAT.backFog(main, W, H, night, SEA_Y); }   // 2026-12-24（NATURE2_ON）：晚上的暗雲、房子後面起霧；沒給 n2 就跟以前一顆不差
+
     // ---------- 底座、草地 ----------
     q([iso(0, YD), iso(YW, YD), iso(YW, YD, -SLAB), iso(0, YD, -SLAB)], '#6e5338'); q([iso(YW, 0), iso(YW, YD), iso(YW, YD, -SLAB), iso(YW, 0, -SLAB)], '#5a432c');
     q([iso(0, YD), iso(YW, YD), iso(YW, YD, -2), iso(0, YD, -2)], '#5f8a45'); q([iso(YW, 0), iso(YW, YD), iso(YW, YD, -2), iso(YW, 0, -2)], '#4f763a');
@@ -1100,9 +1102,10 @@
       if (walk) walk = { from: mv(walk.from), to: mv(walk.to), top: mv(walk.top), w: walk.w, door: { bl: mv(walk.door.bl), br: mv(walk.door.br), tl: mv(walk.door.tl), tr: mv(walk.door.tr) } };
       gspots.forEach(g => { g.r = [g.r[0] - cx0, g.r[1] - cy0, g.r[2], g.r[3]]; });
       if (koiAnim) { const i0 = koiAnim.iso; koiAnim.X0 -= cx0; koiAnim.Y0 -= cy0; koiAnim.iso = (i, j, zz) => mv(i0(i, j, zz)); if (koiAnim.X0 < 0 || koiAnim.Y0 < 0 || koiAnim.X0 + koiAnim.w > cx1 - cx0) koiAnim = null; }   // 錦鯉池在畫面外（拾）就不動
-      return { canvas: cv, W: cx1 - cx0, H: cy1 - cy0, spots, flagAt, walk, guests: gspots.reverse(), name: sp.name, seats: seats.length, koiAnim };
+      let land; if (n2) { land = document.createElement('canvas'); land.width = cx1 - cx0; land.height = cy1 - cy0; land.getContext('2d').drawImage(off, -cx0, -cy0); }
+      return { land, sea: SEA_Y - cy0, canvas: cv, W: cx1 - cx0, H: cy1 - cy0, spots, flagAt, walk, guests: gspots.reverse(), name: sp.name, seats: seats.length, koiAnim };
     }
-    return { canvas: cv, W, H, spots, flagAt, walk, guests: gspots.reverse(), name: sp.name, seats: seats.length, koiAnim };   // guests：前面的排前面（點的時候先找到）
+    return { land: n2 ? off : undefined, sea: lv >= 5 ? SEA_Y : null, canvas: cv, W, H, spots, flagAt, walk, guests: gspots.reverse(), name: sp.name, seats: seats.length, koiAnim };   // guests：前面的排前面（點的時候先找到）
   }
 
   root.XiaodaoDoor = { render, koiFrame, SPEC, guest, GUEST_KEYS, GUEST_NAME, GUEST_SAY, todayGuests };
