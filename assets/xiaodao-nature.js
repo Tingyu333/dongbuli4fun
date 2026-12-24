@@ -451,5 +451,17 @@
       for (let k = 0, m = Math.min(16, Math.round(pool.length / 190)); k < m; k++) { const [a, b] = pool[Math.floor(hash(k * 3 + n, 59) * pool.length)]; x.fillStyle = night ? 'rgba(190,214,244,.42)' : 'rgba(240,250,252,.8)'; if (k % 3) { x.fillRect(a - 1, b - 1, 2, 1); x.fillRect(a - 2, b, 1, 1); x.fillRect(a + 1, b, 1, 1); x.fillRect(a - 1, b + 1, 2, 1); } else x.fillRect(a, b, 2, 1); }
       return c; }); }
 
-  root.XiaodaoNature = { snowfall, snowfallFast, rainfall, rings, isleMist, shades, backFog, nightClouds, doorMist, doorShade, doorSplash, today, mapleC, nightImg, pickSnow, col, rgb, img, ground, leftover, bloom, petals, lawnPetal, tree, cap, palmCap, treePal, SNOW, SEASONS, vn, weatherStill, LINES, SPR, sprite, snowman, fireflies, doorSky, doorClouds, doorTree, pineSnow, blobSnow, flatSnow, slopeSnow, faceSnow, grassSnow, doorWeather };
+  // 停著的車船飛機積雪（從上面看的圖：車頂、船艙、機翼蓋一層，邊緣、玻璃、輪子留著；火箭是站著的，只有尖頭和凸出來的上緣）
+  const vehMemo = new Map();
+  function vehSnow(key, im, N, tall) {
+    if (!im || !im.width || !(N.snow > 0)) return im; const id = key + '|' + N.snow; if (vehMemo.has(id)) return vehMemo.get(id);
+    const W = im.width, H = im.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const I = x.getImageData(0, 0, W, H), d = I.data, o = Uint8ClampedArray.from(d), S = N.snow, seed = key.length * 7 + key.charCodeAt(0) + key.charCodeAt(key.length - 1);
+    const on = (a, b) => a >= 0 && b >= 0 && a < W && b < H && o[(b * W + a) * 4 + 3] > 200, dark = (a, b) => { const k = (b * W + a) * 4, l = lum([o[k], o[k + 1], o[k + 2]]); return l < 46 || (o[k + 2] > o[k] + 22 && o[k + 1] > o[k] && (l > 130 ? l < 215 : /^(yacht|show|sail|camper)/.test(key))); }, m = new Uint8Array(W * H);   // dark：玻璃、輪子
+    for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) { if (!on(a, b)) continue;
+      if (tall) { let t = 0; while (t < 3 && on(a, b - t)) t++; if (t < (S < 1 ? 2 : 3)) { let n = 1; while (n < 6 && on(a, b + n)) n++; if (n >= 5) m[b * W + a] = 1; } continue; }
+      if (dark(a, b)) continue; const big = Math.min(W, H) > 13, rim = !on(a - 1, b) || !on(a + 1, b) || !on(a, b + 1) || (big && !on(a, b - 1)), n = vn(a, b, 5, seed) * .6 + vn(a, b, 11, seed + 7) * .4; if (!rim && n > (S < 1 ? .62 : .45)) m[b * W + a] = 1; }
+    for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) { const k = b * W + a; if (!m[k]) continue; const low = !(b + 1 < H && m[k + W]), v = hex(low ? SNOW.s : b && m[k - W] ? SNOW.m : SNOW.w); d[k * 4] = v[0]; d[k * 4 + 1] = v[1]; d[k * 4 + 2] = v[2]; }
+    x.putImageData(I, 0, 0); vehMemo.set(id, c); return c;
+  }
+  root.XiaodaoNature = { vehSnow, snowfall, snowfallFast, rainfall, rings, isleMist, shades, backFog, nightClouds, doorMist, doorShade, doorSplash, today, mapleC, nightImg, pickSnow, col, rgb, img, ground, leftover, bloom, petals, lawnPetal, tree, cap, palmCap, treePal, SNOW, SEASONS, vn, weatherStill, LINES, SPR, sprite, snowman, fireflies, doorSky, doorClouds, doorTree, pineSnow, blobSnow, flatSnow, slopeSnow, faceSnow, grassSnow, doorWeather };
 })(window);
