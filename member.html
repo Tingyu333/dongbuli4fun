@@ -147,18 +147,18 @@
         }
 
         /* ===== 黃金主題「黃金・亮」（2026-12-19 使用者：替收入過億的玩家設計；選了累計賺過 1 億、只有會員中心、自動套用可以關。
-           第一版是淡金箔紙，使用者說「想要金光閃閃一點、土豪氣一點」→ 第二版：香檳金底、金屬漸層框、金幣圓章、會閃的星光、紅底金字「億萬富豪」彩帶、錢包流光、進來下一陣金幣雨）
-           晚上配夜之絆是黑金。手機設定「減少動態」就不閃、不下金幣雨 */
+           第一版是淡金箔紙，使用者說「想要金光閃閃一點、土豪氣一點」→ 第二版：香檳金底、金屬漸層框、金幣圓章、會閃的星光、紅底金字「億萬富豪」彩帶、錢包流光、進來下一陣金幣雨）。2026-12-24 第四版：金條、粒子流動的背景；使用者說「科技好躁」，星光、掃光拿掉，金幣雨會卡也拿掉
+           晚上配夜之絆是黑金。手機設定「減少動態」就不動 */
         html.gold {
             --wabi-bg: 246 233 196;
             --wabi-card: 255 248 225;
             --wabi-text: 92 66 22;
-            --wabi-accent: 176 128 30;
+            --wabi-accent: 128 86 12;
             --wabi-sub: 226 196 120;
             --wabi-dark: 70 46 8;
             --gold-metal: linear-gradient(115deg, #8a5e12 0%, #c8962e 18%, #ffe9a6 34%, #e2b24a 48%, #9c6a14 62%, #f6d27a 80%, #a8761c 100%);
             /* 字用的金：白天底很亮，字不能有太淺的段落，不然會看不見 */
-            --gold-text: linear-gradient(115deg, #6e4606 0%, #a8740e 22%, #d99a1c 38%, #8a5a08 52%, #c58a16 70%, #6e4606 100%);
+            --gold-text: linear-gradient(115deg, #5e3b04 0%, #8f600a 22%, #b87a12 38%, #744a06 52%, #a56f0e 70%, #5e3b04 100%);
         }
         html.gold.night {
             --wabi-bg: 18 14 6;
@@ -173,12 +173,6 @@
         html.gold body { background: radial-gradient(ellipse at 50% 0%, #fff4cf 0%, #f2d98f 45%, #e4bd5f 100%) fixed; }
         html.gold.night body { background: radial-gradient(ellipse at 50% 0%, #3a2b0c 0%, #1c150a 55%, #0e0b05 100%) fixed; }
         /* 斜斜掃過整個畫面的金光 */
-        html.gold body::before {
-            content: ''; position: fixed; inset: -20%; z-index: 0; pointer-events: none;
-            background: linear-gradient(115deg, transparent 40%, rgba(255, 250, 220, .55) 48%, rgba(255, 236, 160, .25) 52%, transparent 60%);
-            background-size: 250% 100%;
-        }
-        html.gold.night body::before { background: linear-gradient(115deg, transparent 40%, rgba(255, 214, 120, .16) 48%, rgba(255, 200, 90, .08) 52%, transparent 60%); background-size: 250% 100%; }
         html.gold main { position: relative; z-index: 1; }
         /* 卡片：金屬漸層粗框＋內細框 */
         html.gold main .bg-white {
@@ -190,18 +184,52 @@
         html.gold .game, html.gold .recent { border-color: rgba(200, 150, 46, .75); background: linear-gradient(160deg, rgba(255, 244, 200, .7), rgba(255, 255, 255, 0) 60%); }
         html.gold.night .game, html.gold.night .recent { background: linear-gradient(160deg, rgba(230, 182, 74, .12), transparent 60%); }
         /* 遊戲圓章變金幣 */
-        html.gold .game-mark { border: 0; background: radial-gradient(circle at 32% 28%, #fff6cc 0%, #f4cf6a 30%, #c8922a 70%, #8a5e12 100%); color: #5a3a04; box-shadow: inset 0 0 0 2px rgba(255, 240, 180, .7), inset 0 -2px 3px rgba(90, 58, 4, .5), 0 2px 4px rgba(120, 80, 10, .35); font-weight: 600; }
-        html.gold .game-mark.is-shu { color: #a3201a; }
+        /* 圓章（2026-12-24 重做）：黑漆描金，外圈金邊、裡面一圈細金線；朱色那幾個是暗紅漆。以前是亮金球，像塑膠鈕扣 */
+        html.gold .game-mark, html.gold .theme-toggle {
+            border: 1.5px solid transparent; color: #f3d48c; font-weight: 500; text-shadow: 0 1px 1px rgba(0, 0, 0, .6);
+            background: linear-gradient(170deg, rgba(255, 230, 170, .2) 0%, rgba(255, 230, 170, 0) 45%) padding-box, radial-gradient(circle at 50% 35%, #3a2910 0%, #1d1306 60%, #120b03 100%) padding-box, linear-gradient(145deg, #fff0bf 0%, #c8962e 30%, #7a5210 52%, #e9c469 75%, #8a5e12 100%) border-box;
+            box-shadow: inset 0 0 0 2px #171004, inset 0 0 0 2.75px rgba(236, 196, 104, .55), 0 2px 5px -1px rgba(60, 38, 4, .5);
+        }
+        /* 一道光沿著金邊走一圈：滑到看得見的時候走一次、按下去再走一次，平常不動（使用者怕躁）。只轉不重畫，手機很省 */
+        html.gold .game-mark { position: relative; }
+        html.gold .game-mark::after {
+            content: ''; position: absolute; inset: -2.5px; border-radius: 50%; pointer-events: none; opacity: 0;
+            background: conic-gradient(from 0deg, transparent 0 48%, rgba(255, 226, 140, .55) 72%, #fff9e6 94%, #fff 98%, transparent 100%);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+        }
+        html.gold .game-mark.is-shu {
+            color: #fbe0a2;
+            background: linear-gradient(170deg, rgba(255, 214, 180, .22) 0%, rgba(255, 214, 180, 0) 45%) padding-box, radial-gradient(circle at 50% 35%, #8e1d17 0%, #5a0d0c 60%, #3a0607 100%) padding-box, linear-gradient(145deg, #fff0bf 0%, #c8962e 30%, #7a5210 52%, #e9c469 75%, #8a5e12 100%) border-box;
+            box-shadow: inset 0 0 0 2px #4a0a0a, inset 0 0 0 2.75px rgba(246, 210, 130, .6), 0 2px 5px -1px rgba(60, 20, 4, .5);
+        }
         html.gold .text-stone-400, html.gold .text-stone-500 { color: rgb(var(--wabi-accent)); }
         html.gold .border-stone-100 { border-color: rgba(200, 150, 46, .5); }
         /* 金字：標題、錢包數字 */
-        html.gold main h2, html.gold .group-name, html.gold #money, html.gold main h1 {
+        html.gold main h2, html.gold .group-name, html.gold main h1 {
             background: var(--gold-text); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important;
         }
-        html.gold #money { font-size: min(2.6rem, 9.6vw); font-weight: 500; overflow-wrap: anywhere; filter: drop-shadow(0 2px 0 rgba(120, 80, 10, .35)) drop-shadow(0 0 10px rgba(255, 210, 90, .55)); }
-        html.gold.night #money { filter: drop-shadow(0 0 12px rgba(255, 200, 80, .6)); }
+        /* 金條（第四版，2026-12-24）：錢包數字刻在一塊會流動的金條上。流動的金屬是 #goldLiquid 小畫布算的（120×30，放大給瀏覽器糊開） */
+        #goldLiquid, .gold-dust { display: none; }
+        html.gold #moneyBar {
+            position: relative; overflow: hidden; margin-top: .75rem; height: 76px; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(115deg, #c8962e, #ffe9a6 40%, #d9a632 60%, #f6d27a);
+            box-shadow: 0 0 0 1px #7a5008, 0 5px 0 #96650f, 0 6px 0 #6e4606, 0 12px 18px -4px rgba(90, 58, 4, .55);
+            touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; cursor: pointer; transition: transform .12s, box-shadow .12s;
+        }
+        html.gold #moneyBar:active { transform: translateY(3px); box-shadow: 0 0 0 1px #7a5008, 0 2px 0 #96650f, 0 3px 0 #6e4606, 0 6px 10px -4px rgba(90, 58, 4, .55); }
+        html.gold.night #moneyBar { box-shadow: 0 0 0 1px #f0c862, 0 5px 0 #7a5008, 0 6px 0 #4a3004, 0 0 34px -4px rgba(255, 196, 70, .55); }
+        html.gold #goldLiquid { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+        html.gold #moneyBar::after { content: ''; position: absolute; inset: 5px; border-radius: 3px; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(110, 70, 6, .55), inset 0 2px 0 rgba(255, 250, 220, .75), inset 0 -2px 3px rgba(110, 70, 6, .35), 0 1px 0 rgba(255, 250, 220, .6); }
+        html.gold #money { position: relative; margin: 0; line-height: 1; white-space: nowrap; font-size: var(--money-size, 2rem); font-weight: 700; font-variant-numeric: tabular-nums; color: #3d2403 !important; text-shadow: 0 1px 0 rgba(255, 248, 214, .9), 0 -1px 0 rgba(70, 40, 0, .35); }
+        html.gold #where { margin-top: 1.1rem; }
+        html.gold .gold-dust { display: block; position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; }
         /* 「億」印換成金邊紅底大印、「億萬富豪」彩帶 */
         .gold-seal { display: none; margin-left: .5rem; width: 1.5rem; height: 1.5rem; align-items: center; justify-content: center; background: #b3221a; color: #ffe39a; border: 1.5px solid #e9bd52; font-size: .8rem; font-weight: 700; letter-spacing: 0; transform: rotate(-8deg); vertical-align: 2px; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); -webkit-text-fill-color: #ffe39a; }
+        html.gold main h1 { font-weight: 600; filter: drop-shadow(0 0 5px rgba(255, 250, 226, .95)); }
+        /* 標題直接壓在流動的背景上：字加深、外面一圈亮光，才不會被花紋吃掉 */
+        html.gold main > .text-center span, html.gold main > .text-center p { color: #4a2e04; font-weight: 500; text-shadow: 0 0 5px rgba(255, 250, 226, .95), 0 0 10px rgba(255, 250, 226, .8); }
+        html.gold.night main h1 { filter: drop-shadow(0 0 5px rgba(10, 7, 2, .95)); }
+        html.gold.night main > .text-center span, html.gold.night main > .text-center p { color: #f2d48a; text-shadow: 0 0 5px rgba(10, 7, 2, .95), 0 0 10px rgba(10, 7, 2, .9); }
         html.gold .gold-seal { display: inline-flex; }
         .gold-ribbon { display: none; }
         html.gold .gold-ribbon {
@@ -217,12 +245,19 @@
         html.gold body { background: #e9c56a; }
         html.gold.night body { background: #120d05; }
         .gold-bokeh { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-size: cover; background-position: center; }
+        html.gold .gold-bokeh { background-color: #ecc76c; background-image: radial-gradient(120% 60% at 50% 12%, #fff3cb 0%, #f6dc93 45%, rgba(236, 199, 108, 0) 100%), linear-gradient(180deg, #efcf7c, #dfb250); }
+        html.gold.night .gold-bokeh { background-color: #110c04; background-image: radial-gradient(120% 60% at 50% 12%, #33250b 0%, #1c1407 50%, rgba(17, 12, 4, 0) 100%), linear-gradient(180deg, #171006, #0c0803); }
+        .gold-bokeh canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity .8s; }
+        .gold-bokeh canvas.on { opacity: 1; }
         html.gold nav { background: linear-gradient(180deg, #fff3c4 0%, #f3d27e 55%, #e2b04a 100%) !important; border-bottom: 2px solid #c8922a !important; box-shadow: 0 2px 0 #fff2c0 inset, 0 4px 14px rgba(120, 80, 10, .35); }
         html.gold.night nav { background: linear-gradient(180deg, #3b2c0e 0%, #23190a 100%) !important; border-bottom: 2px solid #b8862a !important; }
         html.gold nav a, html.gold nav span { color: #5a3c08 !important; }
         html.gold.night nav a, html.gold.night nav span { color: #f2d48a !important; }
         .gold-crown { display: none; }
-        html.gold .gold-crown { display: block; position: fixed; left: 50%; transform: translateX(-50%); z-index: 41; pointer-events: none; width: 220px; height: 34px; filter: drop-shadow(0 2px 2px rgba(90, 58, 4, .45)); }
+        /* 王冠（2026-12-24 重畫：鏤空、珍珠、一顆深紅寶石；使用者說第一版沒有高級感）。跟著頁面捲走、壓在導覽列下面，不會蓋住內容 */
+        html.gold .gold-crown { display: block; position: absolute; left: 50%; transform: translateX(-50%); z-index: 39; pointer-events: none; width: 206px; height: 44px; color: #8a5e12; filter: drop-shadow(0 2px 2px rgba(60, 38, 4, .35)); }
+        html.gold.night .gold-crown { color: #f0cd7e; }
+        html.gold .gold-ribbon { margin-top: 14px; }
         html.gold main .bg-white {
             background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%23d9a632'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 30 V8 Q3 3 8 3 H30'/%3E%3Cpath d='M8 22 Q8 8 22 8'/%3E%3Cpath d='M22 8 q6 0 6 5 q0 4 -4 4 q-3 0 -3 -3'/%3E%3Cpath d='M8 22 q0 6 5 6 q4 0 4 -4 q0 -3 -3 -3'/%3E%3C/g%3E%3Ccircle cx='8' cy='8' r='2.6' fill='url(%23g)'/%3E%3C/svg%3E") left 6px top 6px / 30px no-repeat padding-box,
                 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23fff0b8'/%3E%3Cstop offset='.5' stop-color='%23d9a632'/%3E%3Cstop offset='1' stop-color='%238a5e12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg transform='matrix(-1 0 0 1 40 0)'%3E%3Cg fill='none' stroke='url(%23g)' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M3 30 V8 Q3 3 8 3 H30'/%3E%3Cpath d='M8 22 Q8 8 22 8'/%3E%3Cpath d='M22 8 q6 0 6 5 q0 4 -4 4 q-3 0 -3 -3'/%3E%3Cpath d='M8 22 q0 6 5 6 q4 0 4 -4 q0 -3 -3 -3'/%3E%3C/g%3E%3Ccircle cx='8' cy='8' r='2.6' fill='url(%23g)'/%3E%3C/g%3E%3C/svg%3E") right 6px top 6px / 30px no-repeat padding-box,
@@ -258,22 +293,17 @@
         .gold-btn { min-height: 32px; display: inline-flex; align-items: center; gap: .4rem; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .15em; color: rgb(var(--wabi-accent)); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         .gold-btn b { font-weight: 500; color: rgb(var(--wabi-dark)); }
         .gold-btn i { font-style: normal; text-decoration: underline; text-underline-offset: 4px; }
-        /* 星光（JS 放幾顆 .gold-spark 在畫面上，四角星用 clip-path 畫，不用 emoji） */
-        .gold-spark { position: fixed; z-index: 3; pointer-events: none; width: 14px; height: 14px; background: radial-gradient(circle, #fffbe6 0%, #ffe38a 45%, #e6b23a 100%); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0; }
-        /* 金幣雨（進來那一下） */
-        .gold-coin { position: fixed; top: -40px; z-index: 50; pointer-events: none; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6cc, #f4cf6a 35%, #c8922a 75%, #8a5e12); box-shadow: inset 0 0 0 2px rgba(255, 236, 170, .8), 0 2px 3px rgba(90, 58, 4, .4); display: flex; align-items: center; justify-content: center; color: #7a4f08; font: 700 11px 'Noto Serif TC', serif; }
         @media (prefers-reduced-motion: no-preference) {
-            html.gold body::before { animation: goldSweep 5s ease-in-out infinite; }
-            html.gold main h2, html.gold .group-name, html.gold #money { animation: goldShine 3.5s linear infinite; }
+            html.gold main h2, html.gold .group-name { animation: goldShine 3.5s linear infinite; }
+            html.gold .game-mark.lit { animation: markWarm 1.3s ease-in-out var(--d, 0s); }
+            html.gold .game-mark.lit::after { animation: markRing 1.3s cubic-bezier(.45, .05, .35, 1) var(--d, 0s); }
+            html.gold .game:active .game-mark::after, html.gold .recent:active .game-mark::after { animation: markRing .7s ease-out; }
             html.gold .gold-seal { animation: sealBeat 2.4s ease-in-out infinite; }
-            .gold-spark { animation: sparkle 2.6s ease-in-out infinite; }
-            .gold-coin { animation: coinFall linear forwards; }
         }
-        @keyframes goldSweep { 0% { background-position: 120% 0; } 60%, 100% { background-position: -20% 0; } }
         @keyframes goldShine { 0% { background-position: 200% 0; } 100% { background-position: 0 0; } }
+        @keyframes markRing { 0% { transform: rotate(0); opacity: 0; } 18%, 72% { opacity: 1; } 100% { transform: rotate(400deg); opacity: 0; } }
+        @keyframes markWarm { 0%, 100% { color: #f3d48c; } 50% { color: #fffbea; } }
         @keyframes sealBeat { 0%, 100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(-8deg) scale(1.15); } }
-        @keyframes sparkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 45% { opacity: 1; transform: scale(1.1) rotate(45deg); } 60% { opacity: .9; transform: scale(.9) rotate(60deg); } }
-        @keyframes coinFall { 0% { transform: translateY(0) rotateY(0deg); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(110vh) rotateY(1080deg); opacity: 0; } }
     </style>
     <!-- 先打包好的 Tailwind（CDN 被擋或太慢時排版也不會跑掉；放在 head 最後，跟 CDN 插入的位置一樣） -->
     <link rel="stylesheet" href="assets/tailwind.css?v=20261218a">
@@ -298,16 +328,29 @@
         </div>
     </nav>
     <!-- 黃金主題的皇冠（要放在 main 外面，不然會被導覽列蓋住） -->
-    <svg class="gold-crown" id="goldCrown" viewBox="0 0 220 34" aria-hidden="true">
-            <defs><linearGradient id="gcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#e2b04a"/><stop offset="1" stop-color="#8a5e12"/></linearGradient></defs>
-            <g fill="none" stroke="url(#gcg)" stroke-width="2.4" stroke-linecap="round">
-                <path d="M84 22 C66 22 58 12 44 14 C34 16 34 28 44 27 C50 26 49 19 44 20"/><path d="M136 22 C154 22 162 12 176 14 C186 16 186 28 176 27 C170 26 171 19 176 20"/>
-                <path d="M84 26 C60 30 40 30 6 24"/><path d="M136 26 C160 30 180 30 214 24"/>
-            </g>
-            <path d="M88 28 L84 8 L98 18 L110 2 L122 18 L136 8 L132 28 Z" fill="url(#gcg)" stroke="#7a5008" stroke-width="1"/>
-            <rect x="87" y="26" width="46" height="6" rx="2" fill="url(#gcg)" stroke="#7a5008" stroke-width="1"/>
-            <circle cx="110" cy="3" r="3" fill="#c8322a"/><circle cx="84" cy="8" r="2.4" fill="#2f7a5a"/><circle cx="136" cy="8" r="2.4" fill="#2f7a5a"/><circle cx="110" cy="20" r="3.4" fill="#c8322a" stroke="#fff0b8" stroke-width="1"/>
-        </svg>
+    <svg class="gold-crown" id="goldCrown" viewBox="-130 0 420 90" aria-hidden="true">
+        <defs>
+            <linearGradient id="gcg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d5410"/><stop offset=".16" stop-color="#d5a443"/><stop offset=".3" stop-color="#fff1c2"/><stop offset=".42" stop-color="#d9aa4b"/><stop offset=".56" stop-color="#a9771f"/><stop offset=".72" stop-color="#f3d486"/><stop offset=".86" stop-color="#b98528"/><stop offset="1" stop-color="#6e480b"/></linearGradient>
+            <linearGradient id="gcv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8dd" stop-opacity=".55"/><stop offset=".5" stop-color="#fff8dd" stop-opacity="0"/><stop offset="1" stop-color="#4a2e04" stop-opacity=".5"/></linearGradient>
+            <linearGradient id="gcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a87a28"/><stop offset="1" stop-color="#3f2804"/></linearGradient>
+            <linearGradient id="gce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e3d08"/><stop offset="1" stop-color="#fff0bd"/></linearGradient>
+            <linearGradient id="gch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a04"/><stop offset="1" stop-color="#5b3b0a"/></linearGradient>
+            <linearGradient id="gcl" x1="0" x2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor" stop-opacity=".85"/></linearGradient>
+            <radialGradient id="gcp" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#f8edd2"/><stop offset="1" stop-color="#b79a62"/></radialGradient>
+            <radialGradient id="gcr" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#ff9a8a"/><stop offset=".25" stop-color="#c0261f"/><stop offset=".7" stop-color="#6d0a0c"/><stop offset="1" stop-color="#38040a"/></radialGradient>
+        </defs>
+        <rect x="-126" y="62" width="126" height="1.6" fill="url(#gcl)"/><rect x="-126" y="62" width="126" height="1.6" fill="url(#gcl)" transform="matrix(-1 0 0 1 160 0)"/><path d="M3 62.8 l4 -3.4 l4 3.4 l-4 3.4 Z M149 62.8 l4 -3.4 l4 3.4 l-4 3.4 Z" fill="currentColor"/>
+        <path d="M40 58 C40 50 37 42 35 36 C41 42 46 45 52 45 C56 41 60 34 63 27 C67 36 73 41 80 41 C87 41 93 36 97 27 C100 34 104 41 108 45 C114 45 119 42 125 36 C123 42 120 50 120 58 Z" fill="url(#gcb)" stroke="#4a2e04" stroke-width=".6"/>
+        <path d="M36 66 C33 54 29 42 23 31 C31 41 39 47 45 46 C49 40 50 31 50 21 C54 34 60 43 66 43 C73 38 77 24 80 9 C83 24 87 38 94 43 C100 43 106 34 110 21 C110 31 111 40 115 46 C121 47 129 41 137 31 C131 42 127 54 124 66 Q80 76 36 66 Z" fill="url(#gcg)" stroke="#5e3d08" stroke-width=".8" stroke-linejoin="round"/>
+        <path d="M36 66 C33 54 29 42 23 31 C31 41 39 47 45 46 C49 40 50 31 50 21 C54 34 60 43 66 43 C73 38 77 24 80 9 C83 24 87 38 94 43 C100 43 106 34 110 21 C110 31 111 40 115 46 C121 47 129 41 137 31 C131 42 127 54 124 66 Q80 76 36 66 Z" fill="url(#gcv)"/>
+        <path transform="translate(80 41) rotate(0)" d="M0 -14 C2.3 -4.8999999999999995 4.6 1.4000000000000001 4.6 6.3 A4.6 4.6 0 0 1 -4.6 6.3 C-4.6 1.4000000000000001 -2.3 -4.8999999999999995 0 -14 Z" fill="url(#gch)" stroke="url(#gce)" stroke-width=".9"/><path transform="translate(55 48) rotate(-7)" d="M0 -10 C1.8 -3.5 3.6 1.0 3.6 4.5 A3.6 3.6 0 0 1 -3.6 4.5 C-3.6 1.0 -1.8 -3.5 0 -10 Z" fill="url(#gch)" stroke="url(#gce)" stroke-width=".9"/><path transform="translate(105 48) rotate(7)" d="M0 -10 C1.8 -3.5 3.6 1.0 3.6 4.5 A3.6 3.6 0 0 1 -3.6 4.5 C-3.6 1.0 -1.8 -3.5 0 -10 Z" fill="url(#gch)" stroke="url(#gce)" stroke-width=".9"/><path transform="translate(36.5 53) rotate(-18)" d="M0 -7.5 C1.3 -2.625 2.6 0.75 2.6 3.375 A2.6 2.6 0 0 1 -2.6 3.375 C-2.6 0.75 -1.3 -2.625 0 -7.5 Z" fill="url(#gch)" stroke="url(#gce)" stroke-width=".9"/><path transform="translate(123.5 53) rotate(18)" d="M0 -7.5 C1.3 -2.625 2.6 0.75 2.6 3.375 A2.6 2.6 0 0 1 -2.6 3.375 C-2.6 0.75 -1.3 -2.625 0 -7.5 Z" fill="url(#gch)" stroke="url(#gce)" stroke-width=".9"/>
+        <path d="M36 64 Q80 74 124 64 L122.5 76 Q80 86 37.5 76 Z" fill="url(#gcg)" stroke="#5e3d08" stroke-width=".8"/><path d="M36 64 Q80 74 124 64 L122.5 76 Q80 86 37.5 76 Z" fill="url(#gcv)"/>
+        <g fill="#fff3cd" stroke="#6b4708" stroke-width=".35"><circle cx="38.3" cy="65.6" r="1.25"/><circle cx="41.8" cy="66.3" r="1.25"/><circle cx="45.3" cy="67.0" r="1.25"/><circle cx="48.8" cy="67.6" r="1.25"/><circle cx="52.2" cy="68.2" r="1.25"/><circle cx="55.7" cy="68.6" r="1.25"/><circle cx="59.2" cy="69.0" r="1.25"/><circle cx="62.6" cy="69.4" r="1.25"/><circle cx="66.1" cy="69.7" r="1.25"/><circle cx="69.6" cy="69.9" r="1.25"/><circle cx="73.1" cy="70.1" r="1.25"/><circle cx="76.5" cy="70.2" r="1.25"/><circle cx="80.0" cy="70.2" r="1.25"/><circle cx="83.5" cy="70.2" r="1.25"/><circle cx="86.9" cy="70.1" r="1.25"/><circle cx="90.4" cy="69.9" r="1.25"/><circle cx="93.9" cy="69.7" r="1.25"/><circle cx="97.4" cy="69.4" r="1.25"/><circle cx="100.8" cy="69.0" r="1.25"/><circle cx="104.3" cy="68.6" r="1.25"/><circle cx="107.8" cy="68.2" r="1.25"/><circle cx="111.2" cy="67.6" r="1.25"/><circle cx="114.7" cy="67.0" r="1.25"/><circle cx="118.2" cy="66.3" r="1.25"/><circle cx="121.7" cy="65.6" r="1.25"/><circle cx="39.7" cy="75.6" r="1.25"/><circle cx="43.0" cy="76.3" r="1.25"/><circle cx="46.4" cy="77.0" r="1.25"/><circle cx="49.8" cy="77.6" r="1.25"/><circle cx="53.1" cy="78.2" r="1.25"/><circle cx="56.5" cy="78.6" r="1.25"/><circle cx="59.8" cy="79.0" r="1.25"/><circle cx="63.2" cy="79.4" r="1.25"/><circle cx="66.6" cy="79.7" r="1.25"/><circle cx="69.9" cy="79.9" r="1.25"/><circle cx="73.3" cy="80.1" r="1.25"/><circle cx="76.6" cy="80.2" r="1.25"/><circle cx="80.0" cy="80.2" r="1.25"/><circle cx="83.4" cy="80.2" r="1.25"/><circle cx="86.7" cy="80.1" r="1.25"/><circle cx="90.1" cy="79.9" r="1.25"/><circle cx="93.4" cy="79.7" r="1.25"/><circle cx="96.8" cy="79.4" r="1.25"/><circle cx="100.2" cy="79.0" r="1.25"/><circle cx="103.5" cy="78.6" r="1.25"/><circle cx="106.9" cy="78.2" r="1.25"/><circle cx="110.2" cy="77.6" r="1.25"/><circle cx="113.6" cy="77.0" r="1.25"/><circle cx="117.0" cy="76.3" r="1.25"/><circle cx="120.3" cy="75.6" r="1.25"/></g>
+        <g fill="url(#gcp)" stroke="#6b4708" stroke-width=".5"><path d="M56 70.6 L60 74.2 L56 77.8 L52 74.2 Z"/><path d="M104 70.6 L108 74.2 L104 77.8 L100 74.2 Z"/></g>
+        <ellipse cx="80" cy="75.2" rx="6.6" ry="4.6" fill="#fff0bd" stroke="#5e3d08" stroke-width=".6"/><ellipse cx="80" cy="75.2" rx="5" ry="3.3" fill="url(#gcr)"/>
+        <path d="M77 73.8 Q79 72.6 81.4 72.9" stroke="#ffe0d6" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".9"/>
+        <circle cx="23" cy="29" r="2.9" fill="url(#gcp)" stroke="#6b4708" stroke-width=".5"/><circle cx="50" cy="18.5" r="3.1" fill="url(#gcp)" stroke="#6b4708" stroke-width=".5"/><circle cx="80" cy="6" r="3.9" fill="url(#gcp)" stroke="#6b4708" stroke-width=".5"/><circle cx="110" cy="18.5" r="3.1" fill="url(#gcp)" stroke="#6b4708" stroke-width=".5"/><circle cx="137" cy="29" r="2.9" fill="url(#gcp)" stroke="#6b4708" stroke-width=".5"/>
+    </svg>
 
     <main class="flex-grow max-w-md mx-auto pt-28 md:pt-36 pb-16 px-6 w-full">
         <div class="gold-ribbon" aria-hidden="true">億萬富豪</div>
@@ -334,7 +377,7 @@
                 <h2 class="text-sm tracking-[0.3em] text-wabi-dark">錢包<span class="gold-seal" title="累計賺過一億" aria-label="累計賺過一億">億</span></h2>
                 <a href="scratch.html#hb" class="min-h-[32px] inline-flex items-center text-[11px] font-sans tracking-widest text-wabi-accent underline underline-offset-4">有紅包碼？</a>
             </div>
-            <p id="money" class="mt-2 text-4xl font-sans font-light text-wabi-dark">$0</p>
+            <div id="moneyBar"><canvas id="goldLiquid" width="120" height="30" aria-hidden="true"></canvas><p id="money" class="mt-2 text-4xl font-sans font-light text-wabi-dark">$0</p></div>
             <p id="where" class="mt-1 text-[11px] font-sans tracking-widest text-stone-400"></p>
             <button type="button" id="goldBtn" class="gold-btn" hidden></button>
             <dl id="ledger" class="mt-5 font-sans text-xs tracking-wider text-stone-500 space-y-2"></dl>
@@ -626,41 +669,178 @@
         }
         function goldBg(on) {
             let el = document.querySelector('.gold-bokeh');
-            if (!on) { if (el) el.remove(); return; }
+            if (!on) { if (el) el.remove(); FLOW.gl = null; return; }
             if (!el) { el = document.createElement('div'); el.className = 'gold-bokeh'; document.body.prepend(el); }
-            el.style.backgroundImage = `url(${bokeh(document.documentElement.classList.contains('night'))})`;
-            const nav = document.querySelector('nav'); if (nav) $('goldCrown').style.top = (nav.offsetHeight - 17) + 'px';
+            if (!flowStart(el)) el.style.backgroundImage = `url(${bokeh(document.documentElement.classList.contains('night'))})`;   // 手機不支援 WebGL 就用原本那張散景
+            const nav = document.querySelector('nav'); if (nav) $('goldCrown').style.top = (nav.offsetHeight + 6) + 'px';
         }
-        // 晝夜切換時換一張散景
+        // 會流動的背景（2026-12-24）：一萬顆細細的金色粒子排成幾條絲帶，慢慢流過去（WebGL 的點，位置在顯示卡上用時間算，手機幾乎不用動腦）。
+        // 使用者看過熔金、等高線、電路說「科技好躁，我以為是粒子流動」，所以只有粒子、慢、沒有線條；底是不會動的漸層（CSS）
+        const FLOW = { gl: null, u: {}, dead: false, scale: 1, n: 0, n0: 0, N: 10000 };
+        const FLOW_VS = `
+            precision highp float;
+            attribute vec4 a;   // 起點、在絲帶裡的位置、亂數、第幾條（4 是散在旁邊的）
+            uniform vec2 asp; uniform float t, night, dpr; varying vec4 col;
+            void main() {
+                float r = a.z, i = a.w, r2 = fract(r * 37.7), r3 = fract(r * 113.3);
+                float s = fract(a.x + t * (.028 + .018 * r2)), y;
+                if (i < 3.5) {
+                    float ph = i * 2.1, mid = asp.y * (i < .5 ? .775 : .80 - i * .235);
+                    y = mid + .15 * sin(s * 4.0 + ph + t * .13) + .045 * sin(s * 8.3 - t * .17 + ph * 2.);
+                    y += a.y * (.012 + .105 * sin(s * 4.6 + ph * 1.7 + t * .15)) + (r3 - .5) * .02;      // 絲帶會慢慢翻面，窄的地方粒子聚在一起
+                } else y = asp.y * r3 + .05 * sin(s * 5. + r * 20. + t * .15);
+                gl_Position = vec4((s * 1.12 - .06) * 2. - 1., y / asp.y * 2. - 1., 0., 1.);
+                float big = step(.985, r2), tw = .72 + .28 * sin(t * (.5 + r3) + r * 60.);
+                gl_PointSize = (mix(.8 + 1.5 * r3 * r3, 6. + 7. * r3, big)) * dpr;
+                float al = mix(.4 + .6 * r3, .13, big) * tw * (i < 3.5 ? exp(-a.y * a.y * .9) * .9 + .1 : .45);
+                vec3 lite = mix(vec3(1., .99, .93), vec3(1., .90, .62), night), deep = mix(vec3(.62, .40, .07), vec3(.86, .60, .20), night);
+                col = vec4(mix(deep, lite, step(mix(.42, .55, night), r)), al);
+            }`;
+        const FLOW_FS = `
+            precision mediump float; varying vec4 col;
+            void main() { float d = length(gl_PointCoord - .5) * 2., k = col.a * (1. - smoothstep(.45, 1., d)); gl_FragColor = vec4(col.rgb * k, k); }`;
+        function flowStart(el) {
+            if (FLOW.dead) return false;
+            if (FLOW.gl && el.contains(FLOW.gl.canvas)) { flowDraw(GL.t); return true; }
+            const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' });
+            if (!gl) { FLOW.dead = true; return false; }
+            const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; }, pr = gl.createProgram();
+            gl.attachShader(pr, sh(gl.VERTEX_SHADER, FLOW_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FLOW_FS)); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr);
+            if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { FLOW.dead = true; return false; }
+            const N = FLOW.N, d = new Float32Array(N * 4), R = Math.random;
+            for (let i = 0; i < N; i++) { d[i * 4] = R(); d[i * 4 + 1] = (R() + R() + R() - 1.5) * 1.5; d[i * 4 + 2] = R(); const q = i % 20; d[i * 4 + 3] = q < 9 ? 0 : q < 12 ? 1 : q < 15 ? 2 : q < 18 ? 3 : 4; }   // 第一條在標題那裡，看得最清楚，粒子最多
+            gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+            gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+            ['asp', 't', 'night', 'dpr'].forEach(k => { FLOW.u[k] = gl.getUniformLocation(pr, k); });
+            cv.setAttribute('aria-hidden', 'true');
+            cv.addEventListener('webglcontextlost', () => { FLOW.dead = true; FLOW.gl = null; cv.remove(); if (document.documentElement.classList.contains('gold')) goldBg(true); });
+            FLOW.gl = gl; el.style.backgroundImage = ''; el.appendChild(cv); flowDraw(GL.t);
+            requestAnimationFrame(() => cv.classList.add('on'));
+            return true;
+        }
+        function flowDraw(t) {
+            const gl = FLOW.gl; if (!gl || !FLOW.scale) return;
+            const cv = gl.canvas, k = Math.min(2, devicePixelRatio || 1), W = Math.round(cv.clientWidth * k), H = Math.round(cv.clientHeight * k);
+            if (!W || !H) return;
+            if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
+            gl.uniform2f(FLOW.u.asp, 1, H / W); gl.uniform1f(FLOW.u.t, t + 40); gl.uniform1f(FLOW.u.dpr, k); gl.uniform1f(FLOW.u.night, document.documentElement.classList.contains('night') ? 1 : 0);
+            gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, FLOW.N * FLOW.scale | 0);
+        }
+        // 晝夜切換時換一張背景
         new MutationObserver(() => { if (document.documentElement.classList.contains('gold')) goldBg(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-        // 星光、金幣雨：只有開著黃金主題才有；金幣雨每次打開這頁（同一個分頁一次）下一陣
+        // 開關黃金主題時，動的東西（金條、粒子）一起開關
         let sparksOn = false;
         function goldFx(on) {
             const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-            document.querySelectorAll('.gold-spark').forEach(e => e.remove()); sparksOn = false;
+            sparksOn = false;
+            goldLive(on, still);
             if (!on || still) return;
-            for (let i = 0; i < 9; i++) {
-                const sp = document.createElement('span'); sp.className = 'gold-spark';
-                const sz = 8 + Math.random() * 12;
-                sp.style.cssText = `left:${4 + Math.random() * 90}vw;top:${8 + Math.random() * 84}vh;width:${sz}px;height:${sz}px;animation-delay:${(Math.random() * 2.6).toFixed(2)}s;animation-duration:${(2 + Math.random() * 1.6).toFixed(2)}s`;
-                document.body.appendChild(sp);
-            }
             sparksOn = true;
-            let rained = false; try { rained = sessionStorage.getItem('dongbuli-gold-rain') === '1'; sessionStorage.setItem('dongbuli-gold-rain', '1'); } catch (e) { }
-            if (rained) return;
-            for (let i = 0; i < 26; i++) {
-                const c = document.createElement('span'); c.className = 'gold-coin'; c.textContent = '億';
-                c.style.cssText = `left:${Math.random() * 94}vw;animation-duration:${(1.6 + Math.random() * 1.4).toFixed(2)}s;animation-delay:${(Math.random() * .9).toFixed(2)}s;transform:scale(${(.7 + Math.random() * .6).toFixed(2)})`;
-                document.body.appendChild(c); setTimeout(() => c.remove(), 4000);
-            }
         }
-        $('goldBtn').addEventListener('click', () => { lsSet('dongbuli-gold-off', lsGet('dongbuli-gold-off') === '1' ? null : '1'); renderGold(Wallet.stats()); });
+        // 金條和金粉（2026-12-24）：流動的金屬在 120×30 的小畫布上一點一點算（一秒約 14 張），摸金條噴的金粉是一張蓋滿畫面的透明畫布。
+        // 跟背景的粒子共用一個迴圈，一秒約 30 張；分頁切走就停，金條捲出畫面就不算金條。關掉動態效果的手機只畫一張、不飄金粉
+        const GL = { raf: 0, last: 0, lq: 0, t: 0, see: true, dust: [], cv: null, W: 0, H: 0, img: null, ramp: null };
+        function goldRamp() {   // 深金 → 亮金 → 白光，256 階
+            if (GL.ramp) return GL.ramp;
+            const stops = [[0, 176, 118, 26], [.3, 214, 158, 44], [.55, 240, 198, 92], [.78, 255, 232, 158], [.92, 255, 249, 224], [1, 255, 255, 246]], out = new Uint8Array(768);
+            for (let i = 0; i < 256; i++) {
+                const v = i / 255; let k = 0; while (k < stops.length - 2 && v > stops[k + 1][0]) k++;
+                const a = stops[k], b = stops[k + 1], f = (v - a[0]) / (b[0] - a[0]);
+                for (let c = 0; c < 3; c++) out[i * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * f;
+            }
+            return (GL.ramp = out);
+        }
+        function drawLiquid(t) {
+            const cv = $('goldLiquid'), x = cv.getContext('2d'), W = cv.width, H = cv.height, ramp = goldRamp();
+            const img = GL.img || (GL.img = x.createImageData(W, H)), d = img.data;
+            for (let j = 0, p = 0; j < H; j++) for (let i = 0; i < W; i++, p += 4) {
+                const u = i / 30, v = j / 30;
+                const a = u + .55 * Math.sin(v * 2.6 + t * .55) + .3 * Math.sin(u * 1.7 - t * .4);
+                const b = v + .4 * Math.sin(u * 2.1 + t * .5) + .22 * Math.sin(a * 2.4 + t * .3);
+                let k = .5 + .5 * Math.sin(a * 2.2 + b * 3.4 + t * .35); k = k * k * (3 - 2 * k);          // 一道一道的反光
+                const hot = Math.pow(.5 + .5 * Math.sin(a * 1.3 - b * 4.2 - t * .6), 9);                  // 細細的白光
+                const q = Math.min(255, (.12 + k * .6 + hot * .42) * 255 | 0) * 3;
+                d[p] = ramp[q]; d[p + 1] = ramp[q + 1]; d[p + 2] = ramp[q + 2]; d[p + 3] = 255;
+            }
+            x.putImageData(img, 0, 0);
+        }
+        function sizeDust() {   // 手機網址列伸縮會一直觸發 resize：變寬、變高才重設，不然會閃
+            if (!GL.cv || (innerWidth === GL.W && innerHeight <= GL.H)) return;
+            GL.W = innerWidth; GL.H = Math.max(innerHeight, GL.H); const k = Math.min(1.5, devicePixelRatio || 1);
+            GL.cv.width = GL.W * k; GL.cv.height = GL.H * k; GL.cv.style.width = GL.W + 'px'; GL.cv.style.height = GL.H + 'px'; GL.k = k;
+        }
+        function drawDust(dt) {
+            const x = GL.cv.getContext('2d'), night = document.documentElement.classList.contains('night');
+            x.setTransform(GL.k, 0, 0, GL.k, 0, 0); x.clearRect(0, 0, GL.W, GL.H);
+            for (let i = GL.dust.length - 1; i >= 0; i--) {
+                const p = GL.dust[i];
+                p.life -= dt; p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.life <= 0) { GL.dust.splice(i, 1); continue; }
+                const fl = .5 + .5 * Math.sin(GL.t * p.tw + p.sw * 3);   // 轉到亮面才閃
+                x.globalAlpha = Math.min(1, p.life * 2) * (.35 + .65 * fl);
+                x.fillStyle = fl > .8 ? '#fffbe2' : night ? '#f2c65a' : '#b9801a';
+                x.beginPath(); x.ellipse(p.x, p.y, p.r * (.35 + .65 * fl), p.r, .6, 0, 7); x.fill();
+            }
+            x.globalAlpha = 1;
+        }
+        function goldFrame(now) {
+            GL.raf = requestAnimationFrame(goldFrame);
+            // 保險：畫面一秒掉到 25 張以下，背景的粒子先剩一半，還是不行就停住不流（留最後一張）
+            if (now - GL.last > 1000) { FLOW.n = 0; }
+            if (!FLOW.n++) FLOW.n0 = now; else if (FLOW.n > 60) { if (now - FLOW.n0 > 2400 && FLOW.scale) FLOW.scale = FLOW.scale > .6 ? .5 : 0; FLOW.n = 0; }
+            if (now - GL.last < 30) return;
+            const dt = Math.min(.08, (now - GL.last) / 1000); GL.last = now; GL.t += dt;
+            if (GL.see && now - GL.lq > 66) { GL.lq = now; drawLiquid(GL.t); }
+            flowDraw(GL.t);
+            if (GL.dust.length || GL.dirty) { drawDust(dt); GL.dirty = GL.dust.length > 0; }
+        }
+        function goldLive(on, still) {
+            cancelAnimationFrame(GL.raf); GL.raf = 0;
+            if (!on) { if (GL.cv) { GL.cv.remove(); GL.cv = null; GL.W = GL.H = 0; } GL.dust = []; return; }
+            drawLiquid(GL.t);
+            if (still) return;
+            if (!GL.cv) { GL.cv = document.createElement('canvas'); GL.cv.className = 'gold-dust'; GL.cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(GL.cv); sizeDust(); }
+            GL.dust = [];
+            GL.last = performance.now(); if (!document.hidden) GL.raf = requestAnimationFrame(goldFrame);
+        }
+        addEventListener('resize', sizeDust);
+        document.addEventListener('visibilitychange', () => {
+            cancelAnimationFrame(GL.raf); GL.raf = 0;
+            if (!document.hidden && GL.cv) { GL.last = performance.now(); GL.raf = requestAnimationFrame(goldFrame); }
+        });
+        if ('IntersectionObserver' in window) new IntersectionObserver(e => { GL.see = e[e.length - 1].isIntersecting; }).observe($('moneyBar'));
+        // 圓章滑進畫面時，光沿著金邊走一圈（每一個只走一次；沒有黃金主題的人只是多一個 class，看不到）
+        if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver(es => es.filter(e => e.isIntersecting && document.documentElement.classList.contains('gold')).forEach((e, i) => { e.target.style.setProperty('--d', (.15 + i * .09).toFixed(2) + 's'); e.target.classList.add('lit'); io.unobserve(e.target); }), { rootMargin: '-80px 0px -40px 0px', threshold: 1 });
+            document.querySelectorAll('.game .game-mark').forEach(m => io.observe(m));
+        }
+        // 摸一下金條，噴一把金粉
+        $('moneyBar').addEventListener('click', e => {
+            if (!GL.cv || GL.dust.length > 160) return;
+            for (let i = 0; i < 26; i++) GL.dust.push({ x: e.clientX, y: e.clientY, r: 1 + Math.random() * 2.4, vx: (Math.random() - .5) * 260, vy: -90 - Math.random() * 210, sw: Math.random() * 7, tw: 6 + Math.random() * 8, life: .7 + Math.random() * .7 });
+        });
+        // 錢包數字：黃金主題開著時從上一個數字滾到新的（進來那次從 0 開始），平常直接換
+        let moneyAt = 0, moneyTo = null, moneyRaf = 0;
+        function showMoney(to) {
+            const el = $('money'), gold = document.documentElement.classList.contains('gold');
+            el.style.setProperty('--money-size', Math.min(40, ($('moneyBar').clientWidth - 40) / (Math.max(8, fmt(to).length) * .56)).toFixed(1) + 'px');   // 位數多就縮小，金條裡不換行
+            if (!gold || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { cancelAnimationFrame(moneyRaf); moneyAt = moneyTo = to; el.textContent = fmt(to); return; }
+            if (to === moneyTo) return;
+            cancelAnimationFrame(moneyRaf); moneyTo = to;
+            const from = moneyAt, t0 = performance.now(), ms = 1500;
+            const step = now => {
+                const f = Math.min(1, Math.max(0, (now - t0) / ms)), k = 1 - Math.pow(1 - f, 4);
+                moneyAt = f < 1 ? Math.round(from + (to - from) * k) : to; el.textContent = fmt(moneyAt);
+                if (f < 1) moneyRaf = requestAnimationFrame(step);
+            };
+            el.textContent = fmt(from); moneyRaf = requestAnimationFrame(step);
+        }
+        $('goldBtn').addEventListener('click', () => { lsSet('dongbuli-gold-off', lsGet('dongbuli-gold-off') === '1' ? null : '1'); renderWallet(); });
         let ledgerOpen = false;
         $('ledger').addEventListener('click', e => { if (e.target.closest('[data-ledger]')) { ledgerOpen = !ledgerOpen; renderWallet(); } });
         function renderWallet() {
             const w = Wallet.stats();
-            $('money').textContent = fmt(w.money);
             renderGold(w);
+            showMoney(w.money);
             $('where').textContent = Line.loggedIn ? '存在 LINE 帳號，換手機也在' : '只存在這支手機';
             const rows = Object.keys(w.earned || {})
                 .filter(k => w.earned[k].times)
