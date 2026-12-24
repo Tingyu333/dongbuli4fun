@@ -4,7 +4,7 @@
 // 每點一下就是送一個動作（me），沒有「存」這顆鈕；試穿的不送。店裡那排照 X.partOf 分上身、下身、整套
 // 之後要加的：
 //   分頁：PAGES 加一列（例如配件 ['acc', '配件', draw]），五個分頁在 320 寬也放得下；動作放在小房間右下角「坐」「轉身」那一排（ACTS）
-//   存檔：配件放在 me.acc = { neck, bag, hand, hat, pin, glass, ear }（跟髮型同一層，每個是 [代號, 顏色]；小人那支吃 who.acc）。這裡要改 plain()、who()、lk() 和 fig() 的 id；規則的 me 動作要寫成「沒送 acc 就留著原本的」——舊網頁送的整筆沒有 acc，沒有這一條會把配件洗掉
+//   配件：規則和存檔做好了（XiaodaoRules.ACC、ACC_SLOTS、accsOf、hasAcc、accOwn，動作 buya、sella），這裡送出去的、復原、搭配都帶著 me.acc，畫的時候也傳給小人（who.acc）；「配件」那一頁還沒做，在 PAGES 加一列
 (function (root) {
   'use strict';
   const X = root.XiaodaoRules, A = root.XiaodaoAvatar, J = v => JSON.stringify(v), copy = v => JSON.parse(J(v)), PARTS = ['set', 'up', 'low'], NARROW = 350;
@@ -12,7 +12,7 @@
   const HN = ['黑', '深棕', '栗色', '粉紅', '銀灰', '藍紫', '酒紅', '奶金'], SN = ['淺', '中', '深'], IN = { brown: '棕', black: '黑', gray: '灰', blue: '藍', green: '綠' };
   // 店裡的場合分類（照順序，不分男女）；還沒畫、不在檔期的不出現，整類都沒有就不出標題。單件在「上身」「下身」也看得到
   const GROUPS = [['平常出門', 'fit5 cool1 cool4 fit1 fit2 fit6 fit7 cool2 cool3 bold7 bold6 idol2 idol4 idol4f idol6 idol6f idol3 dress2 dress3'], ['上台、上鏡頭', 'idol1 idol5 idol7 fit4 bold1 bold3 bold5 bold4'], ['在家不出門', 'home1 home2 home3'], ['有人請吃飯', 'fit3 fit8 bold2 fit10 bold8'], ['去海邊', 'fit9 bold9 home6 home4 home5'],
-    ['逢年過節', 'cnyc2 cnyc1 cnyc3 cnyc4 cnyc5 xmasc1 xmasc2 dress1'], ['穿了會被笑', 'plush1 plush2 plush3 plush4 plush5 plush6 xmasc3'], ['可以自己配的', 'top1 top2 top3 top4 top5 top6 top7 coat1 coat2 coat3 coat4 special1 special2 bottom1 bottom2 bottom3 bottom4']].map(([n, L]) => [n, L.split(' ')]);
+    ['逢年過節', 'cnyc2 cnyc1 cnyc3 cnyc4 cnyc5 ny1 ny2 ny3 ny4 xmasc1 xmasc2 dress1'], ['穿了會被笑', 'plush1 plush2 plush3 plush4 plush5 plush6 xmasc3'], ['可以自己配的', 'top1 top2 top3 top4 top5 top6 top7 coat1 coat2 coat3 coat4 special1 special2 bottom1 bottom2 bottom3 bottom4']].map(([n, L]) => [n, L.split(' ')]);
   const drawn = k => { const p = X.partOf(k); return p === 'up' ? A.UP.includes(k) : p === 'low' ? A.LOW.includes(k) : (X.CLOTH[k].draw || [k]).every(q => A.CLOTHES.includes(q)); };   // 小人畫好了沒
   const name = k => X.CLOTH[k].name, price = k => X.CLOTH[k].price, noteOf = v => { const f = X.CLOTH[v[0]]; return f.notes && f.notes[v[2] || 0] || f.note || ''; };
 
@@ -23,11 +23,11 @@
   const blank = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   function raster(w, h, px, a, b) { const d = new Uint32Array(w * h), m = raster.m || (raster.m = new Map()); for (const [u, v, q] of px) { const i = a + u, j = b + v; if (i < 0 || j < 0 || i >= w || j >= h) continue; let k = m.get(q); if (k == null) { const n = parseInt(q.slice(1), 16); m.set(q, k = (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0); } d[j * w + i] = k; } return d; }
   const toCv = (w, h, d) => { const c = blank(w, h); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buffer), w, h), 0, 0); return c; };
-  const who = l => ({ hs: l.hs, hair: A.HAIRS[l.hair], skin: A.SKINS[l.skin], iris: l.iris, eye: l.eye, glam: l.glam, lip: l.lip }), wearFor = w => w.set ? { set: X.drawOf(w.set) } : w;
-  const lk = l => [l.hs, l.hair, l.skin, l.iris, l.eye, l.glam, l.lip].join('.');
+  const who = l => ({ hs: l.hs, hair: A.HAIRS[l.hair], skin: A.SKINS[l.skin], iris: l.iris, eye: l.eye, glam: l.glam, lip: l.lip, acc: l.acc }), wearFor = w => w.set ? { set: X.drawOf(w.set) } : w;
+  const ak = l => l.acc && Object.keys(l.acc).length ? J(l.acc) : '', lk = l => [l.hs, l.hair, l.skin, l.iris, l.eye, l.glam, l.lip].join('.') + ak(l);
   const face = (l, w, mood = 'normal') => ({ id: 'f' + lk(l) + J(w) + mood, w: 64, h: 64, f: 'portrait', q: [who(l), wearFor(w), mood], a: 0, b: 0 });
-  const eyes = l => ({ id: 'e' + lk(l), w: 40, h: 14, f: 'portrait', q: [who(l), {}, 'normal'], a: -12, b: -22 });
-  const fig = (l, w, o = {}) => ({ id: 'b' + [l.hs, l.hair, l.skin, l.iris].join('.') + J(w) + (o.dir || 0) + (o.sit ? 's' : ''), w: 30, h: 46, f: 'pixels', q: [who(l), wearFor(w), { dir: o.dir || 0, sit: !!o.sit }], a: 15, b: 44 });   // 左右各 15 顆：國王紅披風最寬 11 顆
+  const eyes = l => ({ id: 'e' + lk({ ...l, acc: null }), w: 40, h: 14, f: 'portrait', q: [who({ ...l, acc: null }), {}, 'normal'], a: -12, b: -22 });
+  const fig = (l, w, o = {}) => ({ id: 'b' + [l.hs, l.hair, l.skin, l.iris].join('.') + ak(l) + J(w) + (o.dir || 0) + (o.sit ? 's' : ''), w: 30, h: 46, f: 'pixels', q: [who(l), wearFor(w), { dir: o.dir || 0, sit: !!o.sit }], a: 15, b: 44 });   // 左右各 15 顆：國王紅披風最寬 11 顆
   const have = p => { const c = art.get(p.id); if (c) { art.delete(p.id); art.set(p.id, c); } return c; }, keep1 = (id, c) => { art.set(id, c); if (art.size > 420) art.delete(art.keys().next().value); return c; };
   const make = p => have(p) || keep1(p.id, toCv(p.w, p.h, raster(p.w, p.h, A[p.f](...p.q), p.a, p.b)));
   const show = (cv, c) => { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(c, 0, 0); };
@@ -57,7 +57,7 @@
   let el = null, host = null, tab = 'cloth', src = 'mine', typ = 'all', tryW = null, first = false, dir = 0, sit = 0, undo = [], focus = null, arm = 0, armT = 0, lock = 0, touched = false, going = 0, bad = false, seen = '', ask = null;
   const $ = q => el.querySelector(q), pan = () => $('.pan'), S = () => host.S(), fmt = n => host.fmt(n);
   const me = () => { const m = X.meOf(S()); return m || { ...X.LOOK.def, wear: {} }; }, cur = () => tryW || me().wear, own = v => X.hasCloth(S(), v[0], v[1]), unpaid = () => tryW ? PARTS.filter(p => tryW[p] && !own(tryW[p])).map(p => tryW[p]) : [];
-  const plain = m => { const o = { hs: m.hs, hair: m.hair, skin: m.skin, iris: m.iris, eye: m.eye, glam: m.glam, lip: m.lip, wear: copy(m.wear) }; return o; };
+  const plain = m => { const o = { hs: m.hs, hair: m.hair, skin: m.skin, iris: m.iris, eye: m.eye, glam: m.glam, lip: m.lip, wear: copy(m.wear), acc: copy(m.acc || {}) }; return o; };   // acc 一定要送：沒送的話後端當成舊網頁、留著原本戴的
   const put = (w, k, c, way) => { const p = X.partOf(k); if (p === 'set') return { set: way ? [k, c, way] : [k, c] }; const o = w.set ? {} : { ...w }; o[p] = [k, c]; return o; };
   const send = m => { const r = host.act({ t: 'me', ...m }); if (r) touched = true; return r; };
   const change = q => { const m = plain(me()); if (send({ ...m, ...q })) { undo.push(m); if (undo.length > 20) undo.shift(); } };   // 每改一下就存好，另外記一步給「上一步」
@@ -83,7 +83,7 @@
   function drawFace() { const m = me(); return `<div class="lab">膚色</div><div class="g3">${A.SKINS.map((s, i) => cell('', m.skin === i, C(face({ ...m, skin: i }, cur()), 1, 'k' + i), SN[i], '', `data-skin="${i}"`)).join('')}</div>
     <div class="lab">眼睛</div><div class="g5">${A.IRIS.map(i => cell('eye', m.iris === i, C(eyes({ ...m, iris: i }), 1.5, 'i' + i), IN[i], '', `data-iris="${i}"`)).join('')}</div>
     <div class="lab">妝<small>走遠就看不出來了，化給自己看的</small></div><div class="g3">${[['eye', '睫毛', m.eye === 'lash', '有刷', '沒空刷'], ['lip', '口紅', m.lip, '有擦', '忘了擦'], ['glam', '舞台妝', m.glam, '有上', '素顏']].map(([k, n, v, y, z]) => `<button type="button" class="tg ${v ? 'on' : ''}" data-mk="${k}" aria-pressed="${!!v}">${n}<i>${v ? y : z}</i></button>`).join('')}</div>`; }
-  const lookOf = l => ({ ...me(), hs: l.hs, hair: l.hair, eye: l.eye, glam: l.glam, lip: l.lip }), worn = l => X.wearOwn(S(), l.wear), names = w => PARTS.filter(p => w[p]).map(p => name(w[p][0])).join('、') || '家裡那套';
+  const lookOf = l => ({ ...me(), hs: l.hs, hair: l.hair, eye: l.eye, glam: l.glam, lip: l.lip, acc: X.accOwn(S(), l.acc).acc }), worn = l => X.wearOwn(S(), l.wear), names = w => PARTS.filter(p => w[p]).map(p => name(w[p][0])).join('、') || '家裡那套';
   function drawLook() { const L = X.looksOf(S()); return `<p class="say">頭髮和妝也會一起掛起來。早上可以多睡五分鐘</p>${Array.from({ length: X.LOOK.slots }, (_, i) => { const l = L.find(t => t.slot === i); if (!l) return `<div class="lk e"><div class="im">空的衣架</div><div class="m"><b>第 ${i + 1} 套</b><small>還沒掛東西</small></div><button type="button" class="m-go" data-keep="${i}">掛起來</button></div>`;
     const w = worn(l); return `<div class="lk"><div class="im">${C(face(lookOf(l), w.wear), 1, 'lf' + i)}${C(fig(lookOf(l), w.wear), 1, 'lb' + i)}</div><div class="m"><b>${esc(l.name)}</b><small>${w.miss.length ? '少了一件，先拿家裡的頂著' : names(l.wear)}</small></div><button type="button" class="mo" data-more="${i}" aria-label="整理${esc(l.name)}">整理</button><button type="button" class="m-go m-main" data-put="${i}">穿上</button></div>`; }).join('')}`; }
   const PAGES = [['cloth', '衣服', drawCloth], ['hair', '頭髮', drawHair], ['face', '臉', drawFace], ['look', '搭配', drawLook]], ACTS = [['sit', () => sit ? '站' : '坐'], ['turn', () => '轉身']];
@@ -99,7 +99,7 @@
     const u = unpaid(); if (u.length) { const n = u.reduce((a, q) => a + price(q[0]), 0), ok = host.money() >= n, a = arm > performance.now(); return `<button type="button" class="m-btn" data-b="off">放回架上</button><button type="button" class="m-btn m-main${a ? ' m-arm' : ''}" data-b="buy" ${ok ? '' : 'disabled'}>${!ok ? `還差 ${fmt(n - host.money())}` : a ? `再按一次，花 ${fmt(n)}` : `買下來 ${fmt(n)}`}</button>`; }
     return `<button type="button" class="m-btn" data-b="undo" ${undo.length ? '' : 'disabled'}>上一步</button><button type="button" class="m-btn m-main" data-b="go">${first ? '先這樣，去換衣服' : '就穿這樣'}</button>`;
   }
-  const stamp = () => J([X.meOf(S()), X.looksOf(S()), S().items.filter(t => X.CLOTH[t.key]).map(t => [t.key, t.c, t.qty])]);
+  const stamp = () => J([X.meOf(S()), X.looksOf(S()), S().items.filter(t => X.CLOTH[t.key]).map(t => [t.key, t.c, t.qty]), X.accsOf(S())]);
   function render(keep) {
     if (!el) return; const box = pan(), top = keep ? box.scrollTop : 0, a = document.activeElement, sig = a && a !== document.body && el.contains(a) && a.tagName === 'BUTTON' ? Object.entries(a.dataset).map(([k, v]) => `[data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${v}"]`).join('') : '';
     slots = []; queue = []; seen = stamp(); const m = me(), smile = first || tab === 'face' ? 'smile' : 'normal';
@@ -127,9 +127,9 @@
     else if (d.mk) { const m = me(); change(d.mk === 'eye' ? { eye: m.eye === 'lash' ? 'flat' : 'lash' } : { [d.mk]: m[d.mk] ? 0 : 1 }); }
     else if (d.k != null) wearIt(d.k, +d.kc); else if (d.dk) { const v = cur()[X.partOf(d.dk)]; wearIt(d.dk, +d.dc, v && v[2]); } else if (d.way) { const v = cur().set; wearIt(v[0], v[1], +d.way); }
     else if (d.keep) { if (!X.meOf(S()) && !send(plain(me()))) return; if (host.act({ t: 'looksave', slot: +d.keep })) host.toast('掛好了'); }
-    else if (d.put) { const l = X.looksOf(S()).find(t => t.slot === +d.put); if (!l) return; const w = worn(l); tryW = null; focus = null; change({ hs: l.hs, hair: l.hair, eye: l.eye, glam: l.glam, lip: l.lip, wear: w.wear }); host.toast(w.miss.length ? '少了一件，先拿家裡的頂著' : `換成「${l.name}」了`); }
+    else if (d.put) { const l = X.looksOf(S()).find(t => t.slot === +d.put); if (!l) return; const w = worn(l); tryW = null; focus = null; change({ hs: l.hs, hair: l.hair, eye: l.eye, glam: l.glam, lip: l.lip, wear: w.wear, acc: X.accOwn(S(), l.acc).acc }); host.toast(w.miss.length ? '少了一件，先拿家裡的頂著' : `換成「${l.name}」了`); }
     else if (d.more) return tidy(+d.more); else if (d.b === 'turn') dir = (dir + 1) % 4; else if (d.b === 'sit') sit = sit ? 0 : 1;
-    else if (d.b === 'undo') { const u = undo.pop(); if (u) send({ ...u, wear: X.wearOwn(S(), u.wear).wear }); } else if (d.b === 'off') { tryW = null; arm = 0; } else if (d.b === 'buy') buy();
+    else if (d.b === 'undo') { const u = undo.pop(); if (u) send({ ...u, wear: X.wearOwn(S(), u.wear).wear, acc: X.accOwn(S(), u.acc).acc }); } else if (d.b === 'off') { tryW = null; arm = 0; } else if (d.b === 'buy') buy();
     else if (d.b === 'go') { if (now < lock) return; if (first && b.closest('.m-bar')) { if (!X.meOf(S())) send(plain(me())); first = false; tab = 'cloth'; keep = false; } else return leave(); } else return;
     render(keep);
   }
@@ -210,5 +210,5 @@
     const s = document.createElement('style'); s.id = 'mirCss'; s.textContent = sc(main) + `@media(max-height:620px){${sc('&{--mh:136px;--p:128px}.m-note{display:none}')}}@media(max-width:${NARROW}px){${sc('&{--mh:136px;--p:128px}.chip{padding:0 6px}.seg button{padding:0 9px}.tg{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;line-height:1.5}.tg i{margin-left:0}.lk .im{width:66px}.lk .im canvas+canvas{display:none}.m-dots button{width:34px}')}}html.mir-on .toast{top:auto!important;bottom:calc(76px + env(safe-area-inset-bottom))}`;
     document.head.appendChild(s);
   }
-  root.XiaodaoMirror = { open, sync, net, back, shut, night, hang, isOpen: () => !!el, GROUPS, _state: () => ({ tab, src, typ, tryW: tryW && copy(tryW), first, undo: undo.length, bad, ask: !!ask, art: art.size, queue: queue.length + fly.size, worker: !!W, wok }) };
+  root.XiaodaoMirror = { open, sync, net, back, shut, night, hang, drawn, isOpen: () => !!el, GROUPS, _state: () => ({ tab, src, typ, tryW: tryW && copy(tryW), first, undo: undo.length, bad, ask: !!ask, art: art.size, queue: queue.length + fly.size, worker: !!W, wok }) };
 })(window);

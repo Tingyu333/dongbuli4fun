@@ -30,7 +30,7 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261224c"></script>
+    <script src="assets/xiaodao-rules.js?v=20261224d"></script>
     <script src="assets/xiaodao-nature.js?v=20261225a"></script>
     <script src="assets/xiaodao-draw.js?v=20261223d"></script>
     <script src="assets/xiaodao-fx.js?v=20261225a"></script>
@@ -2717,7 +2717,7 @@
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20261224d', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20261224e', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {
@@ -3389,13 +3389,14 @@
             function crop(im, d, z) { const id = im.src + d.join(',') + z; if (icoCache.has(id)) return icoCache.get(id); const c = document.createElement('canvas'); c.width = d[2] * z; c.height = d[3] * z; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; if (im.complete && im.naturalWidth) x.drawImage(im, d[0], d[1], d[2], d[3], 0, 0, d[2] * z, d[3] * z); const u = c.toDataURL(); if (im.complete && im.naturalWidth) icoCache.set(id, u); return u; }
             // 衣架小圖還沒畫的新衣服（noIco）：先用小人身上那一段頂著（xiaodao-mirror.js 的 hang），還沒載好先放一塊布的顏色，載好再畫一次
             let figT = 0; const figIco = (k, c, z) => { if (window.XiaodaoMirror) { const u = XiaodaoMirror.hang(k, c, z); return u && `<img class="ci" src="${u}" alt="" width="${24 * z}" height="${28 * z}">`; } if (MIRROR_ON && !figT) { figT = 1; mirLoad().then(() => { if (sheet.classList.contains('on')) { const b = $('sheetBody'), t = b.scrollTop; renderSheet(); b.scrollTop = t; } }, () => { figT = 0; }); } return ''; };
+            const mirKeys = () => X.MIRROR_KEYS.filter(k => !window.XiaodaoMirror || XiaodaoMirror.drawn(k));   // 小人還沒畫的（新年 4 套在等圖）先不列
             const clIco = (k, c, z = 2) => X.CLOTH[k].colors[c].noIco ? figIco(k, c, z) || `<i class="ci" style="display:inline-block;width:${24 * z}px;height:${28 * z}px;background:${X.CLOTH[k].colors[c].sw}"></i>` : `<img class="ci" src="${crop(CL_IMG, X.CLOTH[k].colors[c].d, z)}" alt="" width="${24 * z}" height="${28 * z}">`;
             const coIco = (k, z = 2) => `<img class="ci" src="${crop(CO_IMG, X.COLL[k].d, z)}" alt="" width="${24 * z}" height="${24 * z}">`;
             let ccat = '上衣', ccol = {}, lastGot = null, holdUid = null, caseSel = null;
             const GACHA_LEGAL = `<p class="legal">扭蛋只能用遊戲幣扭，不能儲值，也不能換成現金或任何獎品。</p>`;
 
             function renderClothTab(body) {
-                const ccatOf = k => X.CLOTH[k].season ? '季節限定' : X.CLOTH[k].cat, shown = X.CLOTH_KEYS.filter(k => clothShow(X.CLOTH[k])).concat(MIRROR_ON ? X.MIRROR_KEYS : []), cats = [...new Set(shown.map(ccatOf))];   // 季節限定的分頁跟家具一樣，只有檔期出現
+                const ccatOf = k => X.CLOTH[k].season ? '季節限定' : X.CLOTH[k].cat, shown = X.CLOTH_KEYS.filter(k => clothShow(X.CLOTH[k])).concat(MIRROR_ON ? mirKeys() : []), cats = [...new Set(shown.map(ccatOf))];   // 季節限定的分頁跟家具一樣，只有檔期出現
                 if (!cats.includes(ccat)) ccat = cats[0];
                 if (smode === 'shop') {
                     body.innerHTML = `<div class="subk" style="flex-wrap:wrap">${cats.map(c => `<button type="button" class="stab ${c === ccat ? 'on' : ''}" data-ccat="${c}">${c}</button>`).join('')}</div>
@@ -3455,7 +3456,7 @@
                 plane: { n: '飛機', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'airfield'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
                 rocket: { n: '火箭', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'launchpad'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
                 furn: { n: '家具', keys: () => X.FURN_KEYS.filter(k => ((FURN2_ON || !X.FURN[k].furn2) && (SCREEN_ON || !X.FURN[k].screen) && (STAFF_ON || !X.FURN[k].staff && !X.FURN[k].staffGear) && (SET3_ON || !X.FURN[k].set3) && !((X.FURN[k].m6 || X.FURN[k].m7 || X.FURN[k].m8 || X.FURN[k].m9 || X.FURN[k].m10) && X.FURN[k].closed)) || S.items.some(t => t.key === k)), has: k => S.items.some(t => t.key === k), ico: k => furnImg(k, 0), how: '商店「家具」' },
-                cloth: { n: '衣服', keys: () => X.CLOTH_KEYS.concat(MIRROR_ON ? X.MIRROR_KEYS : []).filter(k => CLOTH2_ON || !X.CLOTH[k].cloth2 || S.items.some(t => t.key === k && t.qty > 0)), has: k => S.items.some(t => t.key === k && t.qty > 0), ico: k => clIco(k, 0, 1), how: '商店「衣服」' },
+                cloth: { n: '衣服', keys: () => X.CLOTH_KEYS.concat(MIRROR_ON ? mirKeys() : []).filter(k => CLOTH2_ON || !X.CLOTH[k].cloth2 || S.items.some(t => t.key === k && t.qty > 0)), has: k => S.items.some(t => t.key === k && t.qty > 0), ico: k => clIco(k, 0, 1), how: '商店「衣服」' },
                 coll: { n: '藏品', keys: () => X.COLL_KEYS, has: k => X.collCount(S, k) > 0, ico: k => coIco(k, 2), how: '扭蛋' },
             };
             function renderBook(body) {

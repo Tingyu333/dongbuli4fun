@@ -32,6 +32,11 @@ db.prepare("INSERT INTO kv VALUES ('VISIT_TESTERS', ?, ?) ON CONFLICT (key) DO U
 
 // ===== 1. 隨機 =====
 const dep = (s, T) => s.items.filter(t => T[t.key] && t.in === 'depot'), put = s => s.items.filter(t => R.FURN[t.key] && t.in !== 'depot'), rooms = s => R.floorsOf(s).flatMap(f => f.rooms);
+// 隨便戴：大多戴自己有的，偶爾亂送
+function accAny(s) {
+  const o = {}; for (let i = int(0, 3); i > 0 && R.accsOf(s).length; i--) { const [k, c] = pick(R.accsOf(s)).split('.'); if (R.ACC[k]) o[R.ACC[k].slot] = [k, +c]; }
+  if (maybe(0.1)) o.hat = ['off']; if (maybe(0.05)) o[pick(R.ACC_SLOTS)] = pick([['hat1', 0], ['off'], ['constructor', 0], 'x', ['sc1', 9]]); return maybe(0.05) ? pick([null, 5, []]) : o;
+}
 // 隨便穿：大多穿自己有的，偶爾亂送（沒買的、放錯位置、整套配單件）
 function wearAny(s) {
   const mine = s.items.filter(t => R.CLOTH[t.key] && t.qty > 0), w = {}; for (let i = int(0, 2); i > 0 && mine.length; i--) { const t = pick(mine); w[maybe(0.95) ? R.partOf(t.key) : 'up'] = [t.key, t.c, ...(maybe(0.3) ? [int(0, 2)] : [])]; }
@@ -51,7 +56,8 @@ function act(s) {
     () => some(dep(s, R.FURN), f => ({ t: 'sellf', k: f.key, c: f.c })),
     () => ({ t: 'gacha', n: pick([1, 10]) }), () => some(dep(s, R.COLL), c => ({ t: 'casein', k: c.key, uid: u('case'), i: int(0, 8) })), () => ({ t: 'caseout', uid: u('case'), i: int(0, 4) }),
     ...Array(2).fill(() => { const k = pick(maybe(0.4) ? R.MIRROR_KEYS : R.CLOTH_KEYS); return { t: 'buyc', k, c: int(0, R.CLOTH[k].colors.length - 1) }; }), () => some(dep(s, R.CLOTH), c => ({ t: pick(['sellc', 'wrin', 'wrout']), k: c.key, c: c.c, uid: u('wr') })),
-    ...Array(3).fill(() => ({ t: 'me', hs: pick(R.LOOK.hs.concat('nope')), hair: int(-1, 8), skin: int(0, 3), iris: pick(R.LOOK.iris), eye: pick(R.LOOK.eye), glam: int(0, 1), lip: int(0, 2), wear: wearAny(s) })),   // 照鏡子（2026-12-24）：沒開放的人兩邊都不收
+    ...Array(3).fill(() => ({ t: 'me', hs: pick(R.LOOK.hs.concat('nope')), hair: int(-1, 8), skin: int(0, 3), iris: pick(R.LOOK.iris), eye: pick(R.LOOK.eye), glam: int(0, 1), lip: int(0, 2), wear: wearAny(s), ...(maybe(0.6) ? { acc: accAny(s) } : {}) })),   // 照鏡子（2026-12-24）：沒開放的人兩邊都不收；acc 有時候不送（舊網頁）
+    ...Array(3).fill(() => { const k = pick(R.ACC_KEYS); return { t: 'buya', k, c: int(0, R.ACC[k].colors.length - (maybe(0.95) ? 1 : 0)) }; }), () => some(R.accsOf(s), x => ({ t: 'sella', k: x.split('.')[0], c: +x.split('.')[1] })), () => ({ t: 'sella', k: pick(R.ACC_KEYS.concat('constructor')), c: pick([0, 9, '0']) }),
     () => ({ t: 'looksave', slot: int(-1, 5), name: pick(['', '上班', '<b>約會</b>']) }), () => ({ t: pick(['lookname', 'lookdel']), slot: int(0, 4), name: pick(['', '改名']) }),
     () => ({ t: 'laysave', room: room.id, slot: int(0, 4), name: pick(['', '過年', '<b>']) }), () => ({ t: pick(['layload', 'layname', 'laydel', 'layload']), room: room.id, slot: int(0, 4), name: '改名' }),
     () => ({ t: 'deco', room: room.id, [pick(['floor', 'paper'])]: int(0, 30) }), () => ({ t: 'stair', i: int(0, 8) }), () => ({ t: 'lift', i: int(0, 16), ...(maybe(0.5) ? { fl: int(0, 2) } : {}) }),

@@ -1,29 +1,38 @@
 #!/usr/bin/env node
 // 小人「照鏡子」的規則測試（2026-12-24）：在專案根目錄跑 node tools/xiaodao/mirror_test.mjs
+// 後面可以給別的小人檔（還沒合進來的新圖）：node tools/xiaodao/mirror_test.mjs /tmp/xiaodao-avatar.js
 // 規則檔跟 assets/xiaodao-avatar.js 對得上、每個動作正常和亂送、存檔整理、賣掉身上最後一件、沒開放的時候。改了衣服、髮型、膚色都要跑。
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import fs from 'node:fs';
 const X = createRequire(import.meta.url)('../../assets/xiaodao-rules.js'), box = { XiaodaoRules: X }; box.window = box;
-vm.runInNewContext(fs.readFileSync(fileURLToPath(new URL('../../assets/xiaodao-avatar.js', import.meta.url)), 'utf8'), box);
+vm.runInNewContext(fs.readFileSync(process.argv[2] || fileURLToPath(new URL('../../assets/xiaodao-avatar.js', import.meta.url)), 'utf8'), box);
 const A = box.XiaodaoAvatar, J = v => JSON.stringify(v), copy = v => JSON.parse(J(v)); let bad = 0, n = 0;
 const ok = (name, cond, more = '') => { n++; if (!cond) { bad++; console.log('✗ ' + name + (more ? '：' + more : '')); } };
 const open = v => { X.LOOK.closed = v ? 0 : 1; X.MIRROR_KEYS.forEach(k => { X.CLOTH[k].closed = v ? 0 : 1; }); };
 
 // ---- 沒打開之前 ----
 ok('一開始就是關的', X.LOOK.closed && X.MIRROR_KEYS.every(k => X.CLOTH[k].closed && !X.clothInfo(k).ok));
-ok('新衣服不在 CLOTH_KEYS（商店、圖鑑照它列）', X.CLOTH_KEYS.length === 40 && !X.CLOTH_KEYS.some(k => X.CLOTH[k].mirror));
-ok('關著：四個動作、買新衣服都不行，錢和存檔不動', [{ t: 'me', wear: {} }, { t: 'looksave', slot: 0 }, { t: 'lookname', slot: 0 }, { t: 'lookdel', slot: 0 }, { t: 'buyc', k: 'fit1', c: 0 }].every(a => { const s = X.fresh(), b = J(s), r = X.apply(s, a, 1e9); return !r.ok && r.err && J(s) === b; }));
+ok('新衣服不在 CLOTH_KEYS（商店、圖鑑照它列）', X.CLOTH_KEYS.length === 40 && X.MIRROR_KEYS.length === 36 && !X.CLOTH_KEYS.some(k => X.CLOTH[k].mirror));
+ok('關著：四個動作、買新衣服、買配件都不行，錢和存檔不動', [{ t: 'me', wear: {} }, { t: 'looksave', slot: 0 }, { t: 'lookname', slot: 0 }, { t: 'lookdel', slot: 0 }, { t: 'buyc', k: 'fit1', c: 0 }, { t: 'buya', k: 'hat1', c: 0 }].every(a => { const s = X.fresh(), b = J(s), r = X.apply(s, a, 1e9); return !r.ok && r.err && J(s) === b; }));
 
 // ---- 跟畫小人的檔對得上 ----
 ok('髮型、瞳色、睫毛一樣，順序也一樣', J(X.LOOK.hs) === J(A.HS) && J(X.LOOK.iris) === J(A.IRIS) && J(X.LOOK.eye) === J(A.EYES));
 ok('髮色、膚色幾種一樣', X.LOOK.hair === A.HAIRS.length && X.LOOK.skin === A.SKINS.length);
 const art = { ...A.IDOL, ...A.FIT }, used = new Set(X.MIRROR_KEYS.flatMap(k => X.CLOTH[k].draw || [k]));
-ok('34 套一套都沒漏、沒有多', used.size === 34 && Object.keys(art).every(k => used.has(k)) && [...used].every(k => art[k] && A.CLOTHES.includes(k)));
-X.MIRROR_KEYS.forEach(k => { const f = X.CLOTH[k]; (f.draw || [k]).forEach(q => ok(`${k}/${q} 顏色一樣`, J(f.colors.map(c => [c.n, c.sw])) === J(art[q].colors.map(c => [c.n, c.sw])))); if (f.draw) ok(`${k} 每種穿法的說明一樣`, J(f.notes) === J(f.draw.map(q => art[q].note)) && f.note === f.notes[0] && f.ways.length === f.draw.length); else ok(`${k} 名字、說明、穿法一樣`, f.name === art[k].name && f.note === art[k].note && J(f.ways) === J(art[k].ways)); });
+const wait = ['ny1', 'ny2', 'ny3', 'ny4'].filter(k => !art[k]);   // 新年 4 套：小人檔還沒合進來就先不比，合進來自動開始比
+ok('34 套加新年 4 套，一套都沒漏、沒有多', used.size === 38 && Object.keys(art).every(k => used.has(k)) && [...used].every(k => wait.includes(k) || art[k] && A.CLOTHES.includes(k)));
+X.MIRROR_KEYS.filter(k => !wait.includes(k)).forEach(k => { const f = X.CLOTH[k]; (f.draw || [k]).forEach(q => ok(`${k}/${q} 顏色一樣`, J(f.colors.map(c => [c.n, c.sw])) === J(art[q].colors.map(c => [c.n, c.sw])))); if (f.draw) ok(`${k} 每種穿法的說明一樣`, J(f.notes) === J(f.draw.map(q => art[q].note)) && f.note === f.notes[0] && f.ways.length === f.draw.length); else ok(`${k} 名字、說明、穿法一樣`, f.name === art[k].name && f.note === art[k].note && J(f.ways) === J(art[k].ways)); });
 ok('每件衣服都有位置', X.CLOTH_KEYS.concat(X.MIRROR_KEYS).every(k => ['set', 'up', 'low'].includes(X.partOf(k))) && X.MIRROR_KEYS.every(k => X.partOf(k) === 'set'));
 ok('畫的代號：學院風百褶裙、團服短褲、滑下來', J(X.drawOf(['idol3', 2, 1])) === '["idol3b",2,0]' && J(X.drawOf(['idol7', 4, 1])) === '["idol7f",4,0]' && J(X.drawOf(['fit5', 1, 1])) === '["fit5",1,1]' && J(X.drawOf(['idol3', 0])) === '["idol3",0,0]');
+
+const accArt = { ...A.BODY_ACC, ...A.HEAD_ACC }, noArt = X.ACC_KEYS.filter(k => !accArt[k]);   // 配件：一樣，小人檔有了才比
+X.ACC_KEYS.filter(k => accArt[k]).forEach(k => ok(`配件 ${k} 位置、名字、說明、顏色一樣`, J([accArt[k].slot, accArt[k].name, accArt[k].note, accArt[k].colors.map(c => [c.n, c.sw])]) === J([X.ACC[k].slot, X.ACC[k].name, X.ACC[k].note, X.ACC[k].colors.map(c => [c.n, c.sw])])));
+ok('配件 25 樣，小人檔沒有多出來的', X.ACC_KEYS.length === 25 && Object.keys(accArt).every(k => X.ACC[k]) && X.ACC_SLOTS.length === 7 && X.ACC_KEYS.every(k => X.ACC_SLOTS.includes(X.ACC[k].slot)));
+const tierOf = p => p >= 60000 ? '特別款' : p >= 20000 ? '豪華' : p >= 2000 ? '高級' : '平價';
+ok('價錢都在 MIRROR_PRICE，一個不多一個不少，等級跟價錢對得上', J(Object.keys(X.MIRROR_PRICE).sort()) === J(X.MIRROR_KEYS.concat(X.ACC_KEYS).sort()) && X.MIRROR_KEYS.every(k => X.CLOTH[k].price === X.MIRROR_PRICE[k] && X.CLOTH[k].tier === tierOf(X.CLOTH[k].price)) && X.ACC_KEYS.every(k => X.ACC[k].price === X.MIRROR_PRICE[k] && X.ACC[k].tier === tierOf(X.ACC[k].price)));
+ok('配件的代號沒有跟別的撞到', X.ACC_KEYS.concat('accs').every(k => !X.CLOTH[k] && !X.FURN[k] && !X.COLL[k] && !X.VEH[k] && !X.FAC[k]));
 
 // ---- 動作 ----
 open(1); let s = X.fresh(); const go = (a, m = 1e9) => { const r = X.apply(s, a, m, () => .5); if (r.ok) { s = r.state; ok(a.t + ' 做完再整理一次一樣', J(X.clean(copy(s))) === J(s)); } return r; };
@@ -66,6 +75,40 @@ wr({ set: ['fit5', 2, 1] }); r = go({ t: 'sellc', k: 'fit5', c: 2 }); ok('整套
   st({ t: 'buyc', k: 'top1', c: 1 }); const at = q.items.find(t => t.key === 'top1').in; ok('買了直接進衣櫃', put.ok && at === 'wr:' + put.id, at); st({ t: 'me', wear: { up: ['top1', 1] } }); ok('穿在身上，衣櫃裡還是那一件', X.wrStacks(q, put.id).length === 1 && q.items.find(t => t.key === 'top1').qty === 1);
   st({ t: 'wrout', uid: put.id, k: 'top1', c: 1 }); ok('從衣櫃拿到倉庫：還穿著', J(X.meOf(q).wear) === '{"up":["top1",1]}'); st({ t: 'wrin', uid: put.id, k: 'top1', c: 1 }); st({ t: 'stow', id: put.id }); ok('衣櫃收起來：還穿著', J(X.meOf(q).wear) === '{"up":["top1",1]}' && q.items.find(t => t.key === 'top1').in === 'depot'); }
 
+// ---- 配件 ----
+{ s = X.fresh(); const acc = () => J(X.meOf(s).acc), put = (a, w = {}) => go({ t: 'me', hs: 'bob', wear: w, acc: a }), buy = (k, c, m) => go({ t: 'buya', k, c }, m);
+  go({ t: 'me', hs: 'bob' }); ok('沒戴配件：存檔沒有 acc 這一格', !('acc' in X.meOf(s)));
+  ok('沒買戴不上，原本的不動', put({ hat: ['hat1', 0] }).err === '你還沒有這個配件' && !('acc' in X.meOf(s)));
+  ok('買：扣對錢、買了不會自己戴上', (() => { const q = buy('hat1', 0); return q.ok && q.cost === X.MIRROR_PRICE.hat1 && J(X.accsOf(s)) === '["hat1.0"]' && !('acc' in X.meOf(s)); })());
+  ok('有了不能再買；別的顏色要另外買', buy('hat1', 0).err === '這個已經有了' && put({ hat: ['hat1', 1] }).err === '你還沒有這個配件' && buy('hat1', 1).ok);
+  ok('錢不夠、差一塊都不行，剛好可以', buy('ear4', 0, X.ACC.ear4.price - 1).err === '錢包不夠' && buy('ear4', 0, X.ACC.ear4.price).ok);
+  for (const [k, c] of [['nope', 0], ['constructor', 0], ['__proto__', 0], ['top1', 0], ['ear1', 2], ['hat1', -1], ['hat1', 1.5], ['hat1', '0'], ['hat1', null], [null, 0], [['hat1'], 5]]) { const b = J(s); ok('買不到、賣不掉怪的 ' + J([k, c]), !go({ t: 'buya', k, c }).ok && !go({ t: 'sella', k, c }).ok && J(s) === b); }
+  buy('sc1', 2); buy('bg3', 0); buy('um1', 1); buy('glass4', 2); buy('pin1', 0);
+  const all = { neck: ['sc1', 2], bag: ['bg3', 0], hand: ['um1', 1], hat: ['hat1', 1], pin: ['pin1', 0], glass: ['glass4', 2], ear: ['ear4', 0] };
+  ok('七格都戴；送來的順序不一樣，存的順序一樣', put(Object.fromEntries(Object.entries(all).reverse())).ok && acc() === J(all));
+  ok('沒送 acc（舊網頁換衣服、換頭髮）：原本戴的都在', go({ t: 'me', hs: 'fade', hair: 3, wear: {} }).ok && X.meOf(s).hs === 'fade' && acc() === J(all) && go({ t: 'me', hs: 'bob', wear: {}, acc: null }).ok && acc() === J(all));
+  for (const [a, why] of [[{ hat: ['sc1', 2] }, '圍巾戴在頭上'], [{ hat: ['hat1', 9] }, '沒有這色'], [{ hat: ['hat1', '1'] }, '顏色是字'], [{ hat: 'hat1' }, '不是一串'], [{ hat: [] }, '空的'], [{ neck: ['off'] }, '只有帽子能拿掉衣服附的'], [{ hat: ['constructor', 0] }, '奇怪的代號'], [{ hat: ['hat1', 1], ear: ['ear1', 0] }, '一格有買一格沒買'], [[], '整個是一串'], ['x', '整個是字'], [5, '整個是數字']]) { const b = J(s), q = put(a); ok('配件不收：' + why, !q.ok && !!q.err && J(s) === b); }
+  ok('不認得的格子不會存進去', put({ hat: ['hat1', 1], tail: ['hat1', 1], evil: 1 }).ok && acc() === '{"hat":["hat1",1]}');
+  ok('拿下衣服附的帽子不用買', put({ hat: ['off'], glass: ['glass4', 2] }).ok && acc() === '{"hat":["off"],"glass":["glass4",2]}');
+  go({ t: 'looksave', slot: 0, name: '出門', acc: { hat: ['hat1', 0] } }); ok('搭配：配件一起掛，掛的是後端記著的', J(X.looksOf(s)[0].acc) === '{"hat":["off"],"glass":["glass4",2]}');
+  ok('送 {} 是全部拿下來；掛起來的不受影響', put({}).ok && !('acc' in X.meOf(s)) && J(X.looksOf(s)[0].acc) === '{"hat":["off"],"glass":["glass4",2]}' && go({ t: 'looksave', slot: 1 }).ok && !('acc' in X.looksOf(s)[1]));
+  const w1 = X.worth(s), c1 = X.worthParts(s).cloth; put(all); ok('戴著不另外算身價；買的算在衣服那一類；不佔衣服件數', X.worth(s) === w1 && c1 === X.accsOf(s).reduce((m, x) => m + X.ACC[x.split('.')[0]].price, 0) && X.clothCount(s) === 0);
+  go({ t: 'looksave', slot: 2 }); let q = go({ t: 'sella', k: 'glass4', c: 2 }); ok('賣掉正戴著的：拿回一半、只有那一格拿下來', q.ok && q.cost === -Math.floor(X.ACC.glass4.price / 2) && J(q.undress) === '["glass"]' && !X.meOf(s).acc.glass && Object.keys(X.meOf(s).acc).length === 6 && X.worth(s) === w1 - X.ACC.glass4.price);
+  q = go({ t: 'sella', k: 'hat1', c: 0 }); ok('賣掉同款另一色：戴著的不動', q.ok && !q.undress && J(X.meOf(s).acc.hat) === '["hat1",1]');
+  ok('掛起來的還記著，少哪一格看得出來，少的拿掉就能戴', (() => { const l = X.looksOf(s).find(t => t.slot === 2), z = X.accOwn(s, l.acc); return J(l.acc.glass) === '["glass4",2]' && J(z.miss) === '["glass"]' && !put(l.acc).ok && put(z.acc).ok; })());
+  open(0); ok('關著也賣得掉以前買的、戴著的還在', X.apply(s, { t: 'sella', k: 'um1', c: 1 }, 0).ok && J(X.clean(copy(s))) === J(s)); open(1);
+  X.accsOf(s).slice().forEach(x => go({ t: 'sella', k: x.split('.')[0], c: +x.split('.')[1] })); ok('全部賣光：存檔不留空的', !s.items.some(t => t.key === 'accs') && !('acc' in X.meOf(s)));
+  const ld = L => X.clean({ v: 1, items: X.fresh().items.concat(L) }), A1 = L => ld(L).items.filter(t => t.key === 'accs');
+  ok('壞掉的配件存檔：重複、怪的拿掉，只留一筆，以後的新代號留著', J(A1([{ key: 'accs', own: ['hat1.0', 'hat1.0', 'hat1.9', 5, null, '<b>', 'constructor.0', 'zz9.1'], evil: 1 }, { key: 'accs', own: ['ear1.0'] }])) === '[{"id":"accs","key":"accs","own":["hat1.0","zz9.1"]}]' && !A1([{ key: 'accs', own: [] }]).length && !A1([{ key: 'accs', own: 'x' }]).length);
+  ok('以後的新代號不算身價、不會壞', X.worth(ld([{ key: 'accs', own: ['zz9.1'] }])) === X.worth(X.fresh()));
+  ok('身上戴著沒有的：拿下來（不管排在前面後面）', J(X.meOf(ld([{ key: 'me', acc: { hat: ['hat1', 0], ear: ['ear1', 0], neck: 5 } }, { key: 'accs', own: ['hat1.0'] }])).acc) === '{"hat":["hat1",0]}');
+  ok('沒有配件的舊存檔：讀進來一字不差', (() => { const o = X.clean(ld([{ key: 'top6', c: 2, in: 'depot', qty: 1 }, { key: 'me', wear: { up: ['top6', 2] } }, { key: 'mylook', slot: 0, name: 'a', wear: {} }])); return !/acc/.test(J(o)) && J(X.clean(copy(o))) === J(o); })()); }
+
+// ---- 第二批（cloth2）：兩個開關都開才買得到 ----
+{ const two = X.CLOTH_KEYS.filter(k => X.CLOTH[k].cloth2), was = two.map(k => X.CLOTH[k].closed), at = { xmas: '2026-12-24T12:00:00+08:00', cny: '2027-02-06T12:00:00+08:00' }, day = k => X.setNow(new Date(at[X.CLOTH[k].season] || at.xmas).getTime()), set = v => two.forEach(k => { X.CLOTH[k].closed = v; }), buy = k => { day(k); return X.apply(X.fresh(), { t: 'buyc', k, c: 0 }, 1e9); };
+  ok('第二批 20 款小人都畫好了、放得對位置', two.length === 20 && two.every(k => { const p = X.partOf(k); return (p === 'up' ? A.UP : p === 'low' ? A.LOW : A.CLOTHES).includes(k); }));
+  set(1); ok('只開鏡子：第二批買不到', two.every(k => !buy(k).ok)); set(0); ok('兩個都開（季節款在檔期裡）：買得到、穿得上', two.every(k => { const a = buy(k); return a.ok && X.apply(a.state, { t: 'me', wear: { [X.partOf(k)]: [k, 0] } }, 0).ok; })); two.forEach((k, i) => { X.CLOTH[k].closed = was[i]; }); X.setNow(null); }
+
 // ---- 壞掉的存檔 ----
 const load = L => X.clean({ v: 1, items: X.fresh().items.concat(L) }), one = q => load([{ id: 'cd-top6-2', key: 'top6', c: 2, in: 'depot', qty: 1 }].concat(q));
 ok('只留一個小人、怪的欄位退回預設', (() => { const q = one([{ key: 'me', hs: 'x', hair: 99, wear: 'x', evil: 1 }, { key: 'me', hs: 'bob' }]); return q.items.filter(t => t.key === 'me').length === 1 && J(X.meOf(q)) === J({ id: 'me', key: 'me', ...D, wear: {} }); })());
@@ -73,4 +116,5 @@ ok('身上穿著沒有的：換回家裡的（不管排在前面後面）', J(X.
 ok('整套和單件混在一起：整套優先', J(X.meOf(load([{ key: 'fit5', c: 0, in: 'depot', qty: 1 }, { key: 'top6', c: 2, in: 'depot', qty: 1 }, { key: 'me', wear: { set: ['fit5', 0], up: ['top6', 2] } }])).wear) === '{"set":["fit5",0]}');
 ok('搭配：重複、超過五個、怪位子的丟掉', J(X.looksOf(one([0, 0, 1, 4, 5, -1, 'x', null].map(q => ({ key: 'mylook', slot: q, name: 'a' })))).map(t => t.slot)) === '[0,1,4]');
 open(0); { const q = X.fresh(); q.items.push({ id: 'me', key: 'me', ...D, wear: { set: ['fit5', 0] } }, { id: 'cd-fit5-0', key: 'fit5', c: 0, in: 'depot', qty: 1 }, { id: 'mylook-0', key: 'mylook', slot: 0, name: 'a', hs: 'bob', hair: 1, eye: 'lash', glam: 0, lip: 0, wear: { set: ['fit5', 0] } }); ok('開關關掉：小人、搭配、買過的衣服都還在', J(X.clean(copy(q))) === J(q)); }
+if (wait.length || noArt.length) console.log(`（小人檔還沒有：${wait.concat(noArt).join(' ')}，圖合進來會自動開始比）`);
 console.log(bad ? `\n${n} 項，沒過 ${bad}` : `${n} 項全部通過`); process.exit(bad ? 1 : 0);

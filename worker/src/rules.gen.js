@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-24b，600 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-24c，600 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin","gaInvest","ginnaBook"];
@@ -51,7 +51,7 @@ var FISH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次魚缸�
 var FISH_ROWS_PER_HOUR = 2000;
 var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
 var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
-var BACKEND_VERSION = '2026-12-24b';
+var BACKEND_VERSION = '2026-12-24c';
 function movedAt() {
   var cache = CacheService.getScriptCache(), hit = cache.get('moved');
   if (hit !== null) return Number(hit) || 0;
@@ -4040,6 +4040,7 @@ function islandLogLine(before, after, a, r, cost, wallet) {
   } else if (a.t === 'buyv') { cat = '車船飛機'; item = R.VEH[k] ? R.VEH[k].name : k; }
   else if (a.t === 'buyf') { cat = R.FURN[k] && R.FURN[k].staff ? '雇員' : '家具'; item = (R.FURN[k] ? R.FURN[k].name : k) + colorOf(R.FURN[k]); }   // 雇員（2026-12-11）自己一類
   else if (a.t === 'buyc') { cat = '衣服'; item = (R.CLOTH[k] ? R.CLOTH[k].name : k) + colorOf(R.CLOTH[k]); }
+  else if (a.t === 'buya') { cat = '衣服'; item = (R.ACC[k] ? R.ACC[k].name : k) + colorOf(R.ACC[k]) + '（配件）'; }   // 照鏡子的配件（2026-12-24）
   else if (a.t === 'adopt') { cat = '寵物'; item = '領養' + (R.PETS[k] ? R.PETS[k].name : k) + (R.petName(a.nm) ? '「' + R.petName(a.nm) + '」' : ''); }
   else if (a.t === 'gacha') {
     qty = a.n === 10 ? 10 : 1; cat = '扭蛋';
@@ -4054,6 +4055,7 @@ function islandLogLine(before, after, a, r, cost, wallet) {
   else if (a.t === 'sell') { cat = '賣出'; item = '賣掉 ' + (R.VEH[k] ? R.VEH[k].name : k) + '（車船飛機）'; }
   else if (a.t === 'sellf') { cat = '賣出'; item = '賣掉 ' + (R.FURN[k] ? R.FURN[k].name : k) + colorOf(R.FURN[k]) + (R.FURN[k] && R.FURN[k].staff ? '（雇員）' : '（家具）'); }
   else if (a.t === 'sellc') { cat = '賣出'; item = '賣掉 ' + (R.CLOTH[k] ? R.CLOTH[k].name : k) + colorOf(R.CLOTH[k]) + '（衣服）'; }
+  else if (a.t === 'sella') { cat = '賣出'; item = '賣掉 ' + (R.ACC[k] ? R.ACC[k].name : k) + colorOf(R.ACC[k]) + '（配件）'; }
   if (cost < 0 && cat !== '賣出') { cat = '賣出'; item = '拿回：' + item; }
   return { cat: cat, item: item, qty: qty, amount: Math.abs(Math.round(cost)), wallet: Math.round(Number(wallet) || 0) };
 }
@@ -4114,7 +4116,7 @@ function visitSave(rec) {
     if (R.FURN[t.key]) { if (String(t.in || '').indexOf('room:') === 0) out.push(t); return; }
     if (R.CLOTH[t.key]) { out.push(t); return; }
     if (t.key === 'pet') { if (t.in !== 'depot') out.push(t); return; }   // 寵物（2026-12-23）：在家的才給，名字作客的人看得到
-    if (t.key === 'me') { out.push(t); return; }   // 小人現在的樣子（2026-12-24）：作客的人看得到；掛起來的搭配 mylook 不給
+    if (t.key === 'me') { out.push(t); return; }   // 小人現在的樣子（2026-12-24）：作客的人看得到（連身上戴著的配件 acc）；掛起來的搭配 mylook、買過哪些配件 accs 不給
     if (R.COLL[t.key]) { if (String(t.in || '').indexOf('case:') === 0) out.push(t); return; }
     if (t.key === 'deco') { var d = { id: 'deco', key: 'deco', floors: [], papers: [] }; if (t.stair) { d.stairs = [t.stair]; d.stair = t.stair; }   // 只留現在用的樓梯（買過哪些不用給）
       var used = {}; if (t.lift) used[t.lift] = 1; if (t.liftFl) Object.keys(t.liftFl).forEach(function (k) { used[t.liftFl[k]] = 1; });   // 電梯外觀（2026-12-08，每一層各自選）：只給現在用著的那幾款和每一層用哪款
