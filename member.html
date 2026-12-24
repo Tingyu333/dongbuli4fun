@@ -674,7 +674,7 @@
 
         // 黃金主題：累計賺過（錢包裡每一種收入的 total 加起來，花掉的也算）1 億就自動套用；玩家可以關（dongbuli-gold-off）
         const GOLD_AT = 1e8;
-        const GOLD_OPEN = false;   // 還沒開放：使用者說「上線」才改 true。網址加 ?gold 可以先看（不管賺多少都套上，不存）
+        const GOLD_OPEN = true;   // 2026-12-24 17:03 開放（使用者說「上線」），改 false 就下架。網址加 ?gold 可以先看（不管賺多少都套上，不存）
         const GOLD_PEEK = /[?&]gold\b/.test(location.search);
         const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
         const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } };
