@@ -1604,7 +1604,7 @@
     switch (k) {
       // ---- 床（2026-11-27 審稿）：床架離地四隻腳、白色床墊側邊看得到、被子兩側和床尾垂下來、靠枕頭那頭摺一截、枕頭鼓一點、床頭板有一塊面板 ----
       case 'bed1': case 'bed2': case 'bed3': {
-        const post = k === 'bed3', fc = C.fab, hbz = post ? 22 : 15, nr = rot === 1 || rot === 2;   // nr：床頭靠鏡頭
+        const post = k === 'bed3', fc = C.fab, hbz = post ? 22 : 15, nr = NR(rot);   // nr：床頭靠鏡頭
         legs(.08, .08, W - .08, H - .08, 1.5, sh(C.wood, -.22), .14);
         B(.05, .05, W - .05, H - .05, 1.5, 4.5, C.wood, { bed: [0, 0] });   // bed：寢具的層數（見 bedLay）
         B(.12, .3, W - .12, H - .12, 4.5, 10, '#f3efe6', { bed: [0, 1] });
@@ -1822,7 +1822,7 @@
       // ===== 2026-12-03 家具擴增・一般款 15 件 =====
       case 'bed4': {   // 上下舖：四根柱子、上下兩張床（床墊、被子、枕頭），上舖兩側護欄、床尾那頭一把梯子
         // 2026-12-03 審稿：上舖抬高到 24、護欄高出床墊 4 顆（兩條橫木）、柱子跟著加長；下舖暗一階，上舖床板底下一條陰影
-        const wd = C.wood, fc = C.fab, pc = sh(wd, -.08), UP = 24, TOP = 38, nr = rot === 1 || rot === 2;   // nr：床頭靠鏡頭
+        const wd = C.wood, fc = C.fab, pc = sh(wd, -.08), UP = 24, TOP = 38, nr = NR(rot);   // nr：床頭靠鏡頭
         [[0, 0], [W - .2, 0], [0, H - .2], [W - .2, H - .2]].forEach(([a, b]) => { B(a, b, a + .2, b + .2, 0, TOP, pc, { grain: false }); B(a + .03, b + .03, a + .17, b + .17, TOP, TOP + 1, sh(pc, .12), { grain: false }); });
         [[3, 0], [UP, 1]].forEach(([z, up]) => { const by = n => [up, n];   // 寢具的層數（見 bedLay）：上、下各算一張
           const fr = B(.1, .1, W - .1, H - .1, z, z + 3, wd, { bed: by(0) });
@@ -4098,8 +4098,8 @@
         parts.push({ t: 'fn', u0: .1, v0: .1, u1: W - .1, v1: H - .1, z0: 0, z1: .1, u: W / 2, v: H / 2, z: 0, draw: (x, a, b2, n2, P) => { x.save(); x.globalAlpha = .14; poly(x, [P(.2, .2, 0), P(W - .1, .2, 0), P(W - .1, H - .1, 0), P(.2, H - .1, 0)], '#281c12'); x.restore(); } });   // 床底那塊地面影子深一點
         [[0, 0], [W - .16, 0], [0, H - .16], [W - .16, H - .16]].forEach(([u, v]) => B(u, v, u + .16, v + .16, 0, 32, fr));
         const pf = B(.02, .02, W - .02, H - .02, 22, 24, fr, { bed: [0, 0] }); D(pf, '+v', .02, W - .02, 22, 22.6, sh(fr, -.2));
-        B(.14, .14, W - .14, H - .14, 24, 27.5, '#f3efe6', { grain: false, bed: [0, 1] }); if (rot === 1 || rot === 2) B(.14, .14, W - .14, 1.3, 24, 27.5, '#f3efe6', { grain: false, bed: [0, 4] }); B(.12, 1.7, W - .12, H - .12, 26, 28.4, bl, { grain: false, bed: [0, 2] }); B(.12, 1.3, W - .12, 1.7, 26, 28.9, sh(bl, .3), { grain: false, bed: [0, 2] });
-        B(.5, .3, W - .5, .95, 27.5, 29.6, '#f6f3ec', { grain: false, bed: [0, rot === 1 || rot === 2 ? 5 : 2] });
+        B(.14, .14, W - .14, H - .14, 24, 27.5, '#f3efe6', { grain: false, bed: [0, 1] }); if (NR(rot)) B(.14, .14, W - .14, 1.3, 24, 27.5, '#f3efe6', { grain: false, bed: [0, 4] }); B(.12, 1.7, W - .12, H - .12, 26, 28.4, bl, { grain: false, bed: [0, 2] }); B(.12, 1.3, W - .12, 1.7, 26, 28.9, sh(bl, .3), { grain: false, bed: [0, 2] });
+        B(.5, .3, W - .5, .95, 27.5, 29.6, '#f6f3ec', { grain: false, bed: [0, NR(rot) ? 5 : 2] });
         [[0, 0, W, .1], [0, H - .1, W, H], [0, 0, .1, H], [W - .1, 0, W, 2.4]].forEach(([a0, b0, a1, b1]) => { [B(a0, b0, a1, b1, 30.4, 31.6, fr), B(a0, b0, a1, b1, 26.6, 27.4, fr)].forEach(rb => { if (C.a === '白') { ['+v', '-v'].forEach(fc => D(rb, fc, a0, a1, rb.z0, rb.z0 + .5, '#c4beb2')); ['+u', '-u'].forEach(fc => D(rb, fc, b0, b1, rb.z0, rb.z0 + .5, '#c4beb2')); } }); });   // 白款護欄下緣一條淺灰線
         [2.6, 3.4].forEach(v => B(W - .1, v, W, v + .1, 0, 31.6, fr)); for (let z = 3; z < 24; z += 3.6) B(W - .1, 2.6, W, 3.5, z, z + .8, sh(fr, .1));
         legs(.25, .3, W - .25, 1.3, 13, sh(fr, -.08), .08); const dk = B(.2, .25, W - .2, 1.35, 13, 14.2, fr); D(dk, '+v', .3, W - .3, 11.6, 13, sh(fr, -.1));
@@ -5249,10 +5249,10 @@
         const vel = f.colors[c].sw, vl = sh(vel, .16), vd = sh(vel, -.22), wh = '#f6f3ec';
         [[.08, .28], [W - .32, .28], [.08, H - .3], [W - .32, H - .3]].forEach(([u, v]) => paw(u, v, .24, 2.2));
         const fr = GB(.06, .26, W - .06, H - .26, 2.2, 5); fr.bed = [0, 0]; D(fr, '+v', .06, W - .06, 4.4, 5, AU.l);
-        const mt = B(.12, .3, W - .12, H - .3, 5, 10, '#f3efe6', { grain: false, bed: [0, 1] }); if (rot === 1 || rot === 2) B(.12, .3, W - .12, 1.4, 5, 10, '#f3efe6', { grain: false, bed: [0, 4] }); D(mt, '+v', .12, W - .12, 5, 5.8, '#ddd7cb');
+        const mt = B(.12, .3, W - .12, H - .3, 5, 10, '#f3efe6', { grain: false, bed: [0, 1] }); if (NR(rot)) B(.12, .3, W - .12, 1.4, 5, 10, '#f3efe6', { grain: false, bed: [0, 4] }); D(mt, '+v', .12, W - .12, 5, 5.8, '#ddd7cb');
         const dv = B(.08, 1.4, W - .08, H - .3, 7, 10.6, wh, { grain: false, bed: [0, 2] }); T(dv, .08, 1.4, W - .08, 1.6, '#ffffff'); D(dv, '+v', .08, W - .08, 7, 8, '#ddd7cb');
         const rn = B(.06, H - 1.2, W - .06, H - .66, 7, 10.9, vel, { grain: false, bed: [0, 3] }); T(rn, .06, H - 1.2, W - .06, H - 1.1, AU.d); T(rn, .06, H - .76, W - .06, H - .66, AU.d); T(rn, .06, H - 1.1, W - .06, H - .98, vl); D(rn, '+v', .06, W - .06, 7, 8, vd); ['+u', '-u'].forEach(fc => D(rn, fc, H - 1.2, H - .66, 7, 10.9, vd));
-        for (let i = 0; i < 2; i++) { const w = (W - .5) / 2, a = .3 + i * w; B(a, .42, a + w - .2, 1.15, 10, 12.4, wh, { grain: false, bed: [0, rot === 1 || rot === 2 ? 5 : 2] }); B(a + .08, .5, a + w - .28, 1.07, 12.4, 13.4, '#ffffff', { grain: false, bed: [0, rot === 1 || rot === 2 ? 5 : 2] }); }
+        for (let i = 0; i < 2; i++) { const w = (W - .5) / 2, a = .3 + i * w; B(a, .42, a + w - .2, 1.15, 10, 12.4, wh, { grain: false, bed: [0, NR(rot) ? 5 : 2] }); B(a + .08, .5, a + w - .28, 1.07, 12.4, 13.4, '#ffffff', { grain: false, bed: [0, NR(rot) ? 5 : 2] }); }
         const fb = GB(.04, H - .26, W - .04, H - .06, 2.2, 11.2); carve(fb, AUF);
         GB(.0, H - .28, W, H - .04, 11.2, 12.2, AU.l); [[.0, .3], [W - .3, W]].forEach(([u0, u1]) => { const fi = GB(u0 + .04, H - .3, u1 - .04, H - .02, 12.2, 14); T(fi, u0 + .06, H - .28, u0 + .16, H - .2, AU.h); });
         crestFN(W / 2, H - .16, 12.2, 1, CREST, [.0, H - .28, W, H - .04]);
@@ -5737,7 +5737,8 @@
   // 床的寢具（2026-12-24）：床架 0、床墊 1、被子和枕頭 2、床尾毯 3；床頭靠鏡頭時枕頭那段床墊再蓋一次 4、枕頭 5。被子垂在床墊兩側，兩個盒子疊在一起，床頭靠鏡頭（方向 1、2）時照中心遠近會把床墊畫在被子上面
   //   → 排好以後，同一張床的寢具只在自己佔的那幾個位子裡照層數重排（同一層照原本的先後），別的零件不動
   const bedLay = ord => { new Set(ord.filter(p => p.bed).map(p => p.bed[0])).forEach(g => { const at = ord.map((p, i) => p.bed && p.bed[0] === g ? i : -1).filter(i => i >= 0), ps = at.map(i => ord[i]).sort((a, b) => a.bed[1] - b.bed[1]); at.forEach((i, n) => { ord[i] = ps[n]; }); }); return ord; };
-  const orderParts = list => bedLay(sortParts(list));
+  const BED_FIX = () => !!root.XIAODAO_BEDFIX, NR = rot => BED_FIX() && (rot === 1 || rot === 2);   // 被子修正的開關（2026-12-24）：還沒上線，xiaodao.html 只有試玩打開；使用者說「上線」把那邊改成 true
+  const orderParts = list => BED_FIX() ? bedLay(sortParts(list)) : sortParts(list);
   function sortParts(list) {
     if (!list.some(p => p.grp)) return depthSort(list);
     const ctr = p => (p.wb.x0 + p.wb.x1 + p.wb.y0 + p.wb.y1) / 2, base = list.filter(p => !p.grp);

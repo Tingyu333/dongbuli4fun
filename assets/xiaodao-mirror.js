@@ -14,7 +14,7 @@
   const GROUPS = [['平常出門', 'fit5 cool1 cool4 fit1 fit2 fit6 fit7 cool2 cool3 bold7 bold6 idol2 idol4 idol4f idol6 idol6f idol3 dress2 dress3'], ['上台、上鏡頭', 'idol1 idol5 idol7 fit4 bold1 bold3 bold5 bold4'], ['在家不出門', 'home1 home2 home3'], ['有人請吃飯', 'fit3 fit8 bold2 fit10 bold8'], ['去海邊', 'fit9 bold9 home6 home4 home5'],
     ['逢年過節', 'cnyc2 cnyc1 cnyc3 cnyc4 cnyc5 ny1 ny2 ny3 ny4 xmasc1 xmasc2 dress1'], ['穿了會被笑', 'plush1 plush2 plush3 plush4 plush5 plush6 xmasc3'], ['可以自己配的', 'top1 top2 top3 top4 top5 top6 top7 coat1 coat2 coat3 coat4 special1 special2 bottom1 bottom2 bottom3 bottom4']].map(([n, L]) => [n, L.split(' ')]);
   const PICK = [['m', '男生', '剛睡醒'], ['f', '女生', '也剛睡醒']];   // 第一次先選哪一個；樣子在規則檔 LOOK.start
-  const HOLD = new Set(['plush1']);   // 還在改圖、審過才拿掉（2026-12-24）：雞塊布偶裝
+  const HOLD = new Set([]);   // 還在改圖、審過才拿掉（2026-12-24）：雞塊布偶裝
   const drawn = k => { if (HOLD.has(k)) return false; const p = X.partOf(k); return p === 'up' ? A.UP.includes(k) : p === 'low' ? A.LOW.includes(k) : (X.CLOTH[k].draw || [k]).every(q => A.CLOTHES.includes(q)); };   // 小人畫好了沒
   const name = k => X.CLOTH[k].name, price = k => X.CLOTH[k].price, noteOf = v => { const f = X.CLOTH[v[0]]; return f.notes && f.notes[v[2] || 0] || f.note || ''; };
 
@@ -187,14 +187,14 @@
       <button type="button" class="m-btn" data-a="swap"></button><button type="button" class="m-btn" data-a="del"></button><p>只是不掛了，衣服都還在</p><button type="button" class="m-btn m-main" data-a="ok">好</button></div>`;
     el.appendChild(box); const inp = box.querySelector('input'), cnt = box.querySelector('.m-nm i'); inp.value = at().name;
     const pics = () => { const l = at(), m = me(); if (!l) return; slots = []; box.querySelector('.a').innerHTML = C(face(lookOf(l), worn(l).wear), 1) + C(fig(lookOf(l), worn(l).wear), 1); box.querySelector('.b').innerHTML = C(face(m, m.wear), 1) + C(fig(m, m.wear), 1); paint(box); };
-    const btns = () => { [['swap', '掛身上這套', '再按一次，蓋掉原本掛的'], ['del', '從衣架拿掉', '再按一次就拿掉']].forEach(([k, n, z]) => { const b = box.querySelector(`[data-a=${k}]`); b.textContent = armed === k ? z : n; b.classList.toggle('m-arm', armed === k); }); };
+    const btns = () => { [['swap', '改掛身上這套', '再按一次，蓋掉原本掛的'], ['del', '從衣架拿掉', '再按一次就拿掉']].forEach(([k, n, z]) => { const b = box.querySelector(`[data-a=${k}]`); b.textContent = armed === k ? z : n; b.classList.toggle('m-arm', armed === k); }); };
     const cut = () => { const v = [...inp.value]; if (v.length > X.LOOK.name && !inp.composing) inp.value = v.slice(0, X.LOOK.name).join(''); cnt.textContent = Math.min(v.length, X.LOOK.name) + '／' + X.LOOK.name; };   // 注音還沒選字的時候不要切
     inp.addEventListener('compositionstart', () => { inp.composing = true; }); inp.addEventListener('compositionend', () => { inp.composing = false; cut(); }); inp.oninput = cut; inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); inp.blur(); } }; pics(); btns(); cut();
     ask = { done() { clearTimeout(t); const l = at(), v = X.lookName(inp.value); if (l && v && v !== l.name) host.act({ t: 'lookname', slot: i, name: v }); box.remove(); ask = null; render(true); }, pics };   // 名字：關掉就存，不用另外按
     let out = 0; const close = () => { if (!out) { out = 1; back1(() => ask && ask.done()); } };
     box.onclick = e => { e.stopPropagation(); if (e.target === box) return close(); const b = e.target.closest('button'), a = b && b.dataset.a, now = performance.now(); if (!a || out) return; if (a === 'ok') return close();
       if (armed !== a) { armed = a; ready = now + 500; clearTimeout(t); t = setTimeout(() => { armed = ''; btns(); }, 4000); return btns(); } if (now < ready) return; clearTimeout(t); armed = ''; btns();   // 變朱色、4 秒內再按一次才算
-      if (a === 'swap') { if (host.act({ t: 'looksave', slot: i, name: X.lookName(inp.value) || at().name })) { pics(); host.toast('掛好了'); } } else if (host.act({ t: 'lookdel', slot: i })) { close(); host.toast('拿掉了'); } };
+      if (a === 'swap') { if (host.act({ t: 'looksave', slot: i, name: X.lookName(inp.value) || at().name })) { pics(); host.toast('改掛好了'); } } else if (host.act({ t: 'lookdel', slot: i })) { close(); host.toast('拿掉了'); } };
   }
   // ---------- 開、關、返回鍵 ----------
   // 打開時在瀏覽紀錄多放一筆：手機的返回鍵先關「整理」，再關鏡子，最後才離開小島。畫面上的按鈕也走同一條（退一筆），紀錄才不會越疊越多
@@ -203,7 +203,7 @@
   const leave = () => { if (going) return; going = 1; back1(shut); };
   const key = e => { if (e.key === 'Escape' && el && !e.isComposing) { e.preventDefault(); if (ask) ask.done(), history.back(); else leave(); } };
   function shut() {
-    if (!el) return; if (ask) ask.done(); const tried = tryW ? '試穿的放回架上了' : tryA ? '試戴的放回架上了' : '', m = X.meOf(S()), p = m && face(m, m.wear), c = p && have(p); clearTimeout(armT); clearTimeout(idT); queue = []; warm = []; last.clear(); document.removeEventListener('keydown', key); document.documentElement.classList.remove('mir-on'); el.remove(); el = null; const h = host; host = null; const g = document.createElement('div'); g.style.cssText = 'position:fixed;inset:0;z-index:62'; document.body.appendChild(g);   // 連點「照好了」：第二下不要按到底下的「會員・我」「擺放」。房間畫完那一格才開始算 0.45 秒，慢的手機才擋得住
+    if (!el) return; if (ask) ask.done(); const tried = tryW ? '試穿的放回架上了' : tryA ? '沒買的放回架上了' : '', m = X.meOf(S()), p = m && face(m, m.wear), c = p && have(p); clearTimeout(armT); clearTimeout(idT); queue = []; warm = []; last.clear(); document.removeEventListener('keydown', key); document.documentElement.classList.remove('mir-on'); el.remove(); el = null; const h = host; host = null; const g = document.createElement('div'); g.style.cssText = 'position:fixed;inset:0;z-index:62'; document.body.appendChild(g);   // 連點「照好了」：第二下不要按到底下的「會員・我」「擺放」。房間畫完那一格才開始算 0.45 秒，慢的手機才擋得住
    
     try { h.closed(c ? c.toDataURL() : '', touched); } finally { requestAnimationFrame(() => setTimeout(() => g.remove(), 450)); setTimeout(() => g.remove(), 3000); } if (p && !c) { queue.push({ p, fn: q => h.face(q.toDataURL()) }); pump(); } setTimeout(() => { if (!el && !fly.size) stop(); }, 20000); if (tried) h.toast(tried);
   }
