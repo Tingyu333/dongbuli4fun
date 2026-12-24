@@ -295,6 +295,35 @@
         html.gold.night .game-desc { color: #d9bd80 !important; }
         html.gold main h2 { background: none !important; color: #2e1f06 !important; animation: none !important; }
         html.gold.night main h2 { color: #f6dc94 !important; }
+        /* 恭賀信：信紙是實物，晝夜都是象牙白 */
+        #goldLetter { position: fixed; inset: 0; z-index: 90; overflow-y: auto; overscroll-behavior: contain; padding: 24px 20px; display: grid; place-items: center; background: rgba(14, 9, 2, .78); }
+        #goldLetter[hidden] { display: none; }
+        .gl-paper {
+            position: relative; width: 100%; max-width: 340px; padding: 26px 26px 22px; border: 3px solid transparent; border-radius: 3px; color: #4a3210; font-family: 'Noto Serif TC', serif;
+            background: radial-gradient(120% 70% at 50% 0%, #fffdf6 0%, #fbf3dd 70%, #f4e6c2 100%) padding-box, linear-gradient(135deg, #fff0bf 0%, #c8962e 25%, #7a5210 48%, #f0cf7c 72%, #8a5e12 100%) border-box;
+            box-shadow: inset 0 0 0 6px #fdf7e8, inset 0 0 0 7px rgba(176, 124, 28, .55), 0 24px 60px -10px rgba(0, 0, 0, .7);
+        }
+        #glCrown { display: block; height: 40px; margin-bottom: 4px; color: #8a5e12; }
+        #glCrown svg { display: block; width: 187px; height: 40px; margin: 0 auto; }
+        #glTitle { text-align: center; font-size: 1.35rem; font-weight: 600; letter-spacing: .5em; text-indent: .5em; line-height: 1.6; color: #6e4606; margin-bottom: 12px; }
+        #glBody { font-size: .875rem; line-height: 1.95; letter-spacing: .03em; }
+        #glBody p { margin-top: .7em; }
+        #glBody p:first-child { margin-top: 0; font-weight: 600; overflow-wrap: anywhere; }
+        #glBody b { font-family: 'Noto Sans TC', sans-serif; font-weight: 600; color: #8a5a08; white-space: nowrap; }
+        #glBody .gl-from { margin-top: 1.4em; padding-right: 64px; text-align: right; font-weight: 600; line-height: 1.6; }
+        #glBody .gl-from small { display: block; font-size: .7rem; font-weight: 400; color: #8a6a34; }
+        .gl-seal { position: absolute; right: 24px; bottom: 80px; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; color: #f8dc98; font-size: 1.4rem; font-weight: 700; line-height: 1; transform: rotate(-10deg); text-shadow: 0 1px 1px rgba(30, 0, 0, .7);
+            background: radial-gradient(circle at 38% 28%, #b8352b 0%, #86180f 45%, #560a08 100%); box-shadow: inset 0 0 0 4px rgba(60, 4, 4, .28), inset 0 0 0 5px rgba(255, 190, 150, .22), 0 3px 6px rgba(70, 14, 8, .45); }
+        #glOk { display: block; width: 100%; min-height: 46px; margin-top: 20px; border: 1px solid #b07c1c; border-radius: 2px; background: linear-gradient(180deg, #3a2910, #1a1105); color: #f3d48c; font-family: 'Noto Sans TC', sans-serif; font-size: .85rem; letter-spacing: .4em; text-indent: .4em; touch-action: manipulation; }
+        #glOk:active { transform: translateY(1px); }
+        @media (prefers-reduced-motion: no-preference) {
+            #goldLetter { animation: glFade .35s ease-out; }
+            .gl-paper { animation: glRise .7s cubic-bezier(.2, .8, .3, 1); }
+            .gl-seal { animation: glStamp .35s cubic-bezier(.3, 0, .3, 1) .75s backwards; }
+        }
+        @keyframes glFade { from { opacity: 0; } }
+        @keyframes glRise { from { transform: translateY(36px); opacity: 0; } }
+        @keyframes glStamp { from { transform: rotate(-10deg) scale(1.9); opacity: 0; } }
         .gold-btn { min-height: 32px; display: inline-flex; align-items: center; gap: .4rem; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .15em; color: rgb(var(--wabi-accent)); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         .gold-btn b { font-weight: 500; color: rgb(var(--wabi-dark)); }
         .gold-btn i { font-style: normal; text-decoration: underline; text-underline-offset: 4px; }
@@ -385,6 +414,7 @@
             <div id="moneyBar"><canvas id="goldLiquid" width="120" height="30" aria-hidden="true"></canvas><p id="money" class="mt-2 text-4xl font-sans font-light text-wabi-dark">$0</p></div>
             <p id="where" class="mt-1 text-[11px] font-sans tracking-widest text-stone-400"></p>
             <button type="button" id="goldBtn" class="gold-btn" hidden></button>
+            <button type="button" id="goldLetterBtn" class="gold-btn" style="margin-left:1.25rem" hidden><i>恭賀信</i></button>
             <dl id="ledger" class="mt-5 font-sans text-xs tracking-wider text-stone-500 space-y-2"></dl>
         </section>
 
@@ -539,6 +569,17 @@
     </footer>
 
     <!-- 改暱稱、頭像：有設就優先顯示（排行榜），沒設用 LINE 的 -->
+    <!-- 恭賀信（2026-12-24）：第一次換上黃金主題時打開一次，之後從錢包下面的小連結再看 -->
+    <div id="goldLetter" role="dialog" aria-modal="true" aria-labelledby="glTitle" hidden>
+        <div class="gl-paper" tabindex="-1" style="outline:none">
+            <span id="glCrown" aria-hidden="true"></span>
+            <h2 id="glTitle">恭賀信</h2>
+            <div id="glBody"></div>
+            <span class="gl-seal" aria-hidden="true">億</span>
+            <button type="button" id="glOk">收到</button>
+        </div>
+    </div>
+
     <div id="prof" class="hidden fixed inset-0 z-[80] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="改暱稱和頭像">
         <div class="prof-sheet w-full max-w-md bg-wabi-bg rounded-t-xl max-h-[92vh] overflow-y-auto overscroll-contain">
             <div class="px-5 pt-5 pb-3 border-b border-stone-200">
@@ -646,8 +687,40 @@
             if (!GOLD_PEEK) lsSet('dongbuli-gold', on ? '1' : null);
             const b = $('goldBtn'); b.hidden = !ok;
             if (ok) b.innerHTML = `黃金・亮 <b>${on ? '開著' : '關著'}</b><i>${on ? '換回米白紙' : '換上金箔紙'}</i>`;
-            if (ok && !GOLD_PEEK && !lsGet('dongbuli-gold-told')) { lsSet('dongbuli-gold-told', '1'); setTimeout(() => showToast('累計賺過一億・會員中心換上金箔紙'), 700); }
+            $('goldLetterBtn').hidden = !ok;
+            if (ok && on && !letterAsked) {   // 第一次換上：打開恭賀信（?gold 預覽是每個分頁一次）
+                letterAsked = true;
+                let seen = !!lsGet('dongbuli-gold-letter');
+                if (GOLD_PEEK) try { seen = sessionStorage.getItem('dongbuli-gold-letter-peek') === '1'; } catch (e) { }
+                if (!seen) setTimeout(() => openLetter(), 1700);   // 等錢包數字滾完
+            }
         }
+        // 恭賀信：最賺的那一份工和金額，第一次收到那天就定下來（存 dongbuli-gold-letter），以後再看都一樣
+        let letterAsked = false, letterFrom = null;
+        function letterData() {
+            if (!GOLD_PEEK) try { const d = JSON.parse(lsGet('dongbuli-gold-letter') || 'null'); if (d && d.at) return d; } catch (e) { }
+            const e = Wallet.stats().earned || {}, k = Object.keys(e).filter(x => LABELS[x] && Number(e[x].total) > 0).sort((a, b) => e[b].total - e[a].total)[0];
+            return { at: Date.now(), k: k || '', total: k ? Math.round(e[k].total) : 0 };
+        }
+        function openLetter() {
+            const box = $('goldLetter'); if (!box.hidden) return;
+            const d = letterData(), me = Line.loggedIn ? loadMe() : {}, name = Line.loggedIn ? (me.nick || (Line.profile || {}).name || '住戶') : '住戶';
+            if (GOLD_PEEK) { try { sessionStorage.setItem('dongbuli-gold-letter-peek', '1'); } catch (e) { } } else lsSet('dongbuli-gold-letter', JSON.stringify(d));
+            $('glBody').innerHTML = `
+                <p>${esc(name)}　台鑒</p>
+                <p>恭喜。管委會對了三次帳，中間睡著兩次，確認你累計賺過一億。</p>
+                <p>錢是一筆筆賺來的${d.k && LABELS[d.k] ? `，進帳最多的是${esc(LABELS[d.k])}，<b>${fmt(d.total)}</b>` : ''}。明細看完了，還是不懂你圖什麼。</p>
+                <p>依二十七樓住戶公約，破億者的會員中心改為黃金主題。這條是後來補的，沒想過真的有人做到。</p>
+                <p>這份榮譽不能折現，也不能抵房費。但你可以把手機亮度開到最大，假裝不小心讓朋友看到。</p>
+                <p class="gl-from">二十七樓管理委員會　敬上<small>（委員只有一位，剛好也是房東）</small></p>`;
+            if (!$('glCrown').firstChild) { const c = $('goldCrown').cloneNode(true); c.removeAttribute('id'); c.removeAttribute('class'); $('glCrown').appendChild(c); }
+            letterFrom = document.activeElement; box.hidden = false; box.scrollTop = 0; document.documentElement.style.overflow = 'hidden'; box.firstElementChild.focus({ preventScroll: true });
+        }
+        function closeLetter() { $('goldLetter').hidden = true; document.documentElement.style.overflow = ''; if (letterFrom && letterFrom.focus) letterFrom.focus({ preventScroll: true }); }
+        $('glOk').addEventListener('click', closeLetter);
+        $('goldLetter').addEventListener('click', e => { if (e.target === $('goldLetter')) closeLetter(); });
+        $('goldLetter').addEventListener('keydown', e => { if (e.key === 'Escape') closeLetter(); else if (e.key === 'Tab') { e.preventDefault(); $('glOk').focus(); } });
+        $('goldLetterBtn').addEventListener('click', openLetter);
         // 金色散景閃粉（canvas 畫一次當背景，晝夜各一張；不會動，所以不耗電）
         const bokehCache = {};
         function bokeh(night) {
