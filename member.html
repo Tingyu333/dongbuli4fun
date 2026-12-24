@@ -147,7 +147,7 @@
         }
 
         /* ===== 黃金主題「黃金・亮」（2026-12-19 使用者：替收入過億的玩家設計；選了累計賺過 1 億、只有會員中心、自動套用可以關。
-           第一版是淡金箔紙，使用者說「想要金光閃閃一點、土豪氣一點」→ 第二版：香檳金底、金屬漸層框、金幣圓章、會閃的星光、紅底金字「億萬富豪」彩帶、錢包流光、進來下一陣金幣雨）
+           第一版是淡金箔紙，使用者說「想要金光閃閃一點、土豪氣一點」→ 第二版：香檳金底、金屬漸層框、金幣圓章、會閃的星光、紅底金字「億萬富豪」彩帶、錢包流光、進來下一陣金幣雨）。2026-12-24 第四版：金條、粒子流動的背景；使用者說「科技好躁」，星光和掃光拿掉
            晚上配夜之絆是黑金。手機設定「減少動態」就不閃、不下金幣雨 */
         html.gold {
             --wabi-bg: 246 233 196;
@@ -173,11 +173,6 @@
         html.gold body { background: radial-gradient(ellipse at 50% 0%, #fff4cf 0%, #f2d98f 45%, #e4bd5f 100%) fixed; }
         html.gold.night body { background: radial-gradient(ellipse at 50% 0%, #3a2b0c 0%, #1c150a 55%, #0e0b05 100%) fixed; }
         /* 斜斜掃過整個畫面的金光 */
-        html.gold body::before {
-            content: ''; position: fixed; top: -10%; bottom: -10%; left: 0; width: 60%; z-index: 0; pointer-events: none; transform: translateX(-180%) skewX(-24deg);   /* 用 transform 移動，不用每一張重畫背景 */
-            background: linear-gradient(90deg, transparent, rgba(255, 250, 220, .55) 45%, rgba(255, 236, 160, .25) 60%, transparent);
-        }
-        html.gold.night body::before { background: linear-gradient(90deg, transparent, rgba(255, 214, 120, .16) 45%, rgba(255, 200, 90, .08) 60%, transparent); }
         html.gold main { position: relative; z-index: 1; }
         /* 卡片：金屬漸層粗框＋內細框 */
         html.gold main .bg-white {
@@ -234,6 +229,8 @@
         html.gold body { background: #e9c56a; }
         html.gold.night body { background: #120d05; }
         .gold-bokeh { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-size: cover; background-position: center; }
+        html.gold .gold-bokeh { background-color: #ecc76c; background-image: radial-gradient(120% 60% at 50% 12%, #fff3cb 0%, #f6dc93 45%, rgba(236, 199, 108, 0) 100%), linear-gradient(180deg, #efcf7c, #dfb250); }
+        html.gold.night .gold-bokeh { background-color: #110c04; background-image: radial-gradient(120% 60% at 50% 12%, #33250b 0%, #1c1407 50%, rgba(17, 12, 4, 0) 100%), linear-gradient(180deg, #171006, #0c0803); }
         .gold-bokeh canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; opacity: 0; transition: opacity .8s; }
         .gold-bokeh canvas.on { opacity: 1; }
         html.gold nav { background: linear-gradient(180deg, #fff3c4 0%, #f3d27e 55%, #e2b04a 100%) !important; border-bottom: 2px solid #c8922a !important; box-shadow: 0 2px 0 #fff2c0 inset, 0 4px 14px rgba(120, 80, 10, .35); }
@@ -277,21 +274,15 @@
         .gold-btn { min-height: 32px; display: inline-flex; align-items: center; gap: .4rem; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .15em; color: rgb(var(--wabi-accent)); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         .gold-btn b { font-weight: 500; color: rgb(var(--wabi-dark)); }
         .gold-btn i { font-style: normal; text-decoration: underline; text-underline-offset: 4px; }
-        /* 星光（JS 放幾顆 .gold-spark 在畫面上，四角星用 clip-path 畫，不用 emoji） */
-        .gold-spark { position: fixed; z-index: 3; pointer-events: none; width: 14px; height: 14px; background: radial-gradient(circle, #fffbe6 0%, #ffe38a 45%, #e6b23a 100%); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); opacity: 0; }
         /* 金幣雨（進來那一下） */
         .gold-coin { position: fixed; top: -40px; z-index: 50; pointer-events: none; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6cc, #f4cf6a 35%, #c8922a 75%, #8a5e12); box-shadow: inset 0 0 0 2px rgba(255, 236, 170, .8), 0 2px 3px rgba(90, 58, 4, .4); display: flex; align-items: center; justify-content: center; color: #7a4f08; font: 700 11px 'Noto Serif TC', serif; }
         @media (prefers-reduced-motion: no-preference) {
-            html.gold body::before { animation: goldSweep 5s ease-in-out infinite; }
             html.gold main h2, html.gold .group-name { animation: goldShine 3.5s linear infinite; }
             html.gold .gold-seal { animation: sealBeat 2.4s ease-in-out infinite; }
-            .gold-spark { animation: sparkle 2.6s ease-in-out infinite; }
             .gold-coin { animation: coinFall linear forwards; }
         }
-        @keyframes goldSweep { 0% { transform: translateX(-180%) skewX(-24deg); } 60%, 100% { transform: translateX(300%) skewX(-24deg); } }
         @keyframes goldShine { 0% { background-position: 200% 0; } 100% { background-position: 0 0; } }
         @keyframes sealBeat { 0%, 100% { transform: rotate(-8deg) scale(1); } 50% { transform: rotate(-8deg) scale(1.15); } }
-        @keyframes sparkle { 0%, 100% { opacity: 0; transform: scale(.3) rotate(0deg); } 45% { opacity: 1; transform: scale(1.1) rotate(45deg); } 60% { opacity: .9; transform: scale(.9) rotate(60deg); } }
         @keyframes coinFall { 0% { transform: translateY(0) rotateY(0deg); opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(110vh) rotateY(1080deg); opacity: 0; } }
     </style>
     <!-- 先打包好的 Tailwind（CDN 被擋或太慢時排版也不會跑掉；放在 head 最後，跟 CDN 插入的位置一樣） -->
@@ -650,104 +641,67 @@
             if (!flowStart(el)) el.style.backgroundImage = `url(${bokeh(document.documentElement.classList.contains('night'))})`;   // 手機不支援 WebGL 就用原本那張散景
             const nav = document.querySelector('nav'); if (nav) $('goldCrown').style.top = (nav.offsetHeight - 17) + 'px';
         }
-        // 會流動的背景（2026-12-24）：顯示卡畫（WebGL），畫布畫得比螢幕小（熔金一倍、細線的 1.75 倍）、一秒約 20 張。三種給使用者挑：?gold=1 熔金、2 光紋、3 電路（後兩種是使用者要的科技感），沒寫就是光紋
-        const FLOW = { gl: null, u: {}, dead: false, at: 0, scale: 1, n: 0, n0: 0, mode: Number((/[?&]gold=([123])/.exec(location.search) || [])[1]) || 2 };
-        const FLOW_FS = `
-            #ifdef GL_FRAGMENT_PRECISION_HIGH
+        // 會流動的背景（2026-12-24）：一萬顆細細的金色粒子排成幾條絲帶，慢慢流過去（WebGL 的點，位置在顯示卡上用時間算，手機幾乎不用動腦）。
+        // 使用者看過熔金、等高線、電路說「科技好躁，我以為是粒子流動」，所以只有粒子、慢、沒有線條；底是不會動的漸層（CSS）
+        const FLOW = { gl: null, u: {}, dead: false, scale: 1, n: 0, n0: 0, N: 10000 };
+        const FLOW_VS = `
             precision highp float;
-            #else
-            precision mediump float;
-            #endif
-            uniform vec2 res; uniform float t, night, mode;
-            float hash(vec2 p) { p = fract(p * vec2(.1031, .1130)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
-            float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-            float fbm(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * noise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p; a *= .5; } return s; }
-            float melt(vec2 p) {
-                p *= 1.5; vec2 q = vec2(fbm(p + t * .05), fbm(p + vec2(5.2, 1.3) - t * .04));
-                return fbm(p + 2.6 * q + vec2(0., t * .06));
-            }
-            float field(vec2 p) {   // 大片、滑順的起伏（光紋、電路的電流用）
-                for (int i = 1; i < 4; i++) { float k = float(i); p.x += .5 / k * sin(k * 1.4 * p.y + t * .2 + k); p.y += .45 / k * sin(k * 1.2 * p.x - t * .16 + k * 2.); }
-                return .5 + .25 * sin(p.x * 1.9 + t * .1) + .25 * sin(p.y * 1.7 - p.x * .6);
-            }
-            float seg(vec2 p, vec2 a, vec2 b) { vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0., 1.)); }
+            attribute vec4 a;   // 起點、在絲帶裡的位置、亂數、第幾條（4 是散在旁邊的）
+            uniform vec2 asp; uniform float t, night, dpr; varying vec4 col;
             void main() {
-                vec2 p = gl_FragCoord.xy / res.x; vec3 c; float px = 1. / res.x, spark = 0.;
-                vec3 dk = mix(vec3(.80, .575, .19), vec3(.040, .028, .010), night), md = mix(vec3(.945, .775, .37), vec3(.225, .150, .038), night);
-                vec3 hi = mix(vec3(1., .915, .66), vec3(.80, .575, .20), night), wh = mix(vec3(1., .985, .9), vec3(1., .9, .6), night);
-                vec3 ink = mix(vec3(.56, .36, .06), vec3(.78, .54, .17), night);   // 線的顏色：白天深金、晚上亮金
-                if (mode < 1.5) {          // 熔金
-                    float e = .012, h = melt(p), hx = melt(p + vec2(e, 0.)), hy = melt(p + vec2(0., e));
-                    vec3 n = normalize(vec3((h - hx) / e * .3, (h - hy) / e * .3, 1.)), l = normalize(vec3(-.45, .6, .75));
-                    float sp = pow(max(dot(n, normalize(l + vec3(0., 0., 1.))), 0.), 40.), k = max(dot(n, l), 0.) * .85 + (h - .5) * .9;
-                    c = mix(dk, md, smoothstep(.1, .62, k)); c = mix(c, hi, smoothstep(.6, .98, k)); c = mix(c, wh, sp * mix(.75, .55, night));
-                    spark = smoothstep(.55, 1., k);
-                } else if (mode < 2.5) {   // 光紋：等高線，光沿著線跑
-                    vec2 q = p * 1.5; float h = field(q), e = px * 1.5, f = h * 17.;
-                    float g = length(vec2(field(q + vec2(e, 0.)) - h, field(q + vec2(0., e)) - h)) * 17. + 1e-4;   // 一個畫素走幾條線
-                    float d = abs(fract(f) - .5) / g, id = floor(f), ln = (1. - smoothstep(.5, 1.5, d)) * clamp(1.4 - g * 1.6, 0., 1.);
-                    float run = pow(.5 + .5 * sin(q.x * 3.1 - q.y * 2.3 + id * 2.4 - t * 1.3), 14.);
-                    c = mix(mix(dk, md, .55 + .3 * (1. - night)), mix(md, hi, .75 * (1. - night)), smoothstep(.1, .95, h)); c = mix(c, dk, .45 * night * (1. - h));
-                    c = mix(c, ink, ln * mix(.55, .5, night)); c = mix(c, wh, ln * run);
-                    c += wh * run * (1. - smoothstep(0., 7., d)) * .28; spark = h * .5;
-                } else {   // 電路：走線不動，電流一波一波流過去
-                    float N = 9., w = px * N; vec2 q = p * N, ip = floor(q), u = fract(q) - .5; float r = hash(ip + 3.), d = 9., nd = 9.;
-                    if (r < .30) d = min(seg(u, vec2(0., -.5), vec2(.5, 0.)), seg(u, vec2(0., .5), vec2(-.5, 0.)));
-                    else if (r < .60) d = min(seg(u, vec2(0., -.5), vec2(-.5, 0.)), seg(u, vec2(0., .5), vec2(.5, 0.)));
-                    else if (r < .80) d = seg(u, vec2(0., -.5), vec2(0., .5));
-                    else if (r < .92) d = min(abs(u.y), 9.);
-                    else { d = min(seg(u, vec2(0., -.5), vec2(0., -.16)), seg(u, vec2(0., .5), vec2(0., .16))); nd = abs(length(u) - .15); }
-                    float ln = 1. - smoothstep(w * .7, w * 1.9, d), ring = 1. - smoothstep(w * .9, w * 2.2, nd), h = field(p * 1.4);
-                    float run = pow(.5 + .5 * sin(h * 16. + p.y * 5. - t * 1.5), 9.), m = melt(p * .7);
-                    c = mix(dk, md, smoothstep(.25, .75, m) * mix(1., .55, night)); c = mix(c, hi, smoothstep(.55, .9, m) * mix(.75, .06, night));
-                    c = mix(c, ink, max(ln, ring) * mix(.42, .34, night)); c = mix(c, wh, max(ln, ring) * run);
-                    c += wh * run * exp(-min(d, nd) * 9.) * mix(.22, .20, night);
-                }
-                vec2 g = floor(gl_FragCoord.xy / (res.x / 188.));
-                float r2 = hash(g), tw = .5 + .5 * sin(t * (1.5 + r2 * 3.) + r2 * 300.);
-                if (mode < 2.5) c += wh * step(.9925, hash(g + 71.)) * tw * (.25 + spark) * mix(.55, .8, night);
-                float vg = distance(gl_FragCoord.xy / res, vec2(.5, .62)); c *= 1. - mix(.16, .45, night) * vg * vg * 2.;
-                gl_FragColor = vec4(c, 1.);
+                float r = a.z, i = a.w, r2 = fract(r * 37.7), r3 = fract(r * 113.3);
+                float s = fract(a.x + t * (.028 + .018 * r2)), y;
+                if (i < 3.5) {
+                    float ph = i * 2.1, mid = asp.y * (i < .5 ? .775 : .80 - i * .235);
+                    y = mid + .15 * sin(s * 4.0 + ph + t * .13) + .045 * sin(s * 8.3 - t * .17 + ph * 2.);
+                    y += a.y * (.012 + .105 * sin(s * 4.6 + ph * 1.7 + t * .15)) + (r3 - .5) * .02;      // 絲帶會慢慢翻面，窄的地方粒子聚在一起
+                } else y = asp.y * r3 + .05 * sin(s * 5. + r * 20. + t * .15);
+                gl_Position = vec4((s * 1.12 - .06) * 2. - 1., y / asp.y * 2. - 1., 0., 1.);
+                float big = step(.985, r2), tw = .72 + .28 * sin(t * (.5 + r3) + r * 60.);
+                gl_PointSize = (mix(.8 + 1.5 * r3 * r3, 6. + 7. * r3, big)) * dpr;
+                float al = mix(.4 + .6 * r3, .13, big) * tw * (i < 3.5 ? exp(-a.y * a.y * .9) * .9 + .1 : .45);
+                vec3 lite = mix(vec3(1., .99, .93), vec3(1., .90, .62), night), deep = mix(vec3(.62, .40, .07), vec3(.86, .60, .20), night);
+                col = vec4(mix(deep, lite, step(mix(.42, .55, night), r)), al);
             }`;
+        const FLOW_FS = `
+            precision mediump float; varying vec4 col;
+            void main() { float d = length(gl_PointCoord - .5) * 2., k = col.a * (1. - smoothstep(.45, 1., d)); gl_FragColor = vec4(col.rgb * k, k); }`;
         function flowStart(el) {
             if (FLOW.dead) return false;
             if (FLOW.gl && el.contains(FLOW.gl.canvas)) { flowDraw(GL.t); return true; }
-            const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
+            const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, powerPreference: 'low-power' });
             if (!gl) { FLOW.dead = true; return false; }
             const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; }, pr = gl.createProgram();
-            gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FLOW_FS)); gl.linkProgram(pr);
+            gl.attachShader(pr, sh(gl.VERTEX_SHADER, FLOW_VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FLOW_FS)); gl.bindAttribLocation(pr, 0, 'a'); gl.linkProgram(pr);
             if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { FLOW.dead = true; return false; }
-            gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a');
-            const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-            ['res', 't', 'night', 'mode'].forEach(k => { FLOW.u[k] = gl.getUniformLocation(pr, k); });
+            const N = FLOW.N, d = new Float32Array(N * 4), R = Math.random;
+            for (let i = 0; i < N; i++) { d[i * 4] = R(); d[i * 4 + 1] = (R() + R() + R() - 1.5) * 1.5; d[i * 4 + 2] = R(); const q = i % 20; d[i * 4 + 3] = q < 9 ? 0 : q < 12 ? 1 : q < 15 ? 2 : q < 18 ? 3 : 4; }   // 第一條在標題那裡，看得最清楚，粒子最多
+            gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+            gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0, 0, 0, 0);
+            ['asp', 't', 'night', 'dpr'].forEach(k => { FLOW.u[k] = gl.getUniformLocation(pr, k); });
             cv.setAttribute('aria-hidden', 'true');
             cv.addEventListener('webglcontextlost', () => { FLOW.dead = true; FLOW.gl = null; cv.remove(); if (document.documentElement.classList.contains('gold')) goldBg(true); });
-            FLOW.gl = gl; el.style.backgroundImage = 'none'; el.appendChild(cv); flowDraw(GL.t);
+            FLOW.gl = gl; el.style.backgroundImage = ''; el.appendChild(cv); flowDraw(GL.t);
             requestAnimationFrame(() => cv.classList.add('on'));
             return true;
         }
         function flowDraw(t) {
             const gl = FLOW.gl; if (!gl || !FLOW.scale) return;
-            const cv = gl.canvas, W = Math.min(800, Math.round(cv.clientWidth * FLOW.scale * (FLOW.mode > 1 ? Math.min(1.75, devicePixelRatio || 1) : 1))), H = Math.round(W * cv.clientHeight / Math.max(1, cv.clientWidth));
+            const cv = gl.canvas, k = Math.min(2, devicePixelRatio || 1), W = Math.round(cv.clientWidth * k), H = Math.round(cv.clientHeight * k);
+            if (!W || !H) return;
             if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); }
-            gl.uniform2f(FLOW.u.res, W, H); gl.uniform1f(FLOW.u.t, t + 40); gl.uniform1f(FLOW.u.night, document.documentElement.classList.contains('night') ? 1 : 0); gl.uniform1f(FLOW.u.mode, FLOW.mode);
-            gl.drawArrays(gl.TRIANGLES, 0, 3);
+            gl.uniform2f(FLOW.u.asp, 1, H / W); gl.uniform1f(FLOW.u.t, t + 40); gl.uniform1f(FLOW.u.dpr, k); gl.uniform1f(FLOW.u.night, document.documentElement.classList.contains('night') ? 1 : 0);
+            gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, FLOW.N * FLOW.scale | 0);
         }
         // 晝夜切換時換一張背景
         new MutationObserver(() => { if (document.documentElement.classList.contains('gold')) goldBg(true); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-        // 星光、金幣雨：只有開著黃金主題才有；金幣雨每次打開這頁（同一個分頁一次）下一陣
+        // 金幣雨：只有開著黃金主題才有；金幣雨每次打開這頁（同一個分頁一次）下一陣
         let sparksOn = false;
         function goldFx(on) {
             const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-            document.querySelectorAll('.gold-spark').forEach(e => e.remove()); sparksOn = false;
+            sparksOn = false;
             goldLive(on, still);
             if (!on || still) return;
-            for (let i = 0; i < 9; i++) {
-                const sp = document.createElement('span'); sp.className = 'gold-spark';
-                const sz = 8 + Math.random() * 12;
-                sp.style.cssText = `left:${4 + Math.random() * 90}vw;top:${8 + Math.random() * 84}vh;width:${sz}px;height:${sz}px;animation-delay:${(Math.random() * 2.6).toFixed(2)}s;animation-duration:${(2 + Math.random() * 1.6).toFixed(2)}s`;
-                document.body.appendChild(sp);
-            }
             sparksOn = true;
             let rained = false; try { rained = sessionStorage.getItem('dongbuli-gold-rain') === '1'; sessionStorage.setItem('dongbuli-gold-rain', '1'); } catch (e) { }
             if (rained) return;
@@ -757,8 +711,8 @@
                 document.body.appendChild(c); setTimeout(() => c.remove(), 4000);
             }
         }
-        // 金條和金粉（2026-12-24）：流動的金屬在 120×30 的小畫布上一點一點算（一秒約 14 張），金粉是一張蓋滿畫面的透明畫布。
-        // 兩個共用一個迴圈，金粉一秒約 24 張；分頁切走就停，金條捲出畫面就不算金條。關掉動態效果的手機只畫一張、不飄金粉
+        // 金條和金粉（2026-12-24）：流動的金屬在 120×30 的小畫布上一點一點算（一秒約 14 張），摸金條噴的金粉是一張蓋滿畫面的透明畫布。
+        // 跟背景的粒子共用一個迴圈，一秒約 30 張；分頁切走就停，金條捲出畫面就不算金條。關掉動態效果的手機只畫一張、不飄金粉
         const GL = { raf: 0, last: 0, lq: 0, t: 0, see: true, dust: [], cv: null, W: 0, H: 0, img: null, ramp: null };
         function goldRamp() {   // 深金 → 亮金 → 白光，256 階
             if (GL.ramp) return GL.ramp;
@@ -784,7 +738,6 @@
             }
             x.putImageData(img, 0, 0);
         }
-        function newDust(top) { return { x: Math.random() * GL.W, y: top ? -6 : Math.random() * GL.H, r: .8 + Math.random() * 1.9, vy: 9 + Math.random() * 20, sw: Math.random() * 7, sp: .5 + Math.random() * 1.2, tw: 2 + Math.random() * 4, life: 0 }; }
         function sizeDust() {   // 手機網址列伸縮會一直觸發 resize：變寬、變高才重設，不然會閃
             if (!GL.cv || (innerWidth === GL.W && innerHeight <= GL.H)) return;
             GL.W = innerWidth; GL.H = Math.max(innerHeight, GL.H); const k = Math.min(1.5, devicePixelRatio || 1);
@@ -795,10 +748,9 @@
             x.setTransform(GL.k, 0, 0, GL.k, 0, 0); x.clearRect(0, 0, GL.W, GL.H);
             for (let i = GL.dust.length - 1; i >= 0; i--) {
                 const p = GL.dust[i];
-                if (p.life) { p.life -= dt; p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.life <= 0) { GL.dust.splice(i, 1); continue; } }
-                else { p.sw += p.sp * dt; p.x += Math.sin(p.sw) * 10 * dt; p.y += p.vy * dt; if (p.y > GL.H + 6) { GL.dust[i] = newDust(true); continue; } }
+                p.life -= dt; p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.life <= 0) { GL.dust.splice(i, 1); continue; }
                 const fl = .5 + .5 * Math.sin(GL.t * p.tw + p.sw * 3);   // 轉到亮面才閃
-                x.globalAlpha = (p.life ? Math.min(1, p.life * 2) : 1) * (.35 + .65 * fl);
+                x.globalAlpha = Math.min(1, p.life * 2) * (.35 + .65 * fl);
                 x.fillStyle = fl > .8 ? '#fffbe2' : night ? '#f2c65a' : '#b9801a';
                 x.beginPath(); x.ellipse(p.x, p.y, p.r * (.35 + .65 * fl), p.r, .6, 0, 7); x.fill();
             }
@@ -806,14 +758,14 @@
         }
         function goldFrame(now) {
             GL.raf = requestAnimationFrame(goldFrame);
-            // 保險：畫面一秒掉到 25 張以下，背景先縮小畫，還是不行就停住不流（留最後一張）
+            // 保險：畫面一秒掉到 25 張以下，背景的粒子先剩一半，還是不行就停住不流（留最後一張）
             if (now - GL.last > 1000) { FLOW.n = 0; }
-            if (!FLOW.n++) FLOW.n0 = now; else if (FLOW.n > 60) { if (now - FLOW.n0 > 2400 && FLOW.scale) FLOW.scale = FLOW.scale > .6 ? .55 : 0; FLOW.n = 0; }
-            if (now - GL.last < 40) return;
+            if (!FLOW.n++) FLOW.n0 = now; else if (FLOW.n > 60) { if (now - FLOW.n0 > 2400 && FLOW.scale) FLOW.scale = FLOW.scale > .6 ? .5 : 0; FLOW.n = 0; }
+            if (now - GL.last < 30) return;
             const dt = Math.min(.08, (now - GL.last) / 1000); GL.last = now; GL.t += dt;
             if (GL.see && now - GL.lq > 66) { GL.lq = now; drawLiquid(GL.t); }
-            if (FLOW.scale && now - FLOW.at > 48) { FLOW.at = now; flowDraw(GL.t); }
-            drawDust(dt);
+            flowDraw(GL.t);
+            if (GL.dust.length || GL.dirty) { drawDust(dt); GL.dirty = GL.dust.length > 0; }
         }
         function goldLive(on, still) {
             cancelAnimationFrame(GL.raf); GL.raf = 0;
@@ -821,7 +773,7 @@
             drawLiquid(GL.t);
             if (still) return;
             if (!GL.cv) { GL.cv = document.createElement('canvas'); GL.cv.className = 'gold-dust'; GL.cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(GL.cv); sizeDust(); }
-            GL.dust = Array.from({ length: 36 }, () => newDust(false));
+            GL.dust = [];
             GL.last = performance.now(); if (!document.hidden) GL.raf = requestAnimationFrame(goldFrame);
         }
         addEventListener('resize', sizeDust);
