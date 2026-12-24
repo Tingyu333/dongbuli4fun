@@ -457,7 +457,16 @@
     if (!im || !im.width || !(N.snow > 0)) return im; const id = key + '|' + N.snow; if (vehMemo.has(id)) return vehMemo.get(id);
     const W = im.width, H = im.height, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const I = x.getImageData(0, 0, W, H), d = I.data, o = Uint8ClampedArray.from(d), S = N.snow, seed = key.length * 7 + key.charCodeAt(0) + key.charCodeAt(key.length - 1);
     const on = (a, b) => a >= 0 && b >= 0 && a < W && b < H && o[(b * W + a) * 4 + 3] > 200, dark = (a, b) => { const k = (b * W + a) * 4, l = lum([o[k], o[k + 1], o[k + 2]]); return l < 46 || (o[k + 2] > o[k] + 22 && o[k + 1] > o[k] && (l > 130 ? l < 215 : /^(yacht|show|sail|camper)/.test(key))); }, m = new Uint8Array(W * H);   // dark：玻璃、輪子
-    for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) { if (!on(a, b)) continue;
+    const car = /^(sedan|jeep|camper|classic|sport|super)/.test(key), bike = /^(bike|moto)/.test(key);
+    const navy = (a, b) => { const k = (b * W + a) * 4, e = o[k + 2] - o[k]; return e > 12 && e < 50 && o[k + 1] > o[k] && lum([o[k], o[k + 1], o[k + 2]]) < 110; };   // 深色玻璃（藍色的車比較藍，不算）
+    // 汽車：車頂、引擎蓋、車尾各一整片，車身的顏色留一圈，玻璃旁邊也讓開；腳踏車、機車：只有坐墊、龍頭一小條（隨機灑的話深色車會像乳牛，2026-12-24）
+    const gap = (a, b, n) => { for (let v = -n; v <= n; v++) for (let u = -n; u <= n; u++) if (u * u + v * v <= n * n + 1 && !on(a + u, b + v)) return true; return false; };
+    let bx0 = W, bx1 = 0, by0 = H, by1 = 0, rowW = []; if (bike) for (let b = 0; b < H; b++) { let l = W, q = -1; for (let a = 0; a < W; a++) if (on(a, b)) { l = Math.min(l, a); q = a; } rowW.push(q < 0 ? 0 : q - l + 1); if (q >= 0) { bx0 = Math.min(bx0, l); bx1 = Math.max(bx1, q); by0 = Math.min(by0, b); by1 = b; } }
+    if (bike) { const cx = Math.round((bx0 + bx1) / 2), h = by1 - by0, bar = rowW.reduce((t, w, b) => b > by0 + h * .4 && w > rowW[t] ? b : t, Math.round(by0 + h * .4));
+      for (let b = Math.round(by0 + h * .2); b <= by0 + h * (S < 1 ? .32 : .44); b++) for (let a = cx - 1; a <= cx + 1; a++) if (on(a, b) && (on(a - 1, b) && on(a + 1, b) || a === cx)) m[b * W + a] = 2;
+      if (S >= 1) for (let a = cx - 2; a <= cx + 2; a++) if (on(a, bar)) m[bar * W + a] = 1; }
+    else if (car) { for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) if (on(a, b) && !dark(a, b) && !navy(a, b) && !gap(a, b, S < 1 ? 3 : 2) && ![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => dark(a + u, b + v) && lum([0, 1, 2].map(q => o[((b + v) * W + a + u) * 4 + q])) > 46)) m[b * W + a] = S < 1 ? 1 : 2; }
+    else for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) { if (!on(a, b)) continue;
       if (tall) { let t = 0; while (t < 3 && on(a, b - t)) t++; if (t < (S < 1 ? 2 : 3)) { let n = 1; while (n < 6 && on(a, b + n)) n++; if (n >= 5) m[b * W + a] = 1; } continue; }
       if (dark(a, b)) continue; const big = Math.min(W, H) > 13, rim = !on(a - 1, b) || !on(a + 1, b) || !on(a, b + 1) || (big && !on(a, b - 1)), n = vn(a, b, 5, seed) * .6 + vn(a, b, 11, seed + 7) * .4; if (!rim && n > (S < 1 ? .58 : .4)) m[b * W + a] = n > (S < 1 ? .68 : .47) ? 2 : 1; }
     for (let b = 0; b < H; b++) for (let a = 0; a < W; a++) { const k = b * W + a; if (!m[k]) continue; const low = !(b + 1 < H && m[k + W]), top = !(b && m[k - W]), v = hex(low ? SNOW.s : top ? SNOW.w : SNOW.m), L = q => lum([o[q * 4], o[q * 4 + 1], o[q * 4 + 2]]), seam = Math.max(L(k - 1), L(k + 1), L(k - W), L(k + W)) - L(k) > 26, t = tall ? 1 : seam ? .35 : m[k] > 1 ? .94 : .55;   // 中間厚、邊緣薄，接縫和線條透出來（整塊同一種白會像蓋白布、像乳牛）

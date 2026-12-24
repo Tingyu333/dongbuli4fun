@@ -31,15 +31,15 @@
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/xiaodao-rules.js?v=20261223d"></script>
-    <script src="assets/xiaodao-nature.js?v=20261224z"></script>
+    <script src="assets/xiaodao-nature.js?v=20261225a"></script>
     <script src="assets/xiaodao-draw.js?v=20261223d"></script>
-    <script src="assets/xiaodao-fx.js?v=20261224y"></script>
+    <script src="assets/xiaodao-fx.js?v=20261225a"></script>
     <script src="assets/xiaodao-room.js?v=20261223d"></script>
     <script src="assets/xiaodao-staff.js?v=20261217o"></script>
     <script src="assets/xiaodao-pets.js?v=20261223a"></script>
     <script src="assets/xiaodao-iso.js?v=20261223d"></script>
     <script src="assets/xiaodao-share.js?v=20261222f"></script>
-    <script src="assets/xiaodao-door.js?v=20261224y"></script>
+    <script src="assets/xiaodao-door.js?v=20261225a"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
@@ -1699,7 +1699,7 @@
             }
             if (NATURE2_ON) { document.addEventListener('visibilitychange', () => { if (!document.hidden) { doorWxTick(); return; } if (rainI) rainI.fx.run(false); if (doorWx && doorWx.rain) { doorWx.rain.run(false); doorWx.anims.forEach(q => q.pause()); } }); if (window.IntersectionObserver) { const io = new IntersectionObserver(es => es.forEach(e => { snowVis[e.target.id] = e.isIntersecting; })); io.observe($('view')); io.observe($('dStage')); } }
             // ----- 小動物（2026-12-24，開關 NATURE2_ON；畫法、動作在 assets/xiaodao-critters.js，開關開著、今天有動物才載）-----
-            const CRIT_VER = '20261224b'; let critJs = null, isleC = null, isleCKey = null, doorC = null, doorCT = 0;
+            const CRIT_VER = '20261225a'; let critJs = null, isleC = null, isleCKey = null, doorC = null, doorCT = 0;
             function critLoad() { if (window.XiaodaoCritters) return true; if (!critJs) { critJs = document.createElement('script'); critJs.src = 'assets/xiaodao-critters.js?v=' + CRIT_VER; critJs.onload = () => { if (doorOn) renderDoor(); else draw(); }; critJs.onerror = () => { critJs.remove(); setTimeout(() => { critJs = null; }, 20000); }; document.head.appendChild(critJs); } return false; }
             function isleCrit(night) {
                 const N = nature(); if (!N || !out || !N.critters.length || !critLoad()) { isleC = null; return; }
