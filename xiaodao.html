@@ -30,7 +30,7 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261224d"></script>
+    <script src="assets/xiaodao-rules.js?v=20261224e"></script>
     <script src="assets/xiaodao-nature.js?v=20261225a"></script>
     <script src="assets/xiaodao-draw.js?v=20261223d"></script>
     <script src="assets/xiaodao-fx.js?v=20261225a"></script>
@@ -2717,7 +2717,7 @@
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20261224e', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20261224f', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {
@@ -3405,7 +3405,7 @@
                         return `<div class="row"><div class="thumb c">${clIco(k, c)}</div>
                             <div class="info"><p class="nm">${f.name}${have ? `<span class="sm" style="margin-left:6px">有 ${have}</span>` : ''}</p><p class="sm">${f.season ? X.SEASONS[f.season].name + '限定・' : ''}${f.tier}${f.note ? '・' + f.note : ''}${can ? '' : '・' + fmt(f.price)}</p>
                             <p class="sm">${f.colors.length > 1 ? `<span class="cdots">${f.colors.map((cc, j) => `<button type="button" class="${j === c ? 'on' : ''}" style="background:${cc.sw}" data-ck="${k}" data-cc="${j}" aria-label="${cc.n}"></button>`).join('')}</span> ` : ''}${f.colors[c].n}</p></div>
-                            ${MIRROR_ON ? '<div class="acts">' : ''}<button type="button" class="buy" data-buyc="${k}" ${can ? '' : 'disabled'}>${can ? `${have ? '再買' : '買'}<br>${fmt(f.price)}` : '錢包不夠'}</button>${MIRROR_ON ? `<button type="button" class="buy ghost" data-try="${k}">試穿</button></div>` : ''}</div>`;
+                            ${MIRROR_ON ? '<div class="acts">' : ''}<button type="button" class="buy${MIRROR_ON && have ? ' ghost' : ''}" data-buyc="${k}" ${can ? '' : 'disabled'}>${can ? `${have ? '再買' : '買'}<br>${fmt(f.price)}` : '錢包不夠'}</button>${MIRROR_ON ? `<button type="button" class="buy${have ? '' : ' ghost'}" data-try="${k}">試穿</button></div>` : ''}</div>`;
                     }).join('') + LEGAL;
                     body.querySelectorAll('[data-ccat]').forEach(b => b.onclick = () => { ccat = b.dataset.ccat; renderSheet(); });
                     body.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { ccol[b.dataset.ck] = +b.dataset.cc; renderSheet(); });
