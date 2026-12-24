@@ -27,7 +27,7 @@ X.MIRROR_KEYS.filter(k => !wait.includes(k)).forEach(k => { const f = X.CLOTH[k]
 ok('每件衣服都有位置', X.CLOTH_KEYS.concat(X.MIRROR_KEYS).every(k => ['set', 'up', 'low'].includes(X.partOf(k))) && X.MIRROR_KEYS.every(k => X.partOf(k) === 'set'));
 ok('畫的代號：學院風百褶裙、團服只有長褲、滑下來', J(X.drawOf(['idol3', 2, 1])) === '["idol3b",2,0]' && !X.CLOTH.idol7.ways && J(X.drawOf(['idol7', 4])) === '["idol7",4,0]' && J(X.drawOf(['fit5', 1, 1])) === '["fit5",1,1]' && J(X.drawOf(['idol3', 0])) === '["idol3",0,0]');
 
-const accArt = { ...A.BODY_ACC, ...A.HEAD_ACC }, noArt = X.ACC_KEYS.filter(k => !accArt[k]);   // 配件：一樣，小人檔有了才比
+const accArt = { ...A.BODY_ACC, ...A.ACC }, noArt = X.ACC_KEYS.filter(k => !accArt[k]);   // 配件：一樣，小人檔有了才比
 X.ACC_KEYS.filter(k => accArt[k]).forEach(k => ok(`配件 ${k} 位置、名字、說明、顏色一樣`, J([accArt[k].slot, accArt[k].name, accArt[k].note, accArt[k].colors.map(c => [c.n, c.sw])]) === J([X.ACC[k].slot, X.ACC[k].name, X.ACC[k].note, X.ACC[k].colors.map(c => [c.n, c.sw])])));
 ok('配件 25 樣，小人檔沒有多出來的', X.ACC_KEYS.length === 25 && Object.keys(accArt).every(k => X.ACC[k]) && X.ACC_SLOTS.length === 7 && X.ACC_KEYS.every(k => X.ACC_SLOTS.includes(X.ACC[k].slot)));
 const tierOf = p => p >= 60000 ? '特別款' : p >= 20000 ? '豪華' : p >= 2000 ? '高級' : '平價';

@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：9c9dadfb78（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '9c9dadfb78';
+// 版本：6db18d371a（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '6db18d371a';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -911,7 +911,7 @@ var XIAODAO_RULES_VER = '9c9dadfb78';
   };
   const MIRROR_KEYS = Object.keys(MIRROR_CLOTH); MIRROR_KEYS.forEach(k => { CLOTH[k] = Object.assign({ mirror: 1, part: 'set', closed: 1, price: MIRROR_PRICE[k] }, MIRROR_CLOTH[k]); CLOTH[k].colors.forEach(c => { if (!c.d) { c.d = [475, 145, 24, 28]; c.noIco = 1; } }); });
   // ---------- 配件（2026-12-24）：圍巾、包包、手上的、帽子、髮飾、眼鏡、耳環，一格戴一樣 ----------
-  // 名字、說明、顏色跟小人檔的 BODY_ACC、HEAD_ACC 一樣（mirror_test.mjs 會比）；價錢在上面 MIRROR_PRICE。沒開放看 LOOK.closed，不另外開關
+  // 名字、說明、顏色跟小人檔的 BODY_ACC、ACC 一樣（mirror_test.mjs 會比）；價錢在上面 MIRROR_PRICE。沒開放看 LOOK.closed，不另外開關
   // 買一次就有：一個顏色算一件，有了不能再買；賣回一半；算進身價（衣服那一類）；不放衣櫃、不佔衣服 300 件
   // 存檔：買過的只有一筆 { id: 'accs', key: 'accs', own: ['hat1.0', 'sc1.2'] }（代號.第幾色，照買的順序）；戴著的在 me.acc、掛起來的在 mylook.acc：{ neck: ['sc1', 2], hat: ['hat1', 0] }，沒戴就不寫，整個沒戴連 acc 都沒有。
   //   hat: ['off'] 是把衣服附的帽子拿下來，不用買。帽子和髮飾可以都記著，畫的時候帽子優先
@@ -921,7 +921,7 @@ var XIAODAO_RULES_VER = '9c9dadfb78';
     sc3: { slot: 'neck', name: '阿嬤的超長圍巾', tier: '平價', note: '阿嬤邊看連續劇邊織，那齣還沒演完', colors: [{ n: '紅黃綠', sw: '#cc4a3c' }, { n: '藍紫', sw: '#4a6aa0' }, { n: '咖啡橘', sw: '#6b4a3a' }] },
     bg1: { slot: 'bag', name: '側背小包', tier: '高級', note: '只放得下手機和一張過期的折價券', colors: [{ n: '焦糖', sw: '#8a5636' }, { n: '黑', sw: '#3f434f' }, { n: '酒紅', sw: '#a8323a' }] },
     bg2: { slot: 'bag', name: '帆布托特包', tier: '平價', note: '為了環保買的，這是第七個', colors: [{ n: '米白', sw: '#ece2cc' }, { n: '藏青', sw: '#4a5a80' }, { n: '豆綠', sw: '#5f7a5a' }] },
-    bg3: { slot: 'bag', name: '上班電腦包', tier: '高級', note: '旁邊掛的平安符，求的是準時下班', colors: [{ n: '黑', sw: '#3f434f' }, { n: '深灰', sw: '#6b7082' }, { n: '深咖啡', sw: '#6b4d3a' }] },   // 色塊先抓的，等小人檔的新圖對一次
+    bg3: { slot: 'bag', name: '上班電腦包', tier: '高級', note: '旁邊掛的平安符，求的是準時下班', colors: [{ n: '黑', sw: '#3f434f' }, { n: '深灰', sw: '#666b79' }, { n: '深咖啡', sw: '#694734' }] },
     bg5: { slot: 'bag', name: '霹靂腰包', tier: '平價', note: '以前是阿伯在用，現在叫復古', colors: [{ n: '紅', sw: '#cf4a3c' }, { n: '寶藍', sw: '#3f62b0' }, { n: '芥末黃', sw: '#e0a83c' }] },
     bg4: { slot: 'hand', name: '市場塑膠袋', tier: '平價', note: '老闆送的。蔥也是老闆送的', colors: [{ n: '紅白', sw: '#d8433a' }, { n: '藍白', sw: '#3f78c0' }, { n: '綠白', sw: '#3f9a66' }] },
     um1: { slot: 'hand', name: '長柄雨傘', tier: '平價', note: '有帶就不下雨，沒帶那天剛好颱風', colors: [{ n: '藏青', sw: '#3f5a8a' }, { n: '透明', sw: '#a9bcc8' }, { n: '芥末黃', sw: '#c8a23c' }] },
