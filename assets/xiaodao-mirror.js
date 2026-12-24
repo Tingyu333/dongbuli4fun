@@ -194,9 +194,9 @@
   const leave = () => { if (going) return; going = 1; back1(shut); };
   const key = e => { if (e.key === 'Escape' && el && !e.isComposing) { e.preventDefault(); if (ask) ask.done(), history.back(); else leave(); } };
   function shut() {
-    if (!el) return; if (ask) ask.done(); const tried = tryW ? '試穿的放回架上了' : tryA ? '試戴的放回架上了' : '', m = X.meOf(S()), p = m && face(m, m.wear), c = p && have(p); clearTimeout(armT); clearTimeout(idT); queue = []; warm = []; last.clear(); document.removeEventListener('keydown', key); document.documentElement.classList.remove('mir-on'); el.remove(); el = null; const h = host; host = null; const g = document.createElement('div'); g.style.cssText = 'position:fixed;inset:0;z-index:62'; document.body.appendChild(g); setTimeout(() => g.remove(), 450);   // 連點「照好了」：第二下不要按到底下的「會員・我」「擺放」
+    if (!el) return; if (ask) ask.done(); const tried = tryW ? '試穿的放回架上了' : tryA ? '試戴的放回架上了' : '', m = X.meOf(S()), p = m && face(m, m.wear), c = p && have(p); clearTimeout(armT); clearTimeout(idT); queue = []; warm = []; last.clear(); document.removeEventListener('keydown', key); document.documentElement.classList.remove('mir-on'); el.remove(); el = null; const h = host; host = null; const g = document.createElement('div'); g.style.cssText = 'position:fixed;inset:0;z-index:62'; document.body.appendChild(g);   // 連點「照好了」：第二下不要按到底下的「會員・我」「擺放」。房間畫完那一格才開始算 0.45 秒，慢的手機才擋得住
    
-    h.closed(c ? c.toDataURL() : '', touched); if (p && !c) { queue.push({ p, fn: q => h.face(q.toDataURL()) }); pump(); } setTimeout(() => { if (!el && !fly.size) stop(); }, 20000); if (tried) h.toast(tried);
+    try { h.closed(c ? c.toDataURL() : '', touched); } finally { requestAnimationFrame(() => setTimeout(() => g.remove(), 450)); setTimeout(() => g.remove(), 3000); } if (p && !c) { queue.push({ p, fn: q => h.face(q.toDataURL()) }); pump(); } setTimeout(() => { if (!el && !fly.size) stop(); }, 20000); if (tried) h.toast(tried);
   }
   function open(h, o = {}) {
     if (el) return; host = h; css(); first = !X.meOf(S()); if (first) tab = 'hair'; else if (o.try) tab = 'cloth'; src = 'mine'; typ = 'all'; tryW = tryA = null; dir = sit = arm = lock = going = 0; undo = []; focus = null; touched = bad = false;
