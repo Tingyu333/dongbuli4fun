@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：46786f0393（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '46786f0393';
+// 版本：f0c4387a4a（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'f0c4387a4a';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -889,7 +889,7 @@ var XIAODAO_RULES_VER = '46786f0393';
     idol3: { name: '學院風外套', cat: '平常出門', tier: '高級', note: '論文寫了零頁，停車位找了一小時', ways: ['長褲', '百褶裙'], draw: ['idol3', 'idol3b'], notes: ['論文寫了零頁，停車位找了一小時', '轉圈很好看，轉完要扶牆'], shape: 'suit', colors: [{ n: '海軍藍', sw: '#46557c' }, { n: '墨綠', sw: '#476b5c' }, { n: '酒紅', sw: '#87404c' }] },
     bold3: { name: '緞面襯衫開三顆釦', cat: '上台、上鏡頭', tier: '高級', note: '開三顆釦是造型，第四顆是真的掉了', shape: 'suit', colors: [{ n: '墨綠配奶白', sw: '#2f6a58' }, { n: '寶藍配黑', sw: '#3f5fb0' }, { n: '紫配淺灰', sw: '#5c4a86' }] },
     idol1: { name: '亮片短外套', cat: '上台、上鏡頭', tier: '高級', note: '亮片是手工黏的，掉了請自己撿', shape: 'suit', colors: [{ n: '珍珠白', sw: '#ece7ee' }, { n: '夜藍', sw: '#4a5688' }, { n: '玫瑰', sw: '#c2566e' }] },
-    idol7: { name: '樓頂練習室團服', cat: '上台、上鏡頭', tier: '豪華', note: '五個人穿才會發光。一個人穿，像走丟的儀隊', shape: 'suit', colors: [{ n: '粉紅', sw: '#e0708a' }, { n: '天藍', sw: '#5f8fd0' }, { n: '紫', sw: '#7a6ec0' }, { n: '綠', sw: '#3fa088' }, { n: '紅', sw: '#cc4242' }] },   // 短褲版先不上架（2026-12-24，靴子要重畫）：畫好把這三個放回來 ways: ['長褲', '短褲'], draw: ['idol7', 'idol7f'], notes: ['五個人穿才會發光。一個人穿，像走丟的儀隊', '樓頂沒有冷氣，褲子先剪短了。靴子忘了剪']
+    idol7: { name: '樓頂練習室團服', cat: '上台、上鏡頭', tier: '豪華', note: '五個人穿才會發光。一個人穿，像走丟的儀隊', ways: ['長褲', '短褲'], draw: ['idol7', 'idol7f'], notes: ['五個人穿才會發光。一個人穿，像走丟的儀隊', '樓頂沒有冷氣，褲子先剪短了。靴子忘了剪'], shape: 'suit', colors: [{ n: '粉紅', sw: '#e0708a' }, { n: '天藍', sw: '#5f8fd0' }, { n: '紫', sw: '#7a6ec0' }, { n: '綠', sw: '#3fa088' }, { n: '紅', sw: '#cc4242' }] },
     idol5: { name: '亮面短皮衣', cat: '上台、上鏡頭', tier: '豪華', note: '很帥，也很熱。帥的人不能喊熱', shape: 'suit', colors: [{ n: '黑', sw: '#4c5160' }, { n: '酒紅', sw: '#8a3a44' }, { n: '奶油', sw: '#e4d8c2' }] },
     fit4: { name: '單袖亮片短裙', cat: '上台、上鏡頭', tier: '豪華', note: '另一隻袖子還在趕工，先上台再說', shape: 'dress', colors: [{ n: '銀', sw: '#959fb8' }, { n: '寶藍', sw: '#3f5fb0' }, { n: '玫紅配黑', sw: '#d2486e' }] },
     bold4: { name: '流蘇亮片短洋裝', cat: '上台、上鏡頭', tier: '豪華', note: '音樂一下，旁邊的人請退後兩步。流蘇會打人', shape: 'dress', colors: [{ n: '金', sw: '#c08a1e' }, { n: '黑銀', sw: '#474b58' }, { n: '桃紅', sw: '#c8508e' }] },
@@ -918,7 +918,7 @@ var XIAODAO_RULES_VER = '46786f0393';
     sc3: { slot: 'neck', name: '阿嬤的超長圍巾', tier: '平價', note: '阿嬤邊看連續劇邊織，那齣還沒演完', colors: [{ n: '紅黃綠', sw: '#cc4a3c' }, { n: '藍紫', sw: '#4a6aa0' }, { n: '咖啡橘', sw: '#6b4a3a' }] },
     bg1: { slot: 'bag', name: '側背小包', tier: '高級', note: '只放得下手機和一張過期的折價券', colors: [{ n: '焦糖', sw: '#8a5636' }, { n: '黑', sw: '#3f434f' }, { n: '酒紅', sw: '#a8323a' }] },
     bg2: { slot: 'bag', name: '帆布托特包', tier: '平價', note: '為了環保買的，這是第七個', colors: [{ n: '米白', sw: '#ece2cc' }, { n: '藏青', sw: '#4a5a80' }, { n: '豆綠', sw: '#5f7a5a' }] },
-    bg3: { slot: 'bag', name: '上班電腦包', tier: '高級', note: '旁邊掛的平安符，求的是準時下班', colors: [{ n: '黑', sw: '#3f434f' }, { n: '深灰', sw: '#666b79' }, { n: '深咖啡', sw: '#694734' }] },
+    bg3: { slot: 'bag', name: '上班電腦包', tier: '高級', note: '包包上掛著平安符，求的是準時下班', colors: [{ n: '黑', sw: '#3f434f' }, { n: '深灰', sw: '#666b79' }, { n: '深咖啡', sw: '#694734' }] },
     bg5: { slot: 'bag', name: '霹靂腰包', tier: '平價', note: '以前是阿伯在用，現在叫復古', colors: [{ n: '紅', sw: '#cf4a3c' }, { n: '寶藍', sw: '#3f62b0' }, { n: '芥末黃', sw: '#e0a83c' }] },
     bg4: { slot: 'hand', name: '市場塑膠袋', tier: '平價', note: '老闆送的。蔥也是老闆送的', colors: [{ n: '紅白', sw: '#d8433a' }, { n: '藍白', sw: '#3f78c0' }, { n: '綠白', sw: '#3f9a66' }] },
     um1: { slot: 'hand', name: '長柄雨傘', tier: '平價', note: '有帶就不下雨，沒帶那天剛好颱風', colors: [{ n: '藏青', sw: '#3f5a8a' }, { n: '透明', sw: '#a9bcc8' }, { n: '芥末黃', sw: '#c8a23c' }] },
