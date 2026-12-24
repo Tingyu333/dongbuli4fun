@@ -409,6 +409,7 @@
         /* 提示紙條：長的字換行，不要超出螢幕（新手試玩 2026-12-01：倉庫、扭蛋的說明左右被切掉） */
         .staffbub { position: fixed; z-index: 60; pointer-events: none; display: flex; gap: 9px; align-items: center; max-width: min(290px, calc(100vw - 88px)); padding: 6px 11px 7px 6px; background: rgb(var(--wabi-bg)); color: rgb(var(--wabi-text)); border: 1px solid rgb(var(--wabi-accent) / .55); border-radius: 10px; box-shadow: 0 3px 10px rgb(0 0 0 / .14); font-size: 13px; line-height: 1.6; letter-spacing: .04em; }
         .staffbub.petb img { width: 44px; height: 44px; object-fit: contain; }
+        @media (max-width: 350px) { .staffbub.meb img { width: 44px; height: 44px; image-rendering: auto; } }   /* 自己的小人：小手機的大頭照縮小，話才不會折成三行 */
         .staffbub .ptag { flex: none; pointer-events: auto; min-width: 44px; min-height: 44px; margin: -6px -8px -6px 0; padding: 0 6px; border: 0; background: none; font: 500 11px 'Noto Sans TC', sans-serif; letter-spacing: .1em; color: rgb(var(--wabi-accent)); text-decoration: underline; text-underline-offset: 3px; }
         .thumb.p { background: #e9e1d2; height: 62px; } .thumb.p img { max-width: 60px; max-height: 60px; }
         .pthead { display: flex; gap: 12px; align-items: center; margin: 12px 0 4px; } .pthead img { flex: none; width: 66px; height: 66px; image-rendering: pixelated; background: rgb(var(--wabi-sub) / .35); border-radius: 8px; } .pthead p { margin: 0; }
@@ -2706,14 +2707,14 @@
                 if (!A || !window.XiaodaoMe) { if (!meP) meP = (async () => { if (!A) await mirJs('xiaodao-avatar'); if (!window.XiaodaoMe) await mirJs('xiaodao-me'); })().then(() => { if (roomOn && rmode === 'view') renderRoom(); }, () => { meP = null; }); return null; }
                 return { who: { hs: m.hs, hair: A.HAIRS[m.hair], skin: A.SKINS[m.skin], iris: m.iris, eye: m.eye, glam: m.glam, lip: m.lip, face: m.face || 'f', acc: m.acc || {} }, wear: m.wear.set ? { set: X.drawOf(m.wear.set) } : m.wear, items: S.items, visit: !!VISIT, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, mirrorAt: meMirrorAt, keep: meW };
             }
-            const meName = () => VISIT ? esc(VISIT.name || '島主') : '我', meSay = w => staffBubble(w, meName(), XiaodaoMe.talk(w));
+            const meName = () => VISIT ? esc(VISIT.name || '島主') : '我', meSay = w => staffBubble(w, meName(), XiaodaoMe.wrap(XiaodaoMe.talk(w)));
             const faceOf = (w, mood) => w.me ? XiaodaoMe.face(w.who, w.bed ? XiaodaoMe.sleepWear(w.items, w.wear) : w.wear, w.bed ? 'close' : mood) : XiaodaoStaff.portrait(w.key, w.c, 1, mood);   // 自己的小人睡著：閉著眼、穿睡衣
             function koiStop() { clearTimeout(koiT); cancelAnimationFrame(koiR); koiT = koiR = 0; }
             function koiNext() { koiT = setTimeout(() => { koiT = 0; koiR = requestAnimationFrame(koiFrame); }, roomStaff && roomOn ? 90 : 120); }
             function koiFrame(now) { koiR = 0; if (document.hidden || mirOn) return; let any = false;
                 if (roomStaff && roomOn && koiVis.rcv) { const cx = rcv.getContext('2d'); roomStaff.frame(cx, now / 1000, roomKoi ? () => RI.koiFrame(roomKoi, cx, now / 1000) : null); any = true;
                     const hi = (roomStaff.pets || []).find(w => w.bubble && !w.said); if (hi) { hi.said = true; petBubble(hi, VISIT ? '你是誰！沒關係！歡迎！' : hi.bubble); }   // 黃狗跑到門口打招呼
-                    const mw = roomStaff.me && roomStaff.me[0]; if (mw && !mw.said && !bubW) { mw.said = true; staffBubble(mw, meName(), mw.bubble); } }   // 朋友來作客：島主的小人揮手的時候講一句
+                    const mw = roomStaff.me && roomStaff.me[0]; if (mw && !mw.said && !bubW) { mw.said = true; staffBubble(mw, meName(), XiaodaoMe.wrap(mw.bubble)); } }   // 朋友來作客：島主的小人揮手的時候講一句
                 else if (roomKoi && roomOn && koiVis.rcv) { RI.koiFrame(roomKoi, rcv.getContext('2d'), now / 1000); any = true; }
                 if (doorKoi && doorOn && koiVis.dcv) { XiaodaoDoor.koiFrame(doorKoi, $('dcv').getContext('2d'), now / 1000); any = true; }
                 if (any) koiNext(); }
@@ -2759,7 +2760,7 @@
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20261224q', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20261224r', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {
@@ -3204,7 +3205,7 @@
                 let el = $('staffBub'); clearTimeout(bubT); bubM.forEach(clearTimeout); bubM = []; cancelAnimationFrame(bubW && bubW.raf || 0);
                 if (!w) { if (el) el.hidden = true; bubW = null; return; }
                 if (!el) { el = document.createElement('div'); el.id = 'staffBub'; el.className = 'staffbub'; document.body.appendChild(el); }
-                el.classList.toggle('petb', !!pt);
+                el.classList.toggle('petb', !!pt); el.classList.toggle('meb', !!w.me);
                 el.innerHTML = `<img alt="" src="${pt ? XiaodaoPets.portrait(w.key, 2) : faceOf(w, 'smile')}"><div><b>${pt ? esc(name) : name}</b>${line}</div>${pt && !VISIT ? '<button type="button" class="ptag">名牌</button>' : w.me && !VISIT ? '<button type="button" class="ptag">照鏡子</button>' : ''}`; el.hidden = false; bubW = { w };
                 if (!pt) { const im = el.querySelector('img'), face = (ms, mood) => bubM.push(setTimeout(() => { im.src = faceOf(w, mood); }, ms)); face(1500, 'normal'); face(2300, 'close'); face(2450, 'normal'); }   // 雇員的大頭照（2026-12-23）：講話時開口笑，講完閉上嘴、眨一下眼
                 if ((pt || w.me) && !VISIT) el.querySelector('.ptag').onclick = () => { staffBubble(); if (pt) openPet(pt.id); else openMirror(); };

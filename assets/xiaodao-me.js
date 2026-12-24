@@ -6,8 +6,8 @@
   const X = root.XiaodaoRules || {};
   const MIN = 60e3, HOUR = 3600e3;
   const SAY = {
-    wave: ['你好，我就是你，只是比較閒', '頭髮今天很聽話。難得', '我剛剛是要去拿什麼', '繞了一圈，家裡沒有變大', '這件很貴，坐下來要小心'],   // 自己家、走路或站著。頭髮那句：戴帽子、布偶裝、麋鹿睡衣跳過；很貴那句：身上有 $20,000 以上的衣服才講
-    guest: ['我沒有在等你，只是剛好站在這裡', '你來得剛好，我剛換好衣服', '你是來看我，還是來看家具'],   // 朋友來作客、走路或站著
+    wave: ['你好，我就是你，|只是比較閒', '頭髮今天很聽話。難得', '我剛剛是要去拿什麼', '繞了一圈，家裡沒有變大', '這件很貴，坐下來要小心'],   // 自己家、走路或站著。頭髮那句：戴帽子、布偶裝、麋鹿睡衣跳過；很貴那句：身上有 $20,000 以上的衣服才講
+    guest: ['我沒有在等你，|只是剛好站在這裡', '你來得剛好，我剛換好衣服', '你是來看我，還是來看家具'],   // 朋友來作客、走路或站著
     tea: ['這杯是早上泡的。現在幾點了', '很燙。可是已經喝下去了'],
     phone: ['再滑一下就好。這句是一小時前說的', '在看別人的島，看完有點累'],
     pet: ['牠沒有過來，是我過去的', '手上都是毛，等一下要裝沒事'],
@@ -189,5 +189,8 @@
   const faces = new Map();
   function face(who, wear, mood = 'smile') { const id = JSON.stringify([who, wear, mood]); if (faces.has(id)) return faces.get(id); const c = root.document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); root.XiaodaoAvatar.portrait(who, wear, mood).forEach(([a, b, q]) => { x.fillStyle = q; x.fillRect(a, b, 1, 1); }); const u = c.toDataURL(); if (faces.size > 24) faces.clear(); faces.set(id, u); return u; }
 
-  root.XiaodaoMe = { SAY, SLEEP, PAJAMA, SEATS, BEDS, PLANTS, enter, next, tap, line, linesOf, mirror, canSleep, sleepWear, hourOf, rich, hatted, spotsOf, fronts, walker, leave, petH, tick, frameOf, talk, face };
+  // 泡泡裡的字：放不下時只在逗號、句號後面換行，| 是先從這裡換
+  const wrap = t => { const b = q => `<span style="display:inline-block">${q}</span>`; return t.split('|').map(p => b((p.match(/[^，。]+[，。]*/g) || [p]).map(b).join(''))).join(''); };
+
+  root.XiaodaoMe = { wrap, SAY, SLEEP, PAJAMA, SEATS, BEDS, PLANTS, enter, next, tap, line, linesOf, mirror, canSleep, sleepWear, hourOf, rich, hatted, spotsOf, fronts, walker, leave, petH, tick, frameOf, talk, face };
 })(typeof window !== 'undefined' ? window : globalThis);
