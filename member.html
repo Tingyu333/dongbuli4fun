@@ -688,24 +688,35 @@
             const b = $('goldBtn'); b.hidden = !ok;
             if (ok) b.innerHTML = `黃金・亮 <b>${on ? '開著' : '關著'}</b><i>${on ? '換回米白紙' : '換上金箔紙'}</i>`;
             $('goldLetterBtn').hidden = !ok;
-            if (ok && on && !letterAsked) {   // 第一次換上：打開恭賀信（?gold 預覽是每個分頁一次）
-                letterAsked = true;
-                let seen = !!lsGet('dongbuli-gold-letter');
-                if (GOLD_PEEK) try { seen = sessionStorage.getItem('dongbuli-gold-letter-peek') === '1'; } catch (e) { }
-                if (!seen) setTimeout(() => openLetter(), 1700);   // 等錢包數字滾完
-            }
+            if (ok && on && !letterAsked) { letterAsked = true; firstLetter(); }
         }
-        // 恭賀信：最賺的那一份工和金額，第一次收到那天就定下來（存 dongbuli-gold-letter），以後再看都一樣
+        // 恭賀信：每個帳號只自動跳一次，換裝置也不會再跳。「看過了」記在店面升級那份的 goldletter（1）：它本來就跟著 LINE 帳號同步、只會變多，不用另外做後端
+        const LETTER_KEY = 'goldletter';
         let letterAsked = false, letterFrom = null;
+        async function firstLetter() {
+            const wait = new Promise(r => setTimeout(r, 1700));   // 等錢包數字滾完
+            if (GOLD_PEEK) { try { if (sessionStorage.getItem('dongbuli-gold-letter-peek') === '1') return; } catch (e) { } await wait; return openLetter(); }
+            if (Wallet.shop.lv[LETTER_KEY]) return;
+            await Line.ready;
+            if (Line.loggedIn) {   // 新裝置手上的錢包可能是舊的：先問帳號看過沒。問不到就這次不跳，下次再說
+                try {
+                    const r = await Line.call({ type: 'walletSync', delta: { money: 0, spent: 0, earned: {}, gongde: { donated: 0, oil: 0, lamps: 0, lit: 0, oils: {} } } });   // 沒有變化，只是讀
+                    if (r.result !== 'success' || !r.wallet || !r.wallet.shop || (r.wallet.shop.lv || {})[LETTER_KEY]) return;
+                } catch (e) { return; }
+            }
+            await wait;
+            if (Wallet.shop.lv[LETTER_KEY] || !document.documentElement.classList.contains('gold')) return;
+            Wallet.setShop({ lv: { [LETTER_KEY]: 1 }, spent: 0 });
+            openLetter();
+        }
         function letterData() {
-            if (!GOLD_PEEK) try { const d = JSON.parse(lsGet('dongbuli-gold-letter') || 'null'); if (d && d.at) return d; } catch (e) { }
             const e = Wallet.stats().earned || {}, k = Object.keys(e).filter(x => LABELS[x] && Number(e[x].total) > 0).sort((a, b) => e[b].total - e[a].total)[0];
-            return { at: Date.now(), k: k || '', total: k ? Math.round(e[k].total) : 0 };
+            return { k: k || '', total: k ? Math.round(e[k].total) : 0 };
         }
         function openLetter() {
             const box = $('goldLetter'); if (!box.hidden) return;
             const d = letterData(), me = Line.loggedIn ? loadMe() : {}, name = Line.loggedIn ? (me.nick || (Line.profile || {}).name || '住戶') : '住戶';
-            if (GOLD_PEEK) { try { sessionStorage.setItem('dongbuli-gold-letter-peek', '1'); } catch (e) { } } else lsSet('dongbuli-gold-letter', JSON.stringify(d));
+            if (GOLD_PEEK) try { sessionStorage.setItem('dongbuli-gold-letter-peek', '1'); } catch (e) { }
             $('glBody').innerHTML = `
                 <p>${esc(name)}　台鑒</p>
                 <p>恭喜。管委會對了三次帳，中間睡著兩次，確認你累計賺過一億。</p>
@@ -1045,7 +1056,7 @@
 
         Wallet.on((type, d) => {
             if (type === 'logout') { try { localStorage.removeItem('dongbuli-me'); } catch (e) { } }
-            if (type === 'login') { pullMe(); pullTitles(); }
+            if (type === 'login') { letterAsked = false; pullMe(); pullTitles(); }
             render();
             if (type === 'login') showToast(d.isNew ? `登入了，這支手機的 ${fmt(d.left)} 存進帳號了` : `歡迎回來，${d.name}`);
             if (type === 'logout') showToast(d && d.expired ? '登入過期了，再登入一次' : '登出了');
