@@ -32,6 +32,11 @@ db.prepare("INSERT INTO kv VALUES ('VISIT_TESTERS', ?, ?) ON CONFLICT (key) DO U
 
 // ===== 1. 隨機 =====
 const dep = (s, T) => s.items.filter(t => T[t.key] && t.in === 'depot'), put = s => s.items.filter(t => R.FURN[t.key] && t.in !== 'depot'), rooms = s => R.floorsOf(s).flatMap(f => f.rooms);
+// 隨便穿：大多穿自己有的，偶爾亂送（沒買的、放錯位置、整套配單件）
+function wearAny(s) {
+  const mine = s.items.filter(t => R.CLOTH[t.key] && t.qty > 0), w = {}; for (let i = int(0, 2); i > 0 && mine.length; i--) { const t = pick(mine); w[maybe(0.95) ? R.partOf(t.key) : 'up'] = [t.key, t.c, ...(maybe(0.3) ? [int(0, 2)] : [])]; }
+  if (w.set && maybe(0.9)) { delete w.up; delete w.low; } if (maybe(0.05)) w[pick(['set', 'up', 'low'])] = pick([['fit1', 0], ['constructor', 0], 'x', ['top1', 99]]); return maybe(0.03) ? pick([null, 5, []]) : w;
+}
 function act(s) {
   const rs = rooms(s), room = rs.length ? pick(rs) : { id: 'x', w: 5, h: 5 }, at = r => ({ x: int(-1, r.w), y: int(-1, r.h), rot: int(0, 3) }), hold = t => R.holders(s, t), u = t => (hold(t).length ? pick(hold(t)).id : 'u1');
   const some = (list, f) => (list.length ? f(pick(list)) : { t: 'rent', k: 'house' });
@@ -45,7 +50,9 @@ function act(s) {
     () => some(put(s), f => ({ t: 'gmove', room: f.in.slice(5), moves: put(s).filter(q => q.in === f.in).slice(0, int(1, 3)).map(q => ({ id: q.id, x: q.at[0] + int(0, 1), y: q.at[1], rot: q.rot })) })),
     () => some(dep(s, R.FURN), f => ({ t: 'sellf', k: f.key, c: f.c })),
     () => ({ t: 'gacha', n: pick([1, 10]) }), () => some(dep(s, R.COLL), c => ({ t: 'casein', k: c.key, uid: u('case'), i: int(0, 8) })), () => ({ t: 'caseout', uid: u('case'), i: int(0, 4) }),
-    () => { const k = pick(R.CLOTH_KEYS); return { t: 'buyc', k, c: int(0, R.CLOTH[k].colors.length - 1) }; }, () => some(dep(s, R.CLOTH), c => ({ t: pick(['sellc', 'wrin', 'wrout']), k: c.key, c: c.c, uid: u('wr') })),
+    ...Array(2).fill(() => { const k = pick(maybe(0.4) ? R.MIRROR_KEYS : R.CLOTH_KEYS); return { t: 'buyc', k, c: int(0, R.CLOTH[k].colors.length - 1) }; }), () => some(dep(s, R.CLOTH), c => ({ t: pick(['sellc', 'wrin', 'wrout']), k: c.key, c: c.c, uid: u('wr') })),
+    ...Array(3).fill(() => ({ t: 'me', hs: pick(R.LOOK.hs.concat('nope')), hair: int(-1, 8), skin: int(0, 3), iris: pick(R.LOOK.iris), eye: pick(R.LOOK.eye), glam: int(0, 1), lip: int(0, 2), wear: wearAny(s) })),   // 照鏡子（2026-12-24）：沒開放的人兩邊都不收
+    () => ({ t: 'looksave', slot: int(-1, 5), name: pick(['', '上班', '<b>約會</b>']) }), () => ({ t: pick(['lookname', 'lookdel']), slot: int(0, 4), name: pick(['', '改名']) }),
     () => ({ t: 'laysave', room: room.id, slot: int(0, 4), name: pick(['', '過年', '<b>']) }), () => ({ t: pick(['layload', 'layname', 'laydel', 'layload']), room: room.id, slot: int(0, 4), name: '改名' }),
     () => ({ t: 'deco', room: room.id, [pick(['floor', 'paper'])]: int(0, 30) }), () => ({ t: 'stair', i: int(0, 8) }), () => ({ t: 'lift', i: int(0, 16), ...(maybe(0.5) ? { fl: int(0, 2) } : {}) }),
     () => ({ t: 'rent', k: pick(R.FAC_KEYS) }), () => ({ t: 'rent', k: pick(R.FAC_KEYS) }), () => (maybe(0.1) ? pick([{}, null, { t: 'zzz' }, { t: 'rent' }]) : { t: 'rent', k: 'house' }),
@@ -56,7 +63,7 @@ function act(s) {
   const real = sheetsData.Saves.filter(r => r[2] === 'xiaodao').map(r => JSON.parse(String(r[5])[0] === '~' ? join(r) : r[5])).sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length)[0], full = copy(real); let id = 90000;
   full.items.find(t => t.key === 'house').lv = 7;
   rooms(R.clean(full)).forEach(r => { for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) full.items.push({ id: 'u' + id++, key: pick(R.FURN_KEYS), c: 0, in: 'room:' + r.id, at: [x, y], rot: int(0, 3) }); });
-  full.items.push({ key: '以後的東西', x: [1, { y: 2 }] }); FAST.setHouseMax(7);
+  full.items.push({ key: '以後的東西', x: [1, { y: 2 }] }); FAST.setHouseMax(7); [R, FAST].forEach(Q => { Q.LOOK.closed = 0; Q.MIRROR_KEYS.forEach(k => { Q.CLOTH[k].closed = 0; }); });
   for (const [name, s0, n] of [['東西最多的島', real, 600], ['塞滿的島', full, 250]]) {
     let a = R.clean(copy(s0)), b = FAST.clean(copy(s0)), off = JSON.stringify(a) === JSON.stringify(b) ? -1 : 0, done = 0, ta = {}, tb = {};
     for (let i = 1; i <= n && off < 0; i++) {

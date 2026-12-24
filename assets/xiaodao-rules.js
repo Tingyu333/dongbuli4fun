@@ -847,7 +847,78 @@
     plush5: { name: '坐洗部的狗布偶裝', cat: '布偶裝', tier: '豪華', note: '頭上的泡泡沖不掉', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#e6d0a4', d: [0,145,24,28] }] },
     plush6: { name: '鼴鼠布偶裝', cat: '布偶裝', tier: '豪華', note: '穿上去什麼都看不到，很像本人', cloth2: 1, shape: 'suit', price: 60000, colors: [{ n: '原色', sw: '#7a5646', d: [25,145,24,28] }] },
   };
-  const CLOTH_KEYS = Object.keys(CLOTH), CLOTH_MAX = 300;
+  const CLOTH_KEYS = Object.keys(CLOTH), CLOTH_MAX = 300;   // 照鏡子的新衣服不在 CLOTH_KEYS 裡，見下面 MIRROR_KEYS
+  // ---------- 小人「照鏡子」（2026-12-24，docs/pages/xiaodao.md「小人照鏡子」）----------
+  // 新衣服 32 款（34 套，校服風制服、練習室團服是同一件兩種穿法），全部是整套；代號、顏色跟 assets/xiaodao-avatar.js 的 FIT、IDOL 一樣（測試 tools/xiaodao/mirror_test.mjs 會比）。
+  //   故意不放進 CLOTH_KEYS，另外記在 MIRROR_KEYS：商店、圖鑑照 CLOTH_KEYS 列，舊網頁配到新的規則檔也不會冒出還沒開放的。一開始就是關的（closed），網頁 MIRROR_ON、後端 mirrorAllowed 才打開。
+  //   ways：幾種穿法（買一次都能穿）；draw：那種穿法在 xiaodao-avatar.js 是另一個代號的；衣架小圖（colors[].d）還沒畫：先指到 clothes.png 右下角的空白（舊網頁拿不到位置會整個壞掉），記 noIco；畫好了把 d 寫進來，noIco 就沒有了
+  const MIRROR_CLOTH = {
+    cool3: { name: '二十七號球衣', cat: '平常出門', tier: '高級', note: '二十七是樓層，不是得分。得分是零', shape: 'suit', price: 4000, colors: [{ n: '白配藍邊', sw: '#f3f0e8' }, { n: '黑配金邊', sw: '#474b58' }, { n: '紅配白邊', sw: '#bf3a40' }] },
+    cool2: { name: '工作服綁在腰上', cat: '平常出門', tier: '高級', note: '看起來什麼都會修，其實只會關掉再打開', shape: 'suit', price: 5000, colors: [{ n: '深藍', sw: '#41578a' }, { n: '芥末黃', sw: '#c4952f' }, { n: '軍綠', sw: '#73794c' }] },
+    bold7: { name: '大開口背心配破洞牛仔褲', cat: '平常出門', tier: '高級', note: '洞是買來就有的，每洗一次多一個', shape: 'suit', price: 5000, colors: [{ n: '黑', sw: '#474b58' }, { n: '白', sw: '#f3f0e8' }, { n: '磚紅', sw: '#b8483c' }] },
+    fit1: { name: '短版針織配寬褲', cat: '平常出門', tier: '高級', note: '褲管很寬，走過去地板就乾淨了', shape: 'suit', price: 6000, colors: [{ n: '白配丹寧', sw: '#f4efe6' }, { n: '黑配淺灰', sw: '#4c4f5c' }, { n: '番茄紅配米白', sw: '#d8553f' }] },
+    fit6: { name: '露肩大毛衣', cat: '平常出門', tier: '高級', note: '一直拉好，一直滑下來，後來就算了', shape: 'suit', price: 6000, colors: [{ n: '酒紅', sw: '#9a3b48' }, { n: '鈷藍', sw: '#3f62b5' }, { n: '奶白', sw: '#efe8da' }] },
+    idol2: { name: '練習生大學 T', cat: '平常出門', tier: '高級', note: '練了七年，還在等出道通知', shape: 'suit', price: 6000, colors: [{ n: '麻灰', sw: '#8f94a3' }, { n: '奶茶', sw: '#d9c3a5' }, { n: '鼠尾草', sw: '#a9bda0' }] },
+    bold6: { name: '巡迴 T 恤配網襪', cat: '平常出門', tier: '高級', note: '這個團沒聽過，是在夜市買的', shape: 'suit', price: 6000, colors: [{ n: '黑', sw: '#474b58' }, { n: '白', sw: '#f0ede8' }, { n: '酒紅', sw: '#8a3a44' }] },
+    cool1: { name: '捲袖襯衫配西裝褲', cat: '平常出門', tier: '高級', note: '袖子捲起來很帥，其實是剛洗完碗', shape: 'suit', price: 7000, colors: [{ n: '黑配炭灰', sw: '#474b58' }, { n: '白配黑', sw: '#f3f0e8' }, { n: '酒紅配深藍', sw: '#8a3a44' }] },
+    idol4: { name: '寬到飛起來的牛仔外套', cat: '平常出門', tier: '高級', note: '沒有買錯尺寸，是造型師說要這樣', shape: 'suit', price: 8000, colors: [{ n: '淺丹寧', sw: '#86a5c8' }, { n: '炭灰', sw: '#666c7a' }, { n: '米白', sw: '#e6dcc8' }] },
+    idol4f: { name: '短牛仔外套配工作褲', cat: '平常出門', tier: '高級', note: '工作褲口袋很多，鑰匙每次都在最後一個', shape: 'suit', price: 8000, colors: [{ n: '淺丹寧', sw: '#86a5c8' }, { n: '炭灰', sw: '#666c7a' }, { n: '米白', sw: '#e6dcc8' }] },
+    fit7: { name: '高領配短裙長靴', cat: '平常出門', tier: '高級', note: '上面在過冬，下面還在秋天', shape: 'suit', price: 9000, colors: [{ n: '黑配焦糖', sw: '#b9783f' }, { n: '白配酒紅', sw: '#8a3a44' }, { n: '灰配墨綠', sw: '#3f6a58' }] },
+    idol6: { name: '機場毛衣開衫', cat: '平常出門', tier: '高級', note: '去機場接朋友，朋友沒認出來', shape: 'suit', price: 9000, colors: [{ n: '薰衣草', sw: '#c9b3e4' }, { n: '蜜桃', sw: '#f4bfae' }, { n: '薄荷', sw: '#afd8c6' }] },
+    idol6f: { name: '機場毛衣開衫・牛仔褲版', cat: '平常出門', tier: '高級', note: '這次朋友認出來了，叫我幫忙提行李', shape: 'suit', price: 9000, colors: [{ n: '薰衣草', sw: '#c9b3e4' }, { n: '蜜桃', sw: '#f4bfae' }, { n: '薄荷', sw: '#afd8c6' }] },
+    fit5: { name: '運動背心配寬外套', cat: '平常出門', tier: '高級', note: '穿得像要去跑步，走到超商就回來了', ways: ['拉好', '滑下來'], shape: 'suit', price: 12000, colors: [{ n: '螢光黃', sw: '#d8dc52' }, { n: '大紅', sw: '#cc4242' }, { n: '水藍', sw: '#6aa3d8' }] },
+    fit2: { name: '皮衣短褲長靴', cat: '平常出門', tier: '豪華', note: '看起來很不好惹，開口都先說不好意思', shape: 'suit', price: 22000, colors: [{ n: '黑', sw: '#4c5160' }, { n: '酒紅', sw: '#8a3a44' }, { n: '米白', sw: '#ebe6dc' }] },
+    cool4: { name: '長大衣配高領', cat: '平常出門', tier: '豪華', note: '走路有風，口袋裡都是上個月的發票', shape: 'suit', price: 25000, colors: [{ n: '駝色', sw: '#c0965f' }, { n: '黑配白高領', sw: '#4c505e' }, { n: '灰藍', sw: '#7c90ab' }] },
+    bold1: { name: '音樂祭牛仔裝', cat: '上台、上鏡頭', tier: '高級', note: '搶到第一排，第三首就開始找椅子', shape: 'suit', price: 9000, colors: [{ n: '紅配淺丹寧', sw: '#cc4242' }, { n: '桃紅配白', sw: '#d84a7c' }, { n: '青綠配深丹寧', sw: '#3f8a7a' }] },
+    idol3: { name: '校服風制服', cat: '上台、上鏡頭', tier: '高級', note: '畢業十年了，穿起來還是像遲到', ways: ['長褲', '百褶裙'], draw: ['idol3', 'idol3b'], shape: 'suit', price: 15000, colors: [{ n: '海軍藍', sw: '#46557c' }, { n: '墨綠', sw: '#476b5c' }, { n: '酒紅', sw: '#87404c' }] },
+    bold3: { name: '緞面襯衫開三顆釦', cat: '上台、上鏡頭', tier: '高級', note: '開三顆釦是造型，第四顆是真的掉了', shape: 'suit', price: 16000, colors: [{ n: '墨綠配奶白', sw: '#2f6a58' }, { n: '寶藍配黑', sw: '#3f5fb0' }, { n: '紫配淺灰', sw: '#5c4a86' }] },
+    idol1: { name: '亮片短外套', cat: '上台、上鏡頭', tier: '高級', note: '亮片是手工黏的，掉了請自己撿', shape: 'suit', price: 18000, colors: [{ n: '珍珠白', sw: '#ece7ee' }, { n: '夜藍', sw: '#4a5688' }, { n: '玫瑰', sw: '#c2566e' }] },
+    idol7: { name: '樓頂練習室團服', cat: '上台、上鏡頭', tier: '豪華', note: '五個人穿才會發光。一個人穿，像走丟的儀隊', ways: ['長褲', '短褲'], draw: ['idol7', 'idol7f'], shape: 'suit', price: 20000, colors: [{ n: '粉紅', sw: '#e0708a' }, { n: '天藍', sw: '#5f8fd0' }, { n: '紫', sw: '#7a6ec0' }, { n: '綠', sw: '#3fa088' }, { n: '紅', sw: '#cc4242' }] },
+    idol5: { name: '亮面短皮衣', cat: '上台、上鏡頭', tier: '豪華', note: '很帥，也很熱。帥的人不能喊熱', shape: 'suit', price: 25000, colors: [{ n: '黑', sw: '#4c5160' }, { n: '酒紅', sw: '#8a3a44' }, { n: '奶油', sw: '#e4d8c2' }] },
+    fit4: { name: '單袖亮片短裙', cat: '上台、上鏡頭', tier: '豪華', note: '另一隻袖子還在趕工，先上台再說', shape: 'dress', price: 28000, colors: [{ n: '銀', sw: '#959fb8' }, { n: '寶藍', sw: '#3f5fb0' }, { n: '玫紅配黑', sw: '#d2486e' }] },
+    bold4: { name: '流蘇亮片短洋裝', cat: '上台、上鏡頭', tier: '豪華', note: '音樂一下，旁邊的人請退後兩步。流蘇會打人', shape: 'dress', price: 30000, colors: [{ n: '金', sw: '#c08a1e' }, { n: '黑銀', sw: '#474b58' }, { n: '桃紅', sw: '#c8508e' }] },
+    bold5: { name: '亮片西裝', cat: '上台、上鏡頭', tier: '豪華', note: '在家試穿，隔壁棟以為我家換了新的燈', shape: 'suit', price: 40000, colors: [{ n: '黑金', sw: '#474b58' }, { n: '銀', sw: '#8f98ae' }, { n: '酒紅', sw: '#8a2f42' }] },
+    fit3: { name: '細肩帶洋裝', cat: '有人請吃飯', tier: '高級', note: '有風的時候最好看。沒風，就請朋友在旁邊搧', shape: 'dress', price: 7000, colors: [{ n: '墨綠', sw: '#3f6f5c' }, { n: '櫻桃紅', sw: '#c23a48' }, { n: '深藍白點', sw: '#3a4a78' }] },
+    fit8: { name: '緞面長裙', cat: '有人請吃飯', tier: '豪華', note: '走路很慢，看起來很優雅，其實是怕踩到裙子', shape: 'dress', price: 20000, colors: [{ n: '黑配酒紅', sw: '#8f3546' }, { n: '白配墨綠', sw: '#2f6a58' }, { n: '深藍配銀', sw: '#b4bac8' }] },
+    bold2: { name: '露背掛脖洋裝', cat: '有人請吃飯', tier: '豪華', note: '正面包到脖子，背面忘了做完', shape: 'dress', price: 20000, colors: [{ n: '鈷藍', sw: '#3f62b5' }, { n: '黑', sw: '#474b58' }, { n: '櫻桃紅', sw: '#c23a48' }] },
+    fit10: { name: '星空晚禮服', cat: '有人請吃飯', tier: '豪華', note: '手套戴上去以後，手機就滑不動了', shape: 'dress', price: 40000, colors: [{ n: '午夜藍', sw: '#34406e' }, { n: '酒紅', sw: '#8a2f42' }, { n: '香檳金', sw: '#cfae6c' }] },
+    bold8: { name: '亮片長禮服', cat: '有人請吃飯', tier: '豪華', note: '走紅毯穿的。紅毯還沒鋪，先走浴室踏墊', shape: 'dress', price: 45000, colors: [{ n: '翠綠', sw: '#2f7a5e' }, { n: '黑金', sw: '#474b58' }, { n: '玫瑰紅', sw: '#b9466a' }] },
+    bold9: { name: '衝浪短褲披毛巾', cat: '去海邊', tier: '高級', note: '衝浪板太貴，先買毛巾', shape: 'short', price: 5000, colors: [{ n: '海藍', sw: '#3f7fb5' }, { n: '黃配深藍', sw: '#ecc844' }, { n: '黑配藍綠', sw: '#474b58' }] },
+    fit9: { name: '海邊花裙配草帽', cat: '去海邊', tier: '高級', note: '適合站在海邊拍照，拍完就說太曬，回房間了', shape: 'dress', price: 8000, colors: [{ n: '珊瑚紅', sw: '#e2604f' }, { n: '海藍配黃', sw: '#3f7fb5' }, { n: '黑底紅花', sw: '#474b58' }] },
+  };
+  const MIRROR_KEYS = Object.keys(MIRROR_CLOTH); MIRROR_KEYS.forEach(k => { CLOTH[k] = Object.assign({ mirror: 1, part: 'set', closed: 1 }, MIRROR_CLOTH[k]); CLOTH[k].colors.forEach(c => { if (!c.d) { c.d = [475, 145, 24, 28]; c.noIco = 1; } }); });
+  // 每件衣服穿在哪裡：上身、下身、整套（沒寫到的都是上身）
+  const PART = { low: ['bottom1', 'bottom2', 'bottom3', 'bottom4', 'cnyc5'], set: ['dress1', 'dress2', 'dress3', 'cnyc2', 'xmasc2', 'xmasc3', 'home1', 'home2', 'home4', 'home5', 'plush1', 'plush2', 'plush3', 'plush4', 'plush5', 'plush6'] };
+  const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+  const partOf = k => CLOTH[k].part || (PART.low.includes(k) ? 'low' : PART.set.includes(k) ? 'set' : 'up');
+  // 外表全部免費。髮型、髮色、膚色、瞳色跟 xiaodao-avatar.js 的 HS、HAIRS、SKINS、IRIS、EYES 一樣；hair、skin 存的是第幾個，以後只能往後加、不能插隊。第一個不是預設，預設在 def
+  const LOOK = { closed: 1, hs: ['short', 'comma', 'long', 'lowbun', 'part', 'curly', 'bob', 'bun', 'pony', 'wolf', 'fade', 'slick', 'mid', 'pixie', 'waves'], hair: 8, skin: 3, iris: ['brown', 'black', 'gray', 'blue', 'green'], eye: ['lash', 'flat'], slots: 5, name: 8,
+    def: { hs: 'waves', hair: 1, skin: 0, iris: 'brown', eye: 'lash', glam: 0, lip: 0 } };
+  // 存檔兩種：{ id: 'me', key: 'me', hs, hair, skin, iris, eye, glam, lip, wear } 現在的樣子，只有一筆；
+  //   { id: 'mylook-0', key: 'mylook', slot, name, hs, hair, eye, glam, lip, wear } 掛起來的搭配，最多五筆（膚色、瞳色不記）
+  //   wear：{ set: [代號, 顏色, 穿法] } 或 { up: [代號, 顏色], low: [代號, 顏色] }；沒有的那一半是家裡那套，{} 就是整身家裡那套。穿法是 0 就不寫
+  const lookFix = (v, whole) => {   // 外表：認不得的退回預設
+    const d = LOOK.def, q = v && typeof v === 'object' ? v : {}, one = (k, L) => L.includes(q[k]) ? q[k] : d[k], num = (k, n) => Number.isInteger(q[k]) && q[k] >= 0 && q[k] < n ? q[k] : d[k], o = { hs: one('hs', LOOK.hs), hair: num('hair', LOOK.hair) };
+    if (whole) { o.skin = num('skin', LOOK.skin); o.iris = one('iris', LOOK.iris); } o.eye = one('eye', LOOK.eye); o.glam = num('glam', 2); o.lip = num('lip', 2); return o;
+  };
+  const wearOne = (p, v) => {   // 這一半寫得對不對：有這件、是這個位置的、有這個顏色；不對回 null
+    if (!Array.isArray(v) || !own(CLOTH, v[0]) || partOf(v[0]) !== p || !Number.isInteger(v[1]) || !CLOTH[v[0]].colors[v[1]]) return null;
+    const w = Number.isInteger(v[2]) && CLOTH[v[0]].ways && CLOTH[v[0]].ways[v[2]] ? v[2] : 0; return w ? [v[0], v[1], w] : [v[0], v[1]];
+  };
+  const wearFix = w => { const o = {}, q = w && typeof w === 'object' ? w : {}, st = wearOne('set', q.set); if (st) { o.set = st; return o; } ['up', 'low'].forEach(p => { const v = wearOne(p, q[p]); if (v) o[p] = v; }); return o; };   // 存檔裡的：不對的那一半拿掉（整套優先）
+  const hasCloth = (s, k, c) => s.items.some(t => t.key === k && t.c === c && t.qty > 0);   // 衣櫃、倉庫都算
+  const wearOwn = (s, w) => { const wear = {}, miss = []; ['set', 'up', 'low'].forEach(p => { const v = w[p]; if (v) { if (hasCloth(s, v[0], v[1])) wear[p] = v; else miss.push(p); } }); return { wear, miss }; };   // 少了的那一半換回家裡的
+  function wearCheck(s, w) {   // 玩家送來的：一定要有這件、放對位置、整套不能跟單件一起
+    if (w != null && (typeof w !== 'object' || Array.isArray(w))) return { err: '看不懂要穿什麼' }; const q = w || {}, wear = {};
+    if (q.set != null && (q.up != null || q.low != null)) return { err: '整套不能跟單件一起穿' };
+    for (const p of ['set', 'up', 'low']) { if (q[p] == null) continue; const v = wearOne(p, q[p]); if (!v) return { err: '沒有這件衣服' }; if (!hasCloth(s, v[0], v[1])) return { err: '你還沒有這件' }; wear[p] = v; }
+    return { wear };
+  }
+  const meOf = s => s.items.find(t => t.key === 'me') || null, looksOf = s => s.items.filter(t => t.key === 'mylook').sort((a, b) => a.slot - b.slot);
+  const drawOf = v => { const f = CLOTH[v[0]], w = v[2] || 0; return f.draw ? [f.draw[w], v[1], 0] : [v[0], v[1], w]; };   // 給 xiaodao-avatar.js 畫的 [代號, 顏色, 穿法]
+  function fixWear(s) {   // 身上最後一件賣掉了：那一半換回家裡的。回換掉哪幾半。掛起來的搭配不動（畫面寫「少了一件」，買回來又完整）
+    const me = meOf(s); if (!me) return []; const r = wearOwn(s, me.wear); if (r.miss.length) me.wear = r.wear; return r.miss;
+  }
   // ---------- 寵物（2026-12-23）----------
   // 會在房間裡走動的貓、狗、兔子（畫法和走路在 assets/xiaodao-pets.js）。使用者定的：領養費一次 $3,000、不分品種；一間最多 5 隻；可以取名字（6 個字）；
   //   跟雇員一樣可以收起來（「先去阿嬤家住」），但不能賣、不退錢，不算進身價。同一種可以養兩隻
@@ -858,11 +929,12 @@
     pr1: { name: '白兔', cat: '兔子', note: '走路沒聲音，生氣會跺腳' }, pr2: { name: '垂耳兔', cat: '兔子', note: '耳朵垂著，比較聽不到工作' },
   };
   const PET_KEYS = Object.keys(PETS), PET = { price: 3000, room: 5, max: 30, name: 6, closed: 0 };   // max：整座島最多幾隻；closed：還沒開放時網頁、後端設 1（只擋領養，已經養的照常）
-  const petName = v => [...String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff\ufffd<>&"'`]/g, '').replace(/\s+/g, ' ').trim()].filter(c => !/^[\ud800-\udfff]$/.test(c)).slice(0, PET.name).join('').trim();
+  const nameFix = (v, n) => [...String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff\ufffd<>&"'`]/g, '').replace(/\s+/g, ' ').trim()].filter(c => !/^[\ud800-\udfff]$/.test(c)).slice(0, n).join('').trim();   // 玩家取的名字：控制字元、會壞掉網頁的符號拿掉，最多 n 個字
+  const petName = v => nameFix(v, PET.name), lookName = v => nameFix(v, LOOK.name);
   const petsOf = s => s.items.filter(t => t.key === 'pet'), petsIn = (s, rid) => s.items.filter(t => t.key === 'pet' && t.in === 'room:' + rid), petCalled = t => t.nm || PETS[t.k].name;
   // 這件衣服現在買不買得到（2026-12-23）：還沒開賣的批次（cloth2）網頁、後端照開關設 closed；季節限定看檔期。買過的永遠留著
   function clothInfo(k) {
-    const f = CLOTH_KEYS.includes(k) ? CLOTH[k] : null; if (!f) return { ok: false, err: '沒有這件' };
+    const f = own(CLOTH, k) ? CLOTH[k] : null; if (!f) return { ok: false, err: '沒有這件' };
     if (f.closed) return { ok: false, closed: true, err: '還沒開賣' };
     if (f.season && !seasonOpen(f.season)) return { ok: false, err: `${SEASONS[f.season].name}限定，${SEASONS[f.season].when}才買得到` };
     return { ok: true };
@@ -1086,7 +1158,7 @@
   // 整理過、還沒人動過的存檔記在 TIDY 裡：再整理一次還是一樣，做動作時複製就好，不用整座島重新檢查（2026-12-22，家具多的島每件事都整份檢查太慢）。
   //   KEEP 裡的動作做完，結果本來就跟整理過的一字不差（擺之前已經檢查過那一件）；其他動作做完不算，下一次照舊整理。改了 KEEP 裡動作的寫法要跑新舊比對（docs/pages/xiaodao.md「存檔檢查」）。
   //   小日記會直接寫在存檔上（diaryOf），寫了就不算。佈置存檔的清單 list 只會整份換掉、不會改裡面，複製時共用。
-  const TIDY = new WeakSet(), KEEP = { buyf: 1, sellf: 1, place: 1, move: 1, gmove: 1, stow: 1, clear: 1, laysave: 1, layname: 1, laydel: 1, layload: 1, deco: 1 };
+  const TIDY = new WeakSet(), KEEP = { buyf: 1, sellf: 1, place: 1, move: 1, gmove: 1, stow: 1, clear: 1, laysave: 1, layname: 1, laydel: 1, layload: 1, deco: 1, me: 1, looksave: 1, lookname: 1, lookdel: 1 };
   const dup = v => { if (Array.isArray(v)) return v.map(dup); if (!v || typeof v !== 'object') return v; const o = {}; for (const k in v) o[k] = dup(v[k]); return o; };
   const dupSave = s => ({ v: 1, items: s.items.map(t => t.key === 'layout' ? Object.assign({}, t) : dup(t)) });
   const isTidy = s => TIDY.has(s);
@@ -1118,6 +1190,11 @@
         if (!PET_KEYS.includes(i.k) || !/^p\d{1,6}$/.test(String(i.id)) || items.some(t => t.id === i.id) || items.filter(t => t.key === 'pet').length >= PET.max) return;
         const o = { id: i.id, key: 'pet', k: i.k, in: 'depot' }, nm = petName(i.nm), rid = typeof i.in === 'string' && i.in.indexOf('room:') === 0 ? i.in.slice(5) : ''; if (nm) o.nm = nm;
         if (rid && petRooms.has(rid) && items.filter(t => t.key === 'pet' && t.in === i.in).length < PET.room) o.in = i.in; items.push(o); return;
+      }
+      if (i.key === 'me') { if (!meOf({ items })) items.push(Object.assign({ id: 'me', key: 'me' }, lookFix(i, true), { wear: wearFix(i.wear) })); return; }   // 小人現在的樣子（2026-12-24）；身上的衣服還在不在，最後 fixWear() 再看
+      if (i.key === 'mylook') {   // 掛起來的搭配
+        if (!(Number.isInteger(i.slot) && i.slot >= 0 && i.slot < LOOK.slots) || items.some(t => t.key === 'mylook' && t.slot === i.slot)) return;
+        items.push(Object.assign({ id: 'mylook-' + i.slot, key: 'mylook', slot: i.slot, name: lookName(i.name) || '搭配 ' + (i.slot + 1) }, lookFix(i), { wear: wearFix(i.wear) })); return;
       }
       if (CLOTH[i.key]) {   // 衣服：倉庫或某個衣櫃裡（疊數量）；衣櫃在不在、裝不裝得下最後 fixHolds() 再看
         const c = Math.max(0, Math.min(CLOTH[i.key].colors.length - 1, Math.floor(Number(i.c) || 0))), q = Math.max(0, Math.min(CLOTH_MAX, Math.floor(Number(i.qty) || 0)));
@@ -1161,7 +1238,7 @@
     // canPlace 只看家的等級和同一間、前面已經放好的：每間各放一份，檢查到才放進去，不用每件都翻整座島
     const near = new Map(), home = items.filter(t => t.key === 'house');
     placed.forEach(t => { let sub = near.get(t.in); if (!sub) near.set(t.in, sub = { v: 1, items: home.slice() }); sub.items.push(t); const rid = t.in.slice(5), chk = canPlace(sub, rid, t.key, t.at[0], t.at[1], t.rot, t.id); if (!chk.ok) { sub.items.pop(); tmp.items = tmp.items.filter(q => q !== t); addStack(tmp.items, t.key, t.c, 1); } else t.rot = chk.rot; });
-    fixHolds(tmp);
+    fixHolds(tmp); fixWear(tmp);
     const done = { v: 1, items: tmp.items }; TIDY.add(done); return done;
   }
   // ---- 衣服、藏品的小工具 ----
@@ -1465,7 +1542,7 @@
   // 回 { ok: true, cost, state, msg } 或 { ok: false, err }；不改原本的 state。
   function apply(s0, act, money, rng) {
     const r = apply0(s0, act, money, rng || Math.random);
-    if (r.ok && r.state) { fixHolds(r.state); try { diaryLog(r.state, act, r, Date.now()); } catch (e) { } if (KEEP[act.t]) TIDY.add(r.state); }
+    if (r.ok && r.state) { fixHolds(r.state); const off = fixWear(r.state); if (off.length) r.undress = off; try { diaryLog(r.state, act, r, Date.now()); } catch (e) { } if (KEEP[act.t]) TIDY.add(r.state); }
     return r;
   }
 
@@ -1691,6 +1768,15 @@
       if (act.t === 'petaway') { p.in = 'depot'; return { ok: true, cost: 0, state: s }; }
       const rid = String(act.room || ''); if (!roomOf(s, rid)) return { ok: false, err: '沒有這間房間' }; if (p.in === 'room:' + rid) return { ok: false, err: '本來就住在這間' };
       if (petsIn(s, rid).length >= PET.room) return { ok: false, err: `這間已經有 ${PET.room} 隻了` }; p.in = 'room:' + rid; return { ok: true, cost: 0, state: s };
+    }
+    if (act.t === 'me' || act.t === 'looksave' || act.t === 'lookname' || act.t === 'lookdel') {   // 照鏡子（2026-12-24）：都不花錢
+      if (LOOK.closed) return { ok: false, err: '鏡子還沒開放' }; const put = o => { const n = s.items.findIndex(t => t.id === o.id); if (n < 0) s.items.push(o); else s.items[n] = o; return { ok: true, cost: 0, state: s }; };
+      if (act.t === 'me') { const w = wearCheck(s, act.wear); if (w.err) return { ok: false, err: w.err }; return put(Object.assign({ id: 'me', key: 'me' }, lookFix(act, true), { wear: w.wear })); }   // { t: 'me', hs, hair, skin, iris, eye, glam, lip, wear }：整筆換
+      const slot = act.slot, L = looksOf(s).find(t => t.slot === slot); if (!(Number.isInteger(slot) && slot >= 0 && slot < LOOK.slots)) return { ok: false, err: '沒有這個衣架' };
+      if (act.t === 'looksave') { const m = meOf(s); if (!m) return { ok: false, err: '鏡子裡還沒有人' }; return put(Object.assign({ id: 'mylook-' + slot, key: 'mylook', slot, name: lookName(act.name) || (L && L.name) || '搭配 ' + (slot + 1) }, lookFix(m), { wear: dup(m.wear) })); }   // 掛的是後端記著的那一身，不收手機送的
+      if (!L) return { ok: false, err: '這個衣架是空的' };
+      if (act.t === 'lookname') { L.name = lookName(act.name) || '搭配 ' + (slot + 1); return { ok: true, cost: 0, state: s }; }
+      s.items = s.items.filter(t => t !== L); return { ok: true, cost: 0, state: s };
     }
     if (act.t === 'sellc') {   // 賣倉庫裡的衣服（一件、一半）
       const k = String(act.k || ''), c = Math.floor(Number(act.c) || 0), st = CLOTH[k] && s.items.find(t => t.key === k && t.c === c && t.in === 'depot');
@@ -1939,7 +2025,7 @@
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, tabOrder, wingsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, sleepMax, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, MIRROR_KEYS, LOOK, partOf, meOf, looksOf, hasCloth, wearOwn, wearCheck, drawOf, lookName, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, tabOrder, wingsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, sleepMax, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis

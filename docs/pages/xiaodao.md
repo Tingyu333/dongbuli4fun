@@ -1604,6 +1604,20 @@ Evan 要的：跟一般家具一樣全年都賣（不是季節限定），商店
 - 畫法、走路在 `assets/xiaodao-pets.js`，前後遮擋在 `xiaodao-iso.js` 的 `petPaint`、`frontOf`，平面圖在 `xiaodao-room.js`。**沒有寵物的房間跟以前一顆不差**，改了要重新比對。鑽進貓窩、狗屋時腳要留著（使用者以前抓過「沒有下半身」）。
 - 測試（repo 外 `/home/claude/work/fast/`）：`test_petcloth.js`（規則）、`run_petcloth1.js`（手機畫面走一遍）、`run_petcloth2.js`（曬衣繩、作客）。
 
+## 小人照鏡子（2026-12-24 規則和後端，還沒開放）
+
+使用者同意的做法：外表全部免費、單件的上身下身可以自己配、不分男女。畫面還沒做，**現在只有規則和後端**。
+
+- **開關**：網頁 `MIRROR_ON = PREVIEW || BETA`、後端 `MIRROR_OPEN = false`（`VISIT_TESTERS` 名單的人能用）。規則檔裡的預設就是關的（`LOOK.closed`、每款新衣服的 `closed`），兩邊各自打開。
+- **上線順序**：1. 現在這份先推，兩個開關都關著。2. 要開放時先把 `MIRROR_OPEN` 改 `true` 推上去，等 GitHub 的 `worker-deploy` 綠勾、admin 後台「後端・況」是新版。3. 再把 `MIRROR_ON` 改 `true`。倒過來的話，玩家換衣服會被後端退回。要下架先關網頁再關後端；小人、搭配、買過的衣服都留著。
+- **舊手機不會把小人洗掉**：手機只送「做什麼」，存檔一直是後端自己做、自己寫；`clean()` 對不認得的東西原樣留著（最近 15 版的規則檔都試過）。舊網頁不認得新衣服，倉庫裡看不到、也賣不掉，換成新網頁就出現。
+- **存檔**：`{ id: 'me', key: 'me', hs, hair, skin, iris, eye, glam, lip, wear }` 只有一筆；`{ id: 'mylook-0', key: 'mylook', slot, name, hs, hair, eye, glam, lip, wear }` 最多五筆（不記膚色、瞳色）。`wear` 是 `{ set: [代號, 顏色, 穿法] }` 或 `{ up, low }`，沒有的那一半是家裡那套，穿法是 0 就不寫。`hair`、`skin` 是第幾個，**只能往後加**。
+- **動作**（都不花錢）：`me`（外表和 `wear` 整筆換）、`looksave { slot, name? }`（掛的是後端記著的那一身，不收手機送的）、`lookname { slot, name }`（8 個字，空的變「搭配 1」）、`lookdel { slot }`。沒買的、放錯位置、整套配單件都不收；沒有的髮型、顏色退回預設。
+- **賣掉身上最後一件**：`fixWear()` 把那一半換回家裡的，結果多 `undress`（哪幾半）。掛起來的搭配照樣記著那件，畫面用 `wearOwn(s, wear)` 看少了哪幾半、拿剩下的去穿。
+- **32 款新衣服**（34 套；校服風制服、樓頂練習室團服是同一件兩種穿法）在 `MIRROR_KEYS`，**不在 `CLOTH_KEYS`**：商店、圖鑑照 `CLOTH_KEYS` 列，舊網頁配到新規則檔也不會冒出來；做商店那一步再接。`partOf(代號)` 是上身／下身／整套；`drawOf([代號, 顏色, 穿法])` 換成 `assets/xiaodao-avatar.js` 認得的代號。衣架小圖還沒畫（`noIco`，位置先指到 `clothes.png` 的空白），畫好把 `d` 寫進 `MIRROR_CLOTH`。
+- 穿在身上不佔衣櫃、不另外算身價（衣服本身照舊算）。作客看得到 `me`，看不到 `mylook`。
+- **測試**：`node tools/xiaodao/mirror_test.mjs`（規則、跟 `xiaodao-avatar.js` 對不對得上；**加髮型、膚色、衣服都要跑**）。新舊後端比對 `worker/tools/compare_island.mjs` 也會隨機照鏡子。
+
 ## 四季、天氣、下雪（2026-12-23 上線）
 
 使用者 2026-12-23：「好，要」（畫小動物和天氣、冬天要下雪）、「趕聖誕夜：先做換季節、積雪、雪飄下來、雪人出現」。同一天試玩後說「下雪可以上線」，**正式開放**。開關只有一個：`xiaodao.html` 的 `NATURE_ON = true`（改 `false` 就下架，純畫面、後端不用改）。關著的時候跟以前一顆不差。
