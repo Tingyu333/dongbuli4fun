@@ -1570,6 +1570,7 @@
     const X9 = Math.round(O[0]) + S.X0, Y9 = Math.round(O[1]) + S.Y0; x.drawImage(S.cv, X9, Y9);
     return g => { if (!S.gl) return; g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(S.gl, X9, Y9); g.restore(); };
   }
+  // ===== 情人節的小東西（一般畫法，畫面上固定的小圖） =====
   // 人坐在捏塑的家具上（背對鏡頭）：整件只有一個零件，改成一顆一顆問「這一顆有沒有擋在人前面」。test(u, v, z, 零件)；回傳畫面上的 [x, y]，外框那一圈一起
   function sculptFront(P, geo, test) {
     const O = P(0, 0, 0), U = P(1, 0, 0), hit = SHAPE.get(geo + '|' + (U[0] > O[0] ? 1 : 0) + (U[1] > O[1] ? 1 : 0)); if (!hit) return []; const w = hit.w, X9 = Math.round(O[0]) + hit.X0, Y9 = Math.round(O[1]) + hit.Y0, on = hit.map(q => !!q && test(q.a / 12, q.b / 12, q.z, q.p)), out = [];
@@ -5648,6 +5649,27 @@
         const dots = []; for (let X = 1.6; X < 10.8; X += 2.2) dots.push([X, .9, top(X) - 2.6, br]);   // 椅背外側、耳翼前緣的黃銅釘
         [1, -1].forEach(s => { const xw = s < 0 ? .95 : 11.05; for (let Z = 15.5; Z < 24; Z += 3) dots.push([xw, front(Z) - 1.2, Z, br]); });
         parts.push({ t: 'fn', u0: .06, v0: .06, u1: .94, v1: .94, z0: 0, z1: 31, u: .5, v: .5, z: 0, hit: hitR(.08, .08, .92, .92, 30), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 1, 1, 32], parts: P1, dots }) });
+        break;
+      }
+      case 'valentine5': {   // 一個人的雙人套餐（3×2，四個方向）：白桌巾方桌，左右各一張絨布椅；兩個盤子都空了、剩一點醬汁，兩支叉子放在同一邊；+u 那張椅子的椅背披著外套、椅面放一個包包；一根蠟燭（晚上只照桌面）
+        const m = velvet(f.colors[c].sw), wd = woodRamp('#7a5238'), CO = velvet('#b9966a'), BG = velvet('#d8a9a4'), TX = 18, TY = 12, LX = 18, LY = 8;
+        const ch = s => { const U = X => s < 0 ? X : 36 - X, F = n => n.nx + n.ny > .1;
+          return [{ d: (X, Y, Z) => { const u = U(X), a = Math.abs(u - 5.7) - 3.8, b = Math.abs(Y - 12) - 4.3; return Math.max(HYP(a, b) - .75, Z - 6); }, m: wd, bb: s < 0 ? [1, 6.8, 0, 10.4, 17.2, 6] : [25.6, 6.8, 0, 35, 17.2, 6] },
+            { d: (X, Y, Z) => rbox(U(X), Y, Z, 1, 6.6, 4.8, 10.6, 17.4, 7.4, .6), m, bb: s < 0 ? [1, 6.6, 4.8, 10.6, 17.4, 7.4] : [25.4, 6.6, 4.8, 35, 17.4, 7.4], mark: (X, Y, Z, n) => Z > 6.4 && n.nz < .5 ? 'seam' : -.5 },
+            { d: (X, Y, Z) => rbox(U(X), Y, Z, 2.6, 6.4, 6.6, 10.9, 17.6, 10.4 + .7 * Math.max(0, 1 - ((U(X) - 6.8) / 4) ** 2) * Math.max(0, 1 - ((Y - 12) / 5.4) ** 2), 1.5), m, bb: s < 0 ? [2.6, 6.4, 6.4, 10.9, 17.6, 11.3] : [25.1, 6.4, 6.4, 33.4, 17.6, 11.3], mark: (X, Y, Z, n) => F(n) && n.nz > .3 && n.nz < .85 ? 'line' : n.nz > .8 ? .4 : 0 },
+            { d: (X, Y, Z) => { const t = (Y - 12) / 5.6; return smax(smax(Math.abs(Y - 12) - 5.5, Z - 21.4 + 1.8 * t * t, 2.2), Math.max(Math.abs(U(X) - 2.3) - 1.5, 5 - Z), 1.4); }, m, bb: s < 0 ? [.6, 6.3, 5, 4, 17.7, 21.6] : [32, 6.3, 5, 35.4, 17.7, 21.6], mark: (X, Y, Z, n) => F(n) && n.nz > .3 && n.nz < .82 && Z > 17 ? 'line' : (Z - 13) * .08 }]; };
+        const P1 = [...ch(-1), ...ch(1),
+          { bb: [31.2, 7, 7, 36, 17, 23], d: (X, Y, Z) => { const t = (Y - 12) / 5, hem = 9.2 + .9 * Math.sin(Y * 1.1); return smax(smax(Math.abs(Y - 12) - 4.7 - (21 - Z) * .03, Z - 22.4 + 1.6 * t * t, 2), Math.max(Math.abs(36 - X - 2.3) - 2.25, hem - Z), 1.3); }, m: CO, mark: (X, Y, Z, n) => n.nz < .5 && (Math.abs(Y - 12) < .5 && Z < 19 || Math.abs(Math.abs(Y - 12) - 3.4 - (Z - 9) * .04) < .4 && Z < 18.4) ? 'seam' : n.nz < .5 && Z > 18.6 && Z < 19.6 ? 'seam' : n.nz > .4 && n.nz < .85 && Z > 20 ? 'line' : (Z - 15) * .05 },   // 外套：披在椅背上，中間一條縫、兩邊垂著袖子
+          { bb: [26, 8.6, 10, 30.4, 15, 17.6], d: (X, Y, Z) => Math.min(rbox(X, Y, Z, 26.4, 8.8, 10, 29.8, 14.8, 14.8, .9), Math.max(Math.abs(HYP(Y - 11.8, Z - 14.4) - 2.3) - .42, Math.abs(X - 28.1) - .5)), m: BG, mark: (X, Y, Z, n) => n.nz < .5 && Z > 12.4 && Z < 13.2 ? 'seam' : Z > 11.6 && Z < 13.6 && Math.abs(Y - 11.8) < .7 && n.nz < .5 ? '#d8b05c' : 0 },   // 包包：小提把、金扣
+          { bb: [15, 9, 0, 21, 15, 15], d: (X, Y, Z) => Math.min(Math.max(HYP(X - TX, Y - TY) - 3.2 + Math.max(0, Z - .7) * 1.5, Z - 2.4), Math.max(HYP(X - TX, Y - TY) - .9, Z - 14)), m: wd },
+          { bb: [10.4, 4.4, 4, 25.6, 19.6, 15.2], d: (X, Y, Z) => { const dx = X - TX, dy = Y - TY, ax = Math.abs(dx), ay = Math.abs(dy), e = ax > ay ? dy : dx, cr = Math.min(ax, ay) / 6.6, w = Math.cos(e * 1.45 + (ax > ay ? .8 : 0)), h2 = (15 - Z) / 9; if (Math.max(ax, ay) > 9.5) return Math.max(ax, ay) - 7.6; return smax(smax(ax, ay, 1.6) - 6.5 - h2 * (.35 + .3 * w), Math.max(Z - 15, 6.4 - 1.7 * cr * cr * cr + .35 * w - Z), .7) * .85; }, m: clothRamp, lit: (X, Y, Z, n) => n[2] > .7 ? 3 : 0, mark: (X, Y, Z, n) => {
+            const dx = X - TX, dy = Y - TY; if (n.nz < .6) { const e = Math.abs(dx) > Math.abs(dy) ? dy : dx, w = Math.cos(e * 1.45 + (Math.abs(dx) > Math.abs(dy) ? .8 : 0)); return Z < 14 && w < -.82 ? 'seam' : w > .7 ? .4 : 0; }
+            for (const px of [-3.6, 3.6]) { const u = X - TX - px, v = Y - 12.4, q = HYP(u, v); if (q < 3) return q > 1.75 ? (u + v < 0 ? '#d3c7b2' : '#b9ac96') : HYP(u + (px < 0 ? -.4 : .4), v + .3) < .8 ? '#9a5a40' : '#fffdf8'; }   // 空盤子，剩一點醬汁
+            const fu = X - (TX - 3.4), fv = Y - 15.9; if (Math.abs(fu) < 2.2 && (Math.abs(fv) < .42 || Math.abs(fv - 1.9) < .42)) return '#7d838c'; return .2; } },   // 兩支叉子放在同一邊
+          { bb: [LX - 1.6, LY - 1.6, 14.5, LX + 1.6, LY + 1.6, 20.4], d: (X, Y, Z) => { const q = HYP(X - LX, Y - LY); return Math.min(Math.max(q - 1.5, Z - 16.1, 14.6 - Z), Math.max(q - .8, Z - 20.2, 15 - Z)); }, m: clothRamp, lit: (X, Y, Z) => Z > 16.1 ? 2.4 : 0, mark: (X, Y, Z) => Z < 16.1 ? '#c39a4e' : 0 },
+          { bb: [LX - 1.1, LY - 1.1, 19.8, LX + 1.1, LY + 1.1, 23.6], d: (X, Y, Z) => { const t = Math.max(0, Math.min(1, (Z - 20) / 3.4)); return Math.max(HYP(X - LX, Y - LY) - .95 * (t < .4 ? 1 : 1.25 - t * .75), Z - 23.4, 20 - Z); }, m: clothRamp, mark: (X, Y, Z) => night ? '#ffd98a' : Z > 21.4 ? '#f6d58a' : '#f0a850', em: (X, Y, Z) => Z > 22 ? '#ffb45a' : Z > 20.8 ? '#fff2c4' : '#ffd27a' }];
+        let lit = null;
+        parts.push({ t: 'fn', sc: k, u0: .05, v0: .4, u1: 2.95, v1: 1.6, z0: 0, z1: 23, u: 1.5, v: 1, z: 0, hit: hitR(.08, .5, 2.92, 1.5, 20), draw: (x, a, b2, n2, P) => { lit = sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 3, 2, 24], parts: P1, lamp: [LX, LY, 21.5, 30] }); }, glow: x => lit && lit(x) });
         break;
       }
       case 'valentine18': {   // 玫瑰滾邊大地毯（4×3，地板層）：素面絨布底、往內兩圈滾邊（外粗內細），四個角各一朵玫瑰壓在內圈的轉角上、配兩片葉子；中間留素面，家具擺上去才不亂。花照地毯的斜度一顆一顆反推，葉子太細會散，用畫面上固定的小圖
