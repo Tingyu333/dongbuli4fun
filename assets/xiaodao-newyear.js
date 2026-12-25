@@ -238,8 +238,8 @@
   }
   // o：{ day, sites, lv, boxes, roads, lamps, bridges, trees, signs, F, W, H, hub（圓環中心，沒有就 null）, house（家門口下面那一點）, manor（大宅前庭兩支矮柱）, snow, rain }
   function isleDraw(x, o) {
-    const P = pen(x), F = phase(o.day), d = o.day, snow = o.snow > 0, col = i => F.riddle ? FOUR[i % 4] : 'red', lit5 = [], lit3 = [], tiny = [], spotOf = {}, again = [];   // again：度假村、夜市晚上另外疊一層亮的圖，會蓋掉門口的紙和金桔，夜景要再畫一次
-    const twice = (k, f) => { f(P); if (k === 'resort' || k === 'yeshi') again.push(f); };
+    const P = pen(x), F = phase(o.day), d = o.day, snow = o.snow > 0, col = i => F.riddle ? FOUR[i % 4] : 'red', lit5 = [], lit3 = [], tiny = [], spotOf = {}, again = [];   // again：夜景要再畫一次的。度假村、夜市晚上另外疊一層亮的圖，會蓋掉門口的紙和金桔；紅紙屑整片調暗會變成暗紅色，像血跡
+    const twice = (k, f) => { f(P); if (k === 'resort' || k === 'yeshi' || !k) again.push(f); }, dry = Q => (a, b, c, w, h) => { if (o.F[b * o.W + a] >= .5) Q(a, b, c, w, h); };   // dry：海上不撒
     const hang5 = (a, b, k) => { lamp5(P, a, b, k); lit5.push([a, b, k]); }, hang3 = (a, b, k, glow) => { lamp3(P, a, b, k); lit3.push([a, b, k, glow]); };
     const pole = (u, v, k) => { P(u + 1, v, SHADE, 5); for (let y = 0; y < 14; y++) P(u, v - y, y % 5 === 4 ? '#7a5a34' : '#c2a262'); P(u, v - 13, '#a8844a', 4); hang5(u + 3, v - 12, k); if (snow) P(u, v - 14, WHITE, 5); };
     // 橋欄杆：朝左上（亮）那一側一排小燈籠，只在海上那段
@@ -263,9 +263,9 @@
         if (k === 'airfield' && (d >= -3 && d <= 4)) { const box = (u, v, c, c2) => { P(u + 6, v - 3, SHADE, 1, 4); P(u, v - 5, c, 6, 6); P(u + 4, v - 5, c2, 2, 6); P(u, v - 2, c2, 6, 1); P(u + 2, v - 6, '#5a4a3a', 2, 1); }; if (d < 1) box(a, b, '#4f7fb4', '#3a628e'); else { box(a + 7, b, '#4f7fb4', '#3a628e'); box(a, b, '#5f9a86', '#467566'); box(a + 3, b - 7, '#e3ac4c', '#bd8432'); } if (snow) P(a + (d < 1 ? 0 : 3), b - (d < 1 ? 6 : 13), WHITE, 6); }
         if (k === 'launchpad' && F.crackers) { P(a, b - 1, '#6b4a3a', 1, 1); P(a - 1, b, GOLD, 3); for (let i = 0; i < 9; i++) { const f = i % 2; P(a - 2, b + 1 + i * 2 + f, RL, 2); P(a + 1, b + 2 + i * 2 - f, RED, 2); P(a, b + 1 + i * 2, i % 3 === 1 ? GL : '#7a2a20', 1, 2); } P(a - 1, b + 19, GOLD, 3); }
         if (k === 'resort') [E[0], E[1]].forEach(u => { if (u != null) twice(k, Q => kumquat(Q, r.x + u, r.y + E[2], 0, snow)); }); }
-      if (F.scraps && !(k === 'garage' && L === 5)) scraps(P, ca, cb, 14, 5, o.rain);   // 五階車庫鋪紅地毯，不撒
-      if (F.swept) swept(P, ca + (G.length === 3 ? 0 : 6), cb + 2); });
-    if (o.house) { if (F.scraps) scraps(P, o.house[0], o.house[1], 13, 4, o.rain); if (F.swept) swept(P, o.house[0] + 8, o.house[1] + 2); }
+      const red = k === 'garage' && L === 5; if (F.scraps && !red) twice('', Q => scraps(dry(Q), ca, k === 'dock' ? cb - 7 : cb, 14, k === 'dock' ? 4 : 5, o.rain));   // 五階車庫鋪紅地毯，不撒
+      if (F.swept && !red) swept(P, ca + (G.length === 3 ? 0 : 6), k === 'dock' ? cb - 6 : cb + 2); });
+    if (o.house) { if (F.scraps) twice('', Q => scraps(dry(Q), o.house[0], o.house[1], 13, 4, o.rain)); if (F.swept) swept(P, o.house[0] + 8, o.house[1] + 2); }
     // 工地牌：倒著貼的斗方
     Object.values(o.signs).forEach(q => { if (!q) return; const [a, b] = [q[0] + 4, q[1] + 2]; [0, 1, 2, 1, 0].forEach((w, y) => P(a - w, b - 2 + y, y < 2 ? RL : RED, w * 2 + 1)); P(a, b, GL); P(a - 1, b, INK); P(a, b + 1, INK); });
     // 圓環：大金桔（元宵換主燈，會動的那一層畫）；小島：木橋邊一盆中的
