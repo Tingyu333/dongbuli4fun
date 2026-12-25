@@ -1595,20 +1595,21 @@
   // 捏塑的家具上某一點落在畫面哪一顆；那一顆看得到的不是要的零件（被擋住）就回 null
   function sculptAt(P, geo, [a, b, z], ok) { const O = P(0, 0, 0), U = P(1, 0, 0), V = P(0, 1, 0), hit = SHAPE.get(geo + '|' + (U[0] > O[0] ? 1 : 0) + (U[1] > O[1] ? 1 : 0)); if (!hit) return null; const u = a / 12, v = b / 12, i = Math.floor(u * (U[0] - O[0]) + v * (V[0] - O[0]) - hit.X0), j = Math.floor(u * (U[1] - O[1]) + v * (V[1] - O[1]) - z - hit.Y0), q = i >= 0 && i < hit.w ? hit[j * hit.w + i] : null; return q && ok(q.p) ? [Math.round(O[0]) + hit.X0 + i, Math.round(O[1]) + hit.Y0 + j] : null; }
   // 花瓣玻璃吊燈：(0, 0) 是最低點；on：晚上亮著的樣子（畫進亮光層）
+  const pale = sw => { const a = hex(sw); return a[0] * .3 + a[1] * .59 + a[2] * .11 > 205; };   // 奶油色：貼在米色牆上要另外加深
   function petalLamp(put, sw, on) {
-    const g = on ? [lerpC(sw, '#ffcf80', .55), lerpC(sw, '#ffe2a8', .6), lerpC(sw, '#fff2cc', .72), '#fffbe8'] : [sh(sw, -.22), sh(sw, -.08), sh(sw, .16), sh(sw, .5)];
+    const g = on ? [lerpC(sw, '#ffcf80', .55), lerpC(sw, '#ffe2a8', .6), lerpC(sw, '#fff2cc', .72), '#fffbe8'] : pale(sw) ? [lerpC(sw, '#a06c38', .5), lerpC(sw, '#b98448', .28), lerpC(sw, '#d9a860', .1), '#fffaf0'] : [sh(sw, -.22), sh(sw, -.08), sh(sw, .16), sh(sw, .5)];
     const layer = (y0, hw, h, n) => { for (let y = 0; y < h; y++) { const q = (y + 1) / h, w = hw * (q < .75 ? .5 + .36 * Math.pow(q / .75, .5) : .86 + .14 * (q - .75) * 4); for (let x = -Math.round(w); x <= Math.round(w); x++) { const t = (x / (w + .5) + 1) / 2 * n, e = Math.abs(t - Math.floor(t) - .5) * 2, last = y === h - 1; if (last && e > .62) continue; const seam = e > .86, edge = last || y === h - 2 && e > .62; put(x, y0 + y, edge ? g[3] : seam ? g[0] : x < -w * .35 ? g[2] : x > w * .45 ? g[0] : g[1], edge || seam ? 1 : .86); } } };   // 一層 n 片：下緣是一片一片的圓弧，邊緣亮
     if (!on) { for (let x = -1; x <= 1; x++) { put(x, -14, x < 0 ? '#ecca82' : '#ab8238'); } for (let x = -2; x <= 2; x++) put(x, -13, x < 0 ? '#ecca82' : x < 2 ? '#c39a4e' : '#94702f'); }
     [[-1, -2], [0, -2], [1, -2], [-1, -1], [0, -1], [1, -1], [0, 0]].forEach(([x, y]) => put(x, y, on ? '#fffdf0' : '#ffe9b4'));   // 中間露出來的燈泡
     layer(-6, 10, 5, 4); layer(-9, 8, 5, 3); layer(-12, 6, 5, 2); }
   // 一整桶玫瑰
-  function roseBucket(put, c) {
-    const Q = [['#6c2838', '#8a3448', '#a44a5e', '#cf8590'], ['#c4a87e', '#dcc7a2', '#efe0c4', '#fffaf0'], ['#b0787a', '#cf9a98', '#e2b6b0', '#fbe6e0']][c], G = ['#4c6647', '#66855a', '#88a676'], ol = c === 0 ? '#5a2230' : c === 1 ? '#a88a62' : '#99625f';
+  function roseBucket(put, c, night) {
+    const Q = [['#6c2838', '#8a3448', '#a44a5e', '#cf8590'], night ? ['#c0904e', '#e6bc78', '#ffe09c', '#fff4bc'] : ['#c09a66', '#dcc194', '#f1e2c4', '#fffaf0'], ['#b0787a', '#cf9a98', '#e2b6b0', '#fbe6e0']][c], G = ['#4c6647', '#66855a', '#88a676'], ol = c === 0 ? '#5a2230' : c === 1 ? '#a88a62' : '#99625f';
     const zn = ['#7d868c', '#98a2a8', '#b4bdc2', '#d6dde0'];
-    for (let y = -11; y <= 3; y++) { const w = Math.round(6 + (-y + 3) * .16); for (let x = -w; x <= w; x++) { const yy = y + Math.round(2.6 * Math.sqrt(Math.max(0, 1 - (x / (w + .5)) ** 2))) - 2; put(x, yy, y === -6 || y === -1 ? (x < 0 ? zn[1] : zn[0]) : x < -w + 1 ? zn[1] : x < -w + 3 ? zn[3] : x < w * .3 ? zn[2] : x < w * .75 ? zn[1] : zn[0]); } }
+    for (let y = -11; y <= 3; y++) { const w = Math.round(6 + (-y + 3) * .16); for (let x = -w; x <= w; x++) { const yy = y + Math.round(2.6 * Math.sqrt(Math.max(0, 1 - (x / (w + .5)) ** 2))) - 2; put(x, yy, y === -6 || y === -1 ? (x >= -w + 1 && x < -w + 3 ? zn[2] : x < w * .3 ? zn[1] : zn[0]) : x < -w + 1 ? zn[1] : x < -w + 3 ? zn[3] : x < w * .3 ? zn[2] : x < w * .75 ? zn[1] : zn[0]); } }
     [[-9, -10], [-9, -9], [9, -10], [9, -9]].forEach(([x, y]) => put(x, y, zn[0]));
     const leaf = (x, y, d) => [[0, 0, 1], [d, 0, 2], [d * 2, 1, 1], [d, 1, 0], [d * 3, 1, 0]].forEach(([u, v, q]) => put(x + u, y + v, G[q]));
-    const rose = (x, y) => ['.bbb.', 'baabd', 'babce', 'bbcde', '.dee.'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(x + i - 2, y + j - 2, ch === 'a' ? Q[3] : ch === 'b' ? Q[2] : ch === 'c' ? Q[0] : ch === 'd' ? Q[1] : ol); }));   // 一朵：左上亮、花心一道捲進去的暗線
+    const rose = (x, y) => ['.aab.', 'abcbd', 'acbce', 'bbccd', '.dde.'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(x + i - 2, y + j - 2, ch === 'a' ? Q[3] : ch === 'b' ? Q[2] : ch === 'c' ? Q[0] : ch === 'd' ? Q[1] : ol); }));   // 一朵：左上亮、花心一道捲進去的暗線
     for (let y = -20; y <= -10; y++) for (let x = -8; x <= 8; x++) if ((x / 8.4) ** 2 + ((y + 12) / 8.6) ** 2 < 1) put(x, y, (x * 3 + y * 5) % 4 ? G[0] : G[1]);
     [[-10, -21, -7, -14], [9, -23, 6, -15], [3, -27, 1, -18]].forEach(([x0, y0, x1, y1]) => { for (let i = 0; i <= 8; i++) put(Math.round(x0 + (x1 - x0) * i / 8), Math.round(y0 + (y1 - y0) * i / 8), G[0]); });   // 三支歪出來的
     leaf(-9, -17, -1); leaf(8, -18, 1); leaf(3, -23, 1);
@@ -1623,13 +1624,14 @@
     if (part === 2) { ln([[-9, -6], [-9, -3], [-8, -2], [0, 2], [1, 1], [1, -3]]); return; }   // 倒下來的那支：垂在前面
     for (let a = 0; a < 10; a++) for (let b = 0; b < 8; b++) { const X = 1 - a + b, Y = -5 - Math.floor((a + b) / 2); put(X, Y, '#6a5644'); put(X, Y - 1, a === 9 || b === 7 ? rim : '#6a5644'); }   // 籃子裡面
     box(-3, -9, 4, 2, 6, '#8a5a3c', '#ead9bd'); box(5, -7, 3, 2, 7, '#d8a9a4', '#8a3448'); box(4, -3, 3, 3, 6, c === 2 ? '#a9c3a4' : '#ead9bd', '#c39a4e'); box(-1, -2, 7, 2, 12, c === 1 ? '#6f4a38' : '#8a3448', null);
-    ['yyyyyyyyy', 'y#yy#yy#y', 'yy#y#y#yy', 'y#######y', 'yyyy#yyyy', 'y#######y', 'yyyy#yyyy', 'yyyy#yyyy', 'yyyyyyyyy'].forEach((row, j) => [...row].forEach((ch, i) => put(i - 8, j - 16, ch === '#' ? '#b33a2f' : j === 8 || i === 8 ? '#d9ae34' : '#f4d256')));   // 半價貼紙：正正的，不跟著盒子斜
+    ['yyyyyyyyy', 'y#yy#yy#y', 'yy#y#y#yy', 'y#######y', 'yyyy#yyyy', 'y#######y', 'yyyy#yyyy', 'yyyy#yyyy', 'yyyyyyyyy'].forEach((row, j) => [...row].forEach((ch, i) => put(i - 8, j - 16, ch === '#' ? '#5a3826' : j === 8 || i === 8 ? '#d9ae34' : '#f4d256')));   // 半價貼紙：正正的，不跟著盒子斜
+    [[4, -12], [4, -6]].forEach(([u, v]) => { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) put(u + i, v + j, i === 2 || j === 2 ? '#d9ae34' : '#f4d256'); });   // 後面的盒子也有一小塊，沒有字
     for (let i = 0; i < 10; i++) for (let j = 0; j < 9; j++) put(1 - i, 4 - j - (i >> 1), j >= 7 ? rim : j === 6 ? sh(sw, -.24) : j > 0 && j < 6 && i % 3 === 2 ? sh(sw, -.24) : sw);   // 前面兩面：直條縫、上緣厚邊
     for (let i = 1; i <= 7; i++) for (let j = 0; j < 9; j++) put(1 + i, 4 - j - (i >> 1), j >= 7 ? sh(rim, -.14) : j === 6 ? sh(sw, -.24) : j > 0 && j < 6 && i % 3 === 2 ? sh(sw, -.24) : sh(sw, -.14));
   }
   // 餐廳壁燈一盞：(cx, cy) 是燈罩正中間；上窄下寬的百褶布罩、黃銅彎臂；on：晚上亮著的燈罩
   function sconce(put, cx, cy, sw, on) {
-    const g = on ? [lerpC(sw, '#ffc46a', .5), lerpC(sw, '#ffdc98', .62), lerpC(sw, '#fff0c4', .74)] : [sh(sw, -.24), sh(sw, -.04), sh(sw, .2)], ed = on ? lerpC(sw, '#e8963c', .55) : lerpC(sw, '#6e4a30', .5);
+    const g = on ? [lerpC(sw, '#ffc46a', .5), lerpC(sw, '#ffdc98', .62), lerpC(sw, '#fff0c4', .74)] : pale(sw) ? [lerpC(sw, '#a06c38', .46), lerpC(sw, '#b98448', .16), '#fff6e2'] : [sh(sw, -.24), sh(sw, -.04), sh(sw, .2)], ed = on ? lerpC(sw, '#e8963c', .55) : lerpC(sw, '#6e4a30', pale(sw) ? .74 : .5);
     for (let y = -5; y <= 4; y++) { const w = 3 + Math.round((y + 5) * .36); for (let x = -w; x <= w; x++) put(cx + x, cy + y, Math.abs(x) === w || y === -5 ? ed : y === 4 ? (on ? '#fffbe6' : sh(sw, -.32)) : (x + 20) % 2 ? g[x < 0 ? 2 : 1] : g[x < 1 ? 1 : 0]); }
     if (on) { put(cx, cy + 5, '#fff6d0'); put(cx - 1, cy + 5, '#ffe2a0'); put(cx + 1, cy + 5, '#ffe2a0'); return; }
     const br = ['#94702f', '#c39a4e', '#ecca82']; [[0, 5, 2], [0, 6, 1], [0, 7, 1], [1, 8, 1], [2, 9, 0], [3, 9, 1], [4, 8, 1], [4, 7, 1]].forEach(([u, v, q]) => put(cx + u, cy + v, br[q])); for (let v = 4; v <= 10; v++) for (let u = 5; u <= 6; u++) put(cx + u, cy + v, br[u === 5 ? 2 : 0]); put(cx, cy - 6, br[1]); }
@@ -1642,7 +1644,7 @@
   const HEART = ['.xxxx...xxxx.', 'xxxxxx.xxxxxx', 'xxxxxxxxxxxxx', 'xxxxxxxxxxxxx', '.xxxxxxxxxxx.', '...xxxxxxx...', '.....xxx.....'], HLID = ['.xxx.xxx.', 'xxxxxxxxx', 'xxxxxxxxx', 'xxxxxxxxx', '.xxxxxxx.', '..xxxxx..', '...xxx...', '....x....'];
   function heartBox(x, ox, oy, sw, c, lidOnly) {
     const put = (u, v, col) => { x.fillStyle = col; x.fillRect(ox + u, oy + v, 1, 1); }, dk = sh(sw, -.2), dd = sh(sw, c === 1 ? -.34 : -.3), lt = lerpC(sw, warmUp(sw), .5), hi = lerpC(sw, '#fff0dc', .5), S = lidOnly ? HLID : HEART, on = (u, v) => S[v] && S[v][u] === 'x', each = f => S.forEach((r, v) => [...r].forEach((q, u) => q === 'x' && f(u, v)));
-    if (lidOnly) { each((u, v) => put(u + 1, v, dd)); each((u, v) => put(u, v, !on(u, v - 1) || !on(u - 1, v) ? hi : !on(u + 1, v) || !on(u, v + 1) ? dk : sw)); return; }
+    if (lidOnly) { each((u, v) => put(u + 2, v, dd)); each((u, v) => put(u + 1, v, '#efe2c8')); each((u, v) => put(u, v, !on(u, v - 1) || !on(u - 1, v) ? hi : !on(u + 1, v) || !on(u, v + 1) ? dk : sw)); return; }
     const X0 = -6, Y0 = -4;
     each((u, v) => { if (!on(u, v + 1)) for (let t = 1; t <= 2; t++) put(u + X0, v + t + Y0, t === 2 ? dd : u < 7 ? sw : dk); });
     each((u, v) => put(u + X0, v + Y0, on(u - 1, v) && on(u + 1, v) && on(u, v - 1) && on(u, v + 1) ? '#f4e9d2' : v < 3 || u < 4 ? hi : lt));
@@ -5742,12 +5744,12 @@
         break;
       }
       case 'valentine8': {   // 花瓣玻璃吊燈（1×1，掛天花板 ceil）：細黃銅鍊、銅蓋，三層往外張開的玻璃花瓣（半透明、邊緣亮），最下面露出一點暖光；最低 27 顆。晚上花瓣整個透亮，往下照一圈，不閃
-        let at = null; parts.push({ t: 'fn', u0: .1, v0: .1, u1: .9, v1: .9, z0: 27, z1: 44, u: .5, v: .5, z: 30, hit: hitR(.15, .15, .85, .85, 44), draw: (x, a, b2, n2, P) => { const top = P(.5, .5, 44).map(Math.round), q = P(.5, .5, 27).map(Math.round); at = [q, P(.5, .5, 10)]; for (let y = top[1]; y < q[1] - 12; y++) { x.fillStyle = (y - top[1]) % 2 ? '#d8b266' : '#94702f'; x.fillRect(top[0], y, 1, 1); } { const on = new Set(), sw = f.colors[c].sw; petalLamp((u, v) => { if (v > -13) on.add(u + ',' + v); }, sw, false); x.fillStyle = lerpC(sw, '#8a6440', .42); on.forEach(kk => { const [u, v] = kk.split(',').map(Number); [[1, 0], [-1, 0], [0, 1]].forEach(([i, j]) => { if (!on.has((u + i) + ',' + (v + j))) x.fillRect(q[0] + u + i, q[1] + v + j, 1, 1); }); }); petalLamp((u, v, col, al) => { x.globalAlpha = al || 1; x.fillStyle = col; x.fillRect(q[0] + u, q[1] + v, 1, 1); x.globalAlpha = 1; }, sw, false); } },
+        let at = null; parts.push({ t: 'fn', u0: .1, v0: .1, u1: .9, v1: .9, z0: 27, z1: 44, u: .5, v: .5, z: 30, hit: hitR(.15, .15, .85, .85, 44), draw: (x, a, b2, n2, P) => { const top = P(.5, .5, 44).map(Math.round), q = P(.5, .5, 27).map(Math.round); at = [q, P(.5, .5, 10)]; for (let y = top[1]; y < q[1] - 12; y++) { x.fillStyle = (y - top[1]) % 2 ? '#d8b266' : '#94702f'; x.fillRect(top[0], y, 1, 1); } { const on = new Set(), sw = f.colors[c].sw; petalLamp((u, v) => { if (v > -13) on.add(u + ',' + v); }, sw, false); x.fillStyle = lerpC(sw, '#7a5230', pale(sw) ? .72 : .42); on.forEach(kk => { const [u, v] = kk.split(',').map(Number); [[1, 0], [-1, 0], [0, 1]].forEach(([i, j]) => { if (!on.has((u + i) + ',' + (v + j))) x.fillRect(q[0] + u + i, q[1] + v + j, 1, 1); }); }); petalLamp((u, v, col, al) => { x.globalAlpha = al || 1; x.fillStyle = col; x.fillRect(q[0] + u, q[1] + v, 1, 1); x.globalAlpha = 1; }, sw, false); } },
           glow: x => { if (!at) return; const [q, g0] = at; petalLamp((u, v, col) => { x.fillStyle = col; x.fillRect(q[0] + u, q[1] + v, 1, 1); }, f.colors[c].sw, true); x.save(); x.globalCompositeOperation = 'lighter'; x.translate(g0[0], g0[1]); x.scale(1, .5); const gr = x.createRadialGradient(0, 0, 0, 0, 0, 36); gr.addColorStop(0, 'rgba(255,206,140,.3)'); gr.addColorStop(.55, 'rgba(255,206,140,.14)'); gr.addColorStop(1, 'rgba(255,206,140,0)'); x.fillStyle = gr; x.fillRect(-36, -36, 72, 72); x.restore(); } });
         L(.5, .5, 30, 'petal'); break;
       }
       case 'valentine9': {   // 一整桶玫瑰（1×1）：鍍鋅鐵桶（一道亮、一圈暗箍、兩邊提耳），花堆成圓頂、前後三層，葉子塞在縫裡，三支歪出來
-        FN(.5, .5, 0, 32, (x, a, b2) => { const oa = Math.round(a), ob = Math.round(b2); bufO(x, oa, ob, put => roseBucket(put, c), null); });
+        FN(.5, .5, 0, 32, (x, a, b2) => { const oa = Math.round(a), ob = Math.round(b2); bufO(x, oa, ob, put => roseBucket(put, c, night), null); });
         break;
       }
       case 'valentine12': {   // 二月十五的購物籃（1×1）：超市購物籃（直條縫、上緣一圈厚邊），一支提把立著、一支倒下來垂在前面；裡面四盒大小不同的巧克力，最前面那盒貼一張黃貼紙，寫一個大的「半」
@@ -5755,11 +5757,11 @@
         break;
       }
       case 'valentine20': {   // 中間有扶手的長椅（2×1，直放橫放；椅面都朝看得到的那邊）：鑄鐵椅架（左、右、正中間各一組腳和扶手），木條座面、椅背；木條三個深淺，像淋過雨
-        const V = (v0, v1) => rot & 1 ? [1 - v1, 1 - v0] : [v0, v1], ir = '#565c60', irL = '#7a8186', p = f.colors[c].sw, tn = c === 1 ? [0, -.1, -.05, -.16, -.03] : [.08, -.08, .02, -.15, .12], bx = (u0, u1, v0, v1, z0, z1, col) => { const [a, b] = V(v0, v1); return B(u0, a, u1, b, z0, z1, col, { grain: false }); };
-        [.08, .95, 1.82].forEach(u => { bx(u, u + .1, .24, .32, 0, 8, ir); bx(u, u + .1, .78, .86, 0, 8, ir); bx(u, u + .1, .24, .86, 7, 8, ir); bx(u, u + .1, .2, .28, 8, 19.6, ir); });
-        [[.34, .5], [.53, .7], [.73, .92]].forEach(([v0, v1], i) => bx(.06, 1.94, v0, v1, 8, 9.2, sh(p, tn[i])));
-        [[11.4, 13.6], [14.4, 16.6], [17.4, 19.8]].forEach(([z0, z1], i) => { const b = bx(.06, 1.94, .28, .34, z0, z1, sh(p, tn[(i + 2) % 5])); ['+v', '-v'].forEach(fc => D(b, fc, .06, 1.94, z1 - .7, z1, sh(p, tn[(i + 2) % 5] + .12))); });
-        [.06, .93, 1.8].forEach(u => { bx(u + .02, u + .12, .78, .86, 9.2, 13.4, ir); const b = bx(u, u + .14, .3, .92, 13.4, 14.6, irL); T(b, u, V(.3, .92)[0], u + .05, V(.3, .92)[1], sh(irL, .2)); });
+        const V = (v0, v1) => rot & 1 ? [1 - v1, 1 - v0] : [v0, v1], ir = '#565c60', irL = '#7a8186', p = f.colors[c].sw, tn = c === 1 ? [-.08, -.2, -.13, -.26, -.1] : [.08, -.08, .02, -.15, .12], bx = (ord, u0, u1, v0, v1, z0, z1, col) => { const [a, b] = V(v0, v1); return B(u0, a, u1, b, z0, z1, col, { grain: false, ord }); };
+        [.08, .95, 1.82].forEach(u => { bx(1, u, u + .1, .24, .32, 0, 8, ir); bx(5, u, u + .1, .78, .86, 0, 8, ir); bx(2, u, u + .1, .24, .86, 7, 8, ir); bx(3, u, u + .1, .2, .27, 8, 18.6, ir); });
+        [[.34, .5], [.53, .7], [.73, .92]].forEach(([v0, v1], i) => bx(6, .06, 1.94, v0, v1, 8, 9, sh(p, tn[i])));
+        [[11.4, 13.6], [14.4, 16.6], [17.4, 19.8]].forEach(([z0, z1], i) => { const b = bx(4, .06, 1.94, .28, .34, z0, z1, sh(p, tn[(i + 2) % 5])); ['+v', '-v'].forEach(fc => D(b, fc, .06, 1.94, z1 - .7, z1, sh(p, tn[(i + 2) % 5] + .12))); });
+        [.06, .93, 1.8].forEach(u => { bx(7, u + .02, u + .12, .78, .86, 9, 13.4, ir); const b = bx(8, u, u + .14, .35, .92, 13.4, 14.6, irL); T(b, u, V(.35, .92)[0], u + .05, V(.35, .92)[1], sh(irL, .2)); });
         break;
       }
       case 'valentine4': {   // 巧克力噴泉（1×1）：奶白陶瓷高腳盆，盆裡一圈草莓；三層淺盤，巧克力從上一層的邊緣一條一條垂到下一層。會動：外形不動，簾子的亮線往下移（三張輪流，見 ANIMF）；這裡畫第一張
@@ -5811,7 +5813,7 @@
           { d: hh((X, Y, Z) => Math.min(el(X, Y, Z, 9.6, 5.2, 24.7, 1.9, 1.2, 1.9), el(X, Y, Z, 9.9, 6.5, 24.1, 1.6, .9, 1.2))), m: fur, mark: hh((X, Y, Z) => Y > 6 ? (Z < 23.6 ? 'seam' : .9) : .2) },   // 折下來的那隻耳朵
           { d: hh((X, Y, Z) => el(X, Y, Z, 6, 9.4, 17.5, 3, 1.9, 2)), m: mz, mark: hh((X, Y, Z) => Math.abs(X - 6) < .55 && Z < 17.6 && Z > 16.2 ? dk : 0) },
           { d: hh((X, Y, Z) => el(X, Y, Z, 6, 11, 18.6, 1.9, .8, .85)), m: { r: Array(6).fill(dk), line: '#8a7468', o: dk, seam: dk }, mark: hh((X, Y, Z) => X < 5.6 && X > 4.8 && Z > 18.8 ? 'line' : 0) },   // 又寬又扁的鼻子
-          { d: w3((X, Y, Z) => Math.min(el(X, Y, Z, 4.1, 9.6, 11.7, 1.9, .9, 1.4), el(X, Y, Z, 7.9, 9.6, 11.7, 1.9, .9, 1.4), el(X, Y, Z, 6, 10, 11.7, .9, .9, .9))), m: bow, mark: w3((X, Y, Z) => Math.abs(X - 6) < .9 ? 'line' : 0) }];
+          { d: w3((X, Y, Z) => { const a = Math.abs(X - 6); return Math.min(smax(smax(Math.abs(Z - 12.3) - .35 - .62 * a, a - 3.2, .5), Math.abs(Y - 9.3) - 1, .5) * .8, el(X, Y, Z, 6, 9.9, 12.3, .9, .9, 1.1)); }), m: bow, mark: w3((X, Y, Z) => Math.abs(X - 6) < .9 ? 'line' : Math.abs(X - 6) < 1.6 ? 'seam' : 0) }];
         const eye0 = [[2.9, 9.3, 19.9], [9.1, 9.3, 19.9]].map(q => toW(...q)), eye = eye0.map(q => [...q, dk]).concat(c ? [] : eye0.map(([a, b, z]) => [a, b, z + 1, sh(p, .24)]));   // 可可熊：黑眼珠正上方一顆比毛亮兩階（不要接近白色，會像眼白）
         parts.push({ t: 'fn', u0: .05, v0: .05, u1: .95, v1: .95, z0: 0, z1: 26, u: .5, v: .5, z: 0, hit: hitR(.08, .08, .92, .92, 25), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 1, 1, 27], parts: P1, dots: eye }) });
         break;
@@ -6057,6 +6059,7 @@
   const BED_FIX = () => !!root.XIAODAO_BEDFIX, NR = rot => BED_FIX() && (rot === 1 || rot === 2);   // 被子修正的開關（2026-12-24）：還沒上線，xiaodao.html 只有試玩打開；使用者說「上線」把那邊改成 true
   const orderParts = list => BED_FIX() ? bedLay(sortParts(list)) : sortParts(list);
   function sortParts(list) {
+    if (list.some(p => p.ord)) return depthSort(list).sort((p, q) => p.ord - q.ord);   // 一根一根的骨架（長椅）：長木條和三組椅架比前後會繞圈，照寫好的先後畫
     if (!list.some(p => p.grp)) return depthSort(list);
     const ctr = p => (p.wb.x0 + p.wb.x1 + p.wb.y0 + p.wb.y1) / 2, base = list.filter(p => !p.grp);
     if (!base.length) return depthSort(list);
