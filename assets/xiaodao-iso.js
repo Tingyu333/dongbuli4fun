@@ -7608,7 +7608,8 @@
       if (bw <= 0 || bh <= 0) return; if (!stSc) { stSc = document.createElement('canvas'); stSc.width = cv.width; stSc.height = cv.height; }
       const sg = stSc.getContext('2d'); sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(X0, Y0, bw, bh); sg.imageSmoothingEnabled = false; sg.setTransform(z, 0, 0, z, 0, 0);
       const L0 = x; x = sg; fn(); x = L0; const d = sg.getImageData(X0, Y0, bw, bh).data, id = stIds.boxes.length; stIds.boxes.push(box);
-      for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) if (d[(yy * bw + xx) * 4 + 3] > 8) stIds.ids[(Y0 + yy) * cv.width + X0 + xx] = id; }
+      for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) if (d[(yy * bw + xx) * 4 + 3] > 8) stIds.ids[(Y0 + yy) * cv.width + X0 + xx] = id;
+      if (opt.paint) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(stSc, X0, Y0, bw, bh, X0, Y0, bw, bh); x.restore(); } }   // paint（2026-12-25）：帶雇員、小人的時候家具只畫在暫存畫布上，算動畫遮擋的那一次要一起貼回來，不然找不到塗了記號的那幾顆
     const stillMask = opt.staff === 'mask' && opt.petsStill;   // 存圖畫靜止的寵物時算遮擋的那一次：雇員、店貓照樣在原地擋人
     STILL_OUT = !!(opt.pets && opt.staff && !stillMask);   // 寵物（2026-12-23）：opt.pets 是這一間的寵物 [{ id, key, at }]，沒給就跟以前一模一樣
     const staffOut = !!opt.staff && !stillMask;   // 雇員（2026-12-11）：看房間的時候（'anim'）不跟家具一起畫，另一層走動；'mask' 是算誰擋住誰的那一次
@@ -7848,7 +7849,7 @@
     // 外形不動、只有幾顆換亮度的（巧克力噴泉，之後的留聲機；2026-12-25 情人節）：整組只用 'mask' 再畫一次，每件從畫好的房間把那幾顆的顏色照比例換成各張的，燈光、夜色就跟房間一致。手機設了「減少動態」停在第一張
     const afTs = opt.koi === 'anim' && !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) ? placed.filter(t => ANIMF[t.key]) : [];
     if (afTs.length) {
-      const mk = document.createElement('canvas'); render(s, fi, rid, { canvas: mk, z: 1, night: false, koi: 'mask', staff: opt.staff ? 'mask' : undefined, hide: opt.hide, stair: opt.stair, lift: opt.lift }); const mg = mk.getContext('2d'), [kr, kg, kb2] = hex(ANIM_KEY);
+      const mk = document.createElement('canvas'); render(s, fi, rid, { canvas: mk, z: 1, night: false, koi: 'mask', staff: opt.staff ? 'mask' : undefined, paint: 1, hide: opt.hide, stair: opt.stair, lift: opt.lift }); const mg = mk.getContext('2d'), [kr, kg, kb2] = hex(ANIM_KEY);
       const fa = afTs.map((t, n0) => { const it = itemFor(t), D = ANIMF[t.key], P = (u, v, zz) => { const [a, b] = it.tf(u, v); return iso(a, b, zz); }, q = D.at && P(...D.at).map(Math.round), px = (D.list ? D.list(P) : animPx(t.key, t.c || 0).map(([u, v, cs]) => [q[0] + u, q[1] + v, cs])).filter(([u, v]) => u >= 0 && v >= 0 && u < W && v < H); if (!px.length) return null;
         const xs = px.map(p => p[0]), ys = px.map(p => p[1]), X0 = Math.min(...xs), Y0 = Math.min(...ys), w = Math.max(...xs) - X0 + 1, h = Math.max(...ys) - Y0 + 1, md = mg.getImageData(X0, Y0, w, h).data, bd = cv.getContext('2d').getImageData(X0 * z, Y0 * z, w * z, h * z).data;
         const F = Array.from({ length: D.n }, () => { const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; return c2; }), im = F.map(c2 => c2.getContext('2d').createImageData(w, h)); let any = 0;
