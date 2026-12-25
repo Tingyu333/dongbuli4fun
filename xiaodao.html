@@ -32,8 +32,8 @@
     <script src="assets/wallet.js?v=20261120c"></script>
     <script src="assets/xiaodao-rules.js?v=20261224l"></script>
     <script src="assets/xiaodao-nature.js?v=20261225a"></script>
-    <script src="assets/xiaodao-draw.js?v=20261223d"></script>
-    <script src="assets/xiaodao-fx.js?v=20261225a"></script>
+    <script src="assets/xiaodao-draw.js?v=20261225b"></script>
+    <script src="assets/xiaodao-fx.js?v=20261225b"></script>
     <script src="assets/xiaodao-room.js?v=20261224a"></script>
     <script src="assets/xiaodao-staff.js?v=20261224b"></script>
     <script src="assets/xiaodao-pets.js?v=20261223a"></script>
@@ -986,7 +986,7 @@
         const NATURE2_ON = NATURE_ON && (PREVIEW || BETA);   // 雨絲、霧、雲影、換季那天的一句話、比較省的下雪（2026-12-24）：還沒上線，只有試玩看得到。使用者說「上線」改成 NATURE_ON。關著的時候雨天、霧天只有天色變暗，跟以前一顆不差
         // 家門口過年（2026-12-24，還沒上線）：春聯、燈籠、金桔、鞭炮，除夕前兩週到元宵自動出現（檔期照新春家具），不用買、不進存檔、後端不用改；畫法和字在 assets/xiaodao-newyear.js，檔期內才載
         //   要看：?preview&newyear&day=2027-02-05；使用者說「上線」改成 true，要下架改回 false
-        const NEWYEAR_ON = PREVIEW && /[?&]newyear\b/.test(location.search), NEWYEAR_VER = '20261224a';
+        const NEWYEAR_ON = PREVIEW && /[?&]newyear\b/.test(location.search), NEWYEAR_VER = '20261225b';
         let NAT_AT = null;   // 試玩假裝是哪一天（&season= 節慶、&day=），平常 null＝今天
         const CLOTH2_ON = PREVIEW || BETA;   // 第二批衣服 20 款（2026-12-23 接進來，rules 裡 cloth2: 1）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 CLOTH2_OPEN 一起改
         if (!CLOTH2_ON) X.CLOTH_KEYS.forEach(k => { if (X.CLOTH[k].cloth2) X.CLOTH[k].closed = 1; });
@@ -1644,7 +1644,7 @@
                 return [[sx, sy], [sx - 4, (sy + ty) / 2], [tx, ty]];
             }
             // ----- 四季和天氣（2026-12-23，開關 NATURE_ON）：照台灣時間的日期算，同一天每個人都一樣（作客也一樣）；關著的時候回 undefined，畫法跟以前一顆不差 -----
-            let natC = null, natDrawn = null;
+            let natC = null, natDrawn = null, nyDrawn = null, nyIsle = null;   // nyDrawn：島上現在畫的是過年第幾天（不在檔期、開關沒開是 null）
             const natOff = VISIT && boot.now ? boot.now - Date.now() : 0, natNow = () => NAT_AT != null ? NAT_AT : LIVE ? nowMs() : Date.now() + natOff;   // 自己的島、作客都照後端的時間（手機時鐘不準也一樣）；試玩照手機
             function nature() {
                 if (!NATURE_ON || !window.XiaodaoNature) return undefined;
@@ -1802,9 +1802,11 @@
             function resortVisitor() { if (VISIT) return (window.Line && Line.profile && Line.profile.name) || (PREVIEW ? '試玩的你' : '你'); return (hostBook && hostBook.lastName) || ''; }
             function rebuild(refit) {
                 natDrawn = nature();
-                out = D.render(S, { nature: natDrawn, canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail(), xmas: seasonShow('xmas'), cny: seasonShow('cny'), duanwu: seasonShow('duanwu'), qixi: seasonShow('qixi'), zhongqiu: seasonShow('zhongqiu'), halloween: seasonShow('halloween') });
+                out = D.render(S, { nature: natDrawn, canvas: world || (world = document.createElement('canvas')), marks: out && out.marks, noVeh: true, hill: ISLE_HILL || undefined, trail: isleTrail(), xmas: seasonShow('xmas'), cny: seasonShow('cny'), duanwu: seasonShow('duanwu'), qixi: seasonShow('qixi'), zhongqiu: seasonShow('zhongqiu'), halloween: seasonShow('halloween'), ny: (nyDrawn = nyDay()) == null ? undefined : nyDrawn });
                 isleBuild();
-                fx = XiaodaoFX.make(S, out, { waves: !calm, visitor: resortVisitor, nature: natDrawn, vehSnow: NATURE2_ON && natDrawn && natDrawn.snow > 0 ? (k, im, tall) => XiaodaoNature.vehSnow(k, im, natDrawn, tall) : undefined });
+                fx = XiaodaoFX.make(S, out, { waves: !calm, visitor: resortVisitor, nature: natDrawn, vehSnow: NATURE2_ON && natDrawn && natDrawn.snow > 0 ? (k, im, tall) => XiaodaoNature.vehSnow(k, im, natDrawn, tall) : undefined, deck: out.ny ? XiaodaoNewyear.isle.ribbon : undefined });
+                // 過年的院子（2026-12-25）：會動的那一層（元宵主燈、煙火、天燈）；換日子、蓋房子重畫島的時候跟著重來
+                nyIsle = out.ny ? XiaodaoNewyear.isle.make({ X, S, out, calm, wet: !!natDrawn && (natDrawn.weather === 'rain' || natDrawn.weather === 'fog'), snow: natDrawn ? natDrawn.snow : 0, bounds: D.bounds(S, 0) }) : null;
                 seaPat = { day: null, night: null }; marksN = null;
                 $('loading').hidden = true;
                 renderTop();
@@ -1849,6 +1851,7 @@
                 // 地塊記號（能買的地、虛線、鎖）另外一層，夜裡淡一點疊在夜景上
                 if (out.marks && !VISIT) ctx.drawImage(night ? nightMarks() : out.marks, 0, 0);   // 作客：不畫能買的地
                 if (fx) fx.paint(ctx, performance.now(), night, calm);
+                if (nyIsle) nyIsle.paint(ctx, performance.now(), night, !pts.size && !card.classList.contains('on') && !park, !!fx && fx.actors.some(a => a.kind === 'rocket'));   // 手指在畫面上、開著卡片就停
                 if (isleC) isleC.over(ctx, night);
                 if (NATURE_ON) isleSnow(night);
                 if (NATURE2_ON) isleWx(night);
@@ -1916,7 +1919,7 @@
             const islandVisible = () => world && !mirOn && !$('app').hidden && !$('view').hidden && document.visibilityState === 'visible';
             function tick() {
                 loopOn = false; if (!islandVisible()) return;
-                if (NATURE_ON && natDrawn && nature() !== natDrawn) { rebuild(false); return; }   // 開著頁面跨過半夜（台灣時間）：換成新的一天
+                if ((NATURE_ON && natDrawn && nature() !== natDrawn) || nyDay() !== nyDrawn) { rebuild(false); return; }   // 開著頁面跨過半夜（台灣時間）：換成新的一天
                 const now = performance.now();
                 if (!calm && !park && fx && now > nextAmb) {
                     nextAmb = now + 9000 + Math.random() * 8000;
@@ -1982,6 +1985,7 @@
                 const hit = X.FAC_KEYS.slice().reverse().find(k => { const lv = X.level(S, k); if (!lv && !siteVisible(k)) return false; if (lv && X.FAC[k].hit && X.FAC[k].hit[lv]) return X.boxesOf(k, lv).some(r => wx >= r.x && wx < r.x + r.w && wy >= r.y && wy < r.y + r.h); const r = siteR(k); return wx >= r.x && wx < r.x + r.w && wy >= r.y && wy < (r.shore != null && !lv ? r.shore : r.y + r.h); });   // 家的玖、拾照小框點（2026-12-18：點內灣的水不會跳出家的卡片）
                 if (hit && !(VISIT && !X.level(S, hit))) { sel = { t: 'fac', k: hit }; openFac(hit); draw(); focusFac(hit); return; }   // 作客：只有蓋好的設施點得到
                 const critAt = tight => { const k = isleC && !isNight() && isleC.hit(wx, wy, cam.s, tight); if (k) showToast(isleC.tap(k)); return !!k; };   // 小動物：排在設施、訪客後面；底下是能買的地時，要點在牠身上才算
+                if (nyIsle && nyIsle.hit(wx, wy, cam.s)) { closeCard(); showToast(nyIsle.tap()); return; }   // 圓環（小島是橋邊）的大金桔、元宵主燈
                 if (VISIT) { if (!critAt(false)) closeCard(); return; }   // 作客：地不能買
                 const cx = Math.floor(wx / X.C), cy = Math.floor(wy / X.C);
                 const p = cx >= 0 && cy >= 0 && cx < X.GW && cy < X.GH ? X.world().id[cy * X.GW + cx] : -1;
@@ -2072,8 +2076,9 @@
                     ${k === 'yeshi' && lv ? `<button type="button" class="btn" data-a="walk" style="width:100%;margin-top:12px">${X.marketOpen(nowMs()) ? '逛夜市・開市中' : '逛夜市・收攤了'}</button>` : ''}
                     ${sl && TRIP[k] && fx && fx.can(k) ? `<button type="button" class="btn" data-a="trip" style="width:100%;margin-top:12px">${TRIP[k]}</button>` : ''}
                     ${sl ? `<button type="button" class="btn" data-a="park" style="width:100%;margin-top:12px">${KIND[k].park}・${k === 'launchpad' ? (sl[0].v ? `立著「${X.VEH[sl[0].v].name}」` : '還沒有火箭') : `停了 ${sl.filter(q => q.v).length}／${sl.length}`}</button>` : ''}
+                    ${facNy(k) ? `<button type="button" class="btn" data-a="ny" style="width:100%;margin-top:12px">看春聯</button>` : ''}
                     <div class="btns"><button type="button" class="btn" data-a="no">關上</button>${btn}</div>`;
-                card.classList.add('on');
+                card.classList.add('on'); bindNy(k);
                 card.querySelector('[data-a=no]').onclick = closeCard;
                 const pb = card.querySelector('[data-a=park]'); if (pb) pb.onclick = () => enterPark(k);
                 const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor();
@@ -2123,7 +2128,9 @@
                     ${note ? `<p class="note">${note}</p>` : ''}
                     ${k === 'house' ? `<button type="button" class="btn main" data-a="in" style="width:100%;margin-top:12px">去家門口看看</button>` : ''}
                     ${k === 'yeshi' ? `<button type="button" class="btn main" data-a="walk" style="width:100%;margin-top:12px">逛夜市</button>` : ''}
-                    ${trip ? `<button type="button" class="btn main" data-a="trip" style="width:100%;margin-top:12px">${TRIP_V[k]}</button>` : ''}`);
+                    ${trip ? `<button type="button" class="btn main" data-a="trip" style="width:100%;margin-top:12px">${TRIP_V[k]}</button>` : ''}
+                    ${facNy(k) ? `<button type="button" class="btn" data-a="ny" style="width:100%;margin-top:12px">看春聯</button>` : ''}`);
+                bindNy(k);
                 const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor();
                 const wb = card.querySelector('[data-a=walk]'); if (wb) wb.onclick = () => openYeshi();
                 const tb = card.querySelector('[data-a=trip]'); if (tb) tb.onclick = () => goTrip(k);
@@ -2724,17 +2731,31 @@
             function closeDoor() { doorKoi = null; koiStop(); doorOn = false; $('door').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
             // ----- 家門口過年（2026-12-24）：今天是過年第幾天（初一 0、除夕 -1、元宵 14），不在檔期 null；檔期內才載畫法 -----
             let nyJs = null, nySpots = null;
+            let nyMemo = null;
             function nyDay() {
-                if (!NEWYEAR_ON || !X.cnyYear(natNow())) return null; if (window.XiaodaoNewyear) return XiaodaoNewyear.dayOf(X, natNow());
-                if (!nyJs) { nyJs = document.createElement('script'); nyJs.src = 'assets/xiaodao-newyear.js?v=' + NEWYEAR_VER; nyJs.onload = () => { if (doorOn) renderDoor(); }; nyJs.onerror = () => { nyJs.remove(); setTimeout(() => { nyJs = null; }, 20000); }; document.head.appendChild(nyJs); } return null;
+                if (!NEWYEAR_ON) return null; const n = Math.floor((natNow() + 288e5) / 864e5); if (nyMemo && nyMemo[0] === n) return nyMemo[1];   // 島每張畫面都會問，同一天只算一次
+                if (!X.cnyYear(natNow())) return (nyMemo = [n, null])[1]; if (window.XiaodaoNewyear) return (nyMemo = [n, XiaodaoNewyear.dayOf(X, natNow())])[1];
+                if (!nyJs) { nyJs = document.createElement('script'); nyJs.src = 'assets/xiaodao-newyear.js?v=' + NEWYEAR_VER; nyJs.onload = () => { if (doorOn) renderDoor(); else draw(); nextFrame(); }; nyJs.onerror = () => { nyJs.remove(); setTimeout(() => { nyJs = null; }, 20000); }; document.head.appendChild(nyJs); } return null;
             }
             setTimeout(nyDay, 1500);   // 檔期內先載好，第一次按「回家」就看得到
             function openCouplet() {   // 整副春聯：上聯在左、下聯在右、橫批從左讀到右（文組妹妹：照現在的讀法，才不會讀反）
                 const lv = X.level(S, 'house'), d = nyDay(), c = d != null && XiaodaoNewyear.COUPLET[lv]; if (!c || $('door').querySelector('.rnote')) return;
+                let k = null; if (dspots && dspots.door) { const r = dspots.door, z = $('dcv').width / Math.round($('dcv').width / 4), w = 66, h = 78, [ox, oy] = XiaodaoNewyear.LOOK[lv] || [0, 0], sx = Math.max(0, r[0] + r[2] / 2 - w / 2 + ox), sy = Math.max(0, r[1] + r[3] / 2 - h * .45 + oy); k = document.createElement('canvas'); k.width = w * 4; k.height = h * 4; const g = k.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage($('dcv'), sx * z, sy * z, w * z, h * z, 0, 0, w * 4, h * 4); }   // 中間放門口的特寫
+                coupletBox($('door'), c, XiaodaoNewyear.LINE(d), k);
+            }
+            // 島上設施門口的春聯（2026-12-25）：設施卡片的「看春聯」，中間是那個門口的特寫
+            const facNy = k => out && out.ny && XiaodaoNewyear.FACLET[k] && out.ny.spotOf[k];
+            function openFacCouplet(k) {
+                const at = facNy(k), c = at && XiaodaoNewyear.FACLET[k]; if (!c || $('view').querySelector('.rnote')) return;
+                const w = 48, h = 57, src = isNight() ? fx.night(world) : world, z = document.createElement('canvas'), sx = Math.max(0, Math.min(out.W - w, Math.round(at[0] - w / 2))), sy = Math.max(0, Math.min(out.H - h, Math.round(at[1] - h * .5))); z.width = w * 5; z.height = h * 5; const g = z.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, sx, sy, w, h, 0, 0, w * 5, h * 5);
+                coupletBox($('view'), c, c[3], z);
+            }
+            function bindNy(k) { const b = card.querySelector('[data-a=ny]'); if (b) b.onclick = () => openFacCouplet(k); }
+            function coupletBox(host, c, say, pic) {
                 const dim = document.createElement('div'), box = document.createElement('div'); dim.className = 'rdim'; box.className = 'rnote ny';
-                box.innerHTML = `<div class="nyset" role="img" aria-label="上聯：${c[0]}。下聯：${c[1]}。橫批：${c[2]}。"><p class="v l">${c[0]}</p><p class="h">${c[2]}</p><p class="v r">${c[1]}</p></div><p class="say">${XiaodaoNewyear.LINE(d)}</p><button type="button" class="ok">好</button>`;
-                if (dspots && dspots.door) { const r = dspots.door, z = $('dcv').width / Math.round($('dcv').width / 4), w = 66, h = 78, [ox, oy] = XiaodaoNewyear.LOOK[lv] || [0, 0], sx = Math.max(0, r[0] + r[2] / 2 - w / 2 + ox), sy = Math.max(0, r[1] + r[3] / 2 - h * .45 + oy), k = document.createElement('canvas'); k.width = w * 4; k.height = h * 4; const g = k.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage($('dcv'), sx * z, sy * z, w * z, h * z, 0, 0, w * 4, h * 4); box.querySelector('.nyset').appendChild(k); }   // 中間放門口的特寫
-                const close = () => { dim.remove(); box.remove(); }; dim.onclick = close; box.querySelector('.ok').onclick = close; $('door').appendChild(dim); $('door').appendChild(box);
+                box.innerHTML = `<div class="nyset" role="img" aria-label="上聯：${c[0]}。下聯：${c[1]}。橫批：${c[2]}。"><p class="v l">${c[0]}</p><p class="h">${c[2]}</p><p class="v r">${c[1]}</p></div><p class="say">${say}</p><button type="button" class="ok">好</button>`;
+                if (pic) box.querySelector('.nyset').appendChild(pic);
+                const close = () => { dim.remove(); box.remove(); }; dim.onclick = close; box.querySelector('.ok').onclick = close; host.appendChild(dim); host.appendChild(box);
             }
             $('dNy').onclick = openCouplet;
             function renderDoor(pop) {
