@@ -53,7 +53,7 @@
     { t: 'moss' },   // 2026-12-08 陸、柒：苔庭（柒的庭園預設）：一片綠色苔，深淺雜點
     { t: 'deck' },   // 2026-12-09 陸：柚木甲板（下一行接著榻榻米・八疊）
     { t: 'tatami8' },   // 2026-12-10 柒：榻榻米・八疊（祝儀敷き、有疊緣，八疊一組照茶室那份鋪法一直鋪下去）
-    { t: 'rubber' }, { t: 'flag' }   // 捌（2026-12-16）：25 健身房的橡膠地墊、26 酒窖的石板
+    { t: 'rubber' }, { t: 'flag' }, { t: 'hexa' }, { t: 'basket' }   // 27、28 情人節（2026-12-25）：可可六角磚、奶油拼花木　// 捌（2026-12-16）：25 健身房的橡膠地墊、26 酒窖的石板
     // 柚木甲板（窄長的柚木條、條和條之間一條深色填縫、錯開的接頭，像遊艇甲板）
   ];
   // 2026-11-27 審稿：接縫都是連續的一顆線（原本是點點虛線，像郵票打孔）；木紋順著木板方向、只留一成；
@@ -64,6 +64,12 @@
   function floorPx(kind, i, j, px, py, lv) {   // i、j 是格子座標（小數）；lv 是家的等級
     if (lv === 1 && kind === 1) return GROUND(i, j);
     const F = FLOOR[kind] || FLOOR[1];
+    if (F.t === 'hexa') { const a = .8, b = a * 1.732, c1 = [Math.round(i / a), Math.round(j / b)], c2 = [Math.floor(i / a) + .5, Math.floor(j / b) + .5], d = ([u, v]) => Math.hypot(i - u * a, j - v * b), n1 = d(c1), n2 = d(c2), c = n1 < n2 ? c1 : c2;   // 情人節：可可六角磚（三種咖啡色的小六角、深一階的細縫）
+      const e = Math.max(Math.abs(i - c[0] * a), Math.abs(i - c[0] * a) * .5 + Math.abs(j - c[1] * b) * .866) / (a / 2); if (e > .91) return '#6b5142';
+      const h = hash(c[0] * 2 + 91, c[1] * 2 + 37), base = h > .66 ? '#a17c62' : h > .33 ? '#957159' : '#8b6852'; return hash(px, py) > .95 ? sh(base, -.05) : base; }
+    if (F.t === 'basket') { const S2 = 1.25, a = Math.floor(i / S2), b = Math.floor(j / S2), fa = i / S2 - a, fb = j / S2 - b, v = (a + b) & 1, q = (v ? fa : fb) * 4, k = Math.floor(q), fq = q - k;   // 情人節：奶油拼花木（一大格四條木片，一格橫、一格直）
+      if (fa < .069 || fb < .069) return '#c6ae84'; if (fq < .275) return '#d5c198';
+      const h = hash(a * 7 + k + 3, b * 5 + v + 11), base = h > .66 ? '#eddfc2' : h > .33 ? '#e5d3b0' : '#dfcba6', l = v ? j : i; return hash(k + a * 9, Math.floor(l * 6) + b) > .9 ? sh(base, -.05) : base; }
     if (F.t === 'rubber') { const a = Math.floor(i), b = Math.floor(j), e = (i - a < .04 || j - b < .04); return e ? '#3a3e44' : hash(px, py) > .88 ? '#6b7178' : hash(px >> 1, py) > .93 ? '#868c94' : '#545960'; }   // 捌：橡膠地墊（一格一塊、細縫、灰白小點）
     if (F.t === 'flag') { const S2 = 1.5, row = Math.floor(j / S2), u = i / S2 + (row % 2) * .5, a = Math.floor(u), fu = u - a, fv = j / S2 - row, e = fu < .05 || fv < .06, t = hash(a + 50, row + 50), base = t > .66 ? ['#7a7166', '#837a6e', '#71685d'] : t > .33 ? ['#837a6e', '#8c8377', '#7a7166'] : ['#6f665c', '#7a7166', '#665e54'];   // 酒窖石板（第一輪審稿）：1.5 格見方的大石板、一排錯開半塊，縫是暗一階的實線，每塊用三個相近的灰做雜點
       return e ? '#5a5248' : hash(px, py) > .82 ? base[1] : hash(px >> 1, py) > .85 ? base[2] : base[0]; }
@@ -239,9 +245,15 @@
     (s, z) => { const a = Math.floor(s / 24), b = Math.floor(z / 22), fs = s - a * 24, fz = z - b * 22; if (fs === 0 || fz === 0) return '#d8d2c6';
       const ph = hash(a, b) * 6.28, v = Math.sin((s * .35 + z * .8) / 6 + ph) + Math.sin((s * .9 - z * .3) / 9 + ph * 2) * .5; if (Math.abs(v) < .07) return '#cbc3b4'; if (Math.abs(v - .9) < .05) return '#ddd6c9';
       return hash(s, z) > .985 ? '#e6e0d4' : '#f2eee6'; },
+    // 2026-12-25 情人節：酒紅腰板（下半一塊塊酒紅木板、上緣一條收邊，上半奶油色）
+    (s, z) => { if (z >= 19) return hash(s >> 1, z >> 1) > .985 ? '#e9dcc0' : '#f3e9d4'; if (z === 18) return '#c06a7c'; if (z === 17) return '#8a3448'; if (z === 16) return '#6c2838';
+      const u = ((s % 14) + 14) % 14; if (u === 0) return '#6c2838'; if (z < 3) return '#7a2e40'; if (u >= 3 && u <= 11 && z >= 5 && z <= 13) { if (u === 3 || z === 13) return '#6f2939'; if (u === 11 || z === 5) return '#a64e62'; return '#93394e'; } return u === 1 ? '#9c4458' : '#8a3448'; },
+    // 情人節：奶油線板（一框一框的線板：左上暗、右下亮，像凹進去；中間一條腰線）
+    (s, z) => { const u = ((s % 30) + 30) % 30, box = (z0, z1) => { if (u < 4 || u > 25 || z < z0 || z > z1) return null; if (u === 4 || z === z1) return '#d3c19c'; if (u === 25 || z === z0) return '#fffaf0'; if (u === 5 || z === z1 - 1) return '#e4d6b8'; if (u === 24 || z === z0 + 1) return '#f0e6d0'; return '#f5ecda'; };
+      if (z === 14) return '#fffaf0'; if (z === 13) return '#eadcc0'; if (z === 12) return '#cbb890'; return box(3, 9) || box(18, 39) || (hash(s >> 1, z >> 1) > .985 ? '#e9dcc2' : '#f0e5ce'); },
   ];
   // 帳篷的帆布、小木屋的圓木牆（第 0 種壁紙在這兩種家畫成這樣，跟外面一樣）
-  const PAPER_TRIM = { 18: ['#aab3b3', '#d3dada'], 19: ['#8e8a83', '#a7a39b'], 21: ['#3d3a35', '#5e5a50'] };   // 牆腳收邊換顏色的壁紙（第幾種：[下面一顆, 上面一顆]）
+  const PAPER_TRIM = { 23: ['#6c2838', '#8a3448'], 24: ['#cbb890', '#f5ecda'], 18: ['#aab3b3', '#d3dada'], 19: ['#8e8a83', '#a7a39b'], 21: ['#3d3a35', '#5e5a50'] };   // 牆腳收邊換顏色的壁紙（第幾種：[下面一顆, 上面一顆]）
   const CANVAS = (s, z) => s % 18 === 0 ? '#c9b88f' : hash(s, z) > .97 ? '#dccca8' : '#e6d8b5';
   const LOGS = (s, z) => { const t = ((z % 6) + 6) % 6; return t === 0 ? '#6e4528' : t === 5 ? '#c99a66' : t === 4 ? '#b5875a' : hash(s >> 1, z) > .9 ? '#9a6a40' : '#a8784a'; };
   function paperPx(kind, s, z, lv) { return kind === 0 && lv === 1 ? CANVAS(s, z) : kind === 0 && lv === 2 ? LOGS(s, z) : (PAPER[kind] || PAPER[0])(s, z); }
