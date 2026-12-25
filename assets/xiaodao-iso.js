@@ -5861,11 +5861,13 @@
     if (a.z1 <= b.z0 + 1e-6) return true; if (b.z1 <= a.z0 + 1e-6) return false;
     return (a.x0 + a.x1 + a.y0 + a.y1) < (b.x0 + b.x1 + b.y0 + b.y1);
   }
-  function depthSort(list) {   // 拓撲排序（n 小，兩兩比）
+  // 整件家具跟整件家具比（還沒上線，跟床的被子同一個開關 BED_FIX，關著時照舊用 behind）：一個完全在左邊、一個完全在右邊，畫面上碰不到，不分前後（硬分會繞圈，後面的椅子跑到長沙發、卡座前面）。家具裡面的零件照舊用 behind
+  const apart = (a, b) => a.x1 <= b.x0 + 1e-6 && b.y1 <= a.y0 + 1e-6 || b.x1 <= a.x0 + 1e-6 && a.y1 <= b.y0 + 1e-6, behindFar = (a, b) => !apart(a, b) && behind(a, b);
+  function depthSort(list, behind_ = behind) {   // 拓撲排序（n 小，兩兩比）
     const n = list.length, out = [], done = new Array(n).fill(false);
     for (let step = 0; step < n; step++) {
       let pick = -1;
-      for (let i = 0; i < n && pick < 0; i++) { if (done[i]) continue; let ok = true; for (let j = 0; j < n; j++) if (j !== i && !done[j] && behind(list[j].wb, list[i].wb) && !behind(list[i].wb, list[j].wb)) { ok = false; break; } if (ok) pick = i; }
+      for (let i = 0; i < n && pick < 0; i++) { if (done[i]) continue; let ok = true; for (let j = 0; j < n; j++) if (j !== i && !done[j] && behind_(list[j].wb, list[i].wb) && !behind_(list[i].wb, list[j].wb)) { ok = false; break; } if (ok) pick = i; }
       if (pick < 0) { let best = -1, bv = Infinity; for (let i = 0; i < n; i++) if (!done[i]) { const v = list[i].wb.x0 + list[i].wb.y0; if (v < bv) { bv = v; best = i; } } pick = best; }
       done[pick] = true; out.push(list[pick]);
     }
@@ -7458,7 +7460,7 @@
     const split = list => list.flatMap(it => { const pc = PIECES[it.t.key]; if (!pc) return [it]; return pc.map((q, n) => { const p0 = it.tf(q[0], q[1]), p1 = it.tf(q[2], q[3]); return Object.assign({}, it, { piece: q, pn: n, wb: { x0: Math.min(p0[0], p1[0]), x1: Math.max(p0[0], p1[0]), y0: Math.min(p0[1], p1[1]), y1: Math.max(p0[1], p1[1]), z0: 0, z1: 40 } }); }); });
     // 掛天花板的（ceil，2026-12-15）：不跟地上的家具排前後，等地上的都畫完才畫（吊在半空，底下的家具、人不會畫到它上面去）；掛天花板的彼此照前後排
     const isCeil = it => !!(it.t && X.FURN[it.t.key] && X.FURN[it.t.key].ceil);
-    const rugs = items.filter(it => it.rug), objs = depthSort(split(items.filter(it => !it.rug && !isCeil(it) && !(it.ghost && it.bad))).concat(blockIts.filter(it => it.block[4] !== 'brook'))).concat(depthSort(items.filter(it => isCeil(it) && !(it.ghost && it.bad)))).concat(depthSort(split(items.filter(it => !it.rug && it.ghost && it.bad))));   // 樓梯當成一件不能點的家具一起排；放不下（朱色）的預覽最後畫，放進樓梯裡也看得到
+    const rugs = items.filter(it => it.rug), objs = depthSort(split(items.filter(it => !it.rug && !isCeil(it) && !(it.ghost && it.bad))).concat(blockIts.filter(it => it.block[4] !== 'brook')), BED_FIX() ? behindFar : behind).concat(depthSort(items.filter(it => isCeil(it) && !(it.ghost && it.bad)))).concat(depthSort(split(items.filter(it => !it.rug && it.ghost && it.bad))));   // 樓梯當成一件不能點的家具一起排；放不下（朱色）的預覽最後畫，放進樓梯裡也看得到
     // 預覽的地上框：綠白、紅
     function footprint(it) { const b = it.wb, pts = [iso(b.x0, b.y0), iso(b.x1, b.y0), iso(b.x1, b.y1), iso(b.x0, b.y1)];
       x.save(); x.globalAlpha = .35; poly(x, pts, it.ghost && it.bad ? '#b33a2f' : '#ffffff'); x.restore();
