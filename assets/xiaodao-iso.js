@@ -1519,6 +1519,43 @@
     x.fillStyle = bright ? '#2a6ac8' : '#1f58a8'; x.fillRect(a - 4, by - 16, 1, 1);
     x.fillStyle = ln; x.fillRect(a - 2, by - 21, 1, 1); x.fillRect(a - 1, by - 22, 1, 1); x.fillRect(a, by - 22, 1, 1);
     x.restore(); }
+  // ===== 捏塑（2026-12-25 情人節系列）：絨布沙發、椅子這種圓圓軟軟的東西，用方塊拼會像箱子 =====
+  // 先用「離表面多遠」的式子把形狀寫出來（單位：1 格＝12，高度 1＝1 顆），再一顆一顆從鏡頭往後找第一個碰到的表面，照那一點的朝向換成幾階顏色；四個方向自動對
+  const HYP = Math.hypot, smax = (a, b, r) => { const h = Math.max(r - Math.abs(a - b), 0) / r; return Math.max(a, b) + h * h * r / 4; };
+  const rbox = (x, y, z, x0, y0, z0, x1, y1, z1, r) => { const a = Math.abs(x - (x0 + x1) / 2) - (x1 - x0) / 2 + r, b = Math.abs(y - (y0 + y1) / 2) - (y1 - y0) / 2 + r, c = Math.abs(z - (z0 + z1) / 2) - (z1 - z0) / 2 + r; return HYP(Math.max(a, 0), Math.max(b, 0), Math.max(c, 0)) + Math.min(Math.max(a, b, c), 0) - r; };   // 圓角的方塊
+  // 絨布的色階（跟皮沙發分開：亮面窄、邊緣軟、沒有反光塊）：從暗到亮；深色布的暗面不低於亮度 52。line：滾邊、椅背頂緣那條亮線
+  const lerpC = (a, b, t) => { const p = hex(a), q = hex(b); return toHex(p.map((v, i) => v + (q[i] - v) * t)); }, warmUp = p => { const a = hex(p), k = 236 / Math.max(...a); return toHex(a.map(v => v * k + (255 - v * k) * .16)); };   // warmUp：同一個色相最亮的樣子（亮面不要往灰粉走）
+  const velvet = p => { const a = hex(p), l = .3 * a[0] + .59 * a[1] + .11 * a[2], hi = warmUp(p), lo = f => sh(p, Math.max(f, 53 / l - 1));
+    return l > 190 ? { r: [.36, .25, .15, .06].map(t => lerpC(p, '#8a6440', t)).concat([sh(p, .22), sh(p, .46)]), line: sh(p, .72), o: lerpC(p, '#7a5836', .74), seam: lerpC(p, '#8a6440', .42) } : { r: [lo(-.33), lo(-.23), lo(-.11), p, lerpC(p, hi, .13), lerpC(p, hi, .27)], line: lerpC(p, hi, .62), o: lo(-.42), seam: lo(-.35) }; };
+  const woodRamp = p => ({ r: [-.34, -.26, -.16, -.04, .1, .24].map(f => sh(p, f)), line: sh(p, .3), o: sh(p, -.4), seam: sh(p, -.34) });
+  const SCULPT = new Map();
+  // o：{ key 快取名、box [u0, v0, u1, v1, z1]、parts [{ d(x, y, z) 離表面多遠、m 色階、mark(x, y, z, n) 'line'／'seam'／顏色／數字（多亮幾階） }]、dots [[x, y, z, 顏色]] 釘子這種小點（被擋住就不畫） }
+  function sculpt(x, P, o) {
+    const O = P(0, 0, 0), U = P(1, 0, 0), V = P(0, 1, 0), ax = U[0] - O[0], ay = U[1] - O[1], bx = V[0] - O[0], by = V[1] - O[1], id = o.key + '|' + (ax > 0 ? 1 : 0) + (ay > 0 ? 1 : 0); let S = SCULPT.get(id);
+    if (!S) {
+      const [u0, v0, u1, v1, z1] = o.box, det = ax * by - ay * bx, cs = [[u0, v0], [u1, v0], [u0, v1], [u1, v1]].map(([u, v]) => [u * ax + v * bx, u * ay + v * by]);
+      const X0 = Math.floor(Math.min(...cs.map(c => c[0]))) - 2, X1 = Math.ceil(Math.max(...cs.map(c => c[0]))) + 2, Y0 = Math.floor(Math.min(...cs.map(c => c[1])) - z1) - 2, Y1 = Math.ceil(Math.max(...cs.map(c => c[1]))) + 2, w = X1 - X0, h = Y1 - Y0;
+      const at = (px, py, z) => { const q = py + z; return [(px * by - q * bx) / det * 12, (q * ax - px * ay) / det * 12]; };
+      const near = (a, b, z) => { let d = 99, p = null; for (const q of o.parts) { const e = q.d(a, b, z); if (e < d) { d = e; p = q; } } return [d, p]; };
+      // 自己座標的方向 → 房間的 +x（右前，暗一階）、+y（左前，本色）
+      const wx = (n0, n1) => ax > 0 === ay > 0 ? (ax > 0 ? n0 : -n0) : (bx > 0 ? n1 : -n1), wy = (n0, n1) => ax > 0 === ay > 0 ? (by > 0 ? n1 : -n1) : (ay > 0 ? n0 : -n0);
+      const hit = new Array(w * h).fill(null);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const px = X0 + i + .5, py = Y0 + j + .5;
+        for (let z = z1; z > 0;) { const [a, b] = at(px, py, z), [d, p] = near(a, b, z); if (d < 0) { const e = .6, g = [p.d(a + e, b, z) - p.d(a - e, b, z), p.d(a, b + e, z) - p.d(a, b - e, z), p.d(a, b, z + e) - p.d(a, b, z - e)], L = HYP(...g) || 1, n = g.map(v => v / L); hit[j * w + i] = { a, b, z, p, n }; break; } z -= Math.max(.25, d * .5); } }
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), H2 = (i, j) => i >= 0 && j >= 0 && i < w && j < h ? hit[j * w + i] : null;
+      hit.forEach((q, k) => { const i = k % w, j = (k - i) / w; if (!q) { const nb = [H2(i, j - 1), H2(i - 1, j), H2(i + 1, j), H2(i, j + 1)].find(Boolean); if (nb) { g.fillStyle = nb.p.m.o; g.fillRect(i, j, 1, 1); } return; }
+        const { a, b, z, p, n } = q, nx = wx(n[0], n[1]), ny = wy(n[0], n[1]), nz = n[2], m = p.m, mk = p.mark && p.mark(a, b, z, { nx, ny, nz, n });
+        if (mk && typeof mk === 'string') { g.fillStyle = m[mk] || mk; g.fillRect(i, j, 1, 1); return; }
+        // 亮度：頂面亮、左前本色、右前暗；絨布的毛讓「快要轉過去看不到」的邊緣亮一點；旁邊有東西擋著的凹處暗一點
+        const see = (nx + ny) * .5 + nz * .7, [ao] = near(a + n[0] * 2.6, b + n[1] * 2.6, z + n[2] * 2.6);
+        let v = 3 + Math.max(0, nz) * 1.7 - Math.max(0, nx) * 1.9 - Math.max(0, -nz) * 2 + Math.max(0, .42 - see) * 1.5 * (nx > ny ? .5 : 1) - Math.max(0, 1.7 - ao) * .75 + (mk || 0);
+        const f = v - Math.floor(v); v = f > .43 && f < .57 ? Math.floor(v) + ((i + j) & 1) : Math.round(v);   // 兩階中間用棋盤格過渡，邊緣才軟
+        g.fillStyle = m.r[Math.max(0, Math.min(5, v))]; g.fillRect(i, j, 1, 1); });
+      (o.dots || []).forEach(([a, b, z, c, c2]) => { const u = a / 12, vv = b / 12, i = Math.floor(u * ax + vv * bx - X0), j = Math.floor(u * ay + vv * by - z - Y0), q = H2(i, j); if (!q || q.z > z + 1.6 || HYP(q.a - a, q.b - b) > 1.8) return; g.fillStyle = c; g.fillRect(i, j, 1, 1); if (c2 && H2(i + 1, j)) { g.fillStyle = c2; g.fillRect(i + 1, j, 1, 1); } });
+      S = { cv, X0, Y0 }; SCULPT.set(id, S);
+    }
+    x.drawImage(S.cv, Math.round(O[0]) + S.X0, Math.round(O[1]) + S.Y0);
+  }
   function build(k, c, night, rot = 0, wall = true, join = null) {   // join：木樁燈串跟旁邊那組接起來（X.strJoin）；不要叫 ext（會蓋掉畫圓柱的 ext()，2026-12-10 修）   // rot：擺的方向（2026-12-04：狗屋的碗要放在看得到的那一側；小圖是 0）；wall：背後有沒有牆（可以不貼牆的家具，2026-12-04；咖啡吧檯牆上的層板才不會浮在半空）
     const f = X.FURN[k], C = colorsOf(k, c), parts = [], lights = [];
     // 木頭色（淺木、胡桃木、原色）的大盒子畫幾條淡木紋（2026-11-27 審稿：全部平塗放在木地板上像塑膠積木）；白、黑是漆的，不畫
@@ -5526,6 +5563,27 @@
           if (i === 1) { D(bk, '+u', .16, .3, z0, z1, sh(body, pk ? -.1 : -.18)); D(bk, '+v', .17, .22, z0, z1, sh(body, pk ? .3 : .2)); } });
         { const lp = B(.36, .3, .64, .4, 13, 16.4, acc, { grain: false }); D(lp, '+v', .4, .6, 14.6, 15.2, sh(acc, .3)); const hp = B(.38, .3, .62, .38, 26, 28.6, acc, { grain: false }); D(hp, '+v', .45, .55, 27, 27.6, '#ffffff'); }
         if (pk) [[.29, .37], [.63, .71]].forEach(([u0, u1]) => { B(u0, .18, u1, .28, 33, 34.4, body, { grain: false, backPanel: true }); B(u0 + .02, .18, u1 - .02, .28, 34.4, 35.6, acc, { grain: false, backPanel: true }); });
+        break;
+      }
+      // ===== 2026-12-25 情人節系列 =====
+      case 'valentine7': {   // 高背絨布椅（1×1，四個方向，椅背在 -v）：椅背高 30 顆、頂上一道緩緩的弧；兩側耳翼從扶手往上包過來再收回去；圓圓的扶手、鼓鼓的坐墊（前緣一條滾邊）；椅背頂緣一條亮邊、外圈一排黃銅釘；四隻往外斜的細木腳
+        const m = velvet(f.colors[c].sw), wd = woodRamp('#7a5238'), br = c === 2 ? '#b98d3e' : '#d8b05c', top = X => 30 - 3.4 * ((X - 6) / 5) ** 2, wt = Y => 26.4 - 1.1 * Math.max(0, Y - 3);
+        const front = z => z < 14 ? 5 : z < 21 ? 5 + 1.9 * Math.sin((z - 14) / 7 * Math.PI / 2) : 6.9 - 2.4 * ((z - 21) / 5.4) ** 2;   // 耳翼前緣：扶手那裡窄、肩膀最寬、頂上收回去
+        const seg = (X, Y, Z, x0, y0, x1, y1, r) => { const t = Math.max(0, Math.min(1, Z / 4.6)), cx = x0 + (x1 - x0) * t, cy = y0 + (y1 - y0) * t; return Math.max(HYP(X - cx, Y - cy) - r * (.68 + .32 * t), Z - 4.8); };
+        const back = (X, Y, Z) => smax(smax(smax(Math.abs(X - 6) - 5, Z - top(X), 1.6), Math.abs(Y - 2.1) - 1.2, 1.6), 4 - Z, .5);
+        const wing = s => (X, Y, Z) => { const xw = s < 0 ? 1.8 : 10.2; return smax(smax(smax(Y - front(Z), Z - wt(Y), 2.4), Math.abs(X - xw) - .85, 1.3), Math.max(.95 - Y, 9 - Z), .8); };
+        const arm = s => (X, Y, Z) => { const xa = s < 0 ? 1.9 : 10.1; return Math.min(rbox(X, Y, Z, xa - 1, 1.6, 4, xa + 1, 9, 12.6, .7), smax(HYP(X - xa, Z - 12.6) - 1.6, Math.abs(Y - 5.4) - 3.9, 1.2)); };
+        const armM = (X, Y, Z, n) => Z > 13.2 && n.nz > .55 ? .5 : (Z - 9) * .06;   // 扶手圓頂亮一階
+        const P1 = [
+          { d: (X, Y, Z) => Math.min(seg(X, Y, Z, 1.2, .9, 2, 1.8, .8), seg(X, Y, Z, 10.8, .9, 10, 1.8, .8), seg(X, Y, Z, 1.2, 10.8, 2, 9.8, .8), seg(X, Y, Z, 10.8, 10.8, 10, 9.8, .8)), m: wd },
+          { d: (X, Y, Z) => rbox(X, Y, Z, 1.3, 1.4, 4, 10.7, 10.5, 7.6, .4), m, mark: (X, Y, Z, n) => Z < 5 || Z > 6 && Y > 9.6 && n.nz < .5 ? 'seam' : -.5 },
+          { d: (X, Y, Z) => Math.min(rbox(X, Y, Z, 3.2, 2.6, 7, 8.8, 11.1, 10.6 + .5 * (1 - ((X - 6) / 2.8) ** 2), 1.2), rbox(X, Y, Z, 1.1, 9.2, 7.2, 10.9, 11.1, 10.6, 1)), m, mark: (X, Y, Z, n) => n.nz > .6 && Y < 9 && (X < 3.6 || X > 8.4) ? 'seam' : n.nz > .3 && n.nz < .85 && Y > 10 ? 'line' : n.nz > .8 ? .5 : 0 },   // 坐墊：前端往兩邊包到扶手前面，前緣一條亮邊、底下一道暗線
+          { d: back, m, mark: (X, Y, Z, n) => n.nz > .34 && n.nz < .74 && Z > 24 ? 'line' : (Z - 18) * .075 },
+          { d: wing(-1), m, mark: (X, Y, Z, n) => n.nz > .4 && n.nz < .85 && Z > 21 ? 'line' : (Z - 18) * .075 }, { d: wing(1), m, mark: (X, Y, Z, n) => n.nz > .4 && n.nz < .85 && Z > 21 ? 'line' : (Z - 18) * .075 },
+          { d: arm(-1), m, mark: armM }, { d: arm(1), m, mark: armM }];
+        const dots = []; for (let X = 1.6; X < 10.8; X += 2.2) dots.push([X, .9, top(X) - 2.6, br]);   // 椅背外側、耳翼前緣的黃銅釘
+        [1, -1].forEach(s => { const xw = s < 0 ? .95 : 11.05; for (let Z = 15.5; Z < 24; Z += 3) dots.push([xw, front(Z) - 1.2, Z, br]); });
+        parts.push({ t: 'fn', u0: .06, v0: .06, u1: .94, v1: .94, z0: 0, z1: 31, u: .5, v: .5, z: 0, hit: hitR(.08, .08, .92, .92, 30), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, box: [0, 0, 1, 1, 32], parts: P1, dots }) });
         break;
       }
       case 'sofa7': {   // 藤編單人椅（1×1，四個方向，椅背在 -v；第三版，審稿：殼太窄像木乃伊棺、玉米殼）：孔雀椅——坐墊後面一片頂端張開的大扇形藤背（最寬在上面三分之一、寬約坐墊兩倍，頂上一個完整的半圓，下面收回來接到兩邊的扶手），扇面是孔雀尾巴的放射紋（從坐墊中心往外七條亮線、兩圈跟殼邊平行的弧線、交叉點深色），外圈 2px 亮暗交錯的編邊；扇面照等角斜度斜著畫，往前彎的那邊露 1～2px 暗邊當厚度；背對鏡頭看到扇子外側（亮一階、只有放射紋），坐墊被擋住；沙漏形底座每 2px 一條橫編紋

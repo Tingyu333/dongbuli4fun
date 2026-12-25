@@ -673,6 +673,8 @@
     halloween19: { name: '萬聖點心桌', cat: '萬聖', season: 'halloween', tier: '高級', note: '南瓜派、糖果、小蠟燭', w: 2, h: 1, kind: 'two', price: 2800, colors: [{ n: '黑', sw: '#3d4246' },{ n: '原木', sw: '#b07f50' }] },
     halloween20: { name: '座敷童子人偶', cat: '萬聖', season: 'halloween', tier: '平價', note: '住在家裡、會帶來好運的小孩妖怪', w: 1, h: 1, kind: 'one', price: 1500, colors: [{ n: '紅', sw: '#b33a2f' }] },
     halloween21: { name: '百物語燭台', cat: '萬聖', season: 'halloween', tier: '平價', note: '講一百個鬼故事、每講一個吹熄一根・晚上會亮', w: 1, h: 1, kind: 'one', price: 1800, colors: [{ n: '原色', sw: '#5e3c22' }] },
+    // 2026-12-25 情人節系列（使用者同意做）：season: 'valentine'，每年 2/1～2/20（台灣日期）賣，買到的永遠留著；還沒開放（VALENTINE_ON）。一件一件畫，先畫好的先列
+    valentine7: { name: '高背絨布椅', cat: '情人節', season: 'valentine', tier: '高級', note: '椅背特別高。坐下去，隔壁桌就看不到你點了幾份甜點', w: 1, h: 1, kind: 'four', price: 5600, colors: [{ n: '可可', sw: '#6f4a38' },{ n: '酒紅', sw: '#8a3448' },{ n: '奶油', sw: '#ead9bd' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
@@ -687,7 +689,8 @@
   // 中秋（2026-12-03 使用者：跟端午一樣，節前 14 天到節後 7 天；有些年落在 10 月初，跟萬聖節同時賣沒關係）：農曆八月十五的國曆日期（台灣日期）
   // 2027、2028 對過中央氣象署的日曆資料表；2029～2035、2037 對過香港天文台；2036 兩個來源一致（studycli 的 2036 節日表、travelchinaguide 的歷年中秋列表）
   const ZHONGQIU = { 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12', 2031: '10-01', 2032: '09-19', 2033: '09-08', 2034: '09-27', 2035: '09-16', 2036: '10-04', 2037: '09-24' };
-  const SEASONS = { xmas: { name: '聖誕', month: 12, when: '12 月' }, cny: { name: '新春', when: '過年（除夕前兩週到元宵）' }, duanwu: { name: '端午', when: '端午節前兩週到節後一週', lunar: DUANWU, before: 14, after: 7 }, qixi: { name: '七夕', when: '七夕前兩週到節後一週', lunar: QIXI, before: 14, after: 7 }, zhongqiu: { name: '中秋', when: '中秋前兩週到節後一週', lunar: ZHONGQIU, before: 14, after: 7 }, halloween: { name: '萬聖節', month: 10, when: '10 月' } };   // 萬聖節（2026-12-03）：每年 10 月整個月（台灣日期，跟聖誕一樣照月份）；有幾年中秋在 10 月初，會一起賣
+  const SEASONS = { xmas: { name: '聖誕', month: 12, when: '12 月' }, cny: { name: '新春', when: '過年（除夕前兩週到元宵）' }, duanwu: { name: '端午', when: '端午節前兩週到節後一週', lunar: DUANWU, before: 14, after: 7 }, qixi: { name: '七夕', when: '七夕前兩週到節後一週', lunar: QIXI, before: 14, after: 7 }, zhongqiu: { name: '中秋', when: '中秋前兩週到節後一週', lunar: ZHONGQIU, before: 14, after: 7 }, halloween: { name: '萬聖節', month: 10, when: '10 月' }, valentine: { name: '情人節', from: '02-01', to: '02-20', when: '2 月 1 日到 20 日' } };   // valentine：每年固定的日期（from～to，台灣日期，頭尾都算）
+     // 萬聖節（2026-12-03）：每年 10 月整個月（台灣日期，跟聖誕一樣照月份）；有幾年中秋在 10 月初，會一起賣
   let NOW = null;   // 試玩用：假裝今天是哪一天（setNow），後端不會設
   const now0 = now => now != null ? now : NOW != null ? NOW : Date.now();
   const twDate = now => new Date(now0(now) + 8 * 3600e3);
@@ -704,7 +707,7 @@
   }
   const ZODIAC = ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'];
   const zodiacOf = y => (y - 2020 + 1200) % 12;   // 2020 鼠 → 0；2027 羊 → 7
-  const seasonOpen = (k, now, f) => { if (!k || !SEASONS[k]) return true; if (k === 'cny') { const y = cnyYear(now); return !!y && (f == null || f.zodiac == null || zodiacOf(y) === f.zodiac); } if (SEASONS[k].lunar) return !!lunarYear(k, now); return twMonth(now) === SEASONS[k].month; };
+  const seasonOpen = (k, now, f) => { if (!k || !SEASONS[k]) return true; if (k === 'cny') { const y = cnyYear(now); return !!y && (f == null || f.zodiac == null || zodiacOf(y) === f.zodiac); } if (SEASONS[k].lunar) return !!lunarYear(k, now); if (SEASONS[k].from) { const md = twDate(now).toISOString().slice(5, 10); return md >= SEASONS[k].from && md <= SEASONS[k].to; } return twMonth(now) === SEASONS[k].month; };
   // 地板、壁紙：木地板、米色條紋送的，其他買一次就每一間都能用
   const FLOORS = [{ n: '淺色木', p: 2000 }, { n: '木地板', p: 0 }, { n: '深色木', p: 3000 }, { n: '格子磁磚', p: 2500 }, { n: '大理石', p: 7500 }, { n: '榻榻米', p: 5000 }, { n: '紅綠格磚', p: 3500, season: 'xmas' }, { n: '白樺木', p: 3500, season: 'xmas' }, { n: '閩南紅磚', p: 3500, season: 'cny' }, { n: '老花磚', p: 4000, season: 'cny' }, { n: '竹地板', p: 3500, season: 'duanwu' }, { n: '青石板', p: 4000, season: 'duanwu' }, { n: '人字拼木地板', p: 4500, season: 'qixi' }, { n: '星點磨石子', p: 3500, season: 'qixi' }, { n: '頂樓紅地磚', p: 3000, season: 'zhongqiu' }, { n: '人工草皮', p: 3500, season: 'zhongqiu' }, { n: '燒杉木地板', p: 4000, season: 'halloween' }, { n: '南瓜格子磚', p: 3000, season: 'halloween' }, { n: '浴室防滑磚', p: 3500, furn2: 1 }, { n: '水泥粉光', p: 3000, furn2: 5 }, { n: '黑白棋盤磁磚', p: 3500, furn2: 5 }, { n: '地毯式', p: 4000, furn2: 5 }, { n: '苔庭', p: 6000, m7: 1 }, { n: '柚木甲板', p: 6800, m6: 1 }, { n: '榻榻米・八疊', p: 6000, m7: 1, heri: 1 }, { n: '橡膠地墊', p: 3800, m8: 1 }, { n: '酒窖石板', p: 5200, m8: 1 }];   // 25、26：捌的健身房、酒窖（2026-12-16）
   // 樓梯樣式（2026-12-04）：整棟一起換（一樓樓梯、二樓樓梯口同一款），跟壁紙地板一樣買一次永久有；存在 deco 的 stairs（買過的）、stair（現在用的），沒有就是 0 原木

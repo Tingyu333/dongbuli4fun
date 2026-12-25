@@ -343,6 +343,7 @@
     koi2: (R, w, h) => koiFlat((x2, y, c) => R(x2, y, 1, 1, c), 0, 3, 's', 0),
     koi3: (R, w, h) => koiFlat((x2, y, c) => R(x2, y, 1, 1, c), 0, 3, 'g', 0),
     turf1: (R, w, h) => turfFlat(R, w, h), turf2: (R, w, h) => turfFlat(R, w, h), turf3: (R, w, h) => turfFlat(R, w, h), turf4: (R, w, h) => turfFlat(R, w, h),   // 人工草皮地墊（商店小圖；房間裡的在 drawFurn 照畫布座標畫）
+    valentine7: (R, w, h, sw) => { const d = shade(sw, -.24), l = shade(sw, .26); R(1, 1, 8, 8, d); R(1, 1, 8, 2, sw); R(1, 1, 8, 1, l); R(1, 3, 1, 5, sw); R(8, 3, 1, 5, sw); R(2, 3, 6, 6, shade(sw, .08)); R(2, 8, 6, 1, l); R(2, 3, 6, 1, d); for (let i = 2; i < 9; i += 2) R(i, 1, 1, 1, '#d8b05c'); },   // 高背絨布椅：椅背一排黃銅釘、兩邊扶手、坐墊前緣亮邊
     cl7: (R, w, h, sw) => { R(1, 1, w - 2, h - 2, shade(sw, -.25)); R(2, 2, w - 4, h - 4, sw); R(4, 7, 3, 2, '#c3c8c9'); R(5, 7, 1, 1, '#2c2c2c'); },
   };
   // 錦鯉從正上方看（2026-12-10，跟斜看同一種花色）：9 × 3 顆，頭朝右（fl 朝左）
