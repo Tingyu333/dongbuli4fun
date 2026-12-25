@@ -5697,6 +5697,28 @@
         parts.push({ t: 'fn', sc: k, u0: .05, v0: .4, u1: 2.95, v1: 1.6, z0: 0, z1: 23, u: 1.5, v: 1, z: 0, hit: hitR(.08, .5, 2.92, 1.5, 20), draw: (x, a, b2, n2, P) => { lit = sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 3, 2, 24], parts: P1, lamp: [LX, LY, 21.5, 30] }); }, glow: x => lit && lit(x) });
         break;
       }
+      case 'valentine13': {   // 坐對面的大熊（1×1，朝左前／朝右前）：坐著、肚子圓、手垂在兩邊，頭微微歪，一邊耳朵折下來（在聽你講話）；眼睛很小、離得開，鼻子又寬又扁；一個小領結。毛邊用同色暗一階
+        const p = f.colors[c].sw, a0 = hex(p), l0 = .3 * a0[0] + .59 * a0[1] + .11 * a0[2], lo = t => sh(p, Math.max(t, 53 / l0 - 1)), fur = { r: [lo(-.3), lo(-.2), lo(-.1), p, sh(p, .1), sh(p, .2)], line: sh(p, .3), nline: sh(p, .34), o: lo(-.36), seam: lo(-.28) };
+        const q1 = lerpC(p, '#fff2dc', c ? .5 : .4), mz = { r: [sh(q1, -.22), sh(q1, -.15), sh(q1, -.07), q1, sh(q1, .14), sh(q1, .26)], line: sh(q1, .3), o: lo(-.3), seam: sh(q1, -.24) }, bc = ['#ead9bd', '#8a3448', '#6f4a38'][c], bow = velvet(bc), dk = c === 0 ? '#4a3a34' : '#4e3a34';
+        // 朝右前是照鏡子翻過去（Y 反過來），臉、歪頭兩邊一樣；整隻往鏡頭這邊轉一點，頭再多轉一點，臉才看得清楚
+        const flip = rot & 1, TA = .34, TH2 = .3, turn = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)], el = (X, Y, Z, cx, cy, cz, rx, ry, rz) => { const u = (X - cx) / rx, v = (Y - cy) / ry, w = (Z - cz) / rz, k0 = HYP(u, v, w); return k0 < .01 ? -Math.min(rx, ry, rz) : k0 * (k0 - 1) / HYP(u / rx, v / ry, w / rz); };
+        const TL = .13, hd = (X, Z) => [(X - 6) * Math.cos(TL) + (Z - 16) * Math.sin(TL) + 6, -(X - 6) * Math.sin(TL) + (Z - 16) * Math.cos(TL) + 16];   // 頭往一邊歪
+        const w3 = g => (X, Y, Z) => { const [a, b] = turn(X - 6, (flip ? 12 - Y : Y) - 5.6, TA); return g(a + 6, b + 5.4, Z); }, hh = g => w3((X, Y, Z) => { const [c0, d0] = turn(X - 6, Y - 5.6, TH2), [a, b] = hd(c0 + 6, Z); return g(a, d0 + 5.6, b); }), fuzz = (X, Y, Z) => (hash(Math.round(X * 1.3) + 9, Math.round(Y * 1.3 + Z * 1.7) + 5) - .5) * .7;
+        const toW = (X, Y, Z) => { const a = (X - 6) * Math.cos(TL) - (Z - 16) * Math.sin(TL), z = (X - 6) * Math.sin(TL) + (Z - 16) * Math.cos(TL) + 16, [p1, q2] = turn(a, Y - 5.6, -TH2), [p2, q3] = turn(p1, q2 + .2, -TA); return [p2 + 6, flip ? 12 - (q3 + 5.6) : q3 + 5.6, z]; };
+        const P1 = [
+          { d: w3((X, Y, Z) => smax(el(X, Y, Z, 6, 5, 7.2, 5, 4.4, 7.8), .1 - Z, .6)), m: fur, mark: w3((X, Y, Z) => HYP((X - 6) / 3.3, (Z - 7.4) / 4.6) < 1 && Y > 6 ? 1.15 : fuzz(X, Y, Z)) },
+          { d: w3((X, Y, Z) => Math.min(el(X, Y, Z, 2.7, 9, 2.4, 2.1, 2.9, 2.5), el(X, Y, Z, 9.3, 9, 2.4, 2.1, 2.9, 2.5))), m: fur, mark: w3((X, Y, Z) => { const cx = X < 6 ? 2.7 : 9.3; return Y > 10.6 && HYP(X - cx, (Z - 2.5) * .9) < 1.35 ? 1.6 : fuzz(X, Y, Z) + .2; }) },
+          { d: w3((X, Y, Z) => Math.min(el(X, Y, Z, 1.3, 6.4, 8.4, 1.6, 2, 4.6), el(X, Y, Z, 10.7, 6.4, 8.4, 1.6, 2, 4.6))), m: fur, mark: w3((X, Y, Z) => fuzz(X, Y, Z) + (Z - 8) * .08) },
+          { d: hh((X, Y, Z) => el(X, Y, Z, 6, 5.6, 19.2, 5.2, 4.6, 5)), m: fur, mark: w3((X, Y, Z) => fuzz(X, Y, Z) + (Z - 18) * .07) },
+          { d: hh((X, Y, Z) => el(X, Y, Z, 1.8, 5.2, 23.8, 2, 1.3, 2.1)), m: fur, mark: hh((X, Y, Z) => Y > 5.4 && HYP(X - 1.9, Z - 23.5) < 1.15 ? 'seam' : .3) },
+          { d: hh((X, Y, Z) => Math.min(el(X, Y, Z, 9.6, 5.2, 24.7, 1.9, 1.2, 1.9), el(X, Y, Z, 9.9, 6.5, 24.1, 1.6, .9, 1.2))), m: fur, mark: hh((X, Y, Z) => Y > 6 ? (Z < 23.6 ? 'seam' : .9) : .2) },   // 折下來的那隻耳朵
+          { d: hh((X, Y, Z) => el(X, Y, Z, 6, 9.4, 17.5, 3, 1.9, 2)), m: mz, mark: hh((X, Y, Z) => Math.abs(X - 6) < .55 && Z < 17.6 && Z > 16.2 ? dk : 0) },
+          { d: hh((X, Y, Z) => el(X, Y, Z, 6, 11, 18.6, 1.9, .8, .85)), m: { r: Array(6).fill(dk), line: '#8a7468', o: dk, seam: dk }, mark: hh((X, Y, Z) => X < 5.6 && X > 4.8 && Z > 18.8 ? 'line' : 0) },   // 又寬又扁的鼻子
+          { d: w3((X, Y, Z) => Math.min(el(X, Y, Z, 4.1, 9.1, 13.2, 1.9, .9, 1.4), el(X, Y, Z, 7.9, 9.1, 13.2, 1.9, .9, 1.4), el(X, Y, Z, 6, 9.5, 13.2, .9, .9, .9))), m: bow, mark: w3((X, Y, Z) => Math.abs(X - 6) < .9 ? 'line' : 0) }];
+        const eye = [[2.9, 9.3, 19.9], [9.1, 9.3, 19.9]].map(q => [...toW(...q), dk]);
+        parts.push({ t: 'fn', u0: .05, v0: .05, u1: .95, v1: .95, z0: 0, z1: 26, u: .5, v: .5, z: 0, hit: hitR(.08, .08, .92, .92, 25), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 1, 1, 27], parts: P1, dots: eye }) });
+        break;
+      }
       case 'valentine18': {   // 玫瑰滾邊大地毯（4×3，地板層）：素面絨布底、往內兩圈滾邊（外粗內細），四個角各一朵玫瑰壓在內圈的轉角上、配兩片葉子；中間留素面，家具擺上去才不亂。花照地毯的斜度一顆一顆反推，葉子太細會散，用畫面上固定的小圖
         const bs = f.colors[c].sw, tr = c === 0 ? ['#8a3448', '#a4485c', '#6c2838'] : ['#ead9bd', '#f6ead4', '#cdb795'], hl = sh(bs, c === 0 ? .22 : .07), dk = sh(bs, c === 0 ? -.06 : -.08), eg = sh(bs, c === 0 ? -.2 : -.18);
         const RS = [['#6c2838', '#8a3448', '#ab5164', '#cf8590'], ['#c08a86', '#e0b3a8', '#f0d2c4', '#fbeade'], ['#97505e', '#bd6f7c', '#d8949b', '#efbcba']][c], LF = c === 0 ? ['#55704a', '#7d9a68'] : ['#7d9a68', '#a9bf8c'];

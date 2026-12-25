@@ -679,6 +679,7 @@
     valentine4: { name: '巧克力噴泉', cat: '情人節', season: 'valentine', tier: '高級', note: '三層巧克力一直往下流，旁邊一盤草莓。沾到第五顆，就想直接拿杯子了', w: 1, h: 1, kind: 'one', price: 9800, colors: [{ n: '黑巧克力', sw: '#5f4033' },{ n: '牛奶巧克力', sw: '#8a5a3c' },{ n: '白巧克力', sw: '#e6d5b4' }] },
     valentine5: { name: '一個人的雙人套餐', cat: '情人節', season: 'valentine', tier: '高級', note: '一張餐桌、兩張椅子，晚上蠟燭會亮。套餐只賣兩人份，所以兩份都吃完了', w: 3, h: 2, kind: 'four', price: 7200, colors: [{ n: '墨綠椅', sw: '#41574a' },{ n: '酒紅椅', sw: '#8a3448' },{ n: '可可椅', sw: '#6f4a38' }] },
     valentine7: { name: '高背絨布椅', cat: '情人節', season: 'valentine', tier: '高級', note: '椅背特別高。坐下去，隔壁桌就看不到你點了幾份甜點', w: 1, h: 1, kind: 'four', price: 5600, colors: [{ n: '可可', sw: '#6f4a38' },{ n: '酒紅', sw: '#8a3448' },{ n: '奶油', sw: '#ead9bd' }] },
+    valentine13: { name: '坐對面的大熊', cat: '情人節', season: 'valentine', tier: '平價', note: '吃飯的時候坐對面。很會聽，也不會滑手機', w: 1, h: 1, kind: 'two', price: 1600, colors: [{ n: '可可熊', sw: '#8a604a' },{ n: '奶油熊', sw: '#ead9bd' },{ n: '淡粉熊', sw: '#d8a9a4' }] },
     valentine18: { name: '玫瑰滾邊大地毯', cat: '情人節', season: 'valentine', tier: '高級', note: '地板層・大客廳用，四個角各一朵玫瑰。沙發會壓到兩朵，沒關係', w: 4, h: 3, kind: 'rug', price: 4600, colors: [{ n: '奶油', sw: '#ead9bd' },{ n: '酒紅', sw: '#8a3448' },{ n: '可可', sw: '#6f4a38' }] },
     valentine19: { name: '咬過一口的地毯', cat: '情人節', season: 'valentine', tier: '平價', note: '地板層・一整片巧克力，右下角已經有人咬過。不是我', w: 3, h: 2, kind: 'rug', price: 1700, colors: [{ n: '黑巧克力', sw: '#5f4033' },{ n: '牛奶巧克力', sw: '#8a5a3c' },{ n: '白巧克力', sw: '#e6d5b4' }] },
   };
