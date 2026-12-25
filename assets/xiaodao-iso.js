@@ -1568,12 +1568,12 @@
       S = { cv, gl, X0, Y0 }; SCULPT.set(id, S);
     }
     const X9 = Math.round(O[0]) + S.X0, Y9 = Math.round(O[1]) + S.Y0; x.drawImage(S.cv, X9, Y9);
-    return g => { if (!S.gl) return; g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(S.gl, X9, Y9); g.restore(); };
+    return g => { if (!S.gl) return; g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(S.gl, X9, Y9); const [la, lb, lz] = o.lamp, L0 = P(la / 12, lb / 12, lz), hx = Math.round(L0[0]) + .5, hy = Math.round(L0[1]) + .5; [[13, .05], [9, .07], [5, .12]].forEach(([r, al]) => { g.fillStyle = `rgba(255,190,116,${al})`; for (let v = -r; v <= r; v++) { const w = Math.round(Math.sqrt(r * r - v * v)); g.fillRect(hx - .5 - w, hy - .5 + v, w * 2 + 1, 1); } }); g.restore(); };   // 火焰外面三圈暖光，晚上才有燭光的氣氛
   }
   // ===== 情人節的小東西（一般畫法，畫面上固定的小圖） =====
   // 巧克力噴泉：put(x, y, 顏色)，(0, 0) 是格子正中間的地板；fr 0～2 是第幾張，只有簾子的亮線不一樣
   function chocFount(put, ch, fr) {
-    const wt = hex(ch)[0] > 200, por = ['#c4b9a8', '#dcd3c4', '#efe9dd', '#faf7f0'], C5 = wt ? [lerpC(ch, '#9a7446', .42), lerpC(ch, '#9a7446', .24), ch, sh(ch, .3), '#fffaf0'] : [sh(ch, -.22), sh(ch, -.1), sh(ch, .02), sh(ch, .2), lerpC(ch, '#f0d8c0', .5)];
+    const wt = hex(ch)[0] > 200, por = wt ? ['#5a4236', '#6f5141', '#8a6651', '#a88068'] : ['#c4b9a8', '#dcd3c4', '#efe9dd', '#faf7f0'], C5 = wt ? [lerpC(ch, '#9a7446', .55), lerpC(ch, '#9a7446', .34), ch, sh(ch, .3), '#fffaf0'] : [sh(ch, -.22), sh(ch, -.1), sh(ch, .02), sh(ch, .2), lerpC(ch, '#f0d8c0', .5)];
     const sd = (x, w, pal) => { const t = x / w; return pal[t < -.55 ? 2 : t < -.05 ? 3 : t < .5 ? 2 : t < .8 ? 1 : 0]; }, arc = (x, rx) => rx / 2 * Math.sqrt(Math.max(0, 1 - (x / (rx + .4)) ** 2));
     const disc = (y0, rx, col) => { for (let y = -Math.ceil(rx / 2); y <= rx / 2; y++) for (let x = -Math.ceil(rx); x <= rx; x++) if ((x / (rx + .4)) ** 2 + (y / (rx / 2 + .2)) ** 2 <= 1) put(x, y0 + y, typeof col === 'function' ? col(x, y) : col); };
     disc(0, 6, x => sd(x, 6, por)); disc(-1, 6, x => sd(x, 6, por)); disc(-1, 4, por[2]);   // 底座、柱子
@@ -1583,7 +1583,7 @@
     const berry = (x, y) => { put(x, y, '#c4505a'); put(x + 1, y, '#a83c48'); put(x, y + 1, '#b4424e'); put(x + 1, y + 1, '#8f3340'); put(x, y - 1, '#6f8f58'); };
     [[-7, -15], [6, -15]].forEach(([x, y]) => berry(x, y));
     // 簾子：從盤子邊緣直直垂到下一層，一階一階的（斜著收會像聖誕樹）；每三欄一條亮線，錯開，一張往下 2 顆、三張剛好接回來
-    const fall = (yt, rt, yb) => { for (let x = -rt; x <= rt; x++) { const dy = Math.round(arc(x, rt)), y0 = yt + dy, y1 = yb + dy, col = ((x + rt) % 3 + 3) % 3, b = x / rt < -.3 ? 2 : x / rt < .5 ? 1 : 0; for (let y = y0; y <= y1; y++) { const t = ((y - fr * 2 + x * 5 + rt) % 6 + 6) % 6; put(x, y, C5[col === 2 ? 0 : col === 0 && t < 3 ? Math.min(4, b + (t === 1 ? 2 : 1) + (wt ? 1 : 0)) : b]); } } };
+    const fall = (yt, rt, yb) => { for (let x = -rt; x <= rt; x++) { const dy = Math.round(arc(x, rt)), y0 = yt + dy, y1 = yb + dy, col = ((x + rt) % 3 + 3) % 3, b = x / rt < -.3 ? 2 : x / rt < .5 ? 1 : 0; for (let y = y0; y <= y1; y++) { if (col === 2 && y > y0 + 2 && y < y1) { put(x, y, por[b]); continue; } const t = ((y - fr * 2 + x * 5 + rt) % 6 + 6) % 6; put(x, y, C5[col === 2 ? 0 : col === 0 && t < 3 ? Math.min(4, b + (t === 1 ? 2 : 1) + (wt ? 1 : 0)) : b]); } } };
     const dish = (y, rx) => { disc(y + 1, rx, x => sd(x, rx, [por[0], por[0], por[1], por[2]])); disc(y, rx, x => x < 1 ? por[3] : por[2]); disc(y, rx - 1, (x, yy) => yy < 0 ? C5[1] : C5[2]); };   // 白瓷淺盤，盤緣露一圈白
     const top = (y, rx) => disc(y, rx, (x, yy) => yy > 0 && x < 0 ? C5[4] : yy >= 0 ? C5[3] : C5[2]);   // 滿出來的那一面
     fall(-20, 4, -13); dish(-20, 6); fall(-26, 3, -20); dish(-26, 4); fall(-31, 2, -26); top(-31, 2); put(-1, -32, C5[4]); put(0, -32, C5[3]); put(1, -32, C5[2]); put(0, -33, C5[3]);
@@ -1592,17 +1592,16 @@
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) } }, ANIM_KEY = '#01ff7f', ANIM_PX = new Map();
   function animPx(k, c) { const id = k + c; if (ANIM_PX.has(id)) return ANIM_PX.get(id); const A = ANIMF[k], sw = X.FURN[k].colors[c].sw, F = Array.from({ length: A.n }, (_, i) => { const m = new Map(); A.px((x, y, col) => m.set(x + ',' + y, col), sw, i); return m; }), out = [];   // 每張不一樣的那幾顆：[x, y, 各張的顏色]
     F[0].forEach((v, kk) => { const cs = F.map(m => m.get(kk) || v); if (cs.some(q => q !== v)) out.push(kk.split(',').map(Number).concat([cs])); }); ANIM_PX.set(id, out); return out; }
-  // 心形盒：打開的盒子在前、蓋子靠在後面；(ox, oy) 是凳面正中間
-  function heartBox(x, ox, oy, sw, c) {
-    const heart = (u, v, h) => (Math.abs(u) + Math.abs(v)) <= h || HYP(Math.abs(u) - h / 2, v + h / 2) <= h * .7072, dk = sh(sw, -.22), dd = sh(sw, c === 1 ? -.34 : -.24), lt = lerpC(sw, warmUp(sw), .5), hi = lerpC(sw, '#fff0dc', .5), pap = '#efe2c8';
-    const put = (u, v, col) => { x.fillStyle = col; x.fillRect(ox + u, oy + v, 1, 1); };
-    const box = (u, v) => heart(u, (v + 1) / .6, 6.6), lid = (u, v) => heart(u - 1, (v + 8.5) * .96, 6.9), edge = (g, u, v) => !g(u - 1, v) || !g(u + 1, v) || !g(u, v - 1) || !g(u, v + 1);
-    for (let v = -20; v <= 0; v++) for (let u = -11; u <= 11; u++) { if (lid(u - 1, v) && !lid(u, v)) put(u, v, dd); if (!lid(u, v)) continue; const in2 = lid(u - 2, v) && lid(u + 2, v) && lid(u, v - 2) && lid(u, v + 2); put(u, v, edge(lid, u, v) ? (u + v < -11 ? lt : dk) : !in2 ? sw : pap); }   // 蓋子：靠在盒子後面，看得到裡面的襯紙
-    for (let v = -20; v <= 0; v++) for (let u = -11; u <= 11; u++) if (lid(u - 2, v) && lid(u + 2, v) && lid(u, v - 2) && lid(u, v + 2) && (!lid(u - 3, v - 1) || !lid(u, v - 3))) put(u, v, '#d6c3a0');
-    for (let v = -10; v <= 6; v++) for (let u = -10; u <= 10; u++) if (box(u, v) && !box(u, v + 1)) for (let q = 1; q <= 3; q++) put(u, v + q, q === 3 ? dd : u < 0 ? sw : dk);
-    for (let v = -10; v <= 6; v++) for (let u = -10; u <= 10; u++) if (box(u, v)) put(u, v, edge(box, u, v) ? (u < 2 ? hi : lt) : pap);
-    [[-6, -4], [-3, -4], [2, -4], [5, -4], [-6, -2], [-3, -2], [0, -2], [-4, 0], [-1, 0], [5, -2], [0, 2]].forEach(([u, v]) => { put(u, v, '#9c7c58'); put(u + 1, v, '#9c7c58'); });   // 十一格空紙杯
-    [[2, -2, '#d2f0de'], [3, -2, '#a9dcc0'], [4, -2, '#93cfae'], [2, -1, '#93cfae'], [3, -1, '#93cfae'], [4, -1, '#7ab898'], [2, 0, '#63a083'], [3, 0, '#63a083'], [4, 0, '#548c72']].forEach(([u, v, col]) => put(u, v, col)); }   // 剩下的那顆薄荷
+  // 心形盒：平放在小茶几上，十二格紙杯剩一顆薄荷；lidOnly 是拿下來的蓋子，靠在桌腳邊的地上。(ox, oy)：盒子是桌面正中間，蓋子是左上角
+  const HEART = ['.xxxx...xxxx.', 'xxxxxx.xxxxxx', 'xxxxxxxxxxxxx', 'xxxxxxxxxxxxx', '.xxxxxxxxxxx.', '...xxxxxxx...', '.....xxx.....'], HLID = ['.xxx.xxx.', 'xxxxxxxxx', 'xxxxxxxxx', 'xxxxxxxxx', '.xxxxxxx.', '..xxxxx..', '...xxx...', '....x....'];
+  function heartBox(x, ox, oy, sw, c, lidOnly) {
+    const put = (u, v, col) => { x.fillStyle = col; x.fillRect(ox + u, oy + v, 1, 1); }, dk = sh(sw, -.2), dd = sh(sw, c === 1 ? -.34 : -.3), lt = lerpC(sw, warmUp(sw), .5), hi = lerpC(sw, '#fff0dc', .5), S = lidOnly ? HLID : HEART, on = (u, v) => S[v] && S[v][u] === 'x', each = f => S.forEach((r, v) => [...r].forEach((q, u) => q === 'x' && f(u, v)));
+    if (lidOnly) { each((u, v) => put(u + 1, v, dd)); each((u, v) => put(u, v, !on(u, v - 1) || !on(u - 1, v) ? hi : !on(u + 1, v) || !on(u, v + 1) ? dk : sw)); return; }
+    const X0 = -6, Y0 = -4;
+    each((u, v) => { if (!on(u, v + 1)) for (let t = 1; t <= 2; t++) put(u + X0, v + t + Y0, t === 2 ? dd : u < 7 ? sw : dk); });
+    each((u, v) => put(u + X0, v + Y0, on(u - 1, v) && on(u + 1, v) && on(u, v - 1) && on(u, v + 1) ? '#f4e9d2' : v < 3 || u < 4 ? hi : lt));
+    [[2, 1], [4, 1], [8, 1], [10, 1], [1, 3], [3, 3], [5, 3], [7, 3], [4, 4], [6, 4], [8, 4]].forEach(([u, v], i) => { put(u + X0, v + Y0 + (i > 7 ? 1 : 0), '#a87c54'); });   // 十一格空紙杯
+    [['#dff8ea', '#a6e4c4'], ['#8fd6b2', '#5fa886']].forEach((r, v) => r.forEach((q, u) => put(9 + u + X0, 2 + v + Y0, q))); }   // 剩下的那顆薄荷：最亮
   // 人坐在捏塑的家具上（背對鏡頭）：整件只有一個零件，改成一顆一顆問「這一顆有沒有擋在人前面」。test(u, v, z, 零件)；回傳畫面上的 [x, y]，外框那一圈一起
   function sculptFront(P, geo, test) {
     const O = P(0, 0, 0), U = P(1, 0, 0), hit = SHAPE.get(geo + '|' + (U[0] > O[0] ? 1 : 0) + (U[1] > O[1] ? 1 : 0)); if (!hit) return []; const w = hit.w, X9 = Math.round(O[0]) + hit.X0, Y9 = Math.round(O[1]) + hit.Y0, on = hit.map(q => !!q && test(q.a / 12, q.b / 12, q.z, q.p)), out = [];
@@ -5684,7 +5683,7 @@
         break;
       }
       case 'valentine4': {   // 巧克力噴泉（1×1）：奶白陶瓷高腳盆，盆裡一圈草莓；三層淺盤，巧克力從上一層的邊緣一條一條垂到下一層。會動：外形不動，簾子的亮線往下移（三張輪流，見 ANIMF）；這裡畫第一張
-        FN(.5, .5, 0, 36, (x, a, b2) => { const [oa, ob] = [Math.round(a), Math.round(b2)]; bufO(x, oa, ob, put => chocFount(put, f.colors[c].sw, 0), '#a89a86'); if (TANK_MODE === 'mask') { x.fillStyle = ANIM_KEY; animPx(k, c).forEach(([u, v]) => x.fillRect(oa + u, ob + v, 1, 1)); } });
+        FN(.5, .5, 0, 36, (x, a, b2) => { const [oa, ob] = [Math.round(a), Math.round(b2)]; bufO(x, oa, ob, put => chocFount(put, f.colors[c].sw, 0), c === 2 ? '#4e392f' : '#a89a86'); if (TANK_MODE === 'mask') { x.fillStyle = ANIM_KEY; animPx(k, c).forEach(([u, v]) => x.fillRect(oa + u, ob + v, 1, 1)); } });
         break;
       }
       case 'valentine5': {   // 一個人的雙人套餐（3×2，四個方向）：白桌巾方桌，左右各一張絨布椅；兩個盤子都空了、剩一點醬汁，兩支叉子放在同一邊；+u 那張椅子的椅背披著外套、椅面放一個包包；一根蠟燭（晚上只照桌面）
@@ -5696,7 +5695,8 @@
             { d: (X, Y, Z) => { const t = (Y - 12) / 5.6; return smax(smax(Math.abs(Y - 12) - 5.5, Z - 21.4 + 1.8 * t * t, 2.2), Math.max(Math.abs(U(X) - 2.3) - 1.5, 5 - Z), 1.4); }, m, bb: s < 0 ? [.6, 6.3, 5, 4, 17.7, 21.6] : [32, 6.3, 5, 35.4, 17.7, 21.6], mark: (X, Y, Z, n) => F(n) && n.nz > .3 && n.nz < .82 && Z > 17 ? 'line' : (Z - 13) * .08 }]; };
         const P1 = [...ch(-1), ...ch(1),
           { bb: [31.2, 7, 7, 36, 17, 23], d: (X, Y, Z) => { const t = (Y - 12) / 5, hem = 9.2 + .9 * Math.sin(Y * 1.1); return smax(smax(Math.abs(Y - 12) - 4.7 - (21 - Z) * .03, Z - 22.4 + 1.6 * t * t, 2), Math.max(Math.abs(36 - X - 2.3) - 2.25, hem - Z), 1.3); }, m: CO, mark: (X, Y, Z, n) => n.nz < .5 && (Math.abs(Y - 12) < .5 && Z < 19 || Math.abs(Math.abs(Y - 12) - 3.4 - (Z - 9) * .04) < .4 && Z < 18.4) ? 'seam' : n.nz < .5 && Z > 18.6 && Z < 19.6 ? 'seam' : n.nz > .4 && n.nz < .85 && Z > 20 ? 'line' : (Z - 15) * .05 },   // 外套：披在椅背上，中間一條縫、兩邊垂著袖子
-          { bb: [26, 8.6, 10, 30.4, 15, 17.6], d: (X, Y, Z) => Math.min(rbox(X, Y, Z, 26.4, 8.8, 10, 29.8, 14.8, 14.8, .9), Math.max(Math.abs(HYP(Y - 11.8, Z - 14.4) - 2.3) - .42, Math.abs(X - 28.1) - .5)), m: BG, mark: (X, Y, Z, n) => n.nz < .5 && Z > 12.4 && Z < 13.2 ? 'seam' : Z > 11.6 && Z < 13.6 && Math.abs(Y - 11.8) < .7 && n.nz < .5 ? '#d8b05c' : 0 },   // 包包：小提把、金扣
+          { bb: [32.4, 15.4, 4.6, 36, 18.4, 18.8], d: (X, Y, Z) => smax(HYP((X - 34.2) / 1.1, Y - 16.7 - (17 - Z) * .03) - 1.3, Math.max(Z - 18, 5.2 - Z), .8), m: CO, mark: (X, Y, Z, n) => Z < 6.6 ? 'seam' : (Z - 12) * .08 + .5 },   // 垂下來的一隻袖子
+          { bb: [26, 8.6, 10, 30.4, 15, 18], d: (X, Y, Z) => Math.min(rbox(X, Y, Z, 26.4, 8.8, 10, 29.8, 14.8, 14.8, .9), Math.max(Math.abs(HYP(Y - 11.8, Z - 14.6) - 2.6) - .55, Math.abs(X - 28.1) - .6)), m: BG, mark: (X, Y, Z, n) => Z > 15 ? '#8f5f5c' : n.nz < .5 && Z > 12.4 && Z < 13.2 ? 'seam' : Z > 11.6 && Z < 13.6 && Math.abs(Y - 11.8) < .7 && n.nz < .5 ? '#d8b05c' : 0 },   // 包包：小提把、金扣
           { bb: [15, 9, 0, 21, 15, 15], d: (X, Y, Z) => Math.min(Math.max(HYP(X - TX, Y - TY) - 3.2 + Math.max(0, Z - .7) * 1.5, Z - 2.4), Math.max(HYP(X - TX, Y - TY) - .9, Z - 14)), m: wd },
           { bb: [10.4, 4.4, 4, 25.6, 19.6, 15.2], d: (X, Y, Z) => { const dx = X - TX, dy = Y - TY, ax = Math.abs(dx), ay = Math.abs(dy), e = ax > ay ? dy : dx, cr = Math.min(ax, ay) / 6.6, w = Math.cos(e * 1.45 + (ax > ay ? .8 : 0)), h2 = (15 - Z) / 9; if (Math.max(ax, ay) > 9.5) return Math.max(ax, ay) - 7.6; return smax(smax(ax, ay, 1.6) - 6.5 - h2 * (.35 + .3 * w), Math.max(Z - 15, 6.4 - 1.7 * cr * cr * cr + .35 * w - Z), .7) * .85; }, m: clothRamp, lit: (X, Y, Z, n) => n[2] > .7 ? 3 : 0, mark: (X, Y, Z, n) => {
             const dx = X - TX, dy = Y - TY; if (n.nz < .6) { const e = Math.abs(dx) > Math.abs(dy) ? dy : dx, w = Math.cos(e * 1.45 + (Math.abs(dx) > Math.abs(dy) ? .8 : 0)); return Z < 14 && w < -.82 ? 'seam' : w > .7 ? .4 : 0; }
@@ -5708,14 +5708,15 @@
         parts.push({ t: 'fn', sc: k, u0: .05, v0: .4, u1: 2.95, v1: 1.6, z0: 0, z1: 23, u: 1.5, v: 1, z: 0, hit: hitR(.08, .5, 2.92, 1.5, 20), draw: (x, a, b2, n2, P) => { lit = sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 3, 2, 24], parts: P1, lamp: [LX, LY, 21.5, 30] }); }, glow: x => lit && lit(x) });
         break;
       }
-      case 'valentine11': {   // 前夫留下的巧克力（1×1）：木凳上一個打開的心形盒，蓋子靠在後面；十二格紙杯只剩一顆薄荷綠。整個系列只有這件是心形
-        const wd = '#a8794f'; [[.16, .16], [.72, .16], [.16, .72], [.72, .72]].forEach(([u, v]) => B(u, v, u + .12, v + .12, 0, 7, sh(wd, -.16), { grain: false }));
-        parts.push({ t: 'fn', u0: .1, v0: .1, u1: .9, v1: .9, z0: 8, z1: 30, u: .5, v: .5, z: 8, draw: (x, a, b2, n2, P) => { ext(x, P, .5, .5, .46, .46, 7, 9.6, wd, { top: sh(wd, .16) }); const q = P(.5, .5, 9.6).map(Math.round); heartBox(x, q[0], q[1], f.colors[c].sw, c); } });
+      case 'valentine11': {   // 前夫留下的巧克力（1×1）：方方的深木小茶几（要看得出是桌子），桌上平放一個打開的心形盒，十二格紙杯只剩一顆薄荷綠；蓋子拿下來靠在桌腳邊的地上。整個系列只有這件是心形
+        const wd = '#7a5238'; [[.08, .08], [.8, .08], [.08, .8], [.8, .8]].forEach(([u, v]) => B(u, v, u + .12, v + .12, 0, 10, sh(wd, -.12), { grain: false }));
+        parts.push({ t: 'fn', u0: .02, v0: .02, u1: .98, v1: .98, z0: 10, z1: 18, u: .5, v: .5, z: 10, draw: (x, a, b2, n2, P) => { const Q = z => [P(0, 0, z), P(1, 0, z), P(1, 1, z), P(0, 1, z)], [t0, t1, t2, t3] = Q(12), [, q1, q2, q3] = Q(10), g = P(.5, .5, 0).map(Math.round), q = P(.5, .5, 12).map(Math.round);
+          poly(x, [q3, q2, t2, t3], wd); poly(x, [q2, q1, t1, t2], sh(wd, -.16)); poly(x, [t0, t1, t2, t3], sh(wd, .16)); poly(x, [t3, t2, [t2[0], t2[1] + 1], [t3[0], t3[1] + 1]], sh(wd, .3)); heartBox(x, q[0], q[1], f.colors[c].sw, c); heartBox(x, g[0] + 3, g[1] - 4, f.colors[c].sw, c, 1); } });
         break;
       }
       case 'valentine13': {   // 坐對面的大熊（1×1，朝左前／朝右前）：坐著、肚子圓、手垂在兩邊，頭微微歪，一邊耳朵折下來（在聽你講話）；眼睛很小、離得開，鼻子又寬又扁；一個小領結。毛邊用同色暗一階
         const p = f.colors[c].sw, a0 = hex(p), l0 = .3 * a0[0] + .59 * a0[1] + .11 * a0[2], lo = t => sh(p, Math.max(t, 53 / l0 - 1)), fur = { r: [lo(-.3), lo(-.2), lo(-.1), p, sh(p, .1), sh(p, .2)], line: sh(p, .3), nline: sh(p, .34), o: lo(-.36), seam: lo(-.28) };
-        const q1 = lerpC(p, '#fff2dc', c ? .5 : .4), mz = { r: [sh(q1, -.22), sh(q1, -.15), sh(q1, -.07), q1, sh(q1, .14), sh(q1, .26)], line: sh(q1, .3), o: lo(-.3), seam: sh(q1, -.24) }, bc = ['#ead9bd', '#8a3448', '#6f4a38'][c], bow = velvet(bc), dk = c === 0 ? '#4a3a34' : '#4e3a34';
+        const q1 = lerpC(p, '#fff2dc', c ? .5 : .4), mz = { r: [sh(q1, -.22), sh(q1, -.15), sh(q1, -.07), q1, sh(q1, .14), sh(q1, .26)], line: sh(q1, .3), o: lo(-.3), seam: sh(q1, -.24) }, bc = ['#ead9bd', '#8a3448', '#6f4a38'][c], bow = velvet(bc), dk = c === 0 ? '#3a3230' : '#4e3a34';
         // 朝右前是照鏡子翻過去（Y 反過來），臉、歪頭兩邊一樣；整隻往鏡頭這邊轉一點，頭再多轉一點，臉才看得清楚
         const flip = rot & 1, TA = .34, TH2 = .3, turn = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)], el = (X, Y, Z, cx, cy, cz, rx, ry, rz) => { const u = (X - cx) / rx, v = (Y - cy) / ry, w = (Z - cz) / rz, k0 = HYP(u, v, w); return k0 < .01 ? -Math.min(rx, ry, rz) : k0 * (k0 - 1) / HYP(u / rx, v / ry, w / rz); };
         const TL = .13, hd = (X, Z) => [(X - 6) * Math.cos(TL) + (Z - 16) * Math.sin(TL) + 6, -(X - 6) * Math.sin(TL) + (Z - 16) * Math.cos(TL) + 16];   // 頭往一邊歪
@@ -5725,13 +5726,13 @@
           { d: w3((X, Y, Z) => smax(el(X, Y, Z, 6, 5, 7.2, 5, 4.4, 7.8), .1 - Z, .6)), m: fur, mark: w3((X, Y, Z) => HYP((X - 6) / 3.3, (Z - 7.4) / 4.6) < 1 && Y > 6 ? 1.15 : fuzz(X, Y, Z)) },
           { d: w3((X, Y, Z) => Math.min(el(X, Y, Z, 2.7, 9, 2.4, 2.1, 2.9, 2.5), el(X, Y, Z, 9.3, 9, 2.4, 2.1, 2.9, 2.5))), m: fur, mark: w3((X, Y, Z) => { const cx = X < 6 ? 2.7 : 9.3; return Y > 10.6 && HYP(X - cx, (Z - 2.5) * .9) < 1.35 ? 1.6 : fuzz(X, Y, Z) + .2; }) },
           { d: w3((X, Y, Z) => Math.min(el(X, Y, Z, 1.3, 6.4, 8.4, 1.6, 2, 4.6), el(X, Y, Z, 10.7, 6.4, 8.4, 1.6, 2, 4.6))), m: fur, mark: w3((X, Y, Z) => fuzz(X, Y, Z) + (Z - 8) * .08) },
-          { d: hh((X, Y, Z) => el(X, Y, Z, 6, 5.6, 19.2, 5.2, 4.6, 5)), m: fur, mark: w3((X, Y, Z) => fuzz(X, Y, Z) + (Z - 18) * .07) },
+          { d: hh((X, Y, Z) => el(X, Y, Z, 6, 5.6, 19.2, 5.2, 4.6, 5)), m: fur, mark: hh((X, Y, Z) => fuzz(X, Y, Z) + (Z - 18) * .07 + (c === 0 && Y > 7 && HYP((X - 6) / 4.2, (Z - 18.6) / 3.2) < 1 ? 1 : 0)) },
           { d: hh((X, Y, Z) => el(X, Y, Z, 1.8, 5.2, 23.8, 2, 1.3, 2.1)), m: fur, mark: hh((X, Y, Z) => Y > 5.4 && HYP(X - 1.9, Z - 23.5) < 1.15 ? 'seam' : .3) },
           { d: hh((X, Y, Z) => Math.min(el(X, Y, Z, 9.6, 5.2, 24.7, 1.9, 1.2, 1.9), el(X, Y, Z, 9.9, 6.5, 24.1, 1.6, .9, 1.2))), m: fur, mark: hh((X, Y, Z) => Y > 6 ? (Z < 23.6 ? 'seam' : .9) : .2) },   // 折下來的那隻耳朵
           { d: hh((X, Y, Z) => el(X, Y, Z, 6, 9.4, 17.5, 3, 1.9, 2)), m: mz, mark: hh((X, Y, Z) => Math.abs(X - 6) < .55 && Z < 17.6 && Z > 16.2 ? dk : 0) },
           { d: hh((X, Y, Z) => el(X, Y, Z, 6, 11, 18.6, 1.9, .8, .85)), m: { r: Array(6).fill(dk), line: '#8a7468', o: dk, seam: dk }, mark: hh((X, Y, Z) => X < 5.6 && X > 4.8 && Z > 18.8 ? 'line' : 0) },   // 又寬又扁的鼻子
-          { d: w3((X, Y, Z) => Math.min(el(X, Y, Z, 4.1, 9.1, 13.2, 1.9, .9, 1.4), el(X, Y, Z, 7.9, 9.1, 13.2, 1.9, .9, 1.4), el(X, Y, Z, 6, 9.5, 13.2, .9, .9, .9))), m: bow, mark: w3((X, Y, Z) => Math.abs(X - 6) < .9 ? 'line' : 0) }];
-        const eye = [[2.9, 9.3, 19.9], [9.1, 9.3, 19.9]].map(q => [...toW(...q), dk]);
+          { d: w3((X, Y, Z) => Math.min(el(X, Y, Z, 4.1, 9.6, 11.7, 1.9, .9, 1.4), el(X, Y, Z, 7.9, 9.6, 11.7, 1.9, .9, 1.4), el(X, Y, Z, 6, 10, 11.7, .9, .9, .9))), m: bow, mark: w3((X, Y, Z) => Math.abs(X - 6) < .9 ? 'line' : 0) }];
+        const eye0 = [[2.9, 9.3, 19.9], [9.1, 9.3, 19.9]].map(q => toW(...q)), eye = eye0.map(q => [...q, dk]).concat(c ? [] : eye0.map(([a, b, z]) => [a, b, z + 1, sh(p, .24)]));   // 可可熊：黑眼珠正上方一顆比毛亮兩階（不要接近白色，會像眼白）
         parts.push({ t: 'fn', u0: .05, v0: .05, u1: .95, v1: .95, z0: 0, z1: 26, u: .5, v: .5, z: 0, hit: hitR(.08, .08, .92, .92, 25), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 1, 1, 27], parts: P1, dots: eye }) });
         break;
       }
