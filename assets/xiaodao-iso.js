@@ -1571,6 +1571,27 @@
     return g => { if (!S.gl) return; g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(S.gl, X9, Y9); g.restore(); };
   }
   // ===== 情人節的小東西（一般畫法，畫面上固定的小圖） =====
+  // 巧克力噴泉：put(x, y, 顏色)，(0, 0) 是格子正中間的地板；fr 0～2 是第幾張，只有簾子的亮線不一樣
+  function chocFount(put, ch, fr) {
+    const wt = hex(ch)[0] > 200, por = ['#c4b9a8', '#dcd3c4', '#efe9dd', '#faf7f0'], C5 = wt ? [lerpC(ch, '#9a7446', .42), lerpC(ch, '#9a7446', .24), ch, sh(ch, .3), '#fffaf0'] : [sh(ch, -.22), sh(ch, -.1), sh(ch, .02), sh(ch, .2), lerpC(ch, '#f0d8c0', .5)];
+    const sd = (x, w, pal) => { const t = x / w; return pal[t < -.55 ? 2 : t < -.05 ? 3 : t < .5 ? 2 : t < .8 ? 1 : 0]; }, arc = (x, rx) => rx / 2 * Math.sqrt(Math.max(0, 1 - (x / (rx + .4)) ** 2));
+    const disc = (y0, rx, col) => { for (let y = -Math.ceil(rx / 2); y <= rx / 2; y++) for (let x = -Math.ceil(rx); x <= rx; x++) if ((x / (rx + .4)) ** 2 + (y / (rx / 2 + .2)) ** 2 <= 1) put(x, y0 + y, typeof col === 'function' ? col(x, y) : col); };
+    disc(0, 6, x => sd(x, 6, por)); disc(-1, 6, x => sd(x, 6, por)); disc(-1, 4, por[2]);   // 底座、柱子
+    for (let y = -9; y <= -2; y++) { const w = y > -4 ? 3 : 2; for (let x = -w; x <= w; x++) put(x, y, y === -6 ? sd(x, w, [por[0], por[0], por[1], por[2]]) : sd(x, w, por)); }
+    for (let y = 0; y < 5; y++) { const rx = [4, 6, 7, 8, 8][y]; for (let x = -rx; x <= rx; x++) { const b = Math.round(arc(x, rx)); for (let q = 0; q <= b; q++) put(x, -8 - y + q, sd(x, rx, por)); } }   // 盆身
+    disc(-13, 8, por[3]); disc(-13, 7, (x, y) => y < -1 ? C5[0] : C5[1]);   // 盆緣、盆底的巧克力
+    const berry = (x, y) => { put(x, y, '#c4505a'); put(x + 1, y, '#a83c48'); put(x, y + 1, '#b4424e'); put(x + 1, y + 1, '#8f3340'); put(x, y - 1, '#6f8f58'); };
+    [[-7, -15], [6, -15]].forEach(([x, y]) => berry(x, y));
+    // 簾子：從盤子邊緣直直垂到下一層，一階一階的（斜著收會像聖誕樹）；每三欄一條亮線，錯開，一張往下 2 顆、三張剛好接回來
+    const fall = (yt, rt, yb) => { for (let x = -rt; x <= rt; x++) { const dy = Math.round(arc(x, rt)), y0 = yt + dy, y1 = yb + dy, col = ((x + rt) % 3 + 3) % 3, b = x / rt < -.3 ? 2 : x / rt < .5 ? 1 : 0; for (let y = y0; y <= y1; y++) { const t = ((y - fr * 2 + x * 5 + rt) % 6 + 6) % 6; put(x, y, C5[col === 2 ? 0 : col === 0 && t < 3 ? Math.min(4, b + (t === 1 ? 2 : 1) + (wt ? 1 : 0)) : b]); } } };
+    const dish = (y, rx) => { disc(y + 1, rx, x => sd(x, rx, [por[0], por[0], por[1], por[2]])); disc(y, rx, x => x < 1 ? por[3] : por[2]); disc(y, rx - 1, (x, yy) => yy < 0 ? C5[1] : C5[2]); };   // 白瓷淺盤，盤緣露一圈白
+    const top = (y, rx) => disc(y, rx, (x, yy) => yy > 0 && x < 0 ? C5[4] : yy >= 0 ? C5[3] : C5[2]);   // 滿出來的那一面
+    fall(-20, 4, -13); dish(-20, 6); fall(-26, 3, -20); dish(-26, 4); fall(-31, 2, -26); top(-31, 2); put(-1, -32, C5[4]); put(0, -32, C5[3]); put(1, -32, C5[2]); put(0, -33, C5[3]);
+    [[-6, -11], [-3, -10], [0, -9], [3, -10], [6, -12]].forEach(([x, y]) => berry(x, y)); }
+  // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
+  const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) } }, ANIM_KEY = '#01ff7f', ANIM_PX = new Map();
+  function animPx(k, c) { const id = k + c; if (ANIM_PX.has(id)) return ANIM_PX.get(id); const A = ANIMF[k], sw = X.FURN[k].colors[c].sw, F = Array.from({ length: A.n }, (_, i) => { const m = new Map(); A.px((x, y, col) => m.set(x + ',' + y, col), sw, i); return m; }), out = [];   // 每張不一樣的那幾顆：[x, y, 各張的顏色]
+    F[0].forEach((v, kk) => { const cs = F.map(m => m.get(kk) || v); if (cs.some(q => q !== v)) out.push(kk.split(',').map(Number).concat([cs])); }); ANIM_PX.set(id, out); return out; }
   // 人坐在捏塑的家具上（背對鏡頭）：整件只有一個零件，改成一顆一顆問「這一顆有沒有擋在人前面」。test(u, v, z, 零件)；回傳畫面上的 [x, y]，外框那一圈一起
   function sculptFront(P, geo, test) {
     const O = P(0, 0, 0), U = P(1, 0, 0), hit = SHAPE.get(geo + '|' + (U[0] > O[0] ? 1 : 0) + (U[1] > O[1] ? 1 : 0)); if (!hit) return []; const w = hit.w, X9 = Math.round(O[0]) + hit.X0, Y9 = Math.round(O[1]) + hit.Y0, on = hit.map(q => !!q && test(q.a / 12, q.b / 12, q.z, q.p)), out = [];
@@ -5651,6 +5672,10 @@
         parts.push({ t: 'fn', u0: .06, v0: .06, u1: .94, v1: .94, z0: 0, z1: 31, u: .5, v: .5, z: 0, hit: hitR(.08, .08, .92, .92, 30), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 1, 1, 32], parts: P1, dots }) });
         break;
       }
+      case 'valentine4': {   // 巧克力噴泉（1×1）：奶白陶瓷高腳盆，盆裡一圈草莓；三層淺盤，巧克力從上一層的邊緣一條一條垂到下一層。會動：外形不動，簾子的亮線往下移（三張輪流，見 ANIMF）；這裡畫第一張
+        FN(.5, .5, 0, 36, (x, a, b2) => { const [oa, ob] = [Math.round(a), Math.round(b2)]; bufO(x, oa, ob, put => chocFount(put, f.colors[c].sw, 0), '#a89a86'); if (TANK_MODE === 'mask') { x.fillStyle = ANIM_KEY; animPx(k, c).forEach(([u, v]) => x.fillRect(oa + u, ob + v, 1, 1)); } });
+        break;
+      }
       case 'valentine5': {   // 一個人的雙人套餐（3×2，四個方向）：白桌巾方桌，左右各一張絨布椅；兩個盤子都空了、剩一點醬汁，兩支叉子放在同一邊；+u 那張椅子的椅背披著外套、椅面放一個包包；一根蠟燭（晚上只照桌面）
         const m = velvet(f.colors[c].sw), wd = woodRamp('#7a5238'), CO = velvet('#b9966a'), BG = velvet('#d8a9a4'), TX = 18, TY = 12, LX = 18, LY = 8;
         const ch = s => { const U = X => s < 0 ? X : 36 - X, F = n => n.nx + n.ny > .1;
@@ -7699,6 +7724,18 @@
         return { petal: true, X0, Y0, w, h, z, mask: m, base, F, P, night, cols: pk, seed: n0 * 7 + 1 }; }).filter(Boolean);
       if (pa.length) { const all = (koiAnim ? (koiAnim.multi || [koiAnim]) : []).concat(pa); koiAnim = all.length === 1 ? all[0] : { multi: all }; }
     }
+    // 外形不動、只有幾顆換亮度的（巧克力噴泉，之後的留聲機；2026-12-25 情人節）：整組只用 'mask' 再畫一次，每件從畫好的房間把那幾顆的顏色照比例換成各張的，燈光、夜色就跟房間一致。手機設了「減少動態」停在第一張
+    const afTs = opt.koi === 'anim' && !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) ? placed.filter(t => ANIMF[t.key]) : [];
+    if (afTs.length) {
+      const mk = document.createElement('canvas'); render(s, fi, rid, { canvas: mk, z: 1, night: false, koi: 'mask', staff: opt.staff ? 'mask' : undefined, hide: opt.hide, stair: opt.stair, lift: opt.lift }); const mg = mk.getContext('2d'), [kr, kg, kb2] = hex(ANIM_KEY);
+      const fa = afTs.map((t, n0) => { const it = itemFor(t), D = ANIMF[t.key], [a0, b0] = it.tf(D.at[0], D.at[1]), q = iso(a0, b0, D.at[2]).map(Math.round), px = animPx(t.key, t.c || 0).filter(([u, v]) => q[0] + u >= 0 && q[1] + v >= 0 && q[0] + u < W && q[1] + v < H); if (!px.length) return null;
+        const xs = px.map(p => q[0] + p[0]), ys = px.map(p => q[1] + p[1]), X0 = Math.min(...xs), Y0 = Math.min(...ys), w = Math.max(...xs) - X0 + 1, h = Math.max(...ys) - Y0 + 1, md = mg.getImageData(X0, Y0, w, h).data, bd = cv.getContext('2d').getImageData(X0 * z, Y0 * z, w * z, h * z).data;
+        const F = Array.from({ length: D.n }, () => { const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; return c2; }), im = F.map(c2 => c2.getContext('2d').createImageData(w, h)); let any = 0;
+        px.forEach(([u, v, cs]) => { const i = q[0] + u - X0, j = q[1] + v - Y0, k0 = (j * w + i) * 4; if (md[k0] !== kr || md[k0 + 1] !== kg || md[k0 + 2] !== kb2) return; any = 1; const kz = ((j * z + (z >> 1)) * w * z + i * z + (z >> 1)) * 4, c0 = hex(cs[0]);
+          cs.forEach((col, n) => { const e = hex(col); for (let g = 0; g < 3; g++) im[n].data[k0 + g] = Math.min(255, Math.round(bd[kz + g] * e[g] / Math.max(1, c0[g]))); im[n].data[k0 + 3] = 255; }); });
+        if (!any) return null; F.forEach((c2, n) => c2.getContext('2d').putImageData(im[n], 0, 0)); return { swap: true, X0, Y0, w, h, z, F, sec: D.sec, seed: n0 }; }).filter(Boolean);
+      if (fa.length) { const all = (koiAnim ? (koiAnim.multi || [koiAnim]) : []).concat(fa); koiAnim = all.length === 1 ? all[0] : { multi: all }; }
+    }
     // 金招財貓招手（2026-12-17）：跟櫻花同一招，'mask' 那一次綠色那幾顆是手揮得到、沒被前面家具擋住的地方
     const catTs = opt.koi === 'anim' ? placed.filter(t => CATS[t.key]) : [];
     if (catTs.length) {
@@ -7838,6 +7875,7 @@
     if (A.tank) { tankFrame(A, ctx, t); return; }
     if (A.petal) { petalFrame(A, ctx, t); return; }
     if (A.paw) { pawFrame(A, ctx, t); return; }
+    if (A.swap) { const { X0, Y0, w, h, z, F } = A; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(F[(Math.floor(t / A.sec) + A.seed) % F.length], 0, 0, w, h, X0 * z, Y0 * z, w * z, h * z); ctx.restore(); return; }
     const { X0, Y0, w, h, z, F } = A, fx = F.getContext('2d'); fx.globalCompositeOperation = 'source-over'; fx.clearRect(0, 0, w, h);
     const P = (a, b, col, ww = 1, hh = 1) => { fx.fillStyle = A.night ? nightC(col) : col; fx.fillRect(Math.round(a) - X0, Math.round(b) - Y0, ww, hh); };
     // 第二輪審稿：游到被橋、燈籠擋住一半以上的地方就掉頭（不要只剩幾顆碎片）；角度一格一格累加，掉頭才接得上
