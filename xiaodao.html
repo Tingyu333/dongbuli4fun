@@ -30,14 +30,14 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261224l"></script>
+    <script src="assets/xiaodao-rules.js?v=20261225v"></script>
     <script src="assets/xiaodao-nature.js?v=20261225b"></script>
     <script src="assets/xiaodao-draw.js?v=20261225b"></script>
     <script src="assets/xiaodao-fx.js?v=20261225b"></script>
-    <script src="assets/xiaodao-room.js?v=20261224a"></script>
+    <script src="assets/xiaodao-room.js?v=20261225v"></script>
     <script src="assets/xiaodao-staff.js?v=20261224b"></script>
     <script src="assets/xiaodao-pets.js?v=20261223a"></script>
-    <script src="assets/xiaodao-iso.js?v=20261225a"></script>
+    <script src="assets/xiaodao-iso.js?v=20261225v"></script>
     <script src="assets/xiaodao-share.js?v=20261222f"></script>
     <script src="assets/xiaodao-door.js?v=20261226a"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
@@ -206,6 +206,7 @@
         .sw .try button { width: auto; flex: none; display: block; margin-top: 1px; padding: 3px 5px; border: 0; border-radius: 4px; background: rgb(var(--wabi-shu)); color: rgb(var(--wabi-bg)); font-family: 'Noto Sans TC', sans-serif; font-size: 9.5px; letter-spacing: .02em; white-space: nowrap; touch-action: manipulation; }
         .dnote { margin: 0 0 4px; font-family: 'Noto Sans TC', sans-serif; font-size: 10.5px; letter-spacing: .04em; line-height: 1.6; color: rgb(var(--wabi-accent)); }
         .swl .swn { margin-left: 8px; letter-spacing: .05em; color: rgb(var(--wabi-accent)); font-size: 10px; }
+        .seah { display: flex; align-items: baseline; gap: 10px; margin-top: 18px; padding-bottom: 6px; border-bottom: 1px solid rgb(var(--wabi-accent) / .5); font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .08em; color: rgb(var(--wabi-accent)); scroll-margin-top: 8px; } .seah b { font-family: 'Noto Serif TC', serif; font-size: 16px; font-weight: 500; letter-spacing: .15em; color: rgb(var(--wabi-text)); } .seaj { margin-top: 10px; }
         .swl { margin: 2px 0 0; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .15em; color: rgb(var(--wabi-shu)); }
         .cdots { display: inline-flex; gap: 5px; margin-left: 4px; vertical-align: middle; }
         .cdots button { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); padding: 0; touch-action: manipulation; }
@@ -976,6 +977,7 @@
         const SCREEN_ON = true;   // 2026-12-08 15:57 使用者說「上線」；要下架改回 PREVIEW || BETA（跟 Code.gs 的 SCREEN_OPEN 一起關）
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
         if (!SCREEN_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].screen) X.FURN[k].closed = 1; });
+        X.shutSeason('valentine', !VALENTINE_ON);   // 情人節：關著時家具、地板、壁紙都買不到（跟 Code.gs 的 VALENTINE_OPEN 一起開）
         // 雇員（2026-12-11 使用者：買「猛男」「美女」放在房間當服務生，會走動）：要下架改回 PREVIEW || BETA，後端 Code.gs 的 STAFF_OPEN 一起關
         const SHARE_OPEN = false;   // 樣品屋（分享佈置，2026-12-22）：還沒開放、後端還沒接，只有 ?preview 看得到；畫面在 assets/xiaodao-share.js、企劃 docs/plans/xiaodao-share/plan.md
         const SHARE_ON = SHARE_OPEN || PREVIEW;
@@ -2807,7 +2809,7 @@
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20261224t', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20261225v', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {
@@ -3442,22 +3444,31 @@
             }
 
             // ----- 商店、倉庫的家具分頁 -----
+            const SEASON_ORDER = ['valentine'];   // 兩個節慶同時賣的時候，誰排上面（寫在前面的先；沒寫到的照規則檔的順序）
+            // 這一季賣到哪天：從今天往後一天一天看到關門為止
+            function seasonEnd(k) { const t0 = NAT_AT != null ? NAT_AT : nowMs(); let n = 0; while (n < 70 && X.seasonOpen(k, t0 + (n + 1) * 864e5)) n++; const d = new Date(t0 + n * 864e5 + 8 * 3600e3); return `賣到 ${d.getUTCMonth() + 1}/${d.getUTCDate()}・${n ? `還有 ${n} 天` : '今天最後一天'}`; }
             function renderFurnTab(body) {
                 const fcatOf = k => X.FURN[k].season ? '季節限定' : X.FURN[k].cat;   // 使用者 2026-12-04：聖誕、新春、端午、七夕、中秋、萬聖節統稱一個分頁「季節限定」
                 const cats = [...new Set(X.FURN_KEYS.filter(k => smode !== 'shop' || furnShow(X.FURN[k])).map(fcatOf))];   // 季節限定的分頁只有那個月出現（倉庫照樣看得到買過的）
                 if (smode === 'shop' && !cats.includes(fcat)) fcat = cats[0];
                 if (smode === 'shop') {
-                    const keys = X.FURN_KEYS.filter(k => fcatOf(k) === fcat && furnShow(X.FURN[k]));   // 別年的生肖不出現
+                    let keys = X.FURN_KEYS.filter(k => fcatOf(k) === fcat && furnShow(X.FURN[k]));   // 別年的生肖不出現
+                    // 兩個節慶重疊（情人節每年都碰到新春，2026-12-25）：分成一段一段，各有小標、賣到哪天；兩段都超過十件，最上面多兩顆小按鈕跳過去
+                    const seas = [...new Set(keys.map(k => X.FURN[k].season).filter(Boolean))].map((k, i) => [k, SEASON_ORDER.includes(k) ? SEASON_ORDER.indexOf(k) - 99 : i]).sort((a, b) => a[1] - b[1]).map(q => q[0]), split = seas.length > 1;
+                    if (split) keys = seas.flatMap(q => keys.filter(k => X.FURN[k].season === q));
+                    const seaHead = k => split && (k === keys.find(q => X.FURN[q].season === X.FURN[k].season)) ? `<div class="seah" data-seah="${X.FURN[k].season}"><b>${X.SEASONS[X.FURN[k].season].name}</b><span>${seasonEnd(X.FURN[k].season)}</span></div>` : '';
+                    const seaJump = split && seas.every(q => keys.filter(k => X.FURN[k].season === q).length > 10) ? `<div class="subk seaj">${seas.map(q => `<button type="button" class="stab" data-seaj="${q}">${X.SEASONS[q].name}</button>`).join('')}</div>` : '';
                     body.innerHTML = `<div class="subk" style="flex-wrap:wrap">${cats.map(c => `<button type="button" class="stab ${c === fcat ? 'on' : ''}" data-fcat="${c}">${c}</button>`).join('')}</div>
-                        <p class="sm" style="margin-top:6px">買了先放倉庫，進屋按「擺放」拿出來。一樣的會疊起來記數量。${fcat === '雇員' ? '簽了長約，包吃包住，不另外算薪水。擺在哪一格，就在那附近走來走去；點一下會講話。雇員也算在 ' + X.FURN_MAX + ' 件裡。' : fcat === '戶外' ? '擺在頂樓露台最好看，屋裡哪一間也都能擺。' : fcat === '更衣' ? '三樓衣帽間最搭，哪一間都能擺。' : fcat === '茶室' ? '擺在茶室最搭，哪一間都能擺。' : fcat === '庭園' ? '擺在和風庭園最好看，哪一間都能擺；錦鯉只能放進錦鯉池。' : fcat === '健身' ? '擺在地下室的健身房最搭，哪一間都能擺。' : fcat === '地下室' ? '擺在地下室的影音室、酒窖最搭，哪一間都能擺。' : ''}${fcat === '季節限定' ? '季節限定的家具只有當季買得到，買到的永遠留著，明年同一季再回來。' : ''}${X.level(S, 'house') < X.FURN_LUX_HOUSE ? `豪華的家具要先有「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」。` : ''}</p>` + keys.map(k => {
+                        <p class="sm" style="margin-top:6px">買了先放倉庫，進屋按「擺放」拿出來。一樣的會疊起來記數量。${fcat === '雇員' ? '簽了長約，包吃包住，不另外算薪水。擺在哪一格，就在那附近走來走去；點一下會講話。雇員也算在 ' + X.FURN_MAX + ' 件裡。' : fcat === '戶外' ? '擺在頂樓露台最好看，屋裡哪一間也都能擺。' : fcat === '更衣' ? '三樓衣帽間最搭，哪一間都能擺。' : fcat === '茶室' ? '擺在茶室最搭，哪一間都能擺。' : fcat === '庭園' ? '擺在和風庭園最好看，哪一間都能擺；錦鯉只能放進錦鯉池。' : fcat === '健身' ? '擺在地下室的健身房最搭，哪一間都能擺。' : fcat === '地下室' ? '擺在地下室的影音室、酒窖最搭，哪一間都能擺。' : ''}${fcat === '季節限定' ? '季節限定的家具只有當季買得到，買到的永遠留著，明年同一季再回來。' : ''}${X.level(S, 'house') < X.FURN_LUX_HOUSE ? `豪華的家具要先有「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」。` : ''}</p>` + seaJump + keys.map(k => {
                         const f = X.FURN[k], c = fcol[k] || 0, i = X.furnInfo(S, k), have = S.items.filter(t => t.key === k).reduce((n, t) => n + (t.in === 'depot' ? t.qty : 1), 0), can = i.ok && money >= f.price;
                         const label = !i.ok ? (i.nopond ? '要先有<br>錦鯉池' : i.nosky ? '要先有<br>露台' : f.tier === '豪華' && X.level(S, 'house') < X.FURN_LUX_HOUSE ? `要先有<br>「${X.FAC.house.levels[X.FURN_LUX_HOUSE - 1]}」` : '買不了') : money < f.price ? '錢包不夠' : `${have ? '再買' : '買'}<br>${fmt(f.price)}`;
-                        return `<div class="row"><div class="thumb f">${furnImg(k, c, 66)}</div>
+                        return seaHead(k) + `<div class="row"><div class="thumb f">${furnImg(k, c, 66)}</div>
                             <div class="info"><p class="nm">${f.name}${have ? `<span class="sm" style="margin-left:6px">有 ${have}</span>` : ''}</p><p class="sm">${f.season ? X.SEASONS[f.season].name + '限定・' : ''}${f.tier}${f.note ? '・' + fnote(f) : ''}・<span style="white-space:nowrap">${f.kind === 'pic' ? `寬 ${f.w} 格` : `${f.w}×${f.h} 格`}</span>・<span style="white-space:nowrap">${fmt(f.price)}</span></p>
                             ${f.colors.length > 1 ? `<p class="sm"><span class="cdots">${f.colors.map((cc, j) => cc.closed ? '' : `<button type="button" class="${j === c ? 'on' : ''}" style="background:${cc.sw}" data-fk="${k}" data-fc="${j}" aria-label="${cc.n}"></button>`).join('')}</span> ${f.colors[c].n}</p>` : ''}</div>
                             <button type="button" class="buy" data-buyf="${k}" ${can ? '' : 'disabled'}>${label}</button></div>`;
                     }).join('') + LEGAL;
                     body.querySelectorAll('[data-fcat]').forEach(b => b.onclick = () => { fcat = b.dataset.fcat; renderSheet(); });
+                    body.querySelectorAll('[data-seaj]').forEach(b => b.onclick = () => { const h = body.querySelector(`[data-seah="${b.dataset.seaj}"]`); if (h) h.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
                     body.querySelectorAll('[data-fk]').forEach(b => b.onclick = () => { fcol[b.dataset.fk] = +b.dataset.fc; renderSheet(); });
                     body.querySelectorAll('[data-buyf]').forEach(b => b.onclick = () => act({ t: 'buyf', k: b.dataset.buyf, c: fcol[b.dataset.buyf] || 0 }));
                 } else {
