@@ -683,6 +683,7 @@
     valentine8: { name: '花瓣玻璃吊燈', cat: '情人節', season: 'valentine', ceil: 1, tier: '高級', note: '掛天花板・一層一層的玻璃花瓣，晚上會亮。照起來氣色很好，自拍二十張，留了一張', w: 1, h: 1, kind: 'one', price: 7800, colors: [{ n: '奶油玻璃', sw: '#f0e2c4' },{ n: '淡粉玻璃', sw: '#e4b9b4' },{ n: '琥珀玻璃', sw: '#d9a35a' }] },
     valentine11: { name: '前夫留下的巧克力', cat: '情人節', season: 'valentine', tier: '平價', note: '心形盒子，十二格吃到剩一格。剩的那顆是薄荷口味', w: 1, h: 1, kind: 'one', price: 800, colors: [{ n: '酒紅', sw: '#8a3448' },{ n: '淡粉', sw: '#d8a9a4' },{ n: '可可', sw: '#6f4a38' }] },
     valentine13: { name: '坐對面的大熊', cat: '情人節', season: 'valentine', tier: '平價', note: '吃飯的時候坐對面。很會聽，也不會滑手機', w: 1, h: 1, kind: 'two', price: 1600, colors: [{ n: '可可熊', sw: '#a0745a' },{ n: '奶油熊', sw: '#ead9bd' },{ n: '淡粉熊', sw: '#d8a9a4' }] },
+    valentine17: { name: '餐廳壁燈一對', cat: '情人節', season: 'valentine', tier: '平價', note: '掛牆・黃銅燈臂、百褶燈罩，晚上會亮。家裡難得成對的東西，襪子都做不到', w: 3, h: 0, kind: 'pic', price: 1800, colors: [{ n: '奶油燈罩', sw: '#ead9bd' },{ n: '酒紅燈罩', sw: '#8a3448' },{ n: '淡粉燈罩', sw: '#d8a9a4' }] },
     valentine18: { name: '玫瑰滾邊大地毯', cat: '情人節', season: 'valentine', tier: '高級', note: '地板層・大客廳用，四個角各一朵玫瑰。沙發會壓到兩朵，沒關係', w: 4, h: 3, kind: 'rug', price: 4600, colors: [{ n: '奶油', sw: '#ead9bd' },{ n: '酒紅', sw: '#8a3448' },{ n: '可可', sw: '#6f4a38' }] },
     valentine19: { name: '咬過一口的地毯', cat: '情人節', season: 'valentine', tier: '平價', note: '地板層・一整片巧克力，右下角已經有人咬過。不是我', w: 3, h: 2, kind: 'rug', price: 1700, colors: [{ n: '黑巧克力', sw: '#5f4033' },{ n: '牛奶巧克力', sw: '#8a5a3c' },{ n: '白巧克力', sw: '#e6d5b4' }] },
   };
