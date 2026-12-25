@@ -682,9 +682,10 @@
   // 只在 pixels 打光以前插一行叫進來：把手（蹲下來的話連腿）拆掉重擺，再交給原本的打光、描邊，所以任何衣服、朝左朝右都一樣
   // o.act：wave 揮手、tea 坐著喝茶、phone 滑手機（站、坐）、pet 蹲下來摸（o.h：動物多高）、water 澆花、stretch 伸懶腰、yawn 打哈欠、sleep 躺床（dir 是腳朝哪邊）；o.f 第幾格
   // 座標一律用「朝左」的想：dx 負的是前面，y 從肩膀那排算起；朝右的時候 X() 自己翻
-  const ACT = { wave: 3, tea: 4, phone: 2, pet: 2, water: 3, stretch: 3, yawn: 3, sleep: 2 };   // 各有幾格
+  const ACT = { wave: 3, tea: 4, phone: 2, pet: 2, water: 3, stretch: 3, yawn: 3, sleep: 2, gong: 3, ears: 2 };   // 各有幾格
   // 節奏：[第幾格, 幾秒] 輪流；loop 一直重複，沒有 loop 的做一次就收。actF(動作, 從開始過了幾秒) → 第幾格（做完回 null）；still 是「減少動態效果」看到的那一格
-  const CLIP = { wave: { still: 0, s: [[0, .16], [1, .16], [0, .16], [2, .16], [0, .16], [1, .16], [0, .16], [2, .16], [0, .4]] }, tea: { loop: 1, still: 0, s: [[0, .7], [1, .7], [0, .7], [1, .7], [0, .7], [2, .16], [3, 1.3], [2, .16]] }, phone: { loop: 1, still: 0, s: [[0, 1.6], [1, .22], [0, .8], [1, .22]] },
+  const CLIP = { gong: { still: 1, s: [[0, .3], [1, .24], [2, .24], [1, .24], [2, .24], [1, .5], [0, .3]] }, ears: { loop: 1, still: 0, s: [[0, .5], [1, .18]] },   // gong 作揖（過年）、ears 摀耳朵（放鞭炮）
+    wave: { still: 0, s: [[0, .16], [1, .16], [0, .16], [2, .16], [0, .16], [1, .16], [0, .16], [2, .16], [0, .4]] }, tea: { loop: 1, still: 0, s: [[0, .7], [1, .7], [0, .7], [1, .7], [0, .7], [2, .16], [3, 1.3], [2, .16]] }, phone: { loop: 1, still: 0, s: [[0, 1.6], [1, .22], [0, .8], [1, .22]] },
     pet: { loop: 1, still: 0, s: [[0, .34], [1, .34], [0, .34], [1, .34], [0, .9]] }, water: { still: 1, s: [[0, .5], ...Array.from({ length: 16 }, (_, i) => [1 + i % 2, .18]), [0, .5]] }, stretch: { still: 1, s: [[0, .3], [1, .8], [2, .6], [1, .5], [0, .3]] }, yawn: { still: 2, s: [[0, .5], [1, .16], [2, 1.5], [1, .16], [0, .2]] }, sleep: { loop: 1, still: 0, s: [[0, 1.8], [1, 1.8]] } };
   const actLen = act => CLIP[act].s.reduce((a, q) => a + q[1], 0);
   function actF(act, t, still) { const C = CLIP[act]; if (still) return C.still; const T = actLen(act); if (t >= T && !C.loop) return null; let r = t % T; for (const [f, d] of C.s) { if (r < d) return f; r -= d; } return C.s[0][0]; }
@@ -704,12 +705,12 @@
     const glow = (dx, y, c, g = 0) => late.push([X(dx) - CX, Y(y) - H + 1, c, g]);
     const HEAD = { hair: 1, face: 1, rim: 1 }, drop = t => cells.forEach((c, k) => { if (t(c)) cells.delete(k); });
     // 一隻手：path 從肩膀到手腕九格 [dx, y, 粗的那一顆在哪邊 dx, y]，hand 是手的格子；袖子的花樣照原本的（第幾排問第幾排）
-        function arm(k, path, hand, to) {
+        function arm(k, path, hand, to, noPaw, slim) {
       drop(c => c.part === 'arm' + k || c.part === 'hand' + k);
 if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a + q[0], 0) / hand.length, hand.reduce((a, q) => a + q[1], 0) / hand.length], x0 = 7 * m, y0 = 7, N = 14;   // 布偶裝：從身體旁邊拉一條胖胖的線到要去的地方
-        for (let i = 0; i <= N; i++) { const a = Math.round(x0 + (t[0] - x0) * i / N), b = Math.round(y0 + (t[1] - y0) * i / N); const tip = C.paw && (1 - i / N) * Math.hypot(t[0] - x0, t[1] - y0) < C.pawN - .4; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([u, v]) => { const e = at(X(a + u), Y(b + v)); if (e && HEAD[e.part]) return; set(X(a + u), Y(b + v), 'arm' + k, tip ? C.paw : plush && C.plush !== 'nugget' || (a + u + b + v) % 7 ? C.c : sh(C.c, .3)); }); } return; }
+        for (let i = 0; i <= N; i++) { const a = Math.round(x0 + (t[0] - x0) * i / N), b = Math.round(y0 + (t[1] - y0) * i / N); const tip = C.paw && !noPaw && (1 - i / N) * Math.hypot(t[0] - x0, t[1] - y0) < C.pawN - .4; [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([u, v]) => { const e = at(X(a + u), Y(b + v)); if (e && HEAD[e.part]) return; set(X(a + u), Y(b + v), 'arm' + k, tip ? C.paw : plush && C.plush !== 'nugget' || (a + u + b + v) % 7 ? C.c : sh(C.c, .3)); }); } return; }
       const right = (k === near) !== flip, n = Math.max(1, Math.round(AN * Math.min(1, C.sleeve == null ? 1 : C.sleeve))), i = { front, w: AW, h: n, m: .5, right }, rim = right ? 1 : 0;
-      path.forEach(([dx, y, ex, ey], q) => { const v = path.length > AN ? Math.floor(q * AN / path.length) : q; for (let u = 0; u < (C.big && v > 1 && v < n ? 3 : AW); u++) { const uu = u ? rim : 1 - rim; if (C.thin && v >= n && !u) continue; if (!q && u && !ex) continue;
+      path.forEach(([dx, y, ex, ey], q) => { const v = path.length > AN ? Math.floor(q * AN / path.length) : q; for (let u = 0; u < (C.big && v > 1 && v < n ? 3 : AW); u++) { const uu = u ? rim : 1 - rim; if (C.thin && v >= n && !u || slim && u && v >= n) continue; if (!q && u && !ex) continue;
           const x = X(dx + ex * u), yy = Y(y + ey * u), had = at(x, yy); if (v < 3 && had && HEAD[had.part]) continue;   // 頭髮蓋在肩膀前面
           set(x, yy, 'arm' + k, v < n ? (C.arm && C.arm(uu, v, i)) || C.c : skin); } });
       hand.forEach(([dx, y]) => set(X(dx), Y(y), 'hand' + k, C.hand || (C.longR && k === (front ? 1 : 0) ? C.c : skin)));
@@ -726,16 +727,21 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
     // 低頭看手機：整顆頭往下兩顆、下巴往前一顆（垂下來的長髮只往下，才不會露出縫）、眼皮蓋一半。布偶裝的帽子動不了，只有裡面的臉往下一顆
     function bow() { const m = [], n = plush ? 1 : 2, nk = ty(NECK) + D; if (front) EA.forEach(c => { const e = at(X(c - 8), ty(FA.top) + D); if (e && e.part === 'face') e.c = mix(K.k, EYEC, .12); const g = at(X(c - 8), ty(FA.low) + D); if (g && g.part === 'face') g.c = mix(EYEC, K.b, OUT.includes(c) ? 0 : .2); });
       cells.forEach((c, k) => { if (HEAD[c.part] || c.part === 'acc' && c.y < ty(T0) - 1) { m.push(c); cells.delete(k); } }); m.forEach(c => { if (!plush && c.y < nk) c.x += flip ? 1 : -1; c.y += n; cells.set(key(c.x, c.y), c); }); }
+    // 欠身：整顆頭往下一顆、往前一顆（垂下來的長髮只往下），眼睛看下面一點
+    function nod(fx = 0) { const m = [], nk = ty(NECK) + D; cells.forEach((c, k) => { if (HEAD[c.part] || c.part === 'neck0' || plush && c.part === 'deck' && c.y < ty(12) || c.part === 'acc' && c.y < ty(T0) - 1) { m.push(c); cells.delete(k); } }); m.forEach(c => { if (!plush && !fx && c.y < nk) c.x += flip ? 1 : -1; c.y += 1; if (plush && c.part === 'deck') c.y -= 1; cells.set(key(c.x, c.y), c); }); }
+    // 抱拳：四顆寬、三顆高的一顆拳頭，外面一圈深色，中間斜斜一條是包在外面那隻手的指頭
+    function fist(y) { const pw = plush || C.hand, B = pw ? HANDC : K.b, ol = pw ? sh(HANDC, -.5) : mix(K.o, '#3a1c16', .45), Q = { o: ol, b: B, l: pw ? sh(B, .16) : K.l, k: pw ? sh(B, -.18) : K.k, d: pw ? sh(B, -.32) : mix(K.k, K.o, .75) };
+      (plush ? ['.ooo..', 'olbbo.', 'odddbo', 'olbbko', '.oooo.'] : ['.oooo.', 'olbdbo', 'olbdbo', 'obbdko', '.oooo.']).forEach((row, v) => [...row].forEach((ch, u) => { if (ch !== '.' && (plush || ch !== 'o' || at(X(u - 7), Y(y - 1 + v)))) set(X(u - (plush ? 3 : 7)), Y((plush ? 1 + (f === 1 ? -1 : y) : y - 1) + v), 'hand' + far, Q[ch], 1, ol); })); }
     const DOWN = [[-4, 0, -1, 0], [-4, 1, -1, 0], [-4, 2, -1, 0], [-4, 3, -1, 0], [-5, 4, -1, 0]];   // 前面那隻手的上臂
 
     if (act === 'wave') { const s = [0, 1, -1][f % 3];
       arm(near, [[4, 1, 0, 1], [5, 1, 0, 1], [6, 1, 0, 1], [7, 0, 0, 1], [7, -1, 1, 0], [7, -2, 1, 0], [7, -3, 1, 0], [7 + (s > 0 ? 1 : 0), -4, 1, 0], [7 + (s > 0 ? 1 : 0), -5, 1, 0]],
         [[7, -6], [8, -6], [7, -7], [8, -7], [9, -7], [7, -8], [8, -8], [9, -8], [8, -9]].map(([a, b]) => [a + (s > 0 ? 2 : s < 0 ? -1 : 0), b]).concat(s < 0 ? [[6, -6]] : [])); }
-    if (act === 'tea') { const up = f === 3 ? 2 : f === 2 ? 1 : 0;
+    if (act === 'tea') { if (o.look) nod(); const up = f === 3 ? 2 : f === 2 ? 1 : 0;
       const P = [[...DOWN, [-6, 5, 0, 1], [-7, 5, 0, 1], [-7, 5, 0, 1], [-8, 5, 0, 1]], [...DOWN, [-6, 4, 0, 1], [-7, 3, 0, 1], [-7, 2, -1, 0], [-7, 1, -1, 0]], [...DOWN, [-6, 3, 0, 1], [-6, 2, -1, 0], [-6, 1, -1, 0], [-6, 0, -1, 0]]][up], M = [[-11, 2], [-9, -2], [-6, -4]][up];
       if (up === 2) shut();
       arm(far, P, [], [M[0] + 1, M[1] + 5]); prop(['.ttt', '.www', 'cwww', '.www'], M[0], M[1] - 1 + bk, { w: PROP.cup, t: PROP.tea, c: '#a59a8c' }); [[4, 1], [4, 2], [3, 3], [4, 3], [2, 3]].forEach(([a, b]) => set(X(M[0] + a), Y(M[1] + b + bk), 'hand' + far, HANDC)); if (up < 2) { glow(M[0] + (up ? 2 : 1 + f), M[1] - 2 + bk - 1, '#ffffffb0'); glow(M[0] + 2 - (up ? 0 : f), M[1] - 3 + bk - 1, '#ffffff90'); if (!up) glow(M[0] + 1 + f, M[1] - 5 + bk - 1, '#ffffff60'); } }
-    if (act === 'phone') { bow(); const a = [...DOWN, [-6, 4, 0, 1], [-7, 3, 0, 1], [-7, 3, 0, 1], [-8, 3, 0, 1]]; arm(far, a, [], [-8, 4]);
+    if (act === 'phone') { if (o.look) nod(); else bow(); const a = [...DOWN, [-6, 4, 0, 1], [-7, 3, 0, 1], [-7, 3, 0, 1], [-8, 3, 0, 1]]; arm(far, a, [], [-8, 4]);
       if (front) { prop(['kss', 'kss', 'kss', 'kss', 'kkk'], -10, -2, { k: PROP.case, s: '#9fd4f0' }, '#2f333c'); for (let v = 0; v < 4; v++) for (let u = 0; u < 2; u++) glow(-9 + u, -2 + v, v === (f ? 0 : 2) ? '#ffffff' : v === (f ? 2 : 0) ? '#6fb4dc' : '#a9dcf4', 1); hand2(-10, 2); glow(-8, f ? 0 : 1, HANDC); }
       else { prop(['kss', 'kss', 'kss', 'kss', 'kkk'], -9, -3, { k: PROP.case, s: '#9fd4f0' }, '#2f333c'); for (let v = 0; v < 4; v++) for (let u = 0; u < 2; u++) glow(-8 + u, -3 + v, v === (f ? 0 : 2) ? '#ffffff' : '#a9dcf4', 1); hand2(-9, 1); } }
     if (act === 'yawn') { shut();   // 先張嘴，手再慢慢舉起來擋在嘴巴下面（嘴巴還看得到，才不像擤鼻涕）
@@ -744,6 +750,14 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
         [[-3, y], [-2, y], [-1, y], [0, y], [-3, y + 1], [-2, y + 1], [-1, y + 1], [-3, y + 2], [-2, y + 2]].filter(q => hi || q[1] > y || q[0] < -1).forEach(([a, b], i, L) => { set(X(a), Y(b), 'hand' + far, HANDC); [[1, 0], [0, -1], [-1, 0], [0, 1]].forEach(([u, v]) => { if (L.some(q => q[0] === a + u && q[1] === b + v)) return; const e = at(X(a + u), Y(b + v)); if (e && !e.part.startsWith('hand') && !e.part.startsWith('arm') && e.c !== '#6e2a30' && e.c !== '#a8484a') e.c = e.c === skin || HEAD[e.part] || e.part === 'neck' ? mix(K.k, K.o, .55) : sh(e.c, -.3); }); }); } }
     if (act === 'stretch') { const p = f ? [[4, 0, 0, 1], [5, 0, 0, 1], [6, -1, 1, 0], [6, -2, 1, 0], [6, -3, 1, 0], [6, -4, 1, 0], [6, -5, 1, 0], [6, -6, 1, 0], [6, -7, 1, 0], [6, -8, 1, 0], [6, -9, 1, 0], [5, -10, 1, 0], [5, -11, 1, 0], [4, -12, 1, 0]] : [[4, 1, 0, 1], [5, 1, 0, 1], [6, 1, 0, 1], [7, 0, 0, 1], [8, 0, 0, 1], [9, -1, 0, 1], [9, -2, 1, 0], [9, -3, 1, 0], [10, -4, 1, 0]], h = f ? [[1, -14], [2, -14], [3, -14], [4, -14], [1, -13], [2, -13], [3, -13], [4, -13]] : [[10, -5], [11, -5], [10, -6], [11, -6], [11, -7]];
       if (f) shut(); const s = f === 2 ? 1 : 0; [near, far].forEach(k => { const m = k === near ? 1 : -1, t = y => y < -11 ? s * 2 : y < -5 ? s : 0; arm(k, p.map(([a, b, c, d]) => [a * m + t(b), b, c * m, d]), h.map(([a, b]) => [a * m + t(b), b]), [f ? 9 * m : 11 * m, f ? -5 : 1]); }); }   // 第二格往旁邊拉一拉
+    // 作揖：右手握拳、左手包在外面，一顆小拳頭伸到身體前面、下巴旁邊的高度（拳頭只要在胸口中間，縮小就像衣服敞開露出胸口）；手肘往下撐開、前臂橫過來，頭低一點、拳頭上下搖。露出來的手臂只畫一顆細。背面只看得到撐開的手肘
+    if (act === 'gong') { const y = plush ? f === 2 ? 1 : 0 : f, U = [[4, 0, 1, 0], [5, 1, 1, 0], [5, 2, 1, 0], [6, 3, 1, 0], [6, 4 + y, 0, 1]], P = (m, L) => L.map(([a, b, c, e]) => [a * m, b, c * m, e]); if (f) nod();
+      if (front && plush) { arm(near, [], [], [2, 4 + (f === 1 ? -1 : y)]); arm(far, [], [], [-2, 4 + (f === 1 ? -1 : y)]); fist(y); }
+      else if (front) { arm(near, [[4, 0, 1, 0], [5, 1, 1, 0], [5, 2, 1, 0], [5, 3, 1, 0], [4, 4, 0, 1], [3, 4, 0, 1], [2, 4, 0, 1], [1, 4, 0, 1], [0, 3 + y, 0, 1], [-1, 3 + y, 0, 1], [-2, 2 + y, 0, 1], [-3, 2 + y, 0, 1]], [], 0, 0, 1); arm(far, [[-4, 0, -1, 0], [-5, 1, -1, 0], [-5, 2, -1, 0], [-6, 3, -1, 0], ...Array.from({ length: y + 1 }, (_, k) => [-6, 4 + k, -1, 0]), [-5, 4 + y, 0, 0]], [], 0, 0, 1); fist(y); }
+      else [near, far].forEach(k => { const m = k === near ? 1 : -1; arm(k, P(m, [...U.slice(0, 4), [6, 4, 0, 1], [5, 4, 0, 1]]), [], [7 * m, 4], 1, 1); }); }
+    // 摀耳朵：兩手貼在頭兩邊、閉眼，第二格縮一下脖子
+    if (act === 'ears') { shut(); if (f) nod(1); [near, far].forEach(k => { const m = k === near ? 1 : -1, y = f, w = m > 0 ? 4 : 5;
+      arm(k, [[4, 0, 1, 0], [5, 0, 1, 0], [6, -1, 1, 0], [7, -2, 1, 0], [7, -3, 1, 0], [6, -4, 1, 0]].map(([a, b, c, e]) => [(a + (m > 0 ? 0 : 0)) * m, b + (b < -1 ? y : 0), c * m, e]), [[w, -6], [w + 1, -6], [w, -5], [w + 1, -5], [w, -4], [w + 1, -4]].map(([a, b]) => [a * m, b + y]), [6 * m, -5 + y]); }); }
     if (act === 'water') { const d = front ? 0 : 1, lv = f === 0;
       arm(far, [[-4, 0, -1, 0], [-4, 1, -1, 0], [-5, 2, 0, 1], [-6, 2, 0, 1], [-7, 2, 0, 1], [-7, 3, 0, 1], [-8, 3, 0, 1], [-9, 3, 0, 1], [-9, 3, 0, 1]].map(([a, b, c, e]) => [a, b + (b > 1 ? bk : 0), c, e]), [], [-9, 4]);
       const pal = { c: PROP.can, h: sh(PROP.can, -.3), r: '#dfe3ea' };
@@ -760,8 +774,8 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       const sho = plush ? { col: C.foot || C.c } : C.shoe || SLP, sl = sho.slip && !plush, wd = v => v < n ? PW : SW;
       if (C.coat) for (let y = 26; y < 33; y++) for (let x = 0; x < (y < 32 ? 6 : 5); x++) R(x, y, 'coat', y === 32 || x === 5 ? sh(C.c, -.2) : C.c);
       // 近的那隻：小腿往後、鞋底朝後
-      for (let t = 0; t < 6; t++) for (let u = 0; u < wd(8 + t); u++) R(3 + t, 34 - (t > 2 ? 1 : 0) - u, 'shin' + near, col(near, u, 7 + t, wd(8 + t)));
-      for (let y = 0; y < 3; y++) for (let x = 0; x < 2; x++) R(8 + x, 33 - y - x, 'shoe' + near, sl && (y > 1 || !x) ? skin : x && sho.sole || sho.col);
+      for (let t = 0; t < 6; t++) for (let u = 0; u < wd(8 + t); u++) R(3 + t, 34 - (t > 2 && !o.low ? 1 : 0) - u, 'shin' + near, col(near, u, 7 + t, wd(8 + t)));
+      for (let y = 0; y < 3; y++) for (let x = 0; x < 2; x++) if (!o.low || y + x < 3) R(8 + x, o.low ? 34 - y : 33 - y - x, 'shoe' + near, sl && (y > 1 || !x) ? skin : x && sho.sole || sho.col);
       for (let v = 0; v < 9; v++) for (let u = 0; u < PW; u++) R(1 + u - (v > 3 ? 1 : 0), 26 + v, 'leg' + near, col(near, u, Math.min(6, v), PW));
       // 遠的那隻：大腿往前、小腿直的、腳踩地
       for (let t = 0; t < 8; t++) for (let u = 0; u < 3; u++) if (!(t === 7 && !u)) R(-t, 26 + u, 'leg' + far, col(far, u, Math.min(6, t), PW));
@@ -803,7 +817,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
 
   function pixels(who, wear, o = {}) {
     if (o.act && who.acc) who = actAcc(who, o.act);
-    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
+    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.low ? 1 : 0, o.look ? 1 : 0].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
     const C = noDup(W.C, who), wh = who; who = underHat(C, who); const AC = C.plush ? [] : bodyAcc(who), front = dir < 2 || !!(C.plush && o.act === 'sleep'), flip = dir === 1 || dir === 2, cells = new Map(), key = (x, y) => y * 64 + x + 1000, skin = who.skin, K = skinOf(skin), plush = C.plush;
     const put = (x, y, part, c0, fx, ol) => { if (c0 === NONE) return; const c = c0 === SKINC ? skin : c0 === SKIND ? K.k : c0; return cells.set(key(x + XO, y), { x: x + XO, y, part, c, fx: !!fx, ol }); }, get = (x, y) => cells.get(key(x + XO, y)), fd = v => flip ? -v : v;   // 身體用畫面座標；只有「朝哪邊」的東西（頭、腳尖、跨步）先翻
     let XO = 0;   // 坐著的時候：上半身往後（坐在椅面上）、小腿往前，中間大腿斜斜接起來
