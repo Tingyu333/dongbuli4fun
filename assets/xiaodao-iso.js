@@ -1543,7 +1543,7 @@
       // 自己座標的方向 → 房間的 +x（右前，暗一階）、+y（左前，本色）
       const wx = (n0, n1) => ax > 0 === ay > 0 ? (ax > 0 ? n0 : -n0) : (bx > 0 ? n1 : -n1), wy = (n0, n1) => ax > 0 === ay > 0 ? (by > 0 ? n1 : -n1) : (ay > 0 ? n0 : -n0);
       const gid = (o.geo || o.key) + '|' + (ax > 0 ? 1 : 0) + (ay > 0 ? 1 : 0), old = SHAPE.get(gid), hit = old || new Array(w * h).fill(null), cut = (p0, k, lo, hi, r) => { const s = (lo - p0) / k, t = (hi - p0) / k; r[0] = Math.max(r[0], Math.min(s, t)); r[1] = Math.min(r[1], Math.max(s, t)); };
-      if (old) old.forEach(q => { if (q) q.p = o.parts[q.pi]; }); else SHAPE.set(gid, hit);
+      if (old) old.forEach(q => { if (q) q.p = o.parts[q.pi]; }); else { SHAPE.set(gid, hit); hit.X0 = X0; hit.Y0 = Y0; hit.w = w; }
       if (!old) for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const px = X0 + i + .5, py = Y0 + j + .5;
         const s0 = at(px, py, 0), s1 = at(px, py, 1), r = [0, z1]; cut(s0[0], s1[0] - s0[0], u0 * 12, u1 * 12, r); cut(s0[1], s1[1] - s0[1], v0 * 12, v1 * 12, r);   // 只找外框裡面那一段
         for (let z = r[1]; z > r[0];) { const [a, b] = at(px, py, z), [d, p] = near(a, b, z); if (d < 0) { const e = .6, g = [p.d(a + e, b, z) - p.d(a - e, b, z), p.d(a, b + e, z) - p.d(a, b - e, z), p.d(a, b, z + e) - p.d(a, b, z - e)], L = HYP(...g) || 1, n = g.map(v => v / L); hit[j * w + i] = { a, b, z, p, pi: o.parts.indexOf(p), n }; break; } z -= Math.max(.25, d * .5); } }
@@ -1570,6 +1570,10 @@
     const X9 = Math.round(O[0]) + S.X0, Y9 = Math.round(O[1]) + S.Y0; x.drawImage(S.cv, X9, Y9);
     return g => { if (!S.gl) return; g.save(); g.globalCompositeOperation = 'lighter'; g.drawImage(S.gl, X9, Y9); g.restore(); };
   }
+  // 人坐在捏塑的家具上（背對鏡頭）：整件只有一個零件，改成一顆一顆問「這一顆有沒有擋在人前面」。test(u, v, z, 零件)；回傳畫面上的 [x, y]，外框那一圈一起
+  function sculptFront(P, geo, test) {
+    const O = P(0, 0, 0), U = P(1, 0, 0), hit = SHAPE.get(geo + '|' + (U[0] > O[0] ? 1 : 0) + (U[1] > O[1] ? 1 : 0)); if (!hit) return []; const w = hit.w, X9 = Math.round(O[0]) + hit.X0, Y9 = Math.round(O[1]) + hit.Y0, on = hit.map(q => !!q && test(q.a / 12, q.b / 12, q.z, q.p)), out = [];
+    for (let k = 0; k < on.length; k++) if (on[k] || !hit[k] && (on[k - 1] && k % w || on[k + 1] && (k + 1) % w || on[k - w] || on[k + w])) out.push([X9 + k % w, Y9 + Math.floor(k / w)]); return out; }
   function build(k, c, night, rot = 0, wall = true, join = null) {   // join：木樁燈串跟旁邊那組接起來（X.strJoin）；不要叫 ext（會蓋掉畫圓柱的 ext()，2026-12-10 修）   // rot：擺的方向（2026-12-04：狗屋的碗要放在看得到的那一側；小圖是 0）；wall：背後有沒有牆（可以不貼牆的家具，2026-12-04；咖啡吧檯牆上的層板才不會浮在半空）
     const f = X.FURN[k], C = colorsOf(k, c), parts = [], lights = [];
     // 木頭色（淺木、胡桃木、原色）的大盒子畫幾條淡木紋（2026-11-27 審稿：全部平塗放在木地板上像塑膠積木）；白、黑是漆的，不畫
@@ -5588,7 +5592,7 @@
         const P1 = [
           { bb: [.7, .6, 0, 47.3, 35, 3], d: (X, Y, Z) => Z > 3 ? Z - 2 : smax(smax(Math.abs(wIn(X, Y) - 6.6) - 5.7, Y - END + .5, .8), Z - 2, .4), m: brassRamp, mark: (X, Y, Z, n) => n.nz < .6 && Z > 1.1 ? 'line' : 0 },
           { bb: [.7, .6, 1, 47.3, 35, 7], d: (X, Y, Z) => smax(smax(Math.abs(wIn(X, Y) - 7) - 5.4, Y - END + .3, .8), Math.max(Z - 6.8, 1.6 - Z), .4), m, mark: (X, Y, Z, n) => Z > 5.6 && n.nz < .5 ? 'seam' : -.6 },
-          { bb: [.7, .6, 5, 47.3, 35, 10], d: (X, Y, Z) => { if (Z > 12) return Z - 9; return smax(smax(Math.abs(wIn(X, Y) - 8.4) - 4.6, Y - END, 1.6), Math.max(Z - 9.4, 6 - Z), 1.5); }, m, mark: (X, Y, Z, n) => { const w = wIn(X, Y), s = Math.abs(arc(X, Y)); return n.n[1] > .6 && w < 5.3 || n.nz > .6 && (w < 4.9 || Math.abs(s - PITCH * 1.5) < .5 || Math.abs(s - PITCH * 3.5) < .5) ? 'seam' : n.nz > .3 && n.nz < .85 && w > 10 ? 'line' : n.nz > .8 ? .4 : 0; } },
+          { sit: 1, bb: [.7, .6, 5, 47.3, 35, 10], d: (X, Y, Z) => { if (Z > 12) return Z - 9; return smax(smax(Math.abs(wIn(X, Y) - 8.4) - 4.6, Y - END, 1.6), Math.max(Z - 9.4, 6 - Z), 1.5); }, m, mark: (X, Y, Z, n) => { const w = wIn(X, Y), s = Math.abs(arc(X, Y)); return n.n[1] > .6 && w < 5.3 || n.nz > .6 && (w < 4.9 || Math.abs(s - PITCH * 1.5) < .5 || Math.abs(s - PITCH * 3.5) < .5) ? 'seam' : n.nz > .3 && n.nz < .85 && w > 10 ? 'line' : n.nz > .8 ? .4 : 0; } },
           { bb: [.5, .4, 1.6, 47.5, 35, 26], d: (X, Y, Z) => { const w = wIn(X, Y); if (w > 9) return w - 5; return smax(smax(Math.abs(w - 2.6) - 1.75 - .4 * Math.min(1, rib(arc(X, Y)) / 1.6), Y - END + .2, 1.4), Math.max(Z - hB(Y) + 1, 1.8 - Z), .6); }, m, vote: 1, lit: (X, Y, Z, n) => wIn(X, Y) > 2.6 ? Math.max(0, Math.min(1, (Z - 11.5) / 10)) * (1 - .45 * Math.min(1, Math.abs(arc(X, Y)) / 36)) : 0, mark: (X, Y, Z, n) => { const s = arc(X, Y), t = s / PITCH - Math.round(s / PITCH); return n.nz < .5 && Y < END - 1.2 && Math.abs(t) * PITCH < .52 ? 'seam' : n.nz < .5 && Y < END - 1.2 && t > 0 && t * PITCH < 1.5 ? (night ? 'nrib' : (Z - 15) * .08 + 1.15) : (Z - 15) * .08; } },
           { bb: [.5, .4, 13, 47.5, 35, 27], d: (X, Y, Z) => { const w = wIn(X, Y); if (w > 9) return w - 5; return smax(sq(w - 2.6, Z - hB(Y) + 1.9) - 2.5, Y - END - .3, 1.8); }, m, lit: (X, Y, Z, n) => wIn(X, Y) > 2.6 && n[2] < .8 ? 1 - .45 * Math.min(1, Math.abs(arc(X, Y)) / 36) : 0, mark: (X, Y, Z, n) => n.nz > .5 && n.nz < .86 ? 'line' : n.nz >= .86 ? .9 : .4 },
           { bb: [20.5, 19.5, 0, 27.5, 26.5, 13.2], d: (X, Y, Z) => { const r = HYP(X - TX, Y - TY); return Math.min(Math.max(r - 3.1 + Math.max(0, Z - .6) * 1.6, Z - 2.2), Math.max(r - .85, Z - 13)); }, m: brassRamp },
@@ -5598,7 +5602,7 @@
           { bb: [21, 24, 14.4, 24.2, 27.2, 20.4], d: (X, Y, Z) => { const r = HYP(X - TX + 1.4, Y - TY - 2.6); return Math.min(Math.max(r - 1.5, Z - 16.1, 14.6 - Z), Math.max(r - .8, Z - 20.2, 15 - Z)); }, m: clothRamp, lit: (X, Y, Z) => Z > 16.1 ? 2.4 : 0, mark: (X, Y, Z) => Z < 16.1 ? '#c39a4e' : 0 },
           { bb: [21.4, 24.4, 19.8, 23.8, 26.8, 23.6], d: (X, Y, Z) => { const r = HYP(X - TX + 1.4, Y - TY - 2.6), t = Math.max(0, Math.min(1, (Z - 20) / 3.4)); return Math.max(r - .95 * (t < .4 ? 1 : 1.25 - t * .75), Z - 23.4, 20 - Z); }, m: clothRamp, mark: (X, Y, Z) => night ? '#ffd98a' : Z > 21.4 ? '#f6d58a' : '#f0a850', em: (X, Y, Z) => Z > 22 ? '#ffb45a' : Z > 20.8 ? '#fff2c4' : '#ffd27a' }];
         let lit = null;
-        parts.push({ t: 'fn', u0: .04, v0: .04, u1: 3.96, v1: 2.9, z0: 0, z1: 27, u: 2, v: 1.5, z: 0, hit: hitR(.06, .06, 3.94, 2.86, 24), draw: (x, a, b2, n2, P) => { lit = sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 4, 3, 28], parts: P1, lamp: [TX - 1.4, TY + 2.6, 21.5, 34] }); }, glow: x => lit && lit(x) });
+        parts.push({ t: 'fn', sc: k, u0: .04, v0: .04, u1: 3.96, v1: 2.9, z0: 0, z1: 27, u: 2, v: 1.5, z: 0, hit: hitR(.06, .06, 3.94, 2.86, 24), draw: (x, a, b2, n2, P) => { lit = sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 4, 3, 28], parts: P1, lamp: [TX - 1.4, TY + 2.6, 21.5, 34] }); }, glow: x => lit && lit(x) });
         break;
       }
       case 'valentine2': {   // 三人絨布沙發（4×2，四個方向，椅背在 -v）：跟拉扣沙發分開——沒有拉扣、沒有金腳；扶手是圓胖的一捲、比坐墊高一點；三塊鼓鼓的坐墊（中間那塊凹下去，像剛有人躺過）；三個鬆軟的靠墊高低不齊、右邊那個歪一點；底下只露出矮矮的深色木腳
@@ -5620,10 +5624,10 @@
           { bb: [2, 2, 0, 46, 22, 3], d: (X, Y, Z) => { const px = Math.abs(X - 24) - 19.4, py = Math.abs(Y - 12) - 8; return Math.max(HYP(px, py) - 1.3, Z - 2.6); }, m: wd },
           { bb: [2, 2, 1.8, 46, 22, 7], d: (X, Y, Z) => rbox(X, Y, Z, 2, 2.4, 2, 46, 21.6, 6.4, .8), m, mark: (X, Y, Z, n) => Z > 5.2 && n.nz < .5 ? 'seam' : -.6 },
           { bb: [1.8, .8, 2, 46.2, 5.6, 20], vote: 1, d: (X, Y, Z) => { const t = (X - 24) / 22; return smax(smax(Math.abs(X - 24) - 21.4, Z - 20 + 1.4 * t * t * t * t, 3), Math.max(Math.abs(Y - 3.2) - 2.3, 2 - Z), 2); }, m, mark: (X, Y, Z, n) => F(n) && n.nz > .3 && n.nz < .82 && Z > 16 ? 'line' : Y < 3 && n.nz < .4 && (Math.abs(X - 16.6) < .55 || Math.abs(X - 31.4) < .55) ? 'seam' : night && Y < 3 && n.nz < .4 && (Math.abs(X - 17.7) < .55 || Math.abs(X - 32.5) < .55) ? 'nrib' : (Z - 12) * .07 },
-          { bb: [6.6, 6, 5.6, 18.1, 22.8, 13], d: seat(6.6, 18.1, 1.9), m, mark: seatM(6.6, 18.1) }, { bb: [18.1, 6, 5.6, 29.9, 22.8, 11], d: seat(18.1, 29.9, -2.4), m, mark: seatM(18.1, 29.9, 1) }, { bb: [29.9, 6, 5.6, 41.4, 22.8, 13], d: seat(29.9, 41.4, 1.9), m, mark: seatM(29.9, 41.4) },
+          { bb: [6.6, 6, 5.6, 18.1, 22.8, 13], sit: 1, d: seat(6.6, 18.1, 1.9), m, mark: seatM(6.6, 18.1) }, { bb: [18.1, 6, 5.6, 29.9, 22.8, 11], sit: 1, d: seat(18.1, 29.9, -2.4), m, mark: seatM(18.1, 29.9, 1) }, { bb: [29.9, 6, 5.6, 41.4, 22.8, 13], sit: 1, d: seat(29.9, 41.4, 1.9), m, mark: seatM(29.9, 41.4) },
           ...PL.map(p => ({ bb: [p[0] - 7.5, 3, p[1] - 6.6, p[0] + 7.5, 13.5, p[1] + 6.6], d: pil(...p), m, mark: pilM(...p) })),
           ...[-1, 1].flatMap(s => [{ bb: [xa(s) - 2.2, 2.4, 2, xa(s) + 2.2, 21.6, 11], d: armB(s), m, mark: (X, Y, Z, n) => Z > 6.4 ? 'seam' : (Z - 7) * .06 }, { bb: [xa(s) - 3.7, 2, 7.2, xa(s) + 3.7, 22.8, 14.6], d: roll(s), m, mark: rollM(s) }])];
-        parts.push({ t: 'fn', u0: .05, v0: .06, u1: 3.95, v1: 1.94, z0: 0, z1: 22, u: 2, v: 1, z: 0, hit: hitR(.06, .08, 3.94, 1.9, 20), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 4, 2, 23], parts: P1 }) });
+        parts.push({ t: 'fn', sc: k, u0: .05, v0: .06, u1: 3.95, v1: 1.94, z0: 0, z1: 22, u: 2, v: 1, z: 0, hit: hitR(.06, .08, 3.94, 1.9, 20), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 4, 2, 23], parts: P1 }) });
         break;
       }
       case 'valentine7': {   // 高背絨布椅（1×1，四個方向，椅背在 -v）：椅背高 30 顆、頂上一道緩緩的弧；兩側耳翼從扶手往上包過來再收回去；圓圓的扶手、鼓鼓的坐墊（前緣一條滾邊）；椅背頂緣一條亮邊、外圈一排黃銅釘；四隻往外斜的細木腳
@@ -7526,7 +7530,7 @@
         if (opt.me && root.XiaodaoMe && it.t && !it.block && it.bd) root.XiaodaoMe.fronts(it.t).forEach(([k, v]) => (stIds.front || (stIds.front = new Map())).set(k, frontOf(it, X0, Y0, X1 - X0, Y1 - Y0, v))); });   // 高腳椅：記下是哪一張（坐在上面的人不被自己的椅子擋）   // 掛天花板的一定擋在雇員前面（跟吊燈、前面的矮牆一樣）
     } else objs.forEach(drawOne);
     // 貓跳台自己的零件（最上面那個窩、柱子）有沒有擋在中間平台那隻貓前面：把排在貓前面的零件單獨畫一次，記下是哪幾顆
-    function frontOf(it, X0, Y0, bw, bh, [u, v, dd, z0, z1, tall]) { const o = new Set(); if (bw <= 0 || bh <= 0) return o; const [ci, cj] = it.tf(u, v), cb = { x0: ci - dd, x1: ci + dd, y0: cj - dd, y1: cj + dd, z0, z1 }, ps = it.bd.parts.filter(p => { const b = worldBox(p, it.tf); return !(b.z1 <= tall) && behind(cb, b) && !behind(b, cb); }); if (!ps.length) return o;
+    function frontOf(it, X0, Y0, bw, bh, [u, v, dd, z0, z1, tall]) { const o = new Set(); if (bw <= 0 || bh <= 0) return o; const [ci, cj] = it.tf(u, v), cb = { x0: ci - dd, x1: ci + dd, y0: cj - dd, y1: cj + dd, z0, z1 }, ps = it.bd.parts.filter(p => { if (p.sc) { sculptFront((a, b, zz) => { const q = it.tf(a, b); return ISO_R(q[0], q[1], zz + (it.zoff || 0)); }, p.sc, (a, b, zz, q) => { if (q.sit || q.bb && q.bb[5] <= tall) return false; const [i, j] = it.tf(a, b), e = { x0: i, x1: i, y0: j, y1: j, z0: 0, z1: 30 }; return behind(cb, e) && !behind(e, cb); }).forEach(([a, b]) => o.add(b * cv.width + a)); return false; } const b = worldBox(p, it.tf); return !(b.z1 <= tall) && behind(cb, b) && !behind(b, cb); }); if (!ps.length) return o;
       const sg = stSc.getContext('2d'); sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(X0, Y0, bw, bh); const L0 = x; x = sg; drawItem(Object.assign({}, it, { bd: Object.assign({}, it.bd, { parts: ps }) })); x = L0;
       const d = sg.getImageData(X0, Y0, bw, bh).data; for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) if (d[(yy * bw + xx) * 4 + 3] > 8) o.add((Y0 + yy) * cv.width + X0 + xx); return o; }
     function drawItem(it) {
