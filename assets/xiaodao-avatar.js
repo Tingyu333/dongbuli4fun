@@ -737,11 +737,11 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
     if (act === 'wave') { const s = [0, 1, -1][f % 3];
       arm(near, [[4, 1, 0, 1], [5, 1, 0, 1], [6, 1, 0, 1], [7, 0, 0, 1], [7, -1, 1, 0], [7, -2, 1, 0], [7, -3, 1, 0], [7 + (s > 0 ? 1 : 0), -4, 1, 0], [7 + (s > 0 ? 1 : 0), -5, 1, 0]],
         [[7, -6], [8, -6], [7, -7], [8, -7], [9, -7], [7, -8], [8, -8], [9, -8], [8, -9]].map(([a, b]) => [a + (s > 0 ? 2 : s < 0 ? -1 : 0), b]).concat(s < 0 ? [[6, -6]] : [])); }
-    if (act === 'tea') { const up = f === 3 ? 2 : f === 2 ? 1 : 0;
+    if (act === 'tea') { if (o.look) nod(); const up = f === 3 ? 2 : f === 2 ? 1 : 0;
       const P = [[...DOWN, [-6, 5, 0, 1], [-7, 5, 0, 1], [-7, 5, 0, 1], [-8, 5, 0, 1]], [...DOWN, [-6, 4, 0, 1], [-7, 3, 0, 1], [-7, 2, -1, 0], [-7, 1, -1, 0]], [...DOWN, [-6, 3, 0, 1], [-6, 2, -1, 0], [-6, 1, -1, 0], [-6, 0, -1, 0]]][up], M = [[-11, 2], [-9, -2], [-6, -4]][up];
       if (up === 2) shut();
       arm(far, P, [], [M[0] + 1, M[1] + 5]); prop(['.ttt', '.www', 'cwww', '.www'], M[0], M[1] - 1 + bk, { w: PROP.cup, t: PROP.tea, c: '#a59a8c' }); [[4, 1], [4, 2], [3, 3], [4, 3], [2, 3]].forEach(([a, b]) => set(X(M[0] + a), Y(M[1] + b + bk), 'hand' + far, HANDC)); if (up < 2) { glow(M[0] + (up ? 2 : 1 + f), M[1] - 2 + bk - 1, '#ffffffb0'); glow(M[0] + 2 - (up ? 0 : f), M[1] - 3 + bk - 1, '#ffffff90'); if (!up) glow(M[0] + 1 + f, M[1] - 5 + bk - 1, '#ffffff60'); } }
-    if (act === 'phone') { bow(); const a = [...DOWN, [-6, 4, 0, 1], [-7, 3, 0, 1], [-7, 3, 0, 1], [-8, 3, 0, 1]]; arm(far, a, [], [-8, 4]);
+    if (act === 'phone') { if (o.look) nod(); else bow(); const a = [...DOWN, [-6, 4, 0, 1], [-7, 3, 0, 1], [-7, 3, 0, 1], [-8, 3, 0, 1]]; arm(far, a, [], [-8, 4]);
       if (front) { prop(['kss', 'kss', 'kss', 'kss', 'kkk'], -10, -2, { k: PROP.case, s: '#9fd4f0' }, '#2f333c'); for (let v = 0; v < 4; v++) for (let u = 0; u < 2; u++) glow(-9 + u, -2 + v, v === (f ? 0 : 2) ? '#ffffff' : v === (f ? 2 : 0) ? '#6fb4dc' : '#a9dcf4', 1); hand2(-10, 2); glow(-8, f ? 0 : 1, HANDC); }
       else { prop(['kss', 'kss', 'kss', 'kss', 'kkk'], -9, -3, { k: PROP.case, s: '#9fd4f0' }, '#2f333c'); for (let v = 0; v < 4; v++) for (let u = 0; u < 2; u++) glow(-8 + u, -3 + v, v === (f ? 0 : 2) ? '#ffffff' : '#a9dcf4', 1); hand2(-9, 1); } }
     if (act === 'yawn') { shut();   // 先張嘴，手再慢慢舉起來擋在嘴巴下面（嘴巴還看得到，才不像擤鼻涕）
@@ -817,7 +817,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
 
   function pixels(who, wear, o = {}) {
     if (o.act && who.acc) who = actAcc(who, o.act);
-    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.low ? 1 : 0].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
+    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.low ? 1 : 0, o.look ? 1 : 0].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
     const C = noDup(W.C, who), wh = who; who = underHat(C, who); const AC = C.plush ? [] : bodyAcc(who), front = dir < 2 || !!(C.plush && o.act === 'sleep'), flip = dir === 1 || dir === 2, cells = new Map(), key = (x, y) => y * 64 + x + 1000, skin = who.skin, K = skinOf(skin), plush = C.plush;
     const put = (x, y, part, c0, fx, ol) => { if (c0 === NONE) return; const c = c0 === SKINC ? skin : c0 === SKIND ? K.k : c0; return cells.set(key(x + XO, y), { x: x + XO, y, part, c, fx: !!fx, ol }); }, get = (x, y) => cells.get(key(x + XO, y)), fd = v => flip ? -v : v;   // 身體用畫面座標；只有「朝哪邊」的東西（頭、腳尖、跨步）先翻
     let XO = 0;   // 坐著的時候：上半身往後（坐在椅面上）、小腿往前，中間大腿斜斜接起來

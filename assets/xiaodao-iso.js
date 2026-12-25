@@ -1496,6 +1496,8 @@
       put(-5, -4, '#6e4528'); put(-4, -4, '#6e4528'); put(-2, -4, '#6e4528'); put(-1, -4, '#6e4528');   // 閉著的眼睛（一條線）
       put(-3, -3, '#e88a9a'); [-5, -4, -3, -2, -1].forEach(u => put(u, -2, '#f6efe4')); put(-4, -1, '#f6efe4'); put(-3, -1, '#f6efe4'); put(-2, -1, '#f6efe4');
       (mode === 'tail' ? [[7, -1], [8, -1], [9, -1], [10, -1], [11, -2], [11, -3]] : [[7, -1], [8, -1], [8, 0], [8, 1], [8, 2], [9, 3]]).forEach(([u, v], i) => put(u, v, i % 2 ? '#b8682a' : '#e0903a'));   // 尾巴垂下來（tail：甩起來那一下）
+      if (mode === 'wide') [-5, -2].forEach(u => { put(u, -5, '#6e4528'); put(u + 1, -5, '#6e4528'); put(u, -4, '#e8d26a'); put(u + 1, -4, '#3a2a20'); });   // 兩隻眼睛睜開，看著某一點（life，2026-12-25）
+      if (mode === 'reach') { [[-7, -1], [-7, 0], [-6, 0]].forEach(([u, v]) => put(u, v, '#e0903a')); put(-7, 1, '#f6efe4'); put(-6, 1, '#f6efe4'); put(-3, -2, '#b8504a'); put(-2, -2, '#b8504a'); }   // 伸一隻手出來、打哈欠
       if (mode === 'eye') { put(-2, -4, '#e8d26a'); put(-1, -4, '#3a2a20'); put(-2, -5, '#6e4528'); put(-1, -5, '#6e4528'); }   // 睜一隻眼看你
   }
   // ===== 2026-12-04 一般家具擴充・第 2 批（娛樂、電視）的手畫零件 =====
@@ -7376,6 +7378,7 @@
         const X0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p[0])) - 24)), Y0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p[1])) - 24)), X1 = Math.min(cv.width, Math.ceil(Math.max(...pts.map(p => p[0])) + 24)), Y1 = Math.min(cv.height, Math.ceil(Math.max(...pts.map(p => p[1])) + 6));
         stMark(() => drawOne(it), isCeil(it) ? 'front' : it.t && X.FURN[it.t.key] && X.FURN[it.t.key].perch ? Object.assign({ perch: it.t.id }, it.wb) : (opt.pets || opt.me || opt.guest) && it.t ? Object.assign({ fid: it.t.id }, it.wb) : it.wb, X0, Y0, X1 - X0, Y1 - Y0);
         if (opt.pets && it.t && it.t.key === 'pet1' && !it.block) { const fm = stIds.front || (stIds.front = new Map()), fo = (u, v, d, z0, z1) => frontOf(it, X0, Y0, X1 - X0, Y1 - Y0, [u, v, d, z0, z1]); fm.set(it.t.id, fo(1.49, root.XiaodaoPets.PLAT_V[it.rot & 3], .3, 21.6, 34)); fm.set(it.t.id + ':cat', fo(.62, .6, .05, 31.4, 41.4)); }
+        if (opt.life && opt.pets && root.XiaodaoMood && it.t && !it.block && it.bd) root.XiaodaoMood.fronts(it.t).forEach(([k, v]) => { const fm = stIds.front || (stIds.front = new Map()), f = frontOf(it, X0, Y0, X1 - X0, Y1 - Y0, v), f0 = fm.get(k); if (f0) f0.forEach(n => f.add(n)); fm.set(k, f); });   // 貓跳上椅子（2026-12-25）：扶手擋得到牠
         if ((opt.me || opt.guest) && root.XiaodaoMe && it.t && !it.block && it.bd) root.XiaodaoMe.fronts(it.t, !!opt.guest).forEach(([k, v]) => (stIds.front || (stIds.front = new Map())).set(k, frontOf(it, X0, Y0, X1 - X0, Y1 - Y0, v))); });   // 高腳椅：記下是哪一張（坐在上面的人不被自己的椅子擋）   // 掛天花板的一定擋在雇員前面（跟吊燈、前面的矮牆一樣）
     } else objs.forEach(drawOne);
     // 貓跳台自己的零件（最上面那個窩、柱子）有沒有擋在中間平台那隻貓前面：把排在貓前面的零件單獨畫一次，記下是哪幾顆
@@ -7545,13 +7548,13 @@
     const PT = opt.staff === 'anim' && opt.pets && root.XiaodaoStaff && root.XiaodaoPets || null, stills = PT ? placed.filter(t => t.key === 'pet1' || t.key === 'pet3').map(t => { const w = PT.still(t), [u, v, zz] = t.key === 'pet1' ? [.62, .6, 31.4] : [.5, .5, 0]; [w.i, w.j] = itemFor(t).tf(u, v); w.z = zz; return w; }) : [];
     const ME = opt.staff === 'anim' && (opt.me || opt.guest) && root.XiaodaoMe && root.XiaodaoAvatar ? root.XiaodaoMe : null;   // 自己的小人（2026-12-24）：跟雇員、寵物同一層、同一張格子圖和遮擋表
     if (stList.length || ME || PT && (opt.pets.length || stills.length)) {
-      const mk = document.createElement('canvas'), mr = render(s, fi, rid, { canvas: mk, z: 1, night: false, staff: 'mask', koi: 'mask', hide: opt.hide, stair: opt.stair, lift: opt.lift, pets: opt.pets, me: ME ? opt.me : null, guest: ME ? opt.guest : null });
+      const mk = document.createElement('canvas'), mr = render(s, fi, rid, { canvas: mk, z: 1, night: false, staff: 'mask', koi: 'mask', hide: opt.hide, stair: opt.stair, lift: opt.lift, pets: opt.pets, life: opt.life, me: ME ? opt.me : null, guest: ME ? opt.guest : null });
       const grid = root.XiaodaoStaff.walkGrid(s, r, fi), group = new Map();   // 哪些格子能走（平面圖同一套）、誰站在哪一格（不疊在一起）
       const base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height; base.getContext('2d').drawImage(cv, 0, 0);
       const F = document.createElement('canvas'); F.width = W; F.height = H; const fx = F.getContext('2d'), img = fx.createImageData(W, H);
       staffAnim = { z, W, H, ids: mr.staffIds.ids, boxes: mr.staffIds.boxes, base, F, fx, img, buf: new Uint32Array(img.data.buffer), iso, night, prev: [], last: null, shown: [],
         walkers: stList.map(t => root.XiaodaoStaff.walker(t, grid, { night, group, keep: opt.staffKeep })) };   /* staffKeep：重畫時接著上一次的位置（2026-12-17） */
-      if (PT) { staffAnim.stills = stills; staffAnim.front = mr.staffIds.front; staffAnim.pets = PT.crew(opt.pets, s, r, fi, grid, { night, group, keep: opt.staffKeep, greet: opt.greet, placed }); }
+      if (PT) { const life = opt.life && root.XiaodaoMood ? Object.assign({}, opt.life, { wins: { N: winN, W: winW }, open: !!r.open, night }) : null; if (life) stills.forEach(w => { w.life = life; }); staffAnim.stills = stills; staffAnim.front = mr.staffIds.front; staffAnim.pets = PT.crew(opt.pets, s, r, fi, grid, { night, group, keep: opt.staffKeep, greet: opt.greet, placed, life }); }
       if (ME) { const cx = { grid, group, room: r, placed, pets: staffAnim.pets, sleepers: opt.sleepers }, w2 = opt.guest ? ME.visitors(opt.me, opt.guest, Object.assign({ wins: { N: winN, W: winW } }, cx)) : null, w = w2 ? w2[0] : ME.walker(opt.me, cx); staffAnim.me = w2 || (w ? [w] : []);   // guest：去朋友家作客的自己（2026-12-25）
         staffAnim.front = mr.staffIds.front;   // 整間沒有空地：先不出現
         const fans = placed.filter(t => t.key === 'lj1'); if (w && fans.length) { const c2 = document.createElement('canvas'); FAN_OFF = true; try { render(s, fi, rid, Object.assign({}, opt, { canvas: c2, staff: 'base', me: null, guest: null })); } finally { FAN_OFF = false; }
@@ -7727,7 +7730,7 @@
   // 畫一隻寵物（或店貓、小鳥）：跟雇員同一張遮擋表；在自己的家具上（平台、貓窩、狗屋門口、碗旁邊）不被那件擋，平台上的只被貓跳台自己前面的零件擋
   const PET_SH = (() => { const o = []; for (let v = -1; v <= 1; v++) for (let u = -7; u <= 7; u++) if (u * u / 49 + v * v / 2 <= 1) o.push([u, v]); return o; })();
   function petPaint(A, PT, w, a, b) {
-    const { W, H, ids, boxes, buf } = A, z0 = w.z, sb = { x0: w.i - .25, x1: w.i + .25, y0: w.j - .25, y1: w.j + .25, z0, z1: z0 + 14 }, memo = new Map(), own = w.still ? w.t.id : w.spot ? w.spot.fid : null, fr = !A.front ? null : w.still ? A.front.get(own + ':cat') : w.spot && w.spot.kind === 'plat' && !w.move ? A.front.get(own) : null;
+    const { W, H, ids, boxes, buf } = A, z0 = w.z, sb = { x0: w.i - .25, x1: w.i + .25, y0: w.j - .25, y1: w.j + .25, z0, z1: z0 + 14 }, memo = new Map(), own = w.still ? w.t.id : w.spot ? w.spot.fid : null, fr = !A.front ? null : w.still ? A.front.get(own + ':cat') : w.spot && w.spot.kind === 'plat' && !w.move ? A.front.get(w.spot.nap ? w.spot.id : own) : null;
     const hid = n => { const id = ids[n]; if (!id) return false; const bx = boxes[id]; if (own && bx && bx.fid === own) return !!(fr && fr.has(n)); let v = memo.get(id); if (v == null) { v = bx === 'front' || !!(bx && behind(sb, bx)); memo.set(id, v); } return v; };
     const fo = w.still ? null : PT.frameOf(w, a), px = w.still ? stillPixels(w.t.key, w.t.c, PT.stillFrame(w)) : PT.pixels(w.key, fo), pc = packed(px, A.night), up = fo && fo.up || 0; let rise = fo && fo.rise || 0;
     if (rise > 50) return;   // 剛鑽進去：只看到黑黑的洞口
