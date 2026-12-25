@@ -1592,6 +1592,17 @@
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) } }, ANIM_KEY = '#01ff7f', ANIM_PX = new Map();
   function animPx(k, c) { const id = k + c; if (ANIM_PX.has(id)) return ANIM_PX.get(id); const A = ANIMF[k], sw = X.FURN[k].colors[c].sw, F = Array.from({ length: A.n }, (_, i) => { const m = new Map(); A.px((x, y, col) => m.set(x + ',' + y, col), sw, i); return m; }), out = [];   // 每張不一樣的那幾顆：[x, y, 各張的顏色]
     F[0].forEach((v, kk) => { const cs = F.map(m => m.get(kk) || v); if (cs.some(q => q !== v)) out.push(kk.split(',').map(Number).concat([cs])); }); ANIM_PX.set(id, out); return out; }
+  // 心形盒：打開的盒子在前、蓋子靠在後面；(ox, oy) 是凳面正中間
+  function heartBox(x, ox, oy, sw, c) {
+    const heart = (u, v, h) => (Math.abs(u) + Math.abs(v)) <= h || HYP(Math.abs(u) - h / 2, v + h / 2) <= h * .7072, dk = sh(sw, -.22), dd = sh(sw, c === 1 ? -.34 : -.24), lt = lerpC(sw, warmUp(sw), .5), hi = lerpC(sw, '#fff0dc', .5), pap = '#efe2c8';
+    const put = (u, v, col) => { x.fillStyle = col; x.fillRect(ox + u, oy + v, 1, 1); };
+    const box = (u, v) => heart(u, (v + 1) / .6, 6.6), lid = (u, v) => heart(u - 1, (v + 8.5) * .96, 6.9), edge = (g, u, v) => !g(u - 1, v) || !g(u + 1, v) || !g(u, v - 1) || !g(u, v + 1);
+    for (let v = -20; v <= 0; v++) for (let u = -11; u <= 11; u++) { if (lid(u - 1, v) && !lid(u, v)) put(u, v, dd); if (!lid(u, v)) continue; const in2 = lid(u - 2, v) && lid(u + 2, v) && lid(u, v - 2) && lid(u, v + 2); put(u, v, edge(lid, u, v) ? (u + v < -11 ? lt : dk) : !in2 ? sw : pap); }   // 蓋子：靠在盒子後面，看得到裡面的襯紙
+    for (let v = -20; v <= 0; v++) for (let u = -11; u <= 11; u++) if (lid(u - 2, v) && lid(u + 2, v) && lid(u, v - 2) && lid(u, v + 2) && (!lid(u - 3, v - 1) || !lid(u, v - 3))) put(u, v, '#d6c3a0');
+    for (let v = -10; v <= 6; v++) for (let u = -10; u <= 10; u++) if (box(u, v) && !box(u, v + 1)) for (let q = 1; q <= 3; q++) put(u, v + q, q === 3 ? dd : u < 0 ? sw : dk);
+    for (let v = -10; v <= 6; v++) for (let u = -10; u <= 10; u++) if (box(u, v)) put(u, v, edge(box, u, v) ? (u < 2 ? hi : lt) : pap);
+    [[-6, -4], [-3, -4], [2, -4], [5, -4], [-6, -2], [-3, -2], [0, -2], [-4, 0], [-1, 0], [5, -2], [0, 2]].forEach(([u, v]) => { put(u, v, '#9c7c58'); put(u + 1, v, '#9c7c58'); });   // 十一格空紙杯
+    [[2, -2, '#d2f0de'], [3, -2, '#a9dcc0'], [4, -2, '#93cfae'], [2, -1, '#93cfae'], [3, -1, '#93cfae'], [4, -1, '#7ab898'], [2, 0, '#63a083'], [3, 0, '#63a083'], [4, 0, '#548c72']].forEach(([u, v, col]) => put(u, v, col)); }   // 剩下的那顆薄荷
   // 人坐在捏塑的家具上（背對鏡頭）：整件只有一個零件，改成一顆一顆問「這一顆有沒有擋在人前面」。test(u, v, z, 零件)；回傳畫面上的 [x, y]，外框那一圈一起
   function sculptFront(P, geo, test) {
     const O = P(0, 0, 0), U = P(1, 0, 0), hit = SHAPE.get(geo + '|' + (U[0] > O[0] ? 1 : 0) + (U[1] > O[1] ? 1 : 0)); if (!hit) return []; const w = hit.w, X9 = Math.round(O[0]) + hit.X0, Y9 = Math.round(O[1]) + hit.Y0, on = hit.map(q => !!q && test(q.a / 12, q.b / 12, q.z, q.p)), out = [];
@@ -5695,6 +5706,11 @@
           { bb: [LX - 1.1, LY - 1.1, 19.8, LX + 1.1, LY + 1.1, 23.6], d: (X, Y, Z) => { const t = Math.max(0, Math.min(1, (Z - 20) / 3.4)); return Math.max(HYP(X - LX, Y - LY) - .95 * (t < .4 ? 1 : 1.25 - t * .75), Z - 23.4, 20 - Z); }, m: clothRamp, mark: (X, Y, Z) => night ? '#ffd98a' : Z > 21.4 ? '#f6d58a' : '#f0a850', em: (X, Y, Z) => Z > 22 ? '#ffb45a' : Z > 20.8 ? '#fff2c4' : '#ffd27a' }];
         let lit = null;
         parts.push({ t: 'fn', sc: k, u0: .05, v0: .4, u1: 2.95, v1: 1.6, z0: 0, z1: 23, u: 1.5, v: 1, z: 0, hit: hitR(.08, .5, 2.92, 1.5, 20), draw: (x, a, b2, n2, P) => { lit = sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 3, 2, 24], parts: P1, lamp: [LX, LY, 21.5, 30] }); }, glow: x => lit && lit(x) });
+        break;
+      }
+      case 'valentine11': {   // 前夫留下的巧克力（1×1）：木凳上一個打開的心形盒，蓋子靠在後面；十二格紙杯只剩一顆薄荷綠。整個系列只有這件是心形
+        const wd = '#a8794f'; [[.16, .16], [.72, .16], [.16, .72], [.72, .72]].forEach(([u, v]) => B(u, v, u + .12, v + .12, 0, 7, sh(wd, -.16), { grain: false }));
+        parts.push({ t: 'fn', u0: .1, v0: .1, u1: .9, v1: .9, z0: 8, z1: 30, u: .5, v: .5, z: 8, draw: (x, a, b2, n2, P) => { ext(x, P, .5, .5, .46, .46, 7, 9.6, wd, { top: sh(wd, .16) }); const q = P(.5, .5, 9.6).map(Math.round); heartBox(x, q[0], q[1], f.colors[c].sw, c); } });
         break;
       }
       case 'valentine13': {   // 坐對面的大熊（1×1，朝左前／朝右前）：坐著、肚子圓、手垂在兩邊，頭微微歪，一邊耳朵折下來（在聽你講話）；眼睛很小、離得開，鼻子又寬又扁；一個小領結。毛邊用同色暗一階
