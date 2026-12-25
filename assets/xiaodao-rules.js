@@ -688,6 +688,7 @@
     valentine17: { name: '餐廳壁燈一對', cat: '情人節', season: 'valentine', tier: '平價', note: '掛牆・黃銅燈臂、百褶燈罩，晚上會亮。家裡難得成對的東西，襪子都做不到', w: 3, h: 0, kind: 'pic', price: 1800, colors: [{ n: '奶油燈罩', sw: '#ead9bd' },{ n: '酒紅燈罩', sw: '#8a3448' },{ n: '淡粉燈罩', sw: '#d8a9a4' }] },
     valentine18: { name: '玫瑰滾邊大地毯', cat: '情人節', season: 'valentine', tier: '高級', note: '地板層・大客廳用，四個角各一朵玫瑰。沙發會壓到兩朵，沒關係', w: 4, h: 3, kind: 'rug', price: 4600, colors: [{ n: '奶油', sw: '#ead9bd' },{ n: '酒紅', sw: '#8a3448' },{ n: '可可', sw: '#6f4a38' }] },
     valentine19: { name: '咬過一口的地毯', cat: '情人節', season: 'valentine', tier: '平價', note: '地板層・一整片巧克力，右下角已經有人咬過。不是我', w: 3, h: 2, kind: 'rug', price: 1700, colors: [{ n: '黑巧克力', sw: '#5f4033' },{ n: '牛奶巧克力', sw: '#8a5a3c' },{ n: '白巧克力', sw: '#e6d5b4' }] },
+    valentine20: { name: '中間有扶手的長椅', cat: '情人節', season: 'valentine', tier: '高級', note: '擺庭園、露台都好看。兩個人坐，中間隔一根扶手，不用太熟', w: 2, h: 1, kind: 'two', price: 4800, colors: [{ n: '墨綠', sw: '#41574a' },{ n: '奶油', sw: '#ead9bd' },{ n: '酒紅', sw: '#8a3448' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用

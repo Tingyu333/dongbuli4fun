@@ -5754,6 +5754,14 @@
         FN(.5, .5, 0, 26, (x, a, b2) => [0, 1, 2].forEach(q => bufO(x, Math.round(a), Math.round(b2), put => basket15(put, f.colors[c].sw, c, q), q === 1 ? (c === 2 ? '#8e7a5c' : '#4a3a34') : null)));
         break;
       }
+      case 'valentine20': {   // 中間有扶手的長椅（2×1，直放橫放；椅面都朝看得到的那邊）：鑄鐵椅架（左、右、正中間各一組腳和扶手），木條座面、椅背；木條三個深淺，像淋過雨
+        const V = (v0, v1) => rot & 1 ? [1 - v1, 1 - v0] : [v0, v1], ir = '#565c60', irL = '#7a8186', p = f.colors[c].sw, tn = c === 1 ? [0, -.1, -.05, -.16, -.03] : [.08, -.08, .02, -.15, .12], bx = (u0, u1, v0, v1, z0, z1, col) => { const [a, b] = V(v0, v1); return B(u0, a, u1, b, z0, z1, col, { grain: false }); };
+        [.08, .95, 1.82].forEach(u => { bx(u, u + .1, .24, .32, 0, 8, ir); bx(u, u + .1, .78, .86, 0, 8, ir); bx(u, u + .1, .24, .86, 7, 8, ir); bx(u, u + .1, .2, .28, 8, 19.6, ir); });
+        [[.34, .5], [.53, .7], [.73, .92]].forEach(([v0, v1], i) => bx(.06, 1.94, v0, v1, 8, 9.2, sh(p, tn[i])));
+        [[11.4, 13.6], [14.4, 16.6], [17.4, 19.8]].forEach(([z0, z1], i) => { const b = bx(.06, 1.94, .28, .34, z0, z1, sh(p, tn[(i + 2) % 5])); ['+v', '-v'].forEach(fc => D(b, fc, .06, 1.94, z1 - .7, z1, sh(p, tn[(i + 2) % 5] + .12))); });
+        [.06, .93, 1.8].forEach(u => { bx(u + .02, u + .12, .78, .86, 9.2, 13.4, ir); const b = bx(u, u + .14, .3, .92, 13.4, 14.6, irL); T(b, u, V(.3, .92)[0], u + .05, V(.3, .92)[1], sh(irL, .2)); });
+        break;
+      }
       case 'valentine4': {   // 巧克力噴泉（1×1）：奶白陶瓷高腳盆，盆裡一圈草莓；三層淺盤，巧克力從上一層的邊緣一條一條垂到下一層。會動：外形不動，簾子的亮線往下移（三張輪流，見 ANIMF）；這裡畫第一張
         FN(.5, .5, 0, 36, (x, a, b2) => { const [oa, ob] = [Math.round(a), Math.round(b2)]; bufO(x, oa, ob, put => chocFount(put, f.colors[c].sw, 0), c === 2 ? '#4e392f' : '#a89a86'); if (TANK_MODE === 'mask') { x.fillStyle = ANIM_KEY; animPx(k, c).forEach(([u, v]) => x.fillRect(oa + u, ob + v, 1, 1)); } });
         break;
@@ -8068,7 +8076,7 @@
   // 家具小圖（商店、倉庫、擺放的托盤）：一件單獨畫，白天、正面朝左前
   const thumbCache = new Map();
   const TH_DARK = { bath2: 1, bath3: 1, pet3: 1, ot15: 1 };
-  const TH_INK = { ot15: c => X.FURN.ot15.colors[c] && X.FURN.ot15.colors[c].frame ? '#8a6440' : '#bdb4a4', table4: c => X.FURN.table4.colors[c] && X.FURN.table4.colors[c].n === '白・藍' ? '#bdb4a4' : null }, TH_TALL = { ot15: 64 };   // 原木款描暗一階的木色；靠背椅只有白・藍描（2026-12-17，回 null 的不描）；   // 2026-12-15 救生員高腳監視椅第二輪審稿：白色細腳的椅子在商店米白底上太淡，小圖外面描一圈暖灰   // 2026-12-04 審稿：白、淺灰的家具在商店米白底上看不清楚，小圖的影子深一點
+  const TH_INK = { valentine20: c => c === 1 ? '#bdb4a4' : null, ot15: c => X.FURN.ot15.colors[c] && X.FURN.ot15.colors[c].frame ? '#8a6440' : '#bdb4a4', table4: c => X.FURN.table4.colors[c] && X.FURN.table4.colors[c].n === '白・藍' ? '#bdb4a4' : null }, TH_TALL = { ot15: 64 };   // 原木款描暗一階的木色；靠背椅只有白・藍描（2026-12-17，回 null 的不描）；   // 2026-12-15 救生員高腳監視椅第二輪審稿：白色細腳的椅子在商店米白底上太淡，小圖外面描一圈暖灰   // 2026-12-04 審稿：白、淺灰的家具在商店米白底上看不清楚，小圖的影子深一點
   function thumb(k, c) {
     const id = k + ':' + c; if (thumbCache.has(id)) return thumbCache.get(id);
     const f = X.FURN[k], w = f.kind === 'pic' ? f.w : f.w, h = f.kind === 'pic' ? .3 : f.h, OX = M / 2 + h * TW, OY = (f.kind === 'pic' ? 40 : TH_TALL[k] || 44) + 4;   // TH_TALL：比牆高的（救生員高腳監視椅陽傘到 61），小圖上面多留一點，不然傘頂被切掉
