@@ -1526,12 +1526,12 @@
   // 絨布的色階（跟皮沙發分開：亮面窄、邊緣軟、沒有反光塊）：從暗到亮；深色布的暗面不低於亮度 52。line：滾邊、椅背頂緣那條亮線
   const lerpC = (a, b, t) => { const p = hex(a), q = hex(b); return toHex(p.map((v, i) => v + (q[i] - v) * t)); }, warmUp = p => { const a = hex(p), k = 236 / Math.max(...a); return toHex(a.map(v => v * k + (255 - v * k) * .16)); };   // warmUp：同一個色相最亮的樣子（亮面不要往灰粉走）
   const velvet = p => { const a = hex(p), l = .3 * a[0] + .59 * a[1] + .11 * a[2], hi = warmUp(p), lo = f => sh(p, Math.max(f, 53 / l - 1));
-    return l > 190 ? { r: [.36, .25, .15, .06].map(t => lerpC(p, '#8a6440', t)).concat([sh(p, .22), sh(p, .46)]), line: sh(p, .72), o: lerpC(p, '#7a5836', .74), seam: lerpC(p, '#8a6440', .42) } : { r: [lo(-.33), lo(-.23), lo(-.11), p, lerpC(p, hi, .13), lerpC(p, hi, .27)], line: lerpC(p, hi, .62), o: lo(-.42), seam: lo(-.35) }; };
+    return l > 190 ? { r: [.36, .25, .15, .06].map(t => lerpC(p, '#8a6440', t)).concat([sh(p, .22), sh(p, .46)]), line: sh(p, .72), o: lerpC(p, '#7a5836', .74), seam: lerpC(p, '#8a6440', .42) } : { r: [lo(-.33), lo(-.23), lo(-.11), p, lerpC(p, hi, .13), lerpC(p, hi, .27)], line: lerpC(p, hi, .62), nline: lerpC(hi, '#fff0dc', .45), o: lo(-.42), seam: lo(-.35) }; };
   const woodRamp = p => ({ r: [-.34, -.26, -.16, -.04, .1, .24].map(f => sh(p, f)), line: sh(p, .3), o: sh(p, -.4), seam: sh(p, -.34) });
   const SCULPT = new Map();
   // o：{ key 快取名、box [u0, v0, u1, v1, z1]、parts [{ d(x, y, z) 離表面多遠、m 色階、mark(x, y, z, n) 'line'／'seam'／顏色／數字（多亮幾階） }]、dots [[x, y, z, 顏色]] 釘子這種小點（被擋住就不畫） }
   function sculpt(x, P, o) {
-    const O = P(0, 0, 0), U = P(1, 0, 0), V = P(0, 1, 0), ax = U[0] - O[0], ay = U[1] - O[1], bx = V[0] - O[0], by = V[1] - O[1], id = o.key + '|' + (ax > 0 ? 1 : 0) + (ay > 0 ? 1 : 0); let S = SCULPT.get(id);
+    const O = P(0, 0, 0), U = P(1, 0, 0), V = P(0, 1, 0), ax = U[0] - O[0], ay = U[1] - O[1], bx = V[0] - O[0], by = V[1] - O[1], id = o.key + (o.night ? 'n' : '') + '|' + (ax > 0 ? 1 : 0) + (ay > 0 ? 1 : 0); let S = SCULPT.get(id);
     if (!S) {
       const [u0, v0, u1, v1, z1] = o.box, det = ax * by - ay * bx, cs = [[u0, v0], [u1, v0], [u0, v1], [u1, v1]].map(([u, v]) => [u * ax + v * bx, u * ay + v * by]);
       const X0 = Math.floor(Math.min(...cs.map(c => c[0]))) - 2, X1 = Math.ceil(Math.max(...cs.map(c => c[0]))) + 2, Y0 = Math.floor(Math.min(...cs.map(c => c[1])) - z1) - 2, Y1 = Math.ceil(Math.max(...cs.map(c => c[1]))) + 2, w = X1 - X0, h = Y1 - Y0;
@@ -1545,7 +1545,7 @@
       const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), H2 = (i, j) => i >= 0 && j >= 0 && i < w && j < h ? hit[j * w + i] : null;
       hit.forEach((q, k) => { const i = k % w, j = (k - i) / w; if (!q) { const nb = [H2(i, j - 1), H2(i - 1, j), H2(i + 1, j), H2(i, j + 1)].find(Boolean); if (nb) { g.fillStyle = nb.p.m.o; g.fillRect(i, j, 1, 1); } return; }
         const { a, b, z, p, n } = q, nx = wx(n[0], n[1]), ny = wy(n[0], n[1]), nz = n[2], m = p.m, mk = p.mark && p.mark(a, b, z, { nx, ny, nz, n });
-        if (mk && typeof mk === 'string') { g.fillStyle = m[mk] || mk; g.fillRect(i, j, 1, 1); return; }
+        if (mk && typeof mk === 'string') { g.fillStyle = o.night && mk === 'line' && m.nline || m[mk] || mk; g.fillRect(i, j, 1, 1); return; }
         // 亮度：頂面亮、左前本色、右前暗；絨布的毛讓「快要轉過去看不到」的邊緣亮一點；旁邊有東西擋著的凹處暗一點
         const see = (nx + ny) * .5 + nz * .7, [ao] = near(a + n[0] * 2.6, b + n[1] * 2.6, z + n[2] * 2.6);
         let v = 3 + Math.max(0, nz) * 1.7 - Math.max(0, nx) * 1.9 - Math.max(0, -nz) * 2 + Math.max(0, .42 - see) * 1.5 * (nx > ny ? .5 : 1) - Math.max(0, 1.7 - ao) * .75 + (mk || 0);
@@ -5583,7 +5583,7 @@
           { d: arm(-1), m, mark: armM }, { d: arm(1), m, mark: armM }];
         const dots = []; for (let X = 1.6; X < 10.8; X += 2.2) dots.push([X, .9, top(X) - 2.6, br]);   // 椅背外側、耳翼前緣的黃銅釘
         [1, -1].forEach(s => { const xw = s < 0 ? .95 : 11.05; for (let Z = 15.5; Z < 24; Z += 3) dots.push([xw, front(Z) - 1.2, Z, br]); });
-        parts.push({ t: 'fn', u0: .06, v0: .06, u1: .94, v1: .94, z0: 0, z1: 31, u: .5, v: .5, z: 0, hit: hitR(.08, .08, .92, .92, 30), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, box: [0, 0, 1, 1, 32], parts: P1, dots }) });
+        parts.push({ t: 'fn', u0: .06, v0: .06, u1: .94, v1: .94, z0: 0, z1: 31, u: .5, v: .5, z: 0, hit: hitR(.08, .08, .92, .92, 30), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, night: n2, box: [0, 0, 1, 1, 32], parts: P1, dots }) });
         break;
       }
       case 'sofa7': {   // 藤編單人椅（1×1，四個方向，椅背在 -v；第三版，審稿：殼太窄像木乃伊棺、玉米殼）：孔雀椅——坐墊後面一片頂端張開的大扇形藤背（最寬在上面三分之一、寬約坐墊兩倍，頂上一個完整的半圓，下面收回來接到兩邊的扶手），扇面是孔雀尾巴的放射紋（從坐墊中心往外七條亮線、兩圈跟殼邊平行的弧線、交叉點深色），外圈 2px 亮暗交錯的編邊；扇面照等角斜度斜著畫，往前彎的那邊露 1～2px 暗邊當厚度；背對鏡頭看到扇子外側（亮一階、只有放射紋），坐墊被擋住；沙漏形底座每 2px 一條橫編紋
