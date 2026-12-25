@@ -499,7 +499,11 @@
         if (V.ax != null) x.drawImage(v, Math.round(sl.x + sl.w / 2 - V.ax), Math.round(sl.y + sl.h - V.ay));   // 火箭：地面點對齊位子的底部中間
         else x.drawImage(v, Math.round(sl.x + (sl.w - v.width) / 2 + 1), Math.round(sl.y + (sl.h - v.height) / 2 + 1)); });
     });
-    return { canvas: cv, marks: mk, lamps, trees, buyable, sites, signs, paths: road, bridges: brs, W: WW, H: HH, F: T.F, xbulbs };
+    // 過年的院子（2026-12-25，opt.ny＝今天是過年第幾天）：畫法在 xiaodao-newyear.js 的 isle；沒給 opt.ny 就一顆都不畫
+    let ny = null; if (opt.ny != null && root.XiaodaoNewyear) { const hl = X.level(s, 'house'), r = sites.house, D0 = DOOR[Math.min(hl, 8)], hx = r && r.x + (hl > 8 ? r.w - 290 : 0), lv = {}; built.forEach(k => { lv[k] = X.level(s, k); });
+      ny = root.XiaodaoNewyear.isle.draw(x, { day: opt.ny, sites, lv, boxes: built.flatMap(k => X.boxesOf(k, lv[k])), roads: road.map(p => ({ k: p.k, dots: p.dots })).concat(links.map(p => ({ k: '', dots: smooth(p) }))), lamps, bridges: brs, trees, signs, F: T.F, W: WW, H: HH,
+        hub: tier >= 4 && own.has(Wd.islet) && ic ? ic : null, house: r && D0 ? [hx + D0[0], r.y + D0[1] + D0[2] + 3] : null, manor: hl === 10 ? [[199, 629], [216, 629]] : null, snow: NAT ? NAT.snow : 0, rain: !!NAT && NAT.weather === 'rain' }); }
+    return Object.assign({ canvas: cv, marks: mk, lamps, trees, buyable, sites, signs, paths: road, bridges: brs, W: WW, H: HH, F: T.F, xbulbs }, ny ? { ny } : null);
   }
   // 聖誕節（2026-12-03 聖誕系列：12 月家自動掛燈）：沿著房子圖最上面那一圈（屋頂的輪廓）掛一串彩色小燈泡，門口左邊一棵小聖誕樹
   // 每一階家的屋頂輪廓（家的圖裡的座標，2026-12-03 量的；原本照圖的外框抓，前簷、別墅中段會斷掉）：燈沿著這一圈掛
