@@ -1614,6 +1614,19 @@
     leaf(-9, -17, -1); leaf(8, -18, 1); leaf(3, -23, 1);
     [[3, -27], [-10, -21], [10, -23], [-4, -21], [1, -22], [6, -19], [-7, -17], [-2, -18], [3, -17], [8, -14], [-8, -12], [-4, -13], [1, -13], [5, -12]].forEach(([x, y]) => rose(x, y));
     leaf(-6, -9, -1); leaf(7, -9, 1); leaf(-1, -9, 1); }
+  // 二月十五的購物籃：(0, 0) 是格子正中間的地板
+  function basket15(put, sw, c, part) {   // part：0 後面的提把、1 籃子和盒子、2 前面的提把（提把細細一條、不描邊）
+    const rim = sh(sw, c === 1 ? .22 : .16), hd = c === 2 ? '#8a7a62' : '#5a504a', ln = pts => { for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [p, q] = pts[i], n = Math.max(Math.abs(p - a), Math.abs(q - b)); for (let k = 0; k <= n; k++) put(Math.round(a + (p - a) * k / n), Math.round(b + (q - b) * k / n), hd); } };
+    // 一個斜看的盒子：(x0, y0) 是最前面那條直邊的底，左面 wl 欄、右面 wr 欄、高 h；rb 緞帶
+    const box = (x0, y0, wl, wr, h, col, rb) => { for (let a = 0; a < wl; a++) for (let b = 0; b < wr; b++) put(x0 - a + b, y0 - h - Math.floor((a + b) / 2), rb && (a === wl >> 1 || b === wr >> 1) ? sh(rb, .1) : sh(col, .16)); for (let i = 0; i < wl; i++) for (let j = 0; j < h; j++) put(x0 - i, y0 - j - (i >> 1), rb && i === wl >> 1 ? rb : col); for (let i = 1; i <= wr; i++) for (let j = 0; j < h; j++) put(x0 + i, y0 - j - (i >> 1), rb && i === (wr >> 1) + 1 ? sh(rb, -.16) : sh(col, -.2)); };
+    if (part === 0) { ln([[-7, -9], [-7, -21], [-5, -24], [5, -20], [7, -16], [7, -6]]); return; }   // 立著的提把：在盒子後面
+    if (part === 2) { ln([[-9, -6], [-9, -3], [-8, -2], [0, 2], [1, 1], [1, -3]]); return; }   // 倒下來的那支：垂在前面
+    for (let a = 0; a < 10; a++) for (let b = 0; b < 8; b++) { const X = 1 - a + b, Y = -5 - Math.floor((a + b) / 2); put(X, Y, '#6a5644'); put(X, Y - 1, a === 9 || b === 7 ? rim : '#6a5644'); }   // 籃子裡面
+    box(-3, -9, 4, 2, 6, '#8a5a3c', '#ead9bd'); box(5, -7, 3, 2, 7, '#d8a9a4', '#8a3448'); box(4, -3, 3, 3, 6, c === 2 ? '#a9c3a4' : '#ead9bd', '#c39a4e'); box(-1, -2, 7, 2, 12, c === 1 ? '#6f4a38' : '#8a3448', null);
+    ['yyyyyyyyy', 'y#yy#yy#y', 'yy#y#y#yy', 'y#######y', 'yyyy#yyyy', 'y#######y', 'yyyy#yyyy', 'yyyy#yyyy', 'yyyyyyyyy'].forEach((row, j) => [...row].forEach((ch, i) => put(i - 8, j - 16, ch === '#' ? '#b33a2f' : j === 8 || i === 8 ? '#d9ae34' : '#f4d256')));   // 半價貼紙：正正的，不跟著盒子斜
+    for (let i = 0; i < 10; i++) for (let j = 0; j < 9; j++) put(1 - i, 4 - j - (i >> 1), j >= 7 ? rim : j === 6 ? sh(sw, -.24) : j > 0 && j < 6 && i % 3 === 2 ? sh(sw, -.24) : sw);   // 前面兩面：直條縫、上緣厚邊
+    for (let i = 1; i <= 7; i++) for (let j = 0; j < 9; j++) put(1 + i, 4 - j - (i >> 1), j >= 7 ? sh(rim, -.14) : j === 6 ? sh(sw, -.24) : j > 0 && j < 6 && i % 3 === 2 ? sh(sw, -.24) : sh(sw, -.14));
+  }
   // 餐廳壁燈一盞：(cx, cy) 是燈罩正中間；上窄下寬的百褶布罩、黃銅彎臂；on：晚上亮著的燈罩
   function sconce(put, cx, cy, sw, on) {
     const g = on ? [lerpC(sw, '#ffc46a', .5), lerpC(sw, '#ffdc98', .62), lerpC(sw, '#fff0c4', .74)] : [sh(sw, -.24), sh(sw, -.04), sh(sw, .2)], ed = on ? lerpC(sw, '#e8963c', .55) : lerpC(sw, '#6e4a30', .5);
@@ -5735,6 +5748,10 @@
       }
       case 'valentine9': {   // 一整桶玫瑰（1×1）：鍍鋅鐵桶（一道亮、一圈暗箍、兩邊提耳），花堆成圓頂、前後三層，葉子塞在縫裡，三支歪出來
         FN(.5, .5, 0, 32, (x, a, b2) => { const oa = Math.round(a), ob = Math.round(b2); bufO(x, oa, ob, put => roseBucket(put, c), null); });
+        break;
+      }
+      case 'valentine12': {   // 二月十五的購物籃（1×1）：超市購物籃（直條縫、上緣一圈厚邊），一支提把立著、一支倒下來垂在前面；裡面四盒大小不同的巧克力，最前面那盒貼一張黃貼紙，寫一個大的「半」
+        FN(.5, .5, 0, 26, (x, a, b2) => [0, 1, 2].forEach(q => bufO(x, Math.round(a), Math.round(b2), put => basket15(put, f.colors[c].sw, c, q), q === 1 ? (c === 2 ? '#8e7a5c' : '#4a3a34') : null)));
         break;
       }
       case 'valentine4': {   // 巧克力噴泉（1×1）：奶白陶瓷高腳盆，盆裡一圈草莓；三層淺盤，巧克力從上一層的邊緣一條一條垂到下一層。會動：外形不動，簾子的亮線往下移（三張輪流，見 ANIMF）；這裡畫第一張
