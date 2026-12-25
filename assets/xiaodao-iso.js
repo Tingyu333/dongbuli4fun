@@ -1649,6 +1649,14 @@
     putDisc(put, -15, 9, (x, y) => (x / 9.4) ** 2 + (y / 4.7) ** 2 > .8 && y > 0 ? g[4] : c ? g[3] : g[3]);
     ['.wwwwwwww..', 'wwwwwwwwws.', 'wwkkkkkwws.', 'wwwwwwwwwss', 'wwkkkwwwwss', 'wwwwwwwwwss', 'eeeeeeeeeee'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 7, j - 21, ch === 'w' ? (j ? '#fbf7ee' : '#ffffff') : ch === 'k' ? '#7a6858' : ch === 's' ? '#b9ab95' : c ? g[0] : '#c4b7a2'); }));   // 「已訂位」：折起來立著的白牌子，兩條短線當字
     for (let j = 0; j < 6; j++) for (let i = 0; i < 4; i++) put(5 + i, -19 + j, j === 0 ? '#eef8fa' : i === 0 ? '#e4f2f5' : i === 3 ? '#8fb0ba' : j < 2 ? '#c6dee4' : '#a9ced8'); put(6, -13, '#8fb0ba'); put(7, -13, '#8fb0ba'); }
+  function dutyChoc(put, sw, c) {   // 義理巧克力
+    const pap = (f, i, j) => f === 't' ? '#f6f2e8' : j === 0 ? (f === 'l' ? '#d3ccbc' : '#b9b1a1') : f === 'l' ? '#f4efe4' : '#dcd5c6';
+    const pk = (f, i, j) => f === 'l' ? (i > 2 && i < 9 && j > 0 && j < 4 ? (j === 2 && i > 3 && i < 8 ? '#8a94a0' : '#f4efe4') : j === 4 ? '#93abc0' : '#7f98ae') : j === 4 ? '#728aa0' : '#657c91';
+    isoBox(put, 0, 5, 11, 10, 5, pk); isoBox(put, 0, 0, 11, 10, 3, pap);   // 下面一落還包著（灰藍包裝紙、白標籤），上面一落拆開了
+    for (let a = 0; a < 11; a++) for (let b = 0; b < 9; b++) { const X = -a + b - 1 - (a >> 3) + (b >> 3), Y = -4 - ((a + b) >> 1) + (b >> 2); put(X, Y, a === 0 || b === 8 ? '#cdc5b4' : '#ffffff'); }   // 最上面那張歪一點、突出來
+    const W3 = [[8, sw], [5, c === 0 ? '#c98a8a' : '#ead9bd'], [3, '#d8b05c']]; W3.forEach(([rx, col], n) => { for (let y = -(rx >> 1); y <= rx >> 1; y++) for (let x = -rx; x <= rx; x++) { const d = Math.abs(x) + Math.abs(y) * 2; if (d > rx || n === 0 && (x === rx || x === -rx)) continue; put(x - 1, -9 - n + y, d > rx - 1.5 ? (y < 0 ? sh(col, .28) : sh(col, -.16)) : (x + y * 3 + 30) % 7 === 0 ? sh(col, -.1) : col); } });   // 三層包裝：一層比一層小、顏色都不同
+    [[-2, -13, '#c29470'], [-1, -13, '#8a5a3c'], [0, -13, '#8a5a3c'], [-3, -12, '#a87850'], [-2, -12, '#8a5a3c'], [-1, -12, '#74492f'], [0, -12, '#74492f'], [1, -12, '#5f4033'], [-2, -11, '#5f4033'], [-1, -11, '#5f4033'], [0, -11, '#5f4033']].forEach(([x, y, q]) => put(x, y, q));
+    const rb = c === 1 ? '#d8a9a4' : '#a4485c'; [[5, -8], [6, -7], [7, -7], [8, -6], [9, -5], [9, -4], [8, -3], [9, -2]].forEach(([x, y], i) => { put(x, y, rb); put(x, y + 1, sh(rb, -.2)); }); }
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
     valentine3: { n: 8, sec: .225, list: P => GRAMO.map((g, i) => { const q = sculptAt(P, 'valentine3', g, p => p.rec); return q && [q[0], q[1], GRAMO.map((_, n) => n === i ? '#c4d0e4' : '#3f4a5e')]; }).filter(Boolean) } }, ANIM_KEY = '#01ff7f', ANIM_PX = new Map();
@@ -5834,6 +5842,10 @@
       }
       case 'valentine6': {   // 隔壁桌（1×1）：小圓桌，桌巾垂下來三道皺摺，底下黃銅柱腳（看得出是桌子）；桌上一塊折起來的白牌子（兩條短線當字）、一杯水
         FN(.5, .5, 0, 23, (x, a, b2) => bufO(x, Math.round(a), Math.round(b2), put => nextTable(put, f.colors[c].sw, c), c ? '#4a3430' : '#a08f76'));
+        break;
+      }
+      case 'valentine10': {   // 義理巧克力（1×1）：兩落影印紙當台子（邊上一張一張的細線、最上面那張歪一點），紙上攤開三層包裝，一層比一層小，中間一顆小小的巧克力，旁邊一條拆下來的緞帶
+        FN(.5, .5, 0, 16, (x, a, b2) => bufO(x, Math.round(a), Math.round(b2), put => dutyChoc(put, f.colors[c].sw, c), '#9a9080'));
         break;
       }
       case 'valentine18': {   // 玫瑰滾邊大地毯（4×3，地板層）：素面絨布底、往內兩圈滾邊（外粗內細），四個角各一朵玫瑰壓在內圈的轉角上、配兩片葉子；中間留素面，家具擺上去才不亂。花照地毯的斜度一顆一顆反推，葉子太細會散，用畫面上固定的小圖
