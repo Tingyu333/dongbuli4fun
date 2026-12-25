@@ -706,7 +706,7 @@ function open(canvas, o = {}) {
   function anchor(k) { if (k === 'folk') { if (dead || !who) return null; const x = (who.x - sx) * cs, w = vw * cs; return x < 0 || x > w ? null : { x, y: (who.y - 60 - vy) * cs, side: x < w / 2 ? 'right' : 'left' }; } if (dead || !T || !SLOT[k] || !has(k)) return null; const [u, v] = (market ? HEAD : HEAD0)[k] || HEAD[k], x = (SLOT[k] + u - sx) * cs, y = (v - vy) * cs, w = vw * cs; return x < 0 || x > w ? null : { x, y, side: x < w / 2 ? 'right' : 'left' }; }
   function stallAt(cx, cy) { if (dead || !T) return null; const r = canvas.getBoundingClientRect(), u = sx + (cx - r.left) / cs, v = vy + (cy - r.top) / cs; if (v < 120 || v > 430) return null; const s = KEYS.filter(has); for (let i = s.length - 1; i >= 0; i--) if (u >= SLOT[s[i]] - 6) return u < (i + 1 < s.length ? SLOT[s[i + 1]] - 6 : lv > 4 ? T.W : end() - 6) ? s[i] : null; return null; }
   // 今天的話：這一攤多出來的那句（沒有回 null）、街上客人輪流講的
-  const today = () => !env ? [] : [env.ny != null && 'ny', /rain|snow|fog/.test(env.wx) && env.wx, env.s].filter(Boolean).map(k => SAY[k]);
+  const today = () => !env ? [] : [env.ny != null && 'ny', /rain|snow|fog/.test(env.wx) ? env.wx : env.s].filter(Boolean).map(k => SAY[k]);
   let guestN = Math.floor(Math.random() * 6), who = null; const sayOf = k => { if (!market) return null; const T1 = today(); if (k === 'folk') { const L = T1.flatMap(q => q.folk); return L.length ? L[guestN++ % L.length] : null; } const q = T1.find(q => q.boss[k]); return q ? q.boss[k] : null; };
   // 點到街上的客人（攤子前面的走道才算，點老闆還是老闆）
   function folkAt(cx, cy) { if (!env || !market || !A) return null; const r = canvas.getBoundingClientRect(), u = sx + (cx - r.left) / cs, v = vy + (cy - r.top) / cs; if (v < 372) return null; let best = null; for (const p of A.ppl.filter(p => p.k === 'q' || p.k === 'e').concat(A.walk)) if (Math.abs(p.x - u) < 13 && v > p.y - 58 && v < p.y + 5 && (!best || p.y > best.y)) best = p; return best; }
@@ -726,7 +726,7 @@ const LINES = {
   nugget: { name: '鹹酥雞・雞塊', open: '我負責九層塔。其他的別問。', closed: '瀝油中。', note: true }, sausage: { name: '烤香腸・茱莉鴨', open: '我在看火。不是在看你。', closed: '收攤了。我還是看得到你。', note: true }, squid: { name: '烤魷魚・青江菜船長', open: '今天早上撈的。牠也很意外。', closed: '出海了。魷魚還不知道。', note: true }, dessert: { name: '甜點・蘋果鴨', open: '想吃哪個，等它轉過來。', closed: '轉盤頭暈，先休息。', note: true },
   yam: { name: '烤地瓜・鼴鼠', open: '本來在挖金子。挖到這個。', closed: '在礦坑。挖到就開店。', note: true }, wash: { name: '洗頭攤・坐洗部的狗', open: '先坐。我自己的還沒沖。', closed: '泡泡拿去曬了。', note: true }, tea: { name: '手搖飲・伊藤開晴', open: '錢花完了，所以開店。甜度冰塊？', closed: '早上起不來。有錢沒錢都一樣。', note: true }, books: { name: '舊書攤・小吳鴨', open: '最下面那本不賣。會倒。', closed: '可以看，不要抽。', note: true },
   braise: { name: '滷味・雅鴨', open: '我很冷靜。你夾了九樣。', closed: '海帶在泡澡，晚上才出來。', note: true }, goldfish: { name: '撈金魚・店貓', open: '牠們是自己不見的。', closed: '今天沒有魚。不要看我肚子。', note: false }, rings: { name: '套圈圈・沒人', open: '老闆去上廁所。第三天。', closed: '還在廁所。', note: true, card: true }, water: { name: '射水球・紙板', open: '我是紙板。請不要射臉。', closed: '沒有人來收我。', note: false, card: true }, chair: { name: '主委・浣熊大王', open: '氣球比我大一點。只有一點。', closed: '我沒有睡。這是閉門會議。', note: false } };
-// 換季節、天氣、過年的話（2026-12-25）：boss 那一攤連點多一句、排在最前面；folk 點街上的客人。順序：過年 → 天氣 → 季節
+// 換季節、天氣、過年的話（2026-12-25）：boss 那一攤連點多一句、排在最前面；folk 點街上的客人。先看過年，再看天氣；雨、雪、霧的那天只講天氣，不講季節（不然下雨天會說天氣剛好）
 //   射水球、套圈圈、撈金魚的話跟動作對好了，不要加在這裡
 const SAY = {
   spring: { boss: { books: '花瓣掉進書裡，可以當書籤。不加錢。', tea: '春天限定，櫻花奶茶。櫻花自己飛進去的。', wash: '花瓣跟泡泡分不出來。都沖掉。' }, folk: ['拍了三十張花，吃了一支香腸。', '風一吹，雞排上都是春天。', '花開了。我在想宵夜。'] },
