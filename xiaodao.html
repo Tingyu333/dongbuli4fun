@@ -3104,7 +3104,12 @@
                 const u = layImgs.get(key); return u ? `<img src="${u}" alt="">` : '';
             }
             // 家具小圖（2026-11-23 改成斜看的，跟屋內一樣）：塞進大約 50 顆的格子
-            function furnImg(k, c, box = 46) { const t = RI.thumb(k, c), z = Math.min(X.FURN[k].thumbZ || 2, box / Math.max(t.w, t.h), 58 / t.h);   /* thumbZ：很小的家具（梳妝凳）商店小圖放大一點，2026-12-17 */ return `<img src="${t.url}" alt="" style="width:${Math.round(t.w * z)}px;height:${Math.round(t.h * z)}px;image-rendering:pixelated">`; }
+            // 情人節的絨布大件第一次畫比較久（2026-12-25）：小圖先留空位，一件一件補，每件之間讓畫面喘一下；畫過的直接給
+            const lzDone = new Set(); let lzT = 0;
+            function lzRun() { lzT = 0; const el = document.querySelector('[data-lz]'); if (!el) return; const [k, c, box] = el.dataset.lz.split('|'); lzDone.add(k + c); el.outerHTML = furnImg(k, +c, +box); lzNext(); }
+            function lzNext() { if (!lzT) lzT = setTimeout(() => requestAnimationFrame(lzRun), 40); }
+            function furnImg(k, c, box = 46) { if (X.FURN[k].season === 'valentine' && !lzDone.has(k + c)) { lzNext(); return `<span data-lz="${k}|${c}|${box}" style="display:inline-block;width:${box}px;height:${Math.round(box * .8)}px"></span>`; }
+                const t = RI.thumb(k, c), z = Math.min(X.FURN[k].thumbZ || 2, box / Math.max(t.w, t.h), 58 / t.h);   /* thumbZ：很小的家具（梳妝凳）商店小圖放大一點，2026-12-17 */ return `<img src="${t.url}" alt="" style="width:${Math.round(t.w * z)}px;height:${Math.round(t.h * z)}px;image-rendering:pixelated">`; }
             function furnImgStyle(k) { const f = X.FURN[k], w = f.w * 10, h = f.kind === 'pic' ? 16 : f.h * 10, z = Math.min(2, 46 / Math.max(w, h)); return `width:${Math.round(w * z)}px;height:${Math.round(h * z)}px;image-rendering:pixelated`; }
             // 取消：回到進這個模式之前（擺放、換地板壁紙都可以整個還原；花掉的錢也退回）
             function snap() { rsnap = { s: JSON.stringify(S), money, q: queue.length }; }
