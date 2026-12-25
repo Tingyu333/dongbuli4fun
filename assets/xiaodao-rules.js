@@ -674,6 +674,7 @@
     halloween20: { name: '座敷童子人偶', cat: '萬聖', season: 'halloween', tier: '平價', note: '住在家裡、會帶來好運的小孩妖怪', w: 1, h: 1, kind: 'one', price: 1500, colors: [{ n: '紅', sw: '#b33a2f' }] },
     halloween21: { name: '百物語燭台', cat: '萬聖', season: 'halloween', tier: '平價', note: '講一百個鬼故事、每講一個吹熄一根・晚上會亮', w: 1, h: 1, kind: 'one', price: 1800, colors: [{ n: '原色', sw: '#5e3c22' }] },
     // 2026-12-25 情人節系列（使用者同意做）：season: 'valentine'，每年 2/1～2/20（台灣日期）賣，買到的永遠留著；還沒開放（VALENTINE_ON）。一件一件畫，先畫好的先列
+    valentine1: { name: '半圓卡座', cat: '情人節', season: 'valentine', tier: '豪華', note: '絨布卡座圍著一張小圓桌，晚上桌上的蠟燭會亮。跟服務生說一位，還是帶我坐最大的', w: 4, h: 3, kind: 'four', price: 78000, colors: [{ n: '酒紅', sw: '#8a3448' },{ n: '可可', sw: '#6f4a38' },{ n: '墨綠', sw: '#41574a' }] },
     valentine7: { name: '高背絨布椅', cat: '情人節', season: 'valentine', tier: '高級', note: '椅背特別高。坐下去，隔壁桌就看不到你點了幾份甜點', w: 1, h: 1, kind: 'four', price: 5600, colors: [{ n: '可可', sw: '#6f4a38' },{ n: '酒紅', sw: '#8a3448' },{ n: '奶油', sw: '#ead9bd' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）

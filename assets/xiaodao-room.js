@@ -343,6 +343,10 @@
     koi2: (R, w, h) => koiFlat((x2, y, c) => R(x2, y, 1, 1, c), 0, 3, 's', 0),
     koi3: (R, w, h) => koiFlat((x2, y, c) => R(x2, y, 1, 1, c), 0, 3, 'g', 0),
     turf1: (R, w, h) => turfFlat(R, w, h), turf2: (R, w, h) => turfFlat(R, w, h), turf3: (R, w, h) => turfFlat(R, w, h), turf4: (R, w, h) => turfFlat(R, w, h),   // 人工草皮地墊（商店小圖；房間裡的在 drawFurn 照畫布座標畫）
+    valentine1: (R, w, h, sw) => { const d = shade(sw, -.26), l = shade(sw, .3), q = shade(sw, .1), E = (y, rx, ry, cy, m) => { const t = y >= cy ? 1 : Math.sqrt(Math.max(0, 1 - ((cy - y - .5) / ry) ** 2)); return Math.round(rx * t); };
+      for (let y = 1; y < 29; y++) { const a = E(y, 19, 17, 18), b = y < 3 ? 0 : E(y, 17, 15, 18), c = y < 6 ? 0 : E(y, 15, 12, 18), e = y < 13 ? 0 : E(y, 8, 6, 19); if (a) { const p = y > 27 ? d : l; R(20 - a, y, a - b, 1, p); R(20 + b, y, a - b, 1, p); } if (b) { R(20 - b, y, b - c, 1, d); R(20 + c, y, b - c, 1, d); } if (c) { const p = y > 27 ? sw : q; if (e) { R(20 - c, y, c - e, 1, p); R(20 + e, y, c - e, 1, p); } else R(20 - c, y, c * 2, 1, p); } }
+      for (let i = -5; i < 6; i++) { const t = i * .3; R(Math.round(20 + 16 * Math.sin(t)), Math.round(18 - 13.6 * Math.cos(t)), 1, 1, l); }
+      for (let y = -5; y < 6; y++) { const r = Math.round(Math.sqrt(30 - y * y)); R(20 - r, 20 + y, r * 2, 1, y > 3 ? '#ddd2bf' : '#fdfaf3'); } R(19, 21, 2, 2, '#c39a4e'); R(19, 21, 1, 1, '#ffb45a'); R(22, 19, 2, 2, '#b8d0d6'); R(17, 17, 3, 2, '#d8cfc0'); },   // 半圓卡座：外圈亮滾邊、椅背、坐墊，中間白桌巾小圓桌和一根蠟燭
     valentine7: (R, w, h, sw) => { const d = shade(sw, -.24), l = shade(sw, .26); R(1, 1, 8, 8, d); R(1, 1, 8, 2, sw); R(1, 1, 8, 1, l); R(1, 3, 1, 5, sw); R(8, 3, 1, 5, sw); R(2, 3, 6, 6, shade(sw, .08)); R(2, 8, 6, 1, l); R(2, 3, 6, 1, d); for (let i = 2; i < 9; i += 2) R(i, 1, 1, 1, '#d8b05c'); },   // 高背絨布椅：椅背一排黃銅釘、兩邊扶手、坐墊前緣亮邊
     cl7: (R, w, h, sw) => { R(1, 1, w - 2, h - 2, shade(sw, -.25)); R(2, 2, w - 4, h - 4, sw); R(4, 7, 3, 2, '#c3c8c9'); R(5, 7, 1, 1, '#2c2c2c'); },
   };
