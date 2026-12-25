@@ -7289,7 +7289,8 @@
       if (bw <= 0 || bh <= 0) return; if (!stSc) { stSc = document.createElement('canvas'); stSc.width = cv.width; stSc.height = cv.height; }
       const sg = stSc.getContext('2d'); sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(X0, Y0, bw, bh); sg.imageSmoothingEnabled = false; sg.setTransform(z, 0, 0, z, 0, 0);
       const L0 = x; x = sg; fn(); x = L0; const d = sg.getImageData(X0, Y0, bw, bh).data, id = stIds.boxes.length; stIds.boxes.push(box);
-      for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) if (d[(yy * bw + xx) * 4 + 3] > 8) stIds.ids[(Y0 + yy) * cv.width + X0 + xx] = id; }
+      for (let yy = 0; yy < bh; yy++) for (let xx = 0; xx < bw; xx++) if (d[(yy * bw + xx) * 4 + 3] > 8) stIds.ids[(Y0 + yy) * cv.width + X0 + xx] = id;
+      if (opt.paint) { x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(stSc, X0, Y0, bw, bh, X0, Y0, bw, bh); x.restore(); } }   // paint（2026-12-25）：帶雇員、小人的時候家具只畫在暫存畫布上，算動畫遮擋的那一次要一起貼回來，不然找不到塗了記號的那幾顆
     const stillMask = opt.staff === 'mask' && opt.petsStill;   // 存圖畫靜止的寵物時算遮擋的那一次：雇員、店貓照樣在原地擋人
     STILL_OUT = !!(opt.pets && opt.staff && !stillMask);   // 寵物（2026-12-23）：opt.pets 是這一間的寵物 [{ id, key, at }]，沒給就跟以前一模一樣
     const staffOut = !!opt.staff && !stillMask;   // 雇員（2026-12-11）：看房間的時候（'anim'）不跟家具一起畫，另一層走動；'mask' 是算誰擋住誰的那一次
@@ -7501,7 +7502,7 @@
     // 魚缸的魚游（2026-12-15）：跟錦鯉同一招——一倍、白天、'mask' 再畫一次，洋紅色那幾顆是看得到的水，魚只畫在那幾顆上；有錦鯉池的話兩個一起放進 koiAnim（multi）
     const tankTs = opt.koi === 'anim' ? placed.filter(t => TANKS[t.key]) : [];
     if (tankTs.length) {
-      const mk = document.createElement('canvas'); render(s, fi, rid, { canvas: mk, z: 1, night: false, koi: 'mask', staff: opt.staff ? 'mask' : undefined, hide: opt.hide, stair: opt.stair, lift: opt.lift }); const mg = mk.getContext('2d');
+      const mk = document.createElement('canvas'); render(s, fi, rid, { canvas: mk, z: 1, night: false, koi: 'mask', staff: opt.staff ? 'mask' : undefined, paint: 1, hide: opt.hide, stair: opt.stair, lift: opt.lift }); const mg = mk.getContext('2d');
       const ta = tankTs.map((t, n0) => { const it = itemFor(t), P = (u, v, zz) => { const [a, b] = it.tf(u, v); return iso(a, b, zz); }, f = X.FURN[t.key], cs = [P(0, 0, 8), P(f.w, 0, 8), P(0, f.h, 8), P(f.w, f.h, 8), P(0, 0, 26), P(f.w, f.h, 26), P(f.w, 0, 26), P(0, f.h, 26)];
         const X0 = Math.max(0, Math.floor(Math.min(...cs.map(c => c[0]))) - 2), Y0 = Math.max(0, Math.floor(Math.min(...cs.map(c => c[1]))) - 2), X1 = Math.min(W, Math.ceil(Math.max(...cs.map(c => c[0]))) + 2), Y1 = Math.min(H, Math.ceil(Math.max(...cs.map(c => c[1]))) + 2), w = X1 - X0, h = Y1 - Y0;
         if (w <= 0 || h <= 0) return null;
@@ -7515,7 +7516,7 @@
     // 櫻花花瓣一直飄（第三批，2026-12-15）：同一招，'mask' 那一次青色那幾顆是花瓣會飄、沒被前面家具擋住的地方
     const petTs = opt.koi === 'anim' ? placed.filter(t => PETALS[t.key]) : [];
     if (petTs.length) {
-      const mk = document.createElement('canvas'); render(s, fi, rid, { canvas: mk, z: 1, night: false, koi: 'mask', staff: opt.staff ? 'mask' : undefined, hide: opt.hide, stair: opt.stair, lift: opt.lift }); const mg = mk.getContext('2d');
+      const mk = document.createElement('canvas'); render(s, fi, rid, { canvas: mk, z: 1, night: false, koi: 'mask', staff: opt.staff ? 'mask' : undefined, paint: 1, hide: opt.hide, stair: opt.stair, lift: opt.lift }); const mg = mk.getContext('2d');
       const pa = petTs.map((t, n0) => { const it = itemFor(t), P = (u, v, zz) => { const [a, b] = it.tf(u, v); return iso(a, b, zz); }, f = X.FURN[t.key], cs = [0, f.w].flatMap(u => [0, f.h].flatMap(v => [P(u, v, 0), P(u, v, 30)]));
         const X0 = Math.max(0, Math.floor(Math.min(...cs.map(c => c[0]))) - 2), Y0 = Math.max(0, Math.floor(Math.min(...cs.map(c => c[1]))) - 2), X1 = Math.min(W, Math.ceil(Math.max(...cs.map(c => c[0]))) + 2), Y1 = Math.min(H, Math.ceil(Math.max(...cs.map(c => c[1]))) + 2), w = X1 - X0, h = Y1 - Y0;
         if (w <= 0 || h <= 0) return null;
@@ -7529,7 +7530,7 @@
     // 金招財貓招手（2026-12-17）：跟櫻花同一招，'mask' 那一次綠色那幾顆是手揮得到、沒被前面家具擋住的地方
     const catTs = opt.koi === 'anim' ? placed.filter(t => CATS[t.key]) : [];
     if (catTs.length) {
-      const mk = document.createElement('canvas'); render(s, fi, rid, { canvas: mk, z: 1, night: false, koi: 'mask', staff: opt.staff ? 'mask' : undefined, hide: opt.hide, stair: opt.stair, lift: opt.lift }); const mg = mk.getContext('2d');
+      const mk = document.createElement('canvas'); render(s, fi, rid, { canvas: mk, z: 1, night: false, koi: 'mask', staff: opt.staff ? 'mask' : undefined, paint: 1, hide: opt.hide, stair: opt.stair, lift: opt.lift }); const mg = mk.getContext('2d');
       const ca = catTs.map((t, n0) => { const it = itemFor(t), P = (u, v, zz) => { const [a, b] = it.tf(u, v); return iso(a, b, zz); }, an = P(.5, .5, 3.6).map(Math.round), X0 = Math.max(0, an[0] - 13), Y0 = Math.max(0, an[1] - 26), w = Math.min(W, an[0] + 2) - X0, h = Math.min(H, an[1] - 6) - Y0;
         if (w <= 0 || h <= 0) return null;
         const d = mg.getImageData(X0, Y0, w, h), m = document.createElement('canvas'); m.width = w; m.height = h; const mx = m.getContext('2d'), md = mx.createImageData(w, h);
