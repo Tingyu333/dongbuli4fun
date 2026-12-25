@@ -5,7 +5,7 @@
 //   減少動態效果（life.calm）：新動作都不開始，被摸只坐著眨眼
 (function (root) {
   const P = root.XiaodaoPets, X = root.XiaodaoRules; if (!P || !P.kit) return;
-  const { ART, rnd, claim, set, mine, edge, leave, glide, dirOf, pathTo, ck } = P.kit, KINDS = ['rub', 'belly', 'off'], HOUR = 3600e3;
+  const { ART, LOP, rnd, claim, set, mine, edge, leave, glide, dirOf, pathTo, ck } = P.kit, KINDS = ['rub', 'belly', 'off'], HOUR = 3600e3;
 
   // ---------- 新的姿勢（格子圖跟 xiaodao-pets.js 同一套字，朝左前；背面的給 dir 2、3）----------
   const T = (A, f) => { const m = new Map(); A.g.forEach((r, y) => [...r].forEach((ch, x) => { if (ch !== '.') m.set(x + ',' + y, [x, y, ch]); })); let L = f([...m.values()].map(q => q.slice())); const x0 = Math.min(0, ...L.map(q => q[0])), y0 = Math.min(0, ...L.map(q => q[1])), W = Math.max(...L.map(q => q[0])) - x0 + 1, H = Math.max(...L.map(q => q[1])) - y0 + 1, g = Array.from({ length: H }, () => Array(W).fill('.')); L.forEach(([x, y, ch]) => { g[y - y0][x - x0] = ch; }); return { cx: A.cx - x0, y: A.y, g: g.map(r => r.join('')) }; };   // 從現有的圖改：每顆 [x, y, 字]，後面的蓋掉前面的
@@ -20,16 +20,22 @@
   C.knead1 = T(C.sit, L => move(body(L), head, 0, 1).concat([[2, 11, 'C'], [2, 12, 'P'], [1, 12, 'P'], [4, 12, 'C'], [4, 13, 'C'], [4, 14, 'P'], [3, 14, 'P'], [5, 14, 'P']]));
   C.wash0 = T(C.sitback, L => move(L, q => q[1] < 7, -1, 1)); C.wash1 = T(C.sitback, L => move(L, q => q[1] < 7, -2, 2).concat([[1, 7, 'B'], [0, 8, 'B']]));   // 背面舔肩膀：頭歪過去、往下點
   C.stare0 = C.sitback; C.stare1 = T(C.sitback, L => cut(L, [[6, 0]]).concat([[7, 0, 'E']]));   // 耳朵動一下
+  // 兔子的背面（屁股對人）：兩隻耳朵的後面、一顆圓圓的白尾巴，沒有眼睛；給 dir 2、3
+  P.KIND.pr1.c.R = '#b3a294'; P.KIND.pr2.c.R = '#8d8791';   // R：尾巴外面那一圈，白尾巴才看得出是一顆球
+  ART.rabbit.butt = { cx: 6, y: 0, g: ['..EE.EE......', '..EE.EE......', '..EE.EE......', '..EE.EE......', '..EE.EE......', '.HHHHHHH.....', '.HHHHHHHH....', '.HHHHHHHBB...', 'BBBRRRBBBBB..', 'BBRTTTRBBBBB.', 'BRTTTTTRBBBB.', 'BRTTTTTRBBBB.', 'BBRTTTRBBBBB.', '.PPRRRBBPPP..'].map((r, n) => n < 8 ? r : r.replace(/^(B+|\.PP)(R.*R)(B+)/, (m, a, b, c) => a + c.slice(0, 2) + b + c.slice(2))) };
+  LOP.butt = { rm: 1, add: [2, 3, 4, 5, 6].map(x => [x, -9, 'H']).concat([[0, -8], [-1, -7], [0, -7], [-1, -6], [0, -6], [-1, -5], [0, -5], [-1, -4], [8, -8], [9, -8], [8, -7], [9, -7], [8, -6], [9, -6], [8, -5], [9, -5], [9, -4]].map(([x, y]) => [x, y, 'E'])) };
   const paw = (A, x, y0, tip) => T(A, L => L.filter(q => !(q[0] <= x && q[1] >= y0)).concat(tip));
-  ART.shiba.paw0 = paw(ART.shiba.sit, 4, 13, [[4, 13, 'C'], [3, 12, 'C'], [2, 12, 'C'], [1, 12, 'C'], [2, 11, 'C'], [1, 11, 'C'], [0, 11, 'P'], [-1, 11, 'P'], [0, 12, 'P'], [-1, 12, 'P'], [3, 16, 'P'], [3, 13, 'C'], [4, 14, 'P'], [4, 15, 'P'], [4, 16, 'P']]);
-  ART.shiba.paw1 = paw(ART.shiba.sit, 4, 13, [[4, 13, 'C'], [3, 12, 'C'], [2, 11, 'C'], [1, 11, 'C'], [2, 10, 'C'], [1, 10, 'C'], [0, 10, 'P'], [-1, 10, 'P'], [0, 9, 'P'], [-1, 9, 'P'], [3, 16, 'P'], [3, 13, 'C'], [4, 14, 'P'], [4, 15, 'P'], [4, 16, 'P']]);
+  // 搭手：手臂用身體的顏色（白手才不會跟白胸口糊在一起），手抬到小人膝蓋上，一上一下輕輕拍
+  const reach = (x, y, n) => [[x, y], [x - 1, y], [x - 1, y - 1], [x - 2, y - 1], [x - 3, y - 1], [x - 3, y - 2], [x - 4, y - 2], [x - 5, y - 2 - n], [x - 5, y - 3 - n], [x - 6, y - 3 - n]].map(([a, b]) => [a, b, 'B']).concat([[x - 7, y - 3 - n, 'P'], [x - 8, y - 3 - n, 'P'], [x - 7, y - 4 - n, 'P'], [x - 8, y - 4 - n, 'P'], [x - 6, y - 4 - n, 'P']]);
+  const low = (x, y, n) => [[x, y], [x - 1, y], [x - 1, y - 1], [x - 2, y - 1], [x - 2, y], [x - 3, y - 1], [x - 3, y], [x - 4, y - n], [x - 4, y - 1], [x - 5, y - n], [x - 5, y - 1]].map(([a, b]) => [a, b, 'B']).concat([[x - 6, y - n, 'P'], [x - 7, y - n, 'P'], [x - 6, y - 1 - n, 'P'], [x - 7, y - 1 - n, 'P']]);   // 小人在前面（背對鏡頭）：膝蓋在畫面上比較低，手平平伸過去
   const tl = n => ART.mutt.sitTails[n].flatMap(([x, y], i, a) => i < a.length - 1 ? [[x, y + 17, 'T'], [x + 1, y + 17, 'T']] : [[x, y + 17, 'T']]);
-  [0, 1].forEach(n => { const y = 13 - n; ART.mutt['paw' + n] = paw(ART.mutt.sit, 6, 14, [[4, y, 'C'], [3, y, 'C'], [2, y, 'C'], [3, y - 1, 'C'], [2, y - 1, 'C'], [1, y, 'P'], [0, y, 'P'], [1, y - 1, 'P'], [0, y - 1, 'P'], [6, 14, 'P'], [6, 15, 'P'], [6, 16, 'P'], [6, 17, 'P'], [5, 17, 'P']].concat(tl(n * 2))); });
+  [[reach, 'paw'], [low, 'pawb']].forEach(([to, nm]) => [0, 1].forEach(n => { ART.shiba[nm + n] = paw(ART.shiba.sit, 4, 13, [[4, 13, 'C'], [3, 13, 'C'], [4, 14, 'P'], [4, 15, 'P'], [4, 16, 'P'], [3, 16, 'P']].concat(to(4, 12, n)));
+    ART.mutt[nm + n] = paw(ART.mutt.sit, 6, 14, [[6, 14, 'P'], [6, 15, 'P'], [6, 16, 'P'], [6, 17, 'P'], [5, 17, 'P']].concat(to(5, 13, n), tl(n * 2))); }));
 
   // ---------- 貓可以跳上去的椅子：坐面多高（從家具零件量的）；椅背朝鏡頭的不跳，跳上去也看不到 ----------
-  const SEAT = { sofa1: 8, table4: 11.5, table13: 11, table3: 9.4, table16: 8.6, zs2: 8.4, cny4: 8.8, xmas18: 9.2, sofa2: 8, sofa11: 8.8, sofa3: 8, nd2: 8, cd2: 9, qixi19: 8, sofa10: 8.8, bf1: 10, sofa4: 8, sofa5: 8 }, US = { sofa2: [1], sofa11: [1], sofa3: [.95, 2.05], nd2: [.95, 2.05], cd2: [.95, 2.05], qixi19: [.95, 2.05], sofa10: [1.05, 2, 2.95], bf1: [1.05, 2, 2.95], sofa4: [1.08, 2.5, 3.92], sofa5: [1.08, 2.4] };
+  const SEAT = { sofa1: 8, table4: 11.5, table13: 11, table3: 9.4, table16: 8.6, zs2: 8.4, cny4: 8.8, xmas18: 9.2, sofa2: 8, sofa11: 8.8, sofa3: 8, nd2: 8, cd2: 9, qixi19: 8, sofa10: 8.8, bf1: 10, sofa4: 8, sofa5: 8, valentine2: [11.6, 8, 11.6], valentine1: 9.4 }, US = { sofa2: [1], sofa11: [1], sofa3: [.95, 2.05], nd2: [.95, 2.05], cd2: [.95, 2.05], qixi19: [.95, 2.05], sofa10: [1.05, 2, 2.95], bf1: [1.05, 2, 2.95], sofa4: [1.08, 2.5, 3.92], sofa5: [1.08, 2.4], valentine2: [1.02, 2, 2.98], valentine1: r => [r ? 3.24 : .76] }, UV = { valentine1: 1.9 };   // 三人絨布沙發兩邊鼓、中間凹；半圓卡座趴在側邊的坐墊上（看得到的那邊，桌子在中間）
   const tfOf = (t, f, r) => { const [x0, y0] = t.at; return [(u, v) => [x0 + u, y0 + v], null, null, (u, v) => [x0 + v, y0 + (f.w - u)]][r]; }, rotOf = t => X.FURN[t.key].kind === 'one' ? 0 : (t.rot | 0) & 3;
-  const napsOf = t => { const z = SEAT[t.key], f = X.FURN[t.key], r = f && rotOf(t); if (!z || !f || r === 1 || r === 2) return []; const tf = tfOf(t, f, r), v = f.h > 1 ? 1.1 : .56; return (US[t.key] || [.5]).map((u, n) => { const [i, j] = tf(u, v); return { id: t.id + ':nap' + n, u, v, i, j, z, tf, f, r, t }; }); };
+  const napsOf = t => { const z = SEAT[t.key], f = X.FURN[t.key], r = f && rotOf(t); if (!z || !f || r === 1 || r === 2) return []; const tf = tfOf(t, f, r), v = UV[t.key] || (f.h > 1 ? 1.1 : .56), us = US[t.key] || [.5]; return (typeof us === 'function' ? us(r) : us).map((u, n) => { const [i, j] = tf(u, v); return { id: t.id + ':nap' + n, u, v, i, j, z: z[n] || z, tf, f, r, t }; }); };
   // 給 crew()：這一間能跳的位子。ent 從看得到的那兩面上去
   function naps(placed, free) { return placed.flatMap(t => napsOf(t).map(q => { const cell = (u, v) => q.tf(u, v).map(Math.floor), side = q.r ? -.5 : q.f.w + .5, ent = [cell(q.u, (t.key === 'sofa5' ? 2 : q.f.h) + .5), cell(q.u - 1, (t.key === 'sofa5' ? 2 : q.f.h) + .5), cell(q.u + 1, (t.key === 'sofa5' ? 2 : q.f.h) + .5), cell(side, .5), cell(side, 1.5)].filter(([a, b], n, L) => free(a, b) && L.findIndex(e => e[0] === a && e[1] === b) === n); return ent.length ? { id: q.id, lock: q.id, fid: t.id, kind: 'plat', nap: 1, for: 'cat', i: q.i, j: q.j, z: q.z, ent } : null; }).filter(Boolean)); }
   const fronts = t => napsOf(t).map(q => [q.id, [q.u, q.v, .3, q.z, q.z + 14]]);   // xiaodao-iso.js 算「椅子自己的扶手有沒有擋住牠」
@@ -98,7 +104,7 @@
     if (m.k === 'off') { if (m.t < 1.5) return true; if (m.t < 2) { w.act = 'stand'; return true; } let_go(p, .5); if (!p || !walk(w, 'wash', away(w, p), { far: 6 })) { if (p && m.t < 3) return true; m.k = 'wash'; there(w); } return true; }
     if (m.k === 'wash' || m.k === 'stare') { if (m.t > m.T) { m.by = null; done(w); } return true; }
     if (m.k === 'paw') { if (m.t > 2.2 && on) w.act = 'paw'; if (!on) { calmDown(w); set(w, 'happy', 2); return false; } return true; }
-    if (m.k === 'butt') { if (m.t > 1.9) { w.act = 'sit'; w.dir = p ? dirOf(w.i - p.i, w.j - p.j) : w.dir; } if (on) m.end = m.t; else if (m.t - (m.end || 0) > 2.5) done(w); return true; }
+    if (m.k === 'butt') { if (m.t > 1.9) { w.act = 'sit'; if (p && w.dir < 2) w.dir = side(w, p) ? 3 : 2; } if (on) m.end = m.t; else if (m.t - (m.end || 0) > 2.5) done(w); return true; }
     if (m.k === 'near') { if (!p || !folks(w).includes(p) || p.path.length || p.mv || !['tea', 'phone'].includes(p.act)) { done(w); return true; }
       if (!m.seen && m.t > m.T) { m.seen = m.t; p.glance = 2.2; if (!p.seat && p.dir < 2) p.dir = side(p, w); }   // 小人低頭看牠一眼
       if (m.seen && m.t > m.seen + 1.1) { if (!walk(w, 'wash', away(w, p, 3), { far: 8 })) { m.k = 'wash'; there(w); } } return true; }
@@ -109,9 +115,9 @@
     if (a === 'knead') return { act: 'knead' + Math.floor(q / .34) % 2, f: 0, dir: d2 }; if (a === 'stare') return { act: q % 2.9 < .16 || q % 7 > 3.5 && q % 7 < 3.66 ? 'stare1' : 'stare0', f: 0, dir: w.dir };
     if (a === 'wash') { const f = q % 3.4 < 2.5 ? Math.floor(q * 3) % 2 : 0; return w.dir > 1 ? { act: 'wash' + f, f: 0, dir: w.dir } : { act: 'lick', f, dir: w.dir }; }
     if (a === 'roll') { const t = m.t; return { act: t > 3.35 && t < 4.3 ? Math.floor((t - 3.35) / .16) % 2 ? 'rollk' : 'swat' : t >= 4.3 ? 'rollk' : Math.floor(t / .52) % 2 ? 'roll1' : 'roll0', f: 0, dir: d2 }; }
-    if (a === 'paw') return { act: 'paw' + (m.t % 1.5 < .75 ? 0 : 1), f: 0, dir: d2 };
+    if (a === 'paw') return { act: (m.by && m.by.dir > 1 ? 'pawb' : 'paw') + (m.t % 1.5 < .75 ? 0 : 1), f: 0, dir: d2 };
     if (m.k === 'rub') { if (m.t < .3) return { act: 'sit', f: 0, dir: d2 }; const p = m.by, T2 = p && p.act === 'pet' ? p.T % 2.6 : 9, up = T2 > .3 && T2 < .72 || T2 > .98 && T2 < 1.6; return { act: up ? 'rub1' : 'rub0', f: 0, dir: d2 }; }
-    if (m.k === 'butt' && m.t > 1.9) return { act: 'sit', f: w.dir < 2 && Math.floor(q * 3) % 2 ? 1 : 0, dir: w.dir };
+    if (m.k === 'butt' && m.t > 1.9) return { act: 'butt', f: 0, dir: w.dir > 1 ? w.dir : 3 };
     return null; }
   const onSeat = (pets, fid) => (pets || []).some(p => p.spot && p.spot.nap && p.spot.fid === fid);
 

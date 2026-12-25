@@ -729,6 +729,8 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       cells.forEach((c, k) => { if (HEAD[c.part] || c.part === 'acc' && c.y < ty(T0) - 1) { m.push(c); cells.delete(k); } }); m.forEach(c => { if (!plush && c.y < nk) c.x += flip ? 1 : -1; c.y += n; cells.set(key(c.x, c.y), c); }); }
     // 欠身：整顆頭往下一顆、往前一顆（垂下來的長髮只往下），眼睛看下面一點
     function nod(fx = 0) { const m = [], nk = ty(NECK) + D; cells.forEach((c, k) => { if (HEAD[c.part] || c.part === 'neck0' || plush && c.part === 'deck' && c.y < ty(12) || c.part === 'acc' && c.y < ty(T0) - 1) { m.push(c); cells.delete(k); } }); m.forEach(c => { if (!plush && !fx && c.y < nk) c.x += flip ? 1 : -1; c.y += 1; if (plush && c.part === 'deck') c.y -= 1; cells.set(key(c.x, c.y), c); }); }
+    // 看旁邊地上的貓：整顆頭歪過去兩顆、低兩顆，眼睛也往那邊挪一顆
+    function peer() { nod(); if (!plush) nod(); if (!front || plush) return; const m = flip ? 1 : -1, L = []; EA.forEach(c => { for (let y = FA.top; y <= FA.low; y++) { const e = at(X(c - 8) + m * 2, ty(y) + D + 2); if (e && e.part === 'face') L.push([e, e.c]); } }); const T = L.map(([e, c]) => [at(e.x + m, e.y), c]).filter(q => q[0] && q[0].part === 'face'); if (T.length < L.length) return; L.forEach(([e]) => { e.c = K.b; }); T.forEach(([e, c]) => { e.c = c; }); }
     // 抱拳：四顆寬、三顆高的一顆拳頭，外面一圈深色，中間斜斜一條是包在外面那隻手的指頭
     function fist(y) { const pw = plush || C.hand, B = pw ? HANDC : K.b, ol = pw ? sh(HANDC, -.5) : mix(K.o, '#3a1c16', .45), Q = { o: ol, b: B, l: pw ? sh(B, .16) : K.l, k: pw ? sh(B, -.18) : K.k, d: pw ? sh(B, -.32) : mix(K.k, K.o, .75) };
       (plush ? ['.ooo..', 'olbbo.', 'odddbo', 'olbbko', '.oooo.'] : ['.oooo.', 'olbdbo', 'olbdbo', 'obbdko', '.oooo.']).forEach((row, v) => [...row].forEach((ch, u) => { if (ch !== '.' && (plush || ch !== 'o' || at(X(u - 7), Y(y - 1 + v)))) set(X(u - (plush ? 3 : 7)), Y((plush ? 1 + (f === 1 ? -1 : y) : y - 1) + v), 'hand' + far, Q[ch], 1, ol); })); }
@@ -737,11 +739,11 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
     if (act === 'wave') { const s = [0, 1, -1][f % 3];
       arm(near, [[4, 1, 0, 1], [5, 1, 0, 1], [6, 1, 0, 1], [7, 0, 0, 1], [7, -1, 1, 0], [7, -2, 1, 0], [7, -3, 1, 0], [7 + (s > 0 ? 1 : 0), -4, 1, 0], [7 + (s > 0 ? 1 : 0), -5, 1, 0]],
         [[7, -6], [8, -6], [7, -7], [8, -7], [9, -7], [7, -8], [8, -8], [9, -8], [8, -9]].map(([a, b]) => [a + (s > 0 ? 2 : s < 0 ? -1 : 0), b]).concat(s < 0 ? [[6, -6]] : [])); }
-    if (act === 'tea') { if (o.look) nod(); const up = f === 3 ? 2 : f === 2 ? 1 : 0;
+    if (act === 'tea') { if (o.look) peer(); const up = f === 3 ? 2 : f === 2 ? 1 : 0;
       const P = [[...DOWN, [-6, 5, 0, 1], [-7, 5, 0, 1], [-7, 5, 0, 1], [-8, 5, 0, 1]], [...DOWN, [-6, 4, 0, 1], [-7, 3, 0, 1], [-7, 2, -1, 0], [-7, 1, -1, 0]], [...DOWN, [-6, 3, 0, 1], [-6, 2, -1, 0], [-6, 1, -1, 0], [-6, 0, -1, 0]]][up], M = [[-11, 2], [-9, -2], [-6, -4]][up];
       if (up === 2) shut();
       arm(far, P, [], [M[0] + 1, M[1] + 5]); prop(['.ttt', '.www', 'cwww', '.www'], M[0], M[1] - 1 + bk, { w: PROP.cup, t: PROP.tea, c: '#a59a8c' }); [[4, 1], [4, 2], [3, 3], [4, 3], [2, 3]].forEach(([a, b]) => set(X(M[0] + a), Y(M[1] + b + bk), 'hand' + far, HANDC)); if (up < 2) { glow(M[0] + (up ? 2 : 1 + f), M[1] - 2 + bk - 1, '#ffffffb0'); glow(M[0] + 2 - (up ? 0 : f), M[1] - 3 + bk - 1, '#ffffff90'); if (!up) glow(M[0] + 1 + f, M[1] - 5 + bk - 1, '#ffffff60'); } }
-    if (act === 'phone') { if (o.look) nod(); else bow(); const a = [...DOWN, [-6, 4, 0, 1], [-7, 3, 0, 1], [-7, 3, 0, 1], [-8, 3, 0, 1]]; arm(far, a, [], [-8, 4]);
+    if (act === 'phone') { if (o.look) peer(); else bow(); const a = [...DOWN, [-6, 4, 0, 1], [-7, 3, 0, 1], [-7, 3, 0, 1], [-8, 3, 0, 1]]; arm(far, a, [], [-8, 4]);
       if (front) { prop(['kss', 'kss', 'kss', 'kss', 'kkk'], -10, -2, { k: PROP.case, s: '#9fd4f0' }, '#2f333c'); for (let v = 0; v < 4; v++) for (let u = 0; u < 2; u++) glow(-9 + u, -2 + v, v === (f ? 0 : 2) ? '#ffffff' : v === (f ? 2 : 0) ? '#6fb4dc' : '#a9dcf4', 1); hand2(-10, 2); glow(-8, f ? 0 : 1, HANDC); }
       else { prop(['kss', 'kss', 'kss', 'kss', 'kkk'], -9, -3, { k: PROP.case, s: '#9fd4f0' }, '#2f333c'); for (let v = 0; v < 4; v++) for (let u = 0; u < 2; u++) glow(-8 + u, -3 + v, v === (f ? 0 : 2) ? '#ffffff' : '#a9dcf4', 1); hand2(-9, 1); } }
     if (act === 'yawn') { shut();   // 先張嘴，手再慢慢舉起來擋在嘴巴下面（嘴巴還看得到，才不像擤鼻涕）

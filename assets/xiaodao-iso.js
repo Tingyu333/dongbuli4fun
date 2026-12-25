@@ -8153,6 +8153,7 @@
       const fo = S.frameOf(w), px = S.pixels(w.key, w.c, fo), pc = packed(px, A.night); for (let k = 0; k < px.length; k++) { const X1 = a + px[k][0], Y1 = b + px[k][1]; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) continue; const n = Y1 * W + X1; if (!hid(n)) buf[n] = pc[k]; }
       [[fo.zz, 2, 38], [fo.zz2, 5, 33]].forEach(([zz, ox, oy]) => { if (zz != null) S.ZZ.forEach(([u, v]) => { const X1 = a + ox + u + (zz >> 2), Y1 = b - oy - zz + v; if (X1 >= 0 && Y1 >= 0 && X1 < W && Y1 < H) buf[Y1 * W + X1] = pack('#e8ecf6'); }); });   // 打哈欠：頭上連續飄兩個白色 z（4 × 4）
     });
+    list.forEach(({ w, a, b }) => { if (w.act === 'paw' && w.md && w.md.by) petPaint(A, PT, w, a, b, true); });
     A.shown = list.filter(o => !o.w.still).map(o => Object.assign(o, { hx: o.a, hy: o.b - (o.w.pet ? 20 : o.w.me && o.w.bed ? 16 : 36) }));
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
     const rects = A.prev.concat(cur); rects.forEach(([x0, y0, ww, hh]) => ctx.drawImage(A.base, x0 * z, y0 * z, ww * z, hh * z, x0 * z, y0 * z, ww * z, hh * z));
@@ -8164,7 +8165,7 @@
   }
   // 畫一隻寵物（或店貓、小鳥）：跟雇員同一張遮擋表；在自己的家具上（平台、貓窩、狗屋門口、碗旁邊）不被那件擋，平台上的只被貓跳台自己前面的零件擋
   const PET_SH = (() => { const o = []; for (let v = -1; v <= 1; v++) for (let u = -7; u <= 7; u++) if (u * u / 49 + v * v / 2 <= 1) o.push([u, v]); return o; })();
-  function petPaint(A, PT, w, a, b) {
+  function petPaint(A, PT, w, a, b, over) {   // over：狗搭在小人膝蓋上的那隻手，人畫完再補一次（2026-12-25）
     const { W, H, ids, boxes, buf } = A, z0 = w.z, sb = { x0: w.i - .25, x1: w.i + .25, y0: w.j - .25, y1: w.j + .25, z0, z1: z0 + 14 }, memo = new Map(), own = w.still ? w.t.id : w.spot ? w.spot.fid : null, fr = !A.front ? null : w.still ? A.front.get(own + ':cat') : w.spot && w.spot.kind === 'plat' && !w.move ? A.front.get(w.spot.nap ? w.spot.id : own) : null;
     const hid = n => { const id = ids[n]; if (!id) return false; const bx = boxes[id]; if (own && bx && bx.fid === own) return !!(fr && fr.has(n)); let v = memo.get(id); if (v == null) { v = bx === 'front' || !!(bx && behind(sb, bx)); memo.set(id, v); } return v; };
     const fo = w.still ? null : PT.frameOf(w, a), px = w.still ? stillPixels(w.t.key, w.t.c, PT.stillFrame(w)) : PT.pixels(w.key, fo), pc = packed(px, A.night), up = fo && fo.up || 0; let rise = fo && fo.rise || 0;
@@ -8175,8 +8176,8 @@
     const wall = (X1, Y1) => { const dx = (X1 - a) / TW, at = D.axis === 'i' ? w.i + dx : w.j - dx; const q = (X1 + .5 - OX0) / TW, lat = D.axis === 'i' ? D.plane - q : D.plane + q, zz = OY0 + (D.plane + lat) * TH - (Y1 + .5); 
       if (at >= D.plane) return low > 2 && zz > top + 1 && lat > D.hole[0][0] - .1 && lat < D.hole[0][1] + .1;   // 還在外面的部分：照畫，只是高過門洞上緣的（尾巴尖）不畫在門上面的牆上
       return !D.hole.some(([p0, p1, z0, z1]) => lat >= p0 && lat <= p1 && zz >= z0 && zz <= z1); };
-    if (!w.still && !(w.z > 0) && fo.act !== 'peek' && !D) PET_SH.forEach(([u, v]) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (!buf[n] && !hid(n)) buf[n] = SHADOW_C; });
-    for (let k = 0; k < px.length; k++) { const y0 = px[k][1]; if (rise && y0 + rise > 1 || low && y0 < -1 && y0 + low > -2) continue; const X1 = a + px[k][0], Y1 = b + y0 - up + rise + (low && y0 < -1 ? low : 0); if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H || D && wall(X1, Y1)) continue; const n = Y1 * W + X1; if (!hid(n)) buf[n] = pc[k]; }
+    if (!over && !w.still && !(w.z > 0) && fo.act !== 'peek' && !D) PET_SH.forEach(([u, v]) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (!buf[n] && !hid(n)) buf[n] = SHADOW_C; });
+    for (let k = 0; k < px.length; k++) { const y0 = px[k][1]; if (over && !((fo.dir % 3 ? px[k][0] : -px[k][0]) > 6 && y0 > -13 && y0 < (fo.act[3] === 'b' ? -1 : -5))) continue; if (rise && y0 + rise > 1 || low && y0 < -1 && y0 + low > -2) continue; const X1 = a + px[k][0], Y1 = b + y0 - up + rise + (low && y0 < -1 ? low : 0); if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H || D && wall(X1, Y1)) continue; const n = Y1 * W + X1; if (!hid(n)) buf[n] = pc[k]; }
   }
   // 點到哪一位雇員（從前面的找起）：回 { w, a, b }（腳底在畫布上的位置，一倍）
   function staffHit(A, px, py) { const L = (A.shown || []).slice().reverse(); return L.find(({ w, a, b }) => w.me && w.bed ? px >= a - 34 && px <= a + 34 && py >= b - 22 && py <= b + 22 && Math.abs((w.bed.dir === 0 || w.bed.dir === 2 ? -1 : 1) * (px - a) / 2 - (py - b)) < 12 : w.pet ? px >= a - 10 && px <= a + 10 && py >= b - 18 && py <= b + 3 : px >= a - 7 && px <= a + 7 && py >= b - 34 && py <= b + 2) || null; }
