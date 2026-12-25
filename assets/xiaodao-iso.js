@@ -1657,6 +1657,16 @@
     const W3 = [[8, sw], [5, c === 0 ? '#c98a8a' : '#ead9bd'], [3, '#d8b05c']]; W3.forEach(([rx, col], n) => { for (let y = -(rx >> 1); y <= rx >> 1; y++) for (let x = -rx; x <= rx; x++) { const d = Math.abs(x) + Math.abs(y) * 2; if (d > rx || n === 0 && (x === rx || x === -rx)) continue; put(x - 1, -9 - n + y, d > rx - 1.5 ? (y < 0 ? sh(col, .28) : sh(col, -.16)) : (x + y * 3 + 30) % 7 === 0 ? sh(col, -.1) : col); } });   // 三層包裝：一層比一層小、顏色都不同
     [[-2, -13, '#c29470'], [-1, -13, '#8a5a3c'], [0, -13, '#8a5a3c'], [-3, -12, '#a87850'], [-2, -12, '#8a5a3c'], [-1, -12, '#74492f'], [0, -12, '#74492f'], [1, -12, '#5f4033'], [-2, -11, '#5f4033'], [-1, -11, '#5f4033'], [0, -11, '#5f4033']].forEach(([x, y, q]) => put(x, y, q));
     const rb = c === 1 ? '#d8a9a4' : '#a4485c'; [[5, -8], [6, -7], [7, -7], [8, -6], [9, -5], [9, -4], [8, -3], [9, -2]].forEach(([x, y], i) => { put(x, y, rb); put(x, y + 1, sh(rb, -.2)); }); }
+  function dialPhone(put0, sw, c) {   // 轉盤電話
+    const M = new Map(), put = (x, y, q) => M.set(x + ',' + y, [x, y, q]), wd = ['#5e3f2c', '#7a5238', '#94694a', '#b08560'], ol = '#4a3226';
+    [[-1, 0, 2], [-2, 0, 2], [-3, 1, 2], [-4, 1, 2], [-5, 2, 1], [1, 0, 1], [2, 0, 1], [3, 1, 0], [4, 1, 0], [5, 2, 0], [0, 1, 1], [0, 2, 1], [0, 3, 1], [1, 3, 0]].forEach(([x, y, q]) => { put(x, y, wd[q]); put(x, y - 1, wd[Math.min(3, q + 1)]); });   // 三隻爪腳
+    for (let y = -13; y < 0; y++) { put(-1, y, wd[3]); put(0, y, wd[1]); } [-9, -4].forEach(y => { for (let x = -2; x <= 1; x++) put(x, y, wd[x < 0 ? 3 : 0]); });   // 一根細中柱、兩圈車出來的節
+    putDisc(put, -14, 8, x => wd[x < -3 ? 1 : 0]); putDisc(put, -15, 8, (x, y) => (x / 8.4) ** 2 + (y / 4.2) ** 2 > .78 ? wd[3] : wd[2]); [[-5, 1], [-3, 2], [0, 2], [3, 2], [5, 1]].forEach(([x, y]) => put(x, -15 + y, '#f3ead8'));   // 圓桌面、一塊小墊布露出來的邊
+    const lt = sh(sw, c ? .3 : .5), md = sw, dk = sh(sw, -.2), dd = sh(sw, c === 0 ? -.36 : -.26);
+    ['..mmmmmmmmm..', '.lmmwkwkwmmd.', '.lmwkkkkkwmd.', 'lmmkkhhhkkmmd', 'lmmwkhhhkwmmd', 'lmmkkkkkkkmmd', 'mmmmwkwkwmmdd', 'ddddddddddddd'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 6, j - 22, ch === 'l' ? lt : ch === 'm' ? md : ch === 'd' ? dk : ch === 'w' ? '#ffffff' : ch === 'h' ? (i < 6 ? lt : md) : '#4a566c'); }));   // 圓轉盤：外圈一圈白點、中間一塊機身的顏色
+    ['.lllllllllllll.', 'lmmmmmmmmmmmmmd', 'mmmdd.....ddmmd', 'mmmd.......dmmd', '.dd.........dd.'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 7, j - 26, ch === 'l' ? lt : ch === 'm' ? md : dk); }));   // 話筒橫放
+    [[-8, -21], [-7, -20], [-8, -19], [-7, -18], [-8, -17], [-7, -16]].forEach(([x, y]) => put(x, y, dd));   // 捲線
+    const po = c === 0 ? '#8e7450' : ol; M.forEach(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([p, q]) => { if (!M.has((x + p) + ',' + (y + q))) put0(x + p, y + q, y < -15 ? po : ol); })); M.forEach(([x, y, q]) => put0(x, y, q)); }
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
     valentine3: { n: 8, sec: .225, list: P => GRAMO.map((g, i) => { const q = sculptAt(P, 'valentine3', g, p => p.rec); return q && [q[0], q[1], GRAMO.map((_, n) => n === i ? '#c4d0e4' : '#3f4a5e')]; }).filter(Boolean) } }, ANIM_KEY = '#01ff7f', ANIM_PX = new Map();
@@ -5846,6 +5856,10 @@
       }
       case 'valentine10': {   // 義理巧克力（1×1）：兩落影印紙當台子（邊上一張一張的細線、最上面那張歪一點），紙上攤開三層包裝，一層比一層小，中間一顆小小的巧克力，旁邊一條拆下來的緞帶
         FN(.5, .5, 0, 16, (x, a, b2) => bufO(x, Math.round(a), Math.round(b2), put => dutyChoc(put, f.colors[c].sw, c), '#9a9080'));
+        break;
+      }
+      case 'valentine14': {   // 轉盤電話（1×1）：一根細中柱的小圓几（不要像椅子），上面一台轉盤電話（話筒橫放、轉盤一圈白點、一小段捲線）；故意不會動、不會亮
+        FN(.5, .5, 0, 28, (x, a, b2) => bufO(x, Math.round(a), Math.round(b2), put => dialPhone(put, f.colors[c].sw, c), null));
         break;
       }
       case 'valentine18': {   // 玫瑰滾邊大地毯（4×3，地板層）：素面絨布底、往內兩圈滾邊（外粗內細），四個角各一朵玫瑰壓在內圈的轉角上、配兩片葉子；中間留素面，家具擺上去才不亂。花照地毯的斜度一顆一顆反推，葉子太細會散，用畫面上固定的小圖
