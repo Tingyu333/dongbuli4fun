@@ -30,14 +30,14 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261225v"></script>
-    <script src="assets/xiaodao-nature.js?v=20261225b"></script>
+    <script src="assets/xiaodao-rules.js?v=20261225w"></script>
+    <script src="assets/xiaodao-nature.js?v=20261225e"></script>
     <script src="assets/xiaodao-draw.js?v=20261225b"></script>
     <script src="assets/xiaodao-fx.js?v=20261225b"></script>
-    <script src="assets/xiaodao-room.js?v=20261225v"></script>
+    <script src="assets/xiaodao-room.js?v=20261225w"></script>
     <script src="assets/xiaodao-staff.js?v=20261224b"></script>
     <script src="assets/xiaodao-pets.js?v=20261223a"></script>
-    <script src="assets/xiaodao-iso.js?v=20261225v"></script>
+    <script src="assets/xiaodao-iso.js?v=20261225w"></script>
     <script src="assets/xiaodao-share.js?v=20261222f"></script>
     <script src="assets/xiaodao-door.js?v=20261226a"></script>
     <script src="assets/xiaodao-card.js?v=20261217o"></script>
@@ -989,11 +989,12 @@
         const NATURE2_ON = NATURE_ON && (PREVIEW || BETA);   // 雨絲、霧、雲影、換季那天的一句話、比較省的下雪（2026-12-24）：還沒上線，只有試玩看得到。使用者說「上線」改成 NATURE_ON。關著的時候雨天、霧天只有天色變暗，跟以前一顆不差
         // 家門口過年（2026-12-24，還沒上線）：春聯、燈籠、金桔、鞭炮，除夕前兩週到元宵自動出現（檔期照新春家具），不用買、不進存檔、後端不用改；畫法和字在 assets/xiaodao-newyear.js，檔期內才載
         //   要看：?preview&newyear&day=2027-02-05；使用者說「上線」改成 true，要下架改回 false
-        const NEWYEAR_ON = PREVIEW && /[?&]newyear\b/.test(location.search), NEWYEAR_VER = '20261225d';
+        const NEWYEAR_ON = PREVIEW && /[?&]newyear\b/.test(location.search), NEWYEAR_VER = '20261225e';
         let NAT_AT = null;   // 試玩假裝是哪一天（&season= 節慶、&day=），平常 null＝今天
         const CLOTH2_ON = PREVIEW || BETA;   // 第二批衣服 20 款（2026-12-23 接進來，rules 裡 cloth2: 1）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 CLOTH2_OPEN 一起改
         if (!CLOTH2_ON) X.CLOTH_KEYS.forEach(k => { if (X.CLOTH[k].cloth2) X.CLOTH[k].closed = 1; });
         const clothShow = f => (CLOTH2_ON || !f.cloth2) && seasonShow(f.season, f);   // 商店看得到哪些衣服（季節限定只有檔期出現）
+        window.XIAODAO_ANIMFIX = PREVIEW || BETA;   // 魚缸的魚、櫻花、金招財貓又會動（2026-12-25）：還沒上線，使用者說「上線」改 true
         window.XIAODAO_BEDFIX = PREVIEW || BETA;   // 床頭靠鏡頭時被子不會被白床墊蓋住（2026-12-24，六種床）：還沒上線，使用者說「上線」改 true
         const MIRROR_ON = (PREVIEW || BETA) && !!X.LOOK;   // 小人「照鏡子」（2026-12-24，規則 LOOK、MIRROR_KEYS，畫面 assets/xiaodao-mirror.js）：還沒上線，只有試玩看得到。後端 Code.gs 的 MIRROR_OPEN 要先開、確定部署好了，這裡再改 `!!X.LOOK`
         let mirOn = false, mirQuiet = false, mirDirty = false, mirT = 0, mirBad = false, mirP = null;   // 鏡子開著沒、鏡子裡按的（不跳原本的紙條、不重畫房間）、關掉以後要不要重畫、換樣子停手 0.8 秒才送、連不到後端
@@ -1017,7 +1018,7 @@
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
         // 夜市（2026-12-22，第七個設施，企劃 docs/plans/jiayuan/eastland/yeshi.md）：還沒開放；要開放跟後端 Code.gs 的 YESHI_OPEN 一起改 true（度假村要先開或一起開，條件是度假村第三階）。
         //   ?preview、?beta 看得到。走進去逛的街是 assets/xiaodao-yeshi.js，點「逛夜市」才載
-        const YESHI_OPEN = false, YESHI_VER = '20261225c';
+        const YESHI_OPEN = false, YESHI_VER = '20261225e';
         const YESHI_ON = YESHI_OPEN || PREVIEW || BETA;
         if (!YESHI_ON && X.FAC.yeshi) X.FAC.yeshi.closed = true;
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
@@ -2829,7 +2830,7 @@
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20261225v', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20261225w', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {
