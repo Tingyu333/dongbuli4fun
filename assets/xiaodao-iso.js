@@ -64,9 +64,9 @@
   function floorPx(kind, i, j, px, py, lv) {   // i、j 是格子座標（小數）；lv 是家的等級
     if (lv === 1 && kind === 1) return GROUND(i, j);
     const F = FLOOR[kind] || FLOOR[1];
-    if (F.t === 'hexa') { const a = .8, b = a * 1.732, c1 = [Math.round(i / a), Math.round(j / b)], c2 = [Math.floor(i / a) + .5, Math.floor(j / b) + .5], d = ([u, v]) => Math.hypot(i - u * a, j - v * b), n1 = d(c1), n2 = d(c2), c = n1 < n2 ? c1 : c2;   // 情人節：可可六角磚（三種咖啡色的小六角、深一階的細縫）
-      const e = Math.max(Math.abs(i - c[0] * a), Math.abs(i - c[0] * a) * .5 + Math.abs(j - c[1] * b) * .866) / (a / 2); if (e > .91) return '#6b5142';
-      const h = hash(c[0] * 2 + 91, c[1] * 2 + 37), base = h > .66 ? '#a17c62' : h > .33 ? '#957159' : '#8b6852'; return hash(px, py) > .95 ? sh(base, -.05) : base; }
+    if (F.t === 'hexa') { const S9 = 13, HH = 8; let c = Math.floor(px / S9); const u = px - c * S9; let q = py - (c & 1 ? HH / 2 : 0), r = Math.floor(q / HH), v = q - r * HH;   // 情人節：可可六角磚。照畫面上的點畫（上下平、兩邊尖），線是直的、每塊一樣大；一塊寬 17、高 8
+      if (u < 4 && (v < 3 - u || v > 4 + u)) { const up = v < 3 - u; c--; q = py - (c & 1 ? HH / 2 : 0); r = Math.floor(q / HH); } else if (u < 4 ? v === 3 - u || v === 4 + u : v === 0) return '#5f4638';
+      const h = hash(c * 2 + 91, r * 2 + 37), base = h > .7 ? '#a07a60' : h > .34 ? '#957159' : '#8c6953'; return u >= 4 && v === 1 ? sh(base, .1) : base; }
     if (F.t === 'basket') { const S2 = 1.25, a = Math.floor(i / S2), b = Math.floor(j / S2), fa = i / S2 - a, fb = j / S2 - b, v = (a + b) & 1, q = (v ? fa : fb) * 4, k = Math.floor(q), fq = q - k;   // 情人節：奶油拼花木（一大格四條木片，一格橫、一格直）
       if (fa < .069 || fb < .069) return '#c6ae84'; if (fq < .275) return '#d5c198';
       const h = hash(a * 7 + k + 3, b * 5 + v + 11), base = h > .66 ? '#eddfc2' : h > .33 ? '#e5d3b0' : '#dfcba6', l = v ? j : i; return hash(k + a * 9, Math.floor(l * 6) + b) > .9 ? sh(base, -.05) : base; }
@@ -245,7 +245,7 @@
     (s, z) => { const a = Math.floor(s / 24), b = Math.floor(z / 22), fs = s - a * 24, fz = z - b * 22; if (fs === 0 || fz === 0) return '#d8d2c6';
       const ph = hash(a, b) * 6.28, v = Math.sin((s * .35 + z * .8) / 6 + ph) + Math.sin((s * .9 - z * .3) / 9 + ph * 2) * .5; if (Math.abs(v) < .07) return '#cbc3b4'; if (Math.abs(v - .9) < .05) return '#ddd6c9';
       return hash(s, z) > .985 ? '#e6e0d4' : '#f2eee6'; },
-    // 2026-12-25 情人節：酒紅腰板（下半一塊塊酒紅木板、上緣一條收邊，上半奶油色）
+    // 2026-12-25 情人節：酒紅壁板（下半一塊塊酒紅木板、上緣一條收邊，上半奶油色）
     (s, z) => { if (z >= 19) return hash(s >> 1, z >> 1) > .985 ? '#e9dcc0' : '#f3e9d4'; if (z === 18) return '#c06a7c'; if (z === 17) return '#8a3448'; if (z === 16) return '#6c2838';
       const u = ((s % 14) + 14) % 14; if (u === 0) return '#6c2838'; if (z < 3) return '#7a2e40'; if (u >= 3 && u <= 11 && z >= 5 && z <= 13) { if (u === 3 || z === 13) return '#6f2939'; if (u === 11 || z === 5) return '#a64e62'; return '#93394e'; } return u === 1 ? '#9c4458' : '#8a3448'; },
     // 情人節：奶油線板（一框一框的線板：左上暗、右下亮，像凹進去；中間一條腰線）
@@ -753,7 +753,7 @@
   const ONEOK = [['.......', '.......', '.......', '.......', '#######', '.......', '.......', '.......', '.......'], ['..#....#..', '..#....#..', '.#.#######', '##........', '.#..#...#.', '.#..#...#.', '.#...#.#..', '.#...#.#..', '.#.#######'], ['#########', '.......#.', '.####..#.', '.#..#..#.', '.#..#..#.', '.####..#.', '.......#.', '.......#.', '.....###.']];
   const FIXPIC = {
     // 「一位可」黑板（2026-12-25 情人節）：木框黑板照牆的斜度掛，粉筆字一個一個正正的寫、跟著往下（往上）一階；角落一點擦過的粉筆痕
-    valentine15: (x, cx, cy, c, wl) => { const sw = X.FURN.valentine15.colors[c].sw, S = wl ? -1 : 1, hi = sh(sw, .26), dk = sh(sw, -.22), Y = u => cy + Math.floor(u * S / 2), P = (u, v, q) => { x.fillStyle = q; x.fillRect(cx + u, Y(u) + v, 1, 1); };
+    valentine15: (x, cx, cy, c, wl) => { const sw = c === 2 ? '#d6bf98' : X.FURN.valentine15.colors[c].sw, S = wl ? -1 : 1, hi = c === 2 ? '#b89a6c' : sh(sw, .26), dk = sh(sw, c === 2 ? -.3 : -.22), Y = u => cy + Math.floor(u * S / 2), P = (u, v, q) => { x.fillStyle = q; x.fillRect(cx + u, Y(u) + v, 1, 1); };
       for (let u = -17; u <= 17; u++) for (let v = -9; v <= 9; v++) P(u + S * 0 + 1, v + 1, 'rgba(40,28,18,.12)');
       for (let u = -17; u <= 17; u++) for (let v = -9; v <= 9; v++) { const e = Math.min(u + 17, 17 - u, v + 9, 9 - v); P(u, v, e === 0 ? (v === -9 || u === -17 ? hi : dk) : e === 1 ? sw : e === 2 && (v === -7 || u === -15) ? '#33403a' : '#46544d'); }
       for (let u = 8; u <= 13; u++) for (let v = 4; v <= 6; v++) if ((u + v) % 2 || v === 5) P(u, v, '#56645d');   // 擦過的粉筆痕
@@ -1669,14 +1669,17 @@
     putDisc(put, -15, 9, (x, y) => (x / 9.4) ** 2 + (y / 4.7) ** 2 > .8 && y > 0 ? g[4] : c ? g[3] : g[3]);
     ['.wwwwwwww..', 'wwwwwwwwws.', 'wwkkkkkwws.', 'wwwwwwwwwss', 'wwkkkwwwwss', 'wwwwwwwwwss', 'eeeeeeeeeee'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 7, j - 21, ch === 'w' ? (j ? '#fbf7ee' : '#ffffff') : ch === 'k' ? '#7a6858' : ch === 's' ? '#b9ab95' : c ? g[0] : '#c4b7a2'); }));   // 「已訂位」：折起來立著的白牌子，兩條短線當字
     for (let j = 0; j < 6; j++) for (let i = 0; i < 4; i++) put(5 + i, -19 + j, j === 0 ? '#eef8fa' : i === 0 ? '#e4f2f5' : i === 3 ? '#8fb0ba' : j < 2 ? '#c6dee4' : '#a9ced8'); put(6, -13, '#8fb0ba'); put(7, -13, '#8fb0ba'); }
-  function dutyChoc(put, sw, c) {   // 義理巧克力
-    const pap = (f, i, j) => f === 't' ? '#f6f2e8' : j === 0 ? (f === 'l' ? '#d3ccbc' : '#b9b1a1') : f === 'l' ? '#f4efe4' : '#dcd5c6';
-    const pk = (f, i, j) => f === 'l' ? (i > 2 && i < 9 && j > 0 && j < 4 ? (j === 2 && i > 3 && i < 8 ? '#8a94a0' : '#f4efe4') : j === 4 ? '#93abc0' : '#7f98ae') : j === 4 ? '#728aa0' : '#657c91';
-    isoBox(put, 0, 5, 11, 10, 5, pk); isoBox(put, 0, 0, 11, 10, 3, pap);   // 下面一落還包著（灰藍包裝紙、白標籤），上面一落拆開了
-    for (let a = 0; a < 11; a++) for (let b = 0; b < 9; b++) { const X = -a + b - 1 - (a >> 3) + (b >> 3), Y = -4 - ((a + b) >> 1) + (b >> 2); put(X, Y, a === 0 || b === 8 ? '#cdc5b4' : '#ffffff'); }   // 最上面那張歪一點、突出來
-    const W3 = [[8, sw], [5, c === 0 ? '#c98a8a' : '#ead9bd'], [3, '#d8b05c']]; W3.forEach(([rx, col], n) => { for (let y = -(rx >> 1); y <= rx >> 1; y++) for (let x = -rx; x <= rx; x++) { const d = Math.abs(x) + Math.abs(y) * 2; if (d > rx || n === 0 && (x === rx || x === -rx)) continue; put(x - 1, -9 - n + y, d > rx - 1.5 ? (y < 0 ? sh(col, .28) : sh(col, -.16)) : (x + y * 3 + 30) % 7 === 0 ? sh(col, -.1) : col); } });   // 三層包裝：一層比一層小、顏色都不同
-    [[-2, -13, '#c29470'], [-1, -13, '#8a5a3c'], [0, -13, '#8a5a3c'], [-3, -12, '#a87850'], [-2, -12, '#8a5a3c'], [-1, -12, '#74492f'], [0, -12, '#74492f'], [1, -12, '#5f4033'], [-2, -11, '#5f4033'], [-1, -11, '#5f4033'], [0, -11, '#5f4033']].forEach(([x, y, q]) => put(x, y, q));
-    const rb = c === 1 ? '#d8a9a4' : '#a4485c'; [[5, -8], [6, -7], [7, -7], [8, -6], [9, -5], [9, -4], [8, -3], [9, -2]].forEach(([x, y], i) => { put(x, y, rb); put(x, y + 1, sh(rb, -.2)); }); }
+  function dutyChoc(put, sw, c) {   // 兩落影印紙（後面高、前面低，錯開），側邊一張一張的細線；高的那落上面攤開三層包裝紙，角都超出去，一顆巧克力放在旁邊一點
+    const slab = (cx, cy, a, b, h, top) => { const on = (x, y) => { const p = y + x / 2, q = y - x / 2; return p >= 0 && q >= 0 && p < a && q < b ? [p, q] : null; }; for (let y = 0; y <= (a + b) / 2; y++) for (let x = -b; x <= a; x++) if (on(x, y) && !on(x, y + 1)) for (let k = 1; k <= h; k++) put(cx + x, cy + y + k, x < a - b ? (k === h ? '#cfc8b9' : '#efeade') : k === h ? '#b3aa99' : '#d6cfc1');
+      for (let y = 0; y <= (a + b) / 2; y++) for (let x = -b; x <= a; x++) { const r = on(x, y); if (r) put(cx + x, cy + y, top && r[0] > 1.4 && r[0] < a - 2 - (r[1] > 8 ? 4 : 0) && Math.floor(r[1]) % 3 === 2 ? '#98a1ab' : '#fdfbf5'); } };   // 一疊紙：a 往右下、b 往左下、h 厚；top 是印了字的那張
+    slab(-3, -4, 13, 12, 3, 1);   // 矮的一落：最上面那張印著幾行字
+    slab(1, -8, 12, 9, 3); slab(2, -11, 12, 9, 3);   // 高的一落：兩疊沒有對齊
+    const [A, B2, C2] = c === 0 ? ['#d9bb8a', '#c98a8a', '#fbf3e0'] : c === 1 ? ['#8a3448', '#ead9bd', '#d8b05c'] : ['#c0a07e', '#ead9b8', '#c98a8a'], ox = 3, oy = -6;
+    const sheet = (rows, x0, y0, col) => { const M = (x, y) => rows[y] && rows[y][x] === '#'; rows.forEach((r, y) => [...r].forEach((q, x) => { if (q === '#') put(x0 + x, y0 + y, !M(x, y + 1) ? sh(col, -.24) : !M(x, y - 1) ? sh(col, .22) : col); })); };   // 一張攤平的紙：上緣亮、下緣暗
+    sheet(['..........##.......', '.......########....', '....##############.', '.##################', '#################..', '..#############....', '.....#######.......', '.......##..........'], ox - 9, oy - 4, A);   // 第一層：照紙的斜度攤平
+    sheet(['.##.......##.', '..#########..', '..#########..', '.##########..', '.##.......##.'], ox - 6, oy - 2, B2);   // 第二層：轉了方向，四個角都超出去
+    sheet(['....#....', '..#####..', '....#....'], ox - 4, oy - 1, C2);
+    ['.aab.', 'abbbc', 'bbbcc', '.ccc.'].forEach((r, y) => [...r].forEach((q, x) => q !== '.' && put(ox + x - 1, oy + y - 4, q === 'a' ? '#b98058' : q === 'b' ? '#6b4632' : '#47301f'))); }
   function dialPhone(put0, sw, c) {   // 轉盤電話
     const M = new Map(), put = (x, y, q) => M.set(x + ',' + y, [x, y, q]), wd = ['#5e3f2c', '#7a5238', '#94694a', '#b08560'], ol = '#4a3226';
     [[-1, 0, 2], [-2, 0, 2], [-3, 1, 2], [-4, 1, 2], [-5, 2, 1], [1, 0, 1], [2, 0, 1], [3, 1, 0], [4, 1, 0], [5, 2, 0], [0, 1, 1], [0, 2, 1], [0, 3, 1], [1, 3, 0]].forEach(([x, y, q]) => { put(x, y, wd[q]); put(x, y - 1, wd[Math.min(3, q + 1)]); });   // 三隻爪腳
@@ -5877,7 +5880,7 @@
         FN(.5, .5, 0, 23, (x, a, b2) => bufO(x, Math.round(a), Math.round(b2), put => nextTable(put, f.colors[c].sw, c), c ? '#4a3430' : '#a08f76'));
         break;
       }
-      case 'valentine10': {   // 義理巧克力（1×1）：兩落影印紙當台子（邊上一張一張的細線、最上面那張歪一點），紙上攤開三層包裝，一層比一層小，中間一顆小小的巧克力，旁邊一條拆下來的緞帶
+      case 'valentine10': {   // 義理巧克力（1×1）：兩落影印紙當台子（邊上一張一張的細線、最上面那張歪一點），紙上攤開三層包裝，一層比一層小，中間一顆小小的巧克力
         FN(.5, .5, 0, 16, (x, a, b2) => bufO(x, Math.round(a), Math.round(b2), put => dutyChoc(put, f.colors[c].sw, c), '#9a9080'));
         break;
       }
@@ -5894,22 +5897,22 @@
         B(.12, .2, 1.88, .8, 9, 9.4, '#fbf6ec', O); [.42, 1, 1.58].forEach((u, i) => cake(u, .56, 9.6, i)); B(.12, .2, 1.88, .74, 15.8, 16.3, '#dfeef2', O); [.42, 1, 1.58].forEach((u, i) => cake(u, .5, 16.5, i + 3));
         parts.push({ t: 'fn', u0: .06, v0: .8, u1: 1.94, v1: .9, z0: 9, z1: 23, u: 1, v: .86, z: 9, draw: (x, a, b2, n2, P) => { const q = [P(.06, .88, 9), P(1.94, .88, 9), P(1.94, .8, 22.6), P(.06, .8, 22.6)]; if (P(1, .9, 9)[1] < P(1, .2, 9)[1]) return; x.save(); x.globalAlpha = .16; poly(x, q, '#cfe8ee'); x.globalAlpha = .5; poly(x, [P(.22, .8, 22), P(.4, .8, 22), P(.24, .84, 14), P(.12, .84, 14)], '#ffffff'); x.restore();
           const L2 = (p0, p1, col) => { const [a0, b0] = p0.map(Math.round), [a1, b1] = p1.map(Math.round); line(x, a0, b0, a1, b1, col); }; L2(q[0], q[1], br); L2(q[3], q[2], bl); L2(q[0], q[3], bl); L2(q[1], q[2], br); L2(P(1, .88, 9), P(1, .8, 22.6), br); } });
-        const tp = B(.04, .1, 1.96, .84, 22.6, 24.6, sh(p, .1), O); D(tp, '+v', .04, 1.96, 23.4, 24.6, bl); D(tp, '+u', .1, .84, 23.4, 24.6, br);
-        onTop([.04, .1, 1.96, .84], 24, 4, 1.45, .45, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; for (let i = 0; i < 3; i++) { x.fillStyle = '#cbbfab'; x.fillRect(q - 4, w - i, 9, 1); x.fillStyle = '#fffaf0'; x.fillRect(q - 4, w - i - 1, 8, 1); } x.fillStyle = '#fffdf8'; x.fillRect(q - 3, w - 4, 7, 1); });
-        onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; x.fillStyle = '#7d838c'; for (let i = -4; i <= 1; i++) x.fillRect(q + i, w + (i >> 1), 1, 1); [[2, 0], [3, 1], [4, 1], [2, 2], [3, 2], [3, -0], [4, 0]].forEach(([i, j]) => x.fillRect(q + i, w + j, 1, 1)); });   // 一支叉子
+        const tp = B(.04, .1, 1.96, .84, 22.6, 24.6, sh(p, c ? .1 : -.1), O); D(tp, '+v', .04, 1.96, 23.4, 24.6, bl); D(tp, '+u', .1, .84, 23.4, 24.6, br);
+        onTop([.04, .1, 1.96, .84], 24, 4, 1.45, .45, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; const E = (y, r, col) => { x.fillStyle = col; x.fillRect(q - r, w + y, r * 2 + 1, 1); }; [1, -1, -3].forEach(y => { E(y + 1, 4, '#a79a86'); E(y, 5, '#d8cebd'); E(y - 1, 5, '#fffaf0'); }); E(-5, 4, '#fffdf8'); E(-4, 3, '#e4dbca'); });
+        onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; const G = ['####......', '...#......', '##########', '...#......', '####......'], F9 = (d, col) => { x.fillStyle = col; G.forEach((r, j) => [...r].forEach((h, i) => h === '#' && x.fillRect(q + i - 5, w + j - 2 + d, 1, 1))); }; F9(1, 'rgba(50,40,34,.55)'); F9(0, '#f4f6f7'); });   // 一支叉子
         break;
       }
       case 'valentine21': {   // 玫瑰拱門（3×1，直放橫放）：白木拱架（前後兩道、中間橫條），兩腳各佔一格，中間那格看得過去；藤蔓爬滿、玫瑰頂上多腳邊少，地上落幾片花瓣
         const wh = ['#cbbfab', '#e9e1d2', '#fbf7ee'], Q = roseC(c, night), ol = roseOl(c), at = s => { if (s < .32) return [.5, s / .32 * 23]; if (s > .68) return [2.5, (1 - s) / .32 * 23]; const t = (s - .32) / .36 * Math.PI; return [1.5 - Math.cos(t), 23 + 14 * Math.sin(t)]; };
         parts.push({ t: 'fn', u0: .15, v0: .15, u1: 2.85, v1: .85, z0: 0, z1: 41, u: 1.5, v: .5, z: 0, hit: P => [[P(.2, .5, 0), P(.8, .5, 0), P(.9, .5, 24), P(1.5, .5, 33), P(2.1, .5, 24), P(2.2, .5, 0), P(2.8, .5, 0), P(2.8, .5, 26), P(1.5, .5, 41), P(.2, .5, 26)]][0], draw: (x, a, b2, n2, P) => bufO(x, 0, 0, put => {
           const nr = P(1.5, .8, 0)[1] > P(1.5, .2, 0)[1] ? .74 : .26, fr = 1 - nr, pt = (s, v) => { const [u, z] = at(s); return P(u, v, z).map(Math.round); }, dot = (q, w, col) => { for (let i = 0; i < w; i++) put(q[0] + i, q[1], col); }, N = 150;
-          for (let i = 0; i <= N; i++) dot(pt(i / N, fr), 2, wh[0]);
+          for (let i = 0; i <= N; i++) { const q = pt(i / N, fr); [0, 1].forEach(k => dot([q[0], q[1] + k], 3, wh[0])); }
           for (let i = 1; i < 19; i++) { const s = i / 19, p = pt(s, fr), q = pt(s, nr), n = Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1])); for (let k = 0; k <= n; k++) put(Math.round(p[0] + (q[0] - p[0]) * k / n), Math.round(p[1] + (q[1] - p[1]) * k / n), wh[1]); }
           const leaves = (v, seed, dens) => { for (let i = 0; i < 74; i++) { const s = (i + .5) / 74, top = 1 - Math.abs(s - .5) * 2; if (hash(i, seed) > dens + top * .5) continue; const q = pt(s, v + (hash(i, seed + 1) - .5) * .3), dx = Math.round((hash(i, seed + 2) - .5) * 6), dy = Math.round((hash(i, seed + 3) - .5) * 6), d = hash(i, seed + 4) > .5 ? 1 : -1; [[0, 0, 1], [d, 0, 2], [d * 2, 1, 1], [d, 1, 0], [0, 1, 0]].forEach(([p, w, g]) => put(q[0] + dx + p, q[1] + dy + w, roseG[g])); } };
           const roses = (v, seed, L) => L.forEach((s, i) => { const q = pt(s, v); rose5(put, q[0] + Math.round((hash(i, seed) - .5) * 5), q[1] + Math.round((hash(i, seed + 1) - .5) * 4), Q, ol); });
-          leaves(fr, 11, .34); roses(fr, 21, [.22, .4, .47, .55, .63, .8]);
-          for (let i = 0; i <= N; i++) { const q = pt(i / N, nr); dot(q, 2, wh[1]); put(q[0], q[1], wh[2]); }
-          leaves(nr, 31, .42); leaves(.5, 51, .3); roses(nr, 41, [.07, .17, .26, .33, .38, .43, .475, .52, .565, .61, .66, .73, .82, .95]);
+          leaves(fr, 11, .14); roses(fr, 21, [.22, .4, .47, .55, .63, .8]);
+          for (let i = 0; i <= N; i++) { const q = pt(i / N, nr); [0, 1].forEach(k => { dot([q[0], q[1] + k], 4, wh[2]); put(q[0] + 3, q[1] + k, '#b9ab94'); }); }
+          leaves(nr, 31, .18); leaves(.5, 51, .06); roses(nr, 41, [.14, .25, .33, .38, .43, .475, .52, .565, .61, .66, .75, .9]);
           [[.9, .95, 0], [1.25, .7, 1], [1.8, .85, 0], [2.1, .4, 1]].forEach(([u, v, w]) => { const q = P(u, v, 0).map(Math.round); put(q[0], q[1], Q[2]); put(q[0] + 1, q[1], Q[w ? 1 : 3]); }); }, null) });
         break;
       }
