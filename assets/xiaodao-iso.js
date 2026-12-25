@@ -5600,7 +5600,7 @@
         break;
       }
       case 'valentine2': {   // 三人絨布沙發（4×2，四個方向，椅背在 -v）：跟拉扣沙發分開——沒有拉扣、沒有金腳；扶手是圓胖的一捲、比坐墊高一點；三塊鼓鼓的坐墊（中間那塊凹下去，像剛有人躺過）；三個鬆軟的靠墊高低不齊、右邊那個歪一點；底下只露出矮矮的深色木腳
-        const m = velvet(f.colors[c].sw), wd = woodRamp('#6b4630');
+        const m = velvet(f.colors[c].sw), wd = woodRamp('#7a5238');
         // 坐墊：四邊收圓、中間鼓起來（up 是鼓多高，負的就是凹下去）
         const F = n => n.nx + n.ny > .12;   // 朝鏡頭那一側（亮線只畫這邊，才不會斷成一點一點）
         const seat = (x0, x1, up) => (X, Y, Z) => { const u = (X - (x0 + x1) / 2) / ((x1 - x0) / 2), v = (Y - 15) / 7.8, k2 = Math.max(0, 1 - u * u) * Math.max(0, 1 - v * v); return rbox(X, Y, Z, x0, 6, 5.6, x1, 22.8, 10.4 + up * k2, 1.6); };
@@ -5642,6 +5642,33 @@
         const dots = []; for (let X = 1.6; X < 10.8; X += 2.2) dots.push([X, .9, top(X) - 2.6, br]);   // 椅背外側、耳翼前緣的黃銅釘
         [1, -1].forEach(s => { const xw = s < 0 ? .95 : 11.05; for (let Z = 15.5; Z < 24; Z += 3) dots.push([xw, front(Z) - 1.2, Z, br]); });
         parts.push({ t: 'fn', u0: .06, v0: .06, u1: .94, v1: .94, z0: 0, z1: 31, u: .5, v: .5, z: 0, hit: hitR(.08, .08, .92, .92, 30), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, night: n2, box: [0, 0, 1, 1, 32], parts: P1, dots }) });
+        break;
+      }
+      case 'valentine18': {   // 玫瑰滾邊大地毯（4×3，地板層）：素面絨布底、往內兩圈滾邊（外粗內細），四個角各一朵玫瑰壓在內圈的轉角上、配兩片葉子；中間留素面，家具擺上去才不亂。花照地毯的斜度一顆一顆反推，葉子太細會散，用畫面上固定的小圖
+        const bs = f.colors[c].sw, tr = c === 0 ? ['#8a3448', '#a4485c', '#6c2838'] : ['#ead9bd', '#f6ead4', '#cdb795'], hl = sh(bs, c === 0 ? .22 : .07), dk = sh(bs, c === 0 ? -.06 : -.08), eg = sh(bs, c === 0 ? -.2 : -.18);
+        const RS = [['#6c2838', '#8a3448', '#ab5164', '#cf8590'], ['#c08a86', '#e0b3a8', '#f0d2c4', '#fbeade'], ['#97505e', '#bd6f7c', '#d8949b', '#efbcba']][c], LF = c === 0 ? ['#55704a', '#7d9a68'] : ['#7d9a68', '#a9bf8c'];
+        const CR = [[.74, .74, 1, 1], [W - .74, .74, -1, 1], [.74, H - .74, 1, -1], [W - .74, H - .74, -1, -1]], RR = .47;
+        parts.push({ t: 'fn', u0: 0, v0: 0, u1: W, v1: H, z0: 0, z1: .6, u: W / 2, v: H / 2, z: 0, draw: (x, a, b2, n2, P) => {
+          const O = P(0, 0, .6), Eu = P(1, 0, .6), Ev = P(0, 1, .6), au = Eu[0] - O[0], bu = Eu[1] - O[1], av = Ev[0] - O[0], bv = Ev[1] - O[1], det = au * bv - av * bu, cs = [P(0, 0, .6), P(W, 0, .6), P(0, H, .6), P(W, H, .6)], mm = i => [Math.floor(Math.min(...cs.map(q => q[i]))), Math.ceil(Math.max(...cs.map(q => q[i])))], [x0, x1] = mm(0), [y0, y1] = mm(1);
+          const leaf = (u, v, du, dv) => { const q = P(u, v, .6), e = P(u + du, v + dv, .6), sx = e[0] > q[0] ? 1 : -1, sy = e[1] > q[1] ? 1 : -1, [a0, b0] = q.map(Math.round);   // 葉子：從花往外斜出去
+            ['dd.....', 'dldd...', '.dlldd.', '..ddddd'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; x.fillStyle = LF[ch === 'l' ? 1 : 0]; x.fillRect(a0 + sx * i, b0 + sy * j, 1, 1); })); };
+          for (let sy = y0; sy <= y1; sy++) for (let sx = x0; sx <= x1; sx++) { const dx = sx + .5 - O[0], dy = sy + .5 - O[1], u = (dx * bv - dy * av) / det, v = (au * dy - bu * dx) / det; if (u < 0 || v < 0 || u > W || v > H) continue;
+            const ed = Math.min(u, v, W - u, H - v), far = (sx - x0) + 2 * (sy - y0) < (x1 - x0) * .62, h2 = hash(sx - x0, sy - y0);
+            x.fillStyle = ed < .06 ? eg : ed < .13 ? bs : ed < .27 ? (ed > .235 ? tr[2] : ed < .165 ? tr[1] : tr[0]) : ed >= .4 && ed < .48 ? tr[0] : h2 > .95 ? hl : h2 < .05 ? dk : bs; x.fillRect(sx, sy, 1, 1); }
+          CR.forEach(([u, v, su, sv]) => { leaf(u + su * .36, v + sv * .02, su * .2, 0); leaf(u + su * .02, v + sv * .36, 0, sv * .2); });
+          CR.forEach(([cu, cv]) => { const [mx, my] = P(cu, cv, .6);   // 玫瑰：外圈五片花瓣、裡面一圈一圈捲進去
+            for (let sy = Math.floor(my - 9); sy <= my + 9; sy++) for (let sx = Math.floor(mx - 16); sx <= mx + 16; sx++) { const X = (sx + .5 - mx) / 12, Y = (sy + .5 - my) / 6, r = HYP(X, Y) / Math.SQRT2 / RR, th = Math.atan2(Y, X), lob = .93 + .09 * Math.cos(5 * th + .6); if (r > lob) continue;
+              const t = (r * 2.55 - th / 6.2832 + 4) % 1, lt = -X * .5 - Y; x.fillStyle = r > lob - .1 ? RS[lt > .3 ? 1 : 0] : r < .16 ? RS[0] : t < .26 ? RS[0] : t < .5 ? RS[lt > 0 ? 3 : 2] : RS[lt > .25 ? 2 : 1]; x.fillRect(sx, sy, 1, 1); } }); } });
+        break;
+      }
+      case 'valentine19': {   // 咬過一口的地毯（3×2，地板層）：一整片巧克力，4×3 塊、每塊四邊斜下來（左上亮、右下暗）、看得出厚度；+u +v 那個角被咬掉，三道圓牙印、斷面亮一點、旁邊三顆碎屑；缺口是真的挖掉，透到房間的地板
+        const p = f.colors[c].sw, wt = c === 2, dkf = t => wt ? lerpC(p, '#9a7446', t) : sh(p, -t), m = { r: [dkf(wt ? .5 : .24), dkf(wt ? .36 : .18), dkf(wt ? .2 : .1), p, sh(p, wt ? .22 : .07), sh(p, wt ? .4 : .13)], line: sh(p, wt ? .62 : .26), nline: sh(p, wt ? .62 : .34), o: dkf(wt ? .68 : .24), seam: dkf(wt ? .46 : .24), cut: wt ? '#f6ecd6' : lerpC(p, '#c98a64', c ? .2 : .32), cut2: wt ? '#c9b083' : c ? sh(p, -.1) : lerpC(p, '#c98a64', .1) };
+        const BT = [[37.2, 10.4, 5.3], [28, 15, 5.6], [21.6, 24.6, 5.6]], bite = (X, Y) => Math.min(HYP(X - BT[0][0], Y - BT[0][1]) - BT[0][2], HYP(X - BT[1][0], Y - BT[1][1]) - BT[1][2], HYP(X - BT[2][0], Y - BT[2][1]) - BT[2][2], X + Y > 46.2 ? (46.2 - X - Y) * .7 : 9);
+        const hg = (X, Y) => { const a = Math.min(X % 9, 9 - X % 9), b = Math.min(Y % 8, 8 - Y % 8), e = Math.min(a, b); return 1.7 + 1.5 * Math.max(0, Math.min(1, (e - .35) / 1.3)); };
+        const P1 = [
+          { d: (X, Y, Z) => { const e = Math.max(Math.abs(X - 18) - 17.7, Math.abs(Y - 12) - 11.7); return Math.max(e, (Z - hg(X, Y)) * .6, -bite(X, Y)); }, m, mark: (X, Y, Z, n) => { if (bite(X, Y) < .6 && n.nz < .6) return n.nx > n.ny + .1 ? 'cut2' : 'cut'; const a = Math.min(X % 9, 9 - X % 9), b = Math.min(Y % 8, 8 - Y % 8), e = Math.min(a, b); return n.nz < .35 ? -.3 : e < .42 ? 'seam' : n.nz > .95 ? -.6 : n.nx + n.ny < -.15 && !(n.nx > .2 || n.ny > .2) ? 'line' : -1.4; } },
+          { d: (X, Y, Z) => Math.min(HYP(X - 34.8, Y - 17.8, Z - .5) - 1.35, HYP(X - 34.4, Y - 22.6, Z - .3) - 1, HYP(X - 31.2, Y - 21.8, Z - .3) - 1.1), m, mark: () => .4 }];
+        parts.push({ t: 'fn', u0: 0, v0: 0, u1: W, v1: H, z0: 0, z1: .8, u: W / 2, v: H / 2, z: 0, draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, night: n2, box: [0, 0, 3, 2, 5], parts: P1 }) });
         break;
       }
       case 'sofa7': {   // 藤編單人椅（1×1，四個方向，椅背在 -v；第三版，審稿：殼太窄像木乃伊棺、玉米殼）：孔雀椅——坐墊後面一片頂端張開的大扇形藤背（最寬在上面三分之一、寬約坐墊兩倍，頂上一個完整的半圓，下面收回來接到兩邊的扶手），扇面是孔雀尾巴的放射紋（從坐墊中心往外七條亮線、兩圈跟殼邊平行的弧線、交叉點深色），外圈 2px 亮暗交錯的編邊；扇面照等角斜度斜著畫，往前彎的那邊露 1～2px 暗邊當厚度；背對鏡頭看到扇子外側（亮一階、只有放射紋），坐墊被擋住；沙漏形底座每 2px 一條橫編紋

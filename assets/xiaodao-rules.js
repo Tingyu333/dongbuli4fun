@@ -677,6 +677,8 @@
     valentine1: { name: '半圓卡座', cat: '情人節', season: 'valentine', tier: '豪華', note: '絨布卡座圍著一張小圓桌，晚上桌上的蠟燭會亮。跟服務生說一位，還是帶我坐最大的', w: 4, h: 3, kind: 'four', price: 78000, colors: [{ n: '酒紅', sw: '#8a3448' },{ n: '可可', sw: '#6f4a38' },{ n: '墨綠', sw: '#41574a' }] },
     valentine2: { name: '三人絨布沙發', cat: '情人節', season: 'valentine', tier: '高級', note: '又厚又軟的三人座。坐三個人有點擠，躺下來剛剛好', w: 4, h: 2, kind: 'four', price: 13800, colors: [{ n: '奶油', sw: '#ead9bd' }, { n: '酒紅', sw: '#8a3448' }, { n: '可可', sw: '#6f4a38' }] },
     valentine7: { name: '高背絨布椅', cat: '情人節', season: 'valentine', tier: '高級', note: '椅背特別高。坐下去，隔壁桌就看不到你點了幾份甜點', w: 1, h: 1, kind: 'four', price: 5600, colors: [{ n: '可可', sw: '#6f4a38' },{ n: '酒紅', sw: '#8a3448' },{ n: '奶油', sw: '#ead9bd' }] },
+    valentine18: { name: '玫瑰滾邊大地毯', cat: '情人節', season: 'valentine', tier: '高級', note: '地板層・大客廳用，四個角各一朵玫瑰。沙發會壓到兩朵，沒關係', w: 4, h: 3, kind: 'rug', price: 4600, colors: [{ n: '奶油', sw: '#ead9bd' },{ n: '酒紅', sw: '#8a3448' },{ n: '可可', sw: '#6f4a38' }] },
+    valentine19: { name: '咬過一口的地毯', cat: '情人節', season: 'valentine', tier: '平價', note: '地板層・一整片巧克力，右下角已經有人咬過。不是我', w: 3, h: 2, kind: 'rug', price: 1700, colors: [{ n: '黑巧克力', sw: '#5f4033' },{ n: '牛奶巧克力', sw: '#8a5a3c' },{ n: '白巧克力', sw: '#e6d5b4' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
