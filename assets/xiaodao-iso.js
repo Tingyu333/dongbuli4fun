@@ -1601,6 +1601,19 @@
     if (!on) { for (let x = -1; x <= 1; x++) { put(x, -14, x < 0 ? '#ecca82' : '#ab8238'); } for (let x = -2; x <= 2; x++) put(x, -13, x < 0 ? '#ecca82' : x < 2 ? '#c39a4e' : '#94702f'); }
     [[-1, -2], [0, -2], [1, -2], [-1, -1], [0, -1], [1, -1], [0, 0]].forEach(([x, y]) => put(x, y, on ? '#fffdf0' : '#ffe9b4'));   // 中間露出來的燈泡
     layer(-6, 10, 5, 4); layer(-9, 8, 5, 3); layer(-12, 6, 5, 2); }
+  // 一整桶玫瑰
+  function roseBucket(put, c) {
+    const Q = [['#6c2838', '#8a3448', '#a44a5e', '#cf8590'], ['#c4a87e', '#dcc7a2', '#efe0c4', '#fffaf0'], ['#b0787a', '#cf9a98', '#e2b6b0', '#fbe6e0']][c], G = ['#4c6647', '#66855a', '#88a676'], ol = c === 0 ? '#5a2230' : c === 1 ? '#a88a62' : '#99625f';
+    const zn = ['#7d868c', '#98a2a8', '#b4bdc2', '#d6dde0'];
+    for (let y = -11; y <= 3; y++) { const w = Math.round(6 + (-y + 3) * .16); for (let x = -w; x <= w; x++) { const yy = y + Math.round(2.6 * Math.sqrt(Math.max(0, 1 - (x / (w + .5)) ** 2))) - 2; put(x, yy, y === -6 || y === -1 ? (x < 0 ? zn[1] : zn[0]) : x < -w + 1 ? zn[1] : x < -w + 3 ? zn[3] : x < w * .3 ? zn[2] : x < w * .75 ? zn[1] : zn[0]); } }
+    [[-9, -10], [-9, -9], [9, -10], [9, -9]].forEach(([x, y]) => put(x, y, zn[0]));
+    const leaf = (x, y, d) => [[0, 0, 1], [d, 0, 2], [d * 2, 1, 1], [d, 1, 0], [d * 3, 1, 0]].forEach(([u, v, q]) => put(x + u, y + v, G[q]));
+    const rose = (x, y) => ['.bbb.', 'baabd', 'babce', 'bbcde', '.dee.'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(x + i - 2, y + j - 2, ch === 'a' ? Q[3] : ch === 'b' ? Q[2] : ch === 'c' ? Q[0] : ch === 'd' ? Q[1] : ol); }));   // 一朵：左上亮、花心一道捲進去的暗線
+    for (let y = -20; y <= -10; y++) for (let x = -8; x <= 8; x++) if ((x / 8.4) ** 2 + ((y + 12) / 8.6) ** 2 < 1) put(x, y, (x * 3 + y * 5) % 4 ? G[0] : G[1]);
+    [[-10, -21, -7, -14], [9, -23, 6, -15], [3, -27, 1, -18]].forEach(([x0, y0, x1, y1]) => { for (let i = 0; i <= 8; i++) put(Math.round(x0 + (x1 - x0) * i / 8), Math.round(y0 + (y1 - y0) * i / 8), G[0]); });   // 三支歪出來的
+    leaf(-9, -17, -1); leaf(8, -18, 1); leaf(3, -23, 1);
+    [[3, -27], [-10, -21], [10, -23], [-4, -21], [1, -22], [6, -19], [-7, -17], [-2, -18], [3, -17], [8, -14], [-8, -12], [-4, -13], [1, -13], [5, -12]].forEach(([x, y]) => rose(x, y));
+    leaf(-6, -9, -1); leaf(7, -9, 1); leaf(-1, -9, 1); }
   // 餐廳壁燈一盞：(cx, cy) 是燈罩正中間；上窄下寬的百褶布罩、黃銅彎臂；on：晚上亮著的燈罩
   function sconce(put, cx, cy, sw, on) {
     const g = on ? [lerpC(sw, '#ffc46a', .5), lerpC(sw, '#ffdc98', .62), lerpC(sw, '#fff0c4', .74)] : [sh(sw, -.24), sh(sw, -.04), sh(sw, .2)], ed = on ? lerpC(sw, '#e8963c', .55) : lerpC(sw, '#6e4a30', .5);
@@ -5719,6 +5732,10 @@
         let at = null; parts.push({ t: 'fn', u0: .1, v0: .1, u1: .9, v1: .9, z0: 27, z1: 44, u: .5, v: .5, z: 30, hit: hitR(.15, .15, .85, .85, 44), draw: (x, a, b2, n2, P) => { const top = P(.5, .5, 44).map(Math.round), q = P(.5, .5, 27).map(Math.round); at = [q, P(.5, .5, 10)]; for (let y = top[1]; y < q[1] - 12; y++) { x.fillStyle = (y - top[1]) % 2 ? '#d8b266' : '#94702f'; x.fillRect(top[0], y, 1, 1); } { const on = new Set(), sw = f.colors[c].sw; petalLamp((u, v) => { if (v > -13) on.add(u + ',' + v); }, sw, false); x.fillStyle = lerpC(sw, '#8a6440', .42); on.forEach(kk => { const [u, v] = kk.split(',').map(Number); [[1, 0], [-1, 0], [0, 1]].forEach(([i, j]) => { if (!on.has((u + i) + ',' + (v + j))) x.fillRect(q[0] + u + i, q[1] + v + j, 1, 1); }); }); petalLamp((u, v, col, al) => { x.globalAlpha = al || 1; x.fillStyle = col; x.fillRect(q[0] + u, q[1] + v, 1, 1); x.globalAlpha = 1; }, sw, false); } },
           glow: x => { if (!at) return; const [q, g0] = at; petalLamp((u, v, col) => { x.fillStyle = col; x.fillRect(q[0] + u, q[1] + v, 1, 1); }, f.colors[c].sw, true); x.save(); x.globalCompositeOperation = 'lighter'; x.translate(g0[0], g0[1]); x.scale(1, .5); const gr = x.createRadialGradient(0, 0, 0, 0, 0, 36); gr.addColorStop(0, 'rgba(255,206,140,.3)'); gr.addColorStop(.55, 'rgba(255,206,140,.14)'); gr.addColorStop(1, 'rgba(255,206,140,0)'); x.fillStyle = gr; x.fillRect(-36, -36, 72, 72); x.restore(); } });
         L(.5, .5, 30, 'petal'); break;
+      }
+      case 'valentine9': {   // 一整桶玫瑰（1×1）：鍍鋅鐵桶（一道亮、一圈暗箍、兩邊提耳），花堆成圓頂、前後三層，葉子塞在縫裡，三支歪出來
+        FN(.5, .5, 0, 32, (x, a, b2) => { const oa = Math.round(a), ob = Math.round(b2); bufO(x, oa, ob, put => roseBucket(put, c), null); });
+        break;
       }
       case 'valentine4': {   // 巧克力噴泉（1×1）：奶白陶瓷高腳盆，盆裡一圈草莓；三層淺盤，巧克力從上一層的邊緣一條一條垂到下一層。會動：外形不動，簾子的亮線往下移（三張輪流，見 ANIMF）；這裡畫第一張
         FN(.5, .5, 0, 36, (x, a, b2) => { const [oa, ob] = [Math.round(a), Math.round(b2)]; bufO(x, oa, ob, put => chocFount(put, f.colors[c].sw, 0), c === 2 ? '#4e392f' : '#a89a86'); if (TANK_MODE === 'mask') { x.fillStyle = ANIM_KEY; animPx(k, c).forEach(([u, v]) => x.fillRect(oa + u, ob + v, 1, 1)); } });
