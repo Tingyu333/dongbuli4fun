@@ -252,10 +252,10 @@
     if (o.manor) o.manor.forEach(([u, v], i) => pole(u, v, col(i)));
     // 設施
     Object.keys(o.sites).forEach(k => { const L = o.lv[k], G = GATES[k] && GATES[k][L - 1], r = o.sites[k]; if (!G) return; let ca, cb;
-      if (G.length === 3) { const cx = r.x + G[0], fy = r.y + G[1], hw = G[2]; ca = cx; cb = fy + 3; spotOf[k] = [cx, fy - 8];
+      if (G.length === 3) { const cx = r.x + G[0], fy = r.y + G[1], hw = G[2]; ca = cx; cb = fy + 3; spotOf[k] = [cx, fy - 8, 48];
         [-1, 1].forEach(s => { const a = cx + s * hw - 1; P(a + 3, fy, SHADE, 3); P(a, fy - 16, WOOD[0], 1, 17); P(a + 1, fy - 16, WOOD[1], 1, 17); P(a + 2, fy - 16, WOOD[2], 1, 17); strip(P, a, fy - 13, 11, 3); });
         P(cx - hw - 4, fy - 18, WOOD[0], hw * 2 + 9); P(cx - hw - 4, fy - 17, WOOD[1], hw * 2 + 9); board(P, cx - 7, fy - 16, 15); if (snow) P(cx - hw - 4, fy - 19, WHITE, hw * 2 + 9); [-1, 1].forEach(s => hang3(cx + s * (hw + 4), fy - 16, 'red', 1));
-      } else { const [l, r2, t, h, w, hx, hy, hw] = G; twice(k, Q => { strip(Q, r.x + l, r.y + t, h, w); strip(Q, r.x + r2, r.y + t, h, w); board(Q, r.x + hx, r.y + hy, hw); }); [l - 3, r2 + w + 2].forEach(u => hang3(r.x + u, r.y + t - 1, 'red', 1)); ca = r.x + Math.round((l + r2 + w) / 2); cb = r.y + t + h + 4; spotOf[k] = [ca, r.y + t + h / 2]; }
+      } else { const [l, r2, t, h, w, hx, hy, hw] = G; twice(k, Q => { strip(Q, r.x + l, r.y + t, h, w); strip(Q, r.x + r2, r.y + t, h, w); board(Q, r.x + hx, r.y + hy, hw); }); [l - 3, r2 + w + 2].forEach(u => hang3(r.x + u, r.y + t - 1, 'red', 1)); ca = r.x + Math.round((l + r2 + w) / 2); cb = r.y + t + h + 4; spotOf[k] = [r.x + (l + r2 + w) / 2, r.y + t + h / 2, Math.max(48, r2 + w - l + 14)]; }   // 春聯紙條中間那張特寫：中心、拍多寬
       const E = EXTRA[k] && EXTRA[k][L - 1];
       if (E) { const a = r.x + E[0], b = r.y + E[1];
         if (k === 'garage' && d < -1) { P(a - 1, b + 1, SHADE, 8); P(a - 2, b - 4, '#7fa8d6', 1, 5); P(a - 1, b - 4, '#5f8ec4', 3, 5); P(a + 2, b - 4, '#44699a', 2, 5); [[-3, -6, 4, 2], [0, -7, 3, 2], [2, -5, 3, 1], [5, 0, 3, 2], [8, 1, 1, 1], [-4, 1, 2, 1]].forEach(([u, v, w, h]) => { P(a + u, b + v, '#f4fafc', w, h); P(a + u + w - 1, b + v + h - 1, '#c9dcea'); }); P(a + 4, b + 1, '#e8b24e', 2, 1); }
