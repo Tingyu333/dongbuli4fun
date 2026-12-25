@@ -7374,9 +7374,9 @@
     } else if (opt.staff === 'mask') {   // 雇員：每件家具（含樓梯、泳池）各畫在暫存畫布上，記下它蓋住哪幾顆（ids：那一顆最上面是第幾件；boxes：那一件的立體框）
       objs.forEach(it => { const b = it.wb, pts = []; [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].forEach(([i, j]) => { pts.push(iso(i, j, 0), iso(i, j, 50)); });
         const X0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p[0])) - 24)), Y0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p[1])) - 24)), X1 = Math.min(cv.width, Math.ceil(Math.max(...pts.map(p => p[0])) + 24)), Y1 = Math.min(cv.height, Math.ceil(Math.max(...pts.map(p => p[1])) + 6));
-        stMark(() => drawOne(it), isCeil(it) ? 'front' : it.t && X.FURN[it.t.key] && X.FURN[it.t.key].perch ? Object.assign({ perch: it.t.id }, it.wb) : (opt.pets || opt.me) && it.t ? Object.assign({ fid: it.t.id }, it.wb) : it.wb, X0, Y0, X1 - X0, Y1 - Y0);
+        stMark(() => drawOne(it), isCeil(it) ? 'front' : it.t && X.FURN[it.t.key] && X.FURN[it.t.key].perch ? Object.assign({ perch: it.t.id }, it.wb) : (opt.pets || opt.me || opt.guest) && it.t ? Object.assign({ fid: it.t.id }, it.wb) : it.wb, X0, Y0, X1 - X0, Y1 - Y0);
         if (opt.pets && it.t && it.t.key === 'pet1' && !it.block) { const fm = stIds.front || (stIds.front = new Map()), fo = (u, v, d, z0, z1) => frontOf(it, X0, Y0, X1 - X0, Y1 - Y0, [u, v, d, z0, z1]); fm.set(it.t.id, fo(1.49, root.XiaodaoPets.PLAT_V[it.rot & 3], .3, 21.6, 34)); fm.set(it.t.id + ':cat', fo(.62, .6, .05, 31.4, 41.4)); }
-        if (opt.me && root.XiaodaoMe && it.t && !it.block && it.bd) root.XiaodaoMe.fronts(it.t).forEach(([k, v]) => (stIds.front || (stIds.front = new Map())).set(k, frontOf(it, X0, Y0, X1 - X0, Y1 - Y0, v))); });   // 高腳椅：記下是哪一張（坐在上面的人不被自己的椅子擋）   // 掛天花板的一定擋在雇員前面（跟吊燈、前面的矮牆一樣）
+        if ((opt.me || opt.guest) && root.XiaodaoMe && it.t && !it.block && it.bd) root.XiaodaoMe.fronts(it.t, !!opt.guest).forEach(([k, v]) => (stIds.front || (stIds.front = new Map())).set(k, frontOf(it, X0, Y0, X1 - X0, Y1 - Y0, v))); });   // 高腳椅：記下是哪一張（坐在上面的人不被自己的椅子擋）   // 掛天花板的一定擋在雇員前面（跟吊燈、前面的矮牆一樣）
     } else objs.forEach(drawOne);
     // 貓跳台自己的零件（最上面那個窩、柱子）有沒有擋在中間平台那隻貓前面：把排在貓前面的零件單獨畫一次，記下是哪幾顆
     function frontOf(it, X0, Y0, bw, bh, [u, v, dd, z0, z1, tall]) { const o = new Set(); if (bw <= 0 || bh <= 0) return o; const [ci, cj] = it.tf(u, v), cb = { x0: ci - dd, x1: ci + dd, y0: cj - dd, y1: cj + dd, z0, z1 }, ps = it.bd.parts.filter(p => { const b = worldBox(p, it.tf); return !(b.z1 <= tall) && behind(cb, b) && !behind(b, cb); }); if (!ps.length) return o;
@@ -7543,17 +7543,18 @@
     let staffAnim = null; const stList = opt.staff === 'anim' && root.XiaodaoStaff ? placed.filter(t => X.FURN[t.key].staff) : [];
     // 寵物（2026-12-23）：跟雇員同一層、同一張遮擋表；貓跳台上的店貓、籠裡的小鳥也放進來，偶爾動一下
     const PT = opt.staff === 'anim' && opt.pets && root.XiaodaoStaff && root.XiaodaoPets || null, stills = PT ? placed.filter(t => t.key === 'pet1' || t.key === 'pet3').map(t => { const w = PT.still(t), [u, v, zz] = t.key === 'pet1' ? [.62, .6, 31.4] : [.5, .5, 0]; [w.i, w.j] = itemFor(t).tf(u, v); w.z = zz; return w; }) : [];
-    const ME = opt.staff === 'anim' && opt.me && root.XiaodaoMe && root.XiaodaoAvatar ? root.XiaodaoMe : null;   // 自己的小人（2026-12-24）：跟雇員、寵物同一層、同一張格子圖和遮擋表
+    const ME = opt.staff === 'anim' && (opt.me || opt.guest) && root.XiaodaoMe && root.XiaodaoAvatar ? root.XiaodaoMe : null;   // 自己的小人（2026-12-24）：跟雇員、寵物同一層、同一張格子圖和遮擋表
     if (stList.length || ME || PT && (opt.pets.length || stills.length)) {
-      const mk = document.createElement('canvas'), mr = render(s, fi, rid, { canvas: mk, z: 1, night: false, staff: 'mask', koi: 'mask', hide: opt.hide, stair: opt.stair, lift: opt.lift, pets: opt.pets, me: ME ? opt.me : null });
+      const mk = document.createElement('canvas'), mr = render(s, fi, rid, { canvas: mk, z: 1, night: false, staff: 'mask', koi: 'mask', hide: opt.hide, stair: opt.stair, lift: opt.lift, pets: opt.pets, me: ME ? opt.me : null, guest: ME ? opt.guest : null });
       const grid = root.XiaodaoStaff.walkGrid(s, r, fi), group = new Map();   // 哪些格子能走（平面圖同一套）、誰站在哪一格（不疊在一起）
       const base = document.createElement('canvas'); base.width = cv.width; base.height = cv.height; base.getContext('2d').drawImage(cv, 0, 0);
       const F = document.createElement('canvas'); F.width = W; F.height = H; const fx = F.getContext('2d'), img = fx.createImageData(W, H);
       staffAnim = { z, W, H, ids: mr.staffIds.ids, boxes: mr.staffIds.boxes, base, F, fx, img, buf: new Uint32Array(img.data.buffer), iso, night, prev: [], last: null, shown: [],
         walkers: stList.map(t => root.XiaodaoStaff.walker(t, grid, { night, group, keep: opt.staffKeep })) };   /* staffKeep：重畫時接著上一次的位置（2026-12-17） */
       if (PT) { staffAnim.stills = stills; staffAnim.front = mr.staffIds.front; staffAnim.pets = PT.crew(opt.pets, s, r, fi, grid, { night, group, keep: opt.staffKeep, greet: opt.greet, placed }); }
-      if (ME) { const w = ME.walker(opt.me, { grid, group, room: r, placed, pets: staffAnim.pets, sleepers: opt.sleepers }); staffAnim.me = w ? [w] : []; staffAnim.front = mr.staffIds.front;   // 整間沒有空地：先不出現
-        const fans = placed.filter(t => t.key === 'lj1'); if (w && fans.length) { const c2 = document.createElement('canvas'); FAN_OFF = true; try { render(s, fi, rid, Object.assign({}, opt, { canvas: c2, staff: 'base', me: null })); } finally { FAN_OFF = false; }
+      if (ME) { const cx = { grid, group, room: r, placed, pets: staffAnim.pets, sleepers: opt.sleepers }, w2 = opt.guest ? ME.visitors(opt.me, opt.guest, Object.assign({ wins: { N: winN, W: winW } }, cx)) : null, w = w2 ? w2[0] : ME.walker(opt.me, cx); staffAnim.me = w2 || (w ? [w] : []);   // guest：去朋友家作客的自己（2026-12-25）
+        staffAnim.front = mr.staffIds.front;   // 整間沒有空地：先不出現
+        const fans = placed.filter(t => t.key === 'lj1'); if (w && fans.length) { const c2 = document.createElement('canvas'); FAN_OFF = true; try { render(s, fi, rid, Object.assign({}, opt, { canvas: c2, staff: 'base', me: null, guest: null })); } finally { FAN_OFF = false; }
           staffAnim.fans = fans.map(t => { const b = itemFor(t).wb, P = [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].map(([i, j]) => iso(i, j, 0)), x0 = Math.max(0, Math.floor(Math.min(...P.map(p => p[0])))), y0 = Math.max(0, Math.floor(Math.min(...P.map(p => p[1])) - 24)), ww = Math.min(W, Math.ceil(Math.max(...P.map(p => p[0])))) - x0, hh = Math.min(H, Math.ceil(Math.max(...P.map(p => p[1])))) - y0, cut = src => { const c = document.createElement('canvas'); c.width = ww * z; c.height = hh * z; c.getContext('2d').drawImage(src, -x0 * z, -y0 * z); return c; }; return { fid: t.id, r: [x0, y0, ww, hh], has: cut(base), none: cut(c2), off: false }; }); } }
       staffAnim.frame = (ctx, t, mid) => staffFrame(staffAnim, ctx, t, mid); staffAnim.hit = (px, py) => staffHit(staffAnim, px, py);
     }
@@ -7701,7 +7702,7 @@
     const { W, H, z, ids, boxes, buf } = A, me = A.me || [], list = A.walkers.concat(more, me).map(w => { const [a, b] = A.iso(w.i, w.j, w.pet || w.still || w.me ? w.z || 0 : w.seat ? S.SEAT_Z : 0); return { w, a: Math.round(a), b: Math.round(b) }; }).sort((p, q) => (p.w.i + p.w.j + (p.w.over || 0)) - (q.w.i + q.w.j + (q.w.over || 0)));   // over：摸貓狗的時候人排在牠後面畫，手才會在牠身上
     const clip = ([x0, y0, ww, hh]) => { const a0 = Math.max(0, x0), b0 = Math.max(0, y0), a1 = Math.min(W, x0 + ww), b1 = Math.min(H, y0 + hh); return a1 > a0 && b1 > b0 ? [a0, b0, a1 - a0, b1 - b0] : null; };
     const cur = list.map(({ w, a, b }) => clip(w.still ? (w.t.key === 'pet1' ? [a - 8, b - 12, 23, 18] : [a, b - 27, 7, 8]) : w.pet ? [a - 14, b - 24, 28, 28] : w.me ? (w.bed ? [a - 48, b - 32, 96, 64] : [a - 20, b - 52, 40, 58]) : w.pose === 'yawn' ? [a - 9, b - 48, 22, 52] : [a - 9, b - 36, 19, 40])).filter(Boolean);   // 打哈欠的往上多留飄 z 的地方
-    (A.fans || []).forEach(f => { const off = !!(me[0] && me[0].bed && me[0].bed.fid === f.fid); if (off === f.off) return; f.off = off; A.base.getContext('2d').drawImage(off ? f.none : f.has, f.r[0] * z, f.r[1] * z); A.prev.push(f.r); });   // 躺上竹床、起床：換掉那一塊底圖
+    (A.fans || []).forEach(f => { const off = me.some(w => w.bed && w.bed.fid === f.fid); if (off === f.off) return; f.off = off; A.base.getContext('2d').drawImage(off ? f.none : f.has, f.r[0] * z, f.r[1] * z); A.prev.push(f.r); });   // 躺上竹床、起床：換掉那一塊底圖
     A.prev.forEach(([x0, y0, ww, hh]) => { for (let yy = y0; yy < y0 + hh; yy++) buf.fill(0, yy * W + x0, yy * W + x0 + ww); });
     list.forEach(({ w, a, b }) => {
       if (w.me) { mePaint(A, w, a, b); return; }
@@ -7719,7 +7720,7 @@
     const rects = A.prev.concat(cur); rects.forEach(([x0, y0, ww, hh]) => ctx.drawImage(A.base, x0 * z, y0 * z, ww * z, hh * z, x0 * z, y0 * z, ww * z, hh * z));
     if (mid) mid();
     rects.forEach(([x0, y0, ww, hh]) => A.fx.putImageData(A.img, 0, 0, x0, y0, ww, hh));
-    if (me[0] && me[0].bed) { ctx.beginPath(); cur.forEach(([x0, y0, ww, hh]) => ctx.rect(x0 * z, y0 * z, ww * z, hh * z)); ctx.clip(); ctx.drawImage(A.F, 0, 0, W * z, H * z); }   // 被子的亮暗是半透明的：範圍疊到別人的時候只貼一次，不然會有一塊特別深
+    if (me.some(w => w.bed)) { ctx.beginPath(); cur.forEach(([x0, y0, ww, hh]) => ctx.rect(x0 * z, y0 * z, ww * z, hh * z)); ctx.clip(); ctx.drawImage(A.F, 0, 0, W * z, H * z); }   // 被子的亮暗是半透明的：範圍疊到別人的時候只貼一次，不然會有一塊特別深
     else cur.forEach(([x0, y0, ww, hh]) => ctx.drawImage(A.F, x0, y0, ww, hh, x0 * z, y0 * z, ww * z, hh * z));
     ctx.restore(); A.prev = cur;
   }

@@ -1003,6 +1003,7 @@
         //   ?beta：接後端（後端關著的時候只有指令碼屬性 VISIT_TESTERS 裡的人叫得到，其他人看到「還沒開放」）
         const VISIT_OPEN = true;   // 2026-12-07 10:51 使用者說「上線」；要下架三個一起改回 false（rank.html、Code.gs）
         const VISIT_ON = VISIT_OPEN || PREVIEW || BETA;
+        const VISITME_ON = MIRROR_ON && VISIT_ON;   // 去朋友家作客看得到自己的小人（2026-12-25）：還沒上線，跟著照鏡子只有試玩看得到；要單獨關掉改 false
         const STEAL_OPEN = true;    // 前夫的備份鑰匙：2026-12-07 15:44 使用者說「上線」；要下架跟後端 Code.gs 的 STEAL_OPEN 一起改 false。
         const STEAL_ON = STEAL_OPEN || PREVIEW || BETA;
         const STEAL_Q = location.search;   // 試玩用的 ?stealempty（金庫空的）、?nokey（沒鑰匙）：作客時網址會被換掉，先記下來
@@ -1431,7 +1432,8 @@
             }
             function save() { if (LIVE || VISIT) return; try { localStorage.setItem(TRIAL_SAVE, JSON.stringify({ s: S, money, rent, shift })); } catch (e) { } }
             let synced = !(boot && boot.cached);
-            if (VISIT) { S = X.clean(boot.save); money = 0; rent = {}; }
+            if (VISIT) { S = X.clean(boot.save); money = 0; rent = {};
+                if (VISITME_ON && PREVIEW && VISIT.key === 'demojulie000' && !X.meOf(S)) S.items.push({ id: 'me', key: 'me', hs: 'bob', hair: 1, skin: 0, iris: 'brown', face: 'f', wear: { up: ['top6', 1], low: ['bottom3', 1] }, acc: {} }); }   // 試玩的範例島：茱莉鴨照過鏡子、小吳鴨沒有，兩種都看得到
             else if (LIVE) {
                 S = X.clean(boot.save); rev = boot.rev; rent = boot.rent || {};
                 if (synced) { clockOff = boot.now - Date.now(); Wallet.adopt(boot.wallet); money = boot.wallet.money; mirrorLedger(boot); cacheWrite(boot); }
@@ -2701,20 +2703,37 @@
             //   CLAUDE.md 的動畫迴圈規矩：畫布捲出畫面、分頁切走、關掉屋內或家門口就停，回來再接著
             let KOI_ANIM = true, roomKoi = null, doorKoi = null, koiT = 0, koiR = 0, roomStaff = null, bubT = 0, bubW = null, bubM = []; const STAFF_ANIM = true; const koiVis = { rcv: true, dcv: true };   // roomStaff：雇員走動（2026-12-11，跟錦鯉同一個迴圈；有雇員的時候一秒約 10 張：量過十位、CPU 放慢 4 倍，主執行緒忙碌約一成）
             // 自己的小人在屋裡走動（2026-12-24，照鏡子第 4 步，開關 MIRROR_ON）：什麼時候做什麼、講什麼在 assets/xiaodao-me.js，畫法在 xiaodao-avatar.js；照過鏡子的人進屋才載這兩支。只有斜看有，平面圖、擺放、佈置沒有。作客看到的是島主的（後端 visitSave 給 me）
+            let myW = null, hostIn = null, mineC;   // 作客（VISITME_ON）：myW 自己那位、hostIn 島主這次在哪一間、mineC 自己存檔裡的樣子（只讀一次；undefined 還沒讀）
             let meW = null, meMirrorAt = 0, meP = null;   // meW：上一次畫的那位（重畫、換房間、切平面圖都接著用）；meMirrorAt：上次關上鏡子的時間（30 分鐘內不睡）
+            function meReady() { const A = window.XiaodaoAvatar; if (A && window.XiaodaoMe) return A;
+                if (!meP) meP = (async () => { if (!A) await mirJs('xiaodao-avatar'); if (!window.XiaodaoMe) await mirJs('xiaodao-me'); })().then(() => { if (roomOn && rmode === 'view') renderRoom(); }, () => { meP = null; }); return null; }
+            const meLook = (m, items, A) => ({ who: { hs: m.hs, hair: A.HAIRS[m.hair], skin: A.SKINS[m.skin], iris: m.iris, eye: m.eye, glam: m.glam, lip: m.lip, face: m.face || 'f', acc: m.acc || {} }, wear: m.wear.set ? { set: X.drawOf(m.wear.set) } : m.wear, items, visit: !!VISIT, calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
             function meOpt() {
-                const m = MIRROR_ON && X.meOf(S); if (!m) return null; const A = window.XiaodaoAvatar;
-                if (!A || !window.XiaodaoMe) { if (!meP) meP = (async () => { if (!A) await mirJs('xiaodao-avatar'); if (!window.XiaodaoMe) await mirJs('xiaodao-me'); })().then(() => { if (roomOn && rmode === 'view') renderRoom(); }, () => { meP = null; }); return null; }
-                return { who: { hs: m.hs, hair: A.HAIRS[m.hair], skin: A.SKINS[m.skin], iris: m.iris, eye: m.eye, glam: m.glam, lip: m.lip, face: m.face || 'f', acc: m.acc || {} }, wear: m.wear.set ? { set: X.drawOf(m.wear.set) } : m.wear, items: S.items, visit: !!VISIT, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, mirrorAt: meMirrorAt, keep: meW };
+                const m = MIRROR_ON && X.meOf(S); if (!m) return null; const A = meReady(); if (!A) return null;
+                return Object.assign(meLook(m, S.items, A), { mirrorAt: meMirrorAt, keep: meW });
             }
-            const meName = () => VISIT ? esc(VISIT.name || '島主') : '我', meSay = w => staffBubble(w, meName(), XiaodaoMe.wrap(XiaodaoMe.talk(w)));
+            // 去朋友家作客（2026-12-25，開關 VISITME_ON）：自己的樣子從自己的存檔讀——正式版讀這支手機記著的那份（CACHE_KEY，回自己的島就會更新），試玩讀試玩存檔。只拿來畫，不寫進任何存檔、不送後端
+            function mineOf() {
+                if (mineC !== undefined) return mineC; mineC = null; if (!VISITME_ON || !VISIT) return null;
+                try { let sv = null; if (PREVIEW) { const d = JSON.parse(localStorage.getItem(TRIAL_SAVE) || localStorage.getItem(TRIAL_KEY) || 'null'); sv = d && d.s; } else { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); sv = c && c.who === whoAmI() && c.boot && c.boot.save; }
+                    const s = sv && X.clean(sv), m = s && X.meOf(s); if (m) mineC = { m, items: [] }; } catch (e) { }
+                return mineC;
+            }
+            // 給畫房間的 { me 島主, guest 自己 }：自己沒照過鏡子就跟原本一樣，只有島主（每一間都看得到）
+            function meBoth(rid) {
+                const mine = mineOf(); if (!mine) return { me: meOpt() }; const A = meReady(); if (!A) return {};
+                const now = Date.now(), zz = sleepMap() || {}, has = !!X.meOf(S), h = XiaodaoMe.hourOf(now), late = h >= XiaodaoMe.SLEEP.from || h < XiaodaoMe.SLEEP.to; if (!hostIn) hostIn = rid; const at = has ? XiaodaoMe.hostRoom(S, hostIn, now, id => !!zz[id]) : null; if (at) hostIn = at;
+                const bed = !!at && late && X.placedIn(S, at).some(t => XiaodaoMe.BEDS[t.key] && !zz[t.id]);
+                return { me: at === rid ? Object.assign(meOpt(), { abed: bed }) : null, guest: Object.assign(meLook(mine.m, mine.items, A), { guest: true, mood: !has ? 'alone' : at === rid ? '' : bed ? 'quiet' : 'away', keep: myW }) };
+            }
+            const meName = w => VISIT && !(w && w.guest) ? esc(VISIT.name || '島主') : '我', meSay = w => staffBubble(w, meName(w), XiaodaoMe.wrap(XiaodaoMe.talk(w)));
             const faceOf = (w, mood) => w.me ? XiaodaoMe.face(w.who, w.bed ? XiaodaoMe.sleepWear(w.items, w.wear) : w.wear, w.bed ? 'close' : mood) : XiaodaoStaff.portrait(w.key, w.c, 1, mood);   // 自己的小人睡著：閉著眼、穿睡衣
             function koiStop() { clearTimeout(koiT); cancelAnimationFrame(koiR); koiT = koiR = 0; }
             function koiNext() { koiT = setTimeout(() => { koiT = 0; koiR = requestAnimationFrame(koiFrame); }, roomStaff && roomOn ? 90 : 120); }
             function koiFrame(now) { koiR = 0; if (document.hidden || mirOn) return; let any = false;
                 if (roomStaff && roomOn && koiVis.rcv) { const cx = rcv.getContext('2d'); roomStaff.frame(cx, now / 1000, roomKoi ? () => RI.koiFrame(roomKoi, cx, now / 1000) : null); any = true;
                     const hi = (roomStaff.pets || []).find(w => w.bubble && !w.said); if (hi) { hi.said = true; petBubble(hi, VISIT ? '你是誰！沒關係！歡迎！' : hi.bubble); }   // 黃狗跑到門口打招呼
-                    const mw = roomStaff.me && roomStaff.me[0]; if (mw && !mw.said && !bubW) { mw.said = true; staffBubble(mw, meName(), XiaodaoMe.wrap(mw.bubble)); } }   // 朋友來作客：島主的小人揮手的時候講一句
+                    const mw = (roomStaff.me || []).find(w => !w.said); if (mw && !bubW) { mw.said = true; staffBubble(mw, meName(mw), XiaodaoMe.wrap(mw.bubble)); } }   // 朋友來作客：島主的小人揮手的時候講一句
                 else if (roomKoi && roomOn && koiVis.rcv) { RI.koiFrame(roomKoi, rcv.getContext('2d'), now / 1000); any = true; }
                 if (doorKoi && doorOn && koiVis.dcv) { XiaodaoDoor.koiFrame(doorKoi, $('dcv').getContext('2d'), now / 1000); any = true; }
                 if (any) koiNext(); }
@@ -2906,7 +2925,7 @@
             const petList = ids => { const L = X.petsOf(S).filter(t => t.in !== 'depot' && ids.includes(t.in.slice(5))).map(t => ({ id: t.id, key: t.k, nm: t.nm || '', in: t.in, room: t.in.slice(5) })); return L.length ? L : undefined; };
             function openRoom(mode, pick) {
                 if (!X.level(S, 'house')) return;
-                petGreet = true; if (meW) XiaodaoMe.leave(meW);   // 重新進屋：小人重新揮手
+                petGreet = true; if (meW) XiaodaoMe.leave(meW); if (myW) XiaodaoMe.leave(myW); hostIn = null;   // 重新進屋：小人重新揮手
                 roomLoaded = roomLoaded || Promise.all([RM.load('assets/xiaodao/', '20261122a', '20261122a'), RI.load('assets/xiaodao/', '20261122a')]);
                 rzoom = 1; rpan = [0, 0]; guestHoldAt = '';   // 重新進屋，上一次記著的「客」不留
                 closeCard(); closeSheet(); if (park) exitPark(); if (mode) roomFrom = null;
@@ -2949,11 +2968,11 @@
                 // 畫的時候放大 RZ 倍（一格 10 顆 × RZ），手指放大看展示櫃裡的藏品才清楚；圖最寬約 2400 顆
                 let o; const stKeep = roomStaff && roomStaff.walkers ? new Map(roomStaff.walkers.concat(roomStaff.pets || []).map(w => [w.t.id, w])) : null;   // 雇員：重畫（放大縮小、畫面大小變了、晝夜切換）時接著上一次的位置，不要跳回原處（2026-12-17 使用者回報）
                 if (rview === 'iso') { const rid = fls[rfl].rooms[rri].id, info = RI.roomInfo(S, rfl, rid); RZ = Math.max(2, Math.min(6, Math.floor(2000 / info.W)));
-                    o = rio = RI.render(S, rfl, rid, { canvas: rcv, z: RZ, night: isNight(), sleepers: sleepMap(), visit: !!VISIT, stamps: stampWallList().map(w => w.who), koi: rmode === 'view' && KOI_ANIM ? 'anim' : undefined, staff: rmode === 'view' && STAFF_ANIM ? 'anim' : undefined, staffKeep: stKeep, me: rmode === 'view' && STAFF_ANIM ? meOpt() : null, pets: petList([rid]), petsStill: rmode === 'view', greet: petGreet && rmode === 'view', ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, sel: rmode === 'group' && gm ? gm.ids : null, group: rmode === 'group' && gm && gm.prev ? gm.prev : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined, see: STAIR_ON && (rmode === 'place' || rmode === 'group') }); }
+                    o = rio = RI.render(S, rfl, rid, { canvas: rcv, z: RZ, night: isNight(), sleepers: sleepMap(), visit: !!VISIT, stamps: stampWallList().map(w => w.who), koi: rmode === 'view' && KOI_ANIM ? 'anim' : undefined, staff: rmode === 'view' && STAFF_ANIM ? 'anim' : undefined, staffKeep: stKeep, ...(rmode === 'view' && STAFF_ANIM ? meBoth(rid) : { me: null }), pets: petList([rid]), petsStill: rmode === 'view', greet: petGreet && rmode === 'view', ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, sel: rmode === 'group' && gm ? gm.ids : null, group: rmode === 'group' && gm && gm.prev ? gm.prev : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined, see: STAIR_ON && (rmode === 'place' || rmode === 'group') }); }
                 else { const L0 = RM.layout(S, rfl); RZ = Math.max(2, Math.min(6, Math.floor(2400 / L0.W))); rio = null;
                     o = RM.render(S, rfl, { canvas: rcv, z: RZ, night: isNight(), sleepers: sleepMap(), staff: rmode === 'view' && STAFF_ANIM ? 'anim' : undefined, staffKeep: stKeep, pets: petList(fls[rfl].rooms.map(q => q.id)), petsStill: rmode === 'view', greet: petGreet && rmode === 'view', ghost: g, hide: pm && pm.move && pm.ghost ? pm.move : null, stair: stTry != null && !LIFTH() ? stTry : undefined, lift: stTry != null && LIFTH() ? stTry : undefined }); }
                 rlay = o.layout; $('rzView').textContent = rview === 'iso' ? '平' : '斜';
-                roomKoi = rview === 'iso' && o.koiAnim || null; roomStaff = o.staffAnim || null; if (roomStaff && roomStaff.me && roomStaff.me[0]) meW = roomStaff.me[0]; if (rmode === 'view') petGreet = false; staffBubble();   // 雇員：斜看、平面圖都會走（2026-12-11 審稿）
+                roomKoi = rview === 'iso' && o.koiAnim || null; roomStaff = o.staffAnim || null; if (roomStaff && roomStaff.me) roomStaff.me.forEach(w => { if (w.guest) myW = w; else meW = w; }); if (rmode === 'view') petGreet = false; staffBubble();   // 雇員：斜看、平面圖都會走（2026-12-11 審稿）
                 if (roomStaff) { const cx = rcv.getContext('2d'), t0 = performance.now() / 1000; roomStaff.frame(cx, t0, roomKoi ? () => RI.koiFrame(roomKoi, cx, t0) : null); }   // 雇員先畫上去（迴圈停著也看得到人）
                 koiStart();   // 錦鯉慢慢游（只有看的時候；擺放中照舊一次畫好）
                 { const lt = rmode === 'deco' && stTry != null && LIFTH(); $('rStage').querySelector('.rzoom').style.visibility = lt ? 'hidden' : ''; $('rStage').style.marginTop = lt ? '10px' : ''; }   // 試穿電梯（放大到電梯那一角）時，「＋／－／平」先藏起來，不要疊在圖上
@@ -3214,7 +3233,8 @@
                     const cx = bb.left + sh.hx * rscale, top = bb.top + sh.hy * rscale - bh - 6, right = zr ? zr.left - 16 : innerWidth - 8, byZoom = zr && top < zr.bottom && top + bh > zr.top - 6;
                     const mw = byZoom ? Math.max(150, Math.min(270, right - 36)) + 'px' : ''; if (el.style.maxWidth !== mw) el.style.maxWidth = mw;   // 2026-12-18 審稿：泡泡跟右邊「＋／−」同高的時候，寬度縮到按鈕左邊為止，不壓到按鈕
                     let left = Math.max(8, Math.min(cx - bw / 2, (zr && top < zr.bottom ? right : innerWidth - 8) - bw));
-                    el.style.left = left + 'px'; el.style.top = Math.max(8, top) + 'px'; bubW.raf = requestAnimationFrame(place); };
+                    let up = top; if (VISITME_ON && w.duo) (roomStaff.shown || []).forEach(q => { if (!q.w.me) return; const hx = bb.left + q.a * rscale, hy = bb.top + (q.b - (q.w.bed ? 16 : 43)) * rscale; if (hx > left - 8 * rscale && hx < left + bw + 8 * rscale && hy < up + bh && hy + 60 * rscale > up) up = Math.min(up, hy - bh - 3); });   // 兩個人靠得近：泡泡往上移，兩顆頭都露出來
+                    el.style.left = left + 'px'; el.style.top = Math.max(8, up) + 'px'; bubW.raf = requestAnimationFrame(place); };
                 place(); bubT = setTimeout(() => staffBubble(), pt ? 4600 : 3600);
             }
             rcv.addEventListener('click', e => {
