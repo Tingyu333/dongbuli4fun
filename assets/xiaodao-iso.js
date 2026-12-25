@@ -1603,13 +1603,16 @@
     [[-1, -2], [0, -2], [1, -2], [-1, -1], [0, -1], [1, -1], [0, 0]].forEach(([x, y]) => put(x, y, on ? '#fffdf0' : '#ffe9b4'));   // 中間露出來的燈泡
     layer(-6, 10, 5, 4); layer(-9, 8, 5, 3); layer(-12, 6, 5, 2); }
   // 一整桶玫瑰
+  // 一朵玫瑰（5×5）：左上亮、花心一道捲進去的暗線；玫瑰桶、玫瑰拱門共用
+  const rose5 = (put, x, y, Q, ol) => ['.aab.', 'abcbd', 'acbce', 'bbccd', '.dde.'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(x + i - 2, y + j - 2, ch === 'a' ? Q[3] : ch === 'b' ? Q[2] : ch === 'c' ? Q[0] : ch === 'd' ? Q[1] : ol); }));
+  const roseC = (c, night) => [['#6c2838', '#8a3448', '#a44a5e', '#cf8590'], night ? ['#c0904e', '#e6bc78', '#ffe09c', '#fff4bc'] : ['#c09a66', '#dcc194', '#f1e2c4', '#fffaf0'], ['#b0787a', '#cf9a98', '#e2b6b0', '#fbe6e0']][c], roseG = ['#4c6647', '#66855a', '#88a676'], roseOl = c => c === 0 ? '#5a2230' : c === 1 ? '#a88a62' : '#99625f';
   function roseBucket(put, c, night) {
-    const Q = [['#6c2838', '#8a3448', '#a44a5e', '#cf8590'], night ? ['#c0904e', '#e6bc78', '#ffe09c', '#fff4bc'] : ['#c09a66', '#dcc194', '#f1e2c4', '#fffaf0'], ['#b0787a', '#cf9a98', '#e2b6b0', '#fbe6e0']][c], G = ['#4c6647', '#66855a', '#88a676'], ol = c === 0 ? '#5a2230' : c === 1 ? '#a88a62' : '#99625f';
+    const Q = roseC(c, night), G = roseG, ol = roseOl(c);
     const zn = ['#7d868c', '#98a2a8', '#b4bdc2', '#d6dde0'];
     for (let y = -11; y <= 3; y++) { const w = Math.round(6 + (-y + 3) * .16); for (let x = -w; x <= w; x++) { const yy = y + Math.round(2.6 * Math.sqrt(Math.max(0, 1 - (x / (w + .5)) ** 2))) - 2; put(x, yy, y === -6 || y === -1 ? (x >= -w + 1 && x < -w + 3 ? zn[2] : x < w * .3 ? zn[1] : zn[0]) : x < -w + 1 ? zn[1] : x < -w + 3 ? zn[3] : x < w * .3 ? zn[2] : x < w * .75 ? zn[1] : zn[0]); } }
     [[-9, -10], [-9, -9], [9, -10], [9, -9]].forEach(([x, y]) => put(x, y, zn[0]));
     const leaf = (x, y, d) => [[0, 0, 1], [d, 0, 2], [d * 2, 1, 1], [d, 1, 0], [d * 3, 1, 0]].forEach(([u, v, q]) => put(x + u, y + v, G[q]));
-    const rose = (x, y) => ['.aab.', 'abcbd', 'acbce', 'bbccd', '.dde.'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(x + i - 2, y + j - 2, ch === 'a' ? Q[3] : ch === 'b' ? Q[2] : ch === 'c' ? Q[0] : ch === 'd' ? Q[1] : ol); }));   // 一朵：左上亮、花心一道捲進去的暗線
+    const rose = (x, y) => rose5(put, x, y, Q, ol);
     for (let y = -20; y <= -10; y++) for (let x = -8; x <= 8; x++) if ((x / 8.4) ** 2 + ((y + 12) / 8.6) ** 2 < 1) put(x, y, (x * 3 + y * 5) % 4 ? G[0] : G[1]);
     [[-10, -21, -7, -14], [9, -23, 6, -15], [3, -27, 1, -18]].forEach(([x0, y0, x1, y1]) => { for (let i = 0; i <= 8; i++) put(Math.round(x0 + (x1 - x0) * i / 8), Math.round(y0 + (y1 - y0) * i / 8), G[0]); });   // 三支歪出來的
     leaf(-9, -17, -1); leaf(8, -18, 1); leaf(3, -23, 1);
@@ -1635,6 +1638,17 @@
     for (let y = -5; y <= 4; y++) { const w = 3 + Math.round((y + 5) * .36); for (let x = -w; x <= w; x++) put(cx + x, cy + y, Math.abs(x) === w || y === -5 ? ed : y === 4 ? (on ? '#fffbe6' : sh(sw, -.32)) : (x + 20) % 2 ? g[x < 0 ? 2 : 1] : g[x < 1 ? 1 : 0]); }
     if (on) { put(cx, cy + 5, '#fff6d0'); put(cx - 1, cy + 5, '#ffe2a0'); put(cx + 1, cy + 5, '#ffe2a0'); return; }
     const br = ['#94702f', '#c39a4e', '#ecca82']; [[0, 5, 2], [0, 6, 1], [0, 7, 1], [1, 8, 1], [2, 9, 0], [3, 9, 1], [4, 8, 1], [4, 7, 1]].forEach(([u, v, q]) => put(cx + u, cy + v, br[q])); for (let v = 4; v <= 10; v++) for (let u = 5; u <= 6; u++) put(cx + u, cy + v, br[u === 5 ? 2 : 0]); put(cx, cy - 6, br[1]); }
+  // 斜看的盒子（小圖用）：(x0, y0) 是最前面那條直邊的底，左面 wl 欄、右面 wr 欄、高 h；cl(面, i, j) 回顏色
+  function isoBox(put, x0, y0, wl, wr, h, cl) { for (let a = 0; a < wl; a++) for (let b = 0; b < wr; b++) { put(x0 - a + b, y0 - h - Math.floor((a + b) / 2), cl('t', a, b)); } for (let i = 0; i < wl; i++) for (let j = 0; j < h; j++) put(x0 - i, y0 - j - (i >> 1), cl('l', i, j)); for (let i = 1; i <= wr; i++) for (let j = 0; j < h; j++) put(x0 + i, y0 - j - (i >> 1), cl('r', i, j)); }
+  const putDisc = (put, cy, rx, col) => { for (let y = -Math.ceil(rx / 2); y <= rx / 2; y++) for (let x = -Math.ceil(rx); x <= rx; x++) if ((x / (rx + .4)) ** 2 + (y / (rx / 2 + .2)) ** 2 <= 1) put(x, cy + y, typeof col === 'function' ? col(x, y) : col); };
+  const arcY = (x, rx) => Math.round(rx / 2 * Math.sqrt(Math.max(0, 1 - (x / (rx + .4)) ** 2)));
+  function nextTable(put, sw, c) {   // 隔壁桌
+    const g = c ? [sh(sw, -.22), sh(sw, -.1), sw, sh(sw, .14), sh(sw, .26)] : ['#c4b7a2', '#d9cebb', '#ece4d4', '#f8f3e8', '#fffdf8'], br = ['#94702f', '#c39a4e', '#ecca82'];
+    putDisc(put, 0, 5, x => br[x < -1 ? 2 : x < 3 ? 1 : 0]); putDisc(put, -1, 3, br[1]); for (let y = -9; y < -1; y++) { put(-1, y, br[2]); put(0, y, br[1]); put(1, y, br[0]); }
+    for (let x = -9; x <= 9; x++) { const w = Math.cos(x * 1.25 + .4), y0 = -15 + arcY(x, 9), y1 = y0 + 7 + Math.round(w * .9); for (let y = y0; y <= y1; y++) put(x, y, w < -.72 ? g[0] : w > .75 ? g[3] : x < -2 ? g[2] : x < 5 ? g[2] : g[1]); }
+    putDisc(put, -15, 9, (x, y) => (x / 9.4) ** 2 + (y / 4.7) ** 2 > .8 && y > 0 ? g[4] : c ? g[3] : g[3]);
+    ['.wwwwwwww..', 'wwwwwwwwws.', 'wwkkkkkwws.', 'wwwwwwwwwss', 'wwkkkwwwwss', 'wwwwwwwwwss', 'eeeeeeeeeee'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 7, j - 21, ch === 'w' ? (j ? '#fbf7ee' : '#ffffff') : ch === 'k' ? '#7a6858' : ch === 's' ? '#b9ab95' : c ? g[0] : '#c4b7a2'); }));   // 「已訂位」：折起來立著的白牌子，兩條短線當字
+    for (let j = 0; j < 6; j++) for (let i = 0; i < 4; i++) put(5 + i, -19 + j, j === 0 ? '#eef8fa' : i === 0 ? '#e4f2f5' : i === 3 ? '#8fb0ba' : j < 2 ? '#c6dee4' : '#a9ced8'); put(6, -13, '#8fb0ba'); put(7, -13, '#8fb0ba'); }
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
     valentine3: { n: 8, sec: .225, list: P => GRAMO.map((g, i) => { const q = sculptAt(P, 'valentine3', g, p => p.rec); return q && [q[0], q[1], GRAMO.map((_, n) => n === i ? '#c4d0e4' : '#3f4a5e')]; }).filter(Boolean) } }, ANIM_KEY = '#01ff7f', ANIM_PX = new Map();
@@ -5816,6 +5830,10 @@
           { d: w3((X, Y, Z) => { const a = Math.abs(X - 6); return Math.min(smax(smax(Math.abs(Z - 12.3) - .35 - .62 * a, a - 3.2, .5), Math.abs(Y - 9.3) - 1, .5) * .8, el(X, Y, Z, 6, 9.9, 12.3, .9, .9, 1.1)); }), m: bow, mark: w3((X, Y, Z) => Math.abs(X - 6) < .9 ? 'line' : Math.abs(X - 6) < 1.6 ? 'seam' : 0) }];
         const eye0 = [[2.9, 9.3, 19.9], [9.1, 9.3, 19.9]].map(q => toW(...q)), eye = eye0.map(q => [...q, dk]).concat(c ? [] : eye0.map(([a, b, z]) => [a, b, z + 1, sh(p, .24)]));   // 可可熊：黑眼珠正上方一顆比毛亮兩階（不要接近白色，會像眼白）
         parts.push({ t: 'fn', u0: .05, v0: .05, u1: .95, v1: .95, z0: 0, z1: 26, u: .5, v: .5, z: 0, hit: hitR(.08, .08, .92, .92, 25), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, geo: k, night: n2, box: [0, 0, 1, 1, 27], parts: P1, dots: eye }) });
+        break;
+      }
+      case 'valentine6': {   // 隔壁桌（1×1）：小圓桌，桌巾垂下來三道皺摺，底下黃銅柱腳（看得出是桌子）；桌上一塊折起來的白牌子（兩條短線當字）、一杯水
+        FN(.5, .5, 0, 23, (x, a, b2) => bufO(x, Math.round(a), Math.round(b2), put => nextTable(put, f.colors[c].sw, c), c ? '#4a3430' : '#a08f76'));
         break;
       }
       case 'valentine18': {   // 玫瑰滾邊大地毯（4×3，地板層）：素面絨布底、往內兩圈滾邊（外粗內細），四個角各一朵玫瑰壓在內圈的轉角上、配兩片葉子；中間留素面，家具擺上去才不亂。花照地毯的斜度一顆一顆反推，葉子太細會散，用畫面上固定的小圖
