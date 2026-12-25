@@ -986,7 +986,7 @@
         const NATURE2_ON = NATURE_ON && (PREVIEW || BETA);   // 雨絲、霧、雲影、換季那天的一句話、比較省的下雪（2026-12-24）：還沒上線，只有試玩看得到。使用者說「上線」改成 NATURE_ON。關著的時候雨天、霧天只有天色變暗，跟以前一顆不差
         // 家門口過年（2026-12-24，還沒上線）：春聯、燈籠、金桔、鞭炮，除夕前兩週到元宵自動出現（檔期照新春家具），不用買、不進存檔、後端不用改；畫法和字在 assets/xiaodao-newyear.js，檔期內才載
         //   要看：?preview&newyear&day=2027-02-05；使用者說「上線」改成 true，要下架改回 false
-        const NEWYEAR_ON = PREVIEW && /[?&]newyear\b/.test(location.search), NEWYEAR_VER = '20261225b';
+        const NEWYEAR_ON = PREVIEW && /[?&]newyear\b/.test(location.search), NEWYEAR_VER = '20261225c';
         let NAT_AT = null;   // 試玩假裝是哪一天（&season= 節慶、&day=），平常 null＝今天
         const CLOTH2_ON = PREVIEW || BETA;   // 第二批衣服 20 款（2026-12-23 接進來，rules 裡 cloth2: 1）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 CLOTH2_OPEN 一起改
         if (!CLOTH2_ON) X.CLOTH_KEYS.forEach(k => { if (X.CLOTH[k].cloth2) X.CLOTH[k].closed = 1; });
@@ -2076,8 +2076,11 @@
                     ${k === 'yeshi' && lv ? `<button type="button" class="btn" data-a="walk" style="width:100%;margin-top:12px">${X.marketOpen(nowMs()) ? '逛夜市・開市中' : '逛夜市・收攤了'}</button>` : ''}
                     ${sl && TRIP[k] && fx && fx.can(k) ? `<button type="button" class="btn" data-a="trip" style="width:100%;margin-top:12px">${TRIP[k]}</button>` : ''}
                     ${sl ? `<button type="button" class="btn" data-a="park" style="width:100%;margin-top:12px">${KIND[k].park}・${k === 'launchpad' ? (sl[0].v ? `立著「${X.VEH[sl[0].v].name}」` : '還沒有火箭') : `停了 ${sl.filter(q => q.v).length}／${sl.length}`}</button>` : ''}
-                    ${facNy(k) ? `<button type="button" class="btn" data-a="ny" style="width:100%;margin-top:12px">看春聯</button>` : ''}
                     <div class="btns"><button type="button" class="btn" data-a="no">關上</button>${btn}</div>`;
+                if (facNy(k)) {   // 過年：「看春聯」跟最後一顆整排的按鈕（換車、逛夜市）排同一排，卡片不會變高（2026-12-25）；沒有的（度假村）自己一排
+                    const L = [...card.querySelectorAll('[data-a=park], [data-a=walk]')].pop(), n = document.createElement('button'); n.type = 'button'; n.className = 'btn'; n.dataset.a = 'ny'; n.textContent = '看春聯';
+                    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:10px;margin-top:12px'; if (L) { L.replaceWith(row); L.style.cssText = 'flex:1.6;min-width:0;padding-left:4px;padding-right:4px'; row.append(L, n); } else { card.querySelector('.btns').before(row); row.append(n); } n.style.flex = '1';
+                }
                 card.classList.add('on'); bindNy(k);
                 card.querySelector('[data-a=no]').onclick = closeCard;
                 const pb = card.querySelector('[data-a=park]'); if (pb) pb.onclick = () => enterPark(k);
