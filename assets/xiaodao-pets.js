@@ -114,7 +114,7 @@
     const tail = (list, n) => list && list[n % list.length].forEach(([x, y], i, a) => { put(x, y, 'T'); if (i < a.length - 1) put(x + 1, y, 'T'); });
     let A, cx;
     if (K.sp === 'rabbit') {
-      const nm = act === 'air' ? (back ? 'airback' : 'air') : act === 'up' ? 'up' : act === 'sleep' ? 'sleep' : back ? 'back' : 'stand'; A = S[nm]; cx = A.cx; stamp(A, 0, nm);
+      const nm = act === 'air' ? (back ? 'airback' : 'air') : act === 'up' || act === 'butt' ? act : act === 'sleep' ? 'sleep' : back ? 'back' : 'stand'; A = S[nm]; cx = A.cx; stamp(A, 0, nm);
       if (act === 'sleep' && f) breathe(A);
       if ((act === 'sit' || act === 'up') && f && !back) cells.forEach(c => { if (c.ch === 'n') { c.ch = 'W'; } });   // 鼻子動一下
       if (act === 'up' && f) { }
@@ -408,5 +408,5 @@
   }
   const portrait = (key, z = 3) => pic(key, z, false), thumb = (key, z = 4) => pic(key, z, true);
 
-  root.XiaodaoPets = { kit: { ART, rnd, claim, set, mine, edge, leave, enter, glide, dirOf, pathTo, ck }, GREET, PLAT_V, KIND, KEYS, pixels, walker, crew, stillCrew, home, tick, frameOf, talk, spotsFor, bowlSpot, still, stillFrame, SLEEP_SAY, flat, flatOf, portrait, thumb };
+  root.XiaodaoPets = { kit: { ART, LOP, rnd, claim, set, mine, edge, leave, enter, glide, dirOf, pathTo, ck }, GREET, PLAT_V, KIND, KEYS, pixels, walker, crew, stillCrew, home, tick, frameOf, talk, spotsFor, bowlSpot, still, stillFrame, SLEEP_SAY, flat, flatOf, portrait, thumb };
 })(typeof window !== 'undefined' ? window : globalThis);

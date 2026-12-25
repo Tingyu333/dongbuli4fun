@@ -52,7 +52,12 @@
     ],
     win: [[['g', '你家窗外看得到海'], ['h', '我家四面都是海'], ['g', '也對，這裡是島']], [['g', '你在看什麼'], ['h', '看船有沒有把你忘記'], ['g', '忘記就算了，我再坐一下']], [['h', '這個窗戶我每天都看'], ['g', '有什麼變化嗎'], ['h', '海還在']]],
     furn: [[['g', '這個放這裡剛剛好'], ['h', '搬了七次才剛剛好']], [['g', '這個很貴吧'], ['h', '價錢我忘了，|錢包還記得']], [['g', '這個是做什麼用的'], ['h', '讓客人問的']]],
-    pet: [[['h', '牠平常不太理人'], ['g', '牠現在也沒有理我']], [['h', '牠好像喜歡你'], ['g', '牠喜歡的是|我蹲得夠低']], [['g', '牠會握手嗎'], ['h', '牠會等你把手收回去']]],
+    // 客人摸寵物：看牠那次的反應講（xiaodao-mood.js 的 touch）。rub 蹭手、belly 翻肚子、off 走開、paw 搭手、butt 屁股對人
+    'pet:rub': [[['h', '牠好像喜歡你'], ['g', '牠喜歡的是|我蹲得夠低']]],
+    'pet:belly': [[['h', '牠的肚子只給摸兩下'], ['g', '你怎麼不早講']]],
+    'pet:off': [[['h', '牠平常不太理人'], ['g', '牠現在也沒有理我']]],
+    'pet:paw': [[['g', '牠會握手嗎'], ['h', '你的手已經在牠手上了']]],
+    'pet:butt': [[['g', '牠怎麼背對我'], ['h', '牠對我也是這樣']]],
   };
   // ---------- 過年（2026-12-25，跟著 NEWYEAR_ON、MIRROR_ON）：pre 初一以前（準備過年）、new 初一到初五（拜年）、post 初六到元宵（收假）。| 是先從這裡換行 ----------
   const CNY = {
@@ -251,7 +256,8 @@
   function step(w, dt, rnd) {
     w.ph += dt; if (w.glance > 0) w.glance -= dt; if (w.hang) { if (!w.todo || !w.todo.spot || w.path.length || w.mv) w.hang = 0; else { claim(w); w.hang += dt; if (!catOn(w, w.todo.spot)) arrive(w); else if (w.hang > 4) { w.hang = 0; fail(w); } return; } } if (w.sayT > 0) { w.sayT -= dt; if (!w.act || HI(w.act)) { claim(w); return; } }   // 走到一半被點：停下來揮手講話，講完接著走
     if (w.todo && w.todo.spot && w.todo.spot.kind === 'pet' && petOk(w.todo.spot.pet)) w.todo.spot.pet.actT = Math.max(w.todo.spot.pet.actT, .6);   // 走過去的路上，牠在原地等一下
-    if (w.mv) { const m = w.mv; m.t += dt; const k = Math.min(1, m.t / m.d); w.i = m.a[0] + (m.b[0] - m.a[0]) * k; w.j = m.a[1] + (m.b[1] - m.a[1]) * k; if (k >= 1) { w.mv = null; const o = w.todo; w.todo = null; if (o && o.back) { center(w); decide(w, rnd); } else if (o && o.up) { center(w); w.st.going = false; go(w, o, reach(w), rnd); } else if (o && o.go) { act(w, o); if (o.act === 'pet' && Mood() && o.spot.pet.md) { const k = Mood().touch(o.spot.pet, w); if (o.spot.pet.sp === 'cat' && k !== 'calm') { w.st.cat = k; if (k === 'off') w.st.after = w.now() + 14e3; } } } } claim(w); return; }
+    if (w.mv) { const m = w.mv; m.t += dt; const k = Math.min(1, m.t / m.d); w.i = m.a[0] + (m.b[0] - m.a[0]) * k; w.j = m.a[1] + (m.b[1] - m.a[1]) * k; if (k >= 1) { w.mv = null; const o = w.todo; w.todo = null; if (o && o.back) { center(w); decide(w, rnd); } else if (o && o.up) { center(w); w.st.going = false; go(w, o, reach(w), rnd); } else if (o && o.go) { act(w, o); if (o.act === 'pet') w.petK = o.spot.pet.sp === 'cat' ? 'off' : 'rub';   // 沒有反應的時候（減少動態）：貓是不理人、其他的是乖乖給摸
+      if (o.act === 'pet' && Mood() && o.spot.pet.md) { const k = Mood().touch(o.spot.pet, w); if (k !== 'calm') w.petK = k; if (o.spot.pet.sp === 'cat' && k !== 'calm') { w.st.cat = k; if (k === 'off') w.st.after = w.now() + 14e3; } } } } claim(w); return; }
     if (w.path.length) {
       const [tx, ty] = w.path[0], nk = ck(...cell([tx, ty])), cur = ck(Math.floor(w.i), Math.floor(w.j));
       if (nk !== cur && !mine(w, nk)) {   // 前面有人：等一下；等太久就繞路，繞不過去就算了
@@ -316,6 +322,7 @@
     return o.sort((a, b) => a.n - b.n)[0] || null;
   }
   const pick1 = (D, k, rnd) => { const L = TALKS[k], n = D.n[k] = D.n[k] == null ? Math.floor(rnd() * L.length) : D.n[k] + 1; return L[n % L.length]; };   // 從哪一組開始隨機，之後照順序，不會連著重複
+  const PET_AT = { rub: 1, belly: 3.4, off: 2.6, paw: 2.8, butt: 2.6 };   // 摸了幾秒，反應才看得出來
   const speak = (D, k, rnd) => { D.talk = { L: pick1(D, k, rnd), k: 0, t: 0, on: false }; };
   const say = (w, t) => { w.bubble = t; w.said = false; };
   function plan(D, rnd) {
@@ -346,7 +353,7 @@
     const { h, g } = D; D.t += dt; talkTick(D, dt);
     if (g) g.mood = h ? h.bed ? 'quiet' : 'here' : D.mood;
     if (!h || h.bed) {   // 島主不在這間、在睡、沒照過鏡子：客人自己逛，偶爾自言自語
-      if (D.kind) over(D, 6); D.want = false; if (!g || g.path.length && !D.hi) return;
+      if (D.kind) over(D, 6); D.want = false; D.petK = ''; if (!g || g.path.length && !D.hi) return;
       if (!D.hi) { D.hi = true; D.solo = D.mood === 'alone' && !h ? 0 : g.mood === 'quiet' ? 1.5 : 4; }
       D.solo -= dt; if (D.solo <= 0 && !D.talk && g.said && !g.seat && !(g.sayT > 0) && !g.mv) { if (g.path.length) return; const first = !D.said1 && g.mood === 'alone'; D.said1 = true; D.solo = 26 + rnd() * 18; say(g, line(g.st, g.mood, { guest: true, cny: g.cny })); if (first) { g.act = g.hail; g.T = 0; g.secs = 2.2; if (g.dir > 1) g.dir = g.dir === 2 ? 1 : 0; } }
       return; }
@@ -371,7 +378,8 @@
       const wait = D.kind === 'tea' ? 2.5 : .8; if (D.ph === 2) { if (D.t > wait) { speak(D, D.say === 'chat' && cnyOf(g.cny) === 'new' && rnd() < .6 ? 'chat:new' : D.say, rnd); D.ph = 3; D.t = 0; } return; }
       if (!D.talk && D.t > (D.kind === 'tea' ? 24 : D.kind === 'look' ? 9 : 0)) over(D, 14 + rnd() * 14); return; }
     [h, g].forEach(w => { if (w.duty) w.duty = null; });   // 沒有在一起做事：不該還綁著
-    if (g.act !== 'pet') D.pet = false; else if (!D.pet) { D.pet = true; if (!D.talk && rnd() < .7) speak(D, 'pet', rnd); }   // 客人在摸：島主搭一句
+    if (g.act !== 'pet') D.pet = false; else if (!D.pet) { D.pet = true; if (!D.talk && rnd() < .7) { D.petK = 'pet:' + g.petK; D.petT = PET_AT[g.petK] || 1; } }   // 客人在摸：等牠真的做出反應，再搭一句
+    if (D.petK && (D.petT -= dt) <= 0) { if (!D.talk) speak(D, D.petK, rnd); D.petK = ''; } if (D.petK) return;
     if (D.talk) return; D.cool -= dt; if (D.cool > 0) return;
     if (h.still) { D.cool = 20 + rnd() * 10; speak(D, 'chat', rnd); return; }   // 房間太擠：原地聊
     if (!D.want) { D.want = true; D.t = 0; h.ready = g.ready = false; }
