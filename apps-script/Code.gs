@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-24e';
+var BACKEND_VERSION = '2026-12-25a';
 
 var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5894,6 +5894,9 @@ function cloth2Allowed(lineId) { return CLOTH2_OPEN || visitTesters().indexOf(pl
 // 小人「照鏡子」（2026-12-24，規則 LOOK、MIRROR_KEYS：動作 me、looksave、lookname、lookdel，42 款新衣服，25 樣配件 buya、sella）：還沒開放，只有 VISIT_TESTERS 名單的人能用、買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 MIRROR_ON 晚一點再改（後端先上）
 var MIRROR_OPEN = false;
 function mirrorAllowed(lineId) { return MIRROR_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 情人節系列（2026-12-25，規則裡 season: 'valentine' 的 21 件家具、2 款地板、2 款壁紙，每年 2/1～2/20）：還沒開放，只有 VISIT_TESTERS 名單的人在檔期內買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 VALENTINE_ON 一起改。已經買了的照常擺
+var VALENTINE_OPEN = false;
+function valentineAllowed(lineId) { return VALENTINE_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 // 佈置的「全部收回」（2026-12-18，規則的 clear 動作，一次把一間的家具收回倉庫）：還沒開放，只有 VISIT_TESTERS 名單的人用得了；使用者說「上線」改 true，網頁 xiaodao.html 的 CLEAR_ON 一起改
 var CLEAR_OPEN = true;   // 2026-12-18 22:39 使用者說「上線」
 function clearAllowed(lineId) { return CLEAR_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
@@ -5986,6 +5989,7 @@ function islandAct(input) {
     var houseMax = R.setHouseMax(houseMaxFor(g.lineId));   // 家最高開放到第幾階（2026-12-09）：closedFrom、電梯外觀後面十款、陸柒的家具和地板壁紙
     { var scrShut = !screenAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].screen) R.FURN[k].closed = scrShut; }); }
     { var stShut = !staffAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].staff || R.FURN[k].staffGear) R.FURN[k].closed = stShut; }); }
+    R.shutSeason('valentine', !valentineAllowed(g.lineId));   // 情人節還沒開放：買不到（檔期另外看 seasonOpen）
     R.PET.closed = petsAllowed(g.lineId) ? 0 : 1;
     { var c2Shut = !cloth2Allowed(g.lineId); R.CLOTH_KEYS.forEach(function (k) { if (R.CLOTH[k].cloth2) R.CLOTH[k].closed = c2Shut; }); }
     { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = mirShut; }); }

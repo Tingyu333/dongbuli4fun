@@ -125,7 +125,8 @@
     if (N.snow > 0) {
       const S = N.snow, mask = cv.snowAt = new Uint8Array(W * H), put = (a, b, c) => { if (!op(a, b)) return; const v = hex(c), k = (b * W + a) * 4; mask[b * W + a] = 1; d[k] = v[0]; d[k + 1] = v[1]; d[k + 2] = v[2]; }, flat = FLAT.test(key), seed = key.length * 7 + key.charCodeAt(0);
       const isSand = (a, b) => { const k = (b * W + a) * 4; return key === 'house1' && o[k] > 200 && o[k] - o[k + 2] > 36; }, light = (a, b) => { const k = (b * W + a) * 4; return lum([o[k], o[k + 1], o[k + 2]]) > 196; };
-      const band = (a, b, th) => { if (S < 1) { if (vn(a, b, 5, seed) < .42) return; th = Math.max(1, Math.round(th * .5)); } for (let t = 0; t < th; t++) put(a, b + t, t === 0 ? SNOW.w : SNOW.m); put(a, b + th, light(a, b + th) ? SNOW.d : SNOW.s); };   // 白屋頂前面的雪，影子線深一階才看得出來
+      const band = (a, b, th) => { if (/^yeshi[345]/.test(key) && a < 26 && b < 40) th = 1;   // 夜市招牌：雪只蓋外框，不蓋到字
+        if (S < 1) { if (vn(a, b, 5, seed) < .42) return; th = Math.max(1, Math.round(th * .5)); } for (let t = 0; t < th; t++) put(a, b + t, t === 0 ? SNOW.w : SNOW.m); put(a, b + th, light(a, b + th) ? SNOW.d : SNOW.s); };   // 白屋頂前面的雪，影子線深一階才看得出來
       if (garden) for (let k = 0; k < W * H; k++) { const a = k % W, b = k / W | 0; if (o[k * 4 + 3] !== 255 || !inG(a, b)) continue; const h = MOSS[hexAt(k)], gx = a - garden[0][0]; if (!h) continue; G[k] = 3;   // 苔地的雪跟島上的草地同一套
         if (snowN(gx + 40, b + 40) > (S < 1 ? .66 : COVER)) put(a, b, h === 2 ? GS.s : snowN(gx + 340, b) > .62 ? GS.w : GS.m); else if (S >= 1) put(a, b, '#b4bba6'); }
       const site = /^(resort|yeshi)/.test(key);

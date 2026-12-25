@@ -133,6 +133,7 @@
     // 聖誕燈（2026-12-03）：屋簷那串和門口小樹的燈泡，本色一顆＋淡淡一圈
     const xb = out.xbulbs || []; x.globalCompositeOperation = 'lighter'; xb.forEach(([a, b2]) => glow2(x, a + .5, b2 + .5, 4, WARM, .28));
     x.globalCompositeOperation = 'source-over'; xb.forEach(([a, b2, cc]) => { x.fillStyle = cc; x.fillRect(a, b2, 1, 1); });
+    if (out.ny) root.XiaodaoNewyear.isle.night(x, out.ny);   // 過年的院子（2026-12-25）：亮的燈籠
     return c;
   }
 
@@ -224,8 +225,9 @@
       const alt = d => d < lift ? 0 : d < run ? Math.pow((d - lift) / (run - lift), 1.5) * .5 : .5 + (d - run) / fly * 1.1;
       return track([leg([c, a], { vm: 12, acc: 8, round: false }), seg([a], .5), leg([a, end, away], { vm: 110, v1: 110, acc: 16, round: false, altD: alt })]);
     }
+    const deck = (v, im) => opt.deck && v.f === 'dock' ? opt.deck(im) : im;   // 過年：船頭綁紅布（2026-12-25），停著、開出去都綁著
     function start(v, tr, kind) {
-      const V = vparts(v.img), a = { v, V, tr, kind, t: 0, dir: 1, ang: baseAng(v.key), wake: [], last: null };
+      const V = vparts(deck(v, v.img)), a = { v, V, tr, kind, t: 0, dir: 1, ang: baseAng(v.key), wake: [], last: null };
       if (kind === 'plane') { a.plan = [[1, tr.T], [0, 4 + Math.random() * 5], [-1, tr.T]]; } else a.plan = [[1, tr.T]];
       a.step = 0; a.left = a.plan[0][1]; a.dir = a.plan[0][0];
       fxs.actors.push(a); fxs.hide.add(v.id); return true;
@@ -254,7 +256,7 @@
         const n = W.frames.length, k = Math.floor(now / 3400 * n) % n; x.globalAlpha = night ? .42 : 1; x.drawImage(W.frames[k], W.x0, W.y0); x.globalAlpha = 1;
         W.spark.forEach(([a, b2, ph, sp]) => { const v = Math.pow(Math.max(0, Math.sin(now / 1000 * sp * .5 + ph)), 14); if (v < .05) return; x.fillStyle = night ? `rgba(200,215,255,${v * .7})` : `rgba(255,255,255,${v})`; x.fillRect(a, b2, 2, 1); });
       }
-      fxs.parked.forEach(v => { if (fxs.hide.has(v.id)) return; const im = opt.vehSnow && !fxs.clean.has(v.id) ? opt.vehSnow(v.key, v.img, isRocket(v.key)) : v.img, V = vparts(im); x.drawImage(night ? V.nimg : im, v.x, v.y); });   // vehSnow（2026-12-24）：停著的積雪；開出去過的雪抖掉了，回來就是乾淨的
+      fxs.parked.forEach(v => { if (fxs.hide.has(v.id)) return; let im = opt.vehSnow && !fxs.clean.has(v.id) ? opt.vehSnow(v.key, v.img, isRocket(v.key)) : v.img, V = vparts(im = deck(v, im)); x.drawImage(night ? V.nimg : im, v.x, v.y); });   // vehSnow（2026-12-24）：停著的積雪；開出去過的雪抖掉了，回來就是乾淨的
       paintResort(x, now, night);
       // 會動的
       for (let i = fxs.actors.length - 1; i >= 0; i--) { const a = fxs.actors[i]; if (a.kind === 'rocket' ? drawRocket(x, a, dt, night) : drawActor(x, a, dt, night)) { fxs.actors.splice(i, 1); fxs.hide.delete(a.v.id); } }
