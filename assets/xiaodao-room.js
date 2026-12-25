@@ -347,6 +347,9 @@
       for (let y = 1; y < 29; y++) { const a = E(y, 19, 17, 18), b = y < 3 ? 0 : E(y, 17, 15, 18), c = y < 6 ? 0 : E(y, 15, 12, 18), e = y < 13 ? 0 : E(y, 8, 6, 19); if (a) { const p = y > 27 ? d : l; R(20 - a, y, a - b, 1, p); R(20 + b, y, a - b, 1, p); } if (b) { R(20 - b, y, b - c, 1, d); R(20 + c, y, b - c, 1, d); } if (c) { const p = y > 27 ? sw : q; if (e) { R(20 - c, y, c - e, 1, p); R(20 + e, y, c - e, 1, p); } else R(20 - c, y, c * 2, 1, p); } }
       for (let i = -5; i < 6; i++) { const t = i * .3; R(Math.round(20 + 16 * Math.sin(t)), Math.round(18 - 13.6 * Math.cos(t)), 1, 1, l); }
       for (let y = -5; y < 6; y++) { const r = Math.round(Math.sqrt(30 - y * y)); R(20 - r, 20 + y, r * 2, 1, y > 3 ? '#ddd2bf' : '#fdfaf3'); } R(19, 21, 2, 2, '#c39a4e'); R(19, 21, 1, 1, '#ffb45a'); R(22, 19, 2, 2, '#b8d0d6'); R(17, 17, 3, 2, '#d8cfc0'); },   // 半圓卡座：外圈亮滾邊、椅背、坐墊，中間白桌巾小圓桌和一根蠟燭
+    valentine2: (R, w, h, sw) => { const d = shade(sw, -.24), l = shade(sw, .28), q = shade(sw, .1); R(1, 1, 38, 18, d); R(3, 1, 34, 4, sw); R(3, 1, 34, 1, l); R(1, 3, 5, 16, sw); R(1, 3, 2, 16, l); R(34, 3, 5, 16, sw); R(34, 3, 2, 16, l);
+      [6, 15, 25].forEach((x, i) => { const wd = i === 1 ? 10 : 9; R(x, 6, wd - (i < 2 ? 1 : 0), 12, i === 1 ? sw : q); R(x, 18, wd - (i < 2 ? 1 : 0), 1, l); }); R(17, 10, 5, 5, shade(sw, -.1));
+      [[7, 5], [16, 6], [26, 5]].forEach(([x, y]) => { R(x, y, 7, 3, q); R(x, y, 7, 1, l); R(x, y + 3, 7, 1, d); }); },   // 三人絨布沙發：兩邊圓扶手、三個靠墊、中間那塊坐墊凹下去
     valentine7: (R, w, h, sw) => { const d = shade(sw, -.24), l = shade(sw, .26); R(1, 1, 8, 8, d); R(1, 1, 8, 2, sw); R(1, 1, 8, 1, l); R(1, 3, 1, 5, sw); R(8, 3, 1, 5, sw); R(2, 3, 6, 6, shade(sw, .08)); R(2, 8, 6, 1, l); R(2, 3, 6, 1, d); for (let i = 2; i < 9; i += 2) R(i, 1, 1, 1, '#d8b05c'); },   // 高背絨布椅：椅背一排黃銅釘、兩邊扶手、坐墊前緣亮邊
     cl7: (R, w, h, sw) => { R(1, 1, w - 2, h - 2, shade(sw, -.25)); R(2, 2, w - 4, h - 4, sw); R(4, 7, 3, 2, '#c3c8c9'); R(5, 7, 1, 1, '#2c2c2c'); },
   };

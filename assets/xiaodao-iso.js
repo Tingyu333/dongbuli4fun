@@ -5599,6 +5599,31 @@
         parts.push({ t: 'fn', u0: .04, v0: .04, u1: 3.96, v1: 2.9, z0: 0, z1: 27, u: 2, v: 1.5, z: 0, hit: hitR(.06, .06, 3.94, 2.86, 24), draw: (x, a, b2, n2, P) => { lit = sculpt(x, P, { key: k + c, night: n2, box: [0, 0, 4, 3, 28], parts: P1, lamp: [TX - 1.4, TY + 2.6, 21.5, 34] }); }, glow: x => lit && lit(x) });
         break;
       }
+      case 'valentine2': {   // 三人絨布沙發（4×2，四個方向，椅背在 -v）：跟拉扣沙發分開——沒有拉扣、沒有金腳；扶手是圓胖的一捲、比坐墊高一點；三塊鼓鼓的坐墊（中間那塊凹下去，像剛有人躺過）；三個鬆軟的靠墊高低不齊、右邊那個歪一點；底下只露出矮矮的深色木腳
+        const m = velvet(f.colors[c].sw), wd = woodRamp('#6b4630');
+        // 坐墊：四邊收圓、中間鼓起來（up 是鼓多高，負的就是凹下去）
+        const F = n => n.nx + n.ny > .12;   // 朝鏡頭那一側（亮線只畫這邊，才不會斷成一點一點）
+        const seat = (x0, x1, up) => (X, Y, Z) => { const u = (X - (x0 + x1) / 2) / ((x1 - x0) / 2), v = (Y - 15) / 7.8, k2 = Math.max(0, 1 - u * u) * Math.max(0, 1 - v * v); return rbox(X, Y, Z, x0, 6, 5.6, x1, 22.8, 10.4 + up * k2, 1.6); };
+        const seatM = (x0, x1, dip) => (X, Y, Z, n) => (X < x0 + .95 && x0 > 7 || X > x1 - .5 && x1 < 41) ? 'seam' : F(n) && n.nz > .3 && n.nz < .85 && Y > 20.8 ? 'line' : dip && n.nz > .5 ? (HYP((X - 24) / 4.4, (Y - 16) / 5) < 1 ? -1.5 : .5) : n.nz > .8 ? .5 : (Z - 8) * .06;
+        // 靠墊：四個角收薄、中間鼓；tl 是歪幾度
+        const pq = (X, Z, cx, cz, tl) => { const C0 = Math.cos(tl), S0 = Math.sin(tl), dx = X - cx, dz = Z - cz; return [dx * C0 + dz * S0, -dx * S0 + dz * C0]; };
+        const pil = (cx, cz, hx, hz, tl, yy) => (X, Y, Z) => { const [p, q] = pq(X, Z, cx, cz, tl), a = p / hx, b = q / hz, pin = .9 * a * a * b * b, t = 2.7 * Math.sqrt(Math.max(.04, (1 - .8 * a * a) * (1 - .8 * b * b)));
+          return smax(smax(Math.abs(p) - hx + pin, Math.abs(q) - hz + pin, 2), Math.abs(Y - yy - (13 - Z) * .22) - t, 1) * .85; };
+        const pilM = (cx, cz, hx, hz, tl) => (X, Y, Z, n) => { const [p, q] = pq(X, Z, cx, cz, tl); return q > hz - 1.7 && F(n) && Math.abs(p) < hx - .5 ? 'line' : Math.abs(p) > hx - 1 && q < hz - 1.4 ? -.9 : q < -hz + 1 ? -.8 : q * .16 + .55; };
+        const PL = [[12.3, 15.3, 5.7, 4.9, .04, 8.2], [23.9, 14, 5.7, 4.7, -.07, 9], [35.4, 15.4, 5.5, 4.9, .3, 8.6]];
+        const xa = s => s < 0 ? 4 : 44, rr = (X, Z, s) => HYP(X - xa(s), Z - 10.9);
+        const armB = s => (X, Y, Z) => rbox(X, Y, Z, xa(s) - 2.2, 2.4, 2, xa(s) + 2.2, 21.6, 11, .8), roll = s => (X, Y, Z) => smax(rr(X, Z, s) - 3.7, Math.abs(Y - 12.4) - 10.4, 1.5);
+        const rollM = s => (X, Y, Z, n) => { const r = rr(X, Z, s); return Y > 21.4 ? (r > 1.5 && r < 2.5 ? (night ? 'nrib' : 'seam') : 0) : F(n) && n.nz > .42 && n.nz < .8 ? 'line' : n.nz > .8 ? .6 : (Z - 11) * .12; };
+        const P1 = [
+          { bb: [2, 2, 0, 46, 22, 3], d: (X, Y, Z) => { const px = Math.abs(X - 24) - 19.4, py = Math.abs(Y - 12) - 8; return Math.max(HYP(px, py) - 1.3, Z - 2.6); }, m: wd },
+          { bb: [2, 2, 1.8, 46, 22, 7], d: (X, Y, Z) => rbox(X, Y, Z, 2, 2.4, 2, 46, 21.6, 6.4, .8), m, mark: (X, Y, Z, n) => Z > 5.2 && n.nz < .5 ? 'seam' : -.6 },
+          { bb: [1.8, .8, 2, 46.2, 5.6, 20], vote: 1, d: (X, Y, Z) => { const t = (X - 24) / 22; return smax(smax(Math.abs(X - 24) - 21.4, Z - 20 + 1.4 * t * t * t * t, 3), Math.max(Math.abs(Y - 3.2) - 2.3, 2 - Z), 2); }, m, mark: (X, Y, Z, n) => F(n) && n.nz > .3 && n.nz < .82 && Z > 16 ? 'line' : Y < 3 && n.nz < .4 && (Math.abs(X - 16.6) < .55 || Math.abs(X - 31.4) < .55) ? 'seam' : night && Y < 3 && n.nz < .4 && (Math.abs(X - 17.7) < .55 || Math.abs(X - 32.5) < .55) ? 'nrib' : (Z - 12) * .07 },
+          { bb: [6.6, 6, 5.6, 18.1, 22.8, 13], d: seat(6.6, 18.1, 1.9), m, mark: seatM(6.6, 18.1) }, { bb: [18.1, 6, 5.6, 29.9, 22.8, 11], d: seat(18.1, 29.9, -2.4), m, mark: seatM(18.1, 29.9, 1) }, { bb: [29.9, 6, 5.6, 41.4, 22.8, 13], d: seat(29.9, 41.4, 1.9), m, mark: seatM(29.9, 41.4) },
+          ...PL.map(p => ({ bb: [p[0] - 7.5, 3, p[1] - 6.6, p[0] + 7.5, 13.5, p[1] + 6.6], d: pil(...p), m, mark: pilM(...p) })),
+          ...[-1, 1].flatMap(s => [{ bb: [xa(s) - 2.2, 2.4, 2, xa(s) + 2.2, 21.6, 11], d: armB(s), m, mark: (X, Y, Z, n) => Z > 6.4 ? 'seam' : (Z - 7) * .06 }, { bb: [xa(s) - 3.7, 2, 7.2, xa(s) + 3.7, 22.8, 14.6], d: roll(s), m, mark: rollM(s) }])];
+        parts.push({ t: 'fn', u0: .05, v0: .06, u1: 3.95, v1: 1.94, z0: 0, z1: 22, u: 2, v: 1, z: 0, hit: hitR(.06, .08, 3.94, 1.9, 20), draw: (x, a, b2, n2, P) => sculpt(x, P, { key: k + c, night: n2, box: [0, 0, 4, 2, 23], parts: P1 }) });
+        break;
+      }
       case 'valentine7': {   // 高背絨布椅（1×1，四個方向，椅背在 -v）：椅背高 30 顆、頂上一道緩緩的弧；兩側耳翼從扶手往上包過來再收回去；圓圓的扶手、鼓鼓的坐墊（前緣一條滾邊）；椅背頂緣一條亮邊、外圈一排黃銅釘；四隻往外斜的細木腳
         const m = velvet(f.colors[c].sw), wd = woodRamp('#7a5238'), br = c === 2 ? '#b98d3e' : '#d8b05c', top = X => 30 - 3.4 * ((X - 6) / 5) ** 2, wt = Y => 26.4 - 1.1 * Math.max(0, Y - 3);
         const front = z => z < 14 ? 5 : z < 21 ? 5 + 1.9 * Math.sin((z - 14) / 7 * Math.PI / 2) : 6.9 - 2.4 * ((z - 21) / 5.4) ** 2;   // 耳翼前緣：扶手那裡窄、肩膀最寬、頂上收回去
