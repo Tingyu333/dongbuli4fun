@@ -5887,6 +5887,20 @@
         onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; x.fillStyle = '#7d838c'; for (let i = -4; i <= 1; i++) x.fillRect(q + i, w + (i >> 1), 1, 1); [[2, 0], [3, 1], [4, 1], [2, 2], [3, 2], [3, -0], [4, 0]].forEach(([i, j]) => x.fillRect(q + i, w + j, 1, 1)); });   // 一支叉子
         break;
       }
+      case 'valentine21': {   // 玫瑰拱門（3×1，直放橫放）：白木拱架（前後兩道、中間橫條），兩腳各佔一格，中間那格看得過去；藤蔓爬滿、玫瑰頂上多腳邊少，地上落幾片花瓣
+        const wh = ['#cbbfab', '#e9e1d2', '#fbf7ee'], Q = roseC(c, night), ol = roseOl(c), at = s => { if (s < .32) return [.5, s / .32 * 23]; if (s > .68) return [2.5, (1 - s) / .32 * 23]; const t = (s - .32) / .36 * Math.PI; return [1.5 - Math.cos(t), 23 + 14 * Math.sin(t)]; };
+        parts.push({ t: 'fn', u0: .15, v0: .15, u1: 2.85, v1: .85, z0: 0, z1: 41, u: 1.5, v: .5, z: 0, hit: P => [[P(.2, .5, 0), P(.8, .5, 0), P(.9, .5, 24), P(1.5, .5, 33), P(2.1, .5, 24), P(2.2, .5, 0), P(2.8, .5, 0), P(2.8, .5, 26), P(1.5, .5, 41), P(.2, .5, 26)]][0], draw: (x, a, b2, n2, P) => bufO(x, 0, 0, put => {
+          const nr = P(1.5, .8, 0)[1] > P(1.5, .2, 0)[1] ? .74 : .26, fr = 1 - nr, pt = (s, v) => { const [u, z] = at(s); return P(u, v, z).map(Math.round); }, dot = (q, w, col) => { for (let i = 0; i < w; i++) put(q[0] + i, q[1], col); }, N = 150;
+          for (let i = 0; i <= N; i++) dot(pt(i / N, fr), 2, wh[0]);
+          for (let i = 1; i < 19; i++) { const s = i / 19, p = pt(s, fr), q = pt(s, nr), n = Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1])); for (let k = 0; k <= n; k++) put(Math.round(p[0] + (q[0] - p[0]) * k / n), Math.round(p[1] + (q[1] - p[1]) * k / n), wh[1]); }
+          const leaves = (v, seed, dens) => { for (let i = 0; i < 74; i++) { const s = (i + .5) / 74, top = 1 - Math.abs(s - .5) * 2; if (hash(i, seed) > dens + top * .5) continue; const q = pt(s, v + (hash(i, seed + 1) - .5) * .3), dx = Math.round((hash(i, seed + 2) - .5) * 6), dy = Math.round((hash(i, seed + 3) - .5) * 6), d = hash(i, seed + 4) > .5 ? 1 : -1; [[0, 0, 1], [d, 0, 2], [d * 2, 1, 1], [d, 1, 0], [0, 1, 0]].forEach(([p, w, g]) => put(q[0] + dx + p, q[1] + dy + w, roseG[g])); } };
+          const roses = (v, seed, L) => L.forEach((s, i) => { const q = pt(s, v); rose5(put, q[0] + Math.round((hash(i, seed) - .5) * 5), q[1] + Math.round((hash(i, seed + 1) - .5) * 4), Q, ol); });
+          leaves(fr, 11, .34); roses(fr, 21, [.22, .4, .47, .55, .63, .8]);
+          for (let i = 0; i <= N; i++) { const q = pt(i / N, nr); dot(q, 2, wh[1]); put(q[0], q[1], wh[2]); }
+          leaves(nr, 31, .42); leaves(.5, 51, .3); roses(nr, 41, [.07, .17, .26, .33, .38, .43, .475, .52, .565, .61, .66, .73, .82, .95]);
+          [[.9, .95, 0], [1.25, .7, 1], [1.8, .85, 0], [2.1, .4, 1]].forEach(([u, v, w]) => { const q = P(u, v, 0).map(Math.round); put(q[0], q[1], Q[2]); put(q[0] + 1, q[1], Q[w ? 1 : 3]); }); }, null) });
+        break;
+      }
       case 'valentine18': {   // 玫瑰滾邊大地毯（4×3，地板層）：素面絨布底、往內兩圈滾邊（外粗內細），四個角各一朵玫瑰壓在內圈的轉角上、配兩片葉子；中間留素面，家具擺上去才不亂。花照地毯的斜度一顆一顆反推，葉子太細會散，用畫面上固定的小圖
         const bs = f.colors[c].sw, tr = c === 0 ? ['#8a3448', '#a4485c', '#6c2838'] : ['#ead9bd', '#f6ead4', '#cdb795'], hl = sh(bs, c === 0 ? .22 : .07), dk = sh(bs, c === 0 ? -.06 : -.08), eg = sh(bs, c === 0 ? -.2 : -.18);
         const RS = [['#6c2838', '#8a3448', '#ab5164', '#cf8590'], ['#c08a86', '#e0b3a8', '#f0d2c4', '#fbeade'], ['#97505e', '#bd6f7c', '#d8949b', '#efbcba']][c], LF = c === 0 ? ['#55704a', '#7d9a68'] : ['#7d9a68', '#a9bf8c'];
