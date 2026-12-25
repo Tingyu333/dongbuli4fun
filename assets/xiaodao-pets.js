@@ -210,7 +210,7 @@
     const o0 = opt.keep && opt.keep.get(p.id), o = o0 && o0.pet && o0.key === p.key && (o0.room && o0.room.id) === R.id && (!given || !o0.given || ck(...given) === ck(...o0.given)) ? o0 : null, mineK = kk => { const q = group.get(kk); return !q || q.i != null && ck(Math.floor(q.i), Math.floor(q.j)) !== kk; };   // 只有真的站在那格的才算佔走（別隻只是踩到邊，不算）
     let sp = null, from = null;
     if (o) { const oc = [Math.floor(o.i), Math.floor(o.j)], okC = c => c && mineK(ck(...c)) && (grid.free(...c) || o.greet && mat.has(ck(...c)));
-      if (o.spot) { const q = (opt.spots || []).find(e => e.id === o.spot.id && Math.abs(e.i - o.spot.i) + Math.abs(e.j - o.spot.j) < .01 && !group.get(e.lock)); from = q && [o.spot.out].concat(q.ent).find(c => c && grid.free(...c)) || null; if (from) sp = Object.assign({}, q, { out: from }); }
+      if (o.spot) { const q = (opt.spots || []).concat(opt.naps || []).find(e => e.id === o.spot.id && Math.abs(e.i - o.spot.i) + Math.abs(e.j - o.spot.j) < .01 && !group.get(e.lock)); from = q && [o.spot.out].concat(q.ent).find(c => c && grid.free(...c)) || null; if (from) sp = Object.assign({}, q, { out: from }); }
       else if (okC(oc)) from = oc; }
     const kept = !!from; if (!from) from = given || home(p, grid, group, R); if (!from) return null;
     const [ax, ay] = from, seen = new Set([ck(ax, ay)]), q = [[ax, ay]], cells = [];
@@ -225,6 +225,7 @@
     if (edge(w, Math.floor(w.i), Math.floor(w.j)) && w.act === 'sit' && !w.greet) w.act = 'stand';
     if (kept) { w.claims = o.claims.slice(); w.claims.forEach(kk => group.set(kk, w)); }   // 原本登記的格子還是牠的：先建好的人可能已經把那格當成下一步，會走到牠身上
     claim(w); if (o0 && o0.pet && o0.greet) { if (kept || o0.greet === 'run') { w.greet = o0.greet; w.bubble = o0.bubble; w.said = o0.said; w.plan = o0.greet === 'run' ? 1 : 0; } } else if (!o0 && opt.greet && GREET[p.key]) { w.greet = 'run'; w.plan = 1; }   // 重畫的時候（keep 裡有牠）不會再跑一次；跑到一半就接著跑
+    if (root.XiaodaoMood) root.XiaodaoMood.join(w, opt.life, kept ? o : null, opt.naps);
     return w;
   }
   // 一間房間的寵物一起建（斜看、平面圖、存圖共用）：list 是 opt.pets（可以放好幾間的，用 room 或 in 分），placed 是這間擺著的家具；接著上一次的先站好，新的再挑空位；沒空地的不出現
@@ -233,7 +234,7 @@
     placed.forEach(t => { const f = X.FURN[t.key]; if (!f.staff && f.kind !== 'pic' && X.layerOf(t.key) !== 'rug' && X.layerOf(t.key) !== 'ceil') X.cellsOf(t.key, t.rot).forEach(([cx, cy]) => busy.add((t.at[0] + cx) + ',' + (t.at[1] + cy))); });
     const spots = placed.flatMap(t => { if (t.key !== 'pet1' && t.key !== 'pet2') return []; const f = X.FURN[t.key], [x0, y0] = t.at, tf = [(u, v) => [x0 + u, y0 + v], (u, v) => [x0 + (f.h - v), y0 + u], (u, v) => [x0 + (f.w - u), y0 + (f.h - v)], (u, v) => [x0 + v, y0 + (f.w - u)]][t.rot & 3]; return spotsFor(t, tf, grid.free).concat(bowlSpot(t, tf, grid.free)); });
     const room = { id: r.id, w: r.w, h: r.h, door: front ? [r.w / 2, r.h - .5] : null, mat: [...grid.door].map(k => k.split(',').map(Number)).filter(([cx, cy]) => front && cy === r.h - 1 && Math.abs(cx + .5 - r.w / 2) <= 1 && !busy.has(cx + ',' + cy)) };   // mat：大門裡面那幾格（平常不停人，只有迎門的時候站）
-    const mineL = (list || []).map(p => p.key === 'pet' ? Object.assign({}, p, { key: p.k }) : p).filter(p => KIND[p.key] && (!roomOf(p) || roomOf(p) === r.id)), out = new Map(), o = Object.assign({}, opt, { spots, room, group: opt.group || new Map() }), old = p => opt.keep && opt.keep.get(p.id);
+    const mineL = (list || []).map(p => p.key === 'pet' ? Object.assign({}, p, { key: p.k }) : p).filter(p => KIND[p.key] && (!roomOf(p) || roomOf(p) === r.id)), out = new Map(), naps = root.XiaodaoMood && (opt.life || opt.keep && [...opt.keep.values()].some(q => q.pet && q.spot && q.spot.nap)) ? root.XiaodaoMood.naps(placed, grid.free) : [], o = Object.assign({}, opt, { spots, naps, room, group: opt.group || new Map() }), old = p => opt.keep && opt.keep.get(p.id);
     mineL.filter(old).concat(mineL.filter(p => !old(p) && p.at), mineL.filter(p => !old(p) && !p.at)).forEach(p => out.set(p, walker(p, grid, o)));
     return mineL.map(p => out.get(p)).filter(Boolean);
   }
@@ -283,6 +284,7 @@
   // 前面兩排靠矮牆，睡著、坐著臉會被牆切掉：只路過，不停下來做事
   const edge = (w, x, y) => !!w.room && (x >= w.room.w - 1 || y >= w.room.h - 1);
   function rest(w) {   // 到了：挑一件事做
+    if (w.md && root.XiaodaoMood.here(w)) return;   // 貓會理人（xiaodao-mood.js，2026-12-25）：有給 life 才有 w.md
     if (edge(w, Math.floor(w.i), Math.floor(w.j))) return set(w, 'stand', .4 + rnd(w) * .5);
     const r = rnd(w), nt = w.night;
     if (r < (nt ? .55 : .24)) return set(w, 'sleep', (nt ? 16 : 9) + rnd(w) * 10);
@@ -304,7 +306,7 @@
     if (s.door) { w.i = s.qi; w.j = s.qj; }
     glide(w, s.kind === 'plat' ? [{ to: [x + .5, y + .5, 0], jump: 5, T: .5 }] : s.kind === 'bowl' ? [{ to: [x + .5, y + .5, 0] }] : [{ to: [s.oi, s.oj, 0], door: 1 }, { to: [x + .5, y + .5, 0] }], true); claim(w); }
   function tick(w, dt) {
-    w.ph += dt;
+    w.ph += dt; if (w.md && root.XiaodaoMood.tick(w, dt)) return;
     if (w.move) { const m = w.move, L = m.legs[m.k], d = Math.hypot(L.to[0] - m.from[0], L.to[1] - m.from[1]), T = L.T || Math.max(.05, d / SPEED[w.sp]); m.t = Math.min(T, m.t + dt); const t = m.t / T;
       aim(w, m); w.i = m.from[0] + (L.to[0] - m.from[0]) * t; w.j = m.from[1] + (L.to[1] - m.from[1]) * t; w.z = m.from[2] + (L.to[2] - m.from[2]) * t + (L.jump ? Math.sin(Math.PI * t) * L.jump : 0);
       if (t >= 1) { m.k++; m.t = 0; m.from = L.to.slice(); if (m.k < m.legs.length) aim(w, m); if (m.k >= m.legs.length) { w.move = null; m.out ? gone(w) : arrive(w); } } claim(w); return; }
@@ -331,6 +333,7 @@
   function step(w, st) { while (st > 1e-6 && w.path.length) { const [tx, ty] = w.path[0], dx = tx - w.i, dy = ty - w.j, d = Math.hypot(dx, dy); if (d > 1e-6) w.dir = dirOf(dx, dy); if (d <= st) { w.i = tx; w.j = ty; st -= d; w.path.shift(); const nx = w.path[0]; if (nx && !mine(w, ck(Math.floor(nx[0]), Math.floor(nx[1])))) return; if (!w.path.length) { if (w.greet === 'run') hello(w); else if (w.goal) enter(w); else rest(w); return; } } else { w.i += dx / d * st; w.j += dy / d * st; return; } } }
   // 現在這一張：a 是腳底在畫面上的橫向位置（整數），走路的腳看它（踩著的腳跟地板一起退，不打滑）
   function frameOf(w, a) {
+    const mf = w.md && root.XiaodaoMood.frame(w); if (mf) return mf;
     const phase = () => { const v = w.dir === 1 || w.dir === 2 ? a : -a; return ((v % 8) + 8) % 8; }, blink = w.ph % 3.4 < .16 ? 1 : 0;
     if (w.move) { const L = w.move.legs[w.move.k]; return L.jump ? { act: 'leap', f: 0, dir: w.dir } : { act: 'walk', f: phase(), dir: w.dir }; }
     if (w.sayT > 0) { if (w.act === 'sleep' || w.act === 'peek') return { act: w.act, f: 0, dir: w.dir }; return w.sp === 'cat' ? { act: 'sitback', f: 0, dir: w.dir } : w.sp === 'rabbit' ? { act: 'up', f: Math.floor(w.ph * 4) % 2, dir: w.dir } : { act: 'happy', f: Math.floor(w.ph * 6) % 4 === 3 ? 1 : Math.floor(w.ph * 6) % 4, dir: w.dir }; }
@@ -350,7 +353,7 @@
   // ---------- 家具上原本就有的動物（原本不會動）----------
   // 店貓（貓跳台最上面）：偶爾甩一下尾巴、睜一隻眼；小鳥（鳥籠架）：偶爾跳一下。位置和畫法照 xiaodao-iso.js 原本那隻
   const still = t => ({ still: true, t, ph: hash(t.at[0] * 7 + 3, t.at[1] * 5 + 1) * 9 });
-  function stillFrame(w) { const p = w.ph % 9; return w.t.key === 'pet1' ? (p < .3 || p > .6 && p < .9 ? 'tail' : p > 4 && p < 5.2 ? 'eye' : '') : p < .18 || p > .36 && p < .54 || p > 5 && p < 5.18 ? 'hop' : ''; }
+  function stillFrame(w) { const p = w.ph % 9; if (w.life && !w.life.calm && w.t.key === 'pet1') { const q = w.ph % 27; if (q > 13.2 && q < 14.6) return 'reach'; if (q > 18.4 && q < 21.4) return 'wide'; } return w.t.key === 'pet1' ? (p < .3 || p > .6 && p < .9 ? 'tail' : p > 4 && p < 5.2 ? 'eye' : '') : p < .18 || p > .36 && p < .54 || p > 5 && p < 5.18 ? 'hop' : ''; }
 
   // ---------- 平面圖：從正上方看（頭朝下畫好，照方向轉；光一樣從左上來）----------
   // E 耳朵、H 頭、W 鼻樑嘴邊、n 鼻子、k 眼睛、B 身體、T 尾巴、P 腳掌；中間是 (0, 0)
@@ -405,5 +408,5 @@
   }
   const portrait = (key, z = 3) => pic(key, z, false), thumb = (key, z = 4) => pic(key, z, true);
 
-  root.XiaodaoPets = { GREET, PLAT_V, KIND, KEYS, pixels, walker, crew, stillCrew, home, tick, frameOf, talk, spotsFor, bowlSpot, still, stillFrame, SLEEP_SAY, flat, flatOf, portrait, thumb };
+  root.XiaodaoPets = { kit: { ART, rnd, claim, set, mine, edge, leave, enter, glide, dirOf, pathTo, ck }, GREET, PLAT_V, KIND, KEYS, pixels, walker, crew, stillCrew, home, tick, frameOf, talk, spotsFor, bowlSpot, still, stillFrame, SLEEP_SAY, flat, flatOf, portrait, thumb };
 })(typeof window !== 'undefined' ? window : globalThis);

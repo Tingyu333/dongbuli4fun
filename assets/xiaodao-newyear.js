@@ -90,9 +90,11 @@
       if (snowy) for (let u = -rx + 1; u <= rx - 2; u++) { const e = Math.sqrt(1 - (u * u) / (rx * rx + .5)) * ry; P(a + u, cy - Math.round(e), night ? '#cddcfa' : '#ffffff', 1, u % 3 ? 2 : 1); }
       hit(a - rx - 1, cy - ry - 1, rx * 2 + 3, ry * 2 + ph + 2); };
     // ----- 鞭炮：兩邊一對一對的紅炮仗，中間一條引線；放過的只剩一小段焦黑的繩子 -----
-    const bang = (i, j, z, n) => { const [a0, b0] = iso(i, j, z), a = Math.round(a0), b = Math.round(b0);
+    let bangAt = null;   // 放鞭炮（2026-12-25，xiaodao-bang.js）：{ a, b 掛點、n 幾排、fx, fy 正下方的地上 }
+    const bang = (i, j, z, n) => { const [a0, b0] = iso(i, j, z), a = Math.round(a0), b = Math.round(b0); if (G.layer) bangAt = { a, b, n, fx: Math.round(iso(i, j, 0)[0]), fy: Math.round(iso(i, j, 0)[1]) };
       if (A.arm) { P(a - 5, b, '#8a6a48', 7, 1); }
       if (A.pole) { for (let k = 0; k <= 22; k++) P(a + 4 - Math.round(k * .18), b + 22 - k, k % 6 === 5 ? '#7a5a34' : '#c2a262', 1, 1); P(a + 1, b, '#8a6a3e', 4, 1); }
+      if (G.layer) return;
       if (!F.crackers) { if (F.scraps || F.swept) { P(a, b + 1, '#6b4a3a', 1, 3); P(a, b + 4, '#2e2622', 1, 1); P(a - 1, b + 2, RD, 1, 1); } return; }
       P(a, b + 1, '#6b4a3a', 1, 1); P(a - 2, b + 2, GOLD, 5, 1); P(a - 2, b + 3, RED, 5, 2); P(a - 2, b + 3, RL, 2, 1);
       for (let k = 0; k < n; k++) { const y = b + 5 + k * 2, f = k % 2; P(a, y, '#7a2a20', 1, 2); P(a - 2, y + f, RL, 2, 1); P(a - 2, y + 1 - f, RED, 1, 1); P(a + 1, y + 1 - f, RED, 2, 1); P(a + 2, y + f, RD, 1, 1); if (k % 3 === 1) { P(a - 2, y + f, GL); P(a + 2, y + 1 - f, GOLD); } }
@@ -113,7 +115,7 @@
       const dr = C => g.forEach((row, y) => [...row].forEach((ch, u) => { if (ch !== '.') P(a + 1 + u, b - 11 + y, C[ch]); })); dr(FC); if (night) { G.litLater(() => dr(FL)); G.glowLater(a + 4, b - 8, 17, '255,196,110', .42); } hit(a - 2, b - 14, 11, 16); };
 
     return {
-      spots, day: G.day, look: F,
+      spots, day: G.day, look: F, bang: () => bangAt,
       ground() { if (F.scraps && A.mess) A.mess.forEach(mess); },
       wall() {
         if (A.tent) {   // 帳篷：春聯只能跟著帆布斜斜地貼，兩張貼成一個「八」；橫批比帳篷頂寬，兩頭用曬衣夾夾住

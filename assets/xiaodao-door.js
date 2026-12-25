@@ -404,7 +404,7 @@
     //   nyCv：晚上另外記一張「過年的東西畫了哪幾顆」，窗戶點亮的時候才不會蓋掉貼在窗前的燈籠、鞭炮；nyLit：燈籠點亮，最後才畫
     const nyOn = opt.cny != null && root.XiaodaoNewyear && opt.koi !== 'mask', nyLit = [], nyB = [W, H, -1, -1]; let nyCv = null, nyDay = null; if (nyOn && night) { nyCv = document.createElement('canvas'); nyCv.width = W; nyCv.height = H; }
     const nyC2 = nyCv && nyCv.getContext('2d', { willReadFrequently: true });
-    const NY = nyOn ? root.XiaodaoNewyear.begin({ day: opt.cny, lv, iso, hash, sh, night, snowy, man, wallY: { 1: 4.72, 2: 4.42, 3: 5.02, 4: 5.42 }[lv] || 5.22,
+    const NY = nyOn ? root.XiaodaoNewyear.begin({ layer: !!opt.bang, day: opt.cny, lv, iso, hash, sh, night, snowy, man, wallY: { 1: 4.72, 2: 4.42, 3: 5.02, 4: 5.42 }[lv] || 5.22,
       P: (a, b, col, w = 1, h = 1) => { a = Math.round(a); b = Math.round(b); x.fillStyle = col; x.fillRect(a, b, w, h); if (nyC2 && x !== main && col[0] === '#') { nyC2.fillStyle = col; nyC2.fillRect(a, b, w, h); if (a < nyB[0]) nyB[0] = a; if (b < nyB[1]) nyB[1] = b; if (a + w > nyB[2]) nyB[2] = a + w; if (b + h > nyB[3]) nyB[3] = b + h; } },
       litLater: f => nyLit.push(f), glowLater: (a, b, r, col, al) => emit.push(() => glow(a, b, r, col, al)) }) : null;
     const ny = k => { if (NY) NY[k](); };
@@ -1121,9 +1121,9 @@
       gspots.forEach(g => { g.r = [g.r[0] - cx0, g.r[1] - cy0, g.r[2], g.r[3]]; });
       if (koiAnim) { const i0 = koiAnim.iso; koiAnim.X0 -= cx0; koiAnim.Y0 -= cy0; koiAnim.iso = (i, j, zz) => mv(i0(i, j, zz)); if (koiAnim.X0 < 0 || koiAnim.Y0 < 0 || koiAnim.X0 + koiAnim.w > cx1 - cx0) koiAnim = null; }   // 錦鯉池在畫面外（拾）就不動
       let land; if (n2) { land = document.createElement('canvas'); land.width = cx1 - cx0; land.height = cy1 - cy0; land.getContext('2d').drawImage(off, -cx0, -cy0); }
-      return { land, sea: SEA_Y - cy0, canvas: cv, W: cx1 - cx0, H: cy1 - cy0, spots, flagAt, walk, guests: gspots.reverse(), name: sp.name, seats: seats.length, koiAnim, ny: NY ? NY.spots : null };
+      return { land, sea: SEA_Y - cy0, canvas: cv, W: cx1 - cx0, H: cy1 - cy0, spots, flagAt, walk, guests: gspots.reverse(), name: sp.name, seats: seats.length, koiAnim, ny: NY ? NY.spots : null, bang: NY && NY.bang() ? Object.assign(NY.bang(), { a: NY.bang().a - cx0, b: NY.bang().b - cy0, fx: NY.bang().fx - cx0, fy: NY.bang().fy - cy0 }) : null };
     }
-    return { land: n2 ? off : undefined, sea: lv >= 5 ? SEA_Y : null, canvas: cv, W, H, spots, flagAt, walk, guests: gspots.reverse(), name: sp.name, seats: seats.length, koiAnim, ny: NY ? NY.spots : null };   // ny：過年的東西點得到的範圍（燈籠、金桔、鞭炮）   // guests：前面的排前面（點的時候先找到）
+    return { land: n2 ? off : undefined, sea: lv >= 5 ? SEA_Y : null, canvas: cv, W, H, spots, flagAt, walk, guests: gspots.reverse(), name: sp.name, seats: seats.length, koiAnim, ny: NY ? NY.spots : null, bang: NY ? NY.bang() : null };   // bang：鞭炮掛在哪（給了 opt.bang 才有）   // ny：過年的東西點得到的範圍（燈籠、金桔、鞭炮）   // guests：前面的排前面（點的時候先找到）
   }
 
   root.XiaodaoDoor = { render, koiFrame, SPEC, guest, GUEST_KEYS, GUEST_NAME, GUEST_SAY, todayGuests };
