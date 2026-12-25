@@ -1675,6 +1675,9 @@
     ['.lllllllllllll.', 'lmmmmmmmmmmmmmd', 'mmmdd.....ddmmd', 'mmmd.......dmmd', '.dd.........dd.'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.') put(i - 7, j - 26, ch === 'l' ? lt : ch === 'm' ? md : dk); }));   // 話筒橫放
     [[-8, -21], [-7, -20], [-8, -19], [-7, -18], [-8, -17], [-7, -16]].forEach(([x, y]) => put(x, y, dd));   // 捲線
     const po = c === 0 ? '#8e7450' : ol; M.forEach(([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([p, q]) => { if (!M.has((x + p) + ',' + (y + q))) put0(x + p, y + q, y < -15 ? po : ol); })); M.forEach(([x, y, q]) => put0(x, y, q)); }
+  // 切片蛋糕（第 n 種口味）：正正的小圖，尖端朝左
+  const CAKES = [['#c4505a', '#f8ece0', '#e9b9b4'], ['#7a5238', '#8f6244', '#e2cdb0'], ['#8aa866', '#a9c184', '#f2ecd6'], ['#e2b055', '#f0d288', '#fbf0cf'], ['#6f74a8', '#e9e4ef', '#9a9cc8'], ['#f0dc62', '#fbf4cc', '#e8cf4e']];
+  function cakeSlice(x, ox, oy, n) { const [t, b, m] = CAKES[n]; ['....tt.', '..tttt.', 'ttttttt', 'bbbbbbs', 'mmmmmms', '.bbbbbs'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; x.fillStyle = ch === 't' ? (j === 0 ? sh(t, .2) : t) : ch === 'b' ? b : ch === 'm' ? m : sh(b, -.16); x.fillRect(ox - 3 + i, oy - 5 + j, 1, 1); })); if (n === 0 || n === 4) { x.fillStyle = n ? '#4f5690' : '#a83c48'; x.fillRect(ox + 1, oy - 6, 2, 1); } }
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
     valentine3: { n: 8, sec: .225, list: P => GRAMO.map((g, i) => { const q = sculptAt(P, 'valentine3', g, p => p.rec); return q && [q[0], q[1], GRAMO.map((_, n) => n === i ? '#c4d0e4' : '#3f4a5e')]; }).filter(Boolean) } }, ANIM_KEY = '#01ff7f', ANIM_PX = new Map();
@@ -5868,6 +5871,20 @@
       }
       case 'valentine14': {   // 轉盤電話（1×1）：一根細中柱的小圓几（不要像椅子），上面一台轉盤電話（話筒橫放、轉盤一圈白點、一小段捲線）；故意不會動、不會亮
         FN(.5, .5, 0, 28, (x, a, b2) => bufO(x, Math.round(a), Math.round(b2), put => dialPhone(put, f.colors[c].sw, c), null));
+        break;
+      }
+      case 'valentine16': {   // 切片蛋糕玻璃櫃（2×1，靠牆）：下面實心櫃身、底下一圈黃銅踢腳；上面玻璃罩（黃銅細框、左上一道反光），兩層各三塊切片蛋糕；櫃頂一小疊盤子和一支叉子
+        const p = f.colors[c].sw, br = '#c39a4e', bl = '#ecca82', O = { grain: false }, wl = lerpC(p, '#fff6e6', c ? .74 : .5);
+        const kk = B(.1, .16, 1.9, .86, 0, 1.4, br, O); ['+v', '+u', '-u'].forEach(fc => D(kk, fc, fc[1] === 'v' ? .1 : .16, fc[1] === 'v' ? 1.9 : .86, .8, 1.4, bl));
+        const bd = B(.06, .12, 1.94, .9, 1.4, 9, p, O); [.14, .74, 1.34].forEach(u => { D(bd, '+v', u, u + .52, 2.6, 7.6, sh(p, -.14)); D(bd, '+v', u + .05, u + .48, 3.1, 7.1, sh(p, .05)); }); ['+v'].forEach(fc => D(bd, fc, .06, 1.94, 8.2, 9, sh(p, .24)));
+        B(.06, .12, 1.94, .2, 9, 23, wl, O); [.06, 1.88].forEach(u => B(u, .2, u + .06, .84, 9, 22.6, br, { glass: true, frost: .12, rim: false, grain: false }));
+        const cake = (u, v, z, n) => onTop([.12, .2, 1.88, .8], z, 6, u, v, (x, a, b2) => cakeSlice(x, Math.round(a), Math.round(b2), n));
+        B(.12, .2, 1.88, .8, 9, 9.4, '#fbf6ec', O); [.42, 1, 1.58].forEach((u, i) => cake(u, .56, 9.6, i)); B(.12, .2, 1.88, .74, 15.8, 16.3, '#dfeef2', O); [.42, 1, 1.58].forEach((u, i) => cake(u, .5, 16.5, i + 3));
+        parts.push({ t: 'fn', u0: .06, v0: .8, u1: 1.94, v1: .9, z0: 9, z1: 23, u: 1, v: .86, z: 9, draw: (x, a, b2, n2, P) => { const q = [P(.06, .88, 9), P(1.94, .88, 9), P(1.94, .8, 22.6), P(.06, .8, 22.6)]; if (P(1, .9, 9)[1] < P(1, .2, 9)[1]) return; x.save(); x.globalAlpha = .16; poly(x, q, '#cfe8ee'); x.globalAlpha = .5; poly(x, [P(.22, .8, 22), P(.4, .8, 22), P(.24, .84, 14), P(.12, .84, 14)], '#ffffff'); x.restore();
+          const L2 = (p0, p1, col) => { const [a0, b0] = p0.map(Math.round), [a1, b1] = p1.map(Math.round); line(x, a0, b0, a1, b1, col); }; L2(q[0], q[1], br); L2(q[3], q[2], bl); L2(q[0], q[3], bl); L2(q[1], q[2], br); L2(P(1, .88, 9), P(1, .8, 22.6), br); } });
+        const tp = B(.04, .1, 1.96, .84, 22.6, 24.6, sh(p, .1), O); D(tp, '+v', .04, 1.96, 23.4, 24.6, bl); D(tp, '+u', .1, .84, 23.4, 24.6, br);
+        onTop([.04, .1, 1.96, .84], 24, 4, 1.45, .45, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; for (let i = 0; i < 3; i++) { x.fillStyle = '#cbbfab'; x.fillRect(q - 4, w - i, 9, 1); x.fillStyle = '#fffaf0'; x.fillRect(q - 4, w - i - 1, 8, 1); } x.fillStyle = '#fffdf8'; x.fillRect(q - 3, w - 4, 7, 1); });
+        onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; x.fillStyle = '#7d838c'; for (let i = -4; i <= 1; i++) x.fillRect(q + i, w + (i >> 1), 1, 1); [[2, 0], [3, 1], [4, 1], [2, 2], [3, 2], [3, -0], [4, 0]].forEach(([i, j]) => x.fillRect(q + i, w + j, 1, 1)); });   // 一支叉子
         break;
       }
       case 'valentine18': {   // 玫瑰滾邊大地毯（4×3，地板層）：素面絨布底、往內兩圈滾邊（外粗內細），四個角各一朵玫瑰壓在內圈的轉角上、配兩片葉子；中間留素面，家具擺上去才不亂。花照地毯的斜度一顆一顆反推，葉子太細會散，用畫面上固定的小圖
