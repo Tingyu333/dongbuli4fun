@@ -205,7 +205,7 @@
     aw9: [{ p: '#f4f1ea', q: '#474b58', b: '#363a45' }, { p: '#3858b4', q: '#474b58', b: '#363a45' }, { p: '#50545f', q: '#7e2838', b: '#363a45' }],
     aw10: [{ p: '#94602e', t: '#474b58', q: '#474b58', b: '#4a342a' }, { p: '#454955', t: '#f4f1ea', q: '#a4a9b6', b: '#363a45' }, { p: '#7c2838', t: '#474b58', q: '#8b90a0', b: '#363a45' }],
     aw4: [{ p: '#1f6b56', s: '#363a45' }, { p: '#33428a', s: '#363a45' }, { p: '#962a58', s: '#363a45' }],
-    aw5: [{ p: '#474b58', t: '#eceef2', w: '#7f8596', k: '#2f333d', b: '#3f434f' }, { p: '#f3efe4', t: '#474b58', k: '#6b4230', b: '#5a3a2a' }, { p: '#c0322e', t: '#474b58', k: '#33363f', b: '#3f434f' }],
+    aw5: [{ p: '#474b58', t: '#2c303a', w: '#767c8c', k: '#2f333d', b: '#3f434f' }, { p: '#f3efe4', t: '#474b58', k: '#6b4230', b: '#5a3a2a' }, { p: '#c0322e', t: '#474b58', k: '#33363f', b: '#3f434f' }],
     aw6: [{ p: '#a35c30', t: '#474b58', q: '#3d5080', s: '#4a342a' }, { p: '#7e2c3a', t: '#474b58', q: '#474b58', s: '#363a45' }, { p: '#4f7396', t: '#33406e', q: '#6b4a3a', s: '#4a342a' }],
     aw8: [{ p: '#41444f', k: '#7a7f8e', q: '#474b58', b: '#363a45' }, { p: '#7a2434', k: '#474b58', q: '#474b58', b: '#363a45' }, { p: '#4f5e3c', k: '#ece5d6', q: '#4a3a30', b: '#4a342a' }],
     aw11: [{ p: '#d8662e', r: '#5a4488', y: '#f0c04a', t: '#474b58', q: '#474b58', b: '#363a45' }, { p: '#2f7a5c', r: '#f4efe2', y: '#2f4a86', t: '#ffffff', q: '#3d5080', b: '#4a342a' }, { p: '#474b58', r: '#dc5a84', y: '#8d93a6', t: '#ffffff', q: '#6b7082', b: '#363a45' }],
@@ -667,7 +667,7 @@
       arm: (u, v, i) => v === i.h - 1 ? d : u === (i.right ? 0 : 1) && v > 0 && v < 6 ? hi : null, leg: (u, v, i) => plainLeg(i) ? null : v === i.h - 1 ? d : u === 1 || u === 4 ? hi : u === 2 || u === 3 ? d : null }; },
     aw5: c => { const q = PAL.aw5[c], lt = lum(q.p) > 200, d = sh(q.p, lt ? -.16 : -.28), hi = sh(q.p, lt ? .5 : .3); return { c: q.p, sleeve: 1, big: 1, bigAt: 1, skirt: .38, flare: 2, sitleg: 1, boot: 6, shoe: { col: q.b },
       top: (u, v, i) => { const a = Math.abs(u - 3); if (v === 6) return i.front && !a ? '#ecc65e' : q.k; if (!i.front) return v === 0 ? hi : !a && v > 6 ? d : null; if (v > 6) return !a ? d : null; const n = [1, 1, 1, 0, 0, -1][v]; if (a <= n) return v < 2 ? SKINC : q.t; return a === n + 1 || a === 2 && v < 3 ? hi : v === 3 && a === 2 ? d : q.w && a === 3 ? q.w : null; },
-      arm: (u, v, i) => v === i.h - 1 ? d : q.w && u === (i.right ? 0 : 1) && v ? q.w : null, leg: (u, v, i) => plainLeg(i) ? null : v === i.h - 1 ? d : q.w && u % 3 === 1 ? q.w : i.front && u === i.m ? d : v === 1 && (u === 1 || u === i.w - 2) ? d : null }; },
+      arm: (u, v, i) => v === i.h - 1 ? d : q.w && u === (i.right ? 0 : 1) && v ? q.w : null, leg: (u, v, i) => plainLeg(i) ? null : v === i.h - 1 ? d : q.w && Math.abs(u - i.m) === 3 ? q.w : i.front && u === i.m ? d : v === 1 && (u === 1 || u === i.w - 2) ? d : null }; },
     aw6: c => { const q = PAL.aw6[c], w = '#f6f1e6', wd = '#d8cfbd', F = (u, v) => (u + v) % 2 ? w : wd, d = sh(q.p, -.24), hi = sh(q.p, .2), qd = sh(q.q, lum(q.q) > 170 ? -.16 : .2); return { c: q.p, sleeve: 1, hem: 4, hemw: 1, lap: 2, pants: 1, pc: q.q, wide: 1, flareAt: 8, neckC: w, roll: 1, shoe: { col: q.s },
       top: (u, v, i) => { const a = Math.abs(u - 3); if (v === i.h - 1 && !i.sit) return F(u, v); if (!i.front) return v < 2 ? F(u, v) : !a && v > 6 ? d : null; if (v < 2) return a < 1 ? q.t : F(u, v); if (a === 0) return v < 6 ? q.t : d; if (a === 1) return F(u, v); return v === 6 ? d : a === 2 && v === 3 ? hi : null; },
       arm: (u, v, i) => v >= i.h - 2 ? F(u, v) : null, leg: (u, v, i) => i.sit && v < 3 && !plainLeg(i) ? v === 2 ? wd : q.p : !plainLeg(i) && (u === 1 || u === 4) ? qd : null }; },
@@ -683,6 +683,7 @@
       top: (u, v, i) => { const a = Math.abs(u - 3); if (!i.front) return v === 0 ? q.l : st(u, v); if (a < 2) return v > 6 ? v === 7 ? q.l : q.q : q.t; return a === 2 ? q.l : st(u, v); },
       arm: (u, v, i) => v === i.h - 1 ? q.l : st(u, v),
       leg: (u, v, i) => { if (i.w < 5) return i.sit && v < 4 && u !== 2 && u !== 3 ? v === 3 ? d : q.p : u === 1 || u === 4 ? qd : null; const a = Math.abs(u - i.m); if (i.front && a < 2) return NONE; return v === i.h - 1 ? d : i.front && a === 2 ? q.l : st(u, v); },
+      back: ({ px, front, sit }) => { if (front && !sit) for (let y = 9; y < 14; y++) for (let x = -2; x <= 2; x++) px(x, y, sh(q.p, -.45)); },   // 走路、跳起來腳張開時，中間看到的是下襬裡面
       acc: ({ sit, back }) => { if (sit) for (let y = 9; y < 12; y++) for (let x = 0; x < 4; x++) back(x, y, y === 11 || x === 3 ? d : q.p); } }; },
   });
   // ---------- 配件・身上這一半 ----------
