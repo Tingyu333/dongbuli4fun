@@ -1154,7 +1154,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       arm(far, P, [[-13, 6], [-14, 6], [-13, 7], [-14, 7], [-15, 7]].map(([a, b]) => [a + s, b - e])); }
 
     // 躺著：頭轉九十度、順著床斜（每兩顆高一顆），肩膀照床面的斜度，胸口以下是被子（只畫鼓起來的亮面、暗面，蓋在那張床自己的被子上，哪一床都通）
-    function lie() { const LEN = o.l || 34;   // 腳到哪裡（床短的給小一點）
+    function lie() { const LEN = o.l || 34;   // 腳到哪裡（床短的給小一點）；o.nw：窄的被子（睡袋），寬度乘幾倍
       const all = [...cells.values()]; cells.clear(); const [sx, sy] = [[1, -1], [-1, -1], [-1, 1], [1, 1]][o.dir | 0], HC = hairOf(who.hair), cy = 6, fl = !(sx > 0 ? sy < 0 : sy < 0);
       const put = (a, b, part, c, fx, ol) => { set(CX + a, H - 1 + b, part, c, fx, ol); }, C0 = (a, b) => at(CX + a, H - 1 + b);
       // 肩膀、胸口：反過來問「這一顆是身體的哪裡」，才不會有洞；床的座標：p 往腳的方向幾顆、q 往旁邊幾顆
@@ -1168,7 +1168,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       hd.forEach(c => { let q = c.c; if (c.part === 'hair' && (q === HC.H || q === HC.L)) q = HC.h; if (c.part === 'face') { if (c.y >= FA.top && c.y <= FA.low && EA.includes(c.x + 8)) q = c.y === FA.low ? EYEC : K.b; } const [a, b] = cen(c); put(a, b, c.part, q, 1, c.o); if (c.part === 'hair') { const t = ev.get(a); if (t == null || b < t) ev.set(a, b); } });
       ev.forEach((b, a) => { const r = a * sx; if (r < -1 || r > 5) return; const e = C0(a, b + 1); if (e && e.part === 'hair' && e.c === HC.h) e.c = r > 0 && r < 4 ? HC.L : HC.H; });
       // 被子：身體的高低（中間高、兩邊低、腳那頭再鼓一點），左上亮、右下暗；吸氣的那一格胸口高一顆
-      const hgt = (p, q) => { if (p < 8 || p > LEN) return 0; const w = p < 20 ? 6.4 : 5.4 - (p - 20) * .06, t = 1 - (q / w) ** 2; if (t <= 0) return 0; const top = (p < 21 ? 4.4 + f : 3.8) * Math.min(1, (p - 7) / 1.5, (LEN + 1 - p) / 2.5); return top * Math.sqrt(t); }, buf = new Map();
+      const hgt = (p, q) => { if (p < 8 || p > LEN) return 0; const w = (p < 20 ? 6.4 : 5.4 - (p - 20) * .06) * (o.nw || 1), t = 1 - (q / w) ** 2; if (t <= 0) return 0; const top = (p < 21 ? 4.4 + f : 3.8) * Math.min(1, (p - 7) / 1.5, (LEN + 1 - p) / 2.5); return top * Math.sqrt(t); }, buf = new Map();
       for (let p = 6; p < 40; p += .5) for (let q = -9; q <= 9; q += .5) { const h0 = hgt(p, q), a0 = -sx * (p - q), b0 = -sy * (p + q) / 2, dq = hgt(p, q + 1) - hgt(p, q - 1), dp = hgt(p + 1, q) - hgt(p - 1, q); 
         const a = Math.round(a0), b = Math.round(b0 - h0), k = a + ',' + b, d = b0; if (!h0) { continue; }
         const nx = -sx * (dp - dq), ny = -sy * (dp + dq), l = (nx + ny * .7) * .5, v = buf.get(k); if (!v || d >= v.d) buf.set(k, { a, b, d, l }); }
@@ -1181,7 +1181,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
   function pixels(who, wear, o = {}) {
     const gv = o.act !== 'sleep' && who.acc && who.acc.hand && who.acc.hand[0] === 'gv1' ? who.acc.hand[1] | 0 : -1;   // 連指手套：手直接換顏色，做動作的時候也戴著
     if (o.act && who.acc) who = actAcc(who, o.act);
-    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [gv < 0 ? '' : 'g' + gv, o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.dye | 0, who.skin, W.id, dir, step, sit, o.socks ? 'sk' : '', o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.low ? 1 : 0, o.look ? 1 : 0, o.x || ''].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
+    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [gv < 0 ? '' : 'g' + gv, o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.dye | 0, who.skin, W.id, dir, step, sit, o.socks ? 'sk' : '', o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.nw || 0, o.low ? 1 : 0, o.look ? 1 : 0, o.x || ''].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
     const C = (c => o.socks && !c.plush ? { ...c, boot: 0, bootc: null, shoe: { col: '#efe8da', sole: '#d3c8b6' } } : c)(noDup(W.C, who)), wh = who; who = underHat(C, who); const AC = C.plush ? [] : bodyAcc(who), front = dir < 2 || !!(C.plush && o.act === 'sleep'), flip = dir === 1 || dir === 2, cells = new Map(), key = (x, y) => y * 64 + x + 1000, skin = who.skin, K = skinOf(skin), plush = C.plush;
     if (gv >= 0 && !plush) { C.hand = APAL.gv1[gv] || APAL.gv1[0]; C.mitt = 1; }
     const put = (x, y, part, c0, fx, ol) => { if (c0 === NONE) return; const c = c0 === SKINC ? skin : c0 === SKIND ? K.k : c0[0] === '~' ? veil(c0, skin) : c0; return cells.set(key(x + XO, y), { x: x + XO, y, part, c, fx: !!fx, ol }); }, get = (x, y) => cells.get(key(x + XO, y)), fd = v => flip ? -v : v;   // 身體用畫面座標；只有「朝哪邊」的東西（頭、腳尖、跨步）先翻
