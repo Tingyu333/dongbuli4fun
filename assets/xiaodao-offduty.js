@@ -143,7 +143,7 @@
   // 開始演。A 是 staffAnim；o { S, r, fi, now, force 指定第幾段（試玩）, calm, keep 重畫房間時接著上一次的 }。沒有人能演就回 null，什麼都不動
   const zOf = n => n === 9 ? 18 : 8;   // 往下挪幾顆，地上的圍巾、抹布、終點才不會被重貼的範圍切掉
   function attach(A, o) {
-    if (!A || !A.vis) return null; const G = ST.walkGrid(o.S, o.r, o.fi), k = o.keep, all = A.walkers.filter(w => !w.day); const L = k ? [k.n] : o.force ? [o.force] : order(all, o.now, o.r.id);
+    if (!A || !A.vis) return null; const G = ST.walkGrid(o.S, o.r, o.fi), k = o.keep, all = A.walkers.filter(w => !w.day && !w.kt); const L = k ? [k.n] : o.force ? [o.force] : order(all, o.now, o.r.id);
     for (const n of L) {
       const act = ACTS[n]; if (!act) continue; let T;   // T：可以演的人（雙人的一對一對試，湊得到相鄰兩格才算）
       if (k) { T = [k.W.map(w => all.find(q => q.t.id === w.t.id) || w.lent && lend(A, G, o.r, w.key))]; if (T[0].some(w => !w) || !k.q.cells.every(c => G.free(...c))) return null; return start(A, n, T[0], k.S, k.q, k.e, o, k.slot); }

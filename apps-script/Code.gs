@@ -5906,6 +5906,9 @@ function salonAllowed(lineId) { return SALON_OPEN || visitTesters().indexOf(play
 // 末班車（2026-12-26，規則裡 train: 1 的 14 件家具、地板壁紙各 2 款）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 TRAIN_ON 一起改（後端先）
 var TRAIN_OPEN = false;
 function trainAllowed(lineId) { return TRAIN_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 被爐（2026-12-26，規則裡 kotatsu: 1 的 1 件家具）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 KOTATSU_ON 一起改（後端先）
+var KOTATSU_OPEN = false;
+function kotatsuAllowed(lineId) { return KOTATSU_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 // 春夏衣服（2026-12-26，規則 MIRROR_CLOTH 裡帶 summer: 1）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true（照鏡子要先開），網頁 xiaodao.html 的 SUMMER_ON 晚一點再改
 var SUMMER_OPEN = false;
 function summerAllowed(lineId) { return SUMMER_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
@@ -6027,6 +6030,7 @@ function islandAct(input) {
     { var gmShut = gamaAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].gama) R.FURN[k].closed = gmShut; }); }   // 柑仔店家具（2026-12-26）
     R.shutPottery(!potteryAllowed(g.lineId));   // 陶藝工作室（2026-12-26）
     { var slShut = salonAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].salon) R.FURN[k].closed = slShut; }); [R.FLOORS, R.PAPERS].forEach(function (L) { L.forEach(function (q) { if (q.salon) q.closed = slShut; }); }); }   // 家庭美髮（2026-12-26）
+    { var ktShut = kotatsuAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].kotatsu) R.FURN[k].closed = ktShut; }); }   // 被爐（2026-12-26）
     { var tnShut = trainAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].train) R.FURN[k].closed = tnShut; }); [R.FLOORS, R.PAPERS].forEach(function (L) { L.forEach(function (q) { if (q.train) q.closed = tnShut; }); }); }   // 末班車（2026-12-26）
     { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; R.LOOK.closed2 = hair2Allowed(g.lineId) ? 0 : 1; var suShut = mirShut || !summerAllowed(g.lineId) ? 1 : 0, wiShut = mirShut || !winterAllowed(g.lineId) ? 1 : 0; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = R.CLOTH[k].summer ? suShut : R.CLOTH[k].winter ? wiShut : mirShut; }); R.ACC_KEYS.forEach(function (k) { if (R.ACC[k].winter) R.ACC[k].closed = wiShut; }); }   // 春夏、秋冬衣服：照鏡子開了、SUMMER_OPEN（WINTER_OPEN）也開了才買得到
     { var unShut = mirrorAllowed(g.lineId) && uniformAllowed(g.lineId) ? 0 : 1; R.MIRROR_KEYS.forEach(function (k) { if (R.CLOTH[k].uniform) R.CLOTH[k].closed = unShut; }); R.ACC_KEYS.forEach(function (k) { if (R.ACC[k].uniform) R.ACC[k].closed = unShut; }); }   // 打工制服：照鏡子開了、UNIFORM_OPEN 也開了才買得到

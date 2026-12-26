@@ -1,0 +1,15 @@
+// 被爐：開一頁、擺一間有被爐的房間、照指定的時間讓大家自己走。頁內 kota({ h 幾點, m 幾月, c 顏色, rot, night, guest, staff, pet, room, fresh, wall }) → { step(秒), at(), crop(z) }
+const L=require('../petgear/lib.js');
+exports.open=async root=>{const o=await L.open(root);for(const f of ['pose','mood','guest','kotatsu'])await o.p.addScriptTag({url:o.base+'/assets/xiaodao-'+f+'.js'});
+await o.p.evaluate(()=>{const X=XiaodaoRules,V=XiaodaoAvatar;let sd=7;window.seed=n=>{sd=n};Math.random=()=>(sd=(sd*16807)%2147483647)/2147483647;XiaodaoKotatsu.on=true;
+window.WHO={me:{who:{hs:'long',hair:V.HAIRS[1],skin:V.SKINS[0],iris:'brown',eye:'lash',acc:{}},wear:{up:['top5',0],low:['low1',0]}},pal:{who:{hs:'short',hair:V.HAIRS[0],skin:V.SKINS[1],face:'m',iris:'brown',eye:'flat',acc:{}},wear:{up:['top1',1],low:['low1',1]}}};
+window.kota=(q={})=>{const room=q.room||'gsuite',lv=q.lv||10,at=q.at||[3,3];let t=Date.UTC(2027,(q.m||12)-1,10,(q.h==null?9:q.h)-8,5),T=1;const now=()=>t;XiaodaoKotatsu.clock=now;
+ const S=mk([['kt1',at[0],at[1],q.rot||0,q.c||0]].concat(q.more||[],(q.staff||[]).map(([k,x,y,c])=>[k,x,y,0,c||0])),lv,room,q.style||[29,25]),fi=X.floorsOf(S).findIndex(f=>f.rooms.some(r=>r.id===room)),cv=document.createElement('canvas');
+ const mk1=(d,x)=>Object.assign({who:d.who,wear:d.wear,items:[],now,calm:!!q.calm},x),mkCo=()=>XiaodaoGuest.create({name:'朋友',calm:!!q.calm});let co=q.guest?mkCo():null;
+ let gk=null;const render=(keep,me,fresh)=>XiaodaoIso.render(S,fi,room,{canvas:cv,z:1,night:!!q.night,koi:'anim',staff:'anim',staffKeep:keep,me:q.me===false?null:mk1(q.who||WHO.me,{keep:me}),guest:q.guest?mk1(WHO.pal,{guest:true,co,keep:gk}):undefined,pets:q.pet?[{id:'p1',key:q.pet,room}]:[],life:{now,sun:{}},kota:{now,calm:!!q.calm,fresh}});
+ let r=render(null,null,q.fresh!==false),A=r.staffAnim;const cx=cv.getContext('2d');A.frame(cx,T,null);
+ const K={S,cv,get A(){return A},now,setH(h,m){t=Date.UTC(2027,(q.m||12)-1,10,h-8,m||5)},adv(n){t+=n*1e3},step(sec,fps=10){for(let k=0;k<sec*fps;k++){T+=1/fps;t+=1e3/fps;A.frame(cx,T,null);(A.me||[]).forEach(w=>{if(!w.said){w.said=true;K.log&&K.log.push(['me',w.bubble])}});A.walkers.forEach(w=>{if(w.bubble&&!w.said){w.said=true;K.log&&K.log.push([w.key,w.bubble])}})}return K},
+  redo(){const kp=new Map(A.walkers.concat(A.pets||[]).map(w=>[w.t.id,w]));const me=(A.me||[]).find(w=>!w.guest);gk=(A.me||[]).find(w=>w.guest)||null;r=render(kp,me,false);A=r.staffAnim;T+=.1;A.frame(cx,T,null);return K},
+  call(){q.guest=true;co=mkCo();return K.redo()},dark(){q.night=true;return K.redo()},
+  who(){return (A.me||[]).map(w=>[w.guest?'guest':'me',w.seat&&w.seat.id,w.act,+w.i.toFixed(1),+w.j.toFixed(1),w.st.kt?XiaodaoKotatsu.stageOf(XiaodaoKotatsu.timeK(w)):null]).concat(A.walkers.map(w=>[w.key,w.kt&&w.kt.ph,w.kt&&w.kt.s.id,+w.i.toFixed(1),+w.j.toFixed(1)]),(A.pets||[]).map(w=>[w.key,w.act,w.spot&&w.spot.use]))},
+  crop(z=4,w=96,h=72){const [a,b]=A.iso(at[0]+1,at[1]+1,0).map(Math.round),o=document.createElement('canvas');o.width=w*z;o.height=h*z;const g=o.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,a-(w>>1),b-Math.round(h*.64),w,h,0,0,w*z,h*z);return o}};return K}});return o};
