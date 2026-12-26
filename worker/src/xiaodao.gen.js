@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：bd7c9b6894（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'bd7c9b6894';
+// 版本：0f5340e023（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '0f5340e023';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -710,7 +710,7 @@ var XIAODAO_RULES_VER = 'bd7c9b6894';
     hm5: { name: '熨衣板和掛燙機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '襯衫只燙了領子，其他地方穿上外套就看不到了', w: 3, h: 1, kind: 'four', price: 1800, colors: [{ n: '藍條紋', sw: '#7f9fc6' },{ n: '芥末黃', sw: '#dcb452' },{ n: '磚紅', sw: '#c0705a' }] },
     hm6: { name: '室內曬衣架', cat: '洗衣・家電', set3: 1, tier: '平價', note: '早就乾了。要穿的時候直接從上面拿，少摺一次是一次', w: 3, h: 1, kind: 'four', price: 900, colors: [{ n: '白架', sw: '#f1efea' },{ n: '木架', sw: '#c0905c' },{ n: '黑架', sw: '#5c6268' }] },
     hm7: { name: '洗衣籃推車', cat: '洗衣・家電', set3: 1, tier: '平價', note: '有四個輪子，推起來很像飯店的人。全程從房間到陽台，八步', w: 1, h: 1, kind: 'four', price: 800, colors: [{ n: '米白帆布', sw: '#e6dcc6' },{ n: '藍條紋', sw: '#7f9fc6' },{ n: '墨綠', sw: '#5f8068' }] },
-    hm8: { name: '清潔用品架', cat: '洗衣・家電', set3: 1, tier: '平價', note: '拖把、水桶、噴霧、六種菜瓜布。全部買齊的那天，覺得家裡已經乾淨一半了', w: 2, h: 1, kind: 'four', price: 1400, colors: [{ n: '白', sw: '#f1efea' },{ n: '原木', sw: '#c0905c' },{ n: '黑鐵', sw: '#5c6268' }] },
+    hm8: { name: '清潔用品架', cat: '洗衣・家電', set3: 1, tier: '平價', note: '拖把、水桶、噴霧、六塊菜瓜布。全部買齊的那天，覺得家裡已經乾淨一半了', w: 2, h: 1, kind: 'four', price: 1400, colors: [{ n: '白', sw: '#f1efea' },{ n: '原木', sw: '#c0905c' },{ n: '黑鐵', sw: '#5c6268' }] },
     hm9: { name: '掃地機器人', cat: '洗衣・家電', set3: 1, tier: '高級', note: '附一塊地毯。毛邊太高，它出不去，從早上繞到現在，只有這一圈特別乾淨', w: 2, h: 2, kind: 'four', price: 6200, colors: [{ n: '白・灰藍毯', sw: '#f1efea' },{ n: '黑・米色毯', sw: '#555b62' },{ n: '薄荷・磚紅毯', sw: '#a5cbb8' }] },
     hm10: { name: '直立吸塵器', cat: '洗衣・家電', set3: 1, tier: '平價', note: '集塵盒是透明的，吸完看得到那一團。有點嚇人，也有點驕傲', w: 1, h: 1, kind: 'four', price: 2400, colors: [{ n: '莓紅', sw: '#c8505e' },{ n: '寶藍', sw: '#4f7fc0' },{ n: '香檳金', sw: '#d2b27c' }] },
     hm11: { name: '除濕機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '水箱滿了會亮橘燈。已經亮兩天了，每個人經過都覺得別人會倒', w: 1, h: 1, kind: 'four', price: 1900, colors: [{ n: '白', sw: '#f1efea' },{ n: '灰藍', sw: '#8fa5b8' },{ n: '杏色', sw: '#e2c6a6' }] },
