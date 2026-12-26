@@ -766,6 +766,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       if (lv) prop(['....hhh.', 'r..h...h', 'rcc.cccc', '..cccccc', '...ccccc', '...ccccc'], -14, 2 + bk, pal, '#2c4658'); else prop(['...hh...', '..h..hcc', '..h.cccc', '..cccccc', '.cccccc.', 'rcccc...', 'rr......'], -14, 1 + bk, pal, '#2c4658');
       hand2(-10, (lv ? 2 : 1) + bk); if (!lv) { const L = front ? 9 : 7; for (let v = 0; v < L; v++) [[-15, 0], [-13, 1], [-14, 2]].forEach(([a, s]) => { if ((v + s * 2 + (f === 2 ? 1 : 0)) % 3 === 0) { glow(a, 8 + v + bk, v % 2 ? '#d6f0fa' : '#8fcbec'); } }); } }
     if (act === 'pet') kneel();
+    { const P = root.XiaodaoPose; if (P && P.ACT[act]) P.ACT[act]({ o, f, X, Y, at, set, arm, prop, shut, nod, kneel, glow, drop, HANDC, HEAD, front, flip, near, far, plush, cells, key, ty, late, C, K, skin, who, info, sit, sh, mix, lum, SKINC, SKIND, SLP, SOCK, NONE, CX, H, T0, T1, L0, LN, PW, SW, HW, setD: v => { D = v; } }); }   // 合照的姿勢（assets/xiaodao-pose.js，拍照才載）
     if (act === 'sleep') lie();
 
     // 單膝蹲下：上半身整塊往下七顆；遠的那隻腳踩在前面、膝蓋立起來，近的那隻膝蓋著地、小腿往後。裙子整片蓋過大腿
@@ -819,11 +820,11 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
 
   function pixels(who, wear, o = {}) {
     if (o.act && who.acc) who = actAcc(who, o.act);
-    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.low ? 1 : 0, o.look ? 1 : 0].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
-    const C = noDup(W.C, who), wh = who; who = underHat(C, who); const AC = C.plush ? [] : bodyAcc(who), front = dir < 2 || !!(C.plush && o.act === 'sleep'), flip = dir === 1 || dir === 2, cells = new Map(), key = (x, y) => y * 64 + x + 1000, skin = who.skin, K = skinOf(skin), plush = C.plush;
+    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.low ? 1 : 0, o.look ? 1 : 0, o.x || ''].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
+    const C = noDup(W.C, who), wh = who; who = underHat(C, who); const AC = C.plush ? [] : bodyAcc(who), front = dir < 2 || !!(C.plush && (o.act === 'sleep' || o.act === 'turn')), flip = dir === 1 || dir === 2, cells = new Map(), key = (x, y) => y * 64 + x + 1000, skin = who.skin, K = skinOf(skin), plush = C.plush;
     const put = (x, y, part, c0, fx, ol) => { if (c0 === NONE) return; const c = c0 === SKINC ? skin : c0 === SKIND ? K.k : c0; return cells.set(key(x + XO, y), { x: x + XO, y, part, c, fx: !!fx, ol }); }, get = (x, y) => cells.get(key(x + XO, y)), fd = v => flip ? -v : v;   // 身體用畫面座標；只有「朝哪邊」的東西（頭、腳尖、跨步）先翻
     let XO = 0;   // 坐著的時候：上半身往後（坐在椅面上）、小腿往前，中間大腿斜斜接起來
-    const drop = sit ? LN - TH - SN - 1 : step % 2 ? 1 : 0, ty = y => y + drop, DUP = sit ? C.dup == null ? 2 : C.dup : 99, tv = v => v > DUP ? v - 1 : v, near = flip ? 0 : 1;   // drop：上半身往下幾顆；near：靠鏡頭的那隻腳
+    const drop = sit ? LN - TH - SN - 1 : step % 2 ? 1 : 0, ty = y => y + drop, DUP = sit ? C.dup == null ? 2 : C.dup : 99, tv = v => v > DUP ? v - 1 : v, near = flip ? 0 : 1, hf = front || o.act === 'turn';   // hf：頭朝鏡頭（背對鏡頭回頭看，合照用）；drop：上半身往下幾顆；near：靠鏡頭的那隻腳
 
     // back 披風後面那層（最先畫）、wrap 蓋在身體外面、頭髮下面那層；y 從肩膀那排算起，n 是垂到哪一排，sway 走路時往後飄幾顆，ex 坐著上半身多幾排
     const drape = fn => fn && fn({ front, sit, ex: sit ? 1 : 0, n: sit ? 16 : 21 - drop, sway: step % 2 ? fd(1) : 0, px: (x, y, c) => put(CX + x, ty(T0) + y, 'cape', c) });
@@ -872,7 +873,8 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
         (front ? ['bag', 'neck', 'hand'] : ['neck', 'bag', 'hand']).forEach(s => AC.filter(a => a.slot === s).forEach(a => a.draw(a.slot === 'bag' && t.L2 ? { ...t, L: t.L2 } : t))); };
       const low = C.accLow && AC.length;   // 腰上的結、背後的蝴蝶結：戴了配件就先畫，配件蓋在上面
       if (front) { if (low) own(); drawAcc(); }
-      headCells(who, front, flip).forEach(q => put(CX + q.x, ty(q.y), q.part, q.c, 1, q.o));
+      if (hf !== front) headCells(who, false, flip).forEach(q => { if (q.y > 9) put(CX + q.x, ty(q.y), q.part, q.c, 1, q.o); });   // 回頭：長頭髮還是披在背後
+      headCells(who, hf, flip).forEach(q => put(CX + q.x, ty(q.y), q.part, q.c, 1, q.o));
       if (!front) { if (low) own(); drawAcc(); }
       if (!low) own();
     } else {
@@ -896,7 +898,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       if (C.deco) C.deco(deck);
     }
 
-    if (wh.acc) dressRoom(who, front, flip, plush, C.cap || C.straw || C.headTie, { px: (x, y, c, ol) => put(CX + x, ty(y), 'acc', c, 1, ol), tint: (x, y, c, ol) => { const q = get(CX + x, ty(y)); if (q && q.part === 'hair') { q.c = c; if (ol) q.ol = ol; } }, bare: y => cells.forEach((c, k) => { if (c.part === 'hair' && c.y < ty(y)) cells.delete(k); }) });   // 頭上的配件
+    if (wh.acc) dressRoom(who, hf, flip, plush, C.cap || C.straw || C.headTie, { px: (x, y, c, ol) => put(CX + x, ty(y), 'acc', c, 1, ol), tint: (x, y, c, ol) => { const q = get(CX + x, ty(y)); if (q && q.part === 'hair') { q.c = c; if (ol) q.ol = ol; } }, bare: y => cells.forEach((c, k) => { if (c.part === 'hair' && c.y < ty(y)) cells.delete(k); }) });   // 頭上的配件
 
     // ---- 打光：每一塊的左邊、上緣亮一階，右邊、下緣暗一階（光從左上來）；描邊用旁邊那顆的深色 ----
     XO = 0;
