@@ -1788,6 +1788,15 @@
       { bb: [.2, .2, 1.8, 1.8, 1, 6], dr: (put, P) => { const t = fr / 24 * Math.PI * 2, [x, y] = P(1 + Math.cos(t) * .42, 1 + Math.sin(t) * .42, 1).map(Math.round), q = P(1 + Math.cos(t + .9) * .42, 1 + Math.sin(t + .9) * .42, 1), dx = q[0] - x, dy = (q[1] - y) * 2, n = Math.hypot(dx, dy) || 1;
         const D = (yy, rx, ry, col) => { for (let j = -Math.ceil(ry); j <= ry; j++) for (let i = -Math.ceil(rx); i <= rx; i++) if ((i / (rx + .3)) ** 2 + (j / (ry + .2)) ** 2 <= 1) put(x + i, y + yy + j, typeof col === 'function' ? col(i, j) : col); };
         D(1, 8, 4, rd); D(0, 7, 3.4, ol); D(-1, 7, 3.4, sh(sw, -.24)); D(-3, 7, 3.4, ol); D(-3, 6.2, 2.7, (i, j) => i + j * 2 < -5 ? sh(sw, .3) : i + j * 2 > 6 ? sh(sw, -.12) : sw); D(-4, 2, .9, sh(sw, c === 1 ? .3 : -.24)); put(x, y - 4, '#e0584a'); const fx = Math.round(x + dx / n * 5), fy = Math.round(y - 3 + dy / n * 2.2); put(fx, fy, '#49c98a'); put(fx + 1, fy, '#49c98a'); } }]; },
+    // 直立吸塵器：立在收納座上，透明集塵盒裡一團灰毛球
+    hm10: (sw, c) => { const g = '#c3c8c9', gd = '#6d747a'; return [
+      { bb: [.16, .18, .84, .86, 0, 1], cl: f => f === 't' ? '#eef0f0' : '#b4babd' },
+      { bb: [.42, .2, .58, .32, 1, 19], cl: hmShell('#e8ecec', 2, 18) },
+      { bb: [.2, .52, .8, .78, 1, 4], cl: (f, a, j) => f === 't' ? (j === 0 ? sh(sw, .25) : '#7e868c') : j === 0 ? '#3f4448' : j === 2 ? sw : gd },
+      { bb: [.45, .5, .55, .6, 4, 14], cl: (f, a) => f === 't' ? g : a === 0 ? '#eef0f0' : g },
+      { bb: [.33, .38, .67, .72, 13, 20], cl: (f, a, j) => { if (f === 't') return sw; const n = 3; if (j === 6 || j === 0) return gd; return j < (f === '+v' || f === '-v' ? 3 : 4) + (a % 2 ? 0 : 1) - 1 ? (hash(a * 5 + j, j * 3) > .5 ? '#a89f94' : '#8f857b') : a === 0 ? '#e4f2f6' : '#bcd6de'; } },
+      { bb: [.33, .38, .67, .72, 20, 24], cl: hmShell(sw, 4, 4, (f, a, j) => f === 't' && a > 0 && a < 3 && j > 0 && j < 3 ? gd : undefined) },
+      { bb: [.42, .3, .58, .38, 18, 30], dr: (put, P) => { const p = P(.5, .7, 24), r = P(.5, .3, 24), n = 7; for (let i = 0; i <= n; i++) { const x = Math.round(p[0] + (r[0] - p[0]) * i / n), y = Math.round(p[1] + (r[1] - p[1]) * i / n) - Math.round(Math.sin(i / n * Math.PI) * 5); put(x, y, sh(sw, .1)); put(x, y + 1, sh(sw, -.25)); } } }]; },
   };
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
@@ -5999,8 +6008,8 @@
         onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; const G = ['####......', '...#......', '##########', '...#......', '####......'], F9 = (d, col) => { x.fillStyle = col; G.forEach((r, j) => [...r].forEach((h, i) => h === '#' && x.fillRect(q + i - 5, w + j - 2 + d, 1, 1))); }; F9(1, 'rgba(50,40,34,.55)'); F9(0, '#f4f6f7'); });   // 一支叉子
         break;
       }
-      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
-        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8 }[k];
+      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
+        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31 }[k];
         parts.push({ t: 'fn', u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: 0, z1: hz, u: W / 2, v: H / 2, z: 0, hit: hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit) litDot(x, ox + a, oy + b, col); }); } });
         break;
       }
