@@ -44,7 +44,7 @@
       if (t.key === 'bo12') add('leaf', 'cat', tf(.41, .63), 0, near, { fk: 1 });
       if (t.key === 'gm1') add('desk', 'cat', tf(rot === 2 ? 2.72 : 2.5, rot === 2 ? 1.3 : 1.5), 15, [0, 1, 2].map(k => cell(k + .5, 2.5)).concat([cell(3.5, 1.5)]));
       if (t.key === 'gm14') add('till', 'cat', tf(.5, .5), 13, near, { fk: 1 });
-      if (t.key === 'hs10' && (rot === 0 || rot === 3)) add('wig', 'cat', tf(1.42, .74), 9, [cell(.5, 1.5), cell(1.5, 1.5), cell(2.5, .5)]);   // 縮在右邊木架前面當第四頂假髮；背對鏡頭就不去
+      if (t.key === 'hs10' && (rot === 0 || rot === 3)) add('wig', 'cat', tf(1.42, .74), 9, [cell(.5, 1.5), cell(1.5, 1.5), cell(2.5, .5)]);   // 蹲在右邊假人頭前面當第四頂假髮；背對鏡頭就不去
       if (t.key === 'pg13') { const cs = []; for (let a = 0; a < fw; a++) for (let b = 0; b < fh; b++) cs.push([x0 + a, y0 + b]); if (cs.every(([a, b]) => free(a, b))) { const c = tf(1, .5), W = o.wins, sun = !!W && !o.night && (!!W.open || sunOf(W).some(([a, b]) => Math.abs(a - c[0]) < 1.5 && Math.abs(b - c[1]) < .9)); add('mat', ['cat', 'dog', 'rabbit'], c, 1, cs, { hold: cs, sun, bare: 1 }); } }
       if (t.key === 'pg12') { const west = X.picWest(t), at = X.picAt(t), pl = [[5.75, 15], [17.75, 24], [29.75, 33]].map(([a, z]) => west ? [.25, at + a / 12, z] : [at + a / 12, .25, z]), c = k => west ? [0, at + k] : [at + k, 0]; add('walk', 'cat', pl[2], 33, [c(0), c(1), west ? [1, at] : [at, 1], west ? [0, at - 1] : [at - 1, 0]], { pl, bare: 1 }); } });
     return out; }
@@ -131,7 +131,7 @@
   // 尾巴的顏色、外框色：從那隻貓站著的圖上拿（最右邊那一段就是尾巴）
   const tails = {}; function tailC(key) { if (tails[key]) return tails[key]; const L = P.pixels(key, { act: 'stand', f: 0, dir: 0 }), m = Math.max(...L.map(q => q[0])), ink = P.KIND[key].ink, n = {}; L.filter(q => q[0] > m - 4 && q[2] !== ink).forEach(q => { n[q[2]] = (n[q[2]] || 0) + 1; }); return tails[key] = [Object.keys(n).sort((a, b) => n[b] - n[a])[0], ink]; }
   const still = w => { if (w.act === 'hide') return true; if (w.spot.use === 'fort') { w.act = 'hide'; w.ph = 1; return true; } w.act = w.spot.use === 'box' || w.spot.use === 'leaf' || w.spot.use === 'walk' || w.spot.bare && w.spot.use !== 'mat' ? 'sit' : 'sleep'; w.ph = 1; return true; };
-  const SHOP = { desk: ['（要結帳，先摸我）', '（我是店長）', '（這一格不賣）'], till: ['（找錢？明天再來）', '（在孵。快有五塊了）', '（零錢是溫的，不用謝）'], wig: ['（我是第四頂）', '（這頂不賣）', '（會掉毛，天然的）'] };   // 睡在櫃台上、收銀盒裡點牠
+  const SHOP = { desk: ['（要結帳，先摸我）', '（我是店長）', '（這一格不賣）'], till: ['（找錢？明天再來）', '（在孵。快有五塊了）', '（零錢是溫的，不用謝）'], wig: ['（我是第四頂）', '（試戴一次，罐頭一個）', '（會掉毛，天然的）'] };   // 睡在櫃台上、收銀盒裡點牠
   const FORT = ['（客滿了）', '（看不到我）', '（枕頭有一顆是我的）'];   // 躲在棉被堡壘裡點牠
   const SAY = ['（裡面有人，等一下）', '（挖挖挖）', '（沙子換牌子了。我知道）'];
   const petable = p => !!p.spot && p.spot.kind === 'gear' && REST[p.spot.use] === 1 && p.sp === 'cat' && !p.move && (p.act === 'sit' || p.act === 'sleep');   // 小人摸得到正在窩裡、紙箱裡、墊子上的貓
