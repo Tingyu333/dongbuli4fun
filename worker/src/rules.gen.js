@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-26a，628 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-26a，630 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin","gaInvest","ginnaBook"];
@@ -3909,6 +3909,8 @@ var SUMMER_OPEN = false;
 function summerAllowed(lineId) { return SUMMER_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 var UNIFORM_OPEN = false;
 function uniformAllowed(lineId) { return UNIFORM_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+var PAJAMA_OPEN = false;
+function pajamaAllowed(lineId) { return PAJAMA_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 var WINTER_OPEN = false;
 function winterAllowed(lineId) { return WINTER_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 var HAIR2_OPEN = false;
@@ -4010,6 +4012,7 @@ function islandAct(input) {
     { var htShut = hutAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].hut) R.FURN[k].closed = htShut; }); [R.FLOORS, R.PAPERS].forEach(function (L) { L.forEach(function (q) { if (q.hut) q.closed = htShut; }); }); }   // 雪山鐵皮屋（2026-12-26）
     { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; R.LOOK.closed2 = hair2Allowed(g.lineId) ? 0 : 1; var suShut = mirShut || !summerAllowed(g.lineId) ? 1 : 0, wiShut = mirShut || !winterAllowed(g.lineId) ? 1 : 0; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = R.CLOTH[k].summer ? suShut : R.CLOTH[k].winter ? wiShut : mirShut; }); R.ACC_KEYS.forEach(function (k) { if (R.ACC[k].winter) R.ACC[k].closed = wiShut; }); }   // 春夏、秋冬衣服：照鏡子開了、SUMMER_OPEN（WINTER_OPEN）也開了才買得到
     { var unShut = mirrorAllowed(g.lineId) && uniformAllowed(g.lineId) ? 0 : 1; R.MIRROR_KEYS.forEach(function (k) { if (R.CLOTH[k].uniform) R.CLOTH[k].closed = unShut; }); R.ACC_KEYS.forEach(function (k) { if (R.ACC[k].uniform) R.ACC[k].closed = unShut; }); }   // 打工制服：照鏡子開了、UNIFORM_OPEN 也開了才買得到
+    { var pjShut = mirrorAllowed(g.lineId) && pajamaAllowed(g.lineId) ? 0 : 1; R.MIRROR_KEYS.forEach(function (k) { if (R.CLOTH[k].pajama) R.CLOTH[k].closed = pjShut; }); R.ACC_KEYS.forEach(function (k) { if (R.ACC[k].pajama) R.ACC[k].closed = pjShut; }); }   // 睡衣和居家服：照鏡子開了、PAJAMA_OPEN 也開了才買得到
     { var s3Shut = visitTesters().indexOf(playerKey(g.lineId)) < 0; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].set3) R.FURN[k].closed = s3Shut; R.FURN[k].colors.forEach(function (cc) { if (cc.set3) cc.closed = s3Shut; }); }); }   // 還沒上線的成套家具（rules 裡還有 set3: 1 的）：只有試玩名單買得到（2026-12-15）；上線的那件把 set3 拿掉   // 雇員還沒開放：規則的 furnInfo 回「還沒開賣」（已經買的照常擺、賣）   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
     var results = [], stop = -1, err = '', got = 0, spentNow = 0, logs = [];   // logs：小島帳本（2026-12-08）這次要記的列，最後一次寫進 IslandLog
     for (var i = 0; i < acts.length; i++) {

@@ -89,7 +89,7 @@
   const cnyDay = now => { const y = X.cnyYear ? X.cnyYear(now) : 0; if (!y) return null; let n = 0; while (n < 31 && X.cnyYear(now - (n + 1) * 24 * HOUR) === y) n++; return n - 15; };   // 今天是過年第幾天（跟 xiaodao-newyear.js 的 dayOf 同一個算法；屋裡不用等那支檔載好）
   Object.assign(TALKS, CNYTALK);
   const SLEEP = { from: 23, to: 7, linger: 1 * MIN, mirror: 30 * MIN };   // 23 點～隔天 7 點；進門至少醒著 1 分鐘；照完鏡子 30 分鐘內不睡
-  const PAJAMA = ['home1', 'home2'];   // 格紋睡衣、浴袍（小人還沒畫的就跳過）
+  const PAJAMA = ['home1', 'home2', 'pj1', 'pj2', 'pj3', 'pj4', 'pj5', 'pj6', 'pj7', 'pj8', 'pj9', 'pj10'];   // 格紋睡衣、浴袍、睡衣和居家服十套（小人還沒畫的就跳過）
   const hourOf = now => (now / HOUR + 8) % 24, dayOf = now => Math.floor((now / HOUR + 8) / 24);   // 台灣時間
   const enter = (now, mirrorAt = -Infinity) => ({ enterAt: now, mirrorAt, hi: false, act: '', bed: null, yawnAt: -Infinity, sleepy: false, sitAt: null, petAt: {}, watered: {}, n: {}, woke: false });
   const isNight = now => { const h = hourOf(now); return h >= SLEEP.from || h < SLEEP.to; };
@@ -134,7 +134,12 @@
     job1: ['眼睛閉一下，|水要來了', '泡泡還沒沖掉，|先不要站起來'], job2: ['蛋要半熟還是全熟？|老闆說都會熟', '這支鏟子是借的。|老闆還不知道'], job3: ['枕頭拍兩下就膨了。|第三下會破', '床底下有拖鞋，|兩隻不同雙'],
     job4: ['葉子很大一叢。|拔起來，泥巴比蘿蔔多', '指甲裡有泥巴。|去年的'], job5: ['這塊歪了，不能賣。|我先吃', '草莓要放正中間。|手抖就說是新款'], job6: ['左邊叫左舷，|右邊我再查一下', '蘿蔔撈起來了。|有一根是海草'],
     job7: ['今天挖到兩顆石頭。|有一顆是昨天那顆', '頭低一點，|上面是二十六樓'], job8: ['書是照高矮排的，|找字的要等一下', '疊到第九本就好，|第十本會有事'], job9: ['這條線往上走了。|喔，是螢幕歪了', '領帶不能打太緊，|看盤的時候要呼吸'],
-    job10: ['魚都游過來了，|以為我是飼料', '水剛換好。|魚看起來沒有發現'] };
+    job10: ['魚都游過來了，|以為我是飼料', '水剛換好。|魚看起來沒有發現'],
+    // 睡衣和居家服（2026-12-26，規則檔 pajama: 1）
+    pj1: ['靠著枕頭會一直往下溜。|剛剛醒來在床尾', '領子燙過了。|等一下要去刷牙'], pj2: ['毛線勾到抽屜了。|我和抽屜先這樣坐一下', '標籤上寫要平放晾乾。|家裡平的地方都有東西'], pj3: ['這件是社長印多的。|他家還有十一件', '圖案洗到剩一半。|以前旁邊還有一座山'],
+    pj4: ['是貓先坐上來的。|現在不能動了', '吃洋芋片以前先脫掉。|上次撿了一個禮拜'], pj5: ['上下都是格子。|下棋的人看了我一眼', '袖子捲起來，看起來很有精神。|捲完就躺下了'], pj6: ['這個結打得很好。|所以現在解不開', '穿這件泡茶，看起來很會。|其實是茶包'],
+    pj7: ['帽子拉起來就是下班。|找我請明天', '口袋裡面也是毛的。|手放進去，碗就沒有人洗了'], pj8: ['水是剛燒好的，|枸杞是昨天的', '襪子拉到這裡，|風就找不到路'], pj9: ['這塊是早餐，這塊是晚餐。|中間那塊看不出來', '有人約我出門。|我說我已經換好睡衣了'],
+    pj10: ['我沒有離開沙發。|我把沙發那一塊帶著走', '去開冰箱，毯子卡在門縫。|冰箱也沒有東西'] };
   const jobOf = wear => { const w = Array.isArray(wear) ? { set: wear } : wear || {}; return w.set && JOBSAY[w.set[0]]; };
   // 講哪一句：照順序輪流，不會連講兩次一樣的
   function line(w, k, env) { const J = k === 'wave' && env && !env.guest && !env.visit && jobOf(env.wear); if (J) { w.jobN = (w.jobN || 0) + 1; if (w.jobN % 2) return J[(w.jobN >> 1) % J.length]; } const L = linesOf(k, env), nk = env && env.guest ? 'g:' + k : k, n = w.n[nk] = (w.n[nk] == null ? -1 : w.n[nk]) + 1; return L[n % L.length]; }
