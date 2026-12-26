@@ -41,7 +41,7 @@
       if (t.key === 'pg8') add('hay', 'rabbit', tf(1.35, .55), 1, [cell(1.45, 2.4)], { fk: 1, dir: rot === 0 || rot === 3 ? 0 : 1, way: [tf(1.45, 2.25), tf(1.45, 1.75), tf(1.45, 1.15)] });
       if (t.key === 'bo9' && (rot === 0 || rot === 3)) { const n = rot ? .5 : 1.5; add('fort', 'cat', tf(n, .95), 0, [cell(.5, 2.5), cell(1.5, 2.5)], { fk: 1, way: [tf(1, 2.2), tf(1, 1.7), tf(1, 1.15)], tl: tf(rot ? .3 : 1.7, 1.52), sd: rot ? 1 : -1 }); }   // 開口看得到才進去；tl：尾巴從哪裡露出來
       if (t.key === 'bo12') add('leaf', 'cat', tf(.41, .63), 0, near, { fk: 1 });
-      if (t.key === 'gm1') add('desk', 'cat', tf(2.5, 1.5), 15, [0, 1, 2].map(k => cell(k + .5, 2.5)).concat([cell(3.5, 1.5)]));
+      if (t.key === 'gm1') add('desk', 'cat', tf(rot === 2 ? 2.72 : 2.5, rot === 2 ? 1.3 : 1.5), 15, [0, 1, 2].map(k => cell(k + .5, 2.5)).concat([cell(3.5, 1.5)]));
       if (t.key === 'gm14') add('till', 'cat', tf(.5, .5), 13, near, { fk: 1 });
       if (t.key === 'pg13') { const cs = []; for (let a = 0; a < fw; a++) for (let b = 0; b < fh; b++) cs.push([x0 + a, y0 + b]); if (cs.every(([a, b]) => free(a, b))) { const c = tf(1, .5), W = o.wins, sun = !!W && !o.night && (!!W.open || sunOf(W).some(([a, b]) => Math.abs(a - c[0]) < 1.5 && Math.abs(b - c[1]) < .9)); add('mat', ['cat', 'dog', 'rabbit'], c, 1, cs, { hold: cs, sun, bare: 1 }); } }
       if (t.key === 'pg12') { const west = X.picWest(t), at = X.picAt(t), pl = [[5.75, 15], [17.75, 24], [29.75, 33]].map(([a, z]) => west ? [.25, at + a / 12, z] : [at + a / 12, .25, z]), c = k => west ? [0, at + k] : [at + k, 0]; add('walk', 'cat', pl[2], 33, [c(0), c(1), west ? [1, at] : [at, 1], west ? [0, at - 1] : [at - 1, 0]], { pl, bare: 1 }); } });

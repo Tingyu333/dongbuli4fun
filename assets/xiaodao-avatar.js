@@ -839,9 +839,9 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       const pal = { c: PROP.can, h: sh(PROP.can, -.3), r: '#dfe3ea' };
       if (lv) prop(['....hhh.', 'r..h...h', 'rcc.cccc', '..cccccc', '...ccccc', '...ccccc'], -14, 2 + bk, pal, '#2c4658'); else prop(['...hh...', '..h..hcc', '..h.cccc', '..cccccc', '.cccccc.', 'rcccc...', 'rr......'], -14, 1 + bk, pal, '#2c4658');
       hand2(-10, (lv ? 2 : 1) + bk); if (!lv) { const L = front ? 9 : 7; for (let v = 0; v < L; v++) [[-15, 0], [-13, 1], [-14, 2]].forEach(([a, s]) => { if ((v + s * 2 + (f === 2 ? 1 : 0)) % 3 === 0) { glow(a, 8 + v + bk, v % 2 ? '#d6f0fa' : '#8fcbec'); } }); } }
-    if (act === 'tuck') tuck();
+    if (act === 'tuck' || act === 'ftea') tuck();
     if (act === 'pet') kneel();
-    { const P = [root.XiaodaoPose, root.XiaodaoBeach].find(q => q && q.ACT[act]); if (P) P.ACT[act]({ o, f, X, Y, at, set, arm, prop, shut, nod, kneel, glow, drop, HANDC, HEAD, front, flip, near, far, plush, cells, key, ty, late, C, K, skin, who, info, sit, sh: (c, k) => sh(c && c[0] === '~' ? veil(c, skin) : c, k), mix, lum, SKINC, SKIND, hairOf, SLP, SOCK, NONE, CX, H, T0, T1, L0, LN, PW, SW, HW, setD: v => { D = v; } }); }   // 合照、海邊的姿勢（assets/xiaodao-pose.js、xiaodao-beach.js，用到才載）
+    { const P = [root.XiaodaoPose, root.XiaodaoBeach, root.XiaodaoGuest].find(q => q && q.ACT[act]); if (P) P.ACT[act]({ o, f, X, Y, at, set, arm, prop, shut, nod, kneel, glow, drop, HANDC, HEAD, front, flip, near, far, plush, cells, key, ty, late, C, K, skin, who, info, sit, sh: (c, k) => sh(c && c[0] === '~' ? veil(c, skin) : c, k), mix, lum, SKINC, SKIND, hairOf, SLP, SOCK, NONE, CX, H, T0, T1, L0, LN, PW, SW, HW, setD: v => { D = v; } }); }   // 合照、海邊的姿勢（assets/xiaodao-pose.js、xiaodao-beach.js，用到才載）
     if (act === 'sleep') lie();
 
     // 縮著腳坐在地上（棉被堡壘，2026-12-26）：上半身整塊往下十一顆，兩個膝蓋立在前面、兩手抱著小腿；穿裙子、短褲的蓋一條小毯子，只露出腳
@@ -855,7 +855,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
         const w = bare && !C.boot ? SW : PW; for (let u = -1; u < w; u++) { if (u >= 0) R(a + u, 33, 'shoe' + k, sl ? skin : sho.col); R(a + u, 34, 'shoe' + k, sl && u < 0 ? skin : sho.sole || sho.col); } });
       if (bare) for (let y = 25; y < 33; y++) for (let x = -8; x < 5; x++) { if (y === 25 && (x < -6 || x > -1) || y === 26 && (x < -7 || x > 1) || y === 27 && x > 3 || y === 32 && (x + 20) % 3 === 0) continue; const a = (x + 20) % 5 === 0, b = y % 4 === 0; R(x, y, 'leg', a && b ? '#f6fbf6' : a || b ? BL[1] : x > 1 || y > 30 ? BL[2] : BL[0]); }
       D = S; arm(near, [[4, 0, 1, 0], [4, 1, 1, 0], [5, 2, 1, 0], [5, 3, 1, 0], [4, 4, 0, 1], [3, 5, 0, 1], [2, 6, 0, 1], [1, 6, 0, 1], [0, 7, 0, 1], [-1, 7, 0, 1]], [[-2, 7], [-3, 7], [-2, 8], [-3, 8]], 0, 0, 1);
-      arm(far, [[-4, 0, -1, 0], [-5, 1, -1, 0], [-6, 2, -1, 0], [-7, 3, -1, 0], [-7, 4, -1, 0], [-7, 5, -1, 0], [-7, 6, 0, 1], [-6, 7, 0, 1]], [[-5, 7], [-4, 7], [-5, 8], [-4, 8]], 0, 0, 1); if (f) nod(1); }
+      if (act !== 'ftea') arm(far, [[-4, 0, -1, 0], [-5, 1, -1, 0], [-6, 2, -1, 0], [-7, 3, -1, 0], [-7, 4, -1, 0], [-7, 5, -1, 0], [-7, 6, 0, 1], [-6, 7, 0, 1]], [[-5, 7], [-4, 7], [-5, 8], [-4, 8]], 0, 0, 1); if (f) nod(1); }
 
     // 單膝蹲下：上半身整塊往下七顆；遠的那隻腳踩在前面、膝蓋立起來，近的那隻膝蓋著地、小腿往後。裙子整片蓋過大腿
     function kneel() {
@@ -908,8 +908,8 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
 
   function pixels(who, wear, o = {}) {
     if (o.act && who.acc) who = actAcc(who, o.act);
-    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.low ? 1 : 0, o.look ? 1 : 0, o.x || ''].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
-    const C = noDup(W.C, who), wh = who; who = underHat(C, who); const AC = C.plush ? [] : bodyAcc(who), front = dir < 2 || !!(C.plush && o.act === 'sleep'), flip = dir === 1 || dir === 2, cells = new Map(), key = (x, y) => y * 64 + x + 1000, skin = who.skin, K = skinOf(skin), plush = C.plush;
+    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.socks ? 'sk' : '', o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.low ? 1 : 0, o.look ? 1 : 0, o.x || ''].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
+    const C = (c => o.socks && !c.plush ? { ...c, boot: 0, bootc: null, shoe: { col: '#efe8da', sole: '#d3c8b6' } } : c)(noDup(W.C, who)), wh = who; who = underHat(C, who); const AC = C.plush ? [] : bodyAcc(who), front = dir < 2 || !!(C.plush && o.act === 'sleep'), flip = dir === 1 || dir === 2, cells = new Map(), key = (x, y) => y * 64 + x + 1000, skin = who.skin, K = skinOf(skin), plush = C.plush;
     const put = (x, y, part, c0, fx, ol) => { if (c0 === NONE) return; const c = c0 === SKINC ? skin : c0 === SKIND ? K.k : c0[0] === '~' ? veil(c0, skin) : c0; return cells.set(key(x + XO, y), { x: x + XO, y, part, c, fx: !!fx, ol }); }, get = (x, y) => cells.get(key(x + XO, y)), fd = v => flip ? -v : v;   // 身體用畫面座標；只有「朝哪邊」的東西（頭、腳尖、跨步）先翻
     let XO = 0;   // 坐著的時候：上半身往後（坐在椅面上）、小腿往前，中間大腿斜斜接起來
     const drop = sit ? LN - TH - SN - 1 : step % 2 ? 1 : 0, ty = y => y + drop, DUP = sit ? C.dup == null ? 2 : C.dup : 99, tv = v => v > DUP ? v - 1 : v, near = flip ? 0 : 1;   // drop：上半身往下幾顆；near：靠鏡頭的那隻腳

@@ -236,6 +236,7 @@
 
   function decide(w, rnd) {
     if (w.day) return root.XiaodaoCatday.me(w, rnd);   // 貓當家（2026-12-26）：那天小人睡窩
+    if (w.duo && w.duo.co && w.duo.co.decide(w, rnd)) return;   // 來坐啦（2026-12-26，xiaodao-guest.js）：被叫去坐、去摸、島主在倒茶
     if (w.duo && duoHold(w, rnd)) return;
     const R = reach(w), env = envOf(w, R), o = duoCalm(w, w.duo && duoNext(w, env, R, rnd) || next(w.st, env, rnd), rnd);
     if (w.seat && !o.sit) { w.todo = Object.assign({ up: 1 }, o); w.st.going = !!(o.to || !o.act); w.sit = false; w.act = ''; glide(w, w.base[0] + .5, w.base[1] + .5); return; }   // 站起來再做
@@ -271,7 +272,7 @@
       const [tx, ty] = w.path[0], nk = ck(...cell([tx, ty])), cur = ck(Math.floor(w.i), Math.floor(w.j));
       if (nk !== cur && !mine(w, nk)) {   // 前面有人：等一下；等太久就繞路，繞不過去就算了
         w.block += dt; if (w.block > .8) { w.block = 0; w.base = [Math.floor(w.i), Math.floor(w.j)]; const o = w.todo, R = reach(w), c = o && o.spot && ++w.tries < 4 ? near(R, o.spot.ent) : null; if (c) { o.end = c; w.path = [[w.base[0] + .5, w.base[1] + .5]].concat(pathOf(R, c)); } else { w.path = [[w.base[0] + .5, w.base[1] + .5]]; if (o) fail(w); w.secs = .5 + rnd() * 1.5; } } claim(w); return; }
-      w.block = 0; let st = SPEED * (w.mood === 'quiet' ? .6 : 1) * dt; const dx = tx - w.i, dy = ty - w.j, d = Math.hypot(dx, dy); if (d > .02) { if (Math.abs(dx) > Math.abs(dy)) w.dir = dx > 0 ? 1 : 3; else w.dir = dy > 0 ? 0 : 2; }
+      w.block = 0; let st = SPEED * (w.rush || (w.mood === 'quiet' ? .6 : 1)) * dt; const dx = tx - w.i, dy = ty - w.j, d = Math.hypot(dx, dy); if (d > .02) { if (Math.abs(dx) > Math.abs(dy)) w.dir = dx > 0 ? 1 : 3; else w.dir = dy > 0 ? 0 : 2; }
       if (d <= st) { w.i = tx; w.j = ty; w.base = cell([tx, ty]); w.path.shift(); w.T = 0; if (!w.path.length && w.todo) arrive(w); } else { w.i += dx / d * st; w.j += dy / d * st; }
       claim(w); return; }
     claim(w); w.T += dt; if (w.act === 'pet' && w.T > 1 && w.hold && !w.pets.some(p => Math.hypot(p.i - w.i, p.j - w.j) < 1.5)) w.T = w.secs;
@@ -293,6 +294,7 @@
     if (w.seat && w.seat.one) o.bagLow = 1;   // 單人椅旁邊沒有椅面：放身旁的包包改放腳邊，不要浮在空中
     const own = w.seat || w.bed; if (own && own.own) o.fk = own.id; if (own) o.fid = own.fid;
     if (!w.calm) { if (w.bed) { const c = w.T % 2.7, [sx, ox] = [[8, 2], [-12, -2], [-11, -2], [8, 2]][w.bed.dir]; [c, c - .7].forEach((q, n) => { if (q >= 0 && q < 2.1) o.zz.push([sx + Math.round(q * ox) - n, -14 - Math.floor(q * 6)]); }); } else if (o.act === 'yawn' && T > .7) o.zz.push([5, -38 - Math.floor((T - .7) * 5)]); }
+    if (w.duo && w.duo.co) w.duo.co.frame(w, o);   // 來坐啦：端茶、倒茶、坐地上、只穿襪子
     return o;
   }
   // 點一下：回要講的那句（泡泡由網頁畫）；3 秒內走路、站著的會停下來揮手
@@ -365,6 +367,7 @@
   function duoTick(D, dt, rnd) {
     const { h, g } = D; D.t += dt; talkTick(D, dt);
     if (g) g.mood = h ? h.bed ? 'quiet' : 'here' : D.mood;
+    if (D.co && g && D.co.tick(D, dt, rnd)) return;
     if (!h || h.bed) {   // 島主不在這間、在睡、沒照過鏡子：客人自己逛，偶爾自言自語
       if (D.kind) over(D, 6); D.want = false; D.petK = ''; if (!g || g.path.length && !D.hi) return;
       if (!D.hi) { D.hi = true; D.solo = D.mood === 'alone' && !h ? 0 : g.mood === 'quiet' ? 1.5 : 4; }
@@ -405,7 +408,7 @@
   function visitors(host, guest, ctx) {
     const C = Object.assign({}, ctx, { two: true, group: ctx.group || new Map() }), kp = q => q && q.keep && q.keep.room === ctx.room.id, off = w => { if (w) w.claims.forEach(kk => { if (C.group.get(kk) === w) C.group.delete(kk); }); }; let h = null, g = null;
     if (host && kp(host)) h = walker(host, C); g = walker(guest, C); if (host && !h) { h = walker(host, Object.assign({ by: g && g.base }, C)); if (!h && g) { off(g); g = null; h = walker(host, C); } }
-    const o = guest.keep && guest.keep.duo, both = o && (!h || h.kept) && g && g.kept, D = Object.assign({ n: {}, greeted: false, cool: 6, did: '', mood: guest.mood || '', solo: 4, hi: false, said1: false }, o ? both ? o : { n: o.n, greeted: o.greeted, did: o.did, said1: o.said1 } : {}, { h, g, want: false, last: g || h, mood: guest.mood || '' }); if (!both) Object.assign(D, { kind: '', talk: null, t: 0, ph: 0 });
+    const o = guest.keep && guest.keep.duo, both = o && (!h || h.kept) && g && g.kept, D = Object.assign({ n: {}, greeted: false, cool: 6, did: '', co: null, ord: null, mood: guest.mood || '', solo: 4, hi: false, said1: false }, o ? both ? o : { n: o.n, greeted: o.greeted, did: o.did, said1: o.said1 } : {}, { h, g, want: false, last: g || h, mood: guest.mood || '', co: guest.co || null }); if (!both) Object.assign(D, { kind: '', talk: null, t: 0, ph: 0 });
     if (!both) [h, g].forEach(w => { if (w) w.duty = null; }); if (h && !D.greeted && !both && !h.kept) h.duty = { wait: 1 }; if (h && !h.kept) h.st.hi = true;
     if (h && host.abed && !h.bed && !h.kept) { const b = h.S.beds.find(s => s.ent.some(c => h.free(...c))); if (b) { h.st.enterAt = h.now() - HOUR; if (canSleep(h.st, { now: h.now(), beds: [b] })) { h.bed = b; h.st.bed = b; h.st.act = 'sleep'; h.st.sleepy = true; h.act = 'sleep'; h.secs = 60; h.T = 3; h.i = b.i; h.j = b.j; h.z = b.z; h.dir = b.dir; h.path = []; h.duty = null; claim(h); } } }   // 半夜來的：島主早就睡了
     if (h) { const n = reach(h).list.length; h.still = n + (g ? reach(g).list.length : 0) < 18; }   // 能走的地方太少：島主待著，客人走
@@ -418,5 +421,6 @@
   // 泡泡裡的字：放不下時只在逗號、句號後面換行，| 是先從這裡換
   const wrap = t => { const b = q => `<span style="display:inline-block">${q}</span>`; return t.split('|').map(p => b((p.match(/[^，。]+[，。]*/g) || [p]).map(b).join(''))).join(''); };
 
-  root.XiaodaoMe = { CNY, cnyDay, cnyOf, gongDay, visitors, hostRoom, GUEST, TALKS, PAIRS, wrap, SAY, SLEEP, PAJAMA, SEATS, BEDS, PLANTS, enter, next, tap, line, linesOf, mirror, canSleep, sleepWear, hourOf, rich, hatted, spotsOf, fronts, walker, leave, petH, tick, frameOf, talk, face };
+  const kit = { ck, mine, reach, near, pathOf, send, glide, center, over, freeFor, chatSpots, speak, line, petOk, petSpot, act, seatsOf, pairOf, fail, claim };   // 給 xiaodao-guest.js 用
+  root.XiaodaoMe = { kit, CNY, cnyDay, cnyOf, gongDay, visitors, hostRoom, GUEST, TALKS, PAIRS, wrap, SAY, SLEEP, PAJAMA, SEATS, BEDS, PLANTS, enter, next, tap, line, linesOf, mirror, canSleep, sleepWear, hourOf, rich, hatted, spotsOf, fronts, walker, leave, petH, tick, frameOf, talk, face };
 })(typeof window !== 'undefined' ? window : globalThis);

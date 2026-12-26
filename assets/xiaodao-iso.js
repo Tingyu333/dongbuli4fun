@@ -8578,6 +8578,11 @@
       // 貓當家（2026-12-26，xiaodao-catday.js）：4/1 那天網頁才給 opt.catday。地上的坐墊、小墊子直接畫進底圖（被家具擋住的不畫）
       if (opt.catday && root.XiaodaoCatday && PT) { const paint = (i, j, px) => { const [a, b] = iso(i, j, 0).map(Math.round), { ids, boxes } = mr.staffIds, sb = { x0: i - .4, x1: i + .4, y0: j - .4, y1: j + .4, z0: 0, z1: 2 }; [base, cv].forEach(c => { const g = c.getContext('2d'); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); px.forEach(([u, v, col]) => { const x1 = a + u, y1 = b + v; if (x1 < 0 || y1 < 0 || x1 >= W || y1 >= H) return; const id = ids[y1 * W + x1], bx = id && boxes[id]; if (bx && (bx === 'front' || behind(sb, bx))) return; g.fillStyle = night ? nightC(col) : col; g.fillRect(x1 * z, y1 * z, z, z); }); g.restore(); }); };
         staffAnim.day = root.XiaodaoCatday.join(staffAnim, { placed, grid, room: r, vis: hidCount, calm: !!opt.catday.calm, keep: opt.staffKeep, keepMe: opt.catday.keepMe, guest: !!opt.guest, night, paint }); }
+      // 來坐啦（2026-12-26，xiaodao-guest.js）：客人脫在門口的鞋。先裁一塊沒有鞋的、一塊有鞋的，穿回去就換掉那一塊底圖
+      const co = opt.guest && opt.guest.co, sh = co && staffAnim.me && staffAnim.me.some(w => w.guest) ? co.lay(grid, r) : null;
+      if (sh) { const [a, b] = iso(sh.i, sh.j, 0).map(Math.round), { ids, boxes } = mr.staffIds, sb = { x0: sh.i - .3, x1: sh.i + .3, y0: sh.j - .3, y1: sh.j + .3, z0: 0, z1: 5 }, R0 = [Math.max(0, a - 17), Math.max(0, b - 11), 35, 22], cut = () => { const c = document.createElement('canvas'); c.width = R0[2] * z; c.height = R0[3] * z; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(base, -R0[0] * z, -R0[1] * z); return c; }, none = cut(), has = cut(), g = has.getContext('2d');
+        const put = (x1, y1, col) => { if (x1 < 0 || y1 < 0 || x1 >= W || y1 >= H) return; const id = ids[y1 * W + x1], bx = id && boxes[id]; if (bx && (bx === 'front' || behind(sb, bx))) return; g.fillStyle = col; g.fillRect((x1 - R0[0]) * z, (y1 - R0[1]) * z, z, z); };
+        sh.rug.concat(sh.px).forEach(([u, v, col]) => put(a + u, b + v, night ? nightC(col) : col)); staffAnim.mat = { r: R0, none, has, off: true, hide: sh.hide }; }
       staffAnim.frame = (ctx, t, mid) => staffFrame(staffAnim, ctx, t, mid); staffAnim.hit = (px, py) => staffHit(staffAnim, px, py);
     }
     // 靜止的一張（存圖，2026-12-23）：給了 pets 就把寵物坐著、睡著畫上去；擺放中（有 see、ghost、hide、sel、group）不畫，petsStill 給 true／false 就照它。跟走動同一張遮擋表，這一次雇員也算進去
@@ -8728,6 +8733,7 @@
     const clip = ([x0, y0, ww, hh]) => { const a0 = Math.max(0, x0), b0 = Math.max(0, y0), a1 = Math.min(W, x0 + ww), b1 = Math.min(H, y0 + hh); return a1 > a0 && b1 > b0 ? [a0, b0, a1 - a0, b1 - b0] : null; };
     const cur = list.map(({ w, a, b }) => clip(w.still ? (w.t.key === 'pet1' ? [a - 8, b - 12, 23, 18] : [a, b - 27, 7, 8]) : w.pet ? (w.under ? [a - 16, b - 24, 32, 36] : [a - 14, b - 24, 28, 28]) : w.me ? (w.photo || w.nest ? [a - 40, b - 66, 80, w.nest ? 82 : 74] : w.bed ? [a - 48, b - 32, 96, 64] : [a - 20, b - 52, 40, 58]) : w.day ? [a - 17, b - 42, 34, 46] : w.pose === 'yawn' ? [a - 9, b - 48, 22, 52] : [a - 9, b - 36, 19, 40])).filter(Boolean);   // 打哈欠的往上多留飄 z 的地方
     (A.fans || []).forEach(f => { const off = me.some(w => w.bed && w.bed.fid === f.fid); if (off === f.off) return; f.off = off; A.base.getContext('2d').drawImage(off ? f.none : f.has, f.r[0] * z, f.r[1] * z); A.prev.push(f.r); });   // 躺上竹床、起床：換掉那一塊底圖
+    if (A.mat) { const m = A.mat, off = m.hide(); if (off !== m.off) { m.off = off; A.base.getContext('2d').drawImage(off ? m.none : m.has, m.r[0] * z, m.r[1] * z); A.prev.push(clip(m.r)); } }   // 脫鞋、穿鞋
     A.prev.forEach(([x0, y0, ww, hh]) => { for (let yy = y0; yy < y0 + hh; yy++) buf.fill(0, yy * W + x0, yy * W + x0 + ww); });
     list.forEach(({ w, a, b }) => {
       if (w.me) { mePaint(A, w, a, b); return; }
