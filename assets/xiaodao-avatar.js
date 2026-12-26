@@ -159,7 +159,20 @@
     ny3: { name: '捲毛羊外套', note: '穿去朋友家坐一下，大家數著數著就睡著了', price: 9800, colors: [{ n: '白羊', sw: '#f1e7d3' }, { n: '黑羊', sw: '#565563' }, { n: '焦糖羊', sw: '#d2b08c' }] },
     ny4: { name: '麻將牌套裝', note: '打了一晚都沒胡，乾脆把牌穿回家', price: 4800, colors: [{ n: '紅中', sw: '#c8362c' }, { n: '青發', sw: '#2f7d4f' }, { n: '白板', sw: '#3f62b0' }] },
   };
+  // 春夏 10 套（2026-12-26，先存著；su1～su6 女裝、su7～su10 男裝，都能互穿）。名字、顏色跟規則檔一樣。不透視、不加胸口陰影線；坐著裙子蓋滿大腿；靴子和鞋底同色
+  Object.assign(FIT, {
+    su1: { name: '一字領荷葉邊洋裝', note: '荷葉邊負責飄，我負責按住裙子', colors: [{ n: '日落橘', sw: '#e2714a' }, { n: '檸檬黃', sw: '#efcf5a' }, { n: '湖水藍', sw: '#3f8fa6' }] },
+    su2: { name: '條紋小背心配高腰寬褲', note: '褲腰很高，口袋也很高，手機差點放到腋下', colors: [{ n: '橘條配米白', sw: '#e8794a' }, { n: '黑條配卡其', sw: '#474b58' }, { n: '桃紅條配深藍', sw: '#d8588a' }] },
+    su3: { name: '削肩上衣配皮短裙長靴', note: '兩隻袖子跟衣服分手了，還是每天一起出門', colors: [{ n: '白配黑皮', sw: '#474b58' }, { n: '黑配紅皮', sw: '#b8323e' }, { n: '紫配銀皮', sw: '#a9b0c4' }] },
+    su7: { name: '開領花襯衫配西裝短褲', note: '上半身已經在度假，下半身還要開一個會', colors: [{ n: '黑底橘花', sw: '#474b58' }, { n: '藍綠底白花', sw: '#2f7f80' }, { n: '酒紅底金花', sw: '#8a3444' }] },
+    su8: { name: '無袖針織配寬褲', note: '袖子不是熱到剪掉的，是買來就沒有', colors: [{ n: '米白配黑', sw: '#f3f0e8' }, { n: '深藍配淺灰', sw: '#3f5284' }, { n: '磚橘配卡其', sw: '#c2623c' }] },
+  });
   const PAL = {
+    su1: [{ p: '#e2714a', h: '#f6b48c', s: '#8a5636' }, { p: '#efcf5a', h: '#fff1b4', s: '#b8763e' }, { p: '#3f8fa6', h: '#a8dbe2', s: '#e6dcc4' }],
+    su2: [{ p: '#f6ecd8', t: '#e8794a', q: '#ede3cd', b: '#9a5f34', s: '#9a5f34' }, { p: '#f3f0e8', t: '#474b58', q: '#c4a878', b: '#474b58', s: '#474b58' }, { p: '#fbe3ea', t: '#d8588a', q: '#46587c', b: '#f0ead8', s: '#f0ead8' }],
+    su3: [{ p: '#f3f0ea', q: '#474b58', z: '#dfe4ec', b: '#474b58' }, { p: '#474b58', q: '#b8323e', z: '#e8c464', b: '#474b58' }, { p: '#6f5c9c', q: '#a9b0c4', z: '#f4f6fa', b: '#5a5f6e' }],
+    su7: [{ p: '#474b58', f: '#ee8a4e', l: '#6f9a7c', q: '#d8c6a0', s: '#6b4a3a' }, { p: '#2f7f80', f: '#f6f1e2', l: '#8fd0bc', q: '#474b58', s: '#474b58' }, { p: '#8a3444', f: '#e8bc5c', l: '#c8707a', q: '#efe6d4', s: '#5a4238' }],
+    su8: [{ p: '#f3f0e8', t: '#4f6fa8', q: '#474b58', b: '#7a5a42', s: '#474b58' }, { p: '#3f5284', t: '#e6e9f0', q: '#b4b9c4', b: '#474b58', s: '#474b58' }, { p: '#c2623c', t: '#f3dfb8', q: '#b8a272', b: '#5a4238', s: '#5a4238' }],
     man1: [{ p: '#3b4d78', k: '#c0c6d2', b: '#efe0b8', s: '#5a4238' }, { p: '#6a6f7d', k: '#8a3a44', b: '#24262e', s: '#3d4049' }, { p: '#b58e62', k: '#474b58', b: '#5f4430', s: '#5a4238' }],
     man2: [{ p: '#efe6d4', q: '#8a6a4c', b: '#4f382c', s: '#5a4238' }, { p: '#474b58', q: '#8b90a0', b: '#33363f', s: '#3d4049' }, { p: '#3f6a58', q: '#b89a70', b: '#5a4238', s: '#5a4238' }],
     man3: [{ p: '#41434f', l: '#8188a0', q: '#3d4049' }, { p: '#6b3a5c', l: '#b482a4', q: '#3d4049' }, { p: '#6a4636', l: '#c79c66', q: '#474b58' }],
@@ -314,6 +327,31 @@
       top: (u0, v, i) => { const u = i.front ? u0 : 6 - u0; if (v < 3) { const lim = [1, 3, 5][v]; return u > lim ? SKINC : u === lim ? sh(q.p, .35) : st(u, v); } return v === 5 ? sh(q.p, -.2) : st(u, v); },
       arm: (u, v, i) => { const b = bareArm(u, v, i); return b === NONE ? NONE : v < 4 ? !v && (i.right !== i.front) ? q.p : SKINC : q.g; },
       leg: (u, v, i) => v % 2 && st(u, v + 9) || (i.sit ? v > 2 && (u === 2 || u === 5) ? sh(q.p, -.26) : null : v > 5 && (u === 1 || u === 5) ? sh(q.p, -.26) : u === 2 ? sh(q.p, .2) : null) }; },
+    // ---- 春夏（2026-12-26）----
+    // 一字領荷葉邊洋裝：領口一圈荷葉邊連到兩隻手臂、收腰、兩層裙襬；背後開到腰上面，中間一條交叉的綁帶
+    su1: c => { const q = PAL.su1[c], d = sh(q.p, lum(q.p) > 190 ? -.16 : -.22); return { c: q.p, sleeve: .34, thin: 1, fit: 1, skirt: .7, flare: 3, flare2: 6, bell: .45, sitleg: 1, shoe: { col: q.s, slip: 1 },
+      top: (u, v, i) => { const a = Math.abs(u - 3); if (v === 0) return SKINC; if (v === 1) return q.h; if (!i.front && v < 5) return a > 2 ? null : (v === 3 ? a === 0 : a === 1) ? q.h : SKINC; if (v === 2) return u % 2 ? q.h : sh(q.p, .2); return v === 5 ? d : v === 6 ? u % 2 ? d : null : null; },
+      arm: (u, v) => v === 0 ? SKINC : v === 1 ? q.h : u % 2 ? sh(q.p, .2) : q.h,
+      leg: (u, v, i) => { if (v === i.h - 1) return u % 2 ? q.h : d; const t = i.sit ? 5 : 4; if (v === t) return u % 2 ? q.h : sh(q.p, .2); if (v === t + 1) return d; return !i.sit && u % 3 === 1 && v !== 0 ? sh(q.p, v > t ? -.1 : .14) : null; } }; },
+    // 條紋小背心配高腰寬褲：掛脖領、橫條針織、露一排腰；褲頭寬皮帶一個大圓釦，褲管從大腿就寬，兩道活褶
+    su2: c => { const q = PAL.su2[c], lt = lum(q.q) > 190, d = sh(q.q, lt ? -.16 : -.22); return { c: q.p, sleeve: .22, thin: 1, fit: 1, neckC: q.t, pants: 1, pc: q.q, wide: 1, flareAt: 4, shoe: { col: q.s }, arm: bareArm,
+      top: (u, v, i) => { const a = Math.abs(u - 3); if (v > 6) return i.front && a === 1 && v === 8 ? d : q.q; if (v === 6) return i.front && a === 0 ? '#fff0c0' : i.front && a === 1 ? G : q.b; if (v === 5) return SKINC; if (v === 0) return a < 2 ? q.t : SKINC; if (v === 1) return a === 3 ? SKINC : i.front || a < 2 ? q.p : SKINC; return v % 2 ? q.p : q.t; },
+      leg: (u, v, i) => v === i.h - 1 ? d : (u === 1 || u === 4) && v < (i.sit ? 5 : 10) ? d : u === 0 || u === 5 ? sh(q.q, .14) : null }; },
+    // 削肩上衣配皮短裙長靴：小高領、肩膀露出來，手臂上另外一雙喇叭袖套；皮裙斜斜一條拉鍊、腰上一條細鍊，長靴到膝蓋下面
+    su3: c => { const q = PAL.su3[c], lt = lum(q.p) > 200, d = sh(q.p, lt ? -.13 : -.22), hi = sh(q.q, .34); return { c: q.p, sleeve: 1, big: 1, bigAt: 6, fit: 1, neckC: sh(q.p, lt ? -.08 : .16), roll: 1, skirt: .38, flare: 1, sitleg: 1, boot: 6, shoe: { col: q.b },
+      top: (u, v, i) => { const a = Math.abs(u - 3); if (v > 6) return !i.sit && u === 1 ? hi : q.q; if (v === 6) return i.front ? u % 2 ? q.z : sh(q.q, -.2) : sh(q.q, -.2); if (v === 0) return a < 2 ? null : SKINC; if (v === 1) return a < 3 ? null : SKINC; return u % 2 ? lt ? sh(q.p, -.05) : sh(q.p, .1) : null; },
+      arm: (u, v, i) => v < 3 ? bareArm(u, v, i) : v === 3 || v === i.h - 1 ? sh(q.p, lt ? -.2 : .24) : null,
+      leg: (u, v, i) => v === i.h - 1 ? sh(q.q, -.24) : i.front && !i.sit && u === i.w - 3 - (v >> 1) ? q.z : u === 1 ? hi : q.q,
+      bootc: (u, v) => v === 0 ? sh(q.b, .4) : u === 0 && v > 1 && v < 5 ? sh(q.b, .26) : null }; },
+    // 開領花襯衫配西裝短褲：古巴領開兩顆、寬寬的短袖、大朵的花和葉子；打褶短褲到膝蓋上，樂福鞋
+    su7: c => { const q = PAL.su7[c], hi = sh(q.p, .26), qd = sh(q.q, lum(q.q) > 180 ? -.17 : -.26), fl = (u, v) => flower(u, v, [[1, 4], [5, 7], [5, 2]], q.f, sh(q.f, -.3)) || ([[3, 5], [2, 7], [0, 8], [6, 4], [3, 9]].some(([a, b]) => u === a && v === b) ? q.l : null); return { c: q.p, sleeve: .55, big: 1, bigAt: 1, hem: 1, pants: .5, pc: q.q, bare: (u, v) => v === 6 ? qd : SKINC, shoe: { col: q.s },
+      top: (u, v, i) => { const a = Math.abs(u - 3); if (v === i.h - 1) return i.front && a === 0 ? q.q : sh(q.p, -.2); if (!i.front) return v === 0 ? hi : flower(u, v, [[2, 3], [5, 6], [1, 7]], q.f, sh(q.f, -.3)) || (u === 4 && v === 2 || u === 3 && v === 5 || u === 0 && v === 5 ? q.l : null); if (v === 0) return a < 2 ? SKINC : a === 2 ? hi : null; if (v === 1) return a === 0 ? SKINC : a < 3 ? hi : null; if (v === 2) return a === 0 ? '#e8c35a' : a === 1 ? hi : fl(u, v); return a === 0 ? v % 2 ? sh(q.p, .5) : sh(q.p, -.26) : fl(u, v); },
+      arm: (u, v, i) => v === i.h - 1 ? hi : v === (i.right ? 2 : 1) ? u === (i.right ? 0 : 1) ? q.f : q.l : null,
+      leg: (u, v, i) => v === 6 && (!i.sit || i.kneel) || v === 0 && !i.sit ? qd : (u === 1 || u === 4) && v < 5 ? qd : null }; },
+    // 無袖針織配寬褲：小圓領羅紋針織，領口、袖口、下緣一圈撞色，紮進高腰寬褲，脖子一條細鍊
+    su8: c => { const q = PAL.su8[c], lt = lum(q.p) > 200, rib = sh(q.p, lt ? -.07 : .12), e = q.t, qd = sh(q.q, lum(q.q) > 170 ? -.15 : -.24); return { c: q.p, sleeve: 1, fit: 1, pants: 1, pc: q.q, wide: 1, flareAt: 4, shoe: { col: q.s }, arm: () => SKINC,
+      top: (u, v, i) => { const a = Math.abs(u - 3); if (v > 6) return i.front && a === 1 && v === 8 ? qd : q.q; if (v === 6) return i.front && !a ? '#ecc65e' : q.b; if (v === 0) return a < 2 ? i.front ? SKINC : e : e; if (v === 1) return i.front && a < 2 ? a ? e : '#dfe6ee' : a === 3 ? e : null; if (v === 5) return e; return u % 2 ? rib : null; },
+      leg: (u, v, i) => v === i.h - 1 ? qd : u === 1 || u === 4 ? qd : null }; },
     // 牛仔外套、機場開衫的合身版
     idol4f: c => { const p = col('idol4', c), st = c === 2 ? '#c39a5c' : '#e8c98a', pc = c === 2 ? '#7d8290' : '#a59b78', wh = '#f4f1ea'; return { c: p, sleeve: 1, fit: 1, pants: 1, pc, wide: 1, flareAt: 6, shoe: { col: '#e9e4da', sole: '#a8a49c' },
       top: (u, v, i) => { const a = Math.abs(u - 3); if (v > 5) return pc; if (v === 5) return i.front && !a ? '#dcb04a' : sh(pc, -.25); if (v === 4) return SKINC; if (!i.front) return v === 1 ? st : v === 3 ? sh(p, -.2) : null; if (a <= 1) return v === 0 ? SKINC : wh; if (a === 2 && v < 2) return sh(p, .3); return v === 3 ? sh(p, -.2) : v === 2 ? st : null; }, arm: (u, v, i) => v === i.h - 2 ? st : null,
@@ -1140,6 +1178,13 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
     idol6f: (u, a, y, c) => { const p = col('idol6', c), w = 1.4 + (59 - y) * .8; if (Math.abs(u + (y - 50) * 1.5 - 12) < 1.4 && a >= w) return BAG; if (a < w) return SKINC; if (a < w + 1.6) return sh(p, -.13); if (a < 1 && y > 59) return y % 3 === 1 ? '#fff3cf' : sh(p, -.13); return y > 60 && y < 62 ? Math.floor(u + 40) % 4 === 1 ? '#fff3cf' : sh(p, .4) : p; },
     idol6fp: (u, a, y, c) => { const p = col('idol6', c), w = 1.4 + (59 - y) * .8; if (a < w) return SKINC; if (a < w + 1.6) return sh(p, -.13); if (a < 1 && y > 59) return y % 3 === 1 ? '#fff3cf' : sh(p, -.13); return y > 60 && y < 62 ? Math.floor(u + 40) % 4 === 1 ? '#fff3cf' : sh(p, .4) : p; },
   };
+  Object.assign(CHEST, {   // 春夏（2026-12-26）
+    su1: (u, a, y, c) => { const q = PAL.su1[c], n = 55.6 + (a / 26) ** 2 * 2.4, k = Math.floor(u + 40), w = Math.sin(u * .8) * .9; if (y < n) return SKINC; if (y < n + 1) return sh(q.h, .3); if (y < n + 4.4 + w) return k % 5 === 0 ? sh(q.h, -.16) : q.h; if (y < n + 5.4 + w) return sh(q.p, -.26); return a > 17 ? SKINC : q.p; },
+    su2: (u, a, y, c) => { const q = PAL.su2[c], e = 7.6 + (y - 53) * 1.1; if (a < 7.8 && y < 54) return y === 53 ? sh(q.t, -.2) : Math.floor(u + 40) % 3 ? q.t : sh(q.t, .16); if (a >= e || a > 16) return SKINC; return a > e - 1.2 ? sh(q.t, -.14) : (y - 54) % 4 < 2 ? q.p : q.t; },
+    su3: (u, a, y, c) => { const q = PAL.su3[c], lt = lum(q.p) > 200, e = 8.4 + (y - 53) * .62; if (a < 7.8 && y < 54) return y === 53 ? sh(q.p, lt ? -.2 : -.2) : sh(q.p, lt ? -.05 : .16); if (a >= e) return a > 21 && y > 60 ? y < 62 ? sh(q.p, lt ? -.2 : .24) : q.p : SKINC; return a > e - 1.2 ? sh(q.p, lt ? -.16 : .24) : Math.floor(u + 40) % 3 === 0 ? sh(q.p, lt ? -.06 : .1) : q.p; },
+    su7: (u, a, y, c, p) => { const q = PAL.su7[c], w = (62 - y) * .72, l = w + 7 - (y - 51) * .3; if (a < w) return Math.abs(a - (60 - y) * .75) < .7 && y > 50 && y < 61 || a < 1.2 && y > 59 && y < 62 ? '#e8c35a' : SKINC; if (y < 61 && a < l) return a > l - 1.1 || y === 60 ? sh(p, -.24) : sh(p, u < 0 ? .32 : .2); return F64(u, y, [[-18, 58], [16, 61.5], [-7, 63], [23, 57]], q.f, sh(q.f, -.3)) || F64(u, y, [[-13, 60], [11, 58.5], [21, 62.5], [-23, 62]], q.l, q.l) || (a < .6 ? sh(p, -.3) : p); },
+    su8: (u, a, y, c) => { const q = PAL.su8[c], lt = lum(q.p) > 200, r = crew(u, y), o = 16 + Math.max(0, y - 57) * .4, e = q.t; if (r < 8.6) return r > 6.6 && r < 7.6 && y > 53 ? '#dfe6ee' : SKINC; if (a >= o) return SKINC; if (r < 10 || a > o - 1.4) return e; return Math.floor(u + 40) % 3 === 0 ? sh(q.p, lt ? -.07 : .12) : q.p; },
+  });
   Object.assign(CHEST, {
     ny1: (u, a, y, c, p) => { const q = NPAL.ny1[c], e = 5 + (63 - y) * .5, l = e + 7 - Math.abs(y - 58) * .4; if (a < 7.6 && y > 52 && y < 58 && Math.abs(y - 55) < .7 + a * .36) return a < 1.6 ? '#6b6f7c' : a > 6.4 ? '#2f333d' : '#3d414d'; if (a < e) return y < 53 && a < 5 ? SKINC : a > e - 1 ? '#dcd8cf' : '#f8f5ee'; if (a < l) return a > l - 1 ? sh(q.l, -.2) : a < e + 1 ? sh(q.l, .3) : q.l; if (u > 15 && u < 20 && y > 57 && y < 62) return y > 60 ? sh(p, -.3) : (Math.floor(u) + y) % 3 ? '#f0c95c' : '#fbe6a0'; const w = Math.abs(a - 20.5 - (y - 56) * .55), k = u < 0 ? 1 : .6; return w < 1.4 ? sh(p, .26 * k) : w < 3 ? sh(p, .13 * k) : a < l + 2 ? sh(p, -.2) : p; },
     ny2: (u, a, y, c, p) => { const g = NPAL.ny2[c].g, lt = lum(p) > 200; if (a < 8.4 && y < 54) return y === 48 || y === 53 || a < .6 ? g : lt ? sh(p, -.04) : sh(p, .1); const v = (y - 55) % 5; if (y > 54 && a < 7 && v === 1) return a < 1.6 ? '#fbe6a0' : g; if (a < .6) return sh(p, lt ? -.2 : -.3); return Math.abs(a - 18.5) < .6 && y > 59 ? sh(p, lt ? -.1 : -.18) : p; },

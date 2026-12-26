@@ -14,7 +14,7 @@ const open = v => { X.LOOK.closed = v ? 0 : 1; X.MIRROR_KEYS.forEach(k => { X.CL
 
 // ---- 沒打開之前 ----
 ok('一開始就是關的', X.LOOK.closed && X.MIRROR_KEYS.every(k => X.CLOTH[k].closed && !X.clothInfo(k).ok));
-ok('新衣服不在 CLOTH_KEYS（商店、圖鑑照它列）', X.CLOTH_KEYS.length === 40 && X.MIRROR_KEYS.length === 42 && !X.CLOTH_KEYS.some(k => X.CLOTH[k].mirror));
+ok('新衣服不在 CLOTH_KEYS（商店、圖鑑照它列）', X.CLOTH_KEYS.length === 40 && X.MIRROR_KEYS.length === 47 && !X.CLOTH_KEYS.some(k => X.CLOTH[k].mirror));
 ok('關著：四個動作、買新衣服、買配件都不行，錢和存檔不動', [{ t: 'me', wear: {} }, { t: 'looksave', slot: 0 }, { t: 'lookname', slot: 0 }, { t: 'lookdel', slot: 0 }, { t: 'buyc', k: 'fit1', c: 0 }, { t: 'buya', k: 'hat1', c: 0 }].every(a => { const s = X.fresh(), b = J(s), r = X.apply(s, a, 1e9); return !r.ok && r.err && J(s) === b; }));
 
 // ---- 跟畫小人的檔對得上 ----
@@ -22,7 +22,7 @@ ok('髮型、瞳色、睫毛一樣，順序也一樣', J(X.LOOK.hs) === J(A.HS) 
 ok('髮色、膚色幾種一樣', X.LOOK.hair === A.HAIRS.length && X.LOOK.skin === A.SKINS.length);
 const art = { ...A.IDOL, ...A.FIT }, used = new Set(X.MIRROR_KEYS.flatMap(k => X.CLOTH[k].draw || [k]));
 const wait = ['man1', 'man2', 'man3', 'man4', 'man5', 'man6'].filter(k => !art[k]);   // 男裝 6 套：小人檔還沒合進來就先不比，合進來自動開始比
-ok('34 套加新年 4 套、男裝 6 套，一套都沒漏、沒有多', used.size === 44 && Object.keys(art).every(k => used.has(k)) && [...used].every(k => wait.includes(k) || art[k] && A.CLOTHES.includes(k)));
+ok('34 套加新年 4 套、男裝 6 套、春夏 5 套，一套都沒漏、沒有多', used.size === 49 && Object.keys(art).every(k => used.has(k)) && [...used].every(k => wait.includes(k) || art[k] && A.CLOTHES.includes(k)));
 X.MIRROR_KEYS.filter(k => !wait.includes(k)).forEach(k => { const f = X.CLOTH[k]; (f.draw || [k]).forEach(q => ok(`${k}/${q} 顏色一樣`, J(f.colors.map(c => [c.n, c.sw])) === J(art[q].colors.map(c => [c.n, c.sw])))); if (f.draw) ok(`${k} 每種穿法的說明一樣`, J(f.notes) === J(f.draw.map(q => art[q].note)) && f.note === f.notes[0] && f.ways.length === f.draw.length); else ok(`${k} 名字、說明、穿法一樣`, f.name === art[k].name && f.note === art[k].note && J(f.ways) === J(art[k].ways)); });
 ok('每件衣服都有位置', X.CLOTH_KEYS.concat(X.MIRROR_KEYS).every(k => ['set', 'up', 'low'].includes(X.partOf(k))) && X.MIRROR_KEYS.every(k => X.partOf(k) === 'set'));
 ok('畫的代號：學院風百褶裙、團服短褲、滑下來', J(X.drawOf(['idol3', 2, 1])) === '["idol3b",2,0]' && J(X.drawOf(['idol7', 4, 1])) === '["idol7f",4,0]' && J(X.drawOf(['fit5', 1, 1])) === '["fit5",1,1]' && J(X.drawOf(['idol3', 0])) === '["idol3",0,0]');
