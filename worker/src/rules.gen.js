@@ -4350,7 +4350,7 @@ function gaVisitErase(input) {
 var CARD_HEADERS = ['timestamp', 'id', 'day', 'host', 'sender', 'name', 'avatar', 'picture', 'design', 'msg', 'tossed'];
 var CARD_DESIGNS = ['night27', 'sunrise', 'boat', 'temple', 'julie', 'fireworks'];
 var CARDS2_OPEN = false;
-var CARDS2_DESIGNS = ['cny', 'yuanxiao', 'solo', 'sakura', 'dragon', 'typhoon', 'moon', 'xmas', 'nye', 'birthday'];
+var CARDS2_DESIGNS = ['cny', 'yuanxiao', 'solo', 'sakura', 'dragon', 'rain', 'moon', 'xmas', 'nye', 'birthday'];
 var CARD_MSG_MAX = 60, CARD_PER_DAY = 10, CARD_BOX_MAX = 60, CARD_ADMIN_LIST = 100;
 function cardsSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Postcards');
