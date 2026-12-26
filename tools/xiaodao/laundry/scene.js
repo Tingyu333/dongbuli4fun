@@ -1,0 +1,5 @@
+// 擺成一間洗衣間：node scene.js 第一批 輸出
+const L=require('./lib.js');(async()=>{const [,,W0,out]=process.argv,o=await L.open();const R=await o.p.evaluate(W0=>{const X=XiaodaoRules,V=(n,x,y,r=0,c=0)=>['hm'+n,x,y,r,c];
+const F=[V(1,0,0,0,0),V(3,1,0,0,0),V(2,2,0,0,1),V(4,3,0,0,1),V(8,5,0,0,1),V(6,0,2,3,0),V(5,3,4,0,0),V(7,4,2,0,1)];
+const go=(n,pa=1,cs)=>{const S=mk(cs==null?F:F.map(q=>[q[0],q[1],q[2],q[3],cs]),6,'bath',[pa?18:1,pa]);const bad=F.filter(([k,x,y,r])=>{const q=X.canPlace(mk([],6,'bath'),'bath',k,x,y,r);return !q.ok&&(console.log(k,q.why),1)});return shot(S,{room:'bath',night:n})};return [['白天',...go(0)],['晚上',...go(1)],['米色牆・每件第一款',...go(0,0,0)],['米色牆・每件第三款',...go(0,0,2)]]},W0);
+const Z=5;await o.page(`<div style="padding:14px"><div style="font-size:34px;font-weight:bold">洗衣間和家電・${W0}</div><div style="display:grid;grid-template-columns:auto auto;gap:14px;justify-content:start">${R.map(m=>`<div><div style="font-size:24px;margin:6px 0">${m[0]}</div><img src="${m[1]}" style="width:${m[2]*Z}px;image-rendering:pixelated;display:block"></div>`).join('')}</div></div>`,out,R[0][2]*Z*2+50);console.log('錯誤',o.errs.length,R[0][2],R[0][3]);await o.close()})()
