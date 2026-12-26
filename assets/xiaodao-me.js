@@ -154,14 +154,19 @@
     valentine5: { u: [[.7, .5]], d: 1, own: 1, pop: 1, to: 1, v: [1, 1], ent: [[.5, 2.5], [.5, -.5]] }, valentine20: { u: [.52, 1.5], d: 1, own: 1, flip: 1, v: [.8, .8] },
     bo9: { u: [1], d: 2, face: 1, own: 1, tuck: 1, v: [1.36, 1.36] },   // tuck：棉被堡壘（2026-12-26），坐在地上、抱著膝蓋
     // 柑仔店（2026-12-26）：stand 是站著的位子（櫃台後面），點了講 SHOP 那幾句
-    gm1: { u: [.9], d: 1, own: 1, stand: 1, v: [.55, .55], ent: [[-.5, .5], [3.5, .5]] }, gm8: { u: [.6, 1.5, 2.4], d: 1, own: 1, flat: 1, v: [.8, .8] } };
+    gm1: { u: [.9], d: 1, own: 1, stand: 1, v: [.55, .55], ent: [[-.5, .5], [3.5, .5]] }, gm8: { u: [.6, 1.5, 2.4], d: 1, own: 1, flat: 1, v: [.8, .8] },
+    // 陶藝工作室（2026-12-26）：pot 是拉坏機，坐在凳子上朝著轉盤捏；長凳兩面都能坐
+    cer1: { u: [.82], d: 1, own: 1, pop: 1, to: 1, pot: 1, v: [.5, .5], ent: [[.5, 1.5], [.5, -.5], [-.5, .5]] }, cer14: { u: [.62, 1.5], d: 1, own: 1, flat: 1, v: [.84, .84] } };
+  // 捏的時候點他、舉著今天的杯子的時候點他（六種杯子各一句）
+  const POT = ['大家都說要放鬆。|一放鬆就飛出去了', '剛剛還是圓的', '手拿開就會歪，|所以先不拿開', '衣服上的泥巴，|比轉盤上的多'], CUP = ['它一直往右邊倒。|放在桌子左邊就好', '本來在上面的，|全部跑到下面了', '中間有一個手印。|剛剛太緊張', '把手做太大了。|杯子像是送的', '說好是杯子。|放餅乾也可以', '有一個洞。|喝快一點就好'], POT_T = 20, POT_L = 15.5;
+  const cupOf = now => Math.floor((now / HOUR + 8) / 24) % 6;
   const SHOP = ['五百塊喔。|有沒有小一點的？', '今天賣最多的是話梅。|都是我吃的', '先拿去沒關係，|我記在日曆後面'];
   // 能睡的：頭在哪（u, v, z）、床面多高 bz；q：床上沒有被子的，自己帶一條薄被；l：床短的，身體畫短一點。上下舖、閣樓床、吊床、掛蚊帳的竹床不睡
   const BEDS = { bed1: [.95, .85, 13], bed2: [2.05, .85, 13], nd1: [2.05, .85, 13], bf13: [2.05, .85, 13], bed3: [2.8, .85, 13], bed8: [2.8, .85, 13], bed9: [2.8, 1, 13], bed10: [2.6, 1.2, 13, 10.8, null, 27], bed11: [2.8, 1, 18, 16], bed5: [1, .7, 5.4], lj1: [1, .85, 12, 9, '#8fb0c4'] };
   // 能澆的：low 矮的站在後面澆；高的站在前面，不然葉子會把水壺擋掉。2：兩格寬
   const PLANTS = { plant1: 'low', plant4: 'low', plant2: 1, plant8: 1, ot9: 1, ot10: 1, bf6: 1, zhongqiu9: 1, plant3: 2, plant5: 2, plant6: 2, plant10: 2 };
   function seatsOf(t) { const S = SEATS[t.key]; if (!S) return []; const tf = tfOf(t), rot = rotOf(t), flip = !!S.flip && !!(rot & 1) || !!S.flat && ROT_DIR[rot] > 1, dir = (ROT_DIR[rot] + (S.desk || flip ? 2 : 0) + (S.to || 0)) % 4, front = dir < 2, f = X.FURN[t.key], fv = q => flip ? f.h - q : q; if (S.face && !front) return [];   // flat：圓凳沒有正反面，一律面向看得到的那一側；face：椅背太高，背對鏡頭整個人都看不到，不坐
-    return S.u.map((u0, n) => { const u = Array.isArray(u0) ? u0[front ? 0 : 1] : u0, v = fv(S.v ? S.v[front ? 0 : 1] : S.d + (front ? .08 : -.45)), [i, j] = tf(u, v); return { id: t.id + ':s' + n, fid: t.id, kind: 'seat', one: S.desk || S.d === 1, u, v, i, j, dir, own: S.desk || S.own || !front, pop: S.pop, tuck: S.tuck, stand: S.stand, foot: [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].map(([a, b]) => cell([i + a, j + b])), ent: S.desk ? [[u, f.h + .5], [-.5, 1.5], [f.w + .5, 1.5]].map(q => cell(tf(...q))) : S.ent ? S.ent.map(q => cell(tf(...q))) : [cell(tf(u, fv(S.d + .5)))] }; }); }
+    return S.u.map((u0, n) => { const u = Array.isArray(u0) ? u0[front ? 0 : 1] : u0, v = fv(S.v ? S.v[front ? 0 : 1] : S.d + (front ? .08 : -.45)), [i, j] = tf(u, v); return { id: t.id + ':s' + n, fid: t.id, kind: 'seat', one: S.desk || S.d === 1, u, v, i, j, dir, own: S.desk || S.own || !front, pop: S.pop, tuck: S.tuck, stand: S.stand, pot: S.pot, foot: [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].map(([a, b]) => cell([i + a, j + b])), ent: S.desk ? [[u, f.h + .5], [-.5, 1.5], [f.w + .5, 1.5]].map(q => cell(tf(...q))) : S.ent ? S.ent.map(q => cell(tf(...q))) : [cell(tf(u, fv(S.d + .5)))] }; }); }
   // 兩個人一起坐：[左, 右]，中間留一個人的手臂寬，不貼在一起
   const PAIRS = { sofa3: [.75, 2.25], nd2: [.75, 2.25], cd2: [.75, 2.25], qixi19: [.75, 2.25], sofa4: [1.5, 3.2], sofa5: [1.2, 2.6], sofa10: [1.05, 2.95], bf1: [1.05, 2.95], valentine2: [1.05, 3.1], valentine1: [[1.05, 2.1], [2.95, 2.1]] };   // 半圓卡座：一人坐一邊，中間隔著小圓桌（[u, v]）
   function pairOf(t) { const P = PAIRS[t.key]; if (!P) return []; const L = seatsOf(t); if (!L.length) return []; const tf = tfOf(t), S = SEATS[t.key]; return P.map((q, n) => { const s = L[0], [u, v] = Array.isArray(q) ? q : [q, s.v], [i, j] = tf(u, v); return Object.assign({}, s, { id: t.id + ':p' + n, u, v, i, j, own: s.own || t.key === 'sofa5', foot: [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].map(([a, b]) => cell([i + a, j + b])), ent: [cell(tf(u, S.d + .5))] }); }); }
@@ -292,6 +297,7 @@
     if (a) { let f = A.actF(a, T, w.calm);  if (f != null) { o.act = a; o.f = f; } }   // 揮完、伸完手就放下
     if (w.bed) { o.act = 'sleep'; o.f = A.actF('sleep', w.T, w.calm); o.q = w.bed.q; o.l = w.bed.l; o.wear = sleepWear(w.items, w.wear); }
     if (w.seat && w.seat.tuck && w.sit) { o.act = 'tuck'; o.f = !w.calm && w.T % 5 > 4.2 ? 1 : 0; o.sit = false; o.look = 0; o.h = 0; }   // 棉被堡壘：裡面太矮，不管在做什麼都縮著腳
+    if (w.seat && w.seat.pot && w.sit) { if (w.potS !== w.seat) { w.potS = w.seat; w.potAt = w.ph; } const q = w.calm ? 9 : (w.ph - w.potAt) % POT_T; o.look = 0; o.h = 0; if (q < POT_L) { o.act = 'throw'; o.f = q < 12.6 ? Math.floor(q / 12.6 * 45) : q < 13 ? 45 : q < 13.3 ? 46 : 47; } else { o.act = 'lift'; o.f = Math.floor((q - POT_L) * 1.5) % 2; o.x = String(cupOf(w.now())); } o.top = [-22, -34, 22, -14]; }   // 拉坏機：泥和手不被機身擋住
     if (w.seat && w.seat.stand) o.sit = false;   // 站櫃台
     if (w.seat && w.seat.one) o.bagLow = 1;   // 單人椅旁邊沒有椅面：放身旁的包包改放腳邊，不要浮在空中
     const own = w.seat || w.bed; if (own && own.own) o.fk = own.id; if (own) o.fid = own.fid;
@@ -301,6 +307,7 @@
   }
   // 點一下：回要講的那句（泡泡由網頁畫）；3 秒內走路、站著的會停下來揮手
   function talk(w) { if (w.seat && w.seat.stand && w.sit && !w.guest && !w.visit) { w.sayT = 3; w.said = true; w.shopN = ((w.shopN == null ? -1 : w.shopN) + 1) % SHOP.length; return SHOP[w.shopN]; }
+    if (w.seat && w.seat.pot && w.sit) { w.sayT = 3; w.said = true; if (frameOf(w).act === 'lift') return CUP[cupOf(w.now())]; w.potN = ((w.potN == null ? -1 : w.potN) + 1) % POT.length; return POT[w.potN]; }   // 拉坏機
     const o = tap(w.st, { now: w.now(), visit: w.visit, who: w.who, wear: w.wear, guest: w.guest, mood: w.mood, look: w.look, cny: w.cny }); w.sayT = 3; w.said = true; if (o.act === 'wave' && !w.path.length && !w.mv) { w.act = w.hail || 'wave'; w.T = 0; w.secs = 3; if (w.dir > 1) w.dir = w.dir === 2 ? 1 : 0; } return o.say; }
   // ================= 作客：兩個人（2026-12-25，開關 VISITME_ON）=================
   // 島主 h、客人 g 各自照 next() 過日子；duo 只管「一起」的事：打招呼、面對面聊天、一起坐著喝茶、一起看窗外或家具、摸貓狗時搭一句
