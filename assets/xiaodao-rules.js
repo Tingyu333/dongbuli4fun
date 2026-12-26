@@ -1010,6 +1010,9 @@
     // 打工制服（2026-12-26，另外一個開關 UNIFORM_OPEN）
     job1: 6000, job2: 5000, job3: 7000, job4: 6000, job5: 14000, job6: 8000, job7: 9000, job8: 7000, job9: 10000, job10: 11000,
     jhat1: 900, jhat2: 1800, jhat3: 1200,
+    // 秋冬（2026-12-26，另外一個開關 WINTER_OPEN）
+    aw1: 24000, aw2: 8000, aw3: 21000, aw7: 23000, aw9: 8000, aw10: 25000, aw4: 26000, aw5: 9000, aw6: 9000, aw8: 28000, aw11: 7000, aw12: 9000,
+    sc4: 3200, bg6: 4200, gv1: 500, yam1: 300, hat7: 700,   // 秋冬配件
     // 新年 4 套
     ny1: 38000, ny2: 26800, ny3: 9800, ny4: 4800,
     // 配件 25 樣：脖子、包包、手上／帽子、髮飾、眼鏡、耳環（頭上 16 樣使用者 2026-12-24 定案，其他是建議價）
@@ -1078,6 +1081,19 @@
     job8: { name: '疊書店員針織背心', cat: '打工制服', tier: '高級', uniform: 1, note: '名牌上寫可以幫忙找書。書在哪裡，我也在找', shape: 'suit', colors: [{ n: '烏鴉黑配咖啡', sw: '#474b5a' }, { n: '酒紅配灰', sw: '#8a3040' }, { n: '墨綠配駝', sw: '#3c6352' }] },
     job9: { name: '看盤襯衫鬆領帶', cat: '打工制服', tier: '高級', uniform: 1, note: '袖子捲起來，領帶鬆開。股票沒有動', shape: 'suit', colors: [{ n: '白配漲停紅', sw: '#c9372e' }, { n: '淺藍配跌停綠', sw: '#2f8a5a' }, { n: '黑配金', sw: '#474b58' }] },
     job10: { name: '養魚的連身雨褲', cat: '打工制服', tier: '高級', uniform: 1, note: '穿到胸口這麼高。魚缸的水只到手腕', shape: 'suit', colors: [{ n: '水藍綠配珊瑚', sw: '#2f8388' }, { n: '雨衣黃配深藍', sw: '#e6b432' }, { n: '橄欖配米白', sw: '#6a7444' }] },
+    // 秋冬 12 套（2026-12-26，先存著）：winter 還沒開放，跟照鏡子、春夏分開擋（WINTER_ON、WINTER_OPEN）
+    aw1: { name: '毛毛短外套配緞面長裙', cat: '有人請吃飯', tier: '豪華', winter: 1, note: '脫下來會劈啪響，頭髮也跟著站起來', shape: 'dress', colors: [{ n: '黑毛配酒紅', sw: '#a82a44' }, { n: '焦糖毛配墨綠', sw: '#1f6b56' }, { n: '霧藍毛配深藍', sw: '#b7c6de' }] },
+    aw2: { name: '露背羅紋針織洋裝', cat: '平常出門', tier: '高級', winter: 1, note: '靠到冰的椅背，整個人會彈起來', shape: 'dress', colors: [{ n: '磚紅', sw: '#b0402e' }, { n: '孔雀藍', sw: '#1f6f80' }, { n: '葡萄紫', sw: '#5f4c7c' }] },
+    aw3: { name: '短斗篷配皮褲長靴', cat: '平常出門', tier: '豪華', winter: 1, note: '手收在裡面，要付錢的時候才拿出來', shape: 'suit', colors: [{ n: '奶白配黑', sw: '#f6f3ec' }, { n: '暖紅配黑', sw: '#b8352f' }, { n: '墨綠配咖啡', sw: '#2f5a4a' }] },
+    aw7: { name: '大毛領飛行外套', cat: '平常出門', tier: '豪華', winter: 1, note: '說是飛行外套，今天只搭電梯到 27 樓', shape: 'suit', colors: [{ n: '黑皮配白毛', sw: '#454955' }, { n: '棕皮配丹寧', sw: '#6a3f2a' }, { n: '墨綠皮配棕毛', sw: '#41604c' }] },
+    aw9: { name: '深 V 毛衣配皮褲', cat: '平常出門', tier: '高級', winter: 1, note: '吃拉麵的時候要小心，湯會走捷徑', shape: 'suit', colors: [{ n: '白配黑皮', sw: '#f4f1ea' }, { n: '鈷藍配黑皮', sw: '#3858b4' }, { n: '炭灰配酒紅皮', sw: '#50545f' }] },
+    aw10: { name: '大衣披著不穿', cat: '有人請吃飯', tier: '豪華', winter: 1, note: '風一吹很帥，走三步就要撿一次', shape: 'suit', colors: [{ n: '深駝配黑', sw: '#94602e' }, { n: '黑配白', sw: '#454955' }, { n: '酒紅配灰', sw: '#7c2838' }] },
+    aw4: { name: '絲絨深 V 連身褲', cat: '有人請吃飯', tier: '豪華', winter: 1, note: '拉鍊在背後，出門前要先找一位朋友幫忙', shape: 'suit', colors: [{ n: '寶石綠', sw: '#1f6b56' }, { n: '午夜藍', sw: '#33428a' }, { n: '梅紅', sw: '#962a58' }] },
+    aw5: { name: '西裝外套當洋裝穿', cat: '上台、上鏡頭', tier: '高級', winter: 1, note: '早上穿去開會，晚上換雙靴子，就沒有人認得我', shape: 'dress', colors: [{ n: '黑底直條紋', sw: '#474b58' }, { n: '奶白配咖啡靴', sw: '#f3efe4' }, { n: '正紅', sw: '#c0322e' }] },
+    aw6: { name: '毛滾邊麂皮外套配喇叭褲', cat: '平常出門', tier: '高級', winter: 1, note: '房東說她年輕的時候也有一件。後來發現就是這件', shape: 'suit', colors: [{ n: '焦糖配丹寧', sw: '#a35c30' }, { n: '酒紅配黑', sw: '#7e2c3a' }, { n: '灰藍配咖啡', sw: '#4f7396' }] },
+    aw8: { name: '繫腰帶長皮衣', cat: '上台、上鏡頭', tier: '豪華', winter: 1, note: '在路口等朋友，有人過來跟我對暗號', shape: 'suit', colors: [{ n: '黑', sw: '#41444f' }, { n: '深酒紅', sw: '#7a2434' }, { n: '橄欖配奶白領', sw: '#4f5e3c' }] },
+    aw11: { name: '毛海條紋開衫配背心', cat: '平常出門', tier: '高級', winter: 1, note: '勾到門把，其中一條線跟著我走到廚房', shape: 'suit', colors: [{ n: '橘紫黃', sw: '#d8662e' }, { n: '綠白藍', sw: '#2f7a5c' }, { n: '黑粉灰', sw: '#dc5a84' }] },
+    aw12: { name: '刺子羽織配寬褲', cat: '平常出門', tier: '高級', winter: 1, note: '每一針都是手縫的。吃火鍋的時候，坐最遠的就是我', shape: 'suit', colors: [{ n: '靛藍', sw: '#34487e' }, { n: '炭灰配朱', sw: '#4c505c' }, { n: '抹茶配咖啡', sw: '#6a7a40' }] },
     ny1: { name: '尾牙主持人西裝', cat: '逢年過節', tier: '豪華', note: '講了三個小時，自己一個獎都沒抽到', shape: 'suit', colors: [{ n: '朱紅', sw: '#a8323a' }, { n: '墨綠', sw: '#2f6a58' }, { n: '寶藍', sw: '#3f55a0' }] },
     ny2: { name: '織金馬面裙', cat: '逢年過節', tier: '豪華', note: '裙子很大，旁邊那個位子也算我的', shape: 'dress', colors: [{ n: '米白配朱紅', sw: '#b8362a' }, { n: '杏色配墨綠', sw: '#2f6a58' }, { n: '酒紅配黑', sw: '#a03a48' }] },
     ny3: { name: '捲毛羊外套', cat: '逢年過節', tier: '高級', note: '穿去朋友家坐一下，大家數著數著就睡著了', shape: 'suit', colors: [{ n: '白羊', sw: '#f1e7d3' }, { n: '黑羊', sw: '#565563' }, { n: '焦糖羊', sw: '#d2b08c' }] },
@@ -1085,7 +1101,7 @@
   };
   const MIRROR_KEYS = Object.keys(MIRROR_CLOTH); MIRROR_KEYS.forEach(k => { CLOTH[k] = Object.assign({ mirror: 1, part: 'set', closed: 1, price: MIRROR_PRICE[k] }, MIRROR_CLOTH[k]); CLOTH[k].colors.forEach(c => { if (!c.d) { c.d = [475, 145, 24, 28]; c.noIco = 1; } }); });
   // ---------- 配件（2026-12-24）：圍巾、包包、手上的、帽子、髮飾、眼鏡、耳環，一格戴一樣 ----------
-  // 名字、說明、顏色跟小人檔的 BODY_ACC、ACC 一樣（mirror_test.mjs 會比）；價錢在上面 MIRROR_PRICE。沒開放看 LOOK.closed；制服的帽子再多看一個 closed（uniform: 1，跟制服同一個開關）
+  // 名字、說明、顏色跟小人檔的 BODY_ACC、ACC 一樣（mirror_test.mjs 會比）；價錢在上面 MIRROR_PRICE。沒開放看 LOOK.closed；秋冬的（winter: 1）、制服的帽子（uniform: 1）再多看一個 closed，跟那一批衣服同一個開關
   // 買一次就有：一個顏色算一件，有了不能再買；賣回一半；算進身價（衣服那一類）；不放衣櫃、不佔衣服 300 件
   // 存檔：買過的只有一筆 { id: 'accs', key: 'accs', own: ['hat1.0', 'sc1.2'] }（代號.第幾色，照買的順序）；戴著的在 me.acc、掛起來的在 mylook.acc：{ neck: ['sc1', 2], hat: ['hat1', 0] }，沒戴就不寫，整個沒戴連 acc 都沒有。
   //   hat: ['off'] 是把衣服附的帽子拿下來，不用買。帽子和髮飾可以都記著，畫的時候帽子優先
@@ -1119,15 +1135,21 @@
     ear2: { slot: 'ear', name: '珍珠耳環', tier: '高級', note: '長輩看到會點頭', colors: [{ n: '白', sw: '#f6efe4' }, { n: '粉', sw: '#efc3c4' }, { n: '黑珍珠', sw: '#5f6276' }] },
     ear3: { slot: 'ear', name: '垂墜耳環', tier: '高級', note: '晃得比心情還厲害', colors: [{ n: '金配綠', sw: '#3f8a6a' }, { n: '銀配藍', sw: '#4a78c0' }, { n: '金配酒紅', sw: '#a83a4c' }] },
     ear4: { slot: 'ear', name: '鑽石耳釘', tier: '豪華', note: '鑽石看得到，存款看不到了', colors: [{ n: '白鑽', sw: '#dff0fa' }, { n: '黃鑽', sw: '#f6dc7a' }] },
+    // 秋冬（2026-12-26，先存著）：winter 還沒開放，跟秋冬衣服同一個開關（WINTER_ON、WINTER_OPEN）
+    sc4: { slot: 'neck', name: '毛領圍脖', tier: '高級', winter: 1, note: '講話會吃到毛，所以先點頭', colors: [{ n: '奶白', sw: '#f4efe4' }, { n: '酒紅', sw: '#8a2f3c' }, { n: '霧藍', sw: '#b7c6de' }] },
+    bg6: { slot: 'bag', name: '毛毛球包', tier: '高級', winter: 1, note: '只裝得下鑰匙。同事每天都來摸一下', colors: [{ n: '奶白', sw: '#f4efe4' }, { n: '朱紅', sw: '#c23a34' }, { n: '松綠', sw: '#3f7a68' }] },
+    gv1: { slot: 'hand', name: '連指手套', tier: '平價', winter: 1, note: '拍照比 YA，看起來都像在打招呼', colors: [{ n: '朱紅', sw: '#c23a34' }, { n: '松綠', sw: '#3f7a68' }, { n: '芥末黃', sw: '#e0a03c' }] },
+    yam1: { slot: 'hand', name: '一袋烤地瓜', tier: '平價', winter: 1, note: '買兩條送一條。回到家剩一條', colors: [{ n: '牛皮紙袋', sw: '#b98a55' }, { n: '白紙袋', sw: '#e9e2d0' }, { n: '報紙袋', sw: '#8f96a4' }] },
+    hat7: { slot: 'hat', name: '毛球耳罩', tier: '平價', winter: 1, note: '別人叫我都聽不到，很好', colors: [{ n: '奶白', sw: '#f4efe4' }, { n: '莓紅', sw: '#c23a4a' }, { n: '霧藍', sw: '#7f9ab8' }] },
   };
-  const ACC_KEYS = Object.keys(ACC); ACC_KEYS.forEach(k => { ACC[k].price = MIRROR_PRICE[k]; if (ACC[k].uniform) ACC[k].closed = 1; });   // 制服的帽子（uniform: 1）一開始是關的，網頁 UNIFORM_ON、後端 uniformAllowed 才打開；買過的照常戴、照常賣
+  const ACC_KEYS = Object.keys(ACC); ACC_KEYS.forEach(k => { ACC[k].price = MIRROR_PRICE[k]; if (ACC[k].winter || ACC[k].uniform) ACC[k].closed = 1; });   // 秋冬的（winter: 1）、制服的帽子（uniform: 1）一開始是關的，網頁 WINTER_ON、UNIFORM_ON、後端 winterAllowed、uniformAllowed 才打開；買過的照常戴、照常賣
   // 每件衣服穿在哪裡：上身、下身、整套（沒寫到的都是上身）
   const PART = { low: ['bottom1', 'bottom2', 'bottom3', 'bottom4', 'cnyc5'], set: ['dress1', 'dress2', 'dress3', 'cnyc2', 'xmasc2', 'xmasc3', 'home1', 'home2', 'home4', 'home5', 'plush1', 'plush2', 'plush3', 'plush4', 'plush5', 'plush6'] };
   const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
   const partOf = k => CLOTH[k].part || (PART.low.includes(k) ? 'low' : PART.set.includes(k) ? 'set' : 'up');
   // 店裡分男生款、女生款（2026-12-24 使用者同意；名單是服裝設計師給的）：沒列的是都可以。只影響店裡怎麼分類，買和穿都不限制。同一件兩種穿法可以分別標（ways，空字串是都可以）
-  const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9 man1 man2 man3 man4 man5 man6 su7 su8 su9 su10'.split(' '),
-    f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 su1 su2 su3 su4 su5 su6 pin1 pin2 ear3'.split(' '),
+  const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9 man1 man2 man3 man4 man5 man6 su7 su8 su9 su10 aw7 aw9 aw10 aw8 aw11 aw12'.split(' '),
+    f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 su1 su2 su3 su4 su5 su6 aw1 aw2 aw3 aw4 aw5 aw6 pin1 pin2 ear3'.split(' '),
     ways: { idol3: ['', 'f'], idol7: ['', 'f'] } };
   const sxOf = (k, way) => way != null && SX.ways[k] ? SX.ways[k][way] || '' : SX.m.includes(k) ? 'm' : SX.f.includes(k) ? 'f' : '';   // 'm'、'f'、''（都可以）
   // 外表全部免費。髮型、髮色、膚色、瞳色跟 xiaodao-avatar.js 的 HS、HAIRS、SKINS、IRIS、EYES 一樣；hair、skin 存的是第幾個，以後只能往後加、不能插隊。第一個不是預設，預設在 def
