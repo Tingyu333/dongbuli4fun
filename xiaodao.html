@@ -371,7 +371,7 @@
         @keyframes rb { 50% { margin-top: -4px; } }
         .coin { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #e9c13f; box-shadow: inset -1px -1px 0 #b8902a, 0 0 4px rgba(255, 220, 120, .9); z-index: 30; pointer-events: none; }
         /* 跨年夜（2026-12-26）：最後十秒的大字，點一下關掉；字以外的地方照常點得到 */
-        .nyenum { position: absolute; left: 50%; top: 58%; z-index: 24; transform: translate(-50%, -50%); padding: 0 18px; border: 0; background: none; color: #fff6dc; font-family: 'Noto Serif TC', serif; font-weight: 500; font-size: 128px; line-height: 1; white-space: nowrap; text-shadow: 0 2px 0 rgba(20, 24, 40, .55), 0 0 26px rgba(20, 24, 40, .7); -webkit-tap-highlight-color: transparent; }
+        .nyenum { position: absolute; left: 50%; top: 73%; z-index: 24; transform: translate(-50%, -50%); padding: 0 18px; border: 0; background: none; color: #fff6dc; font-family: 'Noto Serif TC', serif; font-weight: 500; font-size: 128px; line-height: 1; white-space: nowrap; text-shadow: 0 2px 0 rgba(20, 24, 40, .55), 0 0 26px rgba(20, 24, 40, .7); -webkit-tap-highlight-color: transparent; }
         .nyenum[hidden] { display: none; } .nyenum.zh { font-size: 46px; letter-spacing: .24em; text-indent: .24em; }
         @media (prefers-reduced-motion: no-preference) { .nyenum.pop { animation: nyepop .5s ease-out; } } @keyframes nyepop { from { opacity: .2; transform: translate(-50%, -50%) scale(1.16); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
         .rdim { position: absolute; inset: 0; background: rgba(20, 24, 30, .35); z-index: 25; }
@@ -1027,7 +1027,7 @@
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
         // 夜市（2026-12-22，第七個設施，企劃 docs/plans/jiayuan/eastland/yeshi.md）：還沒開放；要開放跟後端 Code.gs 的 YESHI_OPEN 一起改 true（度假村要先開或一起開，條件是度假村第三階）。
         //   ?preview、?beta 看得到。走進去逛的街是 assets/xiaodao-yeshi.js，點「逛夜市」才載
-        const YESHI_OPEN = false, YESHI_VER = '20261225e';
+        const YESHI_OPEN = false, YESHI_VER = '20261226a';
         const YESHI_ON = YESHI_OPEN || PREVIEW || BETA;
         if (!YESHI_ON && X.FAC.yeshi) X.FAC.yeshi.closed = true;
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
@@ -1668,7 +1668,7 @@
                 const d = new Date(t + 288e5), k = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(), h = d.getUTCHours(); if (!(k === 1231 && h >= 18 || k === 101 && h < 8)) return null;   // 不是這段時間連檔案都不載
                 if (!nyeJs) { nyeJs = document.createElement('script'); nyeJs.src = 'assets/xiaodao-nye.js?v=' + NYE_VER; nyeJs.onload = () => { nyeStart(); draw(); nextFrame(); }; nyeJs.onerror = () => { nyeJs.remove(); setTimeout(() => { nyeJs = null; }, 20000); }; document.head.appendChild(nyeJs); } return null;
             }
-            const mapNight = () => { const T = nyeIsle && nyeT(); if (!T) return isNight(); const u = XiaodaoNye.sunAt(T.s); return XiaodaoNye.dark(T.s) || (u >= 0 && u < 1 ? u < .42 : isNight()); };   // 島畫白天還是晚上：跨年那一個小時一定是晚上，日出照太陽
+            const mapNight = () => { const T = nyeIsle && nyeT(); if (!T) return isNight(); const u = XiaodaoNye.sunAt(T.s); return XiaodaoNye.dark(T.s) || (u >= 0 && u < 1 ? u < .5 : isNight()); };   // 島畫白天還是晚上：跨年那一個小時一定是晚上，日出照太陽
             // 最後十秒：畫面中間大字倒數，點一下關掉；其他地方照常點得到
             function nyeStart() { clearTimeout(nyeWatch); const T = nyeT(); if (!T) return; const s = T.s, el = $('nyeNum'), n = Math.ceil(-s);
                 if (s >= -10 && s < 4 && !nyeOff) { const tx = s < 0 ? String(n) : XiaodaoNye.SAY.zero; if (el.textContent !== tx) { el.textContent = tx; el.classList.toggle('zh', s >= 0); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } el.hidden = false; } else el.hidden = true;
@@ -1879,7 +1879,8 @@
                 const NV = NT && { x: cam.x, y: cam.y, w: cv.width / k, h: cv.height / k };
                 if (NT) {   // 日出：夜景慢慢換成白天；海平線、天空、27 樓、煙火、太陽
                     const u = XiaodaoNye.sunAt(NT.s), a = Math.max(0, Math.min(1, (u - .14) / .62)), o2 = u > 0 && u < 1 && fx ? night ? a : 1 - a : 0;
-                    if (o2 > 0) { const im = night ? world : fx.night(world); ctx.globalAlpha = o2; ctx.fillStyle = seaPattern(im, !night); ctx.fillRect(NV.x - 2, NV.y - 2, NV.w + 4, NV.h + 4); ctx.drawImage(im, 0, 0); ctx.globalAlpha = 1; }
+                    if (o2 > 0) { const im = night ? world : fx.night(world); ctx.globalAlpha = o2; ctx.fillStyle = seaPattern(im, !night); const x1 = NV.x + NV.w + 2, y1 = NV.y + NV.h + 2; [[NV.x - 2, NV.y - 2, x1, 0], [NV.x - 2, out.H, x1, y1], [NV.x - 2, 0, 0, out.H], [out.W, 0, x1, out.H]].forEach(([p, q, m, n]) => { if (m > p && n > q) ctx.fillRect(p, q, m - p, n - q); }); ctx.drawImage(im, 0, 0);   // 圖外面的海不要疊兩次
+                        ctx.globalAlpha = 1; }
                     nyeIsle.back(ctx, NV, night, NT, performance.now());
                 }
                 if (isleLay && !fog) ctx.drawImage(night ? isleLay.night : isleLay.day, isleLay.x, isleLay.y);   // 功德・山（家後面山坡上的小圖示）
