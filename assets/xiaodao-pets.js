@@ -286,6 +286,7 @@
   // 前面兩排靠矮牆，睡著、坐著臉會被牆切掉：只路過，不停下來做事
   const edge = (w, x, y) => !!w.room && (x >= w.room.w - 1 || y >= w.room.h - 1);
   function rest(w) {   // 到了：挑一件事做
+    if (w.day && root.XiaodaoCatday.here(w)) return;
     if (U() && U().here(w)) return;
     if (w.md && root.XiaodaoMood.here(w)) return;   // 貓會理人（xiaodao-mood.js，2026-12-25）：有給 life 才有 w.md
     if (edge(w, Math.floor(w.i), Math.floor(w.j))) return set(w, 'stand', .4 + rnd(w) * .5);
@@ -309,7 +310,8 @@
     if (s.door) { w.i = s.qi; w.j = s.qj; }
     glide(w, s.kind === 'plat' ? [{ to: [x + .5, y + .5, 0], jump: 5, T: .5 }] : s.kind === 'bowl' ? [{ to: [x + .5, y + .5, 0] }] : [{ to: [s.oi, s.oj, 0], door: 1 }, { to: [x + .5, y + .5, 0] }], true); claim(w); }
   function tick(w, dt) {
-    w.ph += dt; if (w.md && root.XiaodaoMood.tick(w, dt)) return;
+    w.ph += dt; if (w.day && root.XiaodaoCatday.cat(w, dt)) return;   // 貓當家（xiaodao-catday.js，2026-12-26）：那天坐主位的那隻才有 w.day
+    if (w.md && root.XiaodaoMood.tick(w, dt)) return;
     if (w.move) { const m = w.move, L = m.legs[m.k], d = Math.hypot(L.to[0] - m.from[0], L.to[1] - m.from[1]), T = L.T || Math.max(.05, d / SPEED[w.sp]); m.t = Math.min(T, m.t + dt); const t = m.t / T;
       aim(w, m); w.i = m.from[0] + (L.to[0] - m.from[0]) * t; w.j = m.from[1] + (L.to[1] - m.from[1]) * t; w.z = m.from[2] + (L.to[2] - m.from[2]) * t + (L.jump ? Math.sin(Math.PI * t) * L.jump : 0);
       if (t >= 1) { m.k++; m.t = 0; m.from = L.to.slice(); if (m.k < m.legs.length) aim(w, m); if (m.k >= m.legs.length) { w.move = null; m.out ? gone(w) : arrive(w); } } claim(w); return; }
@@ -337,7 +339,7 @@
   function step(w, st) { while (st > 1e-6 && w.path.length) { const [tx, ty] = w.path[0], dx = tx - w.i, dy = ty - w.j, d = Math.hypot(dx, dy); if (d > 1e-6) w.dir = dirOf(dx, dy); if (d <= st) { w.i = tx; w.j = ty; st -= d; w.path.shift(); const nx = w.path[0]; if (nx && !mine(w, ck(Math.floor(nx[0]), Math.floor(nx[1])))) return; if (!w.path.length) { if (w.greet === 'run') hello(w); else if (w.goal) enter(w); else rest(w); return; } } else { w.i += dx / d * st; w.j += dy / d * st; return; } } }
   // 現在這一張：a 是腳底在畫面上的橫向位置（整數），走路的腳看它（踩著的腳跟地板一起退，不打滑）
   function frameOf(w, a) {
-    const uf = U() && U().frame(w); if (uf) return uf;
+    const df = w.day && root.XiaodaoCatday.catFrame(w); if (df) return df; const uf = U() && U().frame(w); if (uf) return uf;
     const mf = w.md && root.XiaodaoMood.frame(w); if (mf) return mf;
     const phase = () => { const v = w.dir === 1 || w.dir === 2 ? a : -a; return ((v % 8) + 8) % 8; }, blink = w.ph % 3.4 < .16 ? 1 : 0;
     if (w.move) { const L = w.move.legs[w.move.k]; return L.jump ? { act: w.sp === 'rabbit' ? 'air' : 'leap', f: 0, dir: w.dir } : { act: 'walk', f: phase(), dir: w.dir }; }
