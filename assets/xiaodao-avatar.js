@@ -840,7 +840,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       if (lv) prop(['....hhh.', 'r..h...h', 'rcc.cccc', '..cccccc', '...ccccc', '...ccccc'], -14, 2 + bk, pal, '#2c4658'); else prop(['...hh...', '..h..hcc', '..h.cccc', '..cccccc', '.cccccc.', 'rcccc...', 'rr......'], -14, 1 + bk, pal, '#2c4658');
       hand2(-10, (lv ? 2 : 1) + bk); if (!lv) { const L = front ? 9 : 7; for (let v = 0; v < L; v++) [[-15, 0], [-13, 1], [-14, 2]].forEach(([a, s]) => { if ((v + s * 2 + (f === 2 ? 1 : 0)) % 3 === 0) { glow(a, 8 + v + bk, v % 2 ? '#d6f0fa' : '#8fcbec'); } }); } }
     if (act === 'pet') kneel();
-    { const P = [root.XiaodaoPose, root.XiaodaoBeach].find(q => q && q.ACT[act]); if (P) P.ACT[act]({ o, f, X, Y, at, set, arm, prop, shut, nod, kneel, glow, drop, HANDC, HEAD, front, flip, near, far, plush, cells, key, ty, late, C, K, skin, who, info, sit, sh: (c, k) => sh(c && c[0] === '~' ? veil(c, skin) : c, k), mix, lum, SKINC, SKIND, hairOf, SLP, SOCK, NONE, CX, H, T0, T1, L0, LN, PW, SW, HW, setD: v => { D = v; } }); }   // 合照、海邊的姿勢（assets/xiaodao-pose.js、xiaodao-beach.js，用到才載）
+    { const P = [root.XiaodaoPose, root.XiaodaoBeach, root.XiaodaoFamily].find(q => q && q.ACT[act]); if (P) P.ACT[act]({ o, f, X, Y, at, set, arm, prop, shut, nod, kneel, glow, drop, HANDC, HEAD, front, flip, near, far, plush, cells, key, ty, late, C, K, skin, who, info, sit, sh: (c, k) => sh(c && c[0] === '~' ? veil(c, skin) : c, k), mix, lum, SKINC, SKIND, hairOf, SLP, SOCK, NONE, CX, H, T0, T1, L0, LN, PW, SW, HW, setD: v => { D = v; } }); }   // 合照、海邊的姿勢（assets/xiaodao-pose.js、xiaodao-beach.js，用到才載）
     if (act === 'sleep') lie();
 
     // 單膝蹲下：上半身整塊往下七顆；遠的那隻腳踩在前面、膝蓋立起來，近的那隻膝蓋著地、小腿往後。裙子整片蓋過大腿

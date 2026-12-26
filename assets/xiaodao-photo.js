@@ -1,6 +1,6 @@
 // 我的小島：合照（2026-12-26，開關 PHOTO_ON）。按相機才載；姿勢在 xiaodao-pose.js，畫小人在 xiaodao-avatar.js
 //   照片只存在玩家自己的手機：不上傳、不存檔、不碰錢。存圖一律走 SaveImg（LINE 裡會放大讓人長按）
-//   XiaodaoPhoto.open(host)。host：{ kind 'room'／'door', people: [{ who, wear, name }]（自己排第一個；沒照過鏡子就沒有自己）, nome 還沒照過鏡子, mirror() 去照鏡子（朋友家沒有）, scene() 回要拍的畫面, place 島名, visit 在朋友家（照片下面印入鏡的人的名字）, night, calm, now(), toast, closed() }
+//   XiaodaoPhoto.open(host)。host：{ kind 'room'／'door', people: [{ who, wear, name }]（自己排第一個；沒照過鏡子就沒有自己）, nome 還沒照過鏡子, mirror() 去照鏡子（朋友家沒有）, scene() 回要拍的畫面, family() 去拍全家福（自己家才有）, place 島名, visit 在朋友家（照片下面印入鏡的人的名字）, night, calm, now(), toast, closed() }
 //     scene()（屋裡）：{ cv, A 走動那一層, free(x, y), w, h, at 人原本站哪, stairs 樓梯佔的 [x, y, 寬, 高] }；（家門口、海邊）：{ cv, foot 站的地方, move(x, y) 點這裡可以站到哪、person(…) 自己畫小人（海邊用，顏色跟著黃昏、晚上） }，都是一倍，放大在這裡做
 (function (root) {
   'use strict';
@@ -112,7 +112,7 @@
     const say = t => { if (host.nome) { const p = $('.ph'); p.textContent = sea && !ppl.length ? '你還沒照過鏡子，這張先拍海。' : !host.visit ? '你還沒照過鏡子，這張先拍家裡。' : ppl.length ? `你還沒照過鏡子，這張先幫${ppl[0].name}拍。` : '你們都還沒照過鏡子，這張先拍房子。'; if (host.mirror) { const b = el('button', '', '去照鏡子'); b.type = 'button'; b.onclick = () => { if (!G.busy) leave(host.mirror); }; p.append(b); } if (!t) return; }
       $('.ph').textContent = t || (ppl.length ? door && !sc.move ? '拖動畫面取景' : sea ? '拖動取景・點沙灘換位置' : '拖動取景・點地板換位置' : '拖動畫面取景'); };
     
-    function tabs() { const L = !ppl.length ? [] : two ? [['duo', '一起擺'], [0, ppl[0].tag], [1, ppl[1].tag]] : []; $('.pt').innerHTML = L.map(([k, n]) => `<button type="button" data-t="${k}" class="${String(G.tab) === String(k) ? 'on' : ''}">${esc(n)}</button>`).join(''); $('.pt').hidden = !L.length; box.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { G.tab = b.dataset.t === 'duo' ? 'duo' : +b.dataset.t; tabs(); row(); }; }); }
+    function tabs() { if (host.family && !two) { const T = $('.pt'); T.hidden = false; T.innerHTML = '<button type="button" class="on">自己拍</button><button type="button" data-fam>全家福</button>'; T.querySelector('[data-fam]').onclick = () => { if (!G.busy) leave(host.family); }; return; } const L = !ppl.length ? [] : two ? [['duo', '一起擺'], [0, ppl[0].tag], [1, ppl[1].tag]] : []; $('.pt').innerHTML = L.map(([k, n]) => `<button type="button" data-t="${k}" class="${String(G.tab) === String(k) ? 'on' : ''}">${esc(n)}</button>`).join(''); $('.pt').hidden = !L.length; box.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { G.tab = b.dataset.t === 'duo' ? 'duo' : +b.dataset.t; tabs(); row(); }; }); }
     function row() {
       const R = $('.pr'); R.hidden = !ppl.length; if (!ppl.length) return; R.innerHTML = ''; R.scrollLeft = 0; const du = G.tab === 'duo', n = du ? 0 : G.tab, L = du ? P.DUO : P.SOLO.filter(([k]) => k !== 'hug' || cats.length); R.classList.toggle('two', du);
       L.forEach(([k, nm]) => { const b = el('button', (du ? G.duo === k : !G.duo && G.pose[n] === k) ? 'on' : ''); b.type = 'button'; const c = document.createElement('canvas'); c.width = 58; c.height = 56; const g = c.getContext('2d');
@@ -159,5 +159,5 @@
     say(); tabs(); row(); G.k = LV[0]; paint(); { const want = ppl.length ? sea ? 6 : door ? 8 : 12 : LV.find(k => k * SW >= PW * 1.15) || LV[0]; G.k = LV.includes(want) ? want : LV[0]; aim(); } if (history.state && history.state.photo) history.replaceState({ photo: 1 }, ''); else history.pushState({ photo: 1 }, ''); size(); show();
     U.test = { G, shoot, paint, photo: () => pcv, A, spot };
   }
-  root.XiaodaoPhoto = { open, WORDS, back(e) { if (U) U.back(e); }, get on() { return !!U; }, get test() { return U && U.test; } };
+  root.XiaodaoPhoto = { open, css, el, esc, WORDS, back(e) { if (U) U.back(e); }, get on() { return !!U; }, get test() { return U && U.test; } };
 })(typeof window !== 'undefined' ? window : globalThis);
