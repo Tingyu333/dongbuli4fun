@@ -1835,6 +1835,12 @@
         if (f === 't') { if (a === 13) return dk; if (a < 13) { const x = a - 6.2, y = j - 5.4, r = Math.hypot(x * .85, y), s = ((Math.atan2(y, x) / (Math.PI * 2) + r * .14 - fr / 8) % 1 + 1) % 1; if (r < 3.6) return s < .18 ? '#ffffff' : s > .45 && s < .6 ? '#7f9fc6' : s > .75 && s < .85 ? '#e9c46a' : '#93c4d8'; return a < 1 || a > 11 || j < 2 || j > 8 ? lt : sh(sw, -.1); } const r = Math.hypot(a - 17.4, j - 5.4); return r < 1 ? '#8c9397' : r < 2.6 ? '#f4f1ea' : r < 3.4 ? dk : lt; } }) },
       { bb: [.06, .1, 1.94, .3, 13, 19], cl: hmShell(sw, 22, 6, (f, a, j) => { if (f !== '+v') return; if (j === 0) return dk; const k = q => Math.hypot(a - q, j - 2.6); for (const q of [5.5, 16.5]) { if (k(q) < 1) return '#5c6268'; if (k(q) < 2.2) return a < q && j > 2 ? '#ffffff' : '#c3c8c9'; } if (j === 3 && a > 9 && a < 13) return '#d8574a'; }) },
       { bb: [1.94, .3, 2, .5, 0, 8], dr: (put, P) => { const p = P(1.97, .42, 7), r = P(2, .7, 0); for (let i = 0; i <= 8; i++) { const x = Math.round(p[0] + (r[0] - p[0]) * i / 8), y = Math.round(p[1] + (r[1] - p[1]) * Math.min(1, i / 6)); put(x, y, i % 2 ? '#8c9397' : '#c3c8c9'); put(x + 1, y, '#7e868c'); } } }]; },
+    // 天花板曬衣桿（3×1，掛天花板）：兩條吊繩、一根長桿，掛著毛巾、T 恤和一條很長的褲子
+    hm18: (sw, c) => { const dk = sh(sw, -.26), cloth = (u0, u1, z0, col, deco) => ({ bb: [u0, .44, u1, .58, z0, 36], cl: (f, a, j) => { const h = 36 - z0; if (f === 't') return sh(col, .24); const d = deco && deco(a, j, h, f); if (d !== undefined) return d; return j === h - 1 ? sh(col, .2) : j === 0 ? sh(col, -.16) : a % 4 === 2 ? sh(col, -.08) : col; } });
+      return [...[.34, 2.6].map(u => ({ bb: [u, .5, u + 1 / 12, .5 + 1 / 12, 36, 44], cl: (f, a, j) => j % 2 ? '#e6dcc6' : '#a89a82' })), { bb: [.08, .46, 2.92, .56, 34, 36], cl: (f, a, j) => f === 't' ? sh(sw, .3) : c === 1 && a % 8 === 5 ? sh(sw, -.34) : j ? sw : dk },
+        cloth(.5, 1.12, 24, '#e7dcc4', (a, j) => j === 2 || j === 4 ? '#c8837a' : undefined),
+        cloth(1.26, 1.96, 24, '#8fae96', (a, j, h, f) => (a < 1 || a > 6) && j < h - 6 && f[1] === 'v' ? null : j === h - 7 && a > 2 && a < 6 && f[1] === 'v' ? '#f4f1ea' : undefined),
+        cloth(2.1, 2.58, 17, '#6d8bb4', (a, j, h, f) => f[1] === 'v' && (a === 2 || a === 3) && j < h - 6 ? (a === 2 ? null : undefined) : j === h - 2 ? '#4a5f80' : j < 2 ? '#a9c0dc' : undefined)]; },
   };
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
@@ -6046,8 +6052,8 @@
         onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; const G = ['####......', '...#......', '##########', '...#......', '####......'], F9 = (d, col) => { x.fillStyle = col; G.forEach((r, j) => [...r].forEach((h, i) => h === '#' && x.fillRect(q + i - 5, w + j - 2 + d, 1, 1))); }; F9(1, 'rgba(50,40,34,.55)'); F9(0, '#f4f6f7'); });   // 一支叉子
         break;
       }
-      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': case 'hm11': case 'hm12': case 'hm14': case 'hm15': case 'hm16': case 'hm17': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
-        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31, hm11: 22, hm12: 24, hm14: 27, hm15: 25, hm16: 34, hm17: 20 }[k];
+      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': case 'hm11': case 'hm12': case 'hm14': case 'hm15': case 'hm16': case 'hm17': case 'hm18': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
+        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31, hm11: 22, hm12: 24, hm14: 27, hm15: 25, hm16: 34, hm17: 20, hm18: 44 }[k];
         parts.push({ t: 'fn', u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: k === 'hm18' ? 17 : 0, z1: hz, u: W / 2, v: H / 2, z: 0, hit: k === 'hm18' ? P => hitR(.04, .06, W - .04, H - .04, 27)((u, v, z) => P(u, v, z + 17)) : hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit) litDot(x, ox + a, oy + b, col); }); } });
         break;
       }
