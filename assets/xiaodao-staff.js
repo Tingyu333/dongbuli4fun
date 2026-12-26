@@ -368,6 +368,7 @@
   function fixLine(key, line, o = {}) { const f = X.FURN[key]; return o.guest && f && f.butlerAlt && !o.butler && /管家/.test(line) ? f.butlerAlt : line; }   // 女將作客講到管家那句：島上屋裡沒擺猛男管家就換一句（o.butler 由網頁給）
   function pickLine(key, o = {}, r = Math.random()) { const ls = linesFor(key, o); return fixLine(key, ls[Math.min(ls.length - 1, Math.floor(r * ls.length))], o); }   // 隨便挑一句（點家具跳的紙條）
   function talk(w, o = {}) {
+    if (w.ktIn && root.XiaodaoKotatsu) return root.XiaodaoKotatsu.staffSay(w, o.now || Date.now());   // 坐在被爐裡（2026-12-26）
     const R = ROLE[w.key] || {}, lines = linesFor(w.key, o);
     let line;
     if (w.seat && w.night && (w.pose === 'yawn' || rnd(w) < .5)) line = NIGHT_SAY.doze;   // 晚上坐在高腳椅上打瞌睡被點（第二輪審稿）

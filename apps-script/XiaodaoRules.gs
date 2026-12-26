@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：2bfb380708（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '2bfb380708';
+// 版本：b9f25271ae（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'b9f25271ae';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -830,6 +830,8 @@ var XIAODAO_RULES_VER = '2bfb380708';
     tr12: { name: '月台塑膠椅', cat: '末班車', train: 1, tier: '平價', note: '夏天穿短褲坐，站起來會「啵」一聲', w: 3, h: 1, kind: 'four', price: 1800, colors: [{ n: '橘', sw: '#d98a4e' }, { n: '藍', sw: '#5f8bb0' }, { n: '奶油', sw: '#e4d8bc' }] },
     tr13: { name: '月台販賣機', cat: '末班車', train: 1, tier: '高級', note: '晚上會亮。玉米濃湯放在最上面，踮腳按到的是冰茶', w: 1, h: 1, kind: 'four', price: 8800, colors: [{ n: '紅', sw: '#c4574c' }, { n: '白', sw: '#e8e4da' }, { n: '藍', sw: '#5f8bb0' }] },
     tr14: { name: '路線圖地毯', cat: '末班車', train: 1, tier: '高級', note: '地板層・大客廳用。拖鞋常常停在換車的那一站', w: 4, h: 3, kind: 'rug', price: 4600, colors: [{ n: '奶油底', sw: '#e6dcc4' }, { n: '深灰底', sw: '#59626a' }, { n: '墨綠底', sw: '#4f7362' }] },
+    // 進得去、出不來的被爐（2026-12-26，還沒開放）：kotatsu: 1，網頁 KOTATSU_ON、後端 KOTATSU_OPEN；坐進去的人、寵物、雇員怎麼畫在 assets/xiaodao-kotatsu.js
+    kt1: { name: '進得去、出不來的被爐', cat: '桌椅', kotatsu: 1, tier: '高級', note: '附一籃橘子。先站起來的人要去補橘子，所以大家都在等別人', w: 2, h: 2, kind: 'four', price: 9800, colors: [{ n: '藏青小十字', sw: '#46607f' }, { n: '磚紅格子', sw: '#b5604f' }, { n: '抹茶小花', sw: '#8c9c68' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用

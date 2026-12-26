@@ -37,6 +37,7 @@
   };
   // 兩個人一問一答：h 島主、g 客人。都是朋友之間的廢話
   const TALKS = {
+    kotaHi: [[['h', '門沒鎖，自己進來'], ['g', '你不站起來一下'], ['h', '再五分鐘']]], get kota() { return root.XiaodaoKotatsu ? root.XiaodaoKotatsu.DUO : this.chat; },   // 被爐（2026-12-26）
     greet: [[['h', '我沒有在等你，|只是剛好站在這裡'], ['g', '我也沒有專程來，|是船剛好開到這裡']], [['h', '你來得剛好，我剛換好衣服'], ['g', '我也換了三套，|最後穿回第一套']], [['h', '你是來看我，還是來看家具'], ['g', '都看。先看家具']]],   // 島主這三句是原本就有的
     chat: [
       [['g', '我有帶伴手禮來'], ['h', '東西呢'], ['g', '船開太久，我在路上吃完了'], ['h', '沒關係，心意有到']],
@@ -180,12 +181,13 @@
   const BEDS = { bed1: [.95, .85, 13], bed2: [2.05, .85, 13], nd1: [2.05, .85, 13], bf13: [2.05, .85, 13], bed3: [2.8, .85, 13], bed8: [2.8, .85, 13], bed9: [2.8, 1, 13], bed10: [2.6, 1.2, 13, 10.8, null, 27], bed11: [2.8, 1, 18, 16], bed5: [1, .7, 5.4], lj1: [1, .85, 12, 9, '#8fb0c4'] };
   // 能澆的：low 矮的站在後面澆；高的站在前面，不然葉子會把水壺擋掉。2：兩格寬
   const PLANTS = { plant1: 'low', plant4: 'low', plant2: 1, plant8: 1, ot9: 1, ot10: 1, bf6: 1, zhongqiu9: 1, plant3: 2, plant5: 2, plant6: 2, plant10: 2 };
-  function seatsOf(t) { const S0 = SEATS[t.key]; if (!S0) return []; if (S0.L) return S0.L.flatMap(([u, v, to], n) => seatsBy(t, Object.assign({}, S0, { u: [u], v: [v, v], d: 1, to })).map(s => Object.assign(s, { id: t.id + ':s' + n, set: 1 }))); return seatsBy(t, S0); }
+  const KT = () => root.XiaodaoKotatsu || null;   // 被爐（2026-12-26，xiaodao-kotatsu.js 有載才坐得進去）
+  function seatsOf(t) { if (t.key === 'kt1') return KT() ? KT().seats(t) : []; const S0 = SEATS[t.key]; if (!S0) return []; if (S0.L) return S0.L.flatMap(([u, v, to], n) => seatsBy(t, Object.assign({}, S0, { u: [u], v: [v, v], d: 1, to })).map(s => Object.assign(s, { id: t.id + ':s' + n, set: 1 }))); return seatsBy(t, S0); }
   function seatsBy(t, S) { const tf = tfOf(t), rot = rotOf(t), flip = !!S.flip && !!(rot & 1) || !!S.flat && ROT_DIR[rot] > 1, dir = (ROT_DIR[rot] + (S.desk || flip ? 2 : 0) + (S.to || 0)) % 4, front = dir < 2, f = X.FURN[t.key], fv = q => flip ? f.h - q : q; if (S.face && !front) return [];   // flat：圓凳沒有正反面，一律面向看得到的那一側；face：椅背太高，背對鏡頭整個人都看不到，不坐
     return S.u.map((u0, n) => { const u = Array.isArray(u0) ? u0[front ? 0 : 1] : u0, v = fv(S.v ? S.v[front ? 0 : 1] : S.d + (front ? .08 : -.45)), [i, j] = tf(u, v); return { id: t.id + ':s' + n, fid: t.id, kind: 'seat', one: S.desk || S.d === 1, u, v, i, j, dir, own: S.desk || S.own || !front, pop: S.pop, tuck: S.tuck, stand: S.stand, pot: S.pot, say: S.say, dz: S.dz && front ? S.dz : 0, foot: [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].map(([a, b]) => cell([i + a, j + b])), ent: S.desk ? [[u, f.h + .5], [-.5, 1.5], [f.w + .5, 1.5]].map(q => cell(tf(...q))) : S.ent ? S.ent.map(q => cell(tf(...q))) : [cell(tf(u, fv(S.d + .5)))] }; }); }
   // 兩個人一起坐：[左, 右]，中間留一個人的手臂寬，不貼在一起
   const PAIRS = { sofa3: [.75, 2.25], nd2: [.75, 2.25], cd2: [.75, 2.25], qixi19: [.75, 2.25], sofa4: [1.5, 3.2], sofa5: [1.2, 2.6], sofa10: [1.05, 2.95], bf1: [1.05, 2.95], valentine2: [1.05, 3.1], valentine1: [[1.05, 2.1], [2.95, 2.1]] };   // 半圓卡座：一人坐一邊，中間隔著小圓桌（[u, v]）
-  function pairOf(t) { if (t.key === 'tr2') { const L = seatsOf(t); return [L[1], L[3]].map((s, n) => Object.assign({}, s, { id: t.id + ':p' + n })); }   // 面對面坐靠走道那兩個位子
+  function pairOf(t) { if (t.key === 'kt1') return seatsOf(t).slice(0, 2).map((s, n) => Object.assign({}, s, { id: t.id + ':p' + n })); if (t.key === 'tr2') { const L = seatsOf(t); return [L[1], L[3]].map((s, n) => Object.assign({}, s, { id: t.id + ':p' + n })); }   // 面對面坐靠走道那兩個位子
     const P = PAIRS[t.key]; if (!P) return []; const L = seatsOf(t); if (!L.length) return []; const tf = tfOf(t), S = SEATS[t.key]; return P.map((q, n) => { const s = L[0], [u, v] = Array.isArray(q) ? q : [q, s.v], [i, j] = tf(u, v); return Object.assign({}, s, { id: t.id + ':p' + n, u, v, i, j, own: s.own || t.key === 'sofa5', foot: [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].map(([a, b]) => cell([i + a, j + b])), ent: [cell(tf(u, S.d + .5))] }); }); }
   function bedOf(t) { const B = BEDS[t.key]; if (!B) return []; const tf = tfOf(t), f = X.FURN[t.key], [u0, v, z, bz = 10.8, q, l] = B, u = rotOf(t) === 2 ? f.w - u0 : u0, [i, j] = tf(u, v), ent = []; for (let n = 0; n < f.h; n++) ent.push(cell(tf(f.w + .5, n + .5)), cell(tf(-.5, n + .5))); for (let n = 0; n < f.w; n++) ent.push(cell(tf(n + .5, f.h + .5)));
     return [{ id: t.id + ':b', fid: t.id, key: t.key, kind: 'bed', u, v, i, j, z, bz, q, l, dir: ROT_DIR[rotOf(t)], own: true, ent }]; }
@@ -193,7 +195,7 @@
     if (P === 'low') return [o(0, x + .5, y - .55, [[x, y - 1]]), o(1, x - .55, y + .5, [[x - 1, y]])]; if (P === 2) return [o(2, x + 1, y + 2.2, [[x, y + 2], [x + 1, y + 2]]), o(3, x + 2.2, y + 1, [[x + 2, y], [x + 2, y + 1]])];
     return [o(2, x + .5, y + 1.55, [[x, y + 1]]), o(3, x + 1.55, y + .5, [[x + 1, y]])]; }
   // 這一件家具擋在人前面的零件怎麼算：[代號, [u, v, 半寬, z0, z1, 比多高的才擋]]，xiaodao-iso.js 算遮擋表的時候問
-  const fronts = (t, two) => seatsOf(t).concat(two ? pairOf(t) : []).filter(s => s.own).map(s => [s.id, [s.u, s.v, .3, 0, 30, 9]]).concat(bedOf(t).map(b => [b.id, [b.u, .9, .3, b.bz, b.bz + 5, b.bz + 3.2]]));
+  const fronts = (t, two) => seatsOf(t).concat(two ? pairOf(t) : []).filter(s => s.own && !s.kt).map(s => [s.id, [s.u, s.v, .3, 0, 30, 9]]).concat(bedOf(t).map(b => [b.id, [b.u, .9, .3, b.bz, b.bz + 5, b.bz + 3.2]]));
   const spotsOf = (placed, busy = () => false) => { const L = placed.filter(t => X.FURN[t.key] && !X.FURN[t.key].staff); return { seats: L.flatMap(seatsOf), beds: L.filter(t => !busy(t.id)).flatMap(bedOf), plants: L.flatMap(plantOf) }; };
 
   // 能站在前面看的家具（正面那一排格子）和窗戶（北牆、西牆，兩格寬）：每一處兩個位子，中間空一格
@@ -210,7 +212,8 @@
   const mine = (w, kk) => { const o = w.group.get(kk); return !o || o === w; };
   function claim(w) {   // 登記自己佔的格子：身體碰到的、下一步的、坐著澆著的時候腳邊那格；躺在床上不佔地板
     w.claims.forEach(kk => { if (w.group.get(kk) === w) w.group.delete(kk); }); const cs = new Set();
-    if (!w.bed && !(w.nest && !w.nest.floor)) { [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].forEach(([a, b]) => cs.add(ck(Math.floor(w.i + a), Math.floor(w.j + b)))); if (w.path.length) cs.add(ck(...cell(w.path[0]))); (w.hold || []).forEach(c => cs.add(ck(...c))); }
+    if (w.seat && w.seat.kt && !w.mv) (w.hold || []).forEach(c => cs.add(ck(...c)));
+    else if (!w.bed && !(w.nest && !w.nest.floor)) { [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].forEach(([a, b]) => cs.add(ck(Math.floor(w.i + a), Math.floor(w.j + b)))); if (w.path.length) cs.add(ck(...cell(w.path[0]))); (w.hold || []).forEach(c => cs.add(ck(...c))); }
     w.claims = [...cs].filter(kk => mine(w, kk)); w.claims.forEach(kk => w.group.set(kk, w)); }
   // 從現在這格走得到的每一格（只走空的、沒有別人的）；back 記從哪一格來
   function reach(w) { const from = w.base, back = new Map([[ck(...from), null]]), q = [from]; for (let k = 0; k < q.length; k++) for (const [dx, dy] of NB) { const c = [q[k][0] + dx, q[k][1] + dy], kk = ck(...c); if (back.has(kk) || !w.free(...c) || !mine(w, kk)) continue; back.set(kk, q[k]); q.push(c); } return { back, list: q }; }
@@ -250,18 +253,20 @@
   function fail(w) { const o = w.todo; w.todo = null; w.st.going = false; if (o && o.act === 'water' && o.spot) delete w.st.watered[o.spot.pid]; w.st.act = ''; w.st.sitAt = null; w.st.bed = null; w.act = ''; w.sit = false; w.T = 0; w.secs = .6; }
   const mate = w => w.duo ? w.duo.h === w ? w.duo.g : w.duo.h : null, footOk = (w, s) => (s.foot || []).every(c => { if (mine(w, ck(...c))) return true; const m = mate(w), q = m && (m.seat || m.duty && m.duty.s); return !!q && !!w.duty && q.fid === s.fid && q.id !== s.id && w.group.get(ck(...c)) === m; });
   const envOf = (w, R) => { const ok = s => (s.foot || []).every(c => mine(w, ck(...c))) && (s.cells || []).every(c => w.free(...c) && mine(w, ck(...c))) && s.ent.some(c => R.back.has(ck(...c))), P = new Map(); w.S.plants.filter(ok).forEach(s => { if (!P.has(s.pid)) P.set(s.pid, { id: s.pid, spots: [] }); P.get(s.pid).spots.push(s); });
-    return { now: w.now(), who: w.who, wear: w.wear, items: w.items, visit: w.visit, cny: w.cny, seats: w.S.seats.filter(ok), beds: w.S.beds.filter(s => s === w.bed || ok(s)), plants: [...P.values()], pets: w.pets.filter(p => petOk(p) && !(mate(w) && mate(w).todo && mate(w).todo.spot && mate(w).todo.spot.pet === p)).map(p => petSpot(w, R, p)).filter(Boolean) }; };
+    return { now: w.now(), who: w.who, wear: w.wear, items: w.items, visit: w.visit, cny: w.cny, seats: KT() ? KT().best(w, w.S.seats.filter(ok)) : w.S.seats.filter(ok), beds: w.S.beds.filter(s => s === w.bed || ok(s)), plants: [...P.values()], pets: w.pets.filter(p => petOk(p) && !(mate(w) && mate(w).todo && mate(w).todo.spot && mate(w).todo.spot.pet === p)).map(p => petSpot(w, R, p)).filter(Boolean) }; };
   const Mood = () => root.XiaodaoMood || null, catOn = (w, s) => !!(s && s.kind === 'seat' && Mood() && Mood().onSeat(w.pets, s.fid));   // 貓會理人（xiaodao-mood.js）
   const act = (w, o) => { w.act = o.act || ''; w.low = 0; w.st.cat = ''; w.T = 0; w.secs = o.secs || 1; w.sit = !!o.sit; if (HI(o.act) || o.act === 'yawn' || o.act === 'stretch') { if (!w.seat && w.dir > 1) w.dir = w.dir === 2 ? 1 : 0; } if (o.say) { w.bubble = o.say; w.said = false; } };
   const glide = (w, i, j) => { w.mv = { a: [w.i, w.j], b: [i, j], t: 0, d: w.seat && w.seat.pop ? .01 : Math.max(.2, Math.hypot(i - w.i, j - w.j) / 2.2) }; };
   const setPath = (w, p) => { if (p.length && Math.abs(w.i - w.base[0] - .5) + Math.abs(w.j - w.base[1] - .5) > .02) p.unshift([w.base[0] + .5, w.base[1] + .5]); w.path = p; };   // 停在兩格中間的：先回到格子中間，才不會斜著走
 
+  const exit = w => { if (!w.seat || !w.seat.kt || mine(w, ck(...w.base)) && w.free(...w.base)) return; const c = w.seat.ent.find(e => w.free(...e) && mine(w, ck(...e))); if (c) w.base = c; };   // 被爐：本來進去的那一格站了別人，就從旁邊出來
   function decide(w, rnd) {
     if (w.day) return root.XiaodaoCatday.me(w, rnd);   // 貓當家（2026-12-26）：那天小人睡窩
+    if (w.seat && w.seat.kt && w.sit && KT().stay(w, rnd)) return;   // 被爐：再五分鐘
     if (w.duo && w.duo.co && w.duo.co.decide(w, rnd)) return;   // 來坐啦（2026-12-26，xiaodao-guest.js）：被叫去坐、去摸、島主在倒茶
     if (w.duo && duoHold(w, rnd)) return;
-    const R = reach(w), env = envOf(w, R), wt = w.want && env.seats.find(q => q.fid === w.want.fid); if (wt || w.want && w.ph > w.want.end) w.want = null; const o = wt ? { act: 'tea', sit: 1, secs: 40, to: wt } : duoCalm(w, w.duo && duoNext(w, env, R, rnd) || next(w.st, env, rnd), rnd);
-    if (w.seat && (!o.sit || wt)) { w.todo = Object.assign({ up: 1 }, o); w.st.going = !!(o.to || !o.act); w.sit = false; w.act = ''; glide(w, w.base[0] + .5, w.base[1] + .5); return; }   // 站起來再做
+    const R = reach(w), env = envOf(w, R), wt = w.want ? env.seats.find(q => q.fid === w.want.fid) : KT() && KT().lure(w, env.seats, rnd); if (wt || w.want && w.ph > w.want.end) w.want = null; const o = wt ? { act: 'tea', sit: 1, secs: 40, to: wt } : duoCalm(w, w.duo && duoNext(w, env, R, rnd) || next(w.st, env, rnd), rnd);
+    if (w.seat && (!o.sit || wt)) { exit(w); w.todo = Object.assign({ up: 1 }, o); w.st.going = !!(o.to || !o.act); w.sit = false; w.act = ''; glide(w, w.base[0] + .5, w.base[1] + .5); return; }   // 站起來再做
     if (w.bed && o.act !== 'sleep') { const c = w.bed.ent.find(e => w.free(...e) && mine(w, ck(...e))); if (!c) { w.st.act = 'sleep'; w.st.bed = w.bed; w.secs = 2; w.T = 0; return; }   // 床邊都站了人：再躺一下
       w.bed = null; w.z = 0; w.base = c; center(w); w.st.bed = null; act(w, o); return; }
     if (w.bed) { w.act = 'sleep'; w.secs = o.secs; w.T = 0; return; }   // 接著睡
@@ -269,7 +274,7 @@
     go(w, o, R, rnd);
   }
   // 請他去坐那一件（停電時點棉被堡壘，2026-12-26）：坐得到才回 true；已經坐著就不動
-  function goSit(w, fid) { if (w.seat && w.seat.fid === fid && w.sit) return false; if (w.guest || w.bed || w.mv || !w.S.seats.some(q => q.fid === fid)) return false; const R = reach(w); if (!envOf(w, R).seats.some(q => q.fid === fid)) return false; w.want = { fid, end: w.ph + 20 }; w.st.act = 'tea'; if (w.path.length) { w.path = w.path.slice(0, 1); w.todo = null; w.st.going = false; } w.T = 0; w.secs = 0; return true; }
+  function goSit(w, fid) { if (w.seat && w.seat.fid === fid && w.sit) return false; if (w.guest || w.bed || w.mv || !w.S.seats.some(q => q.fid === fid)) return false; if (w.st.ktOff) w.st.ktOff = 0; const R = reach(w); if (!envOf(w, R).seats.some(q => q.fid === fid)) return false; w.want = { fid, end: w.ph + 20 }; w.st.act = 'tea'; if (w.path.length) { w.path = w.path.slice(0, 1); w.todo = null; w.st.going = false; } w.T = 0; w.secs = 0; return true; }
   function go(w, o, R, rnd) {
     if (o.to) { const s = o.to.spots ? o.to.spots[Math.min(o.to.spots.length - 1, Math.floor(rnd() * o.to.spots.length))] : o.to; const c = near(R, s.ent); if (!c) { w.todo = o; return fail(w); }
       w.todo = Object.assign({}, o, { spot: s, end: c }); w.st.going = true; setPath(w, pathOf(R, c)); w.act = ''; w.tries = 0; if (!w.path.length) arrive(w); return; }
@@ -283,7 +288,7 @@
       // 到了位子旁邊：再看一次還在不在
     if (s.kind === 'pet') { if (!petOk(s.pet) || Math.floor(s.pet.i) !== Math.floor(s.i + (s.dir === 1 ? 1.2 : s.dir === 3 ? -1.2 : 0)) || Math.floor(s.pet.j) !== Math.floor(s.j + (s.dir === 0 ? 1.2 : s.dir === 2 ? -1.2 : 0))) return fail(w); s.pet.actT = Math.max(s.pet.actT, o.secs + 1.2); w.over = s.over; w.h = s.h; }
     if ((s.cells || []).some(c => !w.free(...c) || !mine(w, ck(...c))) || !footOk(w, s)) return fail(w);
-    w.hold = s.cells || [o.end].concat(s.foot || []); w.dir = s.dir; w.st.going = false; if (s.kind === 'look') w.look = s.what || false;
+    w.hold = s.kt ? s.foot : s.cells || [o.end].concat(s.foot || []); w.dir = s.dir; w.st.going = false; if (s.kind === 'look') w.look = s.what || false;
     if (s.kind === 'bed') { w.todo = null; w.bed = s; w.st.bed = s; w.i = s.i; w.j = s.j; w.z = s.z; w.hold = null; act(w, o); claim(w); return; }
     if (s.kind === 'seat') { w.st.sitAt = w.now(); w.seat = s; } w.todo = Object.assign({ go: 1 }, o); glide(w, s.i, s.j); }
   function tick(w, dt, rnd = Math.random) { step(w, dt, rnd); if (w.duo && w.duo.last === w) duoTick(w.duo, dt, rnd); }
@@ -315,6 +320,7 @@
     if (w.bed) { o.act = 'sleep'; o.f = A.actF('sleep', w.T, w.calm); o.q = w.bed.q; o.l = w.bed.l; o.wear = sleepWear(w.items, w.wear); }
     if (w.seat && w.seat.tuck && w.sit) { o.act = 'tuck'; o.f = !w.calm && w.T % 5 > 4.2 ? 1 : 0; o.sit = false; o.look = 0; o.h = 0; }   // 棉被堡壘：裡面太矮，不管在做什麼都縮著腳
     if (w.seat && w.seat.pot && w.sit) { if (w.potS !== w.seat) { w.potS = w.seat; w.potAt = w.ph; } const q = w.calm ? 9 : (w.ph - w.potAt) % POT_T; o.look = 0; o.h = 0; if (q < POT_L) { o.act = 'throw'; o.f = q < 12.6 ? Math.floor(q / 12.6 * 45) : q < 13 ? 45 : q < 13.3 ? 46 : 47; } else { o.act = 'lift'; o.f = Math.floor((q - POT_L) * 1.5) % 2; o.x = String(cupOf(w.now())); } o.top = [-22, -34, 22, -14]; }   // 拉坏機：泥和手不被機身擋住
+    if (w.seat && w.seat.kt && w.sit) KT().frame(w, o); else if (w.ktY) w.ktY = 0;   // 被爐
     if (w.seat && w.seat.stand) o.sit = false;   // 站櫃台
     if (w.seat && w.seat.one) o.bagLow = 1;   // 單人椅旁邊沒有椅面：放身旁的包包改放腳邊，不要浮在空中
     const own = w.seat || w.bed; if (own && own.own) o.fk = own.id; if (own) o.fid = own.fid;
@@ -323,7 +329,7 @@
     return o;
   }
   // 點一下：回要講的那句（泡泡由網頁畫）；3 秒內走路、站著的會停下來揮手
-  function talk(w) { if (w.seat && (w.seat.stand || w.seat.say) && w.sit && !w.guest && !w.visit) { const L = SHOPS[w.seat.say] || SHOP; w.sayT = 3; w.said = true; w.shopN = ((w.shopN == null ? -1 : w.shopN) + 1) % L.length; return L[w.shopN]; }
+  function talk(w) { if (w.seat && w.seat.kt && w.sit) return KT().say(w); if (w.seat && (w.seat.stand || w.seat.say) && w.sit && !w.guest && !w.visit) { const L = SHOPS[w.seat.say] || SHOP; w.sayT = 3; w.said = true; w.shopN = ((w.shopN == null ? -1 : w.shopN) + 1) % L.length; return L[w.shopN]; }
     if (w.seat && w.seat.pot && w.sit) { w.sayT = 3; w.said = true; if (frameOf(w).act === 'lift') return CUP[cupOf(w.now())]; w.potN = ((w.potN == null ? -1 : w.potN) + 1) % POT.length; return POT[w.potN]; }   // 拉坏機
     const o = tap(w.st, { now: w.now(), visit: w.visit, who: w.who, wear: w.wear, guest: w.guest, mood: w.mood, look: w.look, cny: w.cny }); w.sayT = 3; w.said = true; if (o.act === 'wave' && !w.path.length && !w.mv) { w.act = w.hail || 'wave'; w.T = 0; w.secs = 3; if (w.dir > 1) w.dir = w.dir === 2 ? 1 : 0; } return o.say; }
   // ================= 作客：兩個人（2026-12-25，開關 VISITME_ON）=================
@@ -400,6 +406,9 @@
       D.solo -= dt; if (D.solo <= 0 && !D.talk && g.said && !g.seat && !(g.sayT > 0) && !g.mv) { if (g.path.length) return; const first = !D.said1 && g.mood === 'alone'; D.said1 = true; D.solo = 26 + rnd() * 18; say(g, line(g.st, g.mood, { guest: true, cny: g.cny })); if (first) { g.act = g.hail; g.T = 0; g.secs = 2.2; if (g.dir > 1) g.dir = g.dir === 2 ? 1 : 0; } }
       return; }
     if (!g) return; const both = atDuty(h) && atDuty(g);
+    const inK = w => w.seat && w.seat.kt && w.sit && !w.mv;
+    if (!D.greeted && inK(h) && !D.kind) { if (g.path.length || D.t < 1.5) return; D.greeted = true; if (h.duty) h.duty = null; speak(D, 'kotaHi', rnd); return; }   // 島主在被爐裡：不站起來
+    if (inK(h) && inK(g)) { if (!D.talk && (D.cool -= dt) <= 0) { D.cool = 26 + rnd() * 16; speak(D, 'kota', rnd); } return; }
     if (!D.greeted) {   // 進門：客人走進來，島主轉過去；走近一點，互相揮手
       if (!D.kind) { D.kind = 'greet'; D.ph = 0; D.t = 0; }
       if (D.ph === 0) { [h, g].forEach(w => { if (!w.duty && rests(w) && !w.act && !w.seat && !w.hold) w.duty = { wait: 1 }; }); D.want = !(h.duty && g.duty); if (h.duty) face2(h, g);   // 坐著的、在忙的先站起來
@@ -447,6 +456,6 @@
   // 泡泡裡的字：放不下時只在逗號、句號後面換行，| 是先從這裡換
   const wrap = t => { const b = q => `<span style="display:inline-block">${q}</span>`; return t.split('|').map(p => b((p.match(/[^，。]+[，。]*/g) || [p]).map(b).join(''))).join(''); };
 
-  const kit = { ck, mine, reach, near, pathOf, send, glide, center, over, freeFor, chatSpots, speak, line, petOk, petSpot, act, seatsOf, pairOf, fail, claim };   // 給 xiaodao-guest.js 用
+  const kit = { exit, ck, mine, reach, near, pathOf, send, glide, center, over, freeFor, chatSpots, speak, line, petOk, petSpot, act, seatsOf, pairOf, fail, claim };   // 給 xiaodao-guest.js 用
   root.XiaodaoMe = { kit, goSit, CNY, cnyDay, cnyOf, gongDay, visitors, hostRoom, GUEST, TALKS, PAIRS, wrap, SAY, JOBSAY, SLEEP, PAJAMA, SEATS, BEDS, PLANTS, enter, next, tap, line, linesOf, mirror, canSleep, sleepWear, hourOf, rich, hatted, spotsOf, fronts, walker, leave, petH, tick, frameOf, talk, face };
 })(typeof window !== 'undefined' ? window : globalThis);

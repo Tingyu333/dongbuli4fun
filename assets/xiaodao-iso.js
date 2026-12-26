@@ -1858,7 +1858,26 @@
     ['..wwwwww...', '.wkkkkkkw..', '.wkkkkkkw..', '.cwwwwwwddd', '.wccccccd.d', 'wcdkkccd..d', 'wcdkkkcd..d', '.wcbkcccdd.', '.wcbcccd...', '..wcccccd..', '...ddddd...']];                    // 破一個洞，洞口往下滴水
   const cupPal = n => { const c = ['#a9b6a0', '#c98a6a', '#e6dcc8', '#7d8a90', '#d2b27a', '#8c8a80'][n]; return { w: sh(c, .36), c, d: sh(c, -.24), k: '#4f4338', g: ['#e9e2d2', '#8f4f36', '#8a9680', '#dfd8c9', '#8a6a3c', '#c9a27c'][n], b: '#8fd0f0' }; };
   const cupPx = (put, x, y, n) => { const R = CUPS[n], on = (i, j) => R[j] && R[j][i] && R[j][i] !== '.', X0 = x - (R[0].length >> 1), Y0 = y - R.length + 1, ol = sh(cupPal(n).d, -.42); R.forEach((q, j) => [...q].forEach((h, i) => { if (h !== '.') [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b]) => { if (!on(i + a, j + b)) put(X0 + i + a, Y0 + j + b, ol); }); })); hmS(put, x, y, R, cupPal(n)); };
+  // 被爐：棉被、坐墊、桌子的顏色；棉被的花樣 a 沿著邊、s 從桌邊往下數第幾顆（人縮進去時蓋在身上的那一塊也用這個，xiaodao-kotatsu.js）
+  const KT_PAL = [{ q: '#46607f', q2: '#e8dfc9', q3: '#34496a', hem: '#e2d8c2', zab: '#c9a24e', w: '#8f6244' }, { q: '#b5604f', q2: '#ecd9bd', q3: '#8f4238', hem: '#ecdcc2', zab: '#5f7d86', w: '#b98a58' }, { q: '#8c9c68', q2: '#f7f1df', q3: '#e2b34c', hem: '#efe6cd', zab: '#c07a5e', w: '#7a5440' }], ktPal = c => KT_PAL[c] || KT_PAL[0];
+  function ktQuilt(c, a, s) { const K = ktPal(c), m = (p, n) => ((p % n) + n) % n;
+    if (c === 0) { const r = m(s, 6), k = m(a - (m(Math.floor(s / 6), 2) ? 3 : 0), 6); return r === 2 && k >= 1 && k <= 3 || k === 2 && r >= 1 && r <= 3 ? K.q2 : K.q; }
+    if (c === 1) { const p = m(a, 8), r = m(s, 8), A = p < 2, B = r < 2; return p === 5 || r === 5 ? sh(K.q2, p === 5 && r === 5 ? .1 : -.08) : A && B ? K.q3 : A || B ? mixC(K.q, K.q3) : K.q; }
+    const r = m(s, 7), k = m(a - (m(Math.floor(s / 7), 2) ? 4 : 0), 8); return r === 2 && k === 2 ? K.q3 : Math.abs(r - 2) + Math.abs(k - 2) === 1 ? K.q2 : r === 5 && k === 6 ? sh(K.q, .22) : K.q; }
+  // 一籃橘子：藤編的淺籃子，三顆在下、兩顆在上，最上面那顆帶一片葉子；(x, y) 是籃底正中間
+  const KT_ORANGE = ['......gg.....', '.....oOg.....', '...oOooooo...', '..ooooOoooo..', '.oOooooOoood.', 'boooodooooodb', 'bbbbbbbbbbbbB', '.bcbcbcbcbcB.', '..bBbBbBbBB..'];
+  function ktBasket(put, x, y) { const L = { o: '#f0963a', O: '#ffc27a', d: '#d0742a', g: '#6d9a4a', b: '#c99a62', c: '#a87a48', B: '#8f6539' }; KT_ORANGE.forEach((r, j) => [...r].forEach((h, i) => { if (h !== '.') put(x - 6 + i, y - 8 + j, L[h]); })); }
   const HM = {
+    // ===== 被爐（2026-12-26，kt1，還沒上線）=====
+    // 四個坐墊、一床棉被（中間高、往外斜下來鋪在地上）、矮桌、一籃橘子。棉被一格一格由後往前畫：(u, v) 離桌子多遠就多低
+    kt1: (sw, c) => [{ bb: [0, 0, 2, 2, 0, 16], dr: (put, P) => { const K = ktPal(c), O = P(0, 0, 0), up = q => q[1] - O[1];
+      const zab = (u, v) => { const S = []; for (let a = -4.5; a <= 4.5; a += .5) for (let b = -4.5; b <= 4.5; b += .5) if (Math.abs(a) + Math.abs(b) < 8.2) S.push([u + a / 12, v + b / 12, Math.max(Math.abs(a), Math.abs(b)), a, b]); S.sort((p, q) => up(P(p[0], p[1], 0)) - up(P(q[0], q[1], 0))); S.forEach(([x, y, d, a, b]) => { const p = P(x, y, 0).map(Math.floor); put(p[0], p[1], sh(K.zab, -.24)); put(p[0], p[1] - 1, sh(K.zab, -.1)); put(p[0], p[1] - 2, Math.hypot(a, b) < .9 ? sh(K.zab, -.2) : d > 4 ? sh(K.zab, .16) : K.zab); }); };
+      [[1, .22], [.22, 1], [1.78, 1], [1, 1.78]].sort((p, q) => up(P(...p, 0)) - up(P(...q, 0))).forEach(q => zab(...q));
+      const ctr = P(1, 1, 0), S = [], T0 = .42, T1 = 1.58, E = .15; for (let i = 0; i <= 80; i++) for (let j = 0; j <= 80; j++) { const u = E + (2 - E * 2) * i / 80, v = E + (2 - E * 2) * j / 80, du = Math.max(T0 - u, u - T1, 0), dv = Math.max(T0 - v, v - T1, 0), d = Math.hypot(du, dv); if (d > .28) continue; S.push([u, v, d, du, dv]); }
+      S.map(q => [q, up(P(q[0], q[1], 0))]).sort((p, q) => p[1] - q[1]).forEach(([[u, v, d, du, dv]]) => { const t = d / .28, z = 1.2 + 6 * Math.pow(1 - t, 1.5) - (t > .9 ? .7 : 0), g = P(u, v, 0), top = P(u, v, z), side = du > dv, near = side ? P(u > 1 ? 2 : 0, 1, 0)[1] > P(1, 1, 0)[1] : P(1, v > 1 ? 2 : 0, 0)[1] > P(1, 1, 0)[1], right = side ? P(u > 1 ? 2 : 0, 1, 0)[0] > P(1, 1, 0)[0] : P(1, v > 1 ? 2 : 0, 0)[0] > P(1, 1, 0)[0];
+        const x = Math.floor(top[0]), y0 = Math.floor(top[1]), y1 = Math.floor(g[1]), cx = x - Math.floor(ctr[0]), at = y => ktQuilt(c, cx + (cx < 0 ? 2 : -1) + 30, Math.floor(y - ctr[1] - (T1 - 1) * 12 + Math.abs(cx + .5) / 2 + 6.5)), col = d <= 0 ? K.q : t > .87 ? K.hem : at(y0), f = d <= 0 ? 0 : near ? right ? -.13 : t < .3 ? .1 : 0 : .08; put(x, y0, f ? sh(col, f) : col); for (let y = y0 + 1; y <= y1; y++) put(x, y, t > .87 ? sh(K.hem, -.2) : sh(at(y), right ? -.2 : -.06)); });
+      hmBox(put, P, [.42, .42, 1.58, 1.58, 7, 9], (f, a, j, R) => { if (f !== 't') return j ? sh(K.w, .06) : sh(K.w, -.22); const n = 13; if (a === 0 || j === 0 || a >= n || j >= n) return sh(K.w, .24); return (a * 5 + (j >> 2) * 7) % 11 === 0 ? sh(K.w, .04) : sh(K.w, .13); });
+      const [x, y] = P(1, 1, 9).map(Math.floor); ktBasket(put, x, y + 3); } }],
     // ===== 陶藝工作室（2026-12-26，cer1～cer14，還沒上線）=====
     // 拉坏機（2×1）：左邊一張矮圓凳，右邊機身、一圈接泥水的大圓盆、中間轉盤；盆邊一塊海綿。泥在 ANIMF 裡動：第 0～47 張長高又歪掉，48～51 張是空轉盤（小人坐著捏的時候，泥由小人那邊畫）。第 1000 張：只畫機身這半邊
     cer1: (sw, c, fr) => { const d = sh(sw, -.2), l = sh(sw, .24), only = fr > 999, f0 = only ? fr === 1001 ? 60 : 0 : fr, stool = { bb: [.18, .18, .82, .82, 0, 11], dr: (put, P) => { const [x, y] = P(.46, .5, 0).map(Math.round), T = '#a58564';
@@ -6905,6 +6924,7 @@
         (TR_OV[k] || []).forEach(([o, u0, v0, u1, v1, z0, z1]) => parts.push({ t: 'fn', u0, v0, u1, v1, z0, z1, u: (u0 + u1) / 2, v: (v0 + v1) / 2, z: 0, draw: (x, a, b2, n2, P) => hmFront(x, P, k, c, 1000 + o) }));
         break;
       }
+      case 'kt1': { let at = null; parts.push({ t: 'fn', nf: true, u0: .06, v0: .06, u1: W - .06, v1: H - .06, z0: 0, z1: 9, u: W / 2, v: H / 2, z: 0, hit: hitR(.1, .1, W - .1, H - .1, 9), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const p = at(W / 2, H / 2, 4); glowOn(x, p[0], p[1] + 4, 40, '255,176,96', .42, true); glowOn(x, p[0], p[1] - 6, 18, '255,214,150', .22, true); } }); break; }   // 被爐（2026-12-26）：晚上被子裡透出一點暖光
       case 'tr14': parts.push({ t: 'fn', u0: 0, v0: 0, u1: W, v1: H, z0: 0, z1: .6, u: W / 2, v: H / 2, z: 0, hit: P => [P(0, 0, 0), P(4, 0, 0), P(4, 3, 0), P(0, 3, 0)], draw: (x, a, b2, n2, P) => rugDraw(x, P, 4, 3, trRug(f.colors[c].sw, c), sh(f.colors[c].sw, -.34)) }); break;
       case 'hs14': {   // 腰果地毯（4×3，地板層）：一顆腰果的形狀，三顆寬的滾邊，裡面小圓圈和小叉叉
         parts.push({ t: 'fn', u0: 0, v0: 0, u1: W, v1: H, z0: 0, z1: .6, u: W / 2, v: H / 2, z: 0, hit: P => [P(.3, .4, 0), P(3.7, .4, 0), P(3.9, 2.4, 0), P(2, 2.2, 0), P(.1, 2.6, 0)], draw: (x, a, b2, n2, P) => { const col = hsBeanC(f.colors[c].sw, c), O = P(0, 0, 0), U = P(1, 0, 0), V = P(0, 1, 0), ax = U[0] - O[0], ay = U[1] - O[1], bx = V[0] - O[0], by = V[1] - O[1], D = ax * by - ay * bx, C = [P(0, 0, 0), P(4, 0, 0), P(0, 3, 0), P(4, 3, 0)], xs = C.map(q => q[0]), ys = C.map(q => q[1]), edge = c === 2 ? '#6d4a38' : '#b9ad94';
@@ -7199,7 +7219,7 @@
   SHADOW.gm1 = [.02, 1.05, 2.98, 1.95];   // 柑仔店櫃台：後面那一排是空的，給人站
   SHADOW.gm12 = [.2, .35, 1.8, .65];
   Object.assign(SHADOW, { hs2: [.06, .4, .94, 1.95], hs4: [.1, .1, .9, .92], hs5: [.1, .1, .9, .9], hs1: [.02, .05, 3.98, .9], hs3: [.06, .06, .94, 2.8], hs6: [.05, .15, 2.95, .92], hs8: [.08, .15, .92, .92], hs9: [.05, .05, .95, .95], hs11: [.02, 1.05, 2.98, 1.95] }); SH_ROUND.hs5 = SH_ROUND.hs9 = 1;   // 家庭美髮：玻璃磚櫃台後面那一排是空的
-  Object.assign(SHADOW, { tr1: [.2, .4, 3.85, 2.85], tr2: [[.04, .04, .95, 1.96], [2.05, .04, 2.96, 1.96]], tr3: [.05, .1, 2.95, .9], tr5: [.4, .42, 2.6, .58], tr6: [[0, .05, .42, .95], [1.58, .05, 2, .95]], tr8: [[.2, .3, .65, .7], [1.36, .3, 1.8, .7]], tr9: [.28, .36, .72, .64], tr12: [.1, .3, 2.9, .85] }); SH_ROUND.tr9 = 1;   // 末班車：掛天花板的在正下方淡淡一圈
+  Object.assign(SHADOW, { kt1: [.2, .2, 1.8, 1.8], tr1: [.2, .4, 3.85, 2.85], tr2: [[.04, .04, .95, 1.96], [2.05, .04, 2.96, 1.96]], tr3: [.05, .1, 2.95, .9], tr5: [.4, .42, 2.6, .58], tr6: [[0, .05, .42, .95], [1.58, .05, 2, .95]], tr8: [[.2, .3, .65, .7], [1.36, .3, 1.8, .7]], tr9: [.28, .36, .72, .64], tr12: [.1, .3, 2.9, .85] }); SH_ROUND.tr9 = 1;   // 末班車：掛天花板的在正下方淡淡一圈
   SHADOW.hm18 = [.5, .36, 2.56, .64]; SH_ROUND.hm18 = 1;   // 天花板曬衣桿：衣服正下方一條影子，才看得出是吊著的
   const shadowRects = k => { const s0 = SHADOW[k]; return s0 ? (Array.isArray(s0[0]) ? s0 : [s0]) : null; };   // L 型沙發（後 20 件審稿：整個 5×4 的影子連缺角也有）分兩塊   // 餐桌（第三輪：四角是空的，整格的影子像墊了一塊地毯）只在桌子下面
   // 展示櫃裡的藏品小圖：不要底下的台座（櫃子有層板），只取東西本身的範圍，面積平均縮到 10 格高以內，
@@ -9042,6 +9062,7 @@
         const put = (x1, y1, col) => { if (x1 < 0 || y1 < 0 || x1 >= W || y1 >= H) return; const id = ids[y1 * W + x1], bx = id && boxes[id]; if (bx && (bx === 'front' || behind(sb, bx))) return; g.fillStyle = col; g.fillRect((x1 - R0[0]) * z, (y1 - R0[1]) * z, z, z); };
         sh.rug.concat(sh.px).forEach(([u, v, col]) => put(a + u, b + v, night ? nightC(col) : col)); staffAnim.mat = { r: R0, none, has, off: true, hide: sh.hide }; }
       (koiAnim ? koiAnim.multi || [koiAnim] : []).forEach(q => { if (q.idle) q.busy = () => (staffAnim.me || []).some(w => w.seat && w.seat.fid === q.fid && w.seat.pot && w.sit); });   // 有小人坐著捏：盤子上的泥由小人那邊畫
+      if (opt.kota && root.XiaodaoKotatsu) { staffAnim.kt = root.XiaodaoKotatsu.join(staffAnim, { placed, grid, keep: opt.staffKeep, now: opt.kota.now, calm: opt.kota.calm, fresh: opt.kota.fresh }); if (staffAnim.kt) staffAnim.kt.calm = !!opt.kota.calm; }   // 被爐（2026-12-26）：雇員來收杯子也坐進去
       staffAnim.frame = (ctx, t, mid) => staffFrame(staffAnim, ctx, t, mid); staffAnim.hit = (px, py) => staffHit(staffAnim, px, py);
     }
     // 靜止的一張（存圖，2026-12-23）：給了 pets 就把寵物坐著、睡著畫上去；擺放中（有 see、ghost、hide、sel、group）不畫，petsStill 給 true／false 就照它。跟走動同一張遮擋表，這一次雇員也算進去
@@ -9170,34 +9191,35 @@
   // 雇員走動一格（動畫迴圈呼叫，t 是秒）：上一張、這一張的範圍先貼回沒有雇員的原圖，mid()（錦鯉）畫完，再把雇員那一層貼上去
   // 雇員畫在一倍的小畫布（ImageData）：每一顆看底下最上面那件家具在不在他前面（behind），在前面就不畫那一顆
   const pkd = new WeakMap(), packed = (px, night) => { let o = pkd.get(px); if (!o) { o = {}; pkd.set(px, o); } const kk = night ? 'n' : 'd'; if (!o[kk]) o[kk] = Uint32Array.from(px, ([, , col, glow]) => pack(night && !glow ? nightC(col) + col.slice(7) : col)); return o[kk]; };   // 每張圖的顏色先換好（晚上的調暗也先算好）
+  const warmed = new WeakMap(), packedWarm = px => { let o = warmed.get(px); if (!o) warmed.set(px, o = Uint32Array.from(px, ([, , c]) => pack(lerpC(nightC(c), c, .34)))); return o; };   // 坐在被爐裡的人：晚上被暖光照著，不要全暗
   const pk = new Map(), pack = c => { let v = pk.get(c); if (v == null) { const a = hex(c); v = ((c.length > 7 ? parseInt(c.slice(7, 9), 16) : 255) << 24 | a[2] << 16 | a[1] << 8 | a[0]) >>> 0; pk.set(c, v); } return v; };
   const SHADOW_PX = (() => { const o = []; for (let v = -2; v <= 2; v++) for (let u = -6; u <= 6; u++) if (u * u / 36 + v * v / 5 <= 1) o.push([u, v]); return o; })(), SHADOW_C = (51 << 24 | 18 << 16 | 28 << 8 | 40) >>> 0;
   // 畫自己的小人：站、走照一般的前後；躺在床上、坐在連著桌子的（或背對鏡頭的）椅子上，那一件只有擋在前面的零件（床頭板、書桌、椅背）蓋得到他
   function mePaint(A, w, a, b) {
-    const { W, H, ids, boxes, buf } = A, o = w.photo || root.XiaodaoMe.frameOf(w), z0 = w.z || 0, fr = o.fk && A.front && A.front.get(o.fk), sb = { x0: w.i - .3, x1: w.i + .3, y0: w.j - .3, y1: w.j + .3, z0, z1: z0 + (w.bed ? 12 : 30) }, memo = new Map();
+    const { W, H, ids, boxes, buf } = A, o = w.photo || (w.ktIn ? root.XiaodaoKotatsu.staffFrame(w, A.night, A.kt && A.kt.calm) : root.XiaodaoMe.frameOf(w)), z0 = w.z || 0, fr = o.fk && A.front && A.front.get(o.fk), sb = { x0: w.i - .3, x1: w.i + .3, y0: w.j - .3, y1: w.j + .3, z0, z1: z0 + (w.bed ? 12 : 30) }, memo = new Map();
     const rim = w.nest && w.nest.use === 'box' ? Math.round(A.iso(w.nest.i, w.nest.j, 0)[1]) - 9 : 1e9;   // 坐紙箱：箱口以下、箱子外面的都不畫（腳才不會從箱子旁邊跑出來）
     const hid = n => { const id = ids[n]; if (n / W >= rim && !(id && (boxes[id] || {}).fid === o.fid)) return true; if (!id) return false; const bx = boxes[id]; if (o.fk && bx && bx.fid === o.fid) { if (o.top) { const u = n % W - a, v = Math.floor(n / W) - b; if (u >= o.top[0] && u <= o.top[2] && v >= o.top[1] && v <= o.top[3]) return false; } return !!(fr && fr.has(n)); } let v = memo.get(id); if (v == null) { v = bx === 'front' || !!(bx && behind(sb, bx)); memo.set(id, v); } return v; };
     const dot = (X1, Y1, c, up) => { if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (up && (boxes[ids[n]] || {}).fid === o.fid ? 0 : hid(n)) return; const al = c >>> 24, q0 = buf[n]; if (al === 255 || !q0) { buf[n] = c; return; }   // 半透明的疊在已經畫好的人、寵物上面：混一下
       const m = k => Math.round(((c >> k & 255) * al + (q0 >> k & 255) * (255 - al)) / 255); buf[n] = (Math.max(q0 >>> 24, al) << 24 | m(16) << 16 | m(8) << 8 | m(0)) >>> 0; };
-    if (!w.bed && !w.nest) SHADOW_PX.forEach(([u, v]) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (!buf[n] && !hid(n)) buf[n] = SHADOW_C; });
-    const px = root.XiaodaoAvatar.pixels(w.who, o.wear, o), pc = packed(px, A.night && !(w.seat && w.seat.tuck)); for (let k = 0; k < px.length; k++) dot(a + px[k][0], b + px[k][1], pc[k], px[k][4]);
+    if (!w.bed && !w.nest && !o.px) SHADOW_PX.forEach(([u, v]) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (!buf[n] && !hid(n)) buf[n] = SHADOW_C; });
+    const px = o.px || root.XiaodaoAvatar.pixels(w.who, o.wear, o), pc = o.px && A.night ? packedWarm(px) : packed(px, A.night && !(w.seat && w.seat.tuck)); for (let k = 0; k < px.length; k++) dot(a + px[k][0], b + px[k][1], pc[k], px[k][4]);
     if (o.zb) { const put = (X1, Y1, c) => { if (X1 >= 0 && Y1 >= 0 && X1 < W && Y1 < H) buf[Y1 * W + X1] = c; }; o.zz.forEach(([ox, oy]) => { const G = ['#####', '...#.', '..#..', '.#...', '#####'], on = (u, v) => (G[v] || '')[u] === '#'; for (let v = -1; v < 6; v++) for (let u = -1; u < 6; u++) { if (on(u, v)) put(a + ox + u, b + oy + v, pack('#ffffff')); else if (on(u - 1, v) || on(u + 1, v) || on(u, v - 1) || on(u, v + 1)) put(a + ox + u, b + oy + v, pack('#5d6480')); } }); }
     else o.zz.forEach(([ox, oy]) => root.XiaodaoStaff.ZZ.forEach(([u, v]) => { const X1 = a + ox + u, Y1 = b + oy + v; if (X1 >= 0 && Y1 >= 0 && X1 < W && Y1 < H) buf[Y1 * W + X1] = pack('#e8ecf6'); }));   // 睡著、打哈欠：頭上飄 z
   }
   function staffFrame(A, ctx, t, mid) {
     const S = root.XiaodaoStaff, dt = A.last == null ? 0 : Math.max(0, Math.min(.25, t - A.last)); A.last = t;
-    const go = !A.still; if (go) A.walkers.forEach(w => S.tick(w, dt));   // still：拍照的時候大家停在原地（xiaodao-photo.js）
+    const go = !A.still; if (go && A.kt) A.kt.tick(dt); if (go) A.walkers.forEach(w => { if (!(w.kt && A.kt && A.kt.step(w, dt))) S.tick(w, dt); });   // still：拍照的時候大家停在原地（xiaodao-photo.js）
     const PT = root.XiaodaoPets, pets = A.pets || [], more = pets.concat(A.stills || []); if (go) pets.forEach(w => PT.tick(w, dt)); (A.stills || []).forEach(w => { w.ph += dt; });
     if (go) (A.me || []).forEach(w => root.XiaodaoMe.tick(w, dt));
     const { W, H, z, ids, boxes, buf } = A, me = A.me || [], list = A.walkers.concat(more, me, A.props || []).map(w => { const [a, b] = A.iso(w.i, w.j, w.pet || w.still || w.me || w.prop ? (w.z || 0) + (w.me && w.sit && w.seat && w.seat.dz || 0) : w.seat ? S.SEAT_Z : 0); return { w, a: Math.round(a), b: Math.round(b) }; }).sort((p, q) => (p.w.i + p.w.j + (p.w.over || 0)) - (q.w.i + q.w.j + (q.w.over || 0)));   // over：摸貓狗的時候人排在牠後面畫，手才會在牠身上
     const clip = ([x0, y0, ww, hh]) => { const a0 = Math.max(0, x0), b0 = Math.max(0, y0), a1 = Math.min(W, x0 + ww), b1 = Math.min(H, y0 + hh); return a1 > a0 && b1 > b0 ? [a0, b0, a1 - a0, b1 - b0] : null; };
-    const cur = list.map(({ w, a, b }) => clip(w.prop ? [a - (w.r || 12), b - (w.top || 20), (w.r || 12) * 2 + 1, (w.top || 20) + 10] : w.still ? (w.t.key === 'pet1' ? [a - 8, b - 12, 23, 18] : [a, b - 27, 7, 8]) : w.pet ? (w.under ? [a - 16, b - 24, 32, 36] : [a - 14, b - 24, 28, 28]) : w.me ? (w.photo || w.nest ? [a - 40, b - 66, 80, w.nest ? 82 : 74] : w.bed ? [a - 48, b - 32, 96, 64] : [a - 20, b - 52, 40, 58]) : w.day ? [a - 17, b - 42, 34, 46] : w.pose === 'yawn' ? [a - 9, b - 48, 22, 52] : [a - 9, b - 36, 19, 40])).filter(Boolean);   // 打哈欠的往上多留飄 z 的地方
+    const cur = list.map(({ w, a, b }) => clip(w.prop ? [a - (w.r || 12), b - (w.top || 20), (w.r || 12) * 2 + 1, (w.top || 20) + 10] : w.still ? (w.t.key === 'pet1' ? [a - 8, b - 12, 23, 18] : [a, b - 27, 7, 8]) : w.pet ? (w.spot && w.spot.use === 'kota' ? [a - 16, b - 34, 50, 40] : w.under ? [a - 16, b - 24, 32, 36] : [a - 14, b - 24, 28, 28]) : w.me || w.ktIn ? (w.photo || w.nest ? [a - 40, b - 66, 80, w.nest ? 82 : 74] : w.bed ? [a - 48, b - 32, 96, 64] : [a - 20, b - 52, 40, 58]) : w.day ? [a - 17, b - 42, 34, 46] : w.pose === 'yawn' ? [a - 9, b - 48, 22, 52] : [a - 9, b - 36, 19, 40])).filter(Boolean);   // 打哈欠的往上多留飄 z 的地方
     (A.fans || []).forEach(f => { const off = me.some(w => w.bed && w.bed.fid === f.fid); if (off === f.off) return; f.off = off; A.base.getContext('2d').drawImage(off ? f.none : f.has, f.r[0] * z, f.r[1] * z); A.prev.push(f.r); });   // 躺上竹床、起床：換掉那一塊底圖
     if (A.mat) { const m = A.mat, off = m.hide(); if (off !== m.off) { m.off = off; A.base.getContext('2d').drawImage(off ? m.none : m.has, m.r[0] * z, m.r[1] * z); A.prev.push(clip(m.r)); } }   // 脫鞋、穿鞋
     A.prev.forEach(([x0, y0, ww, hh]) => { for (let yy = y0; yy < y0 + hh; yy++) buf.fill(0, yy * W + x0, yy * W + x0 + ww); });
     list.forEach(({ w, a, b }) => {
       if (w.prop) { const sb = { x0: w.i - .3, x1: w.i + .3, y0: w.j - .3, y1: w.j + .3, z0: 0, z1: 30 }; w.px().forEach(([u, v, col]) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1, id = ids[n], bx = id && boxes[id]; if (!bx || bx !== 'front' && !behind(sb, bx)) buf[n] = typeof col === 'number' ? col : pack(A.night ? nightC(col) : col); }); return; }   // 監視器（xiaodao-cctv.js，2026-12-26）：掃地機、拖鞋這些會動的東西
-      if (w.me) { mePaint(A, w, a, b); return; }
+      if (w.me || w.ktIn) { mePaint(A, w, a, b); return; }
       if (w.pet || w.still) { petPaint(A, PT, w, a, b); return; }
       const zs = w.seat ? S.SEAT_Z : 0, sb = { x0: w.i - .3, x1: w.i + .3, y0: w.j - .3, y1: w.j + .3, z0: zs, z1: zs + 30 }, memo = new Map();
       const hid = n => { const id = ids[n]; if (!id) return false; let v = memo.get(id); if (v == null) { const bx = boxes[id];
@@ -9209,7 +9231,7 @@
       [[fo.zz, 2, 38], [fo.zz2, 5, 33]].forEach(([zz, ox, oy]) => { if (zz != null) S.ZZ.forEach(([u, v]) => { const X1 = a + ox + u + (zz >> 2), Y1 = b - oy - zz + v; if (X1 >= 0 && Y1 >= 0 && X1 < W && Y1 < H) buf[Y1 * W + X1] = pack('#e8ecf6'); }); });   // 打哈欠：頭上連續飄兩個白色 z（4 × 4）
     });
     list.forEach(({ w, a, b }) => { if (w.act === 'paw' && w.md && w.md.by) petPaint(A, PT, w, a, b, true); });
-    A.shown = list.filter(o => !o.w.still && !o.w.prop).map(o => Object.assign(o, { hx: o.a, hy: o.b - (o.w.pet ? 20 : o.w.me && (o.w.bed || o.w.nest && o.w.nest.use !== 'box') ? 16 : 36) }));
+    A.shown = list.filter(o => !o.w.still && !o.w.prop).map(o => Object.assign(o, { hx: o.a, hy: o.b - (o.w.pet ? 20 : o.w.me && (o.w.bed || o.w.nest && o.w.nest.use !== 'box') ? 16 : o.w.ktY ? o.w.ktY + 3 : 36) }));
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false;
     const rects = A.prev.concat(cur); rects.forEach(([x0, y0, ww, hh]) => ctx.drawImage(A.base, x0 * z, y0 * z, ww * z, hh * z, x0 * z, y0 * z, ww * z, hh * z));
     if (mid) mid();
@@ -9224,8 +9246,8 @@
     const { W, H, ids, boxes, buf } = A, z0 = w.z, sb = { x0: w.i - .25, x1: w.i + .25, y0: w.j - .25, y1: w.j + .25, z0, z1: z0 + 14 }, memo = new Map(), G = w.spot && w.spot.kind === 'gear' ? w.spot : null, in0 = !G || !G.box || !w.move || w.i > G.box[0] + .08 && w.i < G.box[2] - .08 && w.j > G.box[1] + .08 && w.j < G.box[3] - .08, own = w.still ? w.t.id : w.spot && in0 ? w.spot.fid : null, fr = G && A.front && G.fk && in0 ? A.front.get(G.fid) : !A.front ? null : w.still ? A.front.get(own + ':cat') : w.spot && w.spot.kind === 'plat' && !w.move ? A.front.get(w.spot.nap ? w.spot.id : own) : null;
     const boxY = G && G.use === 'box' && in0 && w.z < 6 ? Math.round(A.iso(G.i, G.j, 0)[1]) - 9 : 1e9;   // 紙箱：箱口以下、箱子外面的都不畫（尾巴才不會從箱底漏出來）
     const hid = n => { const id = ids[n]; if (n / W >= boxY && !(id && (boxes[id] || {}).fid === own)) return true; if (!id) return false; const bx = boxes[id]; if (own && bx && bx.fid === own) return !!(fr && fr.has(n)); let v = memo.get(id); if (v == null) { v = bx === 'front' || !!(bx && behind(sb, bx)); memo.set(id, v); } return v; };
-    const fo = w.still ? null : PT.frameOf(w, a), px = w.still ? stillPixels(w.t.key, w.t.c, PT.stillFrame(w)) : PT.pixels(w.key, fo), pc = packed(px, A.night), up = fo && fo.up || 0; let rise = fo && fo.rise || 0;
-    const ex = !w.still && !over && root.XiaodaoPetuse ? root.XiaodaoPetuse.extra(w, fo, A.iso, a, b) : [], exDraw = () => { if (!ex.length) return; const c = packed(ex, A.night && !ex.lit); ex.forEach(([u, v], k) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (ex.over ? !ids[n] || (boxes[ids[n]] || {}).fid === (ex.fid || own) : !hid(n)) buf[n] = c[k]; }); };   // 寵物用品（2026-12-26）：叼著的球、嘴邊的草、晃動的門簾
+    const fo = w.still ? null : PT.frameOf(w, a), px = w.still ? stillPixels(w.t.key, w.t.c, PT.stillFrame(w)) : PT.pixels(w.key, fo), kota = A.night && w.act === 'kota', pc = kota ? packedWarm(px) : packed(px, A.night), up = fo && fo.up || 0; let rise = fo && fo.rise || 0;
+    const ex = !w.still && !over && root.XiaodaoPetuse ? root.XiaodaoPetuse.extra(w, fo, A.iso, a, b) : [], exDraw = () => { if (!ex.length) return; const c = kota ? packedWarm(ex) : packed(ex, A.night && !ex.lit); ex.forEach(([u, v], k) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (ex.over ? !ids[n] || (boxes[ids[n]] || {}).fid === (ex.fid || own) : !hid(n)) buf[n] = c[k]; }); };   // 寵物用品（2026-12-26）：叼著的球、嘴邊的草、晃動的門簾
     if (w.under) w.under.forEach(([u, v, col]) => { const X1 = a + u, Y1 = b + 3 + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (!hid(n)) buf[n] = pack(A.night ? nightC(col) : col); });   // 合照：貓坐的紅坐墊
     if (ex.pre) exDraw();
     if (rise > 50) return exDraw();   // 剛鑽進去：只看到黑黑的洞口
@@ -9240,7 +9262,7 @@
     if (!ex.pre) exDraw();
   }
   // 點到哪一位雇員（從前面的找起）：回 { w, a, b }（腳底在畫布上的位置，一倍）
-  function staffHit(A, px, py) { const L = (A.shown || []).slice().reverse(); return L.find(({ w, a, b }) => w.me && w.bed ? px >= a - 34 && px <= a + 34 && py >= b - 22 && py <= b + 22 && Math.abs((w.bed.dir === 0 || w.bed.dir === 2 ? -1 : 1) * (px - a) / 2 - (py - b)) < 12 : w.nest ? px >= a - 15 && px <= a + 15 && py >= b - (w.nest.use === 'box' ? 30 : 20) && py <= b + 4 : w.pet ? px >= a - 10 && px <= a + 10 && py >= b - 18 && py <= b + 3 : px >= a - 7 && px <= a + 7 && py >= b - 34 && py <= b + 2) || null; }
+  function staffHit(A, px, py) { const L = (A.shown || []).slice().reverse(); return L.find(({ w, a, b }) => w.me && w.bed ? px >= a - 34 && px <= a + 34 && py >= b - 22 && py <= b + 22 && Math.abs((w.bed.dir === 0 || w.bed.dir === 2 ? -1 : 1) * (px - a) / 2 - (py - b)) < 12 : w.nest ? px >= a - 15 && px <= a + 15 && py >= b - (w.nest.use === 'box' ? 30 : 20) && py <= b + 4 : w.pet ? px >= a - 10 && px <= a + 10 && py >= b - 18 && py <= b + 3 : px >= a - 7 && px <= a + 7 && py >= b - (w.ktY || 34) && py <= b + 2) || null; }
   // 家具小圖（商店、倉庫、擺放的托盤）：一件單獨畫，白天、正面朝左前
   const thumbCache = new Map();
   const TH_DARK = { bath2: 1, bath3: 1, pet3: 1, ot15: 1 };
@@ -9283,5 +9305,5 @@
     const res = { url: out.toDataURL(), w: out.width / 2, h: out.height / 2 }; thumbCache.set(id, res); return res;
   }
 
-  root.XiaodaoIso = { koiFast, POT: { clayPx, clayForm, cupPx, CUPS, cupPal }, load, render, koiFrame, staffFrame, staffHit, thumb, stairThumb, liftThumb, tatamiPx, tatamiGPx, stairLights, roomInfo, floorPx, paperPx, TW, TH, WH };
+  root.XiaodaoIso = { KT: { pal: ktPal, quilt: ktQuilt }, koiFast, POT: { clayPx, clayForm, cupPx, CUPS, cupPal }, load, render, koiFrame, staffFrame, staffHit, thumb, stairThumb, liftThumb, tatamiPx, tatamiGPx, stairLights, roomInfo, floorPx, paperPx, TW, TH, WH };
 })(window);

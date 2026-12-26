@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-26a，624 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-26a，626 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin","gaInvest","ginnaBook"];
@@ -3901,6 +3901,8 @@ var SALON_OPEN = false;
 function salonAllowed(lineId) { return SALON_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 var TRAIN_OPEN = false;
 function trainAllowed(lineId) { return TRAIN_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+var KOTATSU_OPEN = false;
+function kotatsuAllowed(lineId) { return KOTATSU_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 var SUMMER_OPEN = false;
 function summerAllowed(lineId) { return SUMMER_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 var UNIFORM_OPEN = false;
@@ -4001,6 +4003,7 @@ function islandAct(input) {
     { var gmShut = gamaAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].gama) R.FURN[k].closed = gmShut; }); }   // 柑仔店家具（2026-12-26）
     R.shutPottery(!potteryAllowed(g.lineId));   // 陶藝工作室（2026-12-26）
     { var slShut = salonAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].salon) R.FURN[k].closed = slShut; }); [R.FLOORS, R.PAPERS].forEach(function (L) { L.forEach(function (q) { if (q.salon) q.closed = slShut; }); }); }   // 家庭美髮（2026-12-26）
+    { var ktShut = kotatsuAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].kotatsu) R.FURN[k].closed = ktShut; }); }   // 被爐（2026-12-26）
     { var tnShut = trainAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].train) R.FURN[k].closed = tnShut; }); [R.FLOORS, R.PAPERS].forEach(function (L) { L.forEach(function (q) { if (q.train) q.closed = tnShut; }); }); }   // 末班車（2026-12-26）
     { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; R.LOOK.closed2 = hair2Allowed(g.lineId) ? 0 : 1; var suShut = mirShut || !summerAllowed(g.lineId) ? 1 : 0, wiShut = mirShut || !winterAllowed(g.lineId) ? 1 : 0; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = R.CLOTH[k].summer ? suShut : R.CLOTH[k].winter ? wiShut : mirShut; }); R.ACC_KEYS.forEach(function (k) { if (R.ACC[k].winter) R.ACC[k].closed = wiShut; }); }   // 春夏、秋冬衣服：照鏡子開了、SUMMER_OPEN（WINTER_OPEN）也開了才買得到
     { var unShut = mirrorAllowed(g.lineId) && uniformAllowed(g.lineId) ? 0 : 1; R.MIRROR_KEYS.forEach(function (k) { if (R.CLOTH[k].uniform) R.CLOTH[k].closed = unShut; }); R.ACC_KEYS.forEach(function (k) { if (R.ACC[k].uniform) R.ACC[k].closed = unShut; }); }   // 打工制服：照鏡子開了、UNIFORM_OPEN 也開了才買得到

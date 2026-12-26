@@ -52,6 +52,7 @@
       air: { cx: 7, y: 0, g: ['....EE.........', '...EiEEE.......', '....EiiEE......', '.HHHHHEBBBB....', 'HHHHHHBBBBBBB..', 'HkHHkHBBBBBBBTT', 'WnWHHBBBBBBBBTT', '.WWCCBBBBBBBB..', '.PPP...BBBBPPP.', 'PP.........PPPP'] },
       airback: { cx: 7, y: 0, g: ['....EE.........', '....EEEEE......', '.....EEEEE.....', '.HHHHHHBBBB....', 'HHHHHHBBBBBBB..', 'HHHHHHBBBBBBBTT', '.HHHHBBBBBBBBTT', '...BBBBBBBBBB..', '..PPP..BBBBPPP.', '.PP........PPPP'] },
       sleep: { cx: 6, y: 0, g: ['......BBBB...', '..EEEEEBBBB..', '.HHHiiiEEBBB.', 'HHHHHHBBBBBBB', 'eeHHeeBBBBBBT', 'WnWHHBBBBBBTT', '.WCPPPCBBPPP.'], breathe: '.....BBBBBB..' },
+      peek: { cx: 3, y: 0, g: ['.E.E...', 'EiEi...', 'EiEi...', 'EEEE...', 'HHHHHH.', 'HHHHHHH', 'HeHHeHH', 'WnWHHHH', '.WPP.PP'] },   // 從被爐裡探出頭（2026-12-26）
       up: { cx: 4, y: 0, g: ['..E.E....', '..EiEi...', '..EiEi...', '..EEEE...', '.HHHHHH..', 'HHHHHHH..', 'HkHHkHH..', 'WnWHHHH..', '.WWHHHB..', '..CCCBB..', '.PPCCBB..', '.PPCCBBB.', '..CCCBBBT', '..CBBBBTT', '.PPPPPPP.'] },
     },
   };
@@ -60,6 +61,7 @@
   const top = (x, y, w) => [...Array(w)].map((_, c) => [x + c, y, 'H']);
   const LOP = { stand: { rm: 1, add: [...top(1, -8, 4), ...ear(-1, -7, 1, 5), ...ear(5, -7, 3, 7)] }, back: { rm: 1, add: [...top(3, -8, 4), ...ear(1, -7, 1, 5), ...ear(7, -7, 3, 7)] },
     air: { rm: 1, add: [...top(1, -7, 4), [-1, -6, 'E'], [-1, -5, 'E'], ...ear(5, -8, 6, 3)] }, airback: { rm: 1, add: [...top(1, -7, 4), [-1, -6, 'E'], ...ear(5, -8, 6, 3)] },
+    peek: { rm: 1, add: [...top(1, -5, 4), ...ear(-1, -4, 1, 4), ...ear(5, -4, 3, 4)] },
     up: { rm: 1, add: [...top(1, -11, 4), ...ear(-1, -10, 1, 5), ...ear(5, -10, 3, 7)] }, sleep: { rm: 1, add: [[1, -5, 'H'], [2, -5, 'H'], [3, -5, 'H'], [4, -5, 'H'], [5, -5, 'H'], [6, -4, 'B'], [7, -4, 'B'], [4, -4, 'H'], [5, -4, 'H'], [3, -4, 'H'], ...ear(-1, -4, 1, 4), ...ear(5, -5, 3, 6)] } };
 
   // ---------- 十隻（花色）----------
@@ -116,7 +118,7 @@
     const tail = (list, n) => list && list[n % list.length].forEach(([x, y], i, a) => { put(x, y, 'T'); if (i < a.length - 1) put(x + 1, y, 'T'); });
     let A, cx;
     if (K.sp === 'rabbit') {
-      const nm = act === 'air' ? (back ? 'airback' : 'air') : act === 'up' || act.startsWith('butt') ? act : act === 'sleep' ? 'sleep' : back ? 'back' : 'stand'; A = S[nm]; cx = A.cx; stamp(A, 0, nm);
+      const nm = act === 'air' ? (back ? 'airback' : 'air') : act === 'up' || act.startsWith('butt') ? act : act === 'sleep' ? 'sleep' : back ? 'back' : act === 'peek' ? 'peek' : 'stand'; A = S[nm]; cx = A.cx; stamp(A, 0, nm);
       if (act === 'sleep' && f) breathe(A);
       if ((act === 'sit' || act === 'up') && f && !back) cells.forEach(c => { if (c.ch === 'n') { c.ch = 'W'; } });   // 鼻子動一下
       if (act === 'up' && f) { }
@@ -402,7 +404,7 @@
   function flatOf(w, T) {
     const a = Math.round((w.i - w.j) * TW), fo = frameOf(w, a); if (fo.rise > 50) return { fo, px: [] }; const D0 = w.spot && w.spot.door, D = D0 && { axis: D0.axis, plane: Math.ceil(D0.plane - .01) }; let i = w.i, j = w.j, px = flat(w.key, fo);   // 平面圖的狗屋、貓跳台畫成整塊屋頂：門算在那塊的邊上
     if (w.spot && w.spot.kind === 'bowl') { const m = w.move, L = m && m.legs[m.k], d = m ? Math.min(1, m.t / Math.max(.05, L.T || Math.hypot(L.to[0] - m.from[0], L.to[1] - m.from[1]) / SPEED[w.sp])) : 1, f = m && m.out ? 1 - d : d, [ax, v] = w.spot.rim; if (ax === 'j') j += Math.max(0, v + .45 - j) * f; else i += Math.max(0, v + .45 - i) * f; }   // 碗在屋頂底下：站到門口那一側吃
-    if (fo.act === 'peek') { if (D.axis === 'j') j = D.plane + .12; else i = D.plane + .12; if (fo.rise) { if (D.axis === 'j') j -= .3; else i -= .3; } }
+    if (fo.act === 'peek' && D) { if (D.axis === 'j') j = D.plane + .12; else i = D.plane + .12; if (fo.rise) { if (D.axis === 'j') j -= .3; else i -= .3; } }
     const cut = D && (fo.act === 'peek' || w.move && w.move.legs[w.move.k].door), lim = cut ? Math.round((D.plane - (D.axis === 'j' ? j : i)) * T) : 0; if (cut) px = px.filter(([x, y]) => (D.axis === 'j' ? y : x) >= lim);
     return { fo, i, j, px };
   }
