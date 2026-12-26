@@ -827,7 +827,7 @@
     tr13: { name: '月台販賣機', cat: '末班車', train: 1, tier: '高級', note: '晚上會亮。玉米濃湯放在最上面，踮腳按到的是冰茶', w: 1, h: 1, kind: 'four', price: 8800, colors: [{ n: '紅', sw: '#c4574c' }, { n: '白', sw: '#e8e4da' }, { n: '藍', sw: '#5f8bb0' }] },
     tr14: { name: '路線圖地毯', cat: '末班車', train: 1, tier: '高級', note: '地板層・大客廳用。拖鞋常常停在換車的那一站', w: 4, h: 3, kind: 'rug', price: 4600, colors: [{ n: '奶油底', sw: '#e6dcc4' }, { n: '深灰底', sw: '#59626a' }, { n: '墨綠底', sw: '#4f7362' }] },
     // 進得去、出不來的被爐（2026-12-26，還沒開放）：kotatsu: 1，網頁 KOTATSU_ON、後端 KOTATSU_OPEN；坐進去的人、寵物、雇員怎麼畫在 assets/xiaodao-kotatsu.js
-    kt1: { name: '進得去、出不來的被爐', cat: '桌椅', kotatsu: 1, tier: '高級', note: '附一籃橘子。先站起來的人要去補橘子，所以大家都在等別人', w: 2, h: 2, kind: 'four', price: 9800, colors: [{ n: '藏青小十字', sw: '#46607f' }, { n: '磚紅格子', sw: '#b5604f' }, { n: '抹茶小花', sw: '#8c9c68' }] },
+    kt1: { name: '進得去、出不來的被爐', cat: '桌椅', kotatsu: 1, tier: '高級', note: '附一籃橘子。先站起來的人要去補橘子，所以大家都在等別人', w: 2, h: 2, kind: 'four', price: 9800, colors: [{ n: '藏青井字', sw: '#46607f' }, { n: '磚紅格子', sw: '#b5604f' }, { n: '抹茶小花', sw: '#8c9c68' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
