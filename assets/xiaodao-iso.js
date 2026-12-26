@@ -1797,6 +1797,10 @@
       { bb: [.33, .38, .67, .72, 13, 20], cl: (f, a, j) => { if (f === 't') return sw; const n = 3; if (j === 6 || j === 0) return gd; return j < (f === '+v' || f === '-v' ? 3 : 4) + (a % 2 ? 0 : 1) - 1 ? (hash(a * 5 + j, j * 3) > .5 ? '#a89f94' : '#8f857b') : a === 0 ? '#e4f2f6' : '#bcd6de'; } },
       { bb: [.33, .38, .67, .72, 20, 24], cl: hmShell(sw, 4, 4, (f, a, j) => f === 't' && a > 0 && a < 3 && j > 0 && j < 3 ? gd : undefined) },
       { bb: [.42, .3, .58, .38, 18, 30], dr: (put, P) => { const p = P(.5, .7, 24), r = P(.5, .3, 24), n = 7; for (let i = 0; i <= n; i++) { const x = Math.round(p[0] + (r[0] - p[0]) * i / n), y = Math.round(p[1] + (r[1] - p[1]) * i / n) - Math.round(Math.sin(i / n * Math.PI) * 5); put(x, y, sh(sw, .1)); put(x, y + 1, sh(sw, -.25)); } } }]; },
+    // 除濕機：上面一格濕度、出風口，下面透明水箱滿到頂，亮著橘燈
+    hm11: (sw, c) => { const dk = sh(sw, -.2); return [
+      { bb: [.12, .22, .88, .8, 0, 19], cl: hmShell(sw, 9, 19, (f, a, j) => { if (f === 't') return j > 1 && j < 5 && a > 0 && a < 8 ? (a % 2 ? '#5c6268' : dk) : undefined; if (f === '+v') { if (j > 13 && j < 17 && a > 0 && a < 5) return j === 15 && (a === 2 || a === 3) ? '*#8fe0f0' : '#33464f'; if (j > 14 && j < 17 && (a === 6 || a === 7)) return '*#ff9f3a'; if (j === 12) return dk; if (j > 1 && j < 11 && a > 0 && a < 8) { if (j === 2 || j === 10 || a === 1 || a === 7) return dk; return j === 9 ? '#d4eef6' : a === 2 ? '#b4dcea' : (a + j) % 5 === 0 ? '#8fcbe0' : '#6fb4d2'; } } if (f === '-v' && j > 3 && j < 15 && a > 0 && a < 8 && j % 2) return dk; }) },
+      { bb: [.34, .4, .66, .62, 19, 22], dr: (put, P) => { const p = P(.3, .5, 19).map(Math.round), r = P(.7, .5, 19).map(Math.round), n = Math.abs(r[0] - p[0]), s = Math.sign(r[0] - p[0]); for (let i = 0; i <= n; i++) { const x = p[0] + i * s, y = Math.round(p[1] + (r[1] - p[1]) * i / n) - 2; put(x, y, '#7e868c'); if (i === 0 || i === n) put(x, y + 1, '#7e868c'); } } }]; },
   };
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
@@ -6008,8 +6012,8 @@
         onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; const G = ['####......', '...#......', '##########', '...#......', '####......'], F9 = (d, col) => { x.fillStyle = col; G.forEach((r, j) => [...r].forEach((h, i) => h === '#' && x.fillRect(q + i - 5, w + j - 2 + d, 1, 1))); }; F9(1, 'rgba(50,40,34,.55)'); F9(0, '#f4f6f7'); });   // 一支叉子
         break;
       }
-      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
-        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31 }[k];
+      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': case 'hm11': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
+        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31, hm11: 22 }[k];
         parts.push({ t: 'fn', u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: 0, z1: hz, u: W / 2, v: H / 2, z: 0, hit: hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit) litDot(x, ox + a, oy + b, col); }); } });
         break;
       }

@@ -706,6 +706,7 @@
     hm8: { name: '清潔用品架', cat: '洗衣・家電', set3: 1, tier: '平價', note: '拖把、水桶、噴霧、六種菜瓜布。全部買齊的那天，覺得家裡已經乾淨一半了', w: 2, h: 1, kind: 'four', price: 1400, colors: [{ n: '白', sw: '#f1efea' },{ n: '原木', sw: '#c0905c' },{ n: '黑鐵', sw: '#5c6268' }] },
     hm9: { name: '掃地機器人', cat: '洗衣・家電', set3: 1, tier: '高級', note: '附一塊地毯。毛邊太高，它出不去，從早上繞到現在，只有這一圈特別乾淨', w: 2, h: 2, kind: 'four', price: 6200, colors: [{ n: '白・灰藍毯', sw: '#f1efea' },{ n: '黑・米色毯', sw: '#555b62' },{ n: '薄荷・磚紅毯', sw: '#a5cbb8' }] },
     hm10: { name: '直立吸塵器', cat: '洗衣・家電', set3: 1, tier: '平價', note: '集塵盒是透明的，吸完看得到那一團。有點嚇人，也有點驕傲', w: 1, h: 1, kind: 'four', price: 2400, colors: [{ n: '莓紅', sw: '#c8505e' },{ n: '寶藍', sw: '#4f7fc0' },{ n: '香檳金', sw: '#d2b27c' }] },
+    hm11: { name: '除濕機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '水箱滿了會亮橘燈。已經亮兩天了，每個人經過都覺得別人會倒', w: 1, h: 1, kind: 'four', price: 1900, colors: [{ n: '白', sw: '#f1efea' },{ n: '灰藍', sw: '#8fa5b8' },{ n: '杏色', sw: '#e2c6a6' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
