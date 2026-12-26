@@ -1756,7 +1756,7 @@
   function hmDraw(x, P, k, c, night) { const O = P(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]), m = hmScene(k, c, P), oc = k === 'hm9' ? ['#5c7185', '#8f7a54', '#6f3a2e'][c] : HM_OC[k] || HM_OL(X.FURN[k].colors[c].sw); x.fillStyle = oc; m.forEach(([a, b, , , thin]) => thin ? 0 : [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([p, q]) => { if (!m.has((a + p) + ',' + (b + q))) x.fillRect(ox + a + p, oy + b + q, 1, 1); })); m.forEach(([a, b, col]) => { x.fillStyle = col; x.fillRect(ox + a, oy + b, 1, 1); });
     if (TANK_MODE === 'mask' && ANIMF[k] && ANIMF[k].list) { x.fillStyle = ANIM_KEY; ANIMF[k].list(P, c).forEach(([a, b]) => x.fillRect(a, b, 1, 1)); } }
   const hmOver = (x, P, k, c) => { const O = P(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, P, 1000).forEach(([a, b, col]) => { x.fillStyle = col; x.fillRect(ox + a, oy + b, 1, 1); }); };   // 只畫擋在前面的那幾塊（第 1000 張），不描外框
-  const HM_OC = { gm2: '#5a4030', gm3: '#4b5157', gm4: '#5c656b', gm5: '#5a4030', gm7: '#4b4a48', gm9: '#4f5358', gm12: '#6d747a', gm13: '#4f5358', gm14: '#5a4030', bo2: '#4f4238', bo3: '#5a4030', bo4: '#5a4030', bo6: '#6a4a32', bo7: '#4c4038', bo8: '#5a4030', bo10: '#5a4a3e', bo12: '#6a4a30' };   // 顏色只是配件的那幾件，外框固定用木頭的深色
+  const HM_OC = { hs4: '#5f5753', gm2: '#5a4030', gm3: '#4b5157', gm4: '#5c656b', gm5: '#5a4030', gm7: '#4b4a48', gm9: '#4f5358', gm12: '#6d747a', gm13: '#4f5358', gm14: '#5a4030', bo2: '#4f4238', bo3: '#5a4030', bo4: '#5a4030', bo6: '#6a4a32', bo7: '#4c4038', bo8: '#5a4030', bo10: '#5a4a3e', bo12: '#6a4a30' };   // 顏色只是配件的那幾件，外框固定用木頭的深色
   const HM_OL = sw => { const [r, g, b] = hex(sw), l = r * .3 + g * .59 + b * .11; return l > 215 ? '#98928a' : lerpC(sw, '#3a332e', l > 150 ? .5 : .55); };   // 外框：白的描暖灰（貼米色牆看得出邊），有顏色的描深一階
   // 冷氣飄下來的涼風：三條彎彎的細線往下走，一輪 24 張只有後 9 張有（偶爾才飄）；'~.4' 是把後面的牆往淡藍色加四成，null 是牆原本的樣子
   const acWind = (cx, cy, S) => { const m = new Map(); [[-9, 0], [0, 1], [9, 0]].forEach(([u, d]) => { for (let fr = 15; fr < 24; fr++) { const q = fr - 15 - d; if (q < 0 || q > 7) continue; for (let k = 0; k < 6; k++) { const v = q + k, x = cx - S * 4 + u + Math.round(Math.sin(v * .9) * 1), y = cy + Math.floor((u - 0) * S / 2) + 9 + v, key = x + ',' + y; if (!m.has(key)) m.set(key, [x, y, Array(24).fill(null)]); m.get(key)[2][fr] = '~' + (q > 5 ? .3 : q < 1 ? .4 : .8); } } }); return [...m.values()]; };
@@ -2245,10 +2245,77 @@
       { bb: [1.0833, .1667, 1.9167, .8333, 14, 16], cl: (f, a, j) => f === 't' ? (a === 0 || a === 9 || j === 0 || j === 7 ? '#fffaf0' : '#f3e9d6') : j ? '#fffaf0' : '#cfc3ae' },
       { bb: [1.1667, .25, 1.8333, .75, 16, 20], dr: (put, P) => { [[1.29, .3], [1.71, .3], [1.29, .7], [1.71, .7]].map(([u, v]) => P(u, v, 16).map(Math.round)).sort((a, b) => a[1] - b[1]).forEach(([x, y], n) => hmS(put, x, y + 2, ['.r.', 'rRr', '.r.', '.g.'], { r: '#d8504a', R: '#ffe9a8', g: '#6a9c78' })); } }]; },
   };
+  // ==HS-BEGIN==
+  // ===== 家庭美髮（2026-12-26，hs1～hs14，還沒上線）。白陶瓷、鍍鉻、粉彩皮面；頭都沒有臉，沒有字、沒有牌子 =====
+  // 塊上面標 o：第 1000+o 張只畫那幾塊（給 hmFront 疊在坐著的人前面）
+  const HS_CR = '#c3cbcd', HS_CD = '#8a9499', HS_CL = '#f3f7f7', HS_DK = '#5c656b', HS_WH = '#fbf8f0', HS_WD = '#d5d0c4', HS_CM = '#f3ecdc';   // 鍍鉻三階、深灰、白陶瓷兩階、奶油白
+  const hsPick = (L, fr) => fr > 999 ? L.filter(q => q.o === fr - 1000) : L;
+  const hsPut = put => (x, y, c, f = 0) => { if (!c) return; let t = 0; if (c[0] === '*') t = 1; else if (c[0] === '^') t = 2; if (t) c = c.slice(1); put(x, y, f && !t ? sh(c, f) : c, t || undefined); };
+  // 任意形狀的柱子：pts 是底面一圈（u, v）；side(沿著邊第幾顆, 高, 亮暗, 第幾條邊)、top(u, v, 貼邊嗎)
+  const hsPris = (put, P, pts, z0, z1, side, top) => { const h = Math.round(z1 - z0), Q = pts.map(([u, v]) => P(u, v, z0)), n = pts.length, o = hsPut(put), S = [0]; for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; S.push(S[i] + Math.hypot(b[0] - a[0], b[1] - a[1]) * 12); }
+    const O = P(0, 0, z1), U = P(1, 0, z1), V = P(0, 1, z1), ax = U[0] - O[0], ay = U[1] - O[1], bx = V[0] - O[0], by = V[1] - O[1], D = ax * by - ay * bx, xs = Q.map(q => q[0]);
+    for (let X = Math.floor(Math.min(...xs)); X < Math.max(...xs); X++) { const xc = X + .5, H = []; for (let i = 0; i < n; i++) { const a = Q[i], b = Q[(i + 1) % n]; if ((a[0] <= xc) === (b[0] <= xc)) continue; const t = (xc - a[0]) / (b[0] - a[0]); H.push([a[1] + (b[1] - a[1]) * t, S[i] + (S[i + 1] - S[i]) * t, (b[1] - a[1]) / (b[0] - a[0]), i]); } if (H.length < 2) continue; H.sort((a, b) => a[0] - b[0]);
+      const F = H[H.length - 1], y1 = Math.ceil(F[0]) - 1, y0 = Math.ceil(H[0][0]) - 1, f = F[2] < -.2 ? -.13 : F[2] < .2 ? -.05 : 0;
+      if (top) for (let y = y0; y <= y1; y++) { const dx = xc - O[0], dy = y - h + .5 - O[1]; o(X, y - h, top((dx * by - dy * bx) / D, (ax * dy - ay * dx) / D, y === y1 || y === y0)); }
+      for (let j = 0; j < h; j++) o(X, y1 - j, side(Math.floor(F[1]), j, f, F[3]), f); } };
+  const hsRing = (cu, cv, r, n = 24, r2 = r) => Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2; return [cu + Math.cos(t) * r, cv + Math.sin(t) * r2]; });
+  // 直立的圓筒：(x, y) 底面圓心、R 半徑、h 高；side(橫向第幾顆, 高)、top(a, b, 貼邊嗎)
+  const hsCyl = (put, x, y, R, h, side, top, ry = R / 2) => { const o = hsPut(put); for (let a = -R; a <= R; a++) { const e = Math.floor(ry * Math.sqrt(Math.max(0, 1 - (a / (R + .5)) ** 2)) + .5); for (let j = 0; j < h; j++) o(x + a, y + e - j, side(a, j)); if (top) for (let b = -e; b <= e; b++) o(x + a, y + b - h, top(a, b, b === e || Math.abs(a) === R)); } };
+  const hsShade = (c, R) => a => a <= -R + 1 ? sh(c, .06) : a < -R / 4 ? sh(c, .3) : a > R * .55 ? sh(c, -.26) : a > R * .15 ? sh(c, -.1) : c;   // 圓筒的亮暗：左邊一道亮、右邊暗
+  const hsChr = R => a => a === -R ? HS_CD : a < -R * .5 ? HS_CR : a < -R * .1 ? HS_CL : a < R * .35 ? HS_CR : a < R * .8 ? HS_CD : HS_DK;
+  // 皮墊：邊上一圈亮滾邊、角落圓掉；seam 幾顆一條車縫
+  const hsPad = (col, n, h, o = {}) => (f, a, j, R) => { const l = sh(col, .3), d = sh(col, -.2); if (f === 't') return o.top ? o.top(a, j) : sh(col, .16); const m = f[1] === 'v' ? n : o.dp || 99; if (o.rd && j === h - 1 && (a === 0 || a === m - 1)) return null; if (j === h - 1) return l; if (j === 0) return d; if (f[1] === 'v' && o.seam && a % o.seam === o.seam - 1 && a < n - 1) return d; return a === 0 && !R ? sh(col, .14) : col; };
+  Object.assign(HM, {
+    // 油壓理髮椅（1×2）：圓鐵盤、胖油壓柱、厚皮椅面、往後倒一點的椅背、小枕頭、兩邊白陶瓷扶手、前面伸出去的鐵腳踏；背後一條直縫和一根鍍鉻把手
+    hs2: (sw, c, fr) => { const d = sh(sw, -.24), l = sh(sw, .3), arm = (u, o) => [
+      { o, bb: [u + .02, .8333, u + .1467, 1.1667, 8, 13], cl: (f, a, j) => f === 't' ? HS_CR : f[1] === 'u' && (a === 0 || a === 3) ? HS_CL : f[1] === 'v' ? HS_CR : HS_CD },
+      { o, bb: [u, .6667, u + .1667, 1.4167, 13, 16], cl: (f, a, j) => f === 't' ? (a === 0 ? '#ffffff' : HS_WH) : j === 0 ? '#b9b4a8' : j === 2 ? '#ffffff' : HS_WD }];
+      return hsPick([
+      { bb: [.05, .55, .95, 1.45, 0, 2], dr: (put, P) => { const [x, y] = P(.5, 1, 0).map(Math.round); hsCyl(put, x, y, 6, 2, hsChr(6), (a, b, e) => e && a > -3 ? HS_CR : (a / 3.4) ** 2 + (b / 1.7) ** 2 < 1 ? HS_CD : a < 0 && b < 0 ? HS_CL : HS_CR); } },
+      { bb: [.34, .84, .66, 1.16, 2, 6], dr: (put, P) => { const [x, y] = P(.5, 1, 2).map(Math.round); hsCyl(put, x, y, 3, 5, (a, j) => j === 2 ? HS_DK : hsChr(3)(a), () => HS_CD); } },
+      { bb: [.2, 1.5, .8, 1.6667, 4, 6], cl: (f, a) => a === 1 || a === 5 ? HS_CR : f === 't' ? null : null },
+      { bb: [.1667, 1.6667, .8333, 1.9167, 2, 4], cl: (f, a, j) => f === 't' ? (j === 1 ? HS_DK : HS_CR) : j ? HS_CL : HS_CD },
+      { bb: [.2, 1.5, .8, 1.6667, 2, 4], cl: (f, a) => f[1] === 'u' ? HS_CD : a === 1 || a === 5 ? HS_CD : null },
+      { o: 1, bb: [.1667, .5833, .8333, 1.5, 6, 10], cl: hsPad(sw, 8, 4, { dp: 11, top: (a, j) => j === 10 || a === 0 ? l : a === 7 ? sh(sw, .04) : sh(sw, .16) }) },
+      { o: 2, bb: [.1667, .4167, .8333, .5833, 8, 15], cl: (f, a, j) => f === '-v' ? (j === 4 && a > 0 && a < 7 ? HS_CL : j === 3 && a > 0 && a < 7 ? HS_CD : a === 4 ? d : sh(sw, -.06)) : hsPad(sw, 8, 9)(f, a, Math.min(j, 6)) },
+      { o: 2, bb: [.1667, .3333, .8333, .5, 15, 22], cl: (f, a, j, R) => f === '-v' ? (a === 4 ? d : j === 6 ? (a === 0 || a === 7 ? null : l) : sh(sw, -.06)) : f === '+v' && j === 0 ? d : hsPad(sw, 8, 7, { rd: 1 })(f, a, j, R) },
+      { o: 2, bb: [.3333, .3333, .6667, .4167, 22, 23], cl: (f, a) => a === 0 || a === 3 || f[1] === 'u' ? HS_CD : null },
+      { o: 2, bb: [.25, .3333, .75, .5, 23, 27], cl: (f, a, j) => f === 't' ? '#ffffff' : j === 0 ? sh(sw, -.1) : j === 1 ? sw : f[1] === 'v' && a === 3 && j === 2 ? HS_WD : HS_WH },
+      ...arm(0, 3), ...arm(.8333, 4)], fr); },
+    // 旋轉燈柱（1×1）：鍍鉻寬底座、胖玻璃筒裡三色斜紋一直往上跑、圓蓋、頂上一顆白圓燈；晚上整根會亮。八張一圈
+    hs5: (sw, c, fr) => { const T = [['#c8574c', '#5a86b4'], ['#7fb8a6', '#e8a9a0'], ['#8a5f48', '#c9a06a']][c], w = HS_WH; return [{ bb: [.1, .1, .9, .9, 0, 36], dr: (put, P) => { const [x, y] = P(.5, .5, 0).map(Math.round), o = hsPut(put), G = 5;
+      hsCyl(put, x, y, 6, 3, hsChr(6), (a, b, e) => a < 0 && b < 1 ? HS_CL : HS_CR); hsCyl(put, x, y - 3, 4, 2, hsChr(4), () => HS_CR); hsCyl(put, x, y - 5, 6, 2, hsChr(6), () => HS_CR);
+      hsCyl(put, x, y - 7, G, 18, (a, j) => { const s = Math.asin(a / (G + .5)) * G, q = (((j - s * .9 - (fr % 8) * 1.5) % 12) + 12) % 12, col = q < 4 ? T[0] : q < 6 ? w : q < 10 ? T[1] : w; return '^' + (a === -G + 1 ? lerpC(col, '#ffffff', .62) : a === -G || a === G ? sh(col, -.2) : a > 2 ? sh(col, -.1) : a < 0 ? sh(col, .1) : col); });
+      hsCyl(put, x, y - 25, 6, 2, hsChr(6), (a, b) => a < 0 && b < 1 ? HS_CL : HS_CR); hsCyl(put, x, y - 27, 4, 2, hsChr(4), () => HS_CR);
+      for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) if (a * a + b * b < 12) o(x + a, y - 32 + b, '*' + (a + b < -2 ? '#ffffff' : a + b > 2 ? '#e8dcc0' : '#fff6e0')); } }]; },
+    // 玻璃磚櫃台（3×2）：小人站在後面那一排；前面 6×6 一塊的玻璃磚疊兩列、左邊角落是圓的，奶油白檯面；檯面上預約本、白電話、小多肉。晚上磚會透光。第 1001 張：只畫櫃台（擋在站著的人前面）
+    hs11: (sw, c, fr) => { const pts = [[.08, 1.12], [.08, 1.5]]; for (let i = 1; i <= 8; i++) { const t = i / 8 * Math.PI / 2; pts.push([.5 - Math.cos(t) * .42, 1.5 + Math.sin(t) * .42]); } pts.push([2.92, 1.92], [2.92, 1.12]); const big = pts.map(([u, v]) => [u < 1 ? Math.max(.02, u - .06) : 2.98, v < 1.2 ? 1.06 : Math.min(1.98, v + .06)]), g = sh(sw, .5), d = sh(sw, -.2);
+      return hsPick([{ o: 1, bb: [0, 1.04, 3, 2, 0, 17], dr: (put, P) => {
+        hsPris(put, P, pts, 0, 14, (s, j, f, i) => { if (i === pts.length - 1) { if (j < 2) return HS_CD; const a = s % 12; return a === 0 || j === 13 || j === 7 ? HS_WD : a > 4 && a < 8 && (j === 11 || j === 5) ? HS_CD : HS_CM; } if (j < 2) return j ? HS_CR : HS_CD; const a = s % 6, b = (j - 2) % 6; if (a === 0 || b === 0) return '^' + g; if (a === 1 && b > 2 || b === 5 && a < 4) return '^' + sh(sw, .34); if (a === 5 || b === 1) return '^' + d; return '^' + ((a + b) % 4 === 1 ? sh(sw, .16) : sw); });
+        hsPris(put, P, big, 14, 17, (s, j) => j === 0 ? HS_CD : j === 1 ? HS_CL : HS_CR, (u, v, e) => e ? '#fffaf0' : HS_CM); } },
+      { bb: [1.3, 1.36, 2, 1.8, 17, 18], cl: (f, a, j) => f === 't' ? (a === 4 ? '#b9b2a2' : a === 0 || a === 8 ? '#fffdf6' : j % 2 ? '#c9b8a8' : '#fffdf6') : c === 2 ? '#7fb0a0' : '#c97f6c' },
+      { bb: [2.1, 1.4, 2.8, 1.8, 17, 24], dr: (put, P) => { const [x, y] = P(2.44, 1.6, 17).map(Math.round); hmS(put, x, y + 2, ['.wwwwwwww.', 'wWWWWWWWWd', 'ww......dd', '..wwwwww..', '.wWkgkgWd.', '.wWgkgkWd.', '.wwwwwwdd.'], { w: sh(sw, -.12), W: sh(sw, -.24), d: sh(sw, -.42), k: '#fffdf6', g: sh(sw, -.34) }); } },
+      { bb: [.5, 1.3, .9, 1.7, 17, 25], dr: (put, P) => { const [x, y] = P(.68, 1.5, 17).map(Math.round); hmS(put, x, y + 1, ['..l.l..', '.lGlGl.', 'lGlGlGl', '.gGlGg.', '..ggg..', '.pppPd.', '.pppPd.', '..ppd..'], { l: '#a9cf9a', G: '#7fb07c', g: '#5f8f68', p: '#d79a86', P: '#c48673', d: '#a86c5a' }); } }], fr); },
+    // 罩式烘髮椅（1×1）：胖胖一張有扶手的小皮椅，椅背後面一根粗臂接一顆比椅子還寬的大半球罩，罩口一圈橘光。第 1003 張：罩子的前半（蓋住坐著的人的頭頂，臉在罩口下面）
+    hs4: (sw, c, fr) => { const C = ['#d79a86', '#8fbfae', '#e6d9bd'][c], d = sh(C, -.22), l = sh(C, .3), arm = (u, o) => ({ o, bb: [u, .25, u + .1667, .75, 3, 13], cl: (f, a, j) => f === 't' ? (a === 0 ? l : sh(C, .2)) : j === 9 ? l : j === 0 ? d : f[1] === 'v' ? sh(C, .06) : a === 5 ? sh(C, .04) : sh(C, -.04) }); return hsPick([
+      { bb: [.16, .16, .84, .85, 0, 3], cl: (f, a, j) => j ? HS_CD : HS_DK },
+      { o: 1, bb: [.1667, .25, .8333, .9167, 3, 9], cl: (f, a, j, R) => f === 't' ? (j === 7 ? l : sh(C, .16)) : j === 5 ? l : j === 2 ? d : j === 0 ? d : C }, arm(0, 4), arm(.8333, 5),
+      { o: 2, bb: [.0833, .0833, .9167, .25, 3, 22], cl: (f, a, j) => f === '-v' ? (j === 18 ? l : a === 0 || a === 9 ? d : sh(C, -.06)) : f === '+v' && j > 14 ? '^' + (j === 18 ? '#ffd9a4' : lerpC(C, '#ffc080', .45)) : j === 18 ? l : f === '+v' && j > 5 && (j === 10 && (a === 3 || a === 6)) ? d : C },
+      { o: 2, bb: [.3333, 0, .6667, .0833, 10, 31], cl: (f, a, j) => f === 't' ? HS_CL : f[1] === 'u' ? HS_CD : a === 0 ? HS_CR : a === 1 ? HS_CL : a === 2 ? HS_CR : HS_DK },
+      { o: 3, bb: [.02, .1, .98, .98, 26, 38], dr: (put, P) => { const [x, y] = P(.5, .5, 27).map(Math.round), o = hsPut(put), R = 9, H = 11;
+        for (let a = -R; a <= R; a++) { const q = Math.sqrt(Math.max(0, 1 - (a / 9.6) ** 2)), e = Math.round(4 * q), t = -Math.round(H * Math.max(0, 1 - Math.abs(a / 9.8) ** 2.8) ** .55); for (let b = t; b <= e; b++) { const n = -(b - e) / (e - t + 1); o(x + a, y + b, b === e ? '*#ffbe7c' : b === e - 1 ? HS_CL : b === e - 2 ? HS_CD : Math.hypot(a + 4, (b + 5) * .8) < 1.9 ? sh(sw, .62) : a < -R + 1 ? sh(sw, -.04) : a + b * .4 > 5 ? sh(sw, -.22) : a + b * .4 > 1.5 ? sh(sw, -.08) : a + b * .5 < -6 ? sh(sw, .26) : sh(sw, .1)); } }
+        for (let a = -3; a <= 2; a++) o(x + a, y - H + 1, a < 0 ? HS_CL : a > 1 ? HS_CD : HS_CR); } }], fr); },
+  });
+  const hmFront = (x, P, k, c, fr) => { const O = P(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]), M = hmScene(k, c, P); hmScene(k, c, P, fr).forEach(([a, b, col], id) => { const q = M.get(id); if (q && q[2] === col) { x.fillStyle = col; x.fillRect(ox + a, oy + b, 1, 1); } }); };   // 只疊原本就看得到的那幾顆：沒有人的時候一顆不差
+  // 哪幾塊會擋到人：[第幾張, u0, v0, u1, v1, z0, z1]
+  const HS_OV = { hs2: [[1, .17, .5833, .83, .7, 0, 10], [2, .17, .33, .83, .58, 8, 27], [3, 0, .67, .16, 1.42, 8, 16], [4, .84, .67, 1, 1.42, 8, 16]], hs4: [[1, .17, .25, .83, .4, 0, 9], [2, .08, 0, .92, .25, 3, 31], [3, .02, .02, .98, .98, 27, 42], [4, 0, .25, .16, .75, 3, 13], [5, .84, .25, 1, .75, 3, 13]], hs11: [[1, .02, 1.04, 2.98, 1.96, 0, 17]] };
+  const HS_GLOW = { hs5: [[.5, .5, 18, 26, .3, '255,232,200'], [.5, .5, 0, 26, .2, '255,226,190', 1]], hs4: [[.5, .6, 22, 14, .24, '255,190,120']], hs11: [[1.5, 2, 7, 30, .22, '255,240,214'], [1.5, 2.2, 0, 34, .2, '255,240,214', 1]] };
+  // ==HS-END==
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
     valentine3: { n: 8, sec: .225, list: P => GRAMO.map((g, i) => { const q = sculptAt(P, 'valentine3', g, p => p.rec); return q && [q[0], q[1], GRAMO.map((_, n) => n === i ? '#c4d0e4' : '#3f4a5e')]; }).filter(Boolean) },
     hm1: { n: 8, sec: .3, list: hmList('hm1', 8) }, hm2: { n: 8, sec: .2, list: hmList('hm2', 8) }, hm3: { n: 8, sec: .3, list: hmList('hm3', 8) }, hm9: { n: 24, sec: .35, list: hmList('hm9', 24) }, hm14: { n: 4, sec: .09, list: hmList('hm14', 4) }, hm13: { n: 24, sec: .16, wall: (cx, cy, west) => acWind(cx, cy, west ? -1 : 1) }, hm17: { n: 8, sec: .24, list: hmList('hm17', 8) }, weiya3: { n: 3, sec: .45, list: hmList('weiya3', 3) }, weiya7: { n: 8, sec: .5, list: hmList('weiya7', 8) }, weiya11: { n: 3, sec: .4, list: hmList('weiya11', 3) }, fan3: { n: 3, sec: .6, list: hmList('fan3', 3) }, fan6: { n: 12, sec: .5, list: hmList('fan6', 12) } }, ANIM_KEY = '#01ff7f', ANIM_PX = new Map();
+  Object.assign(ANIMF, { hs5: { n: 8, sec: .3, list: hmList('hs5', 8) } });   // 家庭美髮：燈柱一圈 2.4 秒
   function animPx(k, c) { const id = k + c; if (ANIM_PX.has(id)) return ANIM_PX.get(id); const A = ANIMF[k], sw = X.FURN[k].colors[c].sw, F = Array.from({ length: A.n }, (_, i) => { const m = new Map(); A.px((x, y, col) => m.set(x + ',' + y, col), sw, i); return m; }), out = [];   // 每張不一樣的那幾顆：[x, y, 各張的顏色]
     F[0].forEach((v, kk) => { const cs = F.map(m => m.get(kk) || v); if (cs.some(q => q !== v)) out.push(kk.split(',').map(Number).concat([cs])); }); ANIM_PX.set(id, out); return out; }
   // 心形盒：平放在小茶几上，十二格紙杯剩一顆薄荷；lidOnly 是拿下來的蓋子，靠在桌腳邊的地上。(ox, oy)：盒子是桌面正中間，蓋子是左上角
@@ -6468,6 +6535,13 @@
         parts.push({ t: 'fn', u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: k === 'hm18' ? 12 : 0, z1: hz, u: W / 2, v: H / 2, z: 0, hit: k === 'hm18' ? P => hitR(.04, .06, W - .04, H - .04, 32)((u, v, z) => P(u, v, z + 12)) : hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit === 2) { x.fillStyle = col; x.fillRect(ox + a, oy + b, 1, 1); } else if (lit) litDot(x, ox + a, oy + b, col); }); if (k === 'fan6') fanBeam(x, at); } });
         break;
       }
+      case 'hs1': case 'hs2': case 'hs3': case 'hs4': case 'hs5': case 'hs6': case 'hs7': case 'hs8': case 'hs9': case 'hs10': case 'hs11': {   // 家庭美髮（2026-12-26）：畫法在上面的 HM
+        if (!HM[k]) break; let at = null; const hz = { hs1: 40, hs2: 27, hs3: 24, hs4: 39, hs5: 36, hs6: 17, hs7: 22, hs8: 22, hs9: 40, hs10: 26, hs11: 24 }[k];
+        parts.push({ t: 'fn', nf: !!HS_OV[k], u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: 0, z1: hz, u: W / 2, v: H / 2, z: 0, hit: k === 'hs11' ? hitR(.04, 1.04, W - .04, H - .04, 18) : hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit === 2) { x.fillStyle = col; x.fillRect(ox + a, oy + b, 1, 1); } else if (lit) litDot(x, ox + a, oy + b, col); }); (HS_GLOW[k] || []).forEach(([u, v, z, r, al, col, fl]) => { const [a, b] = at(u, v, z); glowOn(x, a, b, r, col, al, fl); }); } });
+        // 椅背、扶手、罩子、櫃台：同樣的顏色再疊一次，坐著、站著的人才擋得到
+        (HS_OV[k] || []).forEach(([o, u0, v0, u1, v1, z0, z1]) => parts.push({ t: 'fn', u0, v0, u1, v1, z0, z1, u: (u0 + u1) / 2, v: (v0 + v1) / 2, z: 0, draw: (x, a, b2, n2, P) => hmFront(x, P, k, c, 1000 + o) }));
+        break;
+      }
       case 'bo2': case 'bo3': case 'bo4': case 'bo5': case 'bo6': case 'bo7': case 'bo8': case 'bo9': case 'bo10': case 'bo11': case 'bo12': {   // 停電的晚上（2026-12-26）：畫法在上面的 HM
         let at = null; const hz = { bo2: 27, bo3: 22, bo4: 24, bo5: 16, bo6: 17, bo7: 23, bo8: 34, bo9: 34, bo10: 26, bo11: 11, bo12: 32 }[k];
         parts.push({ t: 'fn', u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: 0, z1: hz, u: W / 2, v: H / 2, z: 0, hit: hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit === 2) { x.fillStyle = col; x.fillRect(ox + a, oy + b, 1, 1); } else if (lit) litDot(x, ox + a, oy + b, col); }); const g = { bo2: [.5, .5, 12, 17, .34], bo3: [.6, .8, 10, 8, .2], bo9: [1, 1.5, 6, 20, .3] }[k]; if (g) { const [a, b] = at(g[0], g[1], g[2]); glowOn(x, a, b, g[3], '255,214,150', g[4]); } } });
@@ -6755,6 +6829,7 @@
   X.FURN_KEYS.forEach(k => { if (X.FURN[k].staff) { SHADOW[k] = [.22, .3, .78, .72]; SH_ROUND[k] = 1; } });   // 雇員：腳下一小團橢圓的影子
   SHADOW.gm1 = [.02, 1.05, 2.98, 1.95];   // 柑仔店櫃台：後面那一排是空的，給人站
   SHADOW.gm12 = [.2, .35, 1.8, .65];
+  Object.assign(SHADOW, { hs2: [.06, .4, .94, 1.95], hs4: [.1, .1, .9, .92], hs5: [.1, .1, .9, .9], hs11: [.02, 1.05, 2.98, 1.95] }); SH_ROUND.hs5 = 1;   // 家庭美髮：玻璃磚櫃台後面那一排是空的
   SHADOW.hm18 = [.5, .36, 2.56, .64]; SH_ROUND.hm18 = 1;   // 天花板曬衣桿：衣服正下方一條影子，才看得出是吊著的
   const shadowRects = k => { const s0 = SHADOW[k]; return s0 ? (Array.isArray(s0[0]) ? s0 : [s0]) : null; };   // L 型沙發（後 20 件審稿：整個 5×4 的影子連缺角也有）分兩塊   // 餐桌（第三輪：四角是空的，整格的影子像墊了一塊地毯）只在桌子下面
   // 展示櫃裡的藏品小圖：不要底下的台座（櫃子有層板），只取東西本身的範圍，面積平均縮到 10 格高以內，
