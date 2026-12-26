@@ -715,6 +715,8 @@
     hm17: { name: '阿嬤的雙槽洗衣機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '左邊洗、右邊脫水，中間那一趟要自己搬。用了三十年，先不見的是說明書', w: 2, h: 1, kind: 'four', price: 1800, colors: [{ n: '白', sw: '#f1efea' },{ n: '淺綠', sw: '#b5d2b4' },{ n: '淡藍', sw: '#abc9dc' }] },
     hm18: { name: '天花板曬衣桿', cat: '洗衣・家電', set3: 1, ceil: 1, tier: '平價', note: '掛天花板・不佔地方。走過去會被褲管打到頭', w: 3, h: 1, kind: 'two', price: 1100, colors: [{ n: '不鏽鋼', sw: '#c3c8c9' },{ n: '竹竿', sw: '#cfae62' }] },
     hm19: { name: '瓦斯熱水器', cat: '洗衣・家電', set3: 1, tier: '平價', note: '靠牆・要裝在通風的地方，不要裝在浴室裡。滿頭泡泡的時候變冷水，就是瓦斯沒了', w: 1, h: 1, kind: 'wall', price: 2100, colors: [{ n: '白', sw: '#f1efea' },{ n: '淺灰', sw: '#b9bec1' }] },
+    // 2026-12-26 尾牙系列（使用者：先設計、先存著）：season: 'weiya'，每年 1/10～1/31（台灣日期）賣，買到的永遠留著；還沒開放（WEIYA_ON、WEIYA_OPEN）。摸彩箱、大轉盤只是擺設，不能真的抽
+    weiya1: { name: '尾牙大圓桌', cat: '尾牙', season: 'weiya', tier: '高級', note: '菜一道一道上。白斬雞的頭剛好對著那張空椅子，所以一直沒有人坐', w: 3, h: 4, kind: 'four', price: 6800, colors: [{ n: '紅桌布', sw: '#d2413a' },{ n: '粉紅桌布', sw: '#ea9aa8' },{ n: '金黃桌布', sw: '#e6b84a' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
@@ -729,7 +731,7 @@
   // 中秋（2026-12-03 使用者：跟端午一樣，節前 14 天到節後 7 天；有些年落在 10 月初，跟萬聖節同時賣沒關係）：農曆八月十五的國曆日期（台灣日期）
   // 2027、2028 對過中央氣象署的日曆資料表；2029～2035、2037 對過香港天文台；2036 兩個來源一致（studycli 的 2036 節日表、travelchinaguide 的歷年中秋列表）
   const ZHONGQIU = { 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12', 2031: '10-01', 2032: '09-19', 2033: '09-08', 2034: '09-27', 2035: '09-16', 2036: '10-04', 2037: '09-24' };
-  const SEASONS = { xmas: { name: '聖誕', month: 12, when: '12 月' }, cny: { name: '新春', when: '過年（除夕前兩週到元宵）' }, duanwu: { name: '端午', when: '端午節前兩週到節後一週', lunar: DUANWU, before: 14, after: 7 }, qixi: { name: '七夕', when: '七夕前兩週到節後一週', lunar: QIXI, before: 14, after: 7 }, zhongqiu: { name: '中秋', when: '中秋前兩週到節後一週', lunar: ZHONGQIU, before: 14, after: 7 }, halloween: { name: '萬聖節', month: 10, when: '10 月' }, valentine: { name: '情人節', from: '02-01', to: '02-20', when: '2 月 1 日到 20 日' } };   // valentine：每年固定的日期（from～to，台灣日期，頭尾都算）
+  const SEASONS = { xmas: { name: '聖誕', month: 12, when: '12 月' }, cny: { name: '新春', when: '過年（除夕前兩週到元宵）' }, duanwu: { name: '端午', when: '端午節前兩週到節後一週', lunar: DUANWU, before: 14, after: 7 }, qixi: { name: '七夕', when: '七夕前兩週到節後一週', lunar: QIXI, before: 14, after: 7 }, zhongqiu: { name: '中秋', when: '中秋前兩週到節後一週', lunar: ZHONGQIU, before: 14, after: 7 }, halloween: { name: '萬聖節', month: 10, when: '10 月' }, weiya: { name: '尾牙', from: '01-10', to: '01-31', when: '1 月 10 日到 31 日' }, valentine: { name: '情人節', from: '02-01', to: '02-20', when: '2 月 1 日到 20 日' } };   // valentine：每年固定的日期（from～to，台灣日期，頭尾都算）
      // 萬聖節（2026-12-03）：每年 10 月整個月（台灣日期，跟聖誕一樣照月份）；有幾年中秋在 10 月初，會一起賣
   let NOW = null;   // 試玩用：假裝今天是哪一天（setNow），後端不會設
   const now0 = now => now != null ? now : NOW != null ? NOW : Date.now();

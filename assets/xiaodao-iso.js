@@ -1729,6 +1729,10 @@
   // 洗衣機、烘衣機的圓窗：(ca, cj) 圓心、fr 第幾張（八張一圈）、dir 轉的方向；wet：下面三分之一是水
   const hmDoor = (a, j, ca, cj, fr, dir, wet, C, ph = 0) => { const x = a - ca, y = j - cj, r = Math.hypot(x, y); if (r > 4.6) return undefined; if (r > 3.7) return y - x > 1 ? '#c3c9cb' : '#8a9196';
     const t = ((Math.atan2(y, x) / (Math.PI * 2) + r * .06 * dir + dir * (fr + ph) / 8) % 1 + 1) % 1, top = 1 + (Math.floor(t * 8) % 3 === 0 ? 1 : 0); if (y < top) return C[Math.floor(t * C.length)]; if (wet && y < top + 1) return '#e4f1f5'; return x === -2 && y > 1 ? '#8ba0b2' : '#4d6277'; };   // 玻璃裡一堆衣服沉在下半圈，顏色一塊一塊跟著轉；洗衣機的衣服上面一圈泡泡，左上一道反光
+  // 塑膠圓凳（尾牙）：(u, v) 是那一格的左上角
+  const hmStool = (sw, u, v) => { const dk = sh(sw, -.24), lt = sh(sw, .3); return [{ bb: [u + .14, v + .14, u + .86, v + .86, 0, 10], dr: (put, P) => { const [x, y] = P(u + .5, v + .5, 0).map(Math.round);
+    [[-5, -2], [5, -2], [-5, 2], [5, 2]].forEach(([a, b]) => { const d = Math.sign(a); for (let j = 0; j < 8; j++) { const o = j < 3 ? d : 0; for (let i = 0; i < 3; i++) put(x + a + o - 1 + i, y + b - j, b < 0 ? dk : i === 0 ? lt : i === 2 ? dk : sw); } }); for (let i = -4; i <= 4; i++) { put(x + i, y - 1, dk); put(x + i, y - 2, i % 9 ? sh(sw, -.1) : sw); }
+    for (let k = 0; k < 3; k++) for (let b = -4; b <= 4; b++) for (let a = -8; a <= 8; a++) { const e = (a / 8.4) ** 2 + (b / 4.2) ** 2; if (e > 1) continue; put(x + a, y - 7 - k + b, k < 2 ? (a > 3 ? dk : a < -5 ? sh(sw, .12) : sh(sw, -.08)) : e > .72 ? (a + b * 2 < 0 ? lt : sw) : Math.abs(a) < 2 && b === 0 ? sh(sw, -.5) : sh(sw, .14)); } } }]; };
   const HM = {
     // 滾筒洗衣機：上面一條面板（洗劑盒、旋鈕、一格亮著的時間），下面大圓窗；機器上擺一罐洗衣精
     hm1: (sw, c, fr) => { const lt = sh(sw, .22), dk = sh(sw, -.16); return [
@@ -1847,6 +1851,25 @@
       { bb: [.42, .1, .59, .27, 34, 41], cl: (f, a, j) => f === 't' ? '#5c6268' : j === 5 || j === 2 ? '#8c9397' : a ? '#aeb4b8' : '#dfe3e4' },
       ...[[.25, '#d08a5a'], [.67, '#aeb4b8']].map(([u, q]) => ({ bb: [u, .08, u + 1 / 12, .08 + 1 / 12, 2, 18], cl: () => q })),
       { bb: [.3, .42, .76, .88, 0, 17], dr: (put, P) => { const [x, y] = P(.53, .66, 0).map(Math.round), g = ['#cfd4d5', '#a9b0b3', '#7e868c']; for (let j = 0; j < 13; j++) { const w = j < 1 || j > 11 ? 4 : 5; for (let i = -w; i <= w; i++) { const b = Math.round(Math.sqrt(1 - (i / (w + .5)) ** 2) * 2.2); for (let k = j === 12 ? -2 * b : 0; k <= 0; k++) put(x + i, y + b - j + k, j > 3 && j < 7 ? (i < -2 ? '#ee7a6a' : i > 2 ? '#b8433a' : '#e0584a') : g[i < -2 ? 0 : i > 2 ? 2 : 1]); } } [[-2, -14], [-2, -15], [2, -14], [2, -15], [-1, -16], [0, -16], [1, -16], [-2, -16], [2, -16]].forEach(([a, b]) => put(x + a, y + b, '#7e868c')); put(x, y - 14, '#e9c46a'); put(x, y - 15, '#c9a236'); } }]; },
+    // ===== 尾牙（2026-12-26，season: 'weiya'，還沒開放）=====
+    // 尾牙大圓桌（3×4）：塑膠桌布、中間轉盤一桌菜，每個位子一副碗筷；前面一張空椅子，白斬雞的頭對著它
+    weiya1: (sw, c) => { const dk = sh(sw, -.2), dd = sh(sw, -.36), lt = sh(sw, .22), CU = 1.5, CV = 1.5, Z = 13; return [
+      { bb: [.1, .1, 2.9, 2.9, 0, 24], dr: (put, P) => { const [x0, y0] = P(CU, CV, 0).map(Math.round), RX = 23, RY = 11.5, arc = (x, rx, ry) => ry * Math.sqrt(Math.max(0, 1 - (x / (rx + .5)) ** 2));
+        for (const [a, b] of [[-9, 4], [9, 4], [-9, -3], [9, -3], [0, 6]]) for (let j = 0; j < 9; j++) { put(x0 + a, y0 + b - j, '#aeb4b8'); put(x0 + a + 1, y0 + b - j, '#7e868c'); }
+        for (let x = -RX; x <= RX; x++) { const b = Math.round(arc(x, RX, RY)), w = Math.cos(x * .8), h = 7 + Math.round(w * 1.1); for (let q = 0; q <= h; q++) put(x0 + x, y0 - Z + b + q, q === 0 ? lt : w < -.6 ? dk : w > .75 ? sh(sw, .1) : x > 13 ? sh(sw, -.1) : sw); put(x0 + x, y0 - Z + b + h + 1, dd); }
+        const E = (cx, cy, rx, ry, col) => { for (let y = -Math.ceil(ry); y <= ry; y++) for (let x = -Math.ceil(rx); x <= rx; x++) if ((x / (rx + .4)) ** 2 + (y / (ry + .3)) ** 2 <= 1) put(cx + x, cy + y, typeof col === 'function' ? col(x, y) : col); }, ty = y0 - Z;
+        E(x0, ty, RX, RY, (x, y) => (x + y * 2 + 60) % 9 === 0 && (x - y * 2 + 60) % 3 === 0 ? lt : sh(sw, .06)); E(x0, ty + 1, 14, 7, sh(sw, -.28)); E(x0, ty - 1, 14, 7, (x, y) => x + y * 2 < -14 ? '#ffffff' : '#e4eef0');
+        const it = [], at = (u, v, f) => { const [x, y] = P(CU + u, CV + v, Z).map(Math.round); it.push([y, () => f(x, y)]); }, S = (x, y, rows, pal) => rows.forEach((r, q) => [...r].forEach((h, p) => h !== '.' && put(x - (r.length >> 1) + p, y - rows.length + 1 + q, pal[h])));
+        for (let n = 0; n < 8; n++) { const t = (n + .5) / 8 * Math.PI * 2; at(Math.cos(t) * 1.1, Math.sin(t) * 1.1, (x, y) => S(x, y + 1, ['.www..', 'wwwwwr', 'gwwwgr', '.ggg.r'], { w: '#ffffff', g: '#cfd6d8', r: c === 0 ? '#f0d28a' : '#c8382f' })); }   // 碗和筷子
+        const dish = (u, v, f) => at(u, v, (x, y) => { E(x, y - 1, 5, 2.4, '#c3cbcd'); E(x, y - 2, 5, 2.4, '#ffffff'); f(x, y - 2); });
+        const top = (x, y, rows, pal) => S(x, y + 1, rows, pal);
+        dish(-.5, -.12, (x, y) => top(x, y, ['..g..g...', 'ooooooog.', 'oOoOoOoO.'], { o: '#e8a070', O: '#c8703e', g: '#5f9a5a' }));   // 蝦
+        dish(.5, -.12, (x, y) => top(x, y, ['...gGg...', '.gGgGgGg.', '.GgGgGgG.'], { g: '#6fae5e', G: '#4c8a48' }));   // 青菜
+        dish(0, -.52, (x, y) => top(x, y, ['..ggg....', '.sSsSsSe.', 'tsssssss.'], { s: '#b8c4c8', S: '#8fa0a8', g: '#6fae5e', e: '#3f4448', t: '#8fa0a8' }));   // 魚
+        at(-.02, .02, (x, y) => { E(x, y - 1, 5, 2.6, '#8c9397'); E(x, y - 3, 5, 2.6, '#c3c8c9'); E(x, y - 4, 4, 1.8, '#c98a4a'); put(x - 1, y - 4, '#f4e2b0'); put(x + 1, y - 5, '#6fae5e'); put(x + 2, y - 4, '#f4e2b0'); });   // 佛跳牆
+        { const a = P(CU, CV + .5, Z), b = P(CU, CV + 1, Z), d = Math.sign(b[0] - a[0]) || 1, f = b[1] > a[1] ? 1 : -1; dish(0, .56, (x, y) => { top(x, y, ['..yyyyy..', '.yYyYyYy.', '.YyYyYyY.'], { y: '#f0d48a', Y: '#d8b05e' }); const hx = x + d * 4, hy = y + (f > 0 ? 1 : -3); ['.rr..', '.yyy.', '.yky.', '.yyyo', 'yyy..', 'yy...'].forEach((r, q) => [...r].forEach((h, p) => h !== '.' && put(hx + (p - 1) * d, hy - 5 + q, { r: '#d8453a', y: q < 4 ? '#f6dc98' : '#e8c878', k: '#3f3430', o: '#e08a3a' }[h]))); }); }   // 白斬雞：頭朝空椅子
+        at(1.02, -.5, (x, y) => S(x, y, ['.r.', '.k.', 'kkk', 'kwk', 'kwk', 'kkk'], { r: '#d8453a', k: '#5a3a30', w: '#f4e6c8' })); at(-1.02, .5, (x, y) => S(x, y, ['.gg.', 'oooO', 'owwO', 'oooO', 'oooO'], { g: '#5f9a5a', o: '#f0a04a', O: '#d07f30', w: '#fff6e0' }));   // 沙士、柳橙汁
+        it.sort((p, q) => p[0] - q[0]).forEach(q => q[1]()); } }, ...hmStool('#d2413a', 1, 3)]; },
   };
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
@@ -6058,8 +6081,8 @@
         onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; const G = ['####......', '...#......', '##########', '...#......', '####......'], F9 = (d, col) => { x.fillStyle = col; G.forEach((r, j) => [...r].forEach((h, i) => h === '#' && x.fillRect(q + i - 5, w + j - 2 + d, 1, 1))); }; F9(1, 'rgba(50,40,34,.55)'); F9(0, '#f4f6f7'); });   // 一支叉子
         break;
       }
-      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': case 'hm11': case 'hm12': case 'hm14': case 'hm15': case 'hm16': case 'hm17': case 'hm18': case 'hm19': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
-        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31, hm11: 22, hm12: 24, hm14: 27, hm15: 25, hm16: 34, hm17: 20, hm18: 44, hm19: 41 }[k];
+      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': case 'hm11': case 'hm12': case 'hm14': case 'hm15': case 'hm16': case 'hm17': case 'hm18': case 'hm19': case 'weiya1': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
+        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31, hm11: 22, hm12: 24, hm14: 27, hm15: 25, hm16: 34, hm17: 20, hm18: 44, hm19: 41, weiya1: 26 }[k];
         parts.push({ t: 'fn', u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: k === 'hm18' ? 12 : 0, z1: hz, u: W / 2, v: H / 2, z: 0, hit: k === 'hm18' ? P => hitR(.04, .06, W - .04, H - .04, 32)((u, v, z) => P(u, v, z + 12)) : hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit) litDot(x, ox + a, oy + b, col); }); } });
         break;
       }

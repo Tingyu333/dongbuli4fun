@@ -1,6 +1,6 @@
 // 出圖工具：open(根目錄) 開一頁、載好畫圖檔；頁面裡有 mk(家具清單, 家第幾階, 房間)、shot(存檔, 選項)
 const {chromium}=require('/opt/npm-tools/node_modules/playwright'),fs=require('fs'),http=require('http'),path=require('path');
-exports.open=async(ROOT='/home/claude/work/laundry')=>{const T={'.js':'text/javascript','.png':'image/png','.json':'application/json','.html':'text/html','.css':'text/css'};
+exports.open=async(ROOT=path.resolve(__dirname,'../../..'))=>{const T={'.js':'text/javascript','.png':'image/png','.json':'application/json','.html':'text/html','.css':'text/css'};
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u==='/blank'){r.setHeader('content-type','text/html; charset=utf-8');return r.end('<body></body>')}fs.readFile(path.join(ROOT,u),(e,d)=>{if(e){r.writeHead(404);return r.end()}r.setHeader('content-type',T[path.extname(u)]||'application/octet-stream');r.end(d)})});await new Promise(k=>srv.listen(0,k));const base='http://localhost:'+srv.address().port;
 const b=await chromium.launch(),p=await b.newPage({viewport:{width:1500,height:1100}}),errs=[];p.on('pageerror',e=>{errs.push(e.message);console.log('ERR',(e.stack||e.message).slice(0,500))});p.on('console',m=>{if(!/willReadFrequently/.test(m.text()))console.log('>',m.text())});
 if(process.env.FREEZE)await p.addInitScript(()=>{const t=1798200000000;Date.now=()=>t;let s=1;Math.random=()=>(s=(s*16807)%2147483647)/2147483647});
