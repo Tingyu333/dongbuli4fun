@@ -1038,8 +1038,8 @@
         let photoOn = false;   // 正在拍合照
         let beachOn = false;   // 正在海邊
         const BLACKOUT_ON = PREVIEW;   // 停電的晚上（2026-12-26，assets/xiaodao-blackout.js）：還沒上線，只有試玩看得到（&blackout 直接開始）。純畫面，不碰錢、不進存檔、不改後端；要開放改成 `true`（要先開照鏡子）。家具另外看後端的開關
-        X.FURN_KEYS.forEach(k => { if (X.FURN[k].blackout) X.FURN[k].closed = BLACKOUT_ON ? 0 : 1; });   // 停電的家具 12 件（2026-12-26，rules 裡 blackout: 1）：後端是 Code.gs 的 BLACKOUT_OPEN，要先開、部署好
         const BEACH_ON = PREVIEW;   // 海邊（2026-12-26，assets/xiaodao-beach.js）：還沒上線，只有試玩看得到。純畫面，不碰錢、不改規則、不改後端；釣到什麼只記在這支手機。要開放改成 `true`
+        X.FURN_KEYS.forEach(k => { if (X.FURN[k].blackout) X.FURN[k].closed = BLACKOUT_ON ? 0 : 1; });   // 停電的家具 12 件（2026-12-26，rules 裡 blackout: 1）：後端是 Code.gs 的 BLACKOUT_OPEN，要先開、部署好
         let mirOn = false, mirQuiet = false, mirDirty = false, mirT = 0, mirBad = false, mirP = null;   // 鏡子開著沒、鏡子裡按的（不跳原本的紙條、不重畫房間）、關掉以後要不要重畫、換樣子停手 0.8 秒才送、連不到後端
         if (X.LOOK) { X.LOOK.closed = MIRROR_ON ? 0 : 1; X.MIRROR_KEYS.forEach(k => { X.CLOTH[k].closed = MIRROR_ON ? 0 : 1; }); }
         const SET3_ON = PREVIEW || BETA;   // 2026-12-14 補成套的家具（rules 裡 set3: 1）：還沒上線的只有試玩看得到。一件一件上線：把那件的 set3 拿掉，跑 rules_to_gas.sh 和 worker 的 gen_rules.mjs（後端 Code.gs 也會擋 set3）。2026-12-15 浣熊大王、雲朵、北歐、中式（字畫橫幅除外）25 件上線
