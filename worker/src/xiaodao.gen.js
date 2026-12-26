@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：87e4bd9e5c（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '87e4bd9e5c';
+// 版本：03d6f09f21（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '03d6f09f21';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -741,9 +741,9 @@ var XIAODAO_RULES_VER = '87e4bd9e5c';
     weiya9: { name: '打包塑膠袋', cat: '尾牙', season: 'weiya', tier: '平價', note: '還沒出到第五道，袋子已經在桌子底下傳開了', w: 1, h: 1, kind: 'four', price: 120, colors: [{ n: '紅白條', sw: '#d8504a' },{ n: '粉紅條', sw: '#ea94a8' },{ n: '藍白條', sw: '#5f93cc' }] },
     weiya10: { name: '氣球拱門', cat: '尾牙', season: 'weiya', tier: '高級', note: '早上灌的時候很圓。撐到散場的那幾顆，還可以陪你回家住兩天', w: 4, h: 1, kind: 'four', price: 4800, colors: [{ n: '紅金', sw: '#d2443e' },{ n: '粉藍', sw: '#8cb8dc' },{ n: '彩色', sw: '#f0c04c' }] },
     weiya11: { name: '抽獎大轉盤', cat: '尾牙', season: 'weiya', tier: '高級', note: '每一格都寫「再接再厲」，非常公平。只是擺設，不能真的抽', w: 2, h: 1, kind: 'four', price: 6200, colors: [{ n: '紅', sw: '#d2443e' },{ n: '藍', sw: '#4f82c0' },{ n: '綠', sw: '#5fa070' }] },
-    weiya12: { name: '主桌名牌椅', cat: '尾牙', season: 'weiya', tier: '高級', note: '椅背貼著「老闆」。本人整晚在別桌合照，椅套還是平的', w: 1, h: 1, kind: 'four', price: 3200, colors: [{ n: '紅椅套', sw: '#c8403c' },{ n: '金椅套', sw: '#dcb456' },{ n: '白椅套', sw: '#f1ece2' }] },
+    weiya12: { name: '主桌名牌椅', cat: '尾牙', season: 'weiya', tier: '高級', note: '椅背貼著老闆的名字。本人整晚在別桌合照，椅套還是平的', w: 1, h: 1, kind: 'four', price: 3200, colors: [{ n: '紅椅套', sw: '#c8403c' },{ n: '金椅套', sw: '#dcb456' },{ n: '粉紅椅套', sw: '#eda6b6' }] },
     weiya13: { name: '汽水塔', cat: '尾牙', season: 'weiya', tier: '高級', note: '香檳塔的疊法，倒的是汽水。泡泡消得很快，要拍照趁現在', w: 1, h: 1, kind: 'four', price: 2600, colors: [{ n: '沙士', sw: '#7a4634' },{ n: '柳橙', sw: '#f0a040' },{ n: '葡萄', sw: '#8c62a8' }] },
-    weiya14: { name: '散場的外套堆', cat: '尾牙', season: 'weiya', tier: '平價', note: '每一件都長得一樣。有沒有拿錯，到家摸口袋就知道', w: 2, h: 1, kind: 'four', price: 700, colors: [{ n: '黑', sw: '#565c66' },{ n: '深藍', sw: '#4a6290' },{ n: '卡其', sw: '#b89f74' }] },
+    weiya14: { name: '散場的外套堆', cat: '尾牙', season: 'weiya', tier: '平價', note: '你的那件永遠在最下面。有沒有拿錯，到家摸口袋就知道', w: 2, h: 1, kind: 'four', price: 700, colors: [{ n: '黑', sw: '#565c66' },{ n: '深藍', sw: '#4a6290' },{ n: '卡其', sw: '#b89f74' }] },
     weiya15: { name: '刈包蒸籠', cat: '尾牙', season: 'weiya', tier: '平價', note: '尾牙一定要吃。花生粉掉了一桌，每個人都說不是自己', w: 1, h: 1, kind: 'four', price: 480, colors: [{ n: '原木桌', sw: '#b98555' },{ n: '紅桌', sw: '#cf4440' },{ n: '綠桌', sw: '#6a9c78' }] },
     weiya16: { name: '簽到桌', cat: '尾牙', season: 'weiya', tier: '平價', note: '簽名簿第一頁很整齊。第二頁開始，看不出誰是誰', w: 2, h: 1, kind: 'four', price: 1200, colors: [{ n: '紅桌布', sw: '#d2413a' },{ n: '粉紅桌布', sw: '#ea9aa8' },{ n: '金黃桌布', sw: '#e6b84a' }] },
   };
