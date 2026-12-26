@@ -1102,12 +1102,12 @@
   // 耳環看得到幾邊：0 被頭髮蓋住、1 只有一邊、2 兩邊
   const earsOf = hs => { const e = (FHAIR[hs] || {}).ear; return !e ? 0 : e === 1 ? 2 : 1; };
   // 買之前、戴上去的時候畫面上要講的那一句（沒事就是空字串）
-  // 大頭照：耳環項鍊組的耳環被頭髮蓋住，項鍊還是看得到
   const accHint = (who, key, wear) => { const a = ACC[key], C = wearOf(wear).C, hat = (who.acc || {}).hat; if (!a) return ''; const hs = accOf(who, 'hat') && !(muff(who) && who.hs === 'bun') && LOWER[who.hs] || who.hs;
     if (C.plush && a.slot !== 'glass') return '布偶裝把頭整個包住了，戴了也看不到';
     const mirror = '照鏡子才看得到，在房間裡看不出來。買來自己開心的';
     if (a.slot === 'ear' && muff(who)) return '耳罩把耳朵蓋住了，耳環看不到。耳罩先拿下來';
     if (a.slot === 'pin' && muff(who)) return '戴著耳罩，髮飾看不到。耳罩先拿下來';
+    if (key === 'ear5' && earsOf(hs) < 2) return earsOf(hs) ? '這個髮型只看得到一邊耳環。項鍊都看得到' : '頭髮蓋住耳環，項鍊還是看得到';
     if (a.slot === 'ear') return earsOf(hs) === 0 ? '現在的頭髮蓋住耳朵，戴了看不到。換髮型免費，先換再買' : [earsOf(hs) === 1 && '這個髮型只看得到一邊。另一邊也有戴', a.bustOnly && mirror].filter(Boolean).join('。');
     if (key === 'pin2' && NOPIN[hs]) return NOPIN[hs];
     if (a.slot === 'pin' && C.headTie && !hat) return '頭上綁著毛巾，髮飾看不到。毛巾先拿下來';

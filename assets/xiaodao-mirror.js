@@ -27,7 +27,7 @@
   function raster(w, h, px, a, b) { const d = new Uint32Array(w * h), m = raster.m || (raster.m = new Map()); for (const [u, v, q] of px) { const i = a + u, j = b + v; if (i < 0 || j < 0 || i >= w || j >= h) continue; let k = m.get(q); if (k == null) { const n = parseInt(q.slice(1), 16); m.set(q, k = (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0); } d[j * w + i] = k; } return d; }
   function cut(A, k, c, slot) {   // 一樣配件的小圖：同一個人有戴、沒戴各畫一張，不一樣的那些就是它（耳環只留一邊）
     const head = ['hat', 'pin', 'glass', 'ear'].includes(slot), base = { hs: 'mid', hair: A.HAIRS[1], skin: A.SKINS[0], iris: 'brown', eye: 'lash' }, f = acc => head ? A.portrait({ ...base, acc }, {}, 'normal') : A.pixels({ ...base, acc }, {}, { dir: 0 });
-    const up = head && A.liftOf ? A.liftOf({ acc: { [slot]: [k, c] } }) : 0, was = new Map(f({}).map(q => [q[0] + ',' + (q[1] + up), q[2]])), px = f({ [slot]: [k, c] }).filter(q => was.get(q[0] + ',' + q[1]) !== q[2] && (slot !== 'ear' || q[0] > 40)); if (!px.length) return { w: 1, h: 1, px, a: 0, b: 0 };
+    const up = head && A.liftOf ? A.liftOf({ acc: { [slot]: [k, c] } }) : 0, was = new Map(f({}).map(q => [q[0] + ',' + (q[1] + up), q[2]])), px = f({ [slot]: [k, c] }).filter(q => was.get(q[0] + ',' + q[1]) !== q[2] && (slot !== 'ear' || k === 'ear5' || q[0] > 40)); if (!px.length) return { w: 1, h: 1, px, a: 0, b: 0 };
     let x0 = 99, x1 = -99, y0 = 99, y1 = -99; for (const [x, y] of px) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { w: x1 - x0 + 1, h: y1 - y0 + 1, px, a: -x0, b: -y0 };
   }
   const toCv = (w, h, d) => { const c = blank(w, h); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buffer), w, h), 0, 0); return c; };
@@ -107,6 +107,7 @@
     const p = X.ACC[k].slot, m = me(), hat = curA().hat, cap = hat && hat[0] !== 'off', bust = (accArt(k) || {}).bustOnly, muff = cap && hat[0] === 'hat7', hs = (cap && !(muff && m.hs === 'bun') || !hat && ownCap()) && A.LOWER[m.hs] || m.hs, ears = A.earsOf ? A.earsOf(hs) : 2;
     if (wrapped() && p !== 'glass') return ['這件把整個人包住了，戴了也看不到'];
     if (p === 'ear' && muff) return ['耳罩把耳朵蓋住了，耳環看不到。|耳罩先拿下來']; if (p === 'pin' && muff) return ['戴著耳罩，髮飾看不到。|耳罩先拿下來'];   // 秋冬（2026-12-26）
+    if (k === 'ear5' && ears < 2) return [ears ? '這個髮型只看得到一邊耳環。|項鍊都看得到' : '頭髮蓋住耳環，項鍊還是看得到'];   // 耳環項鍊組（2026-12-26）
     if (p === 'ear' && !ears) return ['現在的頭髮蓋住耳朵，戴了看不到。|換髮型免費，先換再買', 1]; if (p === 'ear' && ears === 1) return [bust ? '這個髮型只看得到一邊，還要照鏡子才看得到。|買來自己開心的' : '這個髮型只看得到一邊。另一邊也有戴'];
     if (k === 'pin2' && A.NOPIN[hs]) return [A.NOPIN[hs]]; if (p === 'pin' && !hat && ownTie()) return ['頭上綁著毛巾，髮飾看不到。毛巾先拿下來']; if (p === 'pin' && (cap || !hat && ownCap())) return ['戴著帽子，髮飾看不到。帽子先拿下來'];
     if (k === 'hat8') return ['頭髮會全部包進毛巾裡'];
