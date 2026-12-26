@@ -3,6 +3,7 @@
 //   狗：睡狗窩、吃飯喝水、從玩具籃叼一顆球放到地上看著你；兔子：回圍欄吃草、躺小墊子
 //   貓（停電的家具，2026-12-26）：鑽進棉被堡壘（只露一條尾巴）、跳進落葉堆（只露頭，葉子飛起來）
 //   貓（柑仔店，2026-12-26）：睡在櫃台空著的那一頭、睡在裝零錢的紙箱裡
+//   貓（末班車，2026-12-26）：睡在置物櫃右下角開著的那一格
 //   貓（家庭美髮，2026-12-26）：縮在三頂假髮旁邊睡，看起來像第四頂
 //   紙箱和別的貓窩擺在一起，貓比較常選紙箱：照台灣日期加那隻貓的代號算，同一天都一樣
 //   位子（spot）kind 都是 'gear'，use 是哪一種；lock 同一個就只坐得下一隻；hold 是牠佔著的地板格（別隻、小人會繞開）
@@ -10,7 +11,7 @@
 //   減少動態效果：只留躺著、坐著的（窩、紙箱、墊子）
 (function (root) {
   const P = root.XiaodaoPets, X = root.XiaodaoRules; if (!P || !P.kit) return;
-  const { ART, rnd, claim, set, mine, edge, glide, pathTo, ck } = P.kit, GEAR = { pg1: 1, pg2: 1, pg3: 1, pg4: 1, pg5: 1, pg6: 1, pg7: 1, pg8: 1, pg10: 1, pg12: 1, pg13: 1, bo9: 1, bo12: 1, gm1: 1, gm14: 1, cer1: 1, hs10: 1 }, REST = { bed: 1, box: 1, mat: 1, leaf: 1, fort: 1, desk: 1, till: 1, watch: 1, wig: 1 }, NAP = { desk: 1, till: 1, wig: 1 };
+  const { ART, rnd, claim, set, mine, edge, glide, pathTo, ck } = P.kit, GEAR = { pg1: 1, pg2: 1, pg3: 1, pg4: 1, pg5: 1, pg6: 1, pg7: 1, pg8: 1, pg10: 1, pg12: 1, pg13: 1, bo9: 1, bo12: 1, gm1: 1, gm14: 1, cer1: 1, hs10: 1, tr11: 1 }, REST = { bed: 1, box: 1, mat: 1, leaf: 1, fort: 1, desk: 1, till: 1, watch: 1, wig: 1, locker: 1 }, NAP = { desk: 1, till: 1, wig: 1, locker: 1 };
   const calmNow = () => { try { return root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
   // ---------- 新的姿勢（朝左前；背面不用畫，用的時候都看得到臉）----------
@@ -45,6 +46,7 @@
       if (t.key === 'gm1') add('desk', 'cat', tf(rot === 2 ? 2.72 : 2.5, rot === 2 ? 1.3 : 1.5), 15, [0, 1, 2].map(k => cell(k + .5, 2.5)).concat([cell(3.5, 1.5)]));
       if (t.key === 'cer1') { const c = [[1.5, 1.5], [1.5, -.5], [2.5, .5]].map(q => tf(...q)).filter(([a, b]) => free(Math.floor(a), Math.floor(b))).sort((p, q) => q[0] + q[1] - p[0] - p[1])[0]; if (c) { const m = tf(1.5, .5), dx = m[0] - c[0], dy = m[1] - c[1]; add('watch', 'cat', c, 0, [c.map(Math.floor)], { bare: 1, dir: dx - dy > 0 ? 1 : 0, hold: [c.map(Math.floor)] }); } }   // 拉坏機（2026-12-26）：坐在旁邊的地上看，不碰
       if (t.key === 'gm14') add('till', 'cat', tf(.5, .5), 13, near, { fk: 1 });
+      if (t.key === 'tr11' && (rot === 0 || rot === 3)) add('locker', 'cat', tf(1.44, .72), 3, [cell(1.5, 1.5)]);   // 置物櫃右下角開著的那一格：只露出頭和前腳
       if (t.key === 'hs10' && (rot === 0 || rot === 3)) add('wig', 'cat', tf(1.42, .74), 9, [cell(.5, 1.5), cell(1.5, 1.5), cell(2.5, .5)]);   // 蹲在右邊假人頭前面當第四頂假髮；背對鏡頭就不去
       if (t.key === 'pg13') { const cs = []; for (let a = 0; a < fw; a++) for (let b = 0; b < fh; b++) cs.push([x0 + a, y0 + b]); if (cs.every(([a, b]) => free(a, b))) { const c = tf(1, .5), W = o.wins, sun = !!W && !o.night && (!!W.open || sunOf(W).some(([a, b]) => Math.abs(a - c[0]) < 1.5 && Math.abs(b - c[1]) < .9)); add('mat', ['cat', 'dog', 'rabbit'], c, 1, cs, { hold: cs, sun, bare: 1 }); } }
       if (t.key === 'pg12') { const west = X.picWest(t), at = X.picAt(t), pl = [[5.75, 15], [17.75, 24], [29.75, 33]].map(([a, z]) => west ? [.25, at + a / 12, z] : [at + a / 12, .25, z]), c = k => west ? [0, at + k] : [at + k, 0]; add('walk', 'cat', pl[2], 33, [c(0), c(1), west ? [1, at] : [at, 1], west ? [0, at - 1] : [at - 1, 0]], { pl, bare: 1 }); } });
@@ -53,7 +55,7 @@
   // ---------- 挑哪一個 ----------
   const dayOf = w => { const now = w.life && w.life.now ? w.life.now() : Date.now(); return Math.floor((now / 36e5 + 8) / 24); }, codeOf = id => [...String(id)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
   const boxDay = (id, day) => X.hash(day % 997 + codeOf(id) * 3, codeOf(id) + day % 89) < .78;   // 今天是不是「紙箱日」：十天裡大約八天
-  const WT = { bed: 1.7, box: 1.7, post: 1.3, litter: .8, walk: 1.3, mat: 1, bowl: 1, drink: .8, hay: 3, basket: 1.5, fort: 1.6, leaf: 1.4, desk: 1.6, till: 1.7, watch: 1.5, wig: 1.6 }, DAYLY = { post: 1, basket: 1, walk: 1, bowl: 1 };
+  const WT = { bed: 1.7, box: 1.7, post: 1.3, litter: .8, walk: 1.3, mat: 1, bowl: 1, drink: .8, hay: 3, basket: 1.5, fort: 1.6, leaf: 1.4, desk: 1.6, till: 1.7, watch: 1.5, wig: 1.6, locker: 1.7 }, DAYLY = { post: 1, basket: 1, walk: 1, bowl: 1 };
   function weigh(w, fs) { const nest = q => q.use === 'bed' || q.kind === 'den' || q.kind === 'plat' && !q.nap, box = w.sp === 'cat' && fs.some(q => q.use === 'box') && fs.some(nest), day = box && boxDay(w.t.id, dayOf(w));
     return fs.map(q => { let v = q.kind === 'gear' ? WT[q.use] : 1; if (q.n) v /= fs.filter(e => e.lock === q.lock && e.use === q.use).length; if (box && q.use === 'box') v *= day ? 4 : .5; if (box && nest(q)) v *= day ? .5 : 2; if (q.sun && w.sp === 'cat') v = 40; else if (w.night) v *= DAYLY[q.use] ? .35 : q.use === 'bed' || q.use === 'box' ? 1.8 : 1; if (w.last === q.lock) v *= .12; return v; }); }
   function pick(w, fs, r) { const W = weigh(w, fs); let q = r * W.reduce((a, b) => a + b, 0); for (let k = 0; k < fs.length; k++) if ((q -= W[k]) < 0) return fs[k]; return fs[fs.length - 1]; }
@@ -107,6 +109,7 @@
 
   // ---------- 現在這一張、多畫的幾顆 ----------
   function frame(w) { const a = w.act, q = w.ph; if (a === 'hide' && !w.move) return { act: 'sit', f: 0, dir: w.dir, rise: 99 };
+    if (w.spot && w.spot.use === 'locker' && !w.move) return { act: 'peek', f: 0, dir: w.dir };
     if (w.move) { const L = w.move.legs[w.move.k]; if (L.crouch) return { act: 'crouch' + (w.move.t < .14 ? 0 : 1), f: 0, dir: w.dir }; }
     if (w.wk) { const d = q - w.wk.p; if (w.wk.a !== a || d < 0 || d > .5 || w.move) w.wk = null; else return { act: 'wake' + ((a === 'sleep') === (d < .25) ? 1 : 0), f: 0, dir: w.dir }; }
     if (w.move || w.path.length || w.sayT > 0) return null;
@@ -132,7 +135,7 @@
   // 尾巴的顏色、外框色：從那隻貓站著的圖上拿（最右邊那一段就是尾巴）
   const tails = {}; function tailC(key) { if (tails[key]) return tails[key]; const L = P.pixels(key, { act: 'stand', f: 0, dir: 0 }), m = Math.max(...L.map(q => q[0])), ink = P.KIND[key].ink, n = {}; L.filter(q => q[0] > m - 4 && q[2] !== ink).forEach(q => { n[q[2]] = (n[q[2]] || 0) + 1; }); return tails[key] = [Object.keys(n).sort((a, b) => n[b] - n[a])[0], ink]; }
   const still = w => { if (w.act === 'hide') return true; if (w.spot.use === 'fort') { w.act = 'hide'; w.ph = 1; return true; } w.act = w.spot.use === 'box' || w.spot.use === 'leaf' || w.spot.use === 'walk' || w.spot.bare && w.spot.use !== 'mat' ? 'sit' : 'sleep'; w.ph = 1; return true; };
-  const SHOP = { desk: ['（要結帳，先摸我）', '（我是店長）', '（這一格不賣）'], till: ['（找錢？明天再來）', '（在孵。快有五塊了）', '（零錢是溫的，不用謝）'], wig: ['（我是第四頂）', '（試戴一次，罐頭一個）', '（會掉毛，天然的）'] };   // 睡在櫃台上、收銀盒裡點牠
+  const SHOP = { desk: ['（要結帳，先摸我）', '（我是店長）', '（這一格不賣）'], till: ['（找錢？明天再來）', '（在孵。快有五塊了）', '（零錢是溫的，不用謝）'], wig: ['（我是第四頂）', '（試戴一次，罐頭一個）', '（會掉毛，天然的）'], locker: ['（這格租出去了）', '（鑰匙在我肚子下面）', '（借過，我先來的）'] };   // 睡在櫃台上、收銀盒裡點牠
   const FORT = ['（客滿了）', '（看不到我）', '（枕頭有一顆是我的）'];   // 躲在棉被堡壘裡點牠
   const SAY = ['（裡面有人，等一下）', '（挖挖挖）', '（沙子換牌子了。我知道）'];
   const petable = p => !!p.spot && p.spot.kind === 'gear' && REST[p.spot.use] === 1 && p.sp === 'cat' && !p.move && (p.act === 'sit' || p.act === 'sleep');   // 小人摸得到正在窩裡、紙箱裡、墊子上的貓
