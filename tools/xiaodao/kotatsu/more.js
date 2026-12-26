@@ -1,0 +1,8 @@
+// 被爐_補看.png、被爐_轉身.gif。node more.js 補看.png 轉身.gif
+const L=require('./lib.js'),{spawnSync}=require('child_process');(async()=>{const o=await L.open(),R=await o.p.evaluate(()=>{const O={},Z=7;
+ const one=(c,T,n,pet)=>[false,true].map(night=>four(c,0,night,T,pet||'none',66,56,Z,n||.4).url());
+ O.a=[[2,[0,200,0,0]],[1,[0,0,200,0]]].flatMap(([c,T])=>one(c,T));O.b=[[0,[200,200,0,0]],[1,[40,200,40,200]]].flatMap(([c,T],n)=>one(c,T,.4,n?'pc1':'pc3'));O.c=[false,true].map(night=>four(0,0,night,[0,0,0,0],'none',36,36,13).url());
+ const F=[],K=four(1,0,false,[40,40,68.6,66],'pc2',74,58,8,0);for(let n=0;n<5.6*12;n++){K.step(1/12,12);F.push(K.url())}O.f=F;return O});
+ const im=(u,t)=>`<div style="text-align:center;font-size:20px"><img src="${u}" style="display:block;border-radius:4px">${t}</div>`,row=(t,s,L)=>`<div style="margin-bottom:20px"><b style="font-size:26px;letter-spacing:.12em">${t}</b> <span style="font-size:19px;color:#8e8070">${s}</span><div style="display:flex;gap:12px;margin-top:8px">${L.join('')}</div></div>`,N=['白天','晚上'];
+ await o.page(`<div style="padding:24px 28px 6px">`+row('一個人只剩頭','棉被邊拉到下巴，瞇著眼',R.a.map((u,n)=>im(u,(n<2?'靠牆那邊・':'靠鏡頭那邊・')+N[n%2])))+row('兩個人只剩頭','四個人的時候，另外兩個趴著',R.b.map((u,n)=>im(u,(n<2?'兩個人・':'四邊坐滿・')+N[n%2])))+row('桌上','一籃橘子、剝開的一顆、一杯茶',R.c.map((u,n)=>im(u,N[n])))+'</div>',process.argv[2],1950);
+ const r=spawnSync('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','12','-c:v','png','-i','-','-vf','split[a][b];[a]palettegen=max_colors=200[p];[b][p]paletteuse=dither=none','-loop','0',process.argv[3]],{input:Buffer.concat(R.f.map(u=>Buffer.from(u.split(',')[1],'base64'))),maxBuffer:1e9});console.log(String(r.stderr),'錯誤',o.errs.length);await o.close()})()
