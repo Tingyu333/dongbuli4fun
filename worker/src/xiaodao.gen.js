@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：62c64dfca6（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '62c64dfca6';
+// 版本：c9501b437f（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'c9501b437f';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -851,18 +851,18 @@ var XIAODAO_RULES_VER = '62c64dfca6';
     ah13: { name: '睡袋捲', cat: '雪山鐵皮屋', hut: 1, tier: '平價', note: '買來是小小一捲。打開以後，那個袋子就變小了', w: 1, h: 1, kind: 'four', price: 800, colors: [{ n: '橘藏青黃', sw: '#dd7238' }, { n: '藍灰綠', sw: '#5f7fa6' }, { n: '紅灰米', sw: '#b4524a' }] },
     ah14: { name: '登頂拍照牌', cat: '雪山鐵皮屋', hut: 1, tier: '平價', note: '摸到就算登頂。去倒個水，今天第四次登頂', w: 2, h: 1, kind: 'four', price: 1400, colors: [{ n: '淺木', sw: '#c9965c' }, { n: '深木', sw: '#96684a' }, { n: '灰木', sw: '#a59a8c' }] },
     // 打烊後的水族館 14 件（2026-12-26，還沒開放）：aqua: 1，網頁 AQUA_ON、後端 AQUA_OPEN；地板、壁紙各一款掛 aqua。裝水的只有四件（大牆、圓柱、矮池、頭頂隧道）；魚、水母、企鵝、海龜都是自己設計的，不像真的水族館
-    aq1: { name: '整面大水牆', cat: '水族館', aqua: 1, tier: '豪華', note: '掛牆・可以好幾面接在一起，晚上最漂亮。翻車魚游過來看了你一眼，又慢慢游走了', w: 4, h: 0, kind: 'pic', price: 88000, colors: [{ n: '深藍框', sw: '#3f5f86' }, { n: '珍珠白框', sw: '#e6e9e4' }, { n: '珊瑚框', sw: '#d9705c' }] },
-    aq2: { name: '水母圓柱', cat: '水族館', aqua: 1, tier: '高級', note: '晚上會亮。本來只想看一眼，回過神來末班車開走了', w: 2, h: 2, kind: 'one', price: 28000, colors: [{ n: '紫水', sw: '#8f6fc4' }, { n: '粉水', sw: '#d873a2' }, { n: '青水', sw: '#3fa79f' }] },
-    aq3: { name: '觸摸池', cat: '水族館', aqua: 1, tier: '高級', note: '可以摸海星，一次一根手指。海星說手先洗一洗', w: 3, h: 2, kind: 'four', price: 12800, colors: [{ n: '沙岩', sw: '#c9a878' }, { n: '珊瑚石', sw: '#d58a72' }, { n: '灰礁石', sw: '#8b99a0' }] },
+    aq1: { name: '整面大水牆', cat: '水族館', aqua: 1, tier: '豪華', note: '掛牆・可以好幾面接在一起，晚上最漂亮。翻車魚游過來，臉比想像中大', w: 4, h: 0, kind: 'pic', price: 88000, colors: [{ n: '深藍框', sw: '#3f5f86' }, { n: '珍珠白框', sw: '#e6e9e4' }, { n: '珊瑚框', sw: '#d9705c' }] },
+    aq2: { name: '水母圓柱', cat: '水族館', aqua: 1, tier: '高級', note: '晚上會亮。看久了會跟著一起晃，旁邊的人以為你要站起來', w: 2, h: 2, kind: 'one', price: 28000, colors: [{ n: '紫水', sw: '#8f6fc4' }, { n: '粉水', sw: '#d873a2' }, { n: '青水', sw: '#3fa79f' }] },
+    aq3: { name: '觸摸池', cat: '水族館', aqua: 1, tier: '高級', note: '可以摸海星，一次一根手指。摸完的人都說，好像有點濕', w: 3, h: 2, kind: 'four', price: 12800, colors: [{ n: '沙岩', sw: '#c9a878' }, { n: '珊瑚石', sw: '#d58a72' }, { n: '灰礁石', sw: '#8b99a0' }] },
     aq4: { name: '頭頂的魚隧道', cat: '水族館', aqua: 1, ceil: 1, tier: '高級', note: '掛天花板・走到底下會一直抬頭，前面有人在等你撞上去', w: 4, h: 1, kind: 'two', price: 32000, colors: [{ n: '銀色骨架', sw: '#b4bfc4' }, { n: '珊瑚骨架', sw: '#d9705c' }, { n: '深藍骨架', sw: '#4a6a90' }] },
-    aq5: { name: '企鵝長椅', cat: '水族館', aqua: 1, tier: '高級', note: '坐在牠背上看魚。牠一直趴著不動，因為打烊了', w: 3, h: 1, kind: 'four', price: 9800, colors: [{ n: '黑藍', sw: '#46566f' }, { n: '灰', sw: '#8794a0' }, { n: '咖啡', sw: '#8a6a55' }] },
+    aq5: { name: '企鵝長椅', cat: '水族館', aqua: 1, tier: '高級', note: '軟墊做的，拉鍊在肚子那邊。大家坐下以前，還是會先跟牠說一聲', w: 3, h: 1, kind: 'four', price: 9800, colors: [{ n: '黑藍', sw: '#46566f' }, { n: '灰', sw: '#8794a0' }, { n: '咖啡', sw: '#8a6a55' }] },
     aq6: { name: '餵魚時間立牌', cat: '水族館', aqua: 1, tier: '平價', note: '寫著下午三點。兩點五十分，魚全部擠到同一邊', w: 1, h: 1, kind: 'one', price: 1200, colors: [{ n: '珊瑚', sw: '#d9705c' }, { n: '檸檬黃', sw: '#e3bd4a' }, { n: '水藍', sw: '#5fa8c4' }] },
     aq7: { name: '排隊的繩子', cat: '水族館', aqua: 1, tier: '平價', note: '打烊了沒人排隊，大家還是乖乖照著繩子繞一圈', w: 3, h: 1, kind: 'two', price: 1800, colors: [{ n: '珊瑚繩', sw: '#d9604f' }, { n: '深藍繩', sw: '#456694' }, { n: '檸檬繩', sw: '#e0b84a' }] },
     aq8: { name: '紀念品架', cat: '水族館', aqua: 1, tier: '高級', note: '說好只看不買。走出來的時候，手上抱著一隻鯨魚', w: 2, h: 1, kind: 'four', price: 4600, colors: [{ n: '白架', sw: '#e8e6dd' }, { n: '水藍架', sw: '#79b4c8' }, { n: '珊瑚架', sw: '#d98270' }] },
-    aq9: { name: '餵魚的桶子', cat: '水族館', aqua: 1, tier: '平價', note: '裝的是明天的早餐。貓說牠只是剛好坐在旁邊', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '黃桶', sw: '#e6b93e' }, { n: '藍桶', sw: '#5b93c4' }, { n: '橘桶', sw: '#de8246' }] },
+    aq9: { name: '餵魚的桶子', cat: '水族館', aqua: 1, tier: '平價', note: '裝的是明天的早餐。桶子邊邊有兩個貓腳印', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '黃桶', sw: '#e6b93e' }, { n: '藍桶', sw: '#5b93c4' }, { n: '橘桶', sw: '#de8246' }] },
     aq10: { name: '打烊清潔車', cat: '水族館', aqua: 1, tier: '平價', note: '拖過的地方不要踩。講完這句的人，自己踩了第一腳', w: 2, h: 1, kind: 'four', price: 2200, colors: [{ n: '黃', sw: '#e6b93e' }, { n: '藍', sw: '#5b93c4' }, { n: '灰綠', sw: '#7fa39a' }] },
     aq11: { name: '投幣海龜', cat: '水族館', aqua: 1, tier: '高級', note: '投一次，前後晃三下。晃得很慢，跟真的一樣', w: 2, h: 1, kind: 'four', price: 7800, colors: [{ n: '綠海龜', sw: '#5fa07c' }, { n: '藍海龜', sw: '#5a8fb8' }, { n: '粉海龜', sw: '#d98a98' }] },
-    aq12: { name: '出口燈', cat: '水族館', aqua: 1, tier: '平價', note: '掛牆・晚上會亮。上面那隻企鵝跑了一整天，還沒跑出去', w: 2, h: 0, kind: 'pic', price: 1900, colors: [{ n: '綠燈', sw: '#3fa777' }, { n: '藍燈', sw: '#4a93c8' }, { n: '珊瑚燈', sw: '#d9705c' }] },
+    aq12: { name: '出口燈', cat: '水族館', aqua: 1, tier: '平價', note: '掛牆・擺好看的，晚上會亮。跟著箭頭走，會走到冰箱', w: 2, h: 0, kind: 'pic', price: 1900, colors: [{ n: '黃燈', sw: '#e6b93e' }, { n: '藍燈', sw: '#4a93c8' }, { n: '珊瑚燈', sw: '#d9705c' }] },
     aq13: { name: '水光燈', cat: '水族館', aqua: 1, tier: '高級', note: '把水光照在地上，晚上最清楚。明明沒有水，大家都繞過去走', w: 1, h: 1, kind: 'one', price: 6800, colors: [{ n: '白', sw: '#e4e6e2' }, { n: '深藍', sw: '#4a6a90' }, { n: '珊瑚', sw: '#d9705c' }] },
     aq14: { name: '魟魚地毯', cat: '水族館', aqua: 1, tier: '高級', note: '地板層・大客廳用。尾巴那邊特別長，晚上去廁所會踩到', w: 4, h: 3, kind: 'rug', price: 5200, colors: [{ n: '深藍', sw: '#3f5f86' }, { n: '灰藍', sw: '#7f99ad' }, { n: '珊瑚', sw: '#d9806c' }] },
   };
