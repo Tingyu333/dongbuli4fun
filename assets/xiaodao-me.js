@@ -125,11 +125,18 @@
   const RICH = 20000, HAT = ['fit5', 'fit9', 'xmasc3'];   // 自己帶帽子的衣服：鴨舌帽、草帽、麋鹿連身睡衣
   const wearKeys = wear => { const w = Array.isArray(wear) ? { set: wear } : wear || {}; return ['set', 'up', 'low'].map(k => w[k] && w[k][0]).filter(Boolean); };
   const rich = wear => wearKeys(wear).some(k => { const C = X.CLOTH || {}, f = C[k] || C[k.replace(/[bf]$/, '')]; return f && f.price >= RICH; });
-  const hatted = (who, wear) => { const h = who && who.acc && who.acc.hat, off = h && h[0] === 'off'; return !!(h && !off) || wearKeys(wear).some(k => (!off && HAT.includes(k)) || /^plush/.test(k)); };   // ['off']＝把衣服附的帽子拿下來了
+  const hatted = (who, wear) => { const h = who && who.acc && who.acc.hat, off = h && h[0] === 'off'; return !!(h && !off && h[0] !== 'hat7') || wearKeys(wear).some(k => (!off && HAT.includes(k)) || /^plush/.test(k)); };   // ['off']＝把衣服附的帽子拿下來了
   const linesOf = (k, env = {}) => { const p = cnyOf(env.cny), L = lines0(k, env), C = p && (env.guest ? CNY[k] : k === 'wave' || k === 'guest' ? CNY.own : null); return C ? C[p].filter(t => env.cny !== 4 || !t.startsWith('過年不能掃地')).concat(L) : L; };   // 過年檔期：應景的先講，再輪平常的
   const lines0 = (k, env = {}) => env.guest ? GUEST[k] : k !== 'wave' ? SAY[k] : SAY.wave.filter((_, i) => !(i === 1 && hatted(env.who, env.wear)) && !(i === 4 && !rich(env.wear)));
+  // 穿打工制服（2026-12-26，規則檔 uniform: 1）：站著被點到，跟平常的話一句隔一句。只在自己家講
+  const JOBSAY = {
+    job1: ['眼睛閉一下，|水要來了', '泡泡還沒沖掉，|先不要站起來'], job2: ['蛋要半熟還是全熟？|老闆說都會熟', '這支鏟子是借的。|老闆還不知道'], job3: ['枕頭拍兩下就膨了。|第三下會破', '床底下有拖鞋，|兩隻不同雙'],
+    job4: ['葉子很大一叢。|拔起來，泥巴比蘿蔔多', '指甲裡有泥巴。|去年的'], job5: ['這塊歪了，不能賣。|我先吃', '草莓要放正中間。|手抖就說是新款'], job6: ['左邊叫左舷，|右邊我再查一下', '蘿蔔撈起來了。|有一根是海草'],
+    job7: ['今天挖到兩顆石頭。|有一顆是昨天那顆', '頭低一點，|上面是二十六樓'], job8: ['書是照高矮排的，|找字的要等一下', '疊到第九本就好，|第十本會有事'], job9: ['這條線往上走了。|喔，是螢幕歪了', '領帶不能打太緊，|看盤的時候要呼吸'],
+    job10: ['魚都游過來了，|以為我是飼料', '水剛換好。|魚看起來沒有發現'] };
+  const jobOf = wear => { const w = Array.isArray(wear) ? { set: wear } : wear || {}; return w.set && JOBSAY[w.set[0]]; };
   // 講哪一句：照順序輪流，不會連講兩次一樣的
-  function line(w, k, env) { const L = linesOf(k, env), nk = env && env.guest ? 'g:' + k : k, n = w.n[nk] = (w.n[nk] == null ? -1 : w.n[nk]) + 1; return L[n % L.length]; }
+  function line(w, k, env) { const J = k === 'wave' && env && !env.guest && !env.visit && jobOf(env.wear); if (J) { w.jobN = (w.jobN || 0) + 1; if (w.jobN % 2) return J[(w.jobN >> 1) % J.length]; } const L = linesOf(k, env), nk = env && env.guest ? 'g:' + k : k, n = w.n[nk] = (w.n[nk] == null ? -1 : w.n[nk]) + 1; return L[n % L.length]; }
   // 被點了：正在做事（喝茶、滑手機、摸貓狗、澆花、伸懶腰、打哈欠）繼續做、直接講；睡著的講夢話、不起床；沒在做事（走路、站著）才停下來揮手。w.going：還在走過去的路上
   function tap(w, env = {}) {
     if (env.guest) { const busy = w.act && !HI(w.act) && !w.going, k = env.mood === 'quiet' ? 'quiet' : busy && GUEST[w.act] ? w.act : env.look ? env.look === 'win' ? 'win' : 'look' : env.mood || 'here'; if (!busy && !w.going && k !== 'quiet') w.act = 'wave'; return { say: line(w, k, env), act: busy || k === 'quiet' ? null : 'wave' }; }   // 在別人家作客的自己
@@ -435,5 +442,5 @@
   const wrap = t => { const b = q => `<span style="display:inline-block">${q}</span>`; return t.split('|').map(p => b((p.match(/[^，。]+[，。]*/g) || [p]).map(b).join(''))).join(''); };
 
   const kit = { ck, mine, reach, near, pathOf, send, glide, center, over, freeFor, chatSpots, speak, line, petOk, petSpot, act, seatsOf, pairOf, fail, claim };   // 給 xiaodao-guest.js 用
-  root.XiaodaoMe = { kit, goSit, CNY, cnyDay, cnyOf, gongDay, visitors, hostRoom, GUEST, TALKS, PAIRS, wrap, SAY, SLEEP, PAJAMA, SEATS, BEDS, PLANTS, enter, next, tap, line, linesOf, mirror, canSleep, sleepWear, hourOf, rich, hatted, spotsOf, fronts, walker, leave, petH, tick, frameOf, talk, face };
+  root.XiaodaoMe = { kit, goSit, CNY, cnyDay, cnyOf, gongDay, visitors, hostRoom, GUEST, TALKS, PAIRS, wrap, SAY, JOBSAY, SLEEP, PAJAMA, SEATS, BEDS, PLANTS, enter, next, tap, line, linesOf, mirror, canSleep, sleepWear, hourOf, rich, hatted, spotsOf, fronts, walker, leave, petH, tick, frameOf, talk, face };
 })(typeof window !== 'undefined' ? window : globalThis);
