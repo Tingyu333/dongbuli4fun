@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：f2cb009f34（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'f2cb009f34';
+// 版本：1e4712b5db（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '1e4712b5db';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -2006,7 +2006,7 @@ var XIAODAO_RULES_VER = 'f2cb009f34';
       if (act.t === 'me') { const w = wearCheck(s, act.wear); if (w.err) return { ok: false, err: w.err }; const old = meOf(s), a = act.acc == null ? { acc: old && old.acc } : accCheck(s, act.acc); if (a.err) return { ok: false, err: a.err };
         const fc = act.face == null ? old && old.face : act.face; if (fc != null && !LOOK.face.includes(fc)) return { ok: false, err: '沒有這種臉型' };   // 臉型：跟 acc 一樣，沒送就留著原本的
         const had = (k, v) => !LOOK.closed2 || [old].concat(looksOf(s)).some(t => t && t[k] === v); if (LOOK.hs.indexOf(act.hs) >= LOOK.hs2 && !had('hs', act.hs)) return { ok: false, err: '這個髮型還沒開放' };
-        const dy = act.dye == null ? old && old.dye : act.dye; if (act.dye != null && act.dye !== 0 && !dyeOk(act.dye, act.hair, act.hs)) return { ok: false, err: '沒有這種染法' }; if (act.dye && !had('dye', act.dye)) return { ok: false, err: '染髮還沒開放' };   // 染髮：沒送就留著（髮色、髮型換到不能染的就沒了），0 是不染
+        const dy = act.dye == null ? old && old.dye : act.dye; if (act.dye != null && act.dye !== 0 && !dyeOk(act.dye, act.hair, act.hs)) return { ok: false, err: '這個髮型配不了這個顏色，換一個試試' }; if (act.dye && !had('dye', act.dye)) return { ok: false, err: '染髮還沒開放' };   // 染髮：沒送就留著（髮色、髮型換到不能染的就沒了），0 是不染
         return put(accPut(Object.assign({ id: 'me', key: 'me' }, lookFix(Object.assign({}, act, { face: fc, dye: dy }), true), { wear: w.wear }), a.acc)); }   // { t: 'me', hs, hair, skin, iris, eye, glam, lip, wear, acc, dye }：整筆換；沒送 acc 就留著原本戴的（舊網頁不認得配件，換衣服才不會洗掉），全部拿下來要送 {}
       const slot = act.slot, L = looksOf(s).find(t => t.slot === slot); if (!(Number.isInteger(slot) && slot >= 0 && slot < LOOK.slots)) return { ok: false, err: '沒有這個衣架' };
       if (act.t === 'looksave') { const m = meOf(s); if (!m) return { ok: false, err: '鏡子裡還沒有人' }; return put(accPut(Object.assign({ id: 'mylook-' + slot, key: 'mylook', slot, name: lookName(act.name) || (L && L.name) || '第 ' + (slot + 1) + ' 套' }, lookFix(m), { wear: dup(m.wear) }), m.acc && dup(m.acc))); }   // 掛的是後端記著的那一身，不收手機送的
