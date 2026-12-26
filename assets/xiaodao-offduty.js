@@ -103,5 +103,94 @@
     if (p === 1) { const u = e - TACT, up = u < .09 ? 2 : u < .25 ? 4 : u < .34 ? 2 : 0; Q.on(q => A.play(q, 0, TACT - .02, S), 0, -up); (A.two ? n === 11 ? [-7, 7] : [-14, 14] : [n === 6 ? 2 : 0]).forEach(x => bang(Q, x, (TOP[n] || -41) - up, u < .2 ? 2 : 0)); } else A.play(Q, p, p ? e - TACT - TBANG : e, S);
     v = Q.list(); cache.set(id, v); if (cache.size > 260) cache.delete(cache.keys().next().value); return v; }
 
-  root.XiaodaoOffduty = { ACTS, pixels, TACT, TBANG, TBUSY, TOTAL };
+  // ---------- 字（| 是先從這裡換行；畫的人先寫，還沒給文組妹妹看）：cap 照片下面那一句（可以選），say 裝忙完講的藉口 ----------
+  const SAY = {
+    1: { cap: ['目前的紀錄是四個杯子', '他說頭頂比較平'], say: ['這個托盤要放高一點，|才不會沾到灰。', '頭上還有一個嗎？|那個是備用的。'] },
+    2: { cap: ['雪克杯照得到瀏海', '左邊那撮今天不合作'], say: ['我在看裡面的冰塊融了沒。', '杯子擦到會反光，|我順便看一下。'] },
+    3: { cap: ['有泳圈，有蛙鏡，就差水', '他有先暖身'], say: ['地板剛拖過，|我先下來試水深。', '那邊那位，不要奔跑！|……沒有人嗎，好。'] },
+    4: { cap: ['圍巾目前比走廊長', '說好先打一個杯墊'], say: ['這是毛巾。|今天這條比較長。', '天氣要變冷了，|整棟樓都會用到。'] },
+    5: { cap: ['前面沒有車，她還是有禮讓', '她剛剛有打方向燈'], say: ['您的水來了。|它自己在滑。', '我在練轉彎，|這樣水才不會灑。'] },
+    6: { cap: ['再一個就好，她說第六次了', '這座塔沒有申請建照'], say: ['後面沒有東西。|您先不要走過來。', '請小聲一點，|最上面那個會聽到。'] },
+    7: { cap: ['第五種是禮拜五用的', '第三種跟第四種，差在牙齒'], say: ['喂，您好。|電話剛好響了，線等一下再插。', '好的，我幫您轉接。|轉給我自己。'] },
+    8: { cap: ['遙控器在頭上，大家都看到了', '她找過沙發、冰箱、三公里外'], say: ['報告，遙控器找到了。|它自己回來的。', '我在看遠方。|遠方有一台電視。'] },
+    9: { cap: ['抹布贏了，領先半條地板', '這是第三回合，抹布都沒喘'], say: ['地板很乾淨，|剛剛有人跑過去。', '這裡的空氣，|我再擦一遍。'] },
+    10: { cap: ['平手十七次，垃圾還在', '兩個人都出一樣的，很有默契'], say: ['我們決定一起倒。|從剛剛就是這樣決定的。', '垃圾很輕，|我們想多陪它一下。'] },
+    11: { cap: ['兩個人都有踮腳', '差一公分，吵了一個早上'], say: ['我們在看燈。|燈很高，沒有別的意思。', '天花板沒事。|我們兩個都確認過了。'] },
+    guest: ['您什麼都沒看到。|請往這邊走，沙發在那裡。', '您什麼都沒看到。|我們家平常都站得很直。', '您什麼都沒看到。|要不要先喝杯水？'] };
+
+  // ---------- 這個時段輪到哪一段：台灣時間每 3 小時換一段，同一間房照順序輪 ----------
+  const slotOf = now => Math.floor((now + 288e5) / 108e5), sum = s => [...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0), ck = (x, y) => x + ',' + y;
+  const canPlay = (n, L) => ACTS[n].two ? L.length > 1 : L.some(w => w.key === ACTS[n].by);
+  function order(L, now, rid) { const a = Object.keys(ACTS).map(Number).filter(n => canPlay(n, L)); if (!a.length) return []; const k = (slotOf(now) + sum(rid)) % a.length; return a.slice(k).concat(a.slice(0, k)); }
+  // 站在哪裡：從他走得到的格子裡挑一格，看得清楚、不擠到別人；都被家具擋住就回 null（換下一段）
+  const SAMPLE = {}; const sample = (n, S) => SAMPLE[n] || (SAMPLE[n] = [1, 3.4].flatMap(e => pixels(n, e, S)).filter((q, i) => i % 9 === 0 && typeof q[2] === 'string').map(q => [q[0], q[1]]));
+  function place(A, G, r, n, W, S) {
+    const act = ACTS[n], grp = W[0].group, own = kk => { const o = grp.get(kk); return !o || W.includes(o); }, can = (w, x, y) => G.free(x, y) && own(ck(x, y)) && (w.cells.some(c => c[0] === x && c[1] === y)), PX = sample(n, S); let best = null;
+    const take = (x, y, dir, run, cells, seat) => { const ex = seat[0], ey = seat[1], hid = A.vis(ex, ey, PX) / PX.length; if (hid > .3) return; let s = hid * 30 + Math.hypot(ex - r.w * .5, ey - r.h * .55) * .5 + (run ? 0 : act.run ? 9 : 0); (A.props || []).forEach(p => { s += Math.max(0, 5 - Math.hypot(p.i - ex, p.j - ey)) * 3; }); if (grp) grp.forEach((o, kk) => { if (W.includes(o)) return; const [a, b] = kk.split(',').map(Number); const u = a + .5 - ex, v = b + .5 - ey; if (Math.abs(u - v) < (act.two ? 3 : 1.9) && u + v > -.5 && u + v < 8) s += 9; else if (Math.hypot(u, v) < 1.9) s += 2; }); if (!best || s < best.s - 1e-9) best = { s, x, y, dir, run, cells, i: ex, j: ey }; };
+    for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
+      if (act.two) { const hit = [[0, 1], [1, 0]].find(([a, b]) => can(W[a], x, y) && can(W[b], x + 1, y - 1)); if (hit) take(x, y, 0, 0, [[x, y], [x + 1, y - 1]], [x + 1, y]); continue; }
+      if (!can(W[0], x, y)) continue; take(x, y, 0, 0, [[x, y]], [x + .5, y + .5]);
+      if (act.run) [[0, 1], [1, 0]].forEach(([a, b], d) => { const L = [0, 1, 2, 3, 4].map(k => [x + a * k, y + b * k]); if (L.slice(0, 4).every(c => can(W[0], ...c)) && G.free(...L[4]) && own(ck(...L[4]))) take(x, y, d, act.run, L, [x + .5, y + .5]); }); }
+    return best; }
+
+  // 開始演。A 是 staffAnim；o { S, r, fi, now, force 指定第幾段（試玩）, calm, keep 重畫房間時接著上一次的 }。沒有人能演就回 null，什麼都不動
+  const Z = 8;   // 往下挪八顆，地上的圍巾、抹布才不會被重貼的範圍切掉
+  function attach(A, o) {
+    if (!A || !A.vis) return null; const G = ST.walkGrid(o.S, o.r, o.fi), k = o.keep, all = A.walkers.filter(w => !w.day); const L = k ? [k.n] : o.force ? [o.force] : order(all, o.now, o.r.id);
+    for (const n of L) {
+      const act = ACTS[n]; if (!act) continue; let T;   // T：可以演的人（雙人的一對一對試，湊得到相鄰兩格才算）
+      if (k) { T = [k.W.map(w => all.find(q => q.t.id === w.t.id) || w.lent && lend(A, G, o.r, w.key))]; if (T[0].some(w => !w) || !k.q.cells.every(c => G.free(...c))) return null; return start(A, n, T[0], k.S, k.q, k.e, o, k.slot); }
+      if (act.two) { T = []; all.forEach((a, x) => all.slice(x + 1).forEach(b => T.push([a, b]))); const m = T.length && (slotOf(o.now) + sum(o.r.id)) % T.length; T = T.slice(m).concat(T.slice(0, m)); }
+      else T = all.filter(w => w.key === act.by).slice(0, 3).map(w => [w]);
+      for (let turn = 0; turn < (o.force ? 2 : 1); turn++) { if (turn) { const w = act.two ? [lend(A, G, o.r, 'st1'), lend(A, G, o.r, 'st7')] : [lend(A, G, o.r, act.by)]; T = w.some(q => !q) ? [] : [w]; }
+        for (let W of T) { const S = { who: W.map(w => [w.key, w.c]), dir: 0, run: 0 }, q = place(A, G, o.r, n, W, S); if (!q) continue; const at = (w, x, y) => w.cells.some(c => c[0] === x && c[1] === y); if (act.two && !(at(W[0], q.x, q.y) && at(W[1], q.x + 1, q.y - 1))) { W = [W[1], W[0]]; S.who.reverse(); } S.dir = q.dir; S.run = q.run; return start(A, n, W, S, q, 0, o, slotOf(o.now)); } } }
+    return null; }
+  // 試玩指定的那一段缺人：先借一位（不在存檔裡，重畫房間就不見）
+  let lentN = 0; function lend(A, G, r, key) { const grp = ((A.walkers[0] || (A.me || [])[0] || (A.pets || [])[0] || {}).group) || new Map(), C = []; for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) if (G.free(x, y) && !grp.has(ck(x, y))) C.push([x, y]); if (!C.length) return null; const c = C[C.length >> 1], w = ST.walker({ id: 'lent' + (++lentN), key, c: 0, rot: 0, at: c }, G, { group: grp, night: A.night }); w.lent = true; w.cells = C; return w; }
+  function start(A, n, W, S, q, e0, o, slot) {
+    const act = ACTS[n], grp = W[0].group, still = o.calm, w = { prop: true, key: 'offduty', n, W, S, q, e: e0, z: -Z, r: n === 4 ? 54 : 40, top: 86, last: null, A, over: false, slot,
+      get i() { return q.i + (S.run && S.dir === 1 ? go() : 0); }, get j() { return q.j + (S.run && S.dir === 0 ? go() : 0); },
+      px() { const t = A.last || 0; if (!A.still && w.last != null) w.e += clamp(t - w.last, 0, .25); w.last = t; hold(); if (w.e >= (still ? TACT : TOTAL)) w.over = true; const L = pixels(n, w.shown = still ? 3.6 : w.e, S); if (w.src !== L) { w.src = L; w.out = L.map(([x, y, c]) => [x, y - Z, c]); } return w.out; } };
+    const go = () => S.run * clamp((Math.floor(clamp(still ? 3.6 : w.e, 0, TACT) * 12) / 12 - .2) / 3.2, 0, 1);
+    const hold = () => { if (grp) q.cells.forEach(c => { if (!grp.has(ck(...c))) grp.set(ck(...c), w); }); };
+    W.forEach(m => { m.claims.forEach(kk => { if (grp.get(kk) === m) grp.delete(kk); }); m.claims = []; }); A.walkers = A.walkers.filter(m => !W.includes(m)); A.props = (A.props || []).concat(w); hold(); return w; }
+  // 演完：把人放回 A.walkers，站在原地面向你。回傳 { w 講話的那一位, line }
+  function finish(w, visit, seen = 0) { const { A, W, q, S } = w, grp = W[0].group, L = visit ? SAY.guest : SAY[w.n].say, m = seen % L.length, who = W[ACTS[w.n].two ? m % 2 : 0]; if (grp) [...grp].forEach(([kk, o]) => { if (o === w) grp.delete(kk); }); A.props = A.props.filter(p => p !== w); if (!w.e) return null; 
+    const end = S.run ? go2(w) : 0; W.forEach((p, k) => { const c = ACTS[w.n].two ? [q.x + k + .5 + (k ? .19 : -.19), q.y - k + .5 + (k ? -.19 : .19)] : [Math.round(q.i + (S.dir === 1 ? end : 0) - .5) + .5, Math.round(q.j + (S.dir === 0 ? end : 0) - .5) + .5]; p.i = c[0]; p.j = c[1]; p.path = []; p.seat = p.goSeat = null; p.pose = ''; p.poseT = p.block = 0; p.wait = 1.2 + k; p.dir = ACTS[w.n].two ? k ? 0 : 1 : S.run ? S.dir : 0; p.sayT = 3.6; }); A.walkers = A.walkers.concat(W); return { w: who, line: L[m] }; }
+  const go2 = w => w.S.run * clamp((w.e - .2) / 3.2, 0, 1);
+  const hit = (A, w, px, py) => { const [a, b] = A.iso(w.i, w.j, 0), x = px - a, y = py - b, W = ACTS[w.n].two ? 24 : 13; return Math.abs(x) < W && y > -42 && y < 6; };
+  const caught = w => { if (w.e < TACT) w.e = TACT; };   // 還在演就點他：馬上發現你
+
+  // ---------- 存證：一張直的照片，右下角一顆朱色「證據」。只存在這支手機 ----------
+  const OW = 1080, OH = 1392, M = 60, IN = 960, SE = "'Noto Serif TC',serif", SA = "'Noto Sans TC',sans-serif", CSS = `
+#offev{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#26211d;color:#efe4cf;font-family:${SA};touch-action:manipulation}
+#offev .ob{position:relative;display:flex;align-items:center;min-height:52px;padding:0 8px;padding-top:env(safe-area-inset-top)}#offev .ob b{position:absolute;left:0;right:0;text-align:center;pointer-events:none;font:500 16px ${SE};letter-spacing:.3em;padding-left:.3em}
+#offev button{min-height:44px;border:1px solid rgba(239,228,207,.35);border-radius:4px;background:none;color:inherit;font:14px ${SA};letter-spacing:.06em;cursor:pointer;-webkit-tap-highlight-color:transparent}#offev .ob button{border:0;padding:0 12px;position:relative;z-index:1}
+#offev .os{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 16px}#offev canvas{max-width:100%;max-height:100%;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#offev .oc{display:flex;flex-direction:column;gap:8px;padding:10px 16px 4px}#offev .oc button{padding:6px 12px;color:#cfc0a8}#offev .oc button[aria-pressed=true]{border-color:#d9a441;color:#fff3d8;background:rgba(217,164,65,.14)}
+#offev .og{padding:8px 16px calc(14px + env(safe-area-inset-bottom))}#offev .og button{width:100%;min-height:48px;background:#efe4cf;color:#2c2622;border-color:#efe4cf;letter-spacing:.2em}#offev button:focus-visible{outline:2px solid #d9a441;outline-offset:2px}`;
+  const KEY = 'dongbuli-isle-evidence', count = () => { try { return Math.max(0, Math.floor(+localStorage.getItem(KEY)) || 0); } catch (e) { return 0; } };
+  function shot(w, cv, z, no, night) {   // 從房間畫布裁一塊：人站在中間偏下，前面放一張黃色的號碼牌
+    const { A, n } = w, [a, b] = A.iso(w.i, w.j, 0).map(Math.round), T = 96, k = IN / T, x0 = a - (n === 4 ? 56 : 48), y0 = b - 78, c = document.createElement('canvas'); c.width = c.height = IN; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = night ? '#2b2836' : '#e6ddd0'; g.fillRect(0, 0, IN, IN); g.drawImage(cv, x0 * z, y0 * z, T * z, T * z, 0, 0, IN, IN);
+    const Q = pad(), D = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001001001001', '111101111101111', '111101111001111'], t = String(no % 100), W0 = Math.max(9, t.length * 4 + 5); Q.on(q => { q.R(0, 0, W0, 9, '#f2c230'); q.R(0, 0, W0, 1, '#ffe07a'); q.R(1, 9, W0 - 2, 2, '#b98a18'); [...t].forEach((d, i) => [...D[+d]].forEach((v, u) => { if (v === '1') q.P((W0 - t.length * 4 + 1 >> 1) + i * 4 + u % 3, 2 + Math.floor(u / 3), '#2c2420'); })); }, 7, 82, '#4a3408'); Q.list().forEach(([x, y, q]) => { g.fillStyle = q; g.fillRect(x * k, y * k, k, k); }); return c; }
+  function paint(g, pic, word, line) {
+    g.fillStyle = '#f7f2e8'; g.fillRect(0, 0, OW, OH); g.drawImage(pic, M, M); g.strokeStyle = 'rgba(60,48,38,.25)'; g.lineWidth = 2; g.strokeRect(M, M, IN, IN); const fit = (t, px, w, f, wt) => { do g.font = `${wt} ${px}px ${f}`; while (g.measureText(t).width > w && px-- > 20); };
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#2c2c2c'; fit(word, 50, 700, SE, 500); g.fillText(word, M + 6, M + IN + 118); g.fillStyle = '#6f665c'; fit(line, 28, 690, SA, 400); g.fillText(line, M + 6, M + IN + 186);
+    g.save(); g.translate(OW - M - 116, M + IN + 92); g.rotate(-.12); g.fillStyle = g.strokeStyle = '#b33a2f'; g.lineWidth = 9; g.strokeRect(-104, -74, 208, 148); g.lineWidth = 3; g.strokeRect(-91, -61, 182, 122); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 76px ${SE}`; g.fillText('證據', 0, 5); g.restore();
+    g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.fillStyle = '#b33a2f'; g.font = `500 26px ${SE}`; g.fillText('丼步喱', OW - M - 4, OH - 34); }
+  // host { canvas, z, night, place, now, toast, closed }
+  let ev = null; const mark = () => !!(history.state && history.state.offev);
+  async function open(w, host) {
+    if (ev) return; const no = count() + 1, pic = shot(w, host.canvas, host.z, no, host.night), d = new Date(host.now() + 288e5), P2 = v => String(v).padStart(2, '0'), names = w.W.map(m => X.FURN[m.key].name), line = `${d.getUTCFullYear()}.${P2(d.getUTCMonth() + 1)}.${P2(d.getUTCDate())} ${P2(d.getUTCHours())}:${P2(d.getUTCMinutes())}・${host.place}`, who = names[0] === names[1] ? '兩位' + names[0] : names.join('、'), caps = SAY[w.n].cap, back = document.activeElement;
+    if (!document.getElementById('offevcss')) { const s = document.createElement('style'); s.id = 'offevcss'; s.textContent = CSS; document.head.appendChild(s); }
+    const box = document.createElement('div'); box.id = 'offev'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '存證'); const S9 = root.SaveImg, lab = !S9 || S9.inApp ? '存照片' : navigator.canShare ? '分享照片' : '下載照片';
+    box.innerHTML = `<div class="ob"><button type="button" data-x>關掉</button><b>存證</b></div><div class="os"><canvas width="${OW}" height="${OH}" role="img"></canvas></div><div class="oc">${caps.map((c, i) => `<button type="button" data-c="${i}">${c}</button>`).join('')}</div><div class="og"><button type="button" data-s>${lab}</button></div>`; document.body.appendChild(box);
+    const cv = box.querySelector('canvas'), g = cv.getContext('2d'); let n = 0, busy = 0; const show = () => { paint(g, pic, caps[n], `證物 ${no} 號・${who}・${line}`); cv.setAttribute('aria-label', caps[n]); box.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.c === n))); };
+    const close = pop => { if (!ev) return; ev = null; removeEventListener('popstate', onPop); removeEventListener('keydown', onKey, true); box.remove(); if (!pop && mark()) history.back(); if (back && back.isConnected && back.focus) back.focus({ preventScroll: true }); host.closed(); }, onPop = () => { if (mark()) return; const si = document.getElementById('saveimg'); if (si) { si.remove(); history.pushState(Object.assign({}, history.state, { offev: 1 }), ''); return; } close(true); }, onKey = e => { if (document.getElementById('saveimg')) return; if (e.key === 'Escape') { e.stopPropagation(); close(); } else if (e.key === 'Tab') { const L = [...box.querySelectorAll('button')], a = L.indexOf(document.activeElement), t = L[(a + (e.shiftKey ? -1 : 1) + L.length) % L.length]; e.preventDefault(); t.focus(); } };
+    ev = { close, no }; api.on = true; const c0 = host.closed; host = Object.assign({}, host, { closed: () => { api.on = false; c0(); } });
+    history.pushState(Object.assign({}, history.state, { offev: 1 }), ''); addEventListener('popstate', onPop); addEventListener('keydown', onKey, true); box.querySelector('[data-x]').onclick = () => close(); box.querySelectorAll('[data-c]').forEach(b => { b.onclick = () => { n = +b.dataset.c; show(); }; });
+    box.querySelector('[data-s]').onclick = async () => { if (busy) return; busy = 1; try { const blob = await new Promise(ok => cv.toBlob(ok, 'image/png')); try { localStorage.setItem(KEY, String(no)); } catch (e) { } await S9.save(new File([blob], 'dongbuli-evidence.png', { type: 'image/png' }), { title: '存證', text: `${who}：${caps[n]}` }); } catch (e) { host.toast('照片卡住了・再按一次'); } busy = 0; };
+    show(); box.querySelector('[data-s]').focus({ preventScroll: true }); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load(`700 76px 'Noto Serif TC'`, '證據'), document.fonts.load(`500 50px 'Noto Serif TC'`, caps.join('') + '丼步喱'), document.fonts.load(`400 28px 'Noto Sans TC'`, line + who + '證物號')]).then(() => { if (ev) show(); }, () => { }); }
+
+  const api = root.XiaodaoOffduty = { ACTS, SAY, pixels, TACT, TBANG, TBUSY, TOTAL, slotOf, order, attach, finish, hit, caught, open, shot, paint, on: false };
 })(typeof window !== 'undefined' ? window : globalThis);
