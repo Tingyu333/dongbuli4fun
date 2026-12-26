@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-25a，602 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-26a，602 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin","gaInvest","ginnaBook"];
@@ -27,7 +27,7 @@ var BONUS_TRIES_PER_HOUR = 120;  // 全站每小時最多試幾次紅包碼，�
 var LINE_LOGIN_CHANNEL_ID = '2012419790'; // LINE Login channel ID（公開的，不是密碼；channel secret 用不到，不要放進來）
 var LINE_LOGINS_PER_HOUR = 300;  // 全站每小時最多驗證幾次 LINE 登入（每次都要打 LINE 的 API）
 var WALLET_SYNCS_PER_HOUR = 1200; // 一個玩家每小時最多同步幾次錢包
-var WALLET_MAX = 1000000000000;  // 錢包上限一兆（小遊戲的錢，不是真的錢）
+var WALLET_MAX = 100000000000000;  // 錢包上限一百兆（小遊戲的錢，不是真的錢）。2026-12-26 有人存到一兆，從一兆調高。不要超過 999 兆：試算表備份的數字只準到 15 位
 var WALLET_START = 1000;         // 第一次來的錢
 var GONGDE_LOGS_PER_HOUR = 60;   // 一支手機每小時最多送幾次功德紀錄
 var GONGDE_ROWS_PER_HOUR = 1000; // 全站每小時最多記幾筆功德
@@ -51,7 +51,7 @@ var FISH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次魚缸�
 var FISH_ROWS_PER_HOUR = 2000;
 var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
 var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
-var BACKEND_VERSION = '2026-12-25a';
+var BACKEND_VERSION = '2026-12-26a';
 function movedAt() {
   var cache = CacheService.getScriptCache(), hit = cache.get('moved');
   if (hit !== null) return Number(hit) || 0;
@@ -3591,7 +3591,7 @@ function gaEcon() {
   var top = ps.slice().sort(function (a, b) { return b.money - a.money; }).slice(0, 5).map(function (p) { return { name: p.name, money: p.money, earned: p.earned, spent: p.spent }; });
   var flags = [];
   ps.forEach(function (p) {
-    if (p.money >= WALLET_MAX * 0.9) flags.push({ name: p.name, why: '錢包快到上限（一兆）' });
+    if (p.money >= WALLET_MAX * 0.9) flags.push({ name: p.name, why: '錢包快到上限（一百兆）' });
     else if (med > 0 && p.money > med * 10 && p.money > 100000) flags.push({ name: p.name, why: '錢是全站中位數的 ' + Math.round(p.money / med) + ' 倍' });
     Object.keys(p.sources).forEach(function (k) {
       var b = p.sources[k].best, mb = econMedian(sources[k].bests);
