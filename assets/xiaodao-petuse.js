@@ -125,7 +125,7 @@
   // 尾巴的顏色、外框色：從那隻貓站著的圖上拿（最右邊那一段就是尾巴）
   const tails = {}; function tailC(key) { if (tails[key]) return tails[key]; const L = P.pixels(key, { act: 'stand', f: 0, dir: 0 }), m = Math.max(...L.map(q => q[0])), ink = P.KIND[key].ink, n = {}; L.filter(q => q[0] > m - 4 && q[2] !== ink).forEach(q => { n[q[2]] = (n[q[2]] || 0) + 1; }); return tails[key] = [Object.keys(n).sort((a, b) => n[b] - n[a])[0], ink]; }
   const still = w => { if (w.act === 'hide') return true; if (w.spot.use === 'fort') { w.act = 'hide'; w.ph = 1; return true; } w.act = w.spot.use === 'box' || w.spot.use === 'leaf' || w.spot.use === 'walk' || w.spot.bare && w.spot.use !== 'mat' ? 'sit' : 'sleep'; w.ph = 1; return true; };
-  const FORT = ['（裡面有貓。你等一下）', '（看不到我）', '（枕頭有一顆是我的）'];   // 躲在棉被堡壘裡點牠
+  const FORT = ['（客滿了）', '（看不到我）', '（枕頭有一顆是我的）'];   // 躲在棉被堡壘裡點牠
   const SAY = ['（裡面有人，等一下）', '（挖挖挖）', '（沙子換牌子了。我知道）'];
   const petable = p => !!p.spot && p.spot.kind === 'gear' && REST[p.spot.use] === 1 && p.sp === 'cat' && !p.move && (p.act === 'sit' || p.act === 'sleep');   // 小人摸得到正在窩裡、紙箱裡、墊子上的貓
   root.XiaodaoPetuse = { spots, uses, pick, weigh, boxDay, can, stage, wake, enter, arrive, next, leave, gone, here, more, keep, frame, extra, still, petable, SAY, FORT, FAST: 3.1 };

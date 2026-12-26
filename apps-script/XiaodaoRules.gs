@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：42f626e93e（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '42f626e93e';
+// 版本：e54d31f7f5（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'e54d31f7f5';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -734,11 +734,11 @@ var XIAODAO_RULES_VER = '42f626e93e';
     bo5: { name: '三個水桶', cat: '停電', blackout: 1, tier: '平價', note: '三個都接滿了，水一直都有。今天拖地特別大方', w: 2, h: 1, kind: 'four', price: 600, colors: [{ n: '紅藍綠', sw: '#cf4f45' },{ n: '粉彩', sw: '#e39aa6' },{ n: '鐵桶', sw: '#a9b2b6' }] },
     bo6: { name: '泡麵箱', cat: '停電', blackout: 1, tier: '平價', note: '說好晚上才能開。現在下午三點，已經少了兩碗', w: 1, h: 1, kind: 'four', price: 500, colors: [{ n: '紅碗', sw: '#cf4a3a' },{ n: '綠碗', sw: '#5e9a5a' },{ n: '黃碗', sw: '#e2ac38' }] },
     bo7: { name: '充電站', cat: '停電', blackout: 1, emer: 14, tier: '平價', note: '全家的手機都來排隊，排第一的那支還有八成', w: 1, h: 1, kind: 'four', price: 1600, colors: [{ n: '深灰', sw: '#59626a' },{ n: '白', sw: '#e9e8e2' },{ n: '橘', sw: '#dd8440' }] },
-    bo8: { name: '雨衣雨鞋架', cat: '停電', blackout: 1, tier: '平價', note: '雨衣滴了一地，雨鞋裡面也有。出門五分鐘，晾了三天', w: 1, h: 1, kind: 'four', price: 900, colors: [{ n: '紅雨衣', sw: '#cf4f45' },{ n: '藍雨衣', sw: '#4f7fb0' },{ n: '綠雨衣', sw: '#6b9a6a' }] },
+    bo8: { name: '雨衣雨鞋架', cat: '停電', blackout: 1, tier: '平價', note: '雨衣滴了一地，雨鞋裡面也有。只是去對面買個飲料', w: 1, h: 1, kind: 'four', price: 900, colors: [{ n: '紅雨衣', sw: '#cf4f45' },{ n: '藍雨衣', sw: '#4f7fb0' },{ n: '綠雨衣', sw: '#6b9a6a' }] },
     bo9: { name: '棉被堡壘', cat: '停電', blackout: 1, emer: 34, tier: '高級', note: '兩張椅子、一條棉被。大人進得去，腳要自己縮起來', w: 2, h: 2, kind: 'four', price: 3800, colors: [{ n: '藍拼布', sw: '#6f8fb8' },{ n: '紅拼布', sw: '#c4635a' },{ n: '黃拼布', sw: '#dcb257' }] },
     bo10: { name: '搬進來的盆栽', cat: '停電', blackout: 1, tier: '平價', note: '先進來住一晚。多了一隻蝸牛，沒有人記得搬過牠', w: 2, h: 1, kind: 'four', price: 1400, colors: [{ n: '陶盆', sw: '#c87850' },{ n: '白盆', sw: '#e9e4d8' },{ n: '青花盆', sw: '#5f86b4' }] },
     bo11: { name: '拼圖矮桌', cat: '停電', blackout: 1, tier: '高級', note: '一千片拼好九百九十九片。最後一片，大家都看著貓', w: 2, h: 2, kind: 'four', price: 2200, colors: [{ n: '原木', sw: '#c9995f' },{ n: '胡桃木', sw: '#8a5f42' },{ n: '白', sw: '#e6ddcc' }] },
-    bo12: { name: '竹掃帚和落葉堆', cat: '停電', blackout: 1, tier: '平價', note: '掃成一堆花了二十分鐘，貓跳進去花了一秒', w: 1, h: 1, kind: 'four', price: 500, colors: [{ n: '秋天的', sw: '#cf8a3e' },{ n: '紅葉', sw: '#c0523a' },{ n: '還有點綠', sw: '#9aa04e' }] },
+    bo12: { name: '竹掃帚和落葉堆', cat: '停電', blackout: 1, tier: '平價', note: '剛掃好就來了一陣風。先假裝沒看到，明天再掃', w: 1, h: 1, kind: 'four', price: 500, colors: [{ n: '秋天的', sw: '#cf8a3e' },{ n: '紅葉', sw: '#c0523a' },{ n: '還有點綠', sw: '#9aa04e' }] },
     // 2026-12-26 尾牙系列（使用者：先設計、先存著）：season: 'weiya'，每年 1/10～1/31（台灣日期）賣，買到的永遠留著；還沒開放（WEIYA_ON、WEIYA_OPEN）。摸彩箱、大轉盤只是擺設，不能真的抽
     weiya1: { name: '尾牙大圓桌', cat: '尾牙', season: 'weiya', tier: '高級', note: '聽說雞頭對著誰，誰過完年就不用來了。所以那張椅子一直空著', w: 3, h: 4, kind: 'four', price: 6800, colors: [{ n: '紅桌布', sw: '#d2413a' },{ n: '粉紅桌布', sw: '#ea9aa8' },{ n: '金黃桌布', sw: '#e6b84a' }] },
     weiya2: { name: '塑膠圓凳', cat: '尾牙', season: 'weiya', tier: '平價', note: '一張坐人，一張放包包。晚到的要去隔壁桌借', w: 1, h: 1, kind: 'four', price: 150, colors: [{ n: '紅', sw: '#d2413a' },{ n: '藍', sw: '#4f82c0' },{ n: '綠', sw: '#5fa070' }] },
