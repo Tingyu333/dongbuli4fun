@@ -719,6 +719,7 @@
     weiya1: { name: '尾牙大圓桌', cat: '尾牙', season: 'weiya', tier: '高級', note: '菜一道一道上。白斬雞的頭剛好對著那張空椅子，所以一直沒有人坐', w: 3, h: 4, kind: 'four', price: 6800, colors: [{ n: '紅桌布', sw: '#d2413a' },{ n: '粉紅桌布', sw: '#ea9aa8' },{ n: '金黃桌布', sw: '#e6b84a' }] },
     weiya2: { name: '塑膠圓凳', cat: '尾牙', season: 'weiya', tier: '平價', note: '一張坐人，一張放包包。晚到的要去隔壁桌借', w: 1, h: 1, kind: 'four', price: 150, colors: [{ n: '紅', sw: '#d2413a' },{ n: '藍', sw: '#4f82c0' },{ n: '綠', sw: '#5fa070' }] },
     weiya3: { name: '小舞台', cat: '尾牙', season: 'weiya', tier: '高級', note: '麥克風試音三次，每次都是喂、喂、喂。輪到你的時候剛好沒電', w: 4, h: 2, kind: 'four', price: 8800, colors: [{ n: '紅地毯', sw: '#c23c38' },{ n: '寶藍地毯', sw: '#4668a8' },{ n: '紫地毯', sw: '#8262a4' }] },
+    weiya4: { name: '手寫紅布條', cat: '尾牙', season: 'weiya', tier: '平價', note: '掛牆・昨天晚上用毛筆寫的。「牙」寫太大，「尾」只好擠一點', w: 4, h: 0, kind: 'pic', price: 600, colors: [{ n: '紅底金字', sw: '#c8382f' },{ n: '紅底白字', sw: '#d04a40' },{ n: '粉紅底黑字', sw: '#eea0ac' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
