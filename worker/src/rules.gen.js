@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-26a，610 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-26a，612 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin","gaInvest","ginnaBook"];
@@ -3901,6 +3901,8 @@ var VALENTINE_OPEN = false;
 function valentineAllowed(lineId) { return VALENTINE_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 var WEIYA_OPEN = false;
 function weiyaAllowed(lineId) { return WEIYA_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+var BLACKOUT_OPEN = false;
+function blackoutAllowed(lineId) { return BLACKOUT_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 var CLEAR_OPEN = true;   // 2026-12-18 22:39 使用者說「上線」
 function clearAllowed(lineId) { return CLEAR_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 function islandGuard(input) {
@@ -3982,6 +3984,7 @@ function islandAct(input) {
     R.shutSeason('weiya', !weiyaAllowed(g.lineId));   // 尾牙還沒開放
     R.shutSeason('valentine', !valentineAllowed(g.lineId));   // 情人節還沒開放：買不到（檔期另外看 seasonOpen）
     { var ptShut = petsAllowed(g.lineId) ? 0 : 1; R.PET.closed = ptShut; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].petgear) R.FURN[k].closed = ptShut; }); }   // 寵物、寵物用品（2026-12-26）同一個開關
+    { var boShut = blackoutAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].blackout) R.FURN[k].closed = boShut; }); }   // 停電的家具（2026-12-26）
     { var c2Shut = !cloth2Allowed(g.lineId); R.CLOTH_KEYS.forEach(function (k) { if (R.CLOTH[k].cloth2) R.CLOTH[k].closed = c2Shut; }); }
     { var gmShut = gamaAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].gama) R.FURN[k].closed = gmShut; }); }   // 柑仔店家具（2026-12-26）
     { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; var suShut = mirShut || !summerAllowed(g.lineId) ? 1 : 0; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = R.CLOTH[k].summer ? suShut : mirShut; }); }   // 春夏衣服：照鏡子開了、SUMMER_OPEN 也開了才買得到

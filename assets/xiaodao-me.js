@@ -152,6 +152,7 @@
     valentine7: { u: [.5], d: 1, face: 1, v: [.85, .55] }, valentine2: { u: [1.05, 2.08, 3.1], d: 2, own: 1, v: [1.72, 1.5] }, valentine1: { u: [1.4, 2.6], d: 2.9, own: 1, pop: 1, v: [1.3, 1.25] },
     // to：椅子面向 +u（雙人套餐，左邊那張空的；右邊那張放著外套和包包，不坐）；u 是 [正面, 背面]；ent：從哪幾格走進去；flip：直放時反過來朝看得到的那邊（長椅）
     valentine5: { u: [[.7, .5]], d: 1, own: 1, pop: 1, to: 1, v: [1, 1], ent: [[.5, 2.5], [.5, -.5]] }, valentine20: { u: [.52, 1.5], d: 1, own: 1, flip: 1, v: [.8, .8] },
+    bo9: { u: [1], d: 2, face: 1, own: 1, tuck: 1, v: [1.36, 1.36] },   // tuck：棉被堡壘（2026-12-26），坐在地上、抱著膝蓋
     // 柑仔店（2026-12-26）：stand 是站著的位子（櫃台後面），點了講 SHOP 那幾句
     gm1: { u: [.9], d: 1, own: 1, stand: 1, v: [.55, .55], ent: [[-.5, .5], [3.5, .5]] }, gm8: { u: [.6, 1.5, 2.4], d: 1, own: 1, flat: 1, v: [.8, .8] } };
   const SHOP = ['五百塊喔。|有沒有小一點的？', '今天賣最多的是話梅。|都是我吃的', '先拿去沒關係，|我記在日曆後面'];
@@ -160,7 +161,7 @@
   // 能澆的：low 矮的站在後面澆；高的站在前面，不然葉子會把水壺擋掉。2：兩格寬
   const PLANTS = { plant1: 'low', plant4: 'low', plant2: 1, plant8: 1, ot9: 1, ot10: 1, bf6: 1, zhongqiu9: 1, plant3: 2, plant5: 2, plant6: 2, plant10: 2 };
   function seatsOf(t) { const S = SEATS[t.key]; if (!S) return []; const tf = tfOf(t), rot = rotOf(t), flip = !!S.flip && !!(rot & 1) || !!S.flat && ROT_DIR[rot] > 1, dir = (ROT_DIR[rot] + (S.desk || flip ? 2 : 0) + (S.to || 0)) % 4, front = dir < 2, f = X.FURN[t.key], fv = q => flip ? f.h - q : q; if (S.face && !front) return [];   // flat：圓凳沒有正反面，一律面向看得到的那一側；face：椅背太高，背對鏡頭整個人都看不到，不坐
-    return S.u.map((u0, n) => { const u = Array.isArray(u0) ? u0[front ? 0 : 1] : u0, v = fv(S.v ? S.v[front ? 0 : 1] : S.d + (front ? .08 : -.45)), [i, j] = tf(u, v); return { id: t.id + ':s' + n, fid: t.id, kind: 'seat', one: S.desk || S.d === 1, u, v, i, j, dir, own: S.desk || S.own || !front, pop: S.pop, stand: S.stand, foot: [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].map(([a, b]) => cell([i + a, j + b])), ent: S.desk ? [[u, f.h + .5], [-.5, 1.5], [f.w + .5, 1.5]].map(q => cell(tf(...q))) : S.ent ? S.ent.map(q => cell(tf(...q))) : [cell(tf(u, fv(S.d + .5)))] }; }); }
+    return S.u.map((u0, n) => { const u = Array.isArray(u0) ? u0[front ? 0 : 1] : u0, v = fv(S.v ? S.v[front ? 0 : 1] : S.d + (front ? .08 : -.45)), [i, j] = tf(u, v); return { id: t.id + ':s' + n, fid: t.id, kind: 'seat', one: S.desk || S.d === 1, u, v, i, j, dir, own: S.desk || S.own || !front, pop: S.pop, tuck: S.tuck, stand: S.stand, foot: [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].map(([a, b]) => cell([i + a, j + b])), ent: S.desk ? [[u, f.h + .5], [-.5, 1.5], [f.w + .5, 1.5]].map(q => cell(tf(...q))) : S.ent ? S.ent.map(q => cell(tf(...q))) : [cell(tf(u, fv(S.d + .5)))] }; }); }
   // 兩個人一起坐：[左, 右]，中間留一個人的手臂寬，不貼在一起
   const PAIRS = { sofa3: [.75, 2.25], nd2: [.75, 2.25], cd2: [.75, 2.25], qixi19: [.75, 2.25], sofa4: [1.5, 3.2], sofa5: [1.2, 2.6], sofa10: [1.05, 2.95], bf1: [1.05, 2.95], valentine2: [1.05, 3.1], valentine1: [[1.05, 2.1], [2.95, 2.1]] };   // 半圓卡座：一人坐一邊，中間隔著小圓桌（[u, v]）
   function pairOf(t) { const P = PAIRS[t.key]; if (!P) return []; const L = seatsOf(t); if (!L.length) return []; const tf = tfOf(t), S = SEATS[t.key]; return P.map((q, n) => { const s = L[0], [u, v] = Array.isArray(q) ? q : [q, s.v], [i, j] = tf(u, v); return Object.assign({}, s, { id: t.id + ':p' + n, u, v, i, j, own: s.own || t.key === 'sofa5', foot: [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].map(([a, b]) => cell([i + a, j + b])), ent: [cell(tf(u, S.d + .5))] }); }); }
@@ -187,7 +188,7 @@
   const mine = (w, kk) => { const o = w.group.get(kk); return !o || o === w; };
   function claim(w) {   // 登記自己佔的格子：身體碰到的、下一步的、坐著澆著的時候腳邊那格；躺在床上不佔地板
     w.claims.forEach(kk => { if (w.group.get(kk) === w) w.group.delete(kk); }); const cs = new Set();
-    if (!w.bed) { [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].forEach(([a, b]) => cs.add(ck(Math.floor(w.i + a), Math.floor(w.j + b)))); if (w.path.length) cs.add(ck(...cell(w.path[0]))); (w.hold || []).forEach(c => cs.add(ck(...c))); }
+    if (!w.bed && !(w.nest && !w.nest.floor)) { [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].forEach(([a, b]) => cs.add(ck(Math.floor(w.i + a), Math.floor(w.j + b)))); if (w.path.length) cs.add(ck(...cell(w.path[0]))); (w.hold || []).forEach(c => cs.add(ck(...c))); }
     w.claims = [...cs].filter(kk => mine(w, kk)); w.claims.forEach(kk => w.group.set(kk, w)); }
   // 從現在這格走得到的每一格（只走空的、沒有別人的）；back 記從哪一格來
   function reach(w) { const from = w.base, back = new Map([[ck(...from), null]]), q = [from]; for (let k = 0; k < q.length; k++) for (const [dx, dy] of NB) { const c = [q[k][0] + dx, q[k][1] + dy], kk = ck(...c); if (back.has(kk) || !w.free(...c) || !mine(w, kk)) continue; back.set(kk, q[k]); q.push(c); } return { back, list: q }; }
@@ -234,6 +235,7 @@
   const setPath = (w, p) => { if (p.length && Math.abs(w.i - w.base[0] - .5) + Math.abs(w.j - w.base[1] - .5) > .02) p.unshift([w.base[0] + .5, w.base[1] + .5]); w.path = p; };   // 停在兩格中間的：先回到格子中間，才不會斜著走
 
   function decide(w, rnd) {
+    if (w.day) return root.XiaodaoCatday.me(w, rnd);   // 貓當家（2026-12-26）：那天小人睡窩
     if (w.duo && duoHold(w, rnd)) return;
     const R = reach(w), env = envOf(w, R), o = duoCalm(w, w.duo && duoNext(w, env, R, rnd) || next(w.st, env, rnd), rnd);
     if (w.seat && !o.sit) { w.todo = Object.assign({ up: 1 }, o); w.st.going = !!(o.to || !o.act); w.sit = false; w.act = ''; glide(w, w.base[0] + .5, w.base[1] + .5); return; }   // 站起來再做
@@ -252,7 +254,7 @@
     w.act = ''; w.T = 0; w.secs = o.secs; if (rnd() < .3 || R.list.length < 2) { w.dir = Math.floor(rnd() * 4); return; }
     const L = R.list.filter(([x, y]) => (x !== w.base[0] || y !== w.base[1]) && Math.hypot(x - w.base[0], y - w.base[1]) < 6), L2 = L.filter(([x, y]) => x < w.rw - 1 && y < w.rh - 1), G = L2.length ? L2 : L; if (G.length) { setPath(w, pathOf(R, G[Math.min(G.length - 1, Math.floor(rnd() * G.length))])); w.secs = .8 + rnd() * 2.6; }
   }
-  function arrive(w) { const o = w.todo; if (!o || !o.spot) return; const s = o.spot; if (catOn(w, s)) { w.hang = (w.hang || 0) + .001; return; } w.hang = 0;   // 貓還在椅子上：站著等牠跳下來
+  function arrive(w) { const o = w.todo; if (!o || !o.spot) return; const s = o.spot; if (s.kind === 'nest') return root.XiaodaoCatday.settle(w, s); if (catOn(w, s)) { w.hang = (w.hang || 0) + .001; return; } w.hang = 0;   // 貓還在椅子上：站著等牠跳下來
       // 到了位子旁邊：再看一次還在不在
     if (s.kind === 'pet') { if (!petOk(s.pet) || Math.floor(s.pet.i) !== Math.floor(s.i + (s.dir === 1 ? 1.2 : s.dir === 3 ? -1.2 : 0)) || Math.floor(s.pet.j) !== Math.floor(s.j + (s.dir === 0 ? 1.2 : s.dir === 2 ? -1.2 : 0))) return fail(w); s.pet.actT = Math.max(s.pet.actT, o.secs + 1.2); w.over = s.over; w.h = s.h; }
     if ((s.cells || []).some(c => !w.free(...c) || !mine(w, ck(...c))) || !footOk(w, s)) return fail(w);
@@ -281,10 +283,12 @@
   // 現在這一張：給 XiaodaoAvatar.pixels 的 opt，加上 bed、fk（問哪一張遮擋表）、zz（頭上飄的 z）
   const WALK = [0, 1, 0, 3];
   function frameOf(w) {
+    const df = w.day && root.XiaodaoCatday.meFrame(w); if (df) return df;
     const A = root.XiaodaoAvatar, tapped = w.sayT > 0 && w.mood !== 'quiet' && (!w.act || HI(w.act)), walking = !(w.sayT > 0 && !w.act) && !tapped && !w.block && w.path.length > 0, a = tapped ? w.hail || 'wave' : w.act, T = tapped ? 3 - w.sayT : w.T, o = { dir: w.dir, step: walking ? WALK[Math.floor(w.ph * (w.mood === 'quiet' ? 4 : 6)) % 4] : 0, sit: w.sit, h: w.h - (w.low || 0), look: w.glance > 0 && (a === 'tea' || a === 'phone') ? 1 : 0, wear: w.wear, zz: [] };
     if (tapped && o.dir > 1) o.dir = o.dir === 2 ? 1 : 0;
     if (a) { let f = A.actF(a, T, w.calm);  if (f != null) { o.act = a; o.f = f; } }   // 揮完、伸完手就放下
     if (w.bed) { o.act = 'sleep'; o.f = A.actF('sleep', w.T, w.calm); o.q = w.bed.q; o.l = w.bed.l; o.wear = sleepWear(w.items, w.wear); }
+    if (w.seat && w.seat.tuck && w.sit) { o.act = 'tuck'; o.f = !w.calm && w.T % 5 > 4.2 ? 1 : 0; o.sit = false; o.look = 0; o.h = 0; }   // 棉被堡壘：裡面太矮，不管在做什麼都縮著腳
     if (w.seat && w.seat.stand) o.sit = false;   // 站櫃台
     if (w.seat && w.seat.one) o.bagLow = 1;   // 單人椅旁邊沒有椅面：放身旁的包包改放腳邊，不要浮在空中
     const own = w.seat || w.bed; if (own && own.own) o.fk = own.id; if (own) o.fid = own.fid;
