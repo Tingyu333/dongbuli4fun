@@ -5897,6 +5897,9 @@ function mirrorAllowed(lineId) { return MIRROR_OPEN || visitTesters().indexOf(pl
 // 柑仔店家具（2026-12-26，規則裡 gama: 1 的 14 件）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 GAMA_ON 一起改（後端先）
 var GAMA_OPEN = false;
 function gamaAllowed(lineId) { return GAMA_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 陶藝工作室（2026-12-26，規則裡 pottery: 1 的 14 件家具、地板和壁紙各一款）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 POTTERY_ON 晚一點再改
+var POTTERY_OPEN = false;
+function potteryAllowed(lineId) { return POTTERY_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 // 家庭美髮（2026-12-26，規則裡 salon: 1 的 14 件家具、地板壁紙各 2 款）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 SALON_ON 一起改（後端先）
 var SALON_OPEN = false;
 function salonAllowed(lineId) { return SALON_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
@@ -6013,6 +6016,7 @@ function islandAct(input) {
     { var boShut = blackoutAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].blackout) R.FURN[k].closed = boShut; }); }   // 停電的家具（2026-12-26）
     { var c2Shut = !cloth2Allowed(g.lineId); R.CLOTH_KEYS.forEach(function (k) { if (R.CLOTH[k].cloth2) R.CLOTH[k].closed = c2Shut; }); }
     { var gmShut = gamaAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].gama) R.FURN[k].closed = gmShut; }); }   // 柑仔店家具（2026-12-26）
+    R.shutPottery(!potteryAllowed(g.lineId));   // 陶藝工作室（2026-12-26）
     { var slShut = salonAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].salon) R.FURN[k].closed = slShut; }); [R.FLOORS, R.PAPERS].forEach(function (L) { L.forEach(function (q) { if (q.salon) q.closed = slShut; }); }); }   // 家庭美髮（2026-12-26）
     { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; R.LOOK.closed2 = hair2Allowed(g.lineId) ? 0 : 1; var suShut = mirShut || !summerAllowed(g.lineId) ? 1 : 0; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = R.CLOTH[k].summer ? suShut : mirShut; }); }   // 春夏衣服：照鏡子開了、SUMMER_OPEN 也開了才買得到
     { var s3Shut = visitTesters().indexOf(playerKey(g.lineId)) < 0; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].set3) R.FURN[k].closed = s3Shut; R.FURN[k].colors.forEach(function (cc) { if (cc.set3) cc.closed = s3Shut; }); }); }   // 還沒上線的成套家具（rules 裡還有 set3: 1 的）：只有試玩名單買得到（2026-12-15）；上線的那件把 set3 拿掉   // 雇員還沒開放：規則的 furnInfo 回「還沒開賣」（已經買的照常擺、賣）   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
