@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：c9dd7185ad（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'c9dd7185ad';
+// 版本：363b87c70e（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '363b87c70e';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -741,9 +741,9 @@ var XIAODAO_RULES_VER = 'c9dd7185ad';
     weiya9: { name: '打包塑膠袋', cat: '尾牙', season: 'weiya', tier: '平價', note: '還沒出到第五道，袋子已經在桌子底下傳開了', w: 1, h: 1, kind: 'four', price: 120, colors: [{ n: '紅白條', sw: '#d8504a' },{ n: '粉紅條', sw: '#ea94a8' },{ n: '藍白條', sw: '#5f93cc' }] },
     weiya10: { name: '氣球拱門', cat: '尾牙', season: 'weiya', tier: '高級', note: '早上灌的時候很圓。撐到散場的那幾顆，還可以陪你回家住兩天', w: 4, h: 1, kind: 'four', price: 4800, colors: [{ n: '紅金', sw: '#d2443e' },{ n: '粉藍', sw: '#8cb8dc' },{ n: '彩色', sw: '#f0c04c' }] },
     weiya11: { name: '抽獎大轉盤', cat: '尾牙', season: 'weiya', tier: '高級', note: '每一格都寫「再接再厲」，非常公平。只是擺設，不能真的抽', w: 2, h: 1, kind: 'four', price: 6200, colors: [{ n: '紅', sw: '#d2443e' },{ n: '藍', sw: '#4f82c0' },{ n: '綠', sw: '#5fa070' }] },
-    weiya12: { name: '主桌名牌椅', cat: '尾牙', season: 'weiya', tier: '高級', note: '椅背貼著「老闆」。本人整晚在別桌合照，椅套還是平的', w: 1, h: 1, kind: 'four', price: 3200, colors: [{ n: '紅椅套', sw: '#c8403c' },{ n: '金椅套', sw: '#dcb456' },{ n: '白椅套', sw: '#f1ece2' }] },
+    weiya12: { name: '主桌名牌椅', cat: '尾牙', season: 'weiya', tier: '高級', note: '椅背貼著老闆的名字。本人整晚在別桌合照，椅套還是平的', w: 1, h: 1, kind: 'four', price: 3200, colors: [{ n: '紅椅套', sw: '#c8403c' },{ n: '金椅套', sw: '#dcb456' },{ n: '粉紅椅套', sw: '#eda6b6' }] },
     weiya13: { name: '汽水塔', cat: '尾牙', season: 'weiya', tier: '高級', note: '香檳塔的疊法，倒的是汽水。泡泡消得很快，要拍照趁現在', w: 1, h: 1, kind: 'four', price: 2600, colors: [{ n: '沙士', sw: '#7a4634' },{ n: '柳橙', sw: '#f0a040' },{ n: '葡萄', sw: '#8c62a8' }] },
-    weiya14: { name: '散場的外套堆', cat: '尾牙', season: 'weiya', tier: '平價', note: '每一件都長得一樣。有沒有拿錯，到家摸口袋就知道', w: 2, h: 1, kind: 'four', price: 700, colors: [{ n: '黑', sw: '#565c66' },{ n: '深藍', sw: '#4a6290' },{ n: '卡其', sw: '#b89f74' }] },
+    weiya14: { name: '散場的外套堆', cat: '尾牙', season: 'weiya', tier: '平價', note: '你的那件永遠在最下面。有沒有拿錯，到家摸口袋就知道', w: 2, h: 1, kind: 'four', price: 700, colors: [{ n: '黑', sw: '#565c66' },{ n: '深藍', sw: '#4a6290' },{ n: '卡其', sw: '#b89f74' }] },
     weiya15: { name: '刈包蒸籠', cat: '尾牙', season: 'weiya', tier: '平價', note: '尾牙一定要吃。花生粉掉了一桌，每個人都說不是自己', w: 1, h: 1, kind: 'four', price: 480, colors: [{ n: '原木桌', sw: '#b98555' },{ n: '紅桌', sw: '#cf4440' },{ n: '綠桌', sw: '#6a9c78' }] },
     weiya16: { name: '簽到桌', cat: '尾牙', season: 'weiya', tier: '平價', note: '簽名簿第一頁很整齊。第二頁開始，看不出誰是誰', w: 2, h: 1, kind: 'four', price: 1200, colors: [{ n: '紅桌布', sw: '#d2413a' },{ n: '粉紅桌布', sw: '#ea9aa8' },{ n: '金黃桌布', sw: '#e6b84a' }] },
   };
@@ -935,7 +935,7 @@ var XIAODAO_RULES_VER = 'c9dd7185ad';
     // 男裝 6 套
     man1: 32000, man2: 9000, man3: 42000, man4: 7000, man5: 9000, man6: 8000,
     // 春夏（2026-12-26，另外一個開關 SUMMER_OPEN）
-    su1: 9000, su2: 7000, su3: 22000, su7: 8000, su8: 7000,
+    su1: 9000, su2: 7000, su3: 22000, su4: 9000, su5: 20000, su6: 8000, su7: 8000, su8: 7000, su9: 9000, su10: 22000,
     // 新年 4 套
     ny1: 38000, ny2: 26800, ny3: 9800, ny4: 4800,
     // 配件 25 樣：脖子、包包、手上／帽子、髮飾、眼鏡、耳環（頭上 16 樣使用者 2026-12-24 定案，其他是建議價）
@@ -982,12 +982,17 @@ var XIAODAO_RULES_VER = 'c9dd7185ad';
     man4: { name: '亞麻襯衫配短褲', cat: '去海邊', tier: '高級', note: '亞麻一坐就皺。不要燙，皺的才叫度假', shape: 'suit', colors: [{ n: '米白配駝', sw: '#efe6d2' }, { n: '淺藍配米白', sw: '#a9c4d8' }, { n: '鼠尾草配深藍', sw: '#9fb094' }] },
     man5: { name: '祭典短外褂', cat: '連身・和風', tier: '高級', note: '我負責喊口號，神轎是別人在扛', shape: 'suit', colors: [{ n: '深藍配白', sw: '#35497a' }, { n: '朱紅配黑', sw: '#c2402f' }, { n: '黑配金', sw: '#474b58' }] },
     man6: { name: '羽絨背心配帽 T', cat: '平常出門', tier: '高級', note: '身體很暖，兩隻手自己想辦法', shape: 'suit', colors: [{ n: '寶藍配灰', sw: '#3f62b0' }, { n: '黑配米白', sw: '#474b58' }, { n: '墨綠配米', sw: '#3f6a58' }] },
-    // 春夏 10 套（2026-12-26 使用者：先設計、先存著；先畫前五套）：summer 還沒開放，跟照鏡子分開擋（SUMMER_ON、SUMMER_OPEN）
-    su1: { name: '一字領荷葉邊洋裝', cat: '去海邊', tier: '高級', summer: 1, note: '荷葉邊負責飄，我負責按住裙子', shape: 'dress', colors: [{ n: '日落橘', sw: '#e2714a' }, { n: '檸檬黃', sw: '#efcf5a' }, { n: '湖水藍', sw: '#3f8fa6' }] },
-    su2: { name: '條紋小背心配高腰寬褲', cat: '平常出門', tier: '高級', summer: 1, note: '褲腰很高，口袋也很高，手機差點放到腋下', shape: 'suit', colors: [{ n: '橘條配米白', sw: '#e8794a' }, { n: '黑條配卡其', sw: '#474b58' }, { n: '桃紅條配深藍', sw: '#d8588a' }] },
+    // 春夏 10 套（2026-12-26 使用者：先設計、先存著）：summer 還沒開放，跟照鏡子分開擋（SUMMER_ON、SUMMER_OPEN）
+    su1: { name: '一字領荷葉邊洋裝', cat: '去海邊', tier: '高級', summer: 1, note: '只去了一個下午，肩膀上的曬痕留到冬天', shape: 'dress', colors: [{ n: '日落橘', sw: '#e2714a' }, { n: '檸檬黃', sw: '#efcf5a' }, { n: '湖水藍', sw: '#3f8fa6' }] },
+    su2: { name: '條紋小背心配高腰寬褲', cat: '平常出門', tier: '高級', summer: 1, note: '褲腰很高，口袋也很高，手機差點放到腋下', shape: 'suit', colors: [{ n: '橘條配米白', sw: '#dc6230' }, { n: '黑條配卡其', sw: '#474b58' }, { n: '桃紅條配墨綠', sw: '#d8588a' }] },
     su3: { name: '削肩上衣配皮短裙長靴', cat: '上台、上鏡頭', tier: '豪華', summer: 1, note: '兩隻袖子跟衣服分手了，還是每天一起出門', shape: 'suit', colors: [{ n: '白配黑皮', sw: '#474b58' }, { n: '黑配紅皮', sw: '#b8323e' }, { n: '紫配銀皮', sw: '#a9b0c4' }] },
-    su7: { name: '開領花襯衫配西裝短褲', cat: '去海邊', tier: '高級', summer: 1, note: '上半身已經在度假，下半身還要開一個會', shape: 'suit', colors: [{ n: '黑底橘花', sw: '#474b58' }, { n: '藍綠底白花', sw: '#2f7f80' }, { n: '酒紅底金花', sw: '#8a3444' }] },
-    su8: { name: '無袖針織配寬褲', cat: '平常出門', tier: '高級', summer: 1, note: '袖子不是熱到剪掉的，是買來就沒有', shape: 'suit', colors: [{ n: '米白配黑', sw: '#f3f0e8' }, { n: '深藍配淺灰', sw: '#3f5284' }, { n: '磚橘配卡其', sw: '#c2623c' }] },
+    su4: { name: '薄紗長罩衫配背心', cat: '平常出門', tier: '高級', summer: 1, note: '冷氣房裡剛剛好，出門五分鐘就黏在背上', shape: 'suit', colors: [{ n: '煙灰紗配黑', sw: '#a9b0c4' }, { n: '天藍紗配深藍', sw: '#8fb8dc' }, { n: '金紗配墨綠', sw: '#d8b45c' }] },
+    su5: { name: '交叉領開衩長洋裝', cat: '有人請吃飯', tier: '豪華', summer: 1, note: '步伐可以很大，公車還是沒趕上', shape: 'dress', colors: [{ n: '番茄紅', sw: '#cf3f38' }, { n: '黑底大白花', sw: '#474b58' }, { n: '孔雀綠', sw: '#1f7f74' }] },
+    su6: { name: '亞麻短上衣配沙龍裙', cat: '去海邊', tier: '高級', summer: 1, note: '結打在旁邊，吃飽了自己調鬆', shape: 'dress', colors: [{ n: '白配靛藍', sw: '#2f5fa8' }, { n: '黃配墨綠', sw: '#f2cf4e' }, { n: '黑配磚紅', sw: '#b8482a' }] },
+    su7: { name: '開領花襯衫配西裝短褲', cat: '去海邊', tier: '高級', summer: 1, note: '跟公司說我在出差，襯衫說不是', shape: 'suit', colors: [{ n: '黑底橘花', sw: '#474b58' }, { n: '米白底黑花', sw: '#f1e6cf' }, { n: '酒紅底金花', sw: '#8a3444' }] },
+    su8: { name: '無袖針織配寬褲', cat: '平常出門', tier: '高級', summer: 1, note: '褲管蓋到鞋子，左右腳穿錯也沒人知道', shape: 'suit', colors: [{ n: '米白配黑', sw: '#f3f0e8' }, { n: '深藍配淺灰', sw: '#3f5284' }, { n: '磚橘配卡其', sw: '#c2623c' }] },
+    su9: { name: '薄紗襯衫配長褲', cat: '平常出門', tier: '高級', summer: 1, note: '灰塵都黏在上面，拍照的時候說是亮粉', shape: 'suit', colors: [{ n: '墨綠紗配淺灰', sw: '#3f7a68' }, { n: '黑紗配灰', sw: '#5a5f74' }, { n: '深藍紗配黑', sw: '#4a68a8' }] },
+    su10: { name: '皮背心配工裝褲', cat: '上台、上鏡頭', tier: '豪華', summer: 1, note: '皮還很硬，坐下來會發出開門的聲音', shape: 'suit', colors: [{ n: '黑皮配灰褲', sw: '#474b58' }, { n: '棕皮配沙色褲', sw: '#7a4a30' }, { n: '酒紅皮配黑褲', sw: '#7a3038' }] },
     ny1: { name: '尾牙主持人西裝', cat: '逢年過節', tier: '豪華', note: '講了三個小時，自己一個獎都沒抽到', shape: 'suit', colors: [{ n: '朱紅', sw: '#a8323a' }, { n: '墨綠', sw: '#2f6a58' }, { n: '寶藍', sw: '#3f55a0' }] },
     ny2: { name: '織金馬面裙', cat: '逢年過節', tier: '豪華', note: '裙子很大，旁邊那個位子也算我的', shape: 'dress', colors: [{ n: '米白配朱紅', sw: '#b8362a' }, { n: '杏色配墨綠', sw: '#2f6a58' }, { n: '酒紅配黑', sw: '#a03a48' }] },
     ny3: { name: '捲毛羊外套', cat: '逢年過節', tier: '高級', note: '穿去朋友家坐一下，大家數著數著就睡著了', shape: 'suit', colors: [{ n: '白羊', sw: '#f1e7d3' }, { n: '黑羊', sw: '#565563' }, { n: '焦糖羊', sw: '#d2b08c' }] },
@@ -1032,8 +1037,8 @@ var XIAODAO_RULES_VER = 'c9dd7185ad';
   const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
   const partOf = k => CLOTH[k].part || (PART.low.includes(k) ? 'low' : PART.set.includes(k) ? 'set' : 'up');
   // 店裡分男生款、女生款（2026-12-24 使用者同意；名單是服裝設計師給的）：沒列的是都可以。只影響店裡怎麼分類，買和穿都不限制。同一件兩種穿法可以分別標（ways，空字串是都可以）
-  const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9 man1 man2 man3 man4 man5 man6 su7 su8'.split(' '),
-    f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 su1 su2 su3 pin1 pin2 ear3'.split(' '),
+  const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9 man1 man2 man3 man4 man5 man6 su7 su8 su9 su10'.split(' '),
+    f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 su1 su2 su3 su4 su5 su6 pin1 pin2 ear3'.split(' '),
     ways: { idol3: ['', 'f'], idol7: ['', 'f'] } };
   const sxOf = (k, way) => way != null && SX.ways[k] ? SX.ways[k][way] || '' : SX.m.includes(k) ? 'm' : SX.f.includes(k) ? 'f' : '';   // 'm'、'f'、''（都可以）
   // 外表全部免費。髮型、髮色、膚色、瞳色跟 xiaodao-avatar.js 的 HS、HAIRS、SKINS、IRIS、EYES 一樣；hair、skin 存的是第幾個，以後只能往後加、不能插隊。第一個不是預設，預設在 def
