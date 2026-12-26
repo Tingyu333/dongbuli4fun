@@ -107,12 +107,14 @@
     - **尾牙系列**（2026-12-26，**還沒開放**：`WEIYA_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作，寫法跟情人節一樣。`islandAct` 照 `weiyaAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）叫 `shutSeason('weiya', …)`，關著時 16 件家具回「還沒開賣」；檔期 1/10～1/31 另外看 `seasonOpen`，過了檔期名單裡的人也買不到。
     - **柑仔店家具**（2026-12-26，**還沒開放**：`GAMA_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `gamaAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）把規則裡 `gama: 1` 的 14 件設 `closed`，關著時回「還沒開賣」；沒有檔期。
     - **家庭美髮**（2026-12-26，**還沒開放**：`SALON_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `salonAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）把規則裡 `salon: 1` 的 14 件家具、2 款地板、2 款壁紙設 `closed`，關著時回「還沒開賣」；沒有檔期。
+    - **打烊後的水族館**（2026-12-26，**還沒開放**：`AQUA_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `aquaAllowed()` 把規則裡 `aqua: 1` 的 14 件家具、1 款地板、1 款壁紙設 `closed`，關著時回「還沒開賣」；沒有檔期。
     - **雪山鐵皮屋**（2026-12-26，**還沒開放**：`HUT_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `hutAllowed()` 把規則裡 `hut: 1` 的 14 件家具、1 款地板、1 款壁紙設 `closed`，關著時回「還沒開賣」；沒有檔期。
     - **末班車**（2026-12-26，**還沒開放**：`TRAIN_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `trainAllowed()` 把規則裡 `train: 1` 的 14 件家具、2 款地板、2 款壁紙設 `closed`，關著時回「還沒開賣」；沒有檔期。
     - **被爐**（2026-12-26，**還沒開放**：`KOTATSU_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `kotatsuAllowed()` 把規則裡 `kotatsu: 1` 的 1 件家具（`kt1`）設 `closed`，關著時回「還沒開賣」；沒有檔期。誰坐在裡面是純畫面，後端不知道。
     - **陶藝工作室**（2026-12-26，**還沒開放**：`POTTERY_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `potteryAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）呼叫 `R.shutPottery()`，把規則裡 `pottery: 1` 的 14 件家具、地板和壁紙各一款設 `closed`，關著時回「還沒開賣」；沒有檔期。
     - **春夏衣服**（2026-12-26，**還沒開放**：`SUMMER_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。規則檔 `MIRROR_CLOTH` 裡帶 `summer: 1` 的，要 `mirrorAllowed()` 和 `summerAllowed()` 都過才買得到，不然回「還沒開賣」。照鏡子先上線也不會一起冒出來。
     - **打工制服**（2026-12-26，**還沒開放**：`UNIFORM_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。規則檔 `MIRROR_CLOTH`、`ACC` 裡帶 `uniform: 1` 的（10 套、3 頂帽子），要 `mirrorAllowed()` 和 `uniformAllowed()` 都過才買得到，不然回「還沒開賣」；已經買了的照常穿、照常賣。配件的買賣（`buya`）因此多看一個 `ACC[k].closed`。
+    - **睡衣和居家服**（2026-12-26，**還沒開放**：`PAJAMA_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作，跟打工制服一樣。規則檔帶 `pajama: 1` 的（10 套、配件 4 樣），要 `mirrorAllowed()` 和 `pajamaAllowed()` 都過才買得到。
     - **秋冬衣服、配件**（2026-12-26，**還沒開放**：`WINTER_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作，寫法跟春夏一樣。規則檔 `MIRROR_CLOTH` 和 `ACC` 裡帶 `winter: 1` 的（12 套、5 樣配件），要 `mirrorAllowed()` 和 `winterAllowed()` 都過才買得到（`buyc`、`buya`），不然回「還沒開賣」；買過的照常穿、戴、賣。
     - **第二批髮型、染髮**（2026-12-26，**還沒開放**：`HAIR2_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`me` 多一個可以不填的 `dye`（1～8；沒送留著原本的，0 是不染）。關著時換新髮型回「這個髮型還沒開放」、染髮回「染髮還沒開放」，本來就存著的照常；對不上的回「這個髮型配不了這個顏色，換一個試試」。
     - **停電的家具**（2026-12-26，**還沒開放**：`BLACKOUT_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `blackoutAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）把規則裡 `blackout: 1` 的 12 件設 `closed`，關著時回「還沒開賣」；沒有檔期。
