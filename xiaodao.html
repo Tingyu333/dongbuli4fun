@@ -30,21 +30,21 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20270117a"></script>
+    <script src="assets/xiaodao-rules.js?v=20270118a"></script>
     <script src="assets/xiaodao-nature.js?v=20261225e"></script>
     <script src="assets/xiaodao-draw.js?v=20261225b"></script>
     <script src="assets/xiaodao-fx.js?v=20261225b"></script>
     <!-- 寵物用品兩支檔（2026-12-26，還沒開放）：只有試玩才載，正式網址不多載；寵物上線（PETS_ON 改 true）時把這兩段換回一般的 <script src>，順序不能動 -->
-    <script>if (/[?&](preview|beta)\b/.test(location.search)) document.write('<script src="assets/xiaodao-petgear.js?v=20270117a"><\/script>');</script>
-    <script src="assets/xiaodao-room.js?v=20270117a"></script>
-    <script src="assets/xiaodao-staff.js?v=20270117a"></script>
-    <script src="assets/xiaodao-pets.js?v=20270117a"></script>
-    <script>if (/[?&](preview|beta)\b/.test(location.search)) document.write('<script src="assets/xiaodao-petuse.js?v=20270117a"><\/script>');</script>
+    <script>if (/[?&](preview|beta)\b/.test(location.search)) document.write('<script src="assets/xiaodao-petgear.js?v=20270118a"><\/script>');</script>
+    <script src="assets/xiaodao-room.js?v=20270118a"></script>
+    <script src="assets/xiaodao-staff.js?v=20270118a"></script>
+    <script src="assets/xiaodao-pets.js?v=20270118a"></script>
+    <script>if (/[?&](preview|beta)\b/.test(location.search)) document.write('<script src="assets/xiaodao-petuse.js?v=20270118a"><\/script>');</script>
     <script>if (/[?&]preview\b/.test(location.search)) document.write('<script src="assets/xiaodao-kotatsu.js?v=20270111b"><\/script>');</script>
-    <script src="assets/xiaodao-iso.js?v=20270117a"></script>
+    <script src="assets/xiaodao-iso.js?v=20270118a"></script>
     <script src="assets/xiaodao-share.js?v=20261222f"></script>
     <script src="assets/xiaodao-door.js?v=20261226b"></script>
-    <script src="assets/xiaodao-card.js?v=20270117a"></script>
+    <script src="assets/xiaodao-card.js?v=20270118a"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
@@ -1055,7 +1055,7 @@
         const NEWYEAR_ON = PREVIEW && /[?&]newyear\b/.test(location.search), NEWYEAR_VER = '20261225e';
         // 跨年夜（2026-12-26，還沒上線）：12/31 18:00 到 1/1 8:00 的倒數牌、27 樓、煙火、元旦日出，夜市街的燈串和台詞；畫法、時間、字都在 assets/xiaodao-nye.js，只有這段時間才載。不改規則、不改後端、不送東西
         //   要看：?preview&nye（晚上八點）、&nye=23:59:40（12/31）、&nye=06:30（1/1）、&nyex=60 時間快 60 倍；使用者說「上線」改成 const NYE_ON = true，只有這一個開關，過了 1/1 改回 false
-        const NYE_ON = PREVIEW && /[?&]nye\b/.test(location.search), NYE_VER = '20270117a';
+        const NYE_ON = PREVIEW && /[?&]nye\b/.test(location.search), NYE_VER = '20270118a';
         const NYE_T0 = (() => { if (!NYE_ON || !PREVIEW) return null; const m = /[?&]nye=(\d{1,2}):(\d\d)(?::(\d\d))?/.exec(location.search), d = new Date(Date.now() + 288e5), y = d.getUTCFullYear() - (d.getUTCMonth() === 0 && d.getUTCDate() === 1 ? 1 : 0), h = m ? +m[1] : 20; return Date.UTC(y, 11, 31 + (h < 12 ? 1 : 0), h, m ? +m[2] : 0, m && m[3] ? +m[3] : 0) - 288e5; })(), NYE_X = Math.max(1, Math.min(600, +(/[?&]nyex=(\d+)/.exec(location.search) || [])[1] || 1)), NYE_P0 = Date.now();   // 試玩指定的時間
         let NAT_AT = null;   // 試玩假裝是哪一天（&season= 節慶、&day=），平常 null＝今天
         const CLOTH2_ON = PREVIEW || BETA;   // 第二批衣服 20 款（2026-12-23 接進來，rules 裡 cloth2: 1）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 CLOTH2_OPEN 一起改
@@ -1085,6 +1085,7 @@
         const AWARD_ON = PREVIEW, AWARD_TRY = PREVIEW ? (/[?&]award(?:=([\w,]+))?(?:&|$)/.exec(location.search) || []) : [];   // 亂發獎狀（assets/xiaodao-award.js）：只讀這支手機的錢包，不進存檔、不改後端、不給錢。要開放改成 `true`；試玩加 &award 直接打開，&award=all 全部都有，&award=wash,mine 指定哪幾張
         let awardOn = false;   // 正在看獎狀牆
         const CARRY_ON = PREVIEW, CARRY_TRY = PREVIEW ? (/[?&]carry(?:=([\w,]+))?(?:&|$)/.exec(location.search) || []) : [];   // 下班帶回家（assets/xiaodao-carry.js）：玩過別的小遊戲，家門口多一樣東西。只讀這支手機的錢包，不進存檔、不改後端、不給錢。要開放改成 `true`；試玩加 &carry=wash（key radish cord bag crate cake book mine fish news charm，用逗號最多三樣）
+        const BIRDS_ON = PREVIEW, BIRDS_TRY = PREVIEW ? { day: +(/[?&]birds=(\d+)/.exec(location.search) || [])[1] || 0, hour: +(/[?&]birdsh=([\d.]+)/.exec(location.search) || [, -1])[1] } : {};   // 迷路的候鳥（assets/xiaodao-birds.js）：每年 10/25～11/28 家門口的五週連續劇。純畫面，不進存檔、不改後端。要開放改成 `true`；試玩加 &birds=1～35 第幾天、&birdsh=9 幾點（第 35 天看飛走）
         const UNIFORM_ON = PREVIEW;   // 打工制服 10 套、帽子 3 頂（2026-12-26，rules 裡 uniform: 1）：還沒上線，只有試玩看得到。要照鏡子也開著才看得到；使用者說「上線」改 true，後端 Code.gs 的 UNIFORM_OPEN 先開
         const TOUR_ON = PREVIEW, TOUR_GO = PREVIEW && /[?&]tour\b/.test(location.search);   // 浣熊大王導覽（2026-12-26，assets/xiaodao-tour.js）：還沒上線，只有試玩看得到。純畫面，不進存檔、不改後端、不給錢。要開放改成 `true`；試玩加 &tour 直接開始
         let blkOn = false;   // 正在停電
@@ -1118,7 +1119,7 @@
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
         // 夜市（2026-12-22，第七個設施，企劃 docs/plans/jiayuan/eastland/yeshi.md）：還沒開放；要開放跟後端 Code.gs 的 YESHI_OPEN 一起改 true（度假村要先開或一起開，條件是度假村第三階）。
         //   ?preview、?beta 看得到。走進去逛的街是 assets/xiaodao-yeshi.js，點「逛夜市」才載
-        const YESHI_OPEN = false, YESHI_VER = '20270117a';
+        const YESHI_OPEN = false, YESHI_VER = '20270118a';
         const YESHI_ON = YESHI_OPEN || PREVIEW || BETA;
         if (!YESHI_ON && X.FAC.yeshi) X.FAC.yeshi.closed = true;
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
@@ -1232,9 +1233,9 @@
                 start({ visit: { key: r.key, name: r.name || '旅人', avatar: r.avatar || '', picture: r.picture || '', worth: r.worth || 0, demoBook: r.book, rv, rb, rm, exkey: PREVIEW ? !/[?&]nokey\b/.test(STEAL_Q) : !!r.exkey, steal: PREVIEW ? (/[?&]stealbusy\b/.test(STEAL_Q) ? 'busy' : 'ok') : r.steal || 'ok' }, save: r.save, isle: r.isle, now: r.now }); };
             if (PREVIEW) {   // 試玩：假資料（兩座範例島），不碰後端
                 const demo = q.get('visitdemo');
-                if (demo === 'gate') { let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20270117a')).json(); } catch (e) { } const h = d && d.islands && d.islands.find(x => x.key === VISIT_Q); return visitGate(VISIT_GATE(random, h && h.name), true); }
+                if (demo === 'gate') { let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20270118a')).json(); } catch (e) { } const h = d && d.islands && d.islands.find(x => x.key === VISIT_Q); return visitGate(VISIT_GATE(random, h && h.name), true); }
                 if (demo === 'closed') return stop({ closed: true });
-                let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20270117a')).json(); } catch (e) { }
+                let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20270118a')).json(); } catch (e) { }
                 if (!d || !d.islands) return gate('讀不到試玩的範例島。', false);
                 let isl = !random && d.islands.find(x => x.key === VISIT_Q);
                 if (!isl) { const pool = d.islands.filter(x => x.key !== not); isl = pool[Math.floor(Math.random() * pool.length)] || d.islands[0]; }
@@ -2083,7 +2084,7 @@
             new MutationObserver(() => { dnLabel(); draw(); if (mirOn) XiaodaoMirror.night(); if (typeof roomOn !== 'undefined' && roomOn) renderRoom(); if (typeof doorOn !== 'undefined' && doorOn) renderDoor(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
             dnLabel();
             if (PREVIEW) window.__bang = () => bangL && { S: bangL.S, W: $('dcv').width / 4, pt: k => bangL.pt(k) };   // 測試用
-            if (PREVIEW || BETA) window.__xiaodao = { carry: () => ({ at: cyAt, s: dscale, marks: cyr ? cyr.marks() : [] }), heads: () => { const b = rcv.getBoundingClientRect(); return roomStaff && roomOn ? (roomStaff.shown || []).filter(q => q.w.me).map(q => [b.left + q.a * rscale, b.top + (q.b - 40) * rscale, !!q.w.guest]) : []; }, nye: () => ({ isle: nyeIsle, T: nyeT() }), street: () => yst, blackout: () => window.XiaodaoBlackout && XiaodaoBlackout.cur, offduty: () => offW, lodger: () => lodW, lodAt: () => { const [x, y] = XiaodaoLodger.headAt(roomStaff, lodW), b = rcv.getBoundingClientRect(), a = roomStaff.iso(lodW.i, lodW.j, 0); for (let v = 0; v < 60; v++) for (const u of [0, 3, -3, 8, -8, 14, -14]) if (XiaodaoLodger.hit(roomStaff, lodW, a[0] + u, y + 6 + v)) { const h = roomStaff.hit(a[0] + u, y + 6 + v); if (!h) return [b.left + (a[0] + u) * rscale, b.top + (y + 6 + v) * rscale]; } return [b.left + x * rscale, b.top + (y + 4) * rscale]; }, roomHit: (x, y) => { const b = rcv.getBoundingClientRect(); return rio ? rio.hit((x - b.left) / rscale, (y - b.top) / rscale) : null; }, beach: () => bst, yard: () => nyIsle, queue: () => queue.map(q => q.a), rev: () => rev, crit: () => ({ isle: isleC, door: doorC && doorC.d }), staff: () => roomStaff, staffTap: n => { const h = roomStaff && roomStaff.shown[n]; if (h) staffSay(h.w); return !!h; }, koiAnim: on => { KOI_ANIM = !!on; if (!on) { roomKoi = doorKoi = null; koiStop(); } }, traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), sleep: list => { hostBook = Object.assign({}, hostBook, { sleep: list }); if (roomOn) renderRoom(); }, wall: list => { hostBook = Object.assign({}, hostBook, { wall: X.stampWall(list) }); if (roomOn) renderRoom(); }, sleepTap: () => { const z = sleepNow()[0]; if (z) rHint(sleepLine(z)); return z ? sleepLine(z) : ''; }, openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
+            if (PREVIEW || BETA) window.__xiaodao = { birds: () => bdV, carry: () => ({ at: cyAt, s: dscale, marks: cyr ? cyr.marks() : [] }), heads: () => { const b = rcv.getBoundingClientRect(); return roomStaff && roomOn ? (roomStaff.shown || []).filter(q => q.w.me).map(q => [b.left + q.a * rscale, b.top + (q.b - 40) * rscale, !!q.w.guest]) : []; }, nye: () => ({ isle: nyeIsle, T: nyeT() }), street: () => yst, blackout: () => window.XiaodaoBlackout && XiaodaoBlackout.cur, offduty: () => offW, lodger: () => lodW, lodAt: () => { const [x, y] = XiaodaoLodger.headAt(roomStaff, lodW), b = rcv.getBoundingClientRect(), a = roomStaff.iso(lodW.i, lodW.j, 0); for (let v = 0; v < 60; v++) for (const u of [0, 3, -3, 8, -8, 14, -14]) if (XiaodaoLodger.hit(roomStaff, lodW, a[0] + u, y + 6 + v)) { const h = roomStaff.hit(a[0] + u, y + 6 + v); if (!h) return [b.left + (a[0] + u) * rscale, b.top + (y + 6 + v) * rscale]; } return [b.left + x * rscale, b.top + (y + 4) * rscale]; }, roomHit: (x, y) => { const b = rcv.getBoundingClientRect(); return rio ? rio.hit((x - b.left) / rscale, (y - b.top) / rscale) : null; }, beach: () => bst, yard: () => nyIsle, queue: () => queue.map(q => q.a), rev: () => rev, crit: () => ({ isle: isleC, door: doorC && doorC.d }), staff: () => roomStaff, staffTap: n => { const h = roomStaff && roomStaff.shown[n]; if (h) staffSay(h.w); return !!h; }, koiAnim: on => { KOI_ANIM = !!on; if (!on) { roomKoi = doorKoi = null; koiStop(); } }, traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), sleep: list => { hostBook = Object.assign({}, hostBook, { sleep: list }); if (roomOn) renderRoom(); }, wall: list => { hostBook = Object.assign({}, hostBook, { wall: X.stampWall(list) }); if (roomOn) renderRoom(); }, sleepTap: () => { const z = sleepNow()[0]; if (z) rHint(sleepLine(z)); return z ? sleepLine(z) : ''; }, openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
             // 設施卡片的「出去一趟」
             const TRIP = { garage: '開一台出去兜風', dock: '開一艘出海繞一圈', airfield: '飛一架起來', launchpad: '發射' };
             const TRIP_V = { garage: '看它開出去兜一圈', dock: '看它出海繞一圈', airfield: '看它飛一圈', launchpad: '看它發射' };   // 作客：主人的車船，看看就好
@@ -3077,6 +3078,10 @@
                 if (!window.XiaodaoGuest) { if (!shoeP) shoeP = mirJs('xiaodao-guest').then(() => { if (doorOn) renderDoor(); }, () => { shoeP = null; }); return; }
                 dshoes = XiaodaoGuest.door($('dcv'), o, X.level(S, 'house'), L, isNight());
             }
+            // ----- 迷路的候鳥（2026-12-26，開關 BIRDS_ON）：檔期內在家門口疊一層，鳥、台詞、住宿心得都在 assets/xiaodao-birds.js。作客看到同一集 -----
+            let bdV = null, bdP = null; const bdOff = () => { if (bdV) { bdV.off(); bdV = null; } };
+            function bdPlace(o) { bdOff(); const d = new Date(natNow() + 288e5), md = d.getUTCMonth() * 100 + d.getUTCDate(); if (!BIRDS_ON || !BIRDS_TRY.day && (md < 925 || md > 1028)) return; if (!window.XiaodaoBirds) { if (!bdP) bdP = mirJs('xiaodao-birds').then(() => { if (doorOn) renderDoor(); }, () => { bdP = null; }); return; }
+                const I = XiaodaoBirds.info(natNow(), BIRDS_TRY), N = nature(); if (I) bdV = XiaodaoBirds.mount({ stage: $('dStage'), canvas: $('dcv'), pic: o, lv: X.level(S, 'house'), scale: dscale, night: isNight(), weather: N && N.weather, info: I, visit: !!VISIT, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, pause: () => document.hidden || !doorOn || photoOn || mirOn || covered() || !koiVis.dcv, place: window.Line && Line.profile && Line.profile.name && !PREVIEW ? `${Line.profile.name}的小島` : '我的小島', now: natNow, toast: showToast }); }
             // ----- 下班帶回家（2026-12-26，開關 CARRY_ON）：回島時跟上次比，錢包裡哪一種打工變多了就在自己家門口擺一樣；字、圖、比對都在 assets/xiaodao-carry.js。作客不出現 -----
             let cyr = null, cyP = null, cyAt = [], cyT = 0, cyTold = false; const CARRY_KEY = 'dongbuli-isle-carry' + (PREVIEW ? '-trial' : '');
             function cyReady() { if (!CARRY_ON || VISIT) return null; if (cyr) return cyr; if (!cyP) cyP = mirJs('xiaodao-carry').then(() => { cyr = XiaodaoCarry.create({ key: CARRY_KEY, who: whoAmI, day: () => Math.floor((natNow() + 288e5) / 864e5), force: CARRY_TRY.length ? (CARRY_TRY[1] || 'wash,mine,book').split(',') : [] }); cyr.check(); if (doorOn) renderDoor(); else if (roomOn && rmode === 'view' && cyr.marks().length) renderRoom(); }, () => { cyP = null; }); return null; }
@@ -3106,7 +3111,7 @@
             function koiStart() { koiStop(); if (!document.hidden && !mirOn && !photoOn && !blkOn && (((roomKoi || roomStaff) && roomOn && koiVis.rcv) || (doorKoi && doorOn && koiVis.dcv))) koiR = requestAnimationFrame(koiFrame); }
             if (window.IntersectionObserver) ['rcv', 'dcv'].forEach(id => new IntersectionObserver(es => { koiVis[id] = es[es.length - 1].isIntersecting; koiStart(); }).observe($(id)));
             document.addEventListener('visibilitychange', () => { if (document.hidden) koiStop(); else koiStart(); });
-            function closeDoor() { cyHide(); doorKoi = null; koiStop(); doorOn = false; $('door').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
+            function closeDoor() { cyHide(); bdOff(); doorKoi = null; koiStop(); doorOn = false; $('door').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
             // ----- 家門口過年（2026-12-24）：今天是過年第幾天（初一 0、除夕 -1、元宵 14），不在檔期 null；檔期內才載畫法 -----
             let nyJs = null, nySpots = null;
             let nyMemo = null;
@@ -3166,18 +3171,19 @@
                 if (CATDAY_ON) { catSign($('dStage')); if (isCatDay()) $('dName').textContent = '貓當家'; const C = catReady(), r = dspots && dspots.door; if (C && r) { const g = $('dcv').getContext('2d'), bx = Math.round(r[0] + r[2] / 2), by = Math.round(r[1] + r[3] * .42); g.save(); g.setTransform(4, 0, 0, 4, 0, 0); C.BOARD.forEach(([a, b, c]) => { g.fillStyle = c; g.fillRect(bx + a * .5, by + b * .5, .5, .5); }); g.restore(); } }   // 門牌換成貓臉
                 placeShoes(o);   // 來坐啦：朋友的鞋
                 if (CARRY_ON) cyPlace(o);   // 下班帶回家
+                if (BIRDS_ON) bdPlace(o);   // 迷路的候鳥
                 placeFlag(o, pop);   // 小旗子的旗面（明信片）：有新信／作客寄出了才有
                 placeSteps(o);   // 前夫的備份鑰匙：腳印畫布
                 hostBookUI();
             }
             function doorDo(k) {
-                if (k === 'door') { roomFrom = 'door'; doorOn = false; $('door').hidden = true; openRoom(); }
+                if (k === 'door') { bdOff(); roomFrom = 'door'; doorOn = false; $('door').hidden = true; openRoom(); }
                 else if (k === 'diary' && !VISIT) openDiary();   // 作客：小日記先不給看（第二階段再決定）
                 else if (k === 'vbook' && !VISIT) openVbook();   // 島主看自己的訪客簿
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20270117a', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20270118a', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {
@@ -3406,10 +3412,12 @@
                 const gq = dguests.find(g => px >= g.r[0] - 2 && px <= g.r[0] + g.r[2] + 2 && py >= g.r[1] - 2 && py <= g.r[1] + g.r[3] + 2);
                 if (dspots.walker) { const r = dspots.walker; if (px >= r[0] - 2 && px <= r[0] + r[2] + 2 && py >= r[1] - 2 && py <= r[1] + r[3] + 2) { const w = stampWallList()[0]; if (w) showToast(`${w.name}在步道上散步`); return; } }   // 玖、拾：步道上的朋友（最近來蓋過章的那位）
                 if (gq) { const L = XiaodaoDoor.GUEST_SAY[gq.k]; showToast(`${XiaodaoDoor.GUEST_NAME[gq.k]}：「${L[Math.floor(Math.random() * L.length)].replace(/。$/, '')}」`); return; }
+                if (bdV && bdV.tap(px, py)) { cyHide(); hideToasts(); return; }   // 迷路的候鳥：點牠們講話
                 { const k = cyAt.length && (XiaodaoCarry.hit(cyAt, px, py) || !(dshoes.length && XiaodaoGuest.hit(dshoes, px, py)) && !['door', 'diary', 'mail'].some(q => { const r = dspots[q]; return r && px >= r[0] - 4 && px <= r[0] + r[2] + 4 && py >= r[1] - 4 && py <= r[1] + r[3] + 4; }) && XiaodaoCarry.hit(cyAt, px, py, dscale)); if (k) { cyTap(k); return; } cyHide(); }   // 下班帶回家：講一句、再點收走
                 { const e = dshoes.length && XiaodaoGuest.hit(dshoes, px, py); if (e) { hideToasts(); showToast(XiaodaoGuest.whose(e)); return; } }   // 來坐啦：這雙是誰的
                 const hitK = (VISIT ? (VISIT_ON ? ['door', 'mail'] : ['door']) : VISIT_ON ? ['door', 'diary', 'mail'] : ['door', 'diary']).find(k => { const r = dspots[k]; return r && px >= r[0] - 4 && px <= r[0] + r[2] + 4 && py >= r[1] - 4 && py <= r[1] + r[3] + 4; });
                 if (hitK) { doorDo(hitK); return; }
+                if (bdV && bdV.tap(px, py, 1)) return;   // 候鳥很小：旁邊一點也算點到
                 if (doorC) { const k = doorC.d.hit(px, py, dscale); if (k) { showToast(doorC.d.tap(k)); return; } }   // 小動物：門、信箱、小日記、客人都沒點到才輪到牠
                 if (nySpots && nySpots.some(r => px >= r[0] - 2 && px <= r[0] + r[2] + 2 && py >= r[1] - 2 && py <= r[1] + r[3] + 2)) openCouplet();   // 過年的燈籠、金桔、鞭炮：看整副春聯
             });
@@ -4437,7 +4445,7 @@
                 const hq = new URLSearchParams(location.search), home = hq.get('home');   // 回訪完按「搭船回家」：回到家門口、打開訪客簿（book）或信箱停在剛才那張（mail）
                 if (home === 'book' || home === 'mail') { justVk = hq.get('just') || ''; const card = hq.get('card') || ''; try { history.replaceState(null, '', selfUrl()); } catch (e) { } notified = true; setTimeout(async () => { if (demoWait) await demoWait; openDoor(); if (home === 'mail') openMailbox({ card }); else openVbook(); }, 500); }
                 if (PREVIEW && /[?&]bookdemo\b/.test(location.search)) {   // 試玩：假的訪客簿＋小日記多幾行訪客（?preview&bookdemo）
-                    demoWait = fetch('assets/xiaodao/visit-demo.json?v=20270117a').then(r => r.json()).then(d => {
+                    demoWait = fetch('assets/xiaodao/visit-demo.json?v=20270118a').then(r => r.json()).then(d => {
                         const h = d.hostBook || {}; demo = { entries: (h.entries || []).map(x => Object.assign({}, x)), likes: h.likes || 0, me: {}, cards: (d.hostCards || []).map(x => Object.assign({}, x)) };
                         const t0 = Date.now() - 5 * 3600e3; (h.entries || []).slice().reverse().forEach((e, i) => X.diaryGuest(S, Math.max(e.at || 0, t0 + i * 600000), e.name, i));
                         const ft = X.FAC_KEYS.filter(k => X.level(S, k)), fk = ft.includes('garage') ? 'garage' : ft[0] || 'house', st0 = Date.now() - 2.5 * 3600e3;   // 前夫的備份鑰匙（2026-12-07）：試玩的「前夫來過」
