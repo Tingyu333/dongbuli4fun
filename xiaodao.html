@@ -130,6 +130,7 @@
         .mel { position: absolute; left: 7px; top: 67px; z-index: 2; width: 62px; text-align: center; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; line-height: 17px; border-radius: 3px; background: rgba(44, 36, 30, .82); color: #efe4cf; cursor: pointer; }
         /* 合照的小相機：鏡子下面；朋友家沒有鏡子，放在鏡子的位置 */
         .cambtn { position: absolute; left: 12px; top: 92px; z-index: 2; width: 52px; padding: 5px 0 3px; border: 1px solid rgba(239, 228, 207, .38); border-radius: 8px; background: rgba(44, 36, 30, .82); color: #efe4cf; font: 11px/16px 'Noto Sans TC', sans-serif; text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+        .cctvbtn { top: 156px; } #rStage .cctvbtn b { display: block; font-weight: 400; }
         .cambtn svg { display: block; width: 30px; height: 24px; margin: 0 auto 2px; } .cambtn.top { top: 8px; } .cambtn[hidden] { display: none; }
         .menote { position: absolute; left: 80px; top: 16px; z-index: 2; margin: 0; max-width: calc(100% - 134px); padding: 8px 13px; background: rgb(var(--wabi-card)); color: rgb(var(--wabi-dark)); border: 1px solid rgb(var(--wabi-sub)); font: 13.5px/1.7 'Noto Serif TC', serif; letter-spacing: .04em; transform: rotate(-1.5deg); pointer-events: none; } .menote span { display: inline-block; }
         .dbtns { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }   /* 信箱先藏起來（2026-12-01 使用者：先做小日記），回來時改回 1fr 1fr 1.3fr */
@@ -1050,6 +1051,7 @@
         const VISIT_OPEN = true;   // 2026-12-07 10:51 使用者說「上線」；要下架三個一起改回 false（rank.html、Code.gs）
         const VISIT_ON = VISIT_OPEN || PREVIEW || BETA;
         const VISITME_ON = MIRROR_ON && VISIT_ON;   // 去朋友家作客看得到自己的小人（2026-12-25）：還沒上線，跟著照鏡子只有試玩看得到；要單獨關掉改 false
+        const CCTV_ON = PREVIEW, CCTV_FORCE = PREVIEW ? +(/[?&]cctv=([1-8])\b/.exec(location.search) || [])[1] || 0 : 0;   // 深夜監視器（2026-12-26，assets/xiaodao-cctv.js）：還沒上線，只有試玩看得到。純畫面，不進存檔、不改後端；要開放改成 `PETS_ON`（寵物上線以後）。試玩 &cctv=1～8 指定哪一段
         const PHOTO_ON = PREVIEW && MIRROR_ON;   // 合照（2026-12-26，assets/xiaodao-photo.js、姿勢 xiaodao-pose.js）：還沒上線，只有試玩看得到。照片只存在玩家手機，不改規則、不改後端；要開放改成 `MIRROR_ON`
         const STEAL_OPEN = true;    // 前夫的備份鑰匙：2026-12-07 15:44 使用者說「上線」；要下架跟後端 Code.gs 的 STEAL_OPEN 一起改 false。
         const STEAL_ON = STEAL_OPEN || PREVIEW || BETA;
@@ -2985,7 +2987,7 @@
                 if (mirDirty) { refreshUI(); if (X.level(S, 'house') === 3) rebuild(false); if (sheet.classList.contains('on')) renderSheet(); }   // 平房的曬衣繩會換
                 if (roomOn) renderRoom(); else if (doorOn) renderDoor(); else nextFrame();
             }
-            if (MIRROR_ON) addEventListener('popstate', e => { if (mirOn) XiaodaoMirror.back(e); else if (photoOn && window.XiaodaoPhoto) XiaodaoPhoto.back(e); });
+            if (MIRROR_ON) addEventListener('popstate', e => { if (mirOn) XiaodaoMirror.back(e); else if (window.XiaodaoCctv && XiaodaoCctv.on) XiaodaoCctv.back(e); else if (photoOn && window.XiaodaoPhoto) XiaodaoPhoto.back(e); });
             if (BEACH_ON) addEventListener('popstate', e => { if (beachOn && !mirOn && !photoOn && !beachHush) beachBack(e); });
             // 左上角那面鏡子：還沒照過是空的、一顆朱色小點（留到照過為止），第一次多一張紙條；照過就是自己的大頭照（存在這支手機，沒有或舊了進屋會補畫）
             function mirBtn(box, on) {
@@ -2999,6 +3001,14 @@
             }
             // ----- 合照（2026-12-26，開關 PHOTO_ON）：屋裡（斜看）、家門口、朋友家都有一顆小相機；畫面在 assets/xiaodao-photo.js。不存檔、不送後端 -----
             function camBtn(box, on) { let b = box.querySelector('.cambtn'); if (!b) { if (!on) return; b = document.createElement('button'); b.type = 'button'; b.className = 'cambtn'; b.setAttribute('aria-label', '拍合照'); b.innerHTML = '<svg viewBox="0 0 15 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#4a4f58" d="M1 3h13v8H1zM4 1h5v2H4z"/><path fill="#6d747f" d="M1 3h13v1H1zM4 1h5v1H4z"/><path fill="#efe4cf" d="M5 5h5v1h1v3h-1v1H5V9H4V6h1z"/><path fill="#5a94bc" d="M6 6h3v3H6z"/><path fill="#d6f0fa" d="M6 6h1v1H6z"/><path fill="#b33a2f" d="M11 1h2v1h-2z"/></svg>合照'; b.onclick = openPhoto; box.appendChild(b); } b.hidden = !on; b.classList.toggle('top', !!VISIT); }
+            // ----- 深夜監視器（CCTV_ON）：自己家客廳左邊的小螢幕；放映的時候跟合照一樣把屋裡的動畫停住（photoOn）-----
+            function cctvBtn(box, on) { let b = box.querySelector('.cctvbtn'); if (!b) { if (!on) return; b = document.createElement('button'); b.type = 'button'; b.className = 'cambtn cctvbtn'; b.setAttribute('aria-label', '看昨晚的監視器'); b.innerHTML = '<svg viewBox="0 0 15 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#4a4f58" d="M1 1h13v9H1zM5 10h5v1H5z"/><path fill="#1d2126" d="M2 2h11v7H2z"/><path fill="#9aa3ad" d="M3 7h9v1H3zM5 5h1v2H5zM8 5h1v2H8zM5 6h4v1H5z"/><path fill="#e9f0f5" d="M5 5h1v1H5zM8 5h1v1H8z"/><path fill="#b33a2f" d="M11 3h1v1h-1z"/></svg>監視器'; b.onclick = openCctv; box.appendChild(b); } b.hidden = !on; }
+            async function openCctv() {
+                if (!CCTV_ON || VISIT || photoOn || mirOn || !roomOn || rmode !== 'view') return; photoOn = true; hideToasts(); staffBubble(); const slow = setTimeout(() => showToast('倒帶中…'), 350), m = MIRROR_ON && X.meOf(S);
+                try { if (m) { if (!window.XiaodaoAvatar) await mirJs('xiaodao-avatar'); if (!window.XiaodaoMe) await mirJs('xiaodao-me'); } if (!window.XiaodaoPose) await mirJs('xiaodao-pose'); if (CCTV_FORCE && !window.XiaodaoAvatar) await mirJs('xiaodao-avatar'); if (!window.XiaodaoCctv) await mirJs('xiaodao-cctv'); } catch (e) { clearTimeout(slow); photoOn = false; showToast('監視器沒有畫面・等一下再看'); return; }
+                clearTimeout(slow); hideToasts(); if (!roomOn || rmode !== 'view') { photoOn = false; return; } koiStop(); const look = m ? meLook(m, [], window.XiaodaoAvatar) : null;
+                try { XiaodaoCctv.open({ S, me: look && { who: look.who, wear: look.wear }, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, now: natNow, place: '我的小島', force: CCTV_FORCE, toast: showToast, closed: () => { photoOn = false; if (roomOn) renderRoom(); } }); } catch (e) { photoOn = false; koiStart(); throw e; }
+            }
             const loadPhoto = async who => { if (who) { if (!window.XiaodaoAvatar) await mirJs('xiaodao-avatar'); if (!window.XiaodaoMe) await mirJs('xiaodao-me'); if (!window.XiaodaoPose) await mirJs('xiaodao-pose'); } if (!window.XiaodaoPhoto) await mirJs('xiaodao-photo'); };
             async function openPhoto() {
                 if (!PHOTO_ON || photoOn || mirOn) return; const mm = VISIT ? mineOf() && mineOf().m : X.meOf(S), hm = VISIT && MIRROR_ON ? X.meOf(S) : null; photoOn = true; hideToasts(); staffBubble(); const slow = setTimeout(() => showToast('找相機…'), 350);
@@ -3185,7 +3195,7 @@
                 if (rdeco && rview === 'flat') { const r = rlay.rooms.find(q => q.id === rdeco); if (r) { const x = rcv.getContext('2d'); x.setTransform(RZ, 0, 0, RZ, 0, 0); x.strokeStyle = '#b33a2f'; x.lineWidth = 2; x.strokeRect(r.x0 - 3, 1, r.w * RM.T + 6, RM.TOP + r.h * RM.T + 2); x.setTransform(1, 0, 0, 1, 0, 0); } }
                 applyRZ();
                 renderRoomPanel();
-                if (MIRROR_ON) mirBtn($('rStage'), rmode === 'view'); if (PHOTO_ON) camBtn($('rStage'), rmode === 'view' && rview === 'iso');
+                if (MIRROR_ON) mirBtn($('rStage'), rmode === 'view'); if (PHOTO_ON) camBtn($('rStage'), rmode === 'view' && rview === 'iso'); if (CCTV_ON && !VISIT) cctvBtn($('rStage'), rmode === 'view' && rview === 'iso' && fls[rfl].rooms[rri].id === 'main');
             }
             const placeHint = () => rHint(wallSwap() ? `點左邊或右邊的牆，掛「${X.FURN[pm.k].name}」` : `點房間裡的一格放「${X.FURN[pm.k].name}」`);
             const rHint = (t, bad) => { const h = $('rHint'); h.textContent = t || ''; h.classList.toggle('bad', !!bad); };
