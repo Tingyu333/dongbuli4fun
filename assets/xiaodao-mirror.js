@@ -27,7 +27,7 @@
   function raster(w, h, px, a, b) { const d = new Uint32Array(w * h), m = raster.m || (raster.m = new Map()); for (const [u, v, q] of px) { const i = a + u, j = b + v; if (i < 0 || j < 0 || i >= w || j >= h) continue; let k = m.get(q); if (k == null) { const n = parseInt(q.slice(1), 16); m.set(q, k = (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0); } d[j * w + i] = k; } return d; }
   function cut(A, k, c, slot) {   // 一樣配件的小圖：同一個人有戴、沒戴各畫一張，不一樣的那些就是它（耳環只留一邊）
     const head = ['hat', 'pin', 'glass', 'ear'].includes(slot), base = { hs: 'mid', hair: A.HAIRS[1], skin: A.SKINS[0], iris: 'brown', eye: 'lash' }, f = acc => head ? A.portrait({ ...base, acc }, {}, 'normal') : A.pixels({ ...base, acc }, {}, { dir: 0 });
-    const was = new Map(f({}).map(q => [q[0] + ',' + q[1], q[2]])), px = f({ [slot]: [k, c] }).filter(q => was.get(q[0] + ',' + q[1]) !== q[2] && (slot !== 'ear' || q[0] > 40)); if (!px.length) return { w: 1, h: 1, px, a: 0, b: 0 };
+    const up = head && A.liftOf ? A.liftOf({ acc: { [slot]: [k, c] } }) : 0, was = new Map(f({}).map(q => [q[0] + ',' + (q[1] + up), q[2]])), px = f({ [slot]: [k, c] }).filter(q => was.get(q[0] + ',' + q[1]) !== q[2] && (slot !== 'ear' || q[0] > 40)); if (!px.length) return { w: 1, h: 1, px, a: 0, b: 0 };
     let x0 = 99, x1 = -99, y0 = 99, y1 = -99; for (const [x, y] of px) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return { w: x1 - x0 + 1, h: y1 - y0 + 1, px, a: -x0, b: -y0 };
   }
   const toCv = (w, h, d) => { const c = blank(w, h); c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.buffer), w, h), 0, 0); return c; };
