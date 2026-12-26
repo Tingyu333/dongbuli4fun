@@ -142,6 +142,9 @@
         /* 海邊（2026-12-26）：島上的小木牌（點得穿，點擊照 tapAt 的順序）、今天釣到的紙條 */
         .bsign { position: absolute; transform: translate(-50%, -100%); z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: center; } .bsign[hidden] { display: none; }
         .bsign span { padding: 1px 5px 2px 7px; background: linear-gradient(#cfa06c, #b98a5c 40%, #a8764a); border: 1.5px solid #6f4c30; border-radius: 2px; color: #fff8e8; text-shadow: 0 1px 0 #6f4c30; font: 600 12px/16px 'Noto Serif TC', serif; letter-spacing: .12em; white-space: nowrap; } .bsign i { width: 4px; height: 9px; background: linear-gradient(90deg, #a8764a, #6f4c30); } html.night .bsign { filter: brightness(.68); }
+        .cybub { position: absolute; z-index: 6; pointer-events: none; max-width: min(250px, calc(100% - 16px)); padding: 8px 13px 9px; background: #fcfaf8; color: #2c2c2c; border-radius: 5px; box-shadow: 0 3px 10px rgba(0, 0, 0, .24); font: 500 15px/1.6 'Noto Serif TC', serif; letter-spacing: .03em; text-align: center; } .cybub[hidden] { display: none; }   /* 下班帶回家（2026-12-26）：門口那樣東西講的話 */
+        .cybub canvas { display: block; margin: 0 auto 4px; image-rendering: pixelated; } .cybub span { display: inline-block; } .cybub small { display: block; font: 11px/1.6 'Noto Sans TC', sans-serif; color: #8e8070; } .cybub::after { content: ''; position: absolute; bottom: -13px; left: var(--tx, 50%); margin-left: -7px; border: 7px solid transparent; border-top-color: #fcfaf8; } .cybub.dn::after { bottom: auto; top: -13px; border-top-color: transparent; border-bottom-color: #fcfaf8; }
+        .cyfly { position: absolute; z-index: 5; pointer-events: none; image-rendering: pixelated; animation: cyfly .5s ease-in forwards; } @keyframes cyfly { 25% { transform: translateY(-9px); } 100% { transform: translateY(-26px) scale(.5); opacity: 0; } }
         .tsign { position: absolute; transform: translate(-50%, -100%); z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: center; } .tsign[hidden] { display: none; }   /* 導覽車的站牌（2026-12-26）：跟海邊木牌一樣點得穿 */
         .tsign span { padding: 1px 4px 2px 6px; background: #fcfaf8; border: 1.5px solid #8f2a20; border-top: 5px solid #b33a2f; border-radius: 3px; color: #8f2a20; font: 600 12px/15px 'Noto Serif TC', serif; letter-spacing: .1em; white-space: nowrap; } .tsign i { width: 3px; height: 9px; background: linear-gradient(90deg, #9aa0a8, #5f656e); } html.night .tsign span { background: #d9d2c4; border-color: #6e2018; border-top-color: #8f2a20; color: #6e2018; }
         .bgot { position: absolute; left: 10px; bottom: 12px; z-index: 2; min-height: 44px; padding: 0 14px; border: 0; background: #fcfaf8; color: #3e3a36; font: 13px 'Noto Serif TC', serif; letter-spacing: .06em; box-shadow: 0 3px 10px rgba(0, 0, 0, .3); transform: rotate(-1.5deg); cursor: pointer; touch-action: manipulation; } .bgot b { font-weight: 600; color: #b33a2f; padding-left: 4px; } .bgot[hidden] { display: none; }
@@ -1057,6 +1060,7 @@
         X.shutPottery(!POTTERY_ON);
         const OFFDUTY_ON = PREVIEW;   // 雇員被抓包
         const BALLOON_ON = PREVIEW;   // 熱氣球
+        const CARRY_ON = PREVIEW, CARRY_TRY = PREVIEW ? (/[?&]carry(?:=([\w,]+))?(?:&|$)/.exec(location.search) || []) : [];   // 下班帶回家（assets/xiaodao-carry.js）：玩過別的小遊戲，家門口多一樣東西。只讀這支手機的錢包，不進存檔、不改後端、不給錢。要開放改成 `true`；試玩加 &carry=wash（key radish cord bag crate cake book mine fish news charm，用逗號最多三樣）
         const UNIFORM_ON = PREVIEW;   // 打工制服
         const TOUR_ON = PREVIEW, TOUR_GO = PREVIEW && /[?&]tour\b/.test(location.search);   // 浣熊大王導覽（2026-12-26，assets/xiaodao-tour.js）：還沒上線，只有試玩看得到。純畫面，不進存檔、不改後端、不給錢。要開放改成 `true`；試玩加 &tour 直接開始
         let blkOn = false;   // 正在停電
@@ -2055,7 +2059,7 @@
             new MutationObserver(() => { dnLabel(); draw(); if (mirOn) XiaodaoMirror.night(); if (typeof roomOn !== 'undefined' && roomOn) renderRoom(); if (typeof doorOn !== 'undefined' && doorOn) renderDoor(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
             dnLabel();
             if (PREVIEW) window.__bang = () => bangL && { S: bangL.S, W: $('dcv').width / 4, pt: k => bangL.pt(k) };   // 測試用
-            if (PREVIEW || BETA) window.__xiaodao = { heads: () => { const b = rcv.getBoundingClientRect(); return roomStaff && roomOn ? (roomStaff.shown || []).filter(q => q.w.me).map(q => [b.left + q.a * rscale, b.top + (q.b - 40) * rscale, !!q.w.guest]) : []; }, nye: () => ({ isle: nyeIsle, T: nyeT() }), street: () => yst, blackout: () => window.XiaodaoBlackout && XiaodaoBlackout.cur, lodger: () => lodW, lodAt: () => { const [x, y] = XiaodaoLodger.headAt(roomStaff, lodW), b = rcv.getBoundingClientRect(), a = roomStaff.iso(lodW.i, lodW.j, 0); for (let v = 0; v < 60; v++) for (const u of [0, 3, -3, 8, -8, 14, -14]) if (XiaodaoLodger.hit(roomStaff, lodW, a[0] + u, y + 6 + v)) { const h = roomStaff.hit(a[0] + u, y + 6 + v); if (!h) return [b.left + (a[0] + u) * rscale, b.top + (y + 6 + v) * rscale]; } return [b.left + x * rscale, b.top + (y + 4) * rscale]; }, roomHit: (x, y) => { const b = rcv.getBoundingClientRect(); return rio ? rio.hit((x - b.left) / rscale, (y - b.top) / rscale) : null; }, beach: () => bst, yard: () => nyIsle, queue: () => queue.map(q => q.a), rev: () => rev, crit: () => ({ isle: isleC, door: doorC && doorC.d }), staff: () => roomStaff, staffTap: n => { const h = roomStaff && roomStaff.shown[n]; if (h) staffSay(h.w); return !!h; }, koiAnim: on => { KOI_ANIM = !!on; if (!on) { roomKoi = doorKoi = null; koiStop(); } }, traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), sleep: list => { hostBook = Object.assign({}, hostBook, { sleep: list }); if (roomOn) renderRoom(); }, wall: list => { hostBook = Object.assign({}, hostBook, { wall: X.stampWall(list) }); if (roomOn) renderRoom(); }, sleepTap: () => { const z = sleepNow()[0]; if (z) rHint(sleepLine(z)); return z ? sleepLine(z) : ''; }, openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
+            if (PREVIEW || BETA) window.__xiaodao = { carry: () => ({ at: cyAt, s: dscale, marks: cyr ? cyr.marks() : [] }), heads: () => { const b = rcv.getBoundingClientRect(); return roomStaff && roomOn ? (roomStaff.shown || []).filter(q => q.w.me).map(q => [b.left + q.a * rscale, b.top + (q.b - 40) * rscale, !!q.w.guest]) : []; }, nye: () => ({ isle: nyeIsle, T: nyeT() }), street: () => yst, blackout: () => window.XiaodaoBlackout && XiaodaoBlackout.cur, lodger: () => lodW, lodAt: () => { const [x, y] = XiaodaoLodger.headAt(roomStaff, lodW), b = rcv.getBoundingClientRect(), a = roomStaff.iso(lodW.i, lodW.j, 0); for (let v = 0; v < 60; v++) for (const u of [0, 3, -3, 8, -8, 14, -14]) if (XiaodaoLodger.hit(roomStaff, lodW, a[0] + u, y + 6 + v)) { const h = roomStaff.hit(a[0] + u, y + 6 + v); if (!h) return [b.left + (a[0] + u) * rscale, b.top + (y + 6 + v) * rscale]; } return [b.left + x * rscale, b.top + (y + 4) * rscale]; }, roomHit: (x, y) => { const b = rcv.getBoundingClientRect(); return rio ? rio.hit((x - b.left) / rscale, (y - b.top) / rscale) : null; }, beach: () => bst, yard: () => nyIsle, queue: () => queue.map(q => q.a), rev: () => rev, crit: () => ({ isle: isleC, door: doorC && doorC.d }), staff: () => roomStaff, staffTap: n => { const h = roomStaff && roomStaff.shown[n]; if (h) staffSay(h.w); return !!h; }, koiAnim: on => { KOI_ANIM = !!on; if (!on) { roomKoi = doorKoi = null; koiStop(); } }, traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), sleep: list => { hostBook = Object.assign({}, hostBook, { sleep: list }); if (roomOn) renderRoom(); }, wall: list => { hostBook = Object.assign({}, hostBook, { wall: X.stampWall(list) }); if (roomOn) renderRoom(); }, sleepTap: () => { const z = sleepNow()[0]; if (z) rHint(sleepLine(z)); return z ? sleepLine(z) : ''; }, openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
             // 設施卡片的「出去一趟」
             const TRIP = { garage: '開一台出去兜風', dock: '開一艘出海繞一圈', airfield: '飛一架起來', launchpad: '發射' };
             const TRIP_V = { garage: '看它開出去兜一圈', dock: '看它出海繞一圈', airfield: '看它飛一圈', launchpad: '看它發射' };   // 作客：主人的車船，看看就好
@@ -2776,6 +2780,7 @@
                 tutFlags.door = true; tutCheck();
                 closeCard(); closeSheet(); if (park) exitPark(); if (roomOn) { roomOn = false; $('room').hidden = true; }
                 doorOn = true; $('view').hidden = true; setTabs(false); $('door').hidden = false;
+                if (cyr) cyr.check();   // 別的分頁剛玩完、別支手機的錢包剛同步進來
                 renderDoor();
             }
             // ----- 逛夜市（2026-12-22）：開市照台灣時間 18:00～02:00（試玩的「快轉 3 小時」也算）；作客也能逛 -----
@@ -2946,7 +2951,7 @@
             const meLook = (m, items, A) => ({ who: { hs: m.hs, hair: A.HAIRS[m.hair], skin: A.SKINS[m.skin], iris: m.iris, eye: m.eye, glam: m.glam, lip: m.lip, face: m.face || 'f', acc: m.acc || {}, dye: m.dye || 0 }, wear: m.wear.set ? { set: X.drawOf(m.wear.set) } : m.wear, items, visit: !!VISIT, calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
             function meOpt() {
                 const m = MIRROR_ON && X.meOf(S); if (!m) return null; const A = meReady(); if (!A) return null;
-                return Object.assign(meLook(m, S.items, A), { mirrorAt: meMirrorAt, keep: meW, cny: cnyRoom() });
+                return Object.assign(cyWho(meLook(m, S.items, A)), { mirrorAt: meMirrorAt, keep: meW, cny: cnyRoom() });
             }
             // 去朋友家作客（2026-12-25，開關 VISITME_ON）：自己的樣子從自己的存檔讀——正式版讀這支手機記著的那份（CACHE_KEY，回自己的島就會更新），試玩讀試玩存檔。只拿來畫，不寫進任何存檔、不送後端
             function mineOf() {
@@ -2984,7 +2989,21 @@
                 if (!window.XiaodaoGuest) { if (!shoeP) shoeP = mirJs('xiaodao-guest').then(() => { if (doorOn) renderDoor(); }, () => { shoeP = null; }); return; }
                 dshoes = XiaodaoGuest.door($('dcv'), o, X.level(S, 'house'), L, isNight());
             }
-            const meName = w => VISIT && !(w && w.guest) ? esc(VISIT.name || '島主') : '我', meSay = w => staffBubble(w, meName(w), XiaodaoMe.wrap(XiaodaoMe.talk(w)));
+            // ----- 下班帶回家（2026-12-26，開關 CARRY_ON）：回島時跟上次比，錢包裡哪一種打工變多了就在自己家門口擺一樣；字、圖、比對都在 assets/xiaodao-carry.js。作客不出現 -----
+            let cyr = null, cyP = null, cyAt = [], cyT = 0, cyTold = false; const CARRY_KEY = 'dongbuli-isle-carry' + (PREVIEW ? '-trial' : '');
+            function cyReady() { if (!CARRY_ON || VISIT) return null; if (cyr) return cyr; if (!cyP) cyP = mirJs('xiaodao-carry').then(() => { cyr = XiaodaoCarry.create({ key: CARRY_KEY, who: whoAmI, day: () => Math.floor((natNow() + 288e5) / 864e5), force: CARRY_TRY.length ? (CARRY_TRY[1] || 'wash,mine,book').split(',') : [] }); cyr.check(); if (doorOn) renderDoor(); else if (roomOn && rmode === 'view' && cyr.marks().length) renderRoom(); }, () => { cyP = null; }); return null; }
+            const cyWho = l => { const m = cyr && !VISIT ? cyr.marks() : []; if (l && m.length && window.XiaodaoAvatar) { XiaodaoCarry.wrap(); l.who.carry = m; } return l; };   // 自己的小人：身上的痕跡（照鏡子就不見）
+            function cyHide() { clearTimeout(cyT); if (cyr) cyr.close(); const e = $('dStage').querySelector('.cybub'); if (e) e.hidden = true; }
+            function cyPlace(o) { cyAt = []; const C = cyReady(); if (!C) return; cyAt = XiaodaoCarry.door($('dcv'), o, X.level(S, 'house'), C.list, isNight()); if (cyAt.length) C.seen(); }
+            function cyTap(k) {
+                const at = cyAt.find(q => q.k === k), r = cyr.tap(k); if (!at || !r) return; hideToasts(); const st = $('dStage'), a = $('dcv').getBoundingClientRect(), b = st.getBoundingClientRect(), L = a.left - b.left + at.r[0] * dscale, T0 = a.top - b.top + at.r[1] * dscale, w = at.r[2] * dscale, h = at.r[3] * dscale;
+                let e = st.querySelector('.cybub'); if (!e) { e = document.createElement('div'); e.className = 'cybub'; e.setAttribute('role', 'status'); st.appendChild(e); } e.innerHTML = r.say.split('|').map(q => `<span>${q}</span>`).join('') + (r.gone || cyTold ? '' : '<small>再點一下收走</small>'); if (!r.gone) e.prepend(XiaodaoCarry.icon(k, 2, false)); cyTold = cyTold || r.gone; e.hidden = false; e.style.left = '8px';
+                const W = e.offsetWidth, H = e.offsetHeight, x = Math.max(8, Math.min(b.width - W - 8, L + w / 2 - W / 2)), up = T0 - H - 12 > 4; e.classList.toggle('dn', !up); e.style.left = Math.round(x) + 'px'; e.style.top = Math.round(up ? T0 - H - 12 : Math.min(b.height - H - 4, T0 + h + 12)) + 'px'; e.style.setProperty('--tx', Math.max(14, Math.min(W - 14, L + w / 2 - x)) + 'px');
+                clearTimeout(cyT); cyT = setTimeout(cyHide, r.gone ? 3000 : 5200); if (r.gone) { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const f = XiaodaoCarry.icon(k, 2, isNight()); f.className = 'cyfly'; f.style.cssText = `left:${L}px;top:${T0}px;width:${w}px;height:${h}px`; st.appendChild(f); setTimeout(() => f.remove(), 520); } renderDoor(); }
+            }
+            if (CARRY_ON && !VISIT) setTimeout(cyReady, 1400);   // 先載好：直接進屋也看得到小人頭上的泡泡
+            if (CARRY_TRY.length) setTimeout(function go(n) { if (islandVisible() && !covered()) openDoor(); else if ((n | 0) < 20) setTimeout(() => go((n | 0) + 1), 500); }, 1000);
+            const meName = w => VISIT && !(w && w.guest) ? esc(VISIT.name || '島主') : '我', meSay = w => { const c = cyr && !VISIT && w && w.me !== false && !w.guest && !w.bed ? cyr.talk() : ''; staffBubble(w, meName(w), XiaodaoMe.wrap(c || XiaodaoMe.talk(w))); };
             const faceOf = (w, mood) => w.me ? XiaodaoMe.face(w.who, w.bed ? XiaodaoMe.sleepWear(w.items, w.wear) : w.wear, w.bed ? 'close' : mood) : XiaodaoStaff.portrait(w.key, w.c, 1, mood);   // 自己的小人睡著：閉著眼、穿睡衣
             function koiStop() { clearTimeout(koiT); cancelAnimationFrame(koiR); koiT = koiR = 0; }
             function koiNext() { koiT = setTimeout(() => { koiT = 0; koiR = requestAnimationFrame(koiFrame); }, roomStaff && roomOn ? 90 : 120); }
@@ -2998,7 +3017,7 @@
             function koiStart() { koiStop(); if (!document.hidden && !mirOn && !photoOn && !blkOn && (((roomKoi || roomStaff) && roomOn && koiVis.rcv) || (doorKoi && doorOn && koiVis.dcv))) koiR = requestAnimationFrame(koiFrame); }
             if (window.IntersectionObserver) ['rcv', 'dcv'].forEach(id => new IntersectionObserver(es => { koiVis[id] = es[es.length - 1].isIntersecting; koiStart(); }).observe($(id)));
             document.addEventListener('visibilitychange', () => { if (document.hidden) koiStop(); else koiStart(); });
-            function closeDoor() { doorKoi = null; koiStop(); doorOn = false; $('door').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
+            function closeDoor() { cyHide(); doorKoi = null; koiStop(); doorOn = false; $('door').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
             // ----- 家門口過年（2026-12-24）：今天是過年第幾天（初一 0、除夕 -1、元宵 14），不在檔期 null；檔期內才載畫法 -----
             let nyJs = null, nySpots = null;
             let nyMemo = null;
@@ -3057,6 +3076,7 @@
                 if (MIRROR_ON) mirBtn($('dStage'), true); if (PHOTO_ON) camBtn($('dStage'), true);
                 if (CATDAY_ON) { catSign($('dStage')); if (isCatDay()) $('dName').textContent = '貓當家'; const C = catReady(), r = dspots && dspots.door; if (C && r) { const g = $('dcv').getContext('2d'), bx = Math.round(r[0] + r[2] / 2), by = Math.round(r[1] + r[3] * .42); g.save(); g.setTransform(4, 0, 0, 4, 0, 0); C.BOARD.forEach(([a, b, c]) => { g.fillStyle = c; g.fillRect(bx + a * .5, by + b * .5, .5, .5); }); g.restore(); } }   // 門牌換成貓臉
                 placeShoes(o);   // 來坐啦：朋友的鞋
+                if (CARRY_ON) cyPlace(o);   // 下班帶回家
                 placeFlag(o, pop);   // 小旗子的旗面（明信片）：有新信／作客寄出了才有
                 placeSteps(o);   // 前夫的備份鑰匙：腳印畫布
                 hostBookUI();
@@ -3068,7 +3088,7 @@
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20270107d', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20270108b', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {
@@ -3089,6 +3109,7 @@
                 mirOn = false; meMirrorAt = Date.now(); if (pic) mirKeep(pic);
                 if (touched) try { localStorage.setItem(MIR_HINT, '1'); } catch (e) { }
                 if (mirDirty) { refreshUI(); if (X.level(S, 'house') === 3) rebuild(false); if (sheet.classList.contains('on')) renderSheet(); }   // 平房的曬衣繩會換
+                const off = cyr && !VISIT ? cyr.wash() : ''; if (off) setTimeout(() => showToast(off), 350);   // 下班帶回家：照完鏡子，泡泡、煤灰、圍裙就不見了
                 if (roomOn) renderRoom(); else if (doorOn) renderDoor(); else nextFrame();
             }
             if (MIRROR_ON) addEventListener('popstate', e => { if (mirOn) XiaodaoMirror.back(e); else if (window.XiaodaoCctv && XiaodaoCctv.on) XiaodaoCctv.back(e); else if (photoOn && window.XiaodaoFamily && XiaodaoFamily.on) XiaodaoFamily.back(e); else if (photoOn && window.XiaodaoPhoto) XiaodaoPhoto.back(e); });
@@ -3131,7 +3152,7 @@
             async function openPhoto() {
                 if (!PHOTO_ON || photoOn || mirOn) return; const mm = VISIT ? mineOf() && mineOf().m : X.meOf(S), hm = VISIT && MIRROR_ON ? X.meOf(S) : null; photoOn = true; hideToasts(); staffBubble(); const slow = setTimeout(() => showToast('找相機…'), 350);
                 try { await loadPhoto(mm || hm); } catch (e) { clearTimeout(slow); photoOn = false; showToast('相機沒電了・等一下再拍'); return; } clearTimeout(slow); hideToasts(); if (!roomOn && !doorOn && !beachOn || roomOn && (rmode !== 'view' || rview !== 'iso')) { photoOn = false; return; } if (beachOn) { bHide(); $('bNote').hidden = true; bst.pause(true); }
-                koiStop(); if (bangL) bangL.run(false); const A = window.XiaodaoAvatar, mine = (window.Line && Line.profile && Line.profile.name) || (PREVIEW ? '試玩的你' : '我'), who = (m, name, tag) => ({ ...meLook(m, [], A), name, tag }), people = [mm && who(mm, mine, '我'), hm && who(hm, VISIT.name, VISIT.name)].filter(Boolean), fl = !doorOn && !beachOn && X.floorsOf(S)[rfl], r = fl && fl.rooms[rri];
+                koiStop(); if (bangL) bangL.run(false); const A = window.XiaodaoAvatar, mine = (window.Line && Line.profile && Line.profile.name) || (PREVIEW ? '試玩的你' : '我'), who = (m, name, tag) => ({ ...meLook(m, [], A), name, tag }), people = [mm && cyWho(who(mm, mine, '我')), hm && who(hm, VISIT.name, VISIT.name)].filter(Boolean), fl = !doorOn && !beachOn && X.floorsOf(S)[rfl], r = fl && fl.rooms[rri];
                 const scene = () => { if (beachOn) return bst.stand(); const cv = document.createElement('canvas');
                     if (doorOn) { const o = XiaodaoDoor.render(X.level(S, 'house'), { nature: nature(), n2: NATURE2_ON, canvas: cv, z: 2, night: isNight(), clothes: myClothes(), mail: false, guests: lodGuests(XiaodaoDoor.todayGuests()), guestBoat: !!VISIT, cny: nyDay() }), w = o.walk, at = t => [(w.from[0] * t + w.to[0] * (1 - t)) * 2, (w.from[1] * t + w.to[1] * (1 - t)) * 2], box = o.spots && o.spots.mail, far = ([x, y]) => box && Math.abs(x / 2 - box[0] - box[2] / 2) < 13 && y / 2 > box[1] - 6 && y / 2 < box[1] + box[3] ? 0 : Math.min(99, ...(o.guests || []).map(q => q.r).map(([a, b, c, d]) => Math.hypot((x / 2 - a - c / 2) * 1, (y / 2 - b - d) * 1.6)));
                         return { cv, foot: w ? (X.level(S, 'house') > 4 && X.level(S, 'house') < 10 ? [.06, .12, 0] : [.6, .75, .45, .9, .3]).map(at).sort((p, q) => Math.min(26, far(q)) - Math.min(26, far(p))).map(([a, b]) => [a + (X.level(S, 'house') === 4 ? 7 : 0), b])[0] : [o.W, o.H * 1.4] }; }   // 肆階往右站一點，離開路燈桿子；家門口的小人是半顆畫的，所以兩倍才是一顆一顆
@@ -3275,6 +3296,7 @@
                 const gq = dguests.find(g => px >= g.r[0] - 2 && px <= g.r[0] + g.r[2] + 2 && py >= g.r[1] - 2 && py <= g.r[1] + g.r[3] + 2);
                 if (dspots.walker) { const r = dspots.walker; if (px >= r[0] - 2 && px <= r[0] + r[2] + 2 && py >= r[1] - 2 && py <= r[1] + r[3] + 2) { const w = stampWallList()[0]; if (w) showToast(`${w.name}在步道上散步`); return; } }   // 玖、拾：步道上的朋友（最近來蓋過章的那位）
                 if (gq) { const L = XiaodaoDoor.GUEST_SAY[gq.k]; showToast(`${XiaodaoDoor.GUEST_NAME[gq.k]}：「${L[Math.floor(Math.random() * L.length)].replace(/。$/, '')}」`); return; }
+                { const k = cyAt.length && XiaodaoCarry.hit(cyAt, px, py); if (k) { cyTap(k); return; } cyHide(); }   // 下班帶回家：講一句、再點收走
                 { const e = dshoes.length && XiaodaoGuest.hit(dshoes, px, py); if (e) { hideToasts(); showToast(XiaodaoGuest.whose(e)); return; } }   // 來坐啦：這雙是誰的
                 const hitK = (VISIT ? (VISIT_ON ? ['door', 'mail'] : ['door']) : VISIT_ON ? ['door', 'diary', 'mail'] : ['door', 'diary']).find(k => { const r = dspots[k]; return r && px >= r[0] - 4 && px <= r[0] + r[2] + 4 && py >= r[1] - 4 && py <= r[1] + r[3] + 4; });
                 if (hitK) { doorDo(hitK); return; }
