@@ -170,10 +170,10 @@
   // ---------- 釣到的東西 ----------
   const ART_C = { b: '#5f8aa4', B: '#7fa9c0', w: '#f3efe6', W: '#ffffff', d: '#3f6078', g: '#4f7a4a', G: '#6f9a5a', e: '#35563a', s: '#a9b8c4', S: '#d3dee4', k: '#3a4650', r: '#e0a08a', y: '#efe4cf', t: '#c9a468', T: '#a87a4c', c: '#b9e0d8', C: '#e2f6f0', o: '#7fb8ae' };
   const ITEM_ART = {
-    slipper: ['..dddd......', '.dBBBbdd....', 'dBWWbBBbdd..', 'dBb.WwwBBbdd', 'dBBb.WwBBBbd', '.dBBBBBBBBbd', '..dddddddddd'],
-    kelp: ['..e...e...', '.eGe.eGe..', '.eGge.eGe.', '..eGe.eGge', '..eGgeeGe.', '.eGge.eGe.', '.eGe..eGge', '..eGe..eGe', '..eGge.ee.', '...eGe....', '....e.....'],
+    slipper: ['...dddddd.......', '.ddBBBBBbd......', 'dBWWBBBBbbddddd.', 'dBWBBBBBbdyyyytd', 'dBBBBBBBbdyyyytd', 'dbBBBBBbbdyytttd', '.ddbbbbbddddddd.', '...dddddd.......'],
+    kelp: ['...ee...e...', '..eGGe.eGe..', '.eGGgeeGGge.', '.eGgeeGGge..', '..eGgeGgeee.', '...eGgGgeGGe', '.eeeGGgeGge.', 'eGGeGGgGge..', '.eGgGGgge...', '..eeGGge....', '....eGe.....', '....ee......'],
     fish: ['....ddddd....', '..ddBBBBBdd.d', '.dBkkBBBBBbdd', 'dBBWkBBBBbbbd', 'dBBBBBBbbbbdd', '.dSSSSSSbdd.d', '..dddddddd...'],
-    bottle: ['............TT', '.ooooooooooTT.', 'oCCCCCCCCcoo..', 'oCyyyyyyCccoTT', 'ocytytytycco..', 'occcccccccco..', '.oooooooooo...'],
+    bottle: ['..oooooooooo......', '.oWWCCCCCCCcoo....', 'oWCyyyyyyyCcccoTTt', 'oCCytytytyCcccoTTt', 'oCCyyyyyyyCcccoTTt', '.occccccccccoo....', '..oooooooooo......'],
   };
   function art(ctx, rows, x, y, z = 1, e) { rows.forEach((r, v) => [...r].forEach((ch, u) => { if (ch === '.') return; ctx.fillStyle = e ? css(lerp(hex(ART_C[ch]), tone(ART_C[ch], e), .5)) : ART_C[ch]; ctx.fillRect(Math.round(x + u * z), Math.round(y + v * z), z, z); })); }
   // 每一樣：名字、記在「今天釣到」的那一行、釣到當下講的話（照順序輪，| 是先從這裡換行）
