@@ -9,7 +9,7 @@ on:
         description: analyze 或 build
         default: analyze
   push:
-    branches: [main]
+    branches: [main, coin-fine]
     paths: ['tools/coin/**']
 permissions:
   contents: write
@@ -25,9 +25,9 @@ jobs:
       - name: 分析或產出
         run: node tools/coin/process.mjs "${{ github.event.inputs.mode || (hashFiles('tools/coin/windows.json') != '' && 'build' || 'analyze') }}"
       - name: 存回 repo
-        if: ${{ hashFiles('assets/coin/**') != '' }}
+        if: ${{ hashFiles('assets/coin2/**') != '' }}
         run: |
           git config user.name "coin-data"
           git config user.email "actions@users.noreply.github.com"
-          git add assets/coin
+          git add assets/coin2
           git diff --cached --quiet || (git commit -m "coin data" && git push)
