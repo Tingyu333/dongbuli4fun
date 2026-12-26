@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：f2fc21c955（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'f2fc21c955';
+// 版本：dab43ba18d（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'dab43ba18d';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -702,6 +702,43 @@ var XIAODAO_RULES_VER = 'f2fc21c955';
     valentine19: { name: '咬過一口的地毯', cat: '情人節', season: 'valentine', tier: '平價', note: '地板層・一整片巧克力，右下角已經有人咬過。不是我', w: 3, h: 2, kind: 'rug', price: 1700, colors: [{ n: '黑巧克力', sw: '#5f4033' },{ n: '牛奶巧克力', sw: '#8a5a3c' },{ n: '白巧克力', sw: '#e6d5b4' }] },
     valentine20: { name: '中間有扶手的長椅', cat: '情人節', season: 'valentine', tier: '高級', note: '擺庭園、露台都好看。兩個人坐，中間隔一根扶手，不用太熟', w: 2, h: 1, kind: 'two', price: 4800, colors: [{ n: '墨綠', sw: '#41574a' },{ n: '奶油', sw: '#ead9bd' },{ n: '酒紅', sw: '#8a3448' }] },
     valentine21: { name: '玫瑰拱門', cat: '情人節', season: 'valentine', tier: '高級', note: '擺庭園最好看，爬滿玫瑰。拍照要站中間，花比人搶鏡', w: 3, h: 1, kind: 'two', price: 9800, colors: [{ n: '酒紅玫瑰', sw: '#8a3448' },{ n: '奶油玫瑰', sw: '#ead9bd' },{ n: '淡粉玫瑰', sw: '#d8a9a4' }] },
+    // 2026-12-26 洗衣間和家電 19 件（使用者：先設計、先存著；set3，還沒上線）：滾筒、直立、洗脫烘、循環扇、掃地機器人會動（xiaodao-iso.js 的 ANIMF）
+    hm1: { name: '滾筒洗衣機', cat: '洗衣・家電', set3: 1, tier: '高級', note: '圓窗看得到衣服在轉。說好只看一下，回過神來已經脫水了', w: 1, h: 1, kind: 'four', price: 5800, colors: [{ n: '白', sw: '#f1efea' },{ n: '霧灰', sw: '#aeb4b8' },{ n: '薄荷', sw: '#a5cbb8' }] },
+    hm2: { name: '直立洗衣機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '上掀透明蓋，看得到水在轉。脫水的時候會自己走路，所以腳下墊了一塊摺起來的紙板', w: 1, h: 1, kind: 'four', price: 2200, colors: [{ n: '白', sw: '#f1efea' },{ n: '淺藍', sw: '#a4c0d6' },{ n: '奶油黃', sw: '#ecd9a0' }] },
+    hm3: { name: '洗衣機疊烘衣機', cat: '洗衣・家電', set3: 1, tier: '高級', note: '下面洗、上面烘，兩個圓窗轉的方向不一樣。剛烘好的毛巾要先抱一下再摺，這是規定', w: 1, h: 1, kind: 'four', price: 9800, colors: [{ n: '白', sw: '#f1efea' },{ n: '石墨灰', sw: '#7e868c' },{ n: '奶茶', sw: '#d0b79c' }] },
+    hm4: { name: '洗衣水槽台', cat: '洗衣・家電', set3: 1, tier: '高級', note: '深水槽、洗衣板、一塊用到很薄的肥皂。寫著「手洗」的那幾件都在旁邊排隊，等有空的那一天', w: 2, h: 1, kind: 'four', price: 5200, colors: [{ n: '原木', sw: '#b98555' },{ n: '灰藍', sw: '#8298ac' },{ n: '鼠尾草綠', sw: '#93a88a' }] },
+    hm5: { name: '熨衣板和掛燙機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '襯衫只燙了領子，其他地方穿上外套就看不到了', w: 3, h: 1, kind: 'four', price: 1800, colors: [{ n: '藍條紋', sw: '#7f9fc6' },{ n: '芥末黃', sw: '#dcb452' },{ n: '磚紅', sw: '#c0705a' }] },
+    hm6: { name: '室內曬衣架', cat: '洗衣・家電', set3: 1, tier: '平價', note: '早就乾了。要穿的時候直接從上面拿，少摺一次是一次', w: 3, h: 1, kind: 'four', price: 900, colors: [{ n: '白架', sw: '#f1efea' },{ n: '木架', sw: '#c0905c' },{ n: '黑架', sw: '#5c6268' }] },
+    hm7: { name: '洗衣籃推車', cat: '洗衣・家電', set3: 1, tier: '平價', note: '有四個輪子，推起來很像飯店的人。全程從房間到陽台，八步', w: 1, h: 1, kind: 'four', price: 800, colors: [{ n: '米白帆布', sw: '#e6dcc6' },{ n: '藍條紋', sw: '#7f9fc6' },{ n: '墨綠', sw: '#5f8068' }] },
+    hm8: { name: '清潔用品架', cat: '洗衣・家電', set3: 1, tier: '平價', note: '拖把、水桶、噴霧、六塊菜瓜布。全部買齊的那天，覺得家裡已經乾淨一半了', w: 2, h: 1, kind: 'four', price: 1400, colors: [{ n: '白', sw: '#f1efea' },{ n: '原木', sw: '#c0905c' },{ n: '黑鐵', sw: '#5c6268' }] },
+    hm9: { name: '掃地機器人', cat: '洗衣・家電', set3: 1, tier: '高級', note: '附一塊地毯。毛邊太高，它出不去，從早上繞到現在，只有這一圈特別乾淨', w: 2, h: 2, kind: 'four', price: 6200, colors: [{ n: '白・灰藍毯', sw: '#f1efea' },{ n: '黑・米色毯', sw: '#555b62' },{ n: '薄荷・磚紅毯', sw: '#a5cbb8' }] },
+    hm10: { name: '直立吸塵器', cat: '洗衣・家電', set3: 1, tier: '平價', note: '集塵盒是透明的，吸完看得到那一團。有點嚇人，也有點驕傲', w: 1, h: 1, kind: 'four', price: 2400, colors: [{ n: '莓紅', sw: '#c8505e' },{ n: '寶藍', sw: '#4f7fc0' },{ n: '香檳金', sw: '#d2b27c' }] },
+    hm11: { name: '除濕機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '水箱滿了會亮橘燈。已經亮兩天了，每個人經過都覺得別人會倒', w: 1, h: 1, kind: 'four', price: 1900, colors: [{ n: '白', sw: '#f1efea' },{ n: '灰藍', sw: '#8fa5b8' },{ n: '杏色', sw: '#e2c6a6' }] },
+    hm12: { name: '空氣清淨機', cat: '洗衣・家電', set3: 1, tier: '高級', note: '平常亮綠燈，很安靜。一煎魚就亮紅燈、轉到最大聲，反應比誰都誠實', w: 1, h: 1, kind: 'four', price: 4200, colors: [{ n: '白', sw: '#f1efea' },{ n: '石墨灰', sw: '#7e868c' },{ n: '淡粉', sw: '#e6bdb8' }] },
+    hm13: { name: '分離式冷氣', cat: '洗衣・家電', set3: 1, tier: '高級', note: '掛牆・晚上一顆小綠燈，偶爾飄一點涼風。你調 26 度，半夜總有人改成 23', w: 3, h: 0, kind: 'pic', price: 5400, colors: [{ n: '白', sw: '#f1efea' },{ n: '木紋', sw: '#b98a5c' },{ n: '灰綠', sw: '#9db3a2' }] },
+    hm14: { name: '循環扇', cat: '洗衣・家電', set3: 1, tier: '平價', note: '會一直轉。對著它講話，聲音會變成外星人，每個人都試過', w: 1, h: 1, kind: 'four', price: 1300, colors: [{ n: '白', sw: '#f1efea' },{ n: '黑', sw: '#555b62' },{ n: '薄荷', sw: '#a5cbb8' }] },
+    hm15: { name: '電熱水瓶小櫃', cat: '洗衣・家電', set3: 1, tier: '平價', note: '九十八度保溫，旁邊一杯泡麵正在等三分鐘。通常兩分鐘就打開了', w: 1, h: 1, kind: 'four', price: 1500, colors: [{ n: '原木', sw: '#c0905c' },{ n: '白', sw: '#f1efea' },{ n: '墨綠', sw: '#5f8068' }] },
+    hm16: { name: '飲水機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '水桶很重，要兩個人才換得動。所以剩最後一杯的時候，大家都說不渴', w: 1, h: 1, kind: 'four', price: 2400, colors: [{ n: '白', sw: '#f1efea' },{ n: '霧灰', sw: '#aeb4b8' },{ n: '奶油黃', sw: '#ecd9a0' }] },
+    hm17: { name: '阿嬤的雙槽洗衣機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '左邊洗、右邊脫水，中間那一趟要自己搬。用了三十年，先不見的是說明書', w: 2, h: 1, kind: 'four', price: 1800, colors: [{ n: '白', sw: '#f1efea' },{ n: '淺綠', sw: '#b5d2b4' },{ n: '淡藍', sw: '#abc9dc' }] },
+    hm18: { name: '天花板曬衣桿', cat: '洗衣・家電', set3: 1, ceil: 1, tier: '平價', note: '掛天花板・不佔地方。走過去會被褲管打到頭', w: 3, h: 1, kind: 'two', price: 1100, colors: [{ n: '不鏽鋼', sw: '#c3c8c9' },{ n: '竹竿', sw: '#cfae62' }] },
+    hm19: { name: '瓦斯熱水器', cat: '洗衣・家電', set3: 1, tier: '平價', note: '靠牆・要裝在通風的地方，不要裝在浴室裡。滿頭泡泡的時候變冷水，就是瓦斯沒了', w: 1, h: 1, kind: 'wall', price: 2100, colors: [{ n: '白', sw: '#f1efea' },{ n: '淺灰', sw: '#b9bec1' }] },
+    // 2026-12-26 尾牙系列（使用者：先設計、先存著）：season: 'weiya'，每年 1/10～1/31（台灣日期）賣，買到的永遠留著；還沒開放（WEIYA_ON、WEIYA_OPEN）。摸彩箱、大轉盤只是擺設，不能真的抽
+    weiya1: { name: '尾牙大圓桌', cat: '尾牙', season: 'weiya', tier: '高級', note: '聽說雞頭對著誰，誰過完年就不用來了。所以那張椅子一直空著', w: 3, h: 4, kind: 'four', price: 6800, colors: [{ n: '紅桌布', sw: '#d2413a' },{ n: '粉紅桌布', sw: '#ea9aa8' },{ n: '金黃桌布', sw: '#e6b84a' }] },
+    weiya2: { name: '塑膠圓凳', cat: '尾牙', season: 'weiya', tier: '平價', note: '一張坐人，一張放包包。晚到的要去隔壁桌借', w: 1, h: 1, kind: 'four', price: 150, colors: [{ n: '紅', sw: '#d2413a' },{ n: '藍', sw: '#4f82c0' },{ n: '綠', sw: '#5fa070' }] },
+    weiya3: { name: '小舞台', cat: '尾牙', season: 'weiya', tier: '高級', note: '麥克風試音三次，每次都是喂、喂、喂。輪到你的時候剛好沒聲音', w: 4, h: 2, kind: 'four', price: 8800, colors: [{ n: '紅地毯', sw: '#c23c38' },{ n: '寶藍地毯', sw: '#4668a8' },{ n: '紫地毯', sw: '#8262a4' }] },
+    weiya4: { name: '手寫紅布條', cat: '尾牙', season: 'weiya', tier: '平價', note: '掛牆・昨天晚上用毛筆寫的。「尾」寫太大，「牙」只好擠一點', w: 4, h: 0, kind: 'pic', price: 600, colors: [{ n: '紅底金字', sw: '#c8382f' },{ n: '紅底白字', sw: '#d04a40' },{ n: '粉紅底黑字', sw: '#eea0ac' }] },
+    weiya5: { name: '摸彩箱', cat: '尾牙', season: 'weiya', tier: '平價', note: '手伸進去攪很久，好像比較有誠意。擺著好看，沒有真的在抽', w: 1, h: 1, kind: 'four', price: 900, colors: [{ n: '紅', sw: '#d2413a' },{ n: '粉紅', sw: '#ea9aa8' },{ n: '藍', sw: '#5b8cc8' }] },
+    weiya6: { name: '獎品堆', cat: '尾牙', season: 'weiya', tier: '高級', note: '箱子最大、包得最漂亮的那個，是衛生紙。搬回家也最辛苦', w: 2, h: 2, kind: 'four', price: 5200, colors: [{ n: '紅包裝', sw: '#cf4440' },{ n: '金包裝', sw: '#dcae48' },{ n: '綠包裝', sw: '#5c9a70' }] },
+    weiya7: { name: '卡拉OK伴唱機組', cat: '尾牙', season: 'weiya', tier: '高級', note: '歌本翻了半小時，最後大家還是唱同一首。導唱一關，全場安靜', w: 2, h: 1, kind: 'four', price: 7600, colors: [{ n: '黑', sw: '#5a6067' },{ n: '紅', sw: '#c04a44' },{ n: '木紋', sw: '#b5834f' }] },
+    weiya8: { name: '尾牙菜單立牌', cat: '尾牙', season: 'weiya', tier: '平價', note: '第一道「鴻運當頭」，第二道「年年有餘」。菜端上桌，才知道是什麼', w: 1, h: 1, kind: 'four', price: 500, colors: [{ n: '紅框', sw: '#cf4440' },{ n: '金框', sw: '#d8ab4a' },{ n: '木框', sw: '#b08050' }] },
+    weiya9: { name: '打包塑膠袋', cat: '尾牙', season: 'weiya', tier: '平價', note: '還沒出到第五道，袋子已經在桌子底下傳開了', w: 1, h: 1, kind: 'four', price: 120, colors: [{ n: '紅白條', sw: '#d8504a' },{ n: '粉紅條', sw: '#ea94a8' },{ n: '藍白條', sw: '#5f93cc' }] },
+    weiya10: { name: '氣球拱門', cat: '尾牙', season: 'weiya', tier: '高級', note: '早上灌的時候很圓。撐到散場的那幾顆，還可以陪你回家住兩天', w: 4, h: 1, kind: 'four', price: 4800, colors: [{ n: '紅金', sw: '#d2443e' },{ n: '粉藍', sw: '#8cb8dc' },{ n: '彩色', sw: '#f0c04c' }] },
+    weiya11: { name: '抽獎大轉盤', cat: '尾牙', season: 'weiya', tier: '高級', note: '每一格都寫「再接再厲」，非常公平。只是擺設，不能真的抽', w: 2, h: 1, kind: 'four', price: 6200, colors: [{ n: '紅', sw: '#d2443e' },{ n: '藍', sw: '#4f82c0' },{ n: '綠', sw: '#5fa070' }] },
+    weiya12: { name: '主桌名牌椅', cat: '尾牙', season: 'weiya', tier: '高級', note: '椅背貼著老闆的名字。本人整晚在別桌合照，椅套還是平的', w: 1, h: 1, kind: 'four', price: 3200, colors: [{ n: '紅椅套', sw: '#c8403c' },{ n: '金椅套', sw: '#dcb456' },{ n: '粉紅椅套', sw: '#eda6b6' }] },
+    weiya13: { name: '汽水塔', cat: '尾牙', season: 'weiya', tier: '高級', note: '香檳塔的疊法，倒的是汽水。泡泡消得很快，要拍照趁現在', w: 1, h: 1, kind: 'four', price: 2600, colors: [{ n: '沙士', sw: '#7a4634' },{ n: '柳橙', sw: '#f0a040' },{ n: '葡萄', sw: '#8c62a8' }] },
+    weiya14: { name: '散場的外套堆', cat: '尾牙', season: 'weiya', tier: '平價', note: '你的那件永遠在最下面。有沒有拿錯，到家摸口袋就知道', w: 2, h: 1, kind: 'four', price: 700, colors: [{ n: '黑', sw: '#565c66' },{ n: '深藍', sw: '#4a6290' },{ n: '卡其', sw: '#b89f74' }] },
+    weiya15: { name: '刈包蒸籠', cat: '尾牙', season: 'weiya', tier: '平價', note: '尾牙一定要吃。花生粉掉了一桌，每個人都說不是自己', w: 1, h: 1, kind: 'four', price: 480, colors: [{ n: '原木桌', sw: '#b98555' },{ n: '紅桌', sw: '#cf4440' },{ n: '綠桌', sw: '#6a9c78' }] },
+    weiya16: { name: '簽到桌', cat: '尾牙', season: 'weiya', tier: '平價', note: '簽名簿第一頁很整齊。第二頁開始，看不出誰是誰', w: 2, h: 1, kind: 'four', price: 1200, colors: [{ n: '紅桌布', sw: '#d2413a' },{ n: '粉紅桌布', sw: '#ea9aa8' },{ n: '金黃桌布', sw: '#e6b84a' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
@@ -716,7 +753,7 @@ var XIAODAO_RULES_VER = 'f2fc21c955';
   // 中秋（2026-12-03 使用者：跟端午一樣，節前 14 天到節後 7 天；有些年落在 10 月初，跟萬聖節同時賣沒關係）：農曆八月十五的國曆日期（台灣日期）
   // 2027、2028 對過中央氣象署的日曆資料表；2029～2035、2037 對過香港天文台；2036 兩個來源一致（studycli 的 2036 節日表、travelchinaguide 的歷年中秋列表）
   const ZHONGQIU = { 2027: '09-15', 2028: '10-03', 2029: '09-22', 2030: '09-12', 2031: '10-01', 2032: '09-19', 2033: '09-08', 2034: '09-27', 2035: '09-16', 2036: '10-04', 2037: '09-24' };
-  const SEASONS = { xmas: { name: '聖誕', month: 12, when: '12 月' }, cny: { name: '新春', when: '過年（除夕前兩週到元宵）' }, duanwu: { name: '端午', when: '端午節前兩週到節後一週', lunar: DUANWU, before: 14, after: 7 }, qixi: { name: '七夕', when: '七夕前兩週到節後一週', lunar: QIXI, before: 14, after: 7 }, zhongqiu: { name: '中秋', when: '中秋前兩週到節後一週', lunar: ZHONGQIU, before: 14, after: 7 }, halloween: { name: '萬聖節', month: 10, when: '10 月' }, valentine: { name: '情人節', from: '02-01', to: '02-20', when: '2 月 1 日到 20 日' } };   // valentine：每年固定的日期（from～to，台灣日期，頭尾都算）
+  const SEASONS = { xmas: { name: '聖誕', month: 12, when: '12 月' }, cny: { name: '新春', when: '過年（除夕前兩週到元宵）' }, duanwu: { name: '端午', when: '端午節前兩週到節後一週', lunar: DUANWU, before: 14, after: 7 }, qixi: { name: '七夕', when: '七夕前兩週到節後一週', lunar: QIXI, before: 14, after: 7 }, zhongqiu: { name: '中秋', when: '中秋前兩週到節後一週', lunar: ZHONGQIU, before: 14, after: 7 }, halloween: { name: '萬聖節', month: 10, when: '10 月' }, weiya: { name: '尾牙', from: '01-10', to: '01-31', when: '1 月 10 日到 31 日' }, valentine: { name: '情人節', from: '02-01', to: '02-20', when: '2 月 1 日到 20 日' } };   // valentine：每年固定的日期（from～to，台灣日期，頭尾都算）
      // 萬聖節（2026-12-03）：每年 10 月整個月（台灣日期，跟聖誕一樣照月份）；有幾年中秋在 10 月初，會一起賣
   let NOW = null;   // 試玩用：假裝今天是哪一天（setNow），後端不會設
   const now0 = now => now != null ? now : NOW != null ? NOW : Date.now();

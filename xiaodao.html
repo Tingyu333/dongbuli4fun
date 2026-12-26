@@ -981,7 +981,8 @@
         const QIXI_ON = true;   // 七夕系列（2026-12-04 13:55 使用者說「季節限定都可以上線」）；要下架改回 PREVIEW（只有試玩看得到）。開關打開以後還要到檔期才出現（seasonOpen）
         const DUANWU_ON = true;   // 端午系列（2026-12-04 13:55 使用者說「季節限定都可以上線」）；要下架改回 PREVIEW（只有試玩看得到）。開關打開以後還要到檔期才出現（seasonOpen）
         const VALENTINE_ON = PREVIEW;   // 情人節系列（2026-12-25 開始畫）：還沒上線，只有試玩看得到（&season=valentine）；使用者說「上線」才改成 true
-        const seasonShow = (k, f) => !k || (k === 'xmas' ? XMAS_ON : k === 'cny' ? CNY_ON : k === 'duanwu' ? DUANWU_ON : k === 'qixi' ? QIXI_ON : k === 'zhongqiu' ? ZHONGQIU_ON : k === 'halloween' ? HALLOWEEN_ON : k === 'valentine' ? VALENTINE_ON : true) && X.seasonOpen(k, null, f);
+        const WEIYA_ON = PREVIEW;   // 尾牙系列（2026-12-26 開始畫）：還沒上線，只有試玩看得到（&season=weiya）；使用者說「上線」才改成 true，Code.gs 的 WEIYA_OPEN 先開
+        const seasonShow = (k, f) => !k || (k === 'xmas' ? XMAS_ON : k === 'cny' ? CNY_ON : k === 'duanwu' ? DUANWU_ON : k === 'qixi' ? QIXI_ON : k === 'zhongqiu' ? ZHONGQIU_ON : k === 'halloween' ? HALLOWEEN_ON : k === 'valentine' ? VALENTINE_ON : k === 'weiya' ? WEIYA_ON : true) && X.seasonOpen(k, null, f);
         const LAY_ON = true;   // 佈置存檔（2026-12-03 15:00 使用者說上線）；要下架改回 PREVIEW（只有試玩看得到）
         const FURN2_ON = true;   // 2026-12-04 19:15 使用者說「可以上線」（後端已更新）；要下架改回 PREVIEW
         //   // 一般家具擴充（2026-12-04 開始做，分五批；FURN 裡有 furn2 的那些、還有新的壁紙地板）：還沒上線，只有試玩看得到；使用者說「上線」才改成 true
@@ -998,6 +999,7 @@
         const SCREEN_ON = true;   // 2026-12-08 15:57 使用者說「上線」；要下架改回 PREVIEW || BETA（跟 Code.gs 的 SCREEN_OPEN 一起關）
         const X = XiaodaoRules, D = XiaodaoDraw, $ = id => document.getElementById(id);
         if (!SCREEN_ON) X.FURN_KEYS.forEach(k => { if (X.FURN[k].screen) X.FURN[k].closed = 1; });
+        X.shutSeason('weiya', !WEIYA_ON);   // 尾牙：同下，跟 Code.gs 的 WEIYA_OPEN 一起開
         X.shutSeason('valentine', !VALENTINE_ON);   // 情人節：關著時家具、地板、壁紙都買不到（跟 Code.gs 的 VALENTINE_OPEN 一起開）
         // 雇員（2026-12-11 使用者：買「猛男」「美女」放在房間當服務生，會走動）：要下架改回 PREVIEW || BETA，後端 Code.gs 的 STAFF_OPEN 一起關
         const SHARE_OPEN = false;   // 樣品屋（分享佈置，2026-12-22）：還沒開放、後端還沒接，只有 ?preview 看得到；畫面在 assets/xiaodao-share.js、企劃 docs/plans/xiaodao-share/plan.md
@@ -1069,7 +1071,7 @@
             // 2026-12-05 拜訪小島審稿：紙條不要蓋到左上角「夜」鈕——放到島（或家門口、屋內那條深色標題）下面一點
             try { const t = document.querySelector('body > .toast:last-of-type'), app = $('app'); if (t && app && !app.hidden) { const box = [$('view'), $('door'), $('room')].find(e => e && !e.hidden); if (box) t.style.top = Math.max(96, Math.round(box.getBoundingClientRect().top + 54)) + 'px'; } } catch (e) { } }; }
         const hideToasts = () => document.querySelectorAll('body > .toast').forEach(e => e.remove());   // 打開小窗、卡片時先把紙條收掉   // 小島頁（2026-12-04 審稿）：新的紙條出來先把舊的收掉，不要好幾張疊成一團（共用的 theme.js 不動）
-        if (PREVIEW) { const m = /[?&]season=(xmas|cny|duanwu|qixi|zhongqiu|halloween|valentine)\b/.exec(location.search); if (m) X.setNow(NAT_AT = Date.parse({ valentine: '2027-02-10T20:00:00+08:00', cny: '2027-02-01T12:00:00+08:00', duanwu: '2027-06-01T12:00:00+08:00', qixi: '2027-08-01T20:00:00+08:00', zhongqiu: '2027-09-08T20:00:00+08:00', halloween: '2027-10-15T20:00:00+08:00' }[m[1]] || '2026-12-15T12:00:00+08:00')); }   // 試玩：網址加 &season=cny 假裝是過年、&season=duanwu 假裝是端午前（2027-06-01）、&season=qixi 假裝是七夕前（2027-08-01）、&season=zhongqiu 假裝是中秋前（2027-09-08）、&season=halloween 假裝是萬聖節的 10 月（2027-10-15）（只影響這支手機的試玩）
+        if (PREVIEW) { const m = /[?&]season=(xmas|cny|duanwu|qixi|zhongqiu|halloween|valentine|weiya)\b/.exec(location.search); if (m) X.setNow(NAT_AT = Date.parse({ weiya: '2027-01-25T20:00:00+08:00', valentine: '2027-02-10T20:00:00+08:00', cny: '2027-02-01T12:00:00+08:00', duanwu: '2027-06-01T12:00:00+08:00', qixi: '2027-08-01T20:00:00+08:00', zhongqiu: '2027-09-08T20:00:00+08:00', halloween: '2027-10-15T20:00:00+08:00' }[m[1]] || '2026-12-15T12:00:00+08:00')); }   // 試玩：網址加 &season=cny 假裝是過年、&season=duanwu 假裝是端午前（2027-06-01）、&season=qixi 假裝是七夕前（2027-08-01）、&season=zhongqiu 假裝是中秋前（2027-09-08）、&season=halloween 假裝是萬聖節的 10 月（2027-10-15）（只影響這支手機的試玩）
         if (PREVIEW) { const m = /[?&]day=(\d{4}-\d\d-\d\d)\b/.exec(location.search), t = m && Date.parse(m[1] + 'T12:00:00+08:00'); if (t) X.setNow(NAT_AT = t); }   // 試玩：&day=2026-12-24 直接看某一天（節慶裝飾也照那天）
         if (NYE_T0 != null) X.setNow(NYE_T0);
         // 試玩指定：&season=winter（春夏秋冬 spring summer autumn winter；節慶照上面那行）、&weather=snow（sun cloud rain fog snow），可以一起用
@@ -3600,7 +3602,7 @@
             }
 
             // ----- 商店、倉庫的家具分頁 -----
-            const SEASON_ORDER = ['valentine'];   // 兩個節慶同時賣的時候，誰排上面（寫在前面的先；沒寫到的照規則檔的順序）
+            const SEASON_ORDER = ['weiya', 'valentine'];   // 兩個節慶同時賣的時候，誰排上面（寫在前面的先；沒寫到的照規則檔的順序）
             // 這一季賣到哪天：從今天往後一天一天看到關門為止
             function seasonEnd(k) { const t0 = NAT_AT != null ? NAT_AT : nowMs(); let n = 0; while (n < 70 && X.seasonOpen(k, t0 + (n + 1) * 864e5)) n++; const d = new Date(t0 + n * 864e5 + 8 * 3600e3); return `賣到 ${d.getUTCMonth() + 1}/${d.getUTCDate()}・${n ? `還有 ${n} 天` : '今天最後一天'}`; }
             function renderFurnTab(body) {
@@ -3720,7 +3722,7 @@
                 boat: { n: '船', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'dock'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
                 plane: { n: '飛機', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'airfield'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
                 rocket: { n: '火箭', keys: () => X.VEH_KEYS.filter(k => X.VEH[k].fac === 'launchpad'), has: k => !!X.vehOf(S, k), ico: k => vimg(k, 1), how: '商店「載具」' },
-                furn: { n: '家具', keys: () => X.FURN_KEYS.filter(k => ((VALENTINE_ON || X.FURN[k].season !== 'valentine') && (FURN2_ON || !X.FURN[k].furn2) && (SCREEN_ON || !X.FURN[k].screen) && (STAFF_ON || !X.FURN[k].staff && !X.FURN[k].staffGear) && (SET3_ON || !X.FURN[k].set3) && !((X.FURN[k].m6 || X.FURN[k].m7 || X.FURN[k].m8 || X.FURN[k].m9 || X.FURN[k].m10) && X.FURN[k].closed)) || S.items.some(t => t.key === k)), has: k => S.items.some(t => t.key === k), ico: k => furnImg(k, 0), how: '商店「家具」' },
+                furn: { n: '家具', keys: () => X.FURN_KEYS.filter(k => ((VALENTINE_ON || X.FURN[k].season !== 'valentine') && (WEIYA_ON || X.FURN[k].season !== 'weiya') && (FURN2_ON || !X.FURN[k].furn2) && (SCREEN_ON || !X.FURN[k].screen) && (STAFF_ON || !X.FURN[k].staff && !X.FURN[k].staffGear) && (SET3_ON || !X.FURN[k].set3) && !((X.FURN[k].m6 || X.FURN[k].m7 || X.FURN[k].m8 || X.FURN[k].m9 || X.FURN[k].m10) && X.FURN[k].closed)) || S.items.some(t => t.key === k)), has: k => S.items.some(t => t.key === k), ico: k => furnImg(k, 0), how: '商店「家具」' },
                 cloth: { n: '衣服', keys: () => X.CLOTH_KEYS.concat(MIRROR_ON ? mirKeys() : []).filter(k => CLOTH2_ON || !X.CLOTH[k].cloth2 || S.items.some(t => t.key === k && t.qty > 0)), has: k => S.items.some(t => t.key === k && t.qty > 0), ico: k => clIco(k, 0, 1), how: '商店「衣服」' },
                 coll: { n: '藏品', keys: () => X.COLL_KEYS, has: k => X.collCount(S, k) > 0, ico: k => coIco(k, 2), how: '扭蛋' },
             };
