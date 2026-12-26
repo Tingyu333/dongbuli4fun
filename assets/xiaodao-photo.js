@@ -1,6 +1,7 @@
 // 我的小島：合照（2026-12-26，開關 PHOTO_ON）。按相機才載；姿勢在 xiaodao-pose.js，畫小人在 xiaodao-avatar.js
 //   照片只存在玩家自己的手機：不上傳、不存檔、不碰錢。存圖一律走 SaveImg（LINE 裡會放大讓人長按）
 //   XiaodaoPhoto.open(host)。host：{ kind 'room'／'door', people: [{ who, wear, name }]（自己排第一個；沒照過鏡子就沒有自己）, nome 還沒照過鏡子, mirror() 去照鏡子（朋友家沒有）, scene() 回要拍的畫面, place 島名, visit 在朋友家（照片下面印入鏡的人的名字）, night, calm, now(), toast, closed() }
+//     weekly() 有給的話，快門旁邊多一顆「上封面」（島主週刊，2026-12-26）
 //     scene()（屋裡）：{ cv, A 走動那一層, free(x, y), w, h, at 人原本站哪, stairs 樓梯佔的 [x, y, 寬, 高] }；（家門口、海邊）：{ cv, foot 站的地方, move(x, y) 點這裡可以站到哪、person(…) 自己畫小人（海邊用，顏色跟著黃昏、晚上） }，都是一倍，放大在這裡做
 (function (root) {
   'use strict';
@@ -43,6 +44,8 @@
 #photo .pr canvas{display:block;margin:0 auto 2px;width:58px;height:56px;image-rendering:pixelated}
 #photo .go{display:block;margin:2px auto 0;width:64px;height:64px;border-radius:50%;border:4px solid #efe4cf;background:#b33a2f;box-shadow:inset 0 0 0 3px #2c241e;color:transparent;font-size:0}
 #photo .go:disabled{opacity:.45}
+#photo .gw{position:relative}
+#photo .wk{position:absolute;right:14px;top:50%;transform:translateY(-50%);min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(239,228,207,.4);background:transparent;color:#efe4cf;font-size:12.5px;letter-spacing:.08em}
 #photo .wd{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;touch-action:pan-x;scrollbar-width:none}#photo .wd::-webkit-scrollbar{display:none}
 #photo .wd button{flex:none;height:36px;white-space:nowrap;padding:0 11px;border-radius:999px;border:1px solid rgba(239,228,207,.3);background:transparent;color:#efe4cf;font:13px ${SE};letter-spacing:.03em}
 #photo .wd button.on{background:rgba(239,228,207,.92);color:#2c241e}
@@ -104,7 +107,7 @@
     // ---------- 畫面 ----------
     box.id = 'photo'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '合照');
     box.innerHTML = `<div class="pb"><button type="button" class="pl" data-x>← 不拍了</button><b>合照</b><div class="pz"><button type="button" data-z="-1" aria-label="縮小">－</button><button type="button" data-z="1" aria-label="放大">＋</button></div></div><div class="ps"><div class="pf"><div class="pw"></div><div class="pc" aria-live="assertive"></div></div></div>
-<div data-a><p class="ph"></p><div class="pt"></div><div class="pr"></div><button type="button" class="go" aria-label="拍照">拍照</button></div><div data-b hidden><div class="wd"></div><div class="pe"><button type="button" data-re>重拍</button><button type="button" class="main" data-sv></button></div></div>`;
+<div data-a><p class="ph"></p><div class="pt"></div><div class="pr"></div><div class="gw"><button type="button" class="go" aria-label="拍照">拍照</button>${host.weekly ? '<button type="button" class="wk">上封面</button>' : ''}</div></div><div data-b hidden><div class="wd"></div><div class="pe"><button type="button" data-re>重拍</button><button type="button" class="main" data-sv></button></div></div>`;
     const $ = q => box.querySelector(q), pf = $('.pf'), stage = $('.ps'); pf.insertBefore(pcv, pf.firstChild); document.body.appendChild(box); U = { back: e => back(e) };
     const S9 = root.SaveImg; $('[data-sv]').textContent = !S9 ? '存照片' : S9.inApp ? '存照片' : navigator.canShare ? '分享照片' : '下載照片';
     const size = () => { const r = stage.getBoundingClientRect(), h = Math.max(160, r.height - 12), w = Math.min(h * OW / OH, r.width - 28); pf.style.width = w + 'px'; pf.style.height = w * OH / OW + 'px'; }, ro = new ResizeObserver(size); ro.observe(stage);
@@ -154,7 +157,7 @@
     const leave = then => { if (going) return; if (wait1) wait1(); going = 1; step(G.shot ? 2 : 1, () => { shut(); if (typeof then === 'function') then(); }); };
     function back(e) { if (wait1) return wait1(); const st = e && e.state || {}, si = document.getElementById('saveimg'); if (G.shot && st.photo === 2) return; if (G.shot && si) { si.remove(); history.pushState({ photo: 2 }, ''); return; } if (!st.photo) shut(); else if (G.shot) again(); }
     const key = e => { if (e.key === 'Escape' && !document.getElementById('saveimg')) { e.preventDefault(); leave(); } }; addEventListener('keydown', key);
-    $('[data-x]').onclick = () => leave(); $('.go').onclick = shoot; $('[data-re]').onclick = () => step(1, again); $('[data-sv]').onclick = save;
+    $('[data-x]').onclick = () => leave(); if (host.weekly) $('.wk').onclick = () => { if (!G.busy) leave(host.weekly); }; $('.go').onclick = shoot; $('[data-re]').onclick = () => step(1, again); $('[data-sv]').onclick = save;
 
     say(); tabs(); row(); G.k = LV[0]; paint(); { const want = ppl.length ? sea ? 6 : door ? 8 : 12 : LV.find(k => k * SW >= PW * 1.15) || LV[0]; G.k = LV.includes(want) ? want : LV[0]; aim(); } if (history.state && history.state.photo) history.replaceState({ photo: 1 }, ''); else history.pushState({ photo: 1 }, ''); size(); show();
     U.test = { G, shoot, paint, photo: () => pcv, A, spot };
