@@ -1695,9 +1695,47 @@
   // 切片蛋糕（第 n 種口味）：正正的小圖，尖端朝左
   const CAKES = [['#c4505a', '#f8ece0', '#e9b9b4'], ['#7a5238', '#8f6244', '#e2cdb0'], ['#8aa866', '#a9c184', '#f2ecd6'], ['#e2b055', '#f0d288', '#fbf0cf'], ['#6f74a8', '#e9e4ef', '#9a9cc8'], ['#f0dc62', '#fbf4cc', '#e8cf4e']];
   function cakeSlice(x, ox, oy, n) { const [t, b, m] = CAKES[n]; ['....tt.', '..tttt.', 'ttttttt', 'bbbbbbs', 'mmmmmms', '.bbbbbs'].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '.') return; x.fillStyle = ch === 't' ? (j === 0 ? sh(t, .2) : t) : ch === 'b' ? b : ch === 'm' ? m : sh(b, -.16); x.fillRect(ox - 3 + i, oy - 5 + j, 1, 1); })); if (n === 0 || n === 4) { x.fillStyle = n ? '#4f5690' : '#a83c48'; x.fillRect(ox + 1, oy - 6, 2, 1); } }
+  // ===== 洗衣間和家電（2026-12-26，hm1～hm16，set3 還沒上線）=====
+  // 小引擎：一件家具寫成幾塊盒子 { bb: [u0, v0, u1, v1, z0, z1], cl(面, a, j, 右面嗎) }，一顆一顆上色。面 '+v' '-v' '+u' '-u' 't'（正面是 +v）；a：人站在那一面前面從左數第幾顆（一格 12 顆）、j：從底數第幾顆；頂面 't' 的 a、j 是沿 u、沿 v 第幾顆。
+  //   cl 回顏色；回 null 是挖空；'!' 開頭不分明暗面；'*' 開頭晚上會亮。也可以寫 { bb, dr(put, P, 正面朝鏡頭嗎) } 自己畫。前後順序自己排、外面描一圈
+  // 會動的（ANIMF）：同一份畫法多一個「第幾張」，每張畫一次、比出不一樣的那幾顆，四個方向都不會錯位
+  function hmBox(put, P, [u0, v0, u1, v1, z0, z1], cl, dk = -.13) {
+    [u0, v0, u1, v1] = [u0, v0, u1, v1].map(q => Math.round(q * 12) / 12);   // 對齊到整顆，兩面之間才不會裂一條縫
+    const O = P(0, 0, 0), U = P(1, 0, 0), V = P(0, 1, 0), su = U[1] > O[1], sv = V[1] > O[1], h = Math.round(z1 - z0), out = (x, y, c, R) => { if (!c) return; if (c[0] === '!') c = c.slice(1); else if (R && c[0] === '#') c = sh(c, dk); if (c[0] === '*') put(x, y, c.slice(1), 1); else put(x, y, c); };
+    const face = (f, p0, p1, len) => { const n = Math.round(len * 12); for (let a = 0; a < n; a++) { const t = (a + .5) / n, x = Math.floor(p0[0] + (p1[0] - p0[0]) * t), y = Math.ceil(p0[1] + (p1[1] - p0[1]) * t) - 1, R = p1[1] < p0[1]; for (let j = 0; j < h; j++) out(x, y - j, cl(f, a, j, R), R); out(x, y - h, cl(f, a, h - 1, R), R); } };   // 多畫一列：頂面會蓋掉，邊上才不會漏一顆一顆的縫
+    if (su) face('+u', P(u1, v1, z0), P(u1, v0, z0), v1 - v0); else face('-u', P(u0, v0, z0), P(u0, v1, z0), v1 - v0);
+    if (sv) face('+v', P(u0, v1, z0), P(u1, v1, z0), u1 - u0); else face('-v', P(u1, v0, z0), P(u0, v0, z0), u1 - u0);
+    const ax = U[0] - O[0], ay = U[1] - O[1], bx = V[0] - O[0], by = V[1] - O[1], D = ax * by - ay * bx, T = P(0, 0, z1), C = [P(u0, v0, z1), P(u1, v0, z1), P(u0, v1, z1), P(u1, v1, z1)], xs = C.map(p => p[0]), ys = C.map(p => p[1]);
+    for (let y = Math.floor(Math.min(...ys)); y <= Math.max(...ys); y++) for (let x = Math.floor(Math.min(...xs)); x <= Math.max(...xs); x++) { const dx = x + .5 - T[0], dy = y + .5 - T[1], u = (dx * by - dy * bx) / D, v = (ax * dy - ay * dx) / D; if (u > u0 && u < u1 && v > v0 && v < v1) out(x, y, cl('t', Math.floor((u - u0) * 12), Math.floor((v - v0) * 12), false), false); }
+  }
+  const hmMemo = new Map();
+  function hmScene(k, c, P, fr = 0) {   // 整件畫成一張表：'x,y' → [x, y, 顏色, 晚上亮嗎]，座標是跟 P(0, 0, 0) 的差
+    const O = P(0, 0, 0), U = P(1, 0, 0), V = P(0, 1, 0), su = U[1] > O[1], sv = V[1] > O[1], id = [k, c, fr, U[0] > O[0] ? 1 : 0, su ? 1 : 0, O[0] % 1, O[1] % 1].join(); let m = hmMemo.get(id); if (m) return m;
+    m = new Map(); const ox = Math.floor(O[0]), oy = Math.floor(O[1]), Q = (u, v, z = 0) => { const p = P(u, v, z); return [p[0] - ox, p[1] - oy]; }, put = (x, y, col, lit) => m.set(x + ',' + y, [x, y, col, lit]), list = HM[k](X.FURN[k].colors[c].sw, c, fr, { su, sv }), e = 1e-6;
+    const behind = (a, b) => { const A = a.bb, B = b.bb; if (A[5] <= B[4] + e) return true; if (B[5] <= A[4] + e) return false; if (A[2] <= B[0] + e) return su; if (B[2] <= A[0] + e) return !su; if (A[3] <= B[1] + e) return sv; if (B[3] <= A[1] + e) return !sv; return false; };   // a 先畫（在 b 下面或後面）；先看高度，才不會一圈互相等
+    while (list.length) { let i = list.findIndex((a, n) => list.every((b, q) => q === n || !behind(b, a) || behind(a, b))); if (i < 0) i = 0; const s = list.splice(i, 1)[0]; if (s.dr) s.dr(put, Q, sv, su); else hmBox(put, Q, s.bb, s.cl, s.dk); }
+    hmMemo.set(id, m); if (hmMemo.size > 600) hmMemo.delete(hmMemo.keys().next().value); return m;
+  }
+  function hmDraw(x, P, k, c, night) { const O = P(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]), m = hmScene(k, c, P), oc = HM_OL(X.FURN[k].colors[c].sw); x.fillStyle = oc; m.forEach(([a, b]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([p, q]) => { if (!m.has((a + p) + ',' + (b + q))) x.fillRect(ox + a + p, oy + b + q, 1, 1); })); m.forEach(([a, b, col]) => { x.fillStyle = col; x.fillRect(ox + a, oy + b, 1, 1); });
+    if (TANK_MODE === 'mask' && ANIMF[k]) { x.fillStyle = ANIM_KEY; ANIMF[k].list(P, c).forEach(([a, b]) => x.fillRect(a, b, 1, 1)); } }
+  const HM_OL = sw => { const [r, g, b] = hex(sw), l = r * .3 + g * .59 + b * .11; return l > 215 ? '#98928a' : lerpC(sw, '#3a332e', l > 150 ? .5 : .55); };   // 外框：白的描暖灰（貼米色牆看得出邊），有顏色的描深一階
+  const hmList = (k, n) => (P, c = 0) => { const O = P(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]), F = Array.from({ length: n }, (_, i) => hmScene(k, c, P, i)), out = []; F[0].forEach((v, kk) => { const cs = F.map(m => (m.get(kk) || v)[2]); if (cs.some(q => q !== v[2])) out.push([ox + v[0], oy + v[1], cs]); }); return out; };
+  // 平塗的殼：上緣一條亮、最底一條暗、正面左邊一條淡亮；deco(面, a, j) 有回就用它的
+  const hmShell = (col, n, h, deco, o = {}) => (f, a, j, R) => { const d = deco && deco(f, a, j, R); if (d !== undefined) return d; if (f === 't') return o.top || sh(col, .2); if (o.rd && j === h - 1 && (a === 0 || a === n - 1)) return sh(col, .1); return j === h - 1 ? sh(col, .28) : j === 0 ? sh(col, -.2) : a === 0 && !R ? sh(col, .12) : col; };
+  // 洗衣機、烘衣機的圓窗：(ca, cj) 圓心、fr 第幾張（八張一圈）、dir 轉的方向；wet：下面三分之一是水
+  const hmDoor = (a, j, ca, cj, fr, dir, wet) => { const x = a - ca, y = j - cj, r = Math.hypot(x, y); if (r > 4.6) return undefined; if (r > 3.7) return y - x > 1 ? '#c3c9cb' : '#8a9196';
+    const at = (n, d) => { const t = Math.PI / 2 - dir * (fr + n) * Math.PI / 4; return Math.hypot(x - Math.cos(t) * d, y - Math.sin(t) * d); }; return at(0, 1.9) < 1.15 ? '#e0584a' : at(4, 1.5) < 1.6 ? '#f7f4ec' : wet && y < -1 ? '#7fb0d0' : x === -2 && y > 0 && y < 3 ? '#8ba0b2' : '#4d6277'; };   // 玻璃裡兩件：紅襪子、一件白的，跟著轉；左上一道反光
+  const HM = {
+    // 滾筒洗衣機：上面一條面板（洗劑盒、旋鈕、一格亮著的時間），下面大圓窗；機器上擺一罐洗衣精和落單的那隻紅襪子
+    hm1: (sw, c, fr) => { const lt = sh(sw, .22), dk = sh(sw, -.16); return [
+      { bb: [.04, .06, .96, .96, 0, 15], cl: hmShell(sw, 11, 15, (f, a, j) => { if (f === '+v') { if (j === 11) return dk; if (j > 11) return a > 0 && a < 4 && j === 12 ? sh(sw, -.26) : a > 0 && a < 4 && j === 13 ? lt : j === 13 && (a === 5 || a === 6) ? '*#49c98a' : (a === 8 || a === 9) && j < 14 ? (a === 8 && j === 13 ? '#ffffff' : '#7e868c') : undefined; return hmDoor(a, j, 5, 6, fr, 1, 1); } if (f === '-v') { if (a > 1 && a < 9 && j > 2 && j < 10) return j % 2 ? dk : sh(sw, -.06); if (a === 9 && j < 4) return '#5c6268'; } }) },
+      { bb: [.12, .2, .4, .46, 15, 21], dr: (put, P) => { const [x, y] = P(.27, .36, 15).map(Math.round); ['..ww', '..wW', '.bbB', 'bbbB', 'bffB', 'bffB', 'bbbB'].forEach((r, q) => [...r].forEach((h, p) => h !== '.' && put(x - 2 + p, y - 5 + q, h === 'w' ? '#f4f1ea' : h === 'W' ? '#d3cdc2' : h === 'b' ? '#4f8fc4' : h === 'B' ? '#3a6f9e' : '#dff0f6'))); } },
+      { bb: [.5, .4, .92, .8, 15, 16], dr: (put, P) => { const [x, y] = P(.66, .62, 15).map(Math.round); ['.rR..', '.wW..', '.rR..', '.rrrR', '..wwR'].forEach((r, q) => [...r].forEach((h, p) => h !== '.' && put(x - 2 + p, y - 3 + q, h === 'r' ? '#d8574a' : h === 'R' ? '#a83c34' : h === 'w' ? '#fbf7ee' : '#d8cfc0'))); } }]; },
+  };
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
-    valentine3: { n: 8, sec: .225, list: P => GRAMO.map((g, i) => { const q = sculptAt(P, 'valentine3', g, p => p.rec); return q && [q[0], q[1], GRAMO.map((_, n) => n === i ? '#c4d0e4' : '#3f4a5e')]; }).filter(Boolean) } }, ANIM_KEY = '#01ff7f', ANIM_PX = new Map();
+    valentine3: { n: 8, sec: .225, list: P => GRAMO.map((g, i) => { const q = sculptAt(P, 'valentine3', g, p => p.rec); return q && [q[0], q[1], GRAMO.map((_, n) => n === i ? '#c4d0e4' : '#3f4a5e')]; }).filter(Boolean) },
+    hm1: { n: 8, sec: .3, list: hmList('hm1', 8) } }, ANIM_KEY = '#01ff7f', ANIM_PX = new Map();
   function animPx(k, c) { const id = k + c; if (ANIM_PX.has(id)) return ANIM_PX.get(id); const A = ANIMF[k], sw = X.FURN[k].colors[c].sw, F = Array.from({ length: A.n }, (_, i) => { const m = new Map(); A.px((x, y, col) => m.set(x + ',' + y, col), sw, i); return m; }), out = [];   // 每張不一樣的那幾顆：[x, y, 各張的顏色]
     F[0].forEach((v, kk) => { const cs = F.map(m => m.get(kk) || v); if (cs.some(q => q !== v)) out.push(kk.split(',').map(Number).concat([cs])); }); ANIM_PX.set(id, out); return out; }
   // 心形盒：平放在小茶几上，十二格紙杯剩一顆薄荷；lidOnly 是拿下來的蓋子，靠在桌腳邊的地上。(ox, oy)：盒子是桌面正中間，蓋子是左上角
@@ -5904,6 +5942,11 @@
         onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; const G = ['####......', '...#......', '##########', '...#......', '####......'], F9 = (d, col) => { x.fillStyle = col; G.forEach((r, j) => [...r].forEach((h, i) => h === '#' && x.fillRect(q + i - 5, w + j - 2 + d, 1, 1))); }; F9(1, 'rgba(50,40,34,.55)'); F9(0, '#f4f6f7'); });   // 一支叉子
         break;
       }
+      case 'hm1': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
+        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36 }[k];
+        parts.push({ t: 'fn', u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: 0, z1: hz, u: W / 2, v: H / 2, z: 0, hit: hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit) litDot(x, ox + a, oy + b, col); }); } });
+        break;
+      }
       case 'valentine21': {   // 玫瑰拱門（3×1，直放橫放）：白木拱架（前後兩道、中間橫條），兩腳各佔一格，中間那格看得過去；藤蔓爬滿、玫瑰頂上多腳邊少，地上落幾片花瓣
         const wh = ['#cbbfab', '#e9e1d2', '#fbf7ee'], Q = roseC(c, night), ol = roseOl(c), at = s => { if (s < .32) return [.5, s / .32 * 23]; if (s > .68) return [2.5, (1 - s) / .32 * 23]; const t = (s - .32) / .36 * Math.PI; return [1.5 - Math.cos(t), 23 + 14 * Math.sin(t)]; };
         parts.push({ t: 'fn', u0: .15, v0: .15, u1: 2.85, v1: .85, z0: 0, z1: 41, u: 1.5, v: .5, z: 0, hit: P => [[P(.2, .5, 0), P(.8, .5, 0), P(.9, .5, 24), P(1.5, .5, 33), P(2.1, .5, 24), P(2.2, .5, 0), P(2.8, .5, 0), P(2.8, .5, 26), P(1.5, .5, 41), P(.2, .5, 26)]][0], draw: (x, a, b2, n2, P) => bufO(x, 0, 0, put => {
@@ -7955,7 +7998,7 @@
     const afTs = opt.koi === 'anim' && !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) ? placed.filter(t => ANIMF[t.key]) : [];
     if (afTs.length) {
       const mk = document.createElement('canvas'); render(s, fi, rid, { canvas: mk, z: 1, night: false, koi: 'mask', staff: opt.staff ? 'mask' : undefined, paint: 1, hide: opt.hide, stair: opt.stair, lift: opt.lift }); const mg = mk.getContext('2d'), [kr, kg, kb2] = hex(ANIM_KEY);
-      const fa = afTs.map((t, n0) => { const it = itemFor(t), D = ANIMF[t.key], P = (u, v, zz) => { const [a, b] = it.tf(u, v); return iso(a, b, zz); }, q = D.at && P(...D.at).map(Math.round), px = (D.list ? D.list(P) : animPx(t.key, t.c || 0).map(([u, v, cs]) => [q[0] + u, q[1] + v, cs])).filter(([u, v]) => u >= 0 && v >= 0 && u < W && v < H); if (!px.length) return null;
+      const fa = afTs.map((t, n0) => { const it = itemFor(t), D = ANIMF[t.key], P = (u, v, zz) => { const [a, b] = it.tf(u, v); return iso(a, b, zz); }, q = D.at && P(...D.at).map(Math.round), px = (D.list ? D.list(P, t.c || 0) : animPx(t.key, t.c || 0).map(([u, v, cs]) => [q[0] + u, q[1] + v, cs])).filter(([u, v]) => u >= 0 && v >= 0 && u < W && v < H); if (!px.length) return null;
         const xs = px.map(p => p[0]), ys = px.map(p => p[1]), X0 = Math.min(...xs), Y0 = Math.min(...ys), w = Math.max(...xs) - X0 + 1, h = Math.max(...ys) - Y0 + 1, md = mg.getImageData(X0, Y0, w, h).data, bd = cv.getContext('2d').getImageData(X0 * z, Y0 * z, w * z, h * z).data;
         const F = Array.from({ length: D.n }, () => { const c2 = document.createElement('canvas'); c2.width = w; c2.height = h; return c2; }), im = F.map(c2 => c2.getContext('2d').createImageData(w, h)); let any = 0;
         px.forEach(([u, v, cs]) => { const i = u - X0, j = v - Y0, k0 = (j * w + i) * 4; if (md[k0] !== kr || md[k0 + 1] !== kg || md[k0 + 2] !== kb2) return; any = 1; const kz = ((j * z + (z >> 1)) * w * z + i * z + (z >> 1)) * 4, c0 = hex(cs[0]);

@@ -695,6 +695,8 @@
     valentine19: { name: '咬過一口的地毯', cat: '情人節', season: 'valentine', tier: '平價', note: '地板層・一整片巧克力，右下角已經有人咬過。不是我', w: 3, h: 2, kind: 'rug', price: 1700, colors: [{ n: '黑巧克力', sw: '#5f4033' },{ n: '牛奶巧克力', sw: '#8a5a3c' },{ n: '白巧克力', sw: '#e6d5b4' }] },
     valentine20: { name: '中間有扶手的長椅', cat: '情人節', season: 'valentine', tier: '高級', note: '擺庭園、露台都好看。兩個人坐，中間隔一根扶手，不用太熟', w: 2, h: 1, kind: 'two', price: 4800, colors: [{ n: '墨綠', sw: '#41574a' },{ n: '奶油', sw: '#ead9bd' },{ n: '酒紅', sw: '#8a3448' }] },
     valentine21: { name: '玫瑰拱門', cat: '情人節', season: 'valentine', tier: '高級', note: '擺庭園最好看，爬滿玫瑰。拍照要站中間，花比人搶鏡', w: 3, h: 1, kind: 'two', price: 9800, colors: [{ n: '酒紅玫瑰', sw: '#8a3448' },{ n: '奶油玫瑰', sw: '#ead9bd' },{ n: '淡粉玫瑰', sw: '#d8a9a4' }] },
+    // 2026-12-26 洗衣間和家電 16 件（使用者：先設計、先存著；set3，還沒上線）：滾筒、直立、洗脫烘、循環扇、掃地機器人會動（xiaodao-iso.js 的 ANIMF）
+    hm1: { name: '滾筒洗衣機', cat: '家電', set3: 1, tier: '高級', note: '圓窗裡的衣服會一直轉。放進去一雙襪子，出來一隻，另一隻從來沒有交代', w: 1, h: 1, kind: 'four', price: 5800, colors: [{ n: '白', sw: '#f1efea' },{ n: '霧灰', sw: '#aeb4b8' },{ n: '薄荷', sw: '#a5cbb8' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
