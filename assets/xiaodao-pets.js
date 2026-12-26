@@ -118,10 +118,10 @@
       if (act === 'sleep' && f) breathe(A);
       if ((act === 'sit' || act === 'up') && f && !back) cells.forEach(c => { if (c.ch === 'n') { c.ch = 'W'; } });   // 鼻子動一下
       if (act === 'up' && f) { }
-    } else if (act === 'walk' || act === 'stand' || (act === 'happy' && K.sp === 'shiba') || act === 'eat' || act.slice(0, 3) === 'lap') {
+    } else if (act === 'walk' || act === 'stand' || (act === 'happy' && K.sp === 'shiba') || act === 'eat' || act.slice(0, 3) === 'lap' || act.slice(0, 6) === 'crouch') {   // crouch：跳之前蹲低（身體往下 1～2 顆，腳不動）
       A = act === 'eat' ? S.eat || S.stand : act.slice(0, 3) === 'lap' ? S[act] : back ? S.back : S.stand; cx = A.cx;
       if (act !== 'eat' && K.sp === 'mutt') tail(S.tails, act === 'walk' ? (f >> 2) * 1 : f);
-      const bob = act === 'walk' && (f % 4 === 1 || f % 4 === 2) ? -1 : 0;   // 走路身體一上一下一顆
+      const bob = act === 'walk' && (f % 4 === 1 || f % 4 === 2) ? -1 : act === 'crouch0' ? 1 : act === 'crouch1' ? 2 : 0;   // 走路身體一上一下一顆
       legsOf(S, act === 'walk' ? f : null, back, A.off ? (x, y, ch, far) => put(x + A.off, y, ch, far) : put);
       if (act === 'eat') { stamp({ g: A.g, y: 0, y2: A.y2 }, 0); if (K.sp === 'mutt') tail(S.tails.map(t => t.map(([x, y]) => [x, y + 1])), f); if (f % 2) cells.forEach((c, k2) => { if (c.ch === 'n') c.ch = 'W'; }); }
       else stamp(A, bob);
@@ -223,7 +223,7 @@
     if (kept) { ['i', 'j', 'z', 'dir', 'act', 'actT', 'ph', 'hop', 'n', 'say', 'sayT'].forEach(k => { w[k] = o[k]; });
       if (sp) { const i0 = w.spots.findIndex(e => e.id === sp.id); if (i0 >= 0) w.spots[i0] = sp; w.spot = sp; group.set(sp.lock, w); if (o.move) w.move = { legs: o.move.legs, k: o.move.k, t: o.move.t, from: o.move.from.slice(), out: o.move.out }; }   // 跳到一半、鑽到一半：接著跳完
       else if (o.greet !== 'run' && o.path.length && o.path.every(([x, y]) => seen.has(ck(Math.floor(x), Math.floor(y))))) { const g2 = o.goal && w.spots.find(e => e.id === o.goal.id) || null; if (g2 || !o.goal) { w.path = o.path.map(e => e.slice()); w.goal = g2; } } }
-    if (o && U()) U().keep(w, o);
+    if (opt.vis) w.vis = opt.vis; if (o && U()) U().keep(w, o);
     if (edge(w, Math.floor(w.i), Math.floor(w.j)) && w.act === 'sit' && !w.greet) w.act = 'stand';
     if (kept) { w.claims = o.claims.slice(); w.claims.forEach(kk => group.set(kk, w)); }   // 原本登記的格子還是牠的：先建好的人可能已經把那格當成下一步，會走到牠身上
     claim(w); if (o0 && o0.pet && o0.greet) { if (kept || o0.greet === 'run') { w.greet = o0.greet; w.bubble = o0.bubble; w.said = o0.said; w.plan = o0.greet === 'run' ? 1 : 0; } } else if (!o0 && opt.greet && GREET[p.key]) { w.greet = 'run'; w.plan = 1; }   // 重畫的時候（keep 裡有牠）不會再跑一次；跑到一半就接著跑
@@ -328,7 +328,7 @@
     if (w.spot) { if (w.spot.kind === 'plat' && w.act === 'sit' && rnd(w) < .5) return set(w, 'sleep', 10 + rnd(w) * 12); return leave(w); }
     if (w.act === 'sleep' && w.sp === 'cat') return set(w, 'stretch', 1.6);   // 貓睡醒一定先伸懶腰
     if (w.act !== 'stand' && !edge(w, Math.floor(w.i), Math.floor(w.j)) && rnd(w) < .3) return set(w, 'stand', .6 + rnd(w));
-    const fs = w.spots.filter(sp => mine(w, sp.lock));
+    const fs = w.spots.filter(sp => mine(w, sp.lock) && (!U() || U().can(w, sp)));
     const G = U() && U().uses(w); if (fs.length && rnd(w) < (G ? (w.night ? .62 : .58) : w.night ? .5 : .34)) { const sp = G ? U().pick(w, fs, rnd(w)) : fs[Math.floor(rnd(w) * fs.length)], es = sp.ent.filter(([x, y]) => w.ok(ck(x, y)) && mine(w, ck(x, y))); if (es.length) { const [ex, ey] = es[Math.floor(rnd(w) * es.length)]; w.goal = sp; w.path = pathTo(w, ex, ey); w.hop = 0; if (w.path.length) return claim(w); if (Math.floor(w.i) === ex && Math.floor(w.j) === ey) return enter(w); w.goal = null; } }
     let cs2 = w.cells.filter(([x, y]) => !edge(w, x, y)); if (cs2.length < 2) cs2 = w.cells;
     const c2 = cs2.filter(([x, y]) => mine(w, ck(x, y)) && Math.abs(x + .5 - w.i) + Math.abs(y + .5 - w.j) < 7.5); if (c2.length < 2) return rest(w);
