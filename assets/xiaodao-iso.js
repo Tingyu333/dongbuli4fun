@@ -9467,6 +9467,7 @@
       const m = k => Math.round(((c >> k & 255) * al + (q0 >> k & 255) * (255 - al)) / 255); buf[n] = (Math.max(q0 >>> 24, al) << 24 | m(16) << 16 | m(8) << 8 | m(0)) >>> 0; };
     if (!w.bed && !w.nest && !o.px) SHADOW_PX.forEach(([u, v]) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (!buf[n] && !hid(n)) buf[n] = SHADOW_C; });
     const px = o.px || root.XiaodaoAvatar.pixels(w.who, o.wear, o), pc = o.px && A.night ? packedWarm(px) : packed(px, A.night && !(w.seat && w.seat.tuck)); for (let k = 0; k < px.length; k++) dot(a + px[k][0], b + px[k][1], pc[k], px[k][4]);
+    if (px.glit && !w.calm && !w.photo) root.XiaodaoAvatar.glint(px, w.ph || 0).forEach(([x, y, c]) => dot(a + x, b + y, pack(c)));   // 亮片：最多三顆輪流亮，減少動態、拍照就不閃
     if (o.zb) { const put = (X1, Y1, c) => { if (X1 >= 0 && Y1 >= 0 && X1 < W && Y1 < H) buf[Y1 * W + X1] = c; }; o.zz.forEach(([ox, oy]) => { const G = ['#####', '...#.', '..#..', '.#...', '#####'], on = (u, v) => (G[v] || '')[u] === '#'; for (let v = -1; v < 6; v++) for (let u = -1; u < 6; u++) { if (on(u, v)) put(a + ox + u, b + oy + v, pack('#ffffff')); else if (on(u - 1, v) || on(u + 1, v) || on(u, v - 1) || on(u, v + 1)) put(a + ox + u, b + oy + v, pack('#5d6480')); } }); }
     else o.zz.forEach(([ox, oy]) => root.XiaodaoStaff.ZZ.forEach(([u, v]) => { const X1 = a + ox + u, Y1 = b + oy + v; if (X1 >= 0 && Y1 >= 0 && X1 < W && Y1 < H) buf[Y1 * W + X1] = pack('#e8ecf6'); }));   // 睡著、打哈欠：頭上飄 z
   }

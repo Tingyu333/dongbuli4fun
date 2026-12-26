@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：0da70d55c1（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '0da70d55c1';
+// 版本：62c64dfca6（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '62c64dfca6';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -1076,6 +1076,9 @@ var XIAODAO_RULES_VER = '0da70d55c1';
     // 打工制服（2026-12-26，另外一個開關 UNIFORM_OPEN）
     job1: 6000, job2: 5000, job3: 7000, job4: 6000, job5: 14000, job6: 8000, job7: 9000, job8: 7000, job9: 10000, job10: 11000,
     jhat1: 900, jhat2: 1800, jhat3: 1200,
+    // 晚宴・走紅毯（2026-12-26，另外一個開關 GALA_OPEN）
+    ga1: 45000, ga2: 52000, ga3: 58000, ga4: 42000, ga5: 46000, ga6: 48000, ga7: 52000, ga8: 38000, ga9: 56000, ga10: 44000,
+    gv2: 2600, bg7: 9800, ear5: 24000, pin5: 6800,
     // 睡衣和居家服（2026-12-26，另外一個開關 PAJAMA_OPEN）
     pj1: 9800, pj2: 6800, pj3: 1600, pj4: 15000, pj5: 5600, pj6: 5200, pj7: 6200, pj8: 4200, pj9: 900, pj10: 3800,
     pin3: 500, pin4: 400, hat8: 300, nk1: 900,
@@ -1150,8 +1153,19 @@ var XIAODAO_RULES_VER = '0da70d55c1';
     job8: { name: '疊書店員針織背心', cat: '打工制服', tier: '高級', uniform: 1, note: '名牌上寫可以幫忙找書。上次找一本，花了一個下午', shape: 'suit', colors: [{ n: '烏鴉黑配咖啡', sw: '#474b5a' }, { n: '酒紅配灰', sw: '#8a3040' }, { n: '墨綠配駝', sw: '#3c6352' }] },
     job9: { name: '看盤襯衫鬆領帶', cat: '打工制服', tier: '高級', uniform: 1, note: '袖子捲起來，領帶鬆開。今天休市', shape: 'suit', colors: [{ n: '灰條紋配漲停紅', sw: '#8e2a40' }, { n: '淺藍配跌停綠', sw: '#2a6e52' }, { n: '黑配金', sw: '#474b58' }] },
     job10: { name: '養魚的連身雨褲', cat: '打工制服', tier: '高級', uniform: 1, note: '穿到胸口這麼高。魚缸的水只到手腕', shape: 'suit', colors: [{ n: '水藍綠配珊瑚', sw: '#2f8388' }, { n: '雨衣黃配深藍', sw: '#e6b432' }, { n: '橄欖配米白', sw: '#6a7444' }] },
+    // 晚宴・走紅毯 10 套（2026-12-26，先存著）：gala 還沒開放，跟照鏡子分開擋（GALA_ON、GALA_OPEN）
+    ga1: { name: '單肩拖地長禮服', cat: '走紅毯', tier: '豪華', gala: 1, note: '裙襬拖過客廳，撿到三個瓶蓋和一張發票', shape: 'suit', colors: [{ n: '祖母綠', sw: '#1f7a5c' }, { n: '煙燻紫', sw: '#6f5488' }, { n: '象牙白', sw: '#eee6d8' }] },
+    ga2: { name: '露背亮片魚尾長裙', cat: '走紅毯', tier: '豪華', gala: 1, note: '一步只能走十五公分。上廁所要提早出發', shape: 'suit', colors: [{ n: '深海藍', sw: '#24457a' }, { n: '玫瑰金', sw: '#c48a78' }, { n: '黑銀', sw: '#3b3f4c' }] },
+    ga3: { name: '羽毛披肩配大圓裙', cat: '走紅毯', tier: '豪華', gala: 1, note: '進門要側身。電梯一次只能載我一個', shape: 'suit', colors: [{ n: '黑羽配孔雀藍', sw: '#1f7f8c' }, { n: '白羽配黑緞', sw: '#3a3d4a' }, { n: '粉羽配莓紅', sw: '#93304f' }] },
+    ga4: { name: '寬肩西裝長禮服', cat: '走紅毯', tier: '豪華', gala: 1, note: '肩膀先進門，人晚一點到', shape: 'suit', colors: [{ n: '黑配珍珠白', sw: '#343845' }, { n: '鈷藍配黑', sw: '#2f55b0' }, { n: '奶白配黑', sw: '#eee6d8' }] },
+    ga5: { name: '連身褲拖大裙襬', cat: '走紅毯', tier: '豪華', gala: 1, note: '前面是褲子，後面是裙子。轉身要先看後照鏡', shape: 'suit', colors: [{ n: '白配銀灰', sw: '#f1ece2' }, { n: '墨黑配粉', sw: '#343845' }, { n: '酒紅配香檳', sw: '#7a2440' }] },
+    ga6: { name: '絲絨燕尾服', cat: '走紅毯', tier: '豪華', gala: 1, note: '坐下以前，要先跟後面兩條尾巴講一聲', shape: 'suit', colors: [{ n: '酒紅絲絨', sw: '#742640' }, { n: '墨綠絲絨', sw: '#23543f' }, { n: '午夜藍絲絨', sw: '#2c3c78' }] },
+    ga7: { name: '亮片漸層西裝', cat: '走紅毯', tier: '豪華', gala: 1, note: '上半身很亮，下半身快沒電了', shape: 'suit', colors: [{ n: '銀', sw: '#c9d0dc' }, { n: '孔雀綠', sw: '#2f9a8c' }, { n: '紫羅蘭', sw: '#8a6ad0' }] },
+    ga8: { name: '大蝴蝶結襯衫配高腰褲', cat: '走紅毯', tier: '豪華', gala: 1, note: '蝴蝶結打了四十分鐘。湯一口就沾到了', shape: 'suit', colors: [{ n: '象牙白配黑結', sw: '#f3ede0' }, { n: '黑配祖母綠結', sw: '#343845' }, { n: '霧粉配酒紅結', sw: '#d9a9a6' }] },
+    ga9: { name: '單邊斗篷長大衣', cat: '走紅毯', tier: '豪華', gala: 1, note: '下樓買蔥。風一吹，整條街都讓開了', shape: 'suit', colors: [{ n: '黑配寶藍裡', sw: '#343845' }, { n: '石灰白配黑裡', sw: '#e6e0d4' }, { n: '深酒紅配灰裡', sw: '#6a2438' }] },
+    ga10: { name: '刺繡短外套', cat: '走紅毯', tier: '豪華', gala: 1, note: '整件手工繡的。第一次穿出去，是去吃火鍋', shape: 'suit', colors: [{ n: '黑底銀繡', sw: '#343845' }, { n: '米白底綠繡', sw: '#efe7d6' }, { n: '深紫底橘繡', sw: '#4e3468' }] },
     // 睡衣和居家服 10 套（2026-12-26，先存著）：pajama 還沒開放，跟照鏡子分開擋（PAJAMA_ON、PAJAMA_OPEN）
-    pj1: { name: '緞面翻領睡衣', cat: '在家不出門', tier: '高級', pajama: 1, note: '太滑了。坐在沙發邊邊，會慢慢掉到地上', shape: 'suit', colors: [{ n: '墨綠配奶白', sw: '#2f6355' }, { n: '酒紅配粉', sw: '#8a3248' }, { n: '香檳配咖啡', sw: '#dcc49a' }] },
+    pj1: { name: '緞面翻領睡衣', cat: '在家不出門', tier: '高級', pajama: 1, note: '太滑了。坐在沙發邊邊，會慢慢掉到地上', shape: 'suit', colors: [{ n: '墨綠配淡金', sw: '#2f6355' }, { n: '酒紅配粉', sw: '#8a3248' }, { n: '香檳配咖啡', sw: '#dcc49a' }] },
     pj2: { name: '寬鬆針織居家套裝', cat: '在家不出門', tier: '高級', pajama: 1, note: '袖子比手長。接電話的時候要先找手', shape: 'suit', colors: [{ n: '燕麥', sw: '#dccdb2' }, { n: '霧藍', sw: '#8fa5bd' }, { n: '可可', sw: '#8a6a54' }] },
     pj3: { name: '舊社團 T 配格子長褲', cat: '在家不出門', tier: '平價', pajama: 1, note: '登山社的。那年只爬到二十七樓', shape: 'suit', colors: [{ n: '洗舊黑配紅格', sw: '#55565e' }, { n: '褪色藍配綠格', sw: '#6f88a8' }, { n: '芥末配藍格', sw: '#c99a3e' }] },
     pj4: { name: '毛茸茸長罩袍', cat: '在家不出門', tier: '高級', pajama: 1, note: '躺在地上休息，朋友在我身上擦了腳', shape: 'suit', colors: [{ n: '奶茶', sw: '#cdb193' }, { n: '霧紫', sw: '#a79cc4' }, { n: '鼠尾草', sw: '#9db39a' }] },
@@ -1160,7 +1174,7 @@ var XIAODAO_RULES_VER = '0da70d55c1';
     pj7: { name: '抓毛連帽外套配棉褲', cat: '在家不出門', tier: '高級', pajama: 1, note: '拉鍊拉到最上面，開會只看得到眼睛', shape: 'suit', colors: [{ n: '奶油配湖綠', sw: '#eadfc6' }, { n: '灰配橘', sw: '#8f949f' }, { n: '深藍配黃', sw: '#3f5078' }] },
     pj8: { name: '熱水袋養生組', cat: '在家不出門', tier: '高級', pajama: 1, note: '熱水袋掛在腰上。走路有水聲，貓一直跟著我', shape: 'suit', colors: [{ n: '棗紅', sw: '#8f3f48' }, { n: '墨綠', sw: '#47665a' }, { n: '駝', sw: '#b08a5c' }] },
     pj9: { name: '假日整天沒換的那套', cat: '在家不出門', tier: '平價', pajama: 1, note: '星期六早上穿的。現在是星期日晚上', shape: 'suit', colors: [{ n: '麻灰', sw: '#a3a5a9' }, { n: '洗白粉', sw: '#d0a09a' }, { n: '米黃', sw: '#cdbf9f' }] },
-    pj10: { name: '披著毯子走來走去', cat: '在家不出門', tier: '高級', pajama: 1, note: '拖在地上的那一截，順便掃了走廊', shape: 'suit', colors: [{ n: '紅格毯', sw: '#b5493c' }, { n: '芥末針織毯', sw: '#c9973c' }, { n: '灰藍羊毛毯', sw: '#7088a4' }] },
+    pj10: { name: '披著毯子走來走去', cat: '在家不出門', tier: '高級', pajama: 1, note: '走到廚房倒水，毯子的尾巴還在客廳', shape: 'suit', colors: [{ n: '紅格毯', sw: '#b5493c' }, { n: '芥末針織毯', sw: '#c9973c' }, { n: '灰藍羊毛毯', sw: '#7088a4' }] },
     // 秋冬 12 套（2026-12-26，先存著）：winter 還沒開放，跟照鏡子、春夏分開擋（WINTER_ON、WINTER_OPEN）
     aw1: { name: '毛毛短外套配緞面長裙', cat: '有人請吃飯', tier: '豪華', winter: 1, note: '脫下來會劈啪響，頭髮也跟著站起來', shape: 'dress', colors: [{ n: '黑毛配酒紅', sw: '#a82a44' }, { n: '焦糖毛配墨綠', sw: '#1f6b56' }, { n: '霧藍毛配深藍', sw: '#b7c6de' }] },
     aw2: { name: '露背羅紋針織洋裝', cat: '平常出門', tier: '高級', winter: 1, note: '靠到冰的椅背，整個人會彈起來', shape: 'dress', colors: [{ n: '磚紅', sw: '#b0402e' }, { n: '孔雀藍', sw: '#1f6f80' }, { n: '葡萄紫', sw: '#5f4c7c' }] },
@@ -1215,10 +1229,15 @@ var XIAODAO_RULES_VER = '0da70d55c1';
     ear2: { slot: 'ear', name: '珍珠耳環', tier: '高級', note: '長輩看到會點頭', colors: [{ n: '白', sw: '#f6efe4' }, { n: '粉', sw: '#efc3c4' }, { n: '黑珍珠', sw: '#5f6276' }] },
     ear3: { slot: 'ear', name: '垂墜耳環', tier: '高級', note: '晃得比心情還厲害', colors: [{ n: '金配綠', sw: '#3f8a6a' }, { n: '銀配藍', sw: '#4a78c0' }, { n: '金配酒紅', sw: '#a83a4c' }] },
     ear4: { slot: 'ear', name: '鑽石耳釘', tier: '豪華', note: '鑽石看得到，存款看不到了', colors: [{ n: '白鑽', sw: '#dff0fa' }, { n: '黃鑽', sw: '#f6dc7a' }] },
+    // 晚宴的配件（gala：跟晚宴同一個開關）
+    gv2: { slot: 'hand', name: '長手套', tier: '高級', gala: 1, note: '戴著滑手機，手機不理我', colors: [{ n: '黑', sw: '#343845' }, { n: '珍珠白', sw: '#efe9e0' }, { n: '酒紅', sw: '#7a2440' }] },
+    bg7: { slot: 'bag', name: '羽毛手拿包', tier: '高級', gala: 1, note: '裝得下一支口紅。其他的東西請朋友背', colors: [{ n: '黑', sw: '#3a3d4a' }, { n: '香檳', sw: '#dcc49a' }, { n: '霧粉', sw: '#e0aeb2' }] },
+    ear5: { slot: 'ear', name: '水滴耳環項鍊組', tier: '豪華', gala: 1, note: '一整組戴起來很重。點頭要想一下', colors: [{ n: '藍寶', sw: '#3f6ac8' }, { n: '祖母綠', sw: '#2f9a6a' }, { n: '白水晶', sw: '#dfe8f4' }] },
+    pin5: { slot: 'pin', name: '水晶流蘇髮夾', tier: '高級', gala: 1, note: '轉頭會叮叮叮。玩躲貓貓，第一個被抓到', colors: [{ n: '銀', sw: '#dfe4ee' }, { n: '淡金', sw: '#e6cf96' }, { n: '玫瑰金', sw: '#e0a898' }] },
     // 睡衣的配件（pajama：跟睡衣同一個開關）
     pin3: { slot: 'pin', name: '眼罩推在額頭', tier: '平價', pajama: 1, note: '推在額頭上，表示我還沒有要睡', colors: [{ n: '黑', sw: '#474b58' }, { n: '薰衣草', sw: '#a99ac8' }, { n: '酒紅', sw: '#8a3a4c' }] },
-    pin4: { slot: 'pin', name: '洗臉髮帶', tier: '平價', pajama: 1, note: '蝴蝶結是濕的，水都被它喝走了', colors: [{ n: '米白', sw: '#f0e6d6' }, { n: '粉', sw: '#e8b4b0' }, { n: '薄荷', sw: '#a5cfc0' }] },
-    hat8: { slot: 'hat', name: '毛巾包頭', tier: '平價', pajama: 1, note: '包起來那一下，覺得自己長高了', colors: [{ n: '白', sw: '#f3efe6' }, { n: '粉橘', sw: '#e8a48c' }, { n: '灰藍', sw: '#8fa8bd' }] },
+    pin4: { slot: 'pin', name: '洗臉髮帶', tier: '平價', pajama: 1, note: '洗臉用的。戴了一整天，臉還沒洗', colors: [{ n: '米白', sw: '#f0e6d6' }, { n: '粉', sw: '#e8b4b0' }, { n: '薄荷', sw: '#a5cfc0' }] },
+    hat8: { slot: 'hat', name: '毛巾包頭', tier: '平價', pajama: 1, note: '說好等頭髮乾就拿下來。現在要吃晚餐了', colors: [{ n: '白', sw: '#f3efe6' }, { n: '粉橘', sw: '#e8a48c' }, { n: '灰藍', sw: '#8fa8bd' }] },
     nk1: { slot: 'neck', name: 'U 型頸枕', tier: '平價', pajama: 1, note: '搭飛機買的。後來都在搭沙發', colors: [{ n: '灰', sw: '#8d929e' }, { n: '芥末黃', sw: '#cf9f42' }, { n: '墨綠', sw: '#4a6f60' }] },
     // 秋冬（2026-12-26，先存著）：winter 還沒開放，跟秋冬衣服同一個開關（WINTER_ON、WINTER_OPEN）
     sc4: { slot: 'neck', name: '毛領圍脖', tier: '高級', winter: 1, note: '講話會吃到毛，所以先點頭', colors: [{ n: '奶白', sw: '#f4efe4' }, { n: '酒紅', sw: '#8a2f3c' }, { n: '霧藍', sw: '#b7c6de' }] },
@@ -1227,14 +1246,14 @@ var XIAODAO_RULES_VER = '0da70d55c1';
     yam1: { slot: 'hand', name: '一袋烤地瓜', tier: '平價', winter: 1, note: '買兩條送一條。回到家剩一條', colors: [{ n: '牛皮紙袋', sw: '#b98a55' }, { n: '白紙袋', sw: '#e9e2d0' }, { n: '報紙袋', sw: '#8f96a4' }] },
     hat7: { slot: 'hat', name: '毛球耳罩', tier: '平價', winter: 1, note: '別人叫我都聽不到，很好', colors: [{ n: '奶白', sw: '#f4efe4' }, { n: '莓紅', sw: '#c23a4a' }, { n: '霧藍', sw: '#7f9ab8' }] },
   };
-  const ACC_KEYS = Object.keys(ACC); ACC_KEYS.forEach(k => { ACC[k].price = MIRROR_PRICE[k]; if (ACC[k].winter || ACC[k].uniform || ACC[k].pajama) ACC[k].closed = 1; });   // 秋冬的（winter: 1）、制服的帽子（uniform: 1）、睡衣的配件（pajama: 1）一開始是關的，網頁 WINTER_ON、UNIFORM_ON、PAJAMA_ON、後端 winterAllowed、uniformAllowed、pajamaAllowed 才打開；買過的照常戴、照常賣
+  const ACC_KEYS = Object.keys(ACC); ACC_KEYS.forEach(k => { ACC[k].price = MIRROR_PRICE[k]; if (ACC[k].winter || ACC[k].uniform || ACC[k].pajama || ACC[k].gala) ACC[k].closed = 1; });   // 秋冬的（winter: 1）、制服的帽子（uniform: 1）、睡衣的配件（pajama: 1）、晚宴的配件（gala: 1）一開始是關的，網頁 WINTER_ON、UNIFORM_ON、PAJAMA_ON、GALA_ON、後端 winterAllowed、uniformAllowed、pajamaAllowed、galaAllowed 才打開；買過的照常戴、照常賣
   // 每件衣服穿在哪裡：上身、下身、整套（沒寫到的都是上身）
   const PART = { low: ['bottom1', 'bottom2', 'bottom3', 'bottom4', 'cnyc5'], set: ['dress1', 'dress2', 'dress3', 'cnyc2', 'xmasc2', 'xmasc3', 'home1', 'home2', 'home4', 'home5', 'plush1', 'plush2', 'plush3', 'plush4', 'plush5', 'plush6'] };
   const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
   const partOf = k => CLOTH[k].part || (PART.low.includes(k) ? 'low' : PART.set.includes(k) ? 'set' : 'up');
   // 店裡分男生款、女生款（2026-12-24 使用者同意；名單是服裝設計師給的）：沒列的是都可以。只影響店裡怎麼分類，買和穿都不限制。同一件兩種穿法可以分別標（ways，空字串是都可以）
-  const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9 man1 man2 man3 man4 man5 man6 su7 su8 su9 su10 aw7 aw9 aw10 aw8 aw11 aw12'.split(' '),
-    f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 su1 su2 su3 su4 su5 su6 aw1 aw2 aw3 aw4 aw5 aw6 pin1 pin2 ear3'.split(' '),
+  const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9 man1 man2 man3 man4 man5 man6 su7 su8 su9 su10 aw7 aw9 aw10 aw8 aw11 aw12 ga6 ga7 ga8 ga9 ga10'.split(' '),
+    f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 su1 su2 su3 su4 su5 su6 aw1 aw2 aw3 aw4 aw5 aw6 ga1 ga2 ga3 ga4 ga5 pin1 pin2 ear3'.split(' '),
     ways: { idol3: ['', 'f'], idol7: ['', 'f'] } };
   const sxOf = (k, way) => way != null && SX.ways[k] ? SX.ways[k][way] || '' : SX.m.includes(k) ? 'm' : SX.f.includes(k) ? 'f' : '';   // 'm'、'f'、''（都可以）
   // 外表全部免費。髮型、髮色、膚色、瞳色跟 xiaodao-avatar.js 的 HS、HAIRS、SKINS、IRIS、EYES 一樣；hair、skin 存的是第幾個，以後只能往後加、不能插隊。第一個不是預設，預設在 def
