@@ -134,7 +134,7 @@ const hostCards = [
   C('cd04', T(4, 9, 30), '店貓', 'cat', 'boat', ''),
   C('cd05', T(3, 6, 12), '雞塊', 'nugget', 'sunrise', '早安，日出很香，像剛炸好。'),
   C('cd06', T(2, 17, 45), '青江菜船長', 'captain', 'temple', '上山拜拜，求你家碼頭風平浪靜。'),
-  C('cd07', Date.parse('2026-09-24T20:10:00+08:00'), '青江菜船長', 'captain', 'moon', '中秋快樂。月亮在煙後面，肉在盤子裡。'), C('cd08', Date.parse('2026-08-03T09:20:00+08:00'), '茱莉鴨', 'julie', 'typhoon', '') ];   // 節慶款（2026-12-26）：過了節日照樣看得到
+  C('cd07', Date.parse('2026-09-24T20:10:00+08:00'), '青江菜船長', 'captain', 'moon', '中秋快樂。月亮在煙後面，肉快好了。'), C('cd08', Date.parse('2026-08-03T09:20:00+08:00'), '茱莉鴨', 'julie', 'rain', '') ];   // 節慶款（2026-12-26）：過了節日照樣看得到
 const islands = [julie(), xiaowu()].map(d => ({ key: d.key, name: d.name, avatar: d.avatar, picture: d.picture, save: visitSave(d.save), worth: Math.round(X.worth(d.save)), isle: d.isle, book: BOOKS[d.key] }));
 const out = path.join(__dirname, '../../assets/xiaodao/visit-demo.json');
 fs.writeFileSync(out, JSON.stringify({ note: '拜訪小島的試玩假資料（tools/xiaodao/visit_demo.js 產生的），只給 ?preview 用', islands, hostBook, hostCards }));

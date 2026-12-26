@@ -185,7 +185,7 @@
   const mine = (w, kk) => { const o = w.group.get(kk); return !o || o === w; };
   function claim(w) {   // 登記自己佔的格子：身體碰到的、下一步的、坐著澆著的時候腳邊那格；躺在床上不佔地板
     w.claims.forEach(kk => { if (w.group.get(kk) === w) w.group.delete(kk); }); const cs = new Set();
-    if (!w.bed) { [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].forEach(([a, b]) => cs.add(ck(Math.floor(w.i + a), Math.floor(w.j + b)))); if (w.path.length) cs.add(ck(...cell(w.path[0]))); (w.hold || []).forEach(c => cs.add(ck(...c))); }
+    if (!w.bed && !(w.nest && !w.nest.floor)) { [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].forEach(([a, b]) => cs.add(ck(Math.floor(w.i + a), Math.floor(w.j + b)))); if (w.path.length) cs.add(ck(...cell(w.path[0]))); (w.hold || []).forEach(c => cs.add(ck(...c))); }
     w.claims = [...cs].filter(kk => mine(w, kk)); w.claims.forEach(kk => w.group.set(kk, w)); }
   // 從現在這格走得到的每一格（只走空的、沒有別人的）；back 記從哪一格來
   function reach(w) { const from = w.base, back = new Map([[ck(...from), null]]), q = [from]; for (let k = 0; k < q.length; k++) for (const [dx, dy] of NB) { const c = [q[k][0] + dx, q[k][1] + dy], kk = ck(...c); if (back.has(kk) || !w.free(...c) || !mine(w, kk)) continue; back.set(kk, q[k]); q.push(c); } return { back, list: q }; }
@@ -232,6 +232,7 @@
   const setPath = (w, p) => { if (p.length && Math.abs(w.i - w.base[0] - .5) + Math.abs(w.j - w.base[1] - .5) > .02) p.unshift([w.base[0] + .5, w.base[1] + .5]); w.path = p; };   // 停在兩格中間的：先回到格子中間，才不會斜著走
 
   function decide(w, rnd) {
+    if (w.day) return root.XiaodaoCatday.me(w, rnd);   // 貓當家（2026-12-26）：那天小人睡窩
     if (w.duo && duoHold(w, rnd)) return;
     const R = reach(w), env = envOf(w, R), wt = w.want && env.seats.find(q => q.fid === w.want.fid); if (wt || w.want && w.ph > w.want.end) w.want = null; const o = wt ? { act: 'tea', sit: 1, secs: 40, to: wt } : duoCalm(w, w.duo && duoNext(w, env, R, rnd) || next(w.st, env, rnd), rnd);
     if (w.seat && (!o.sit || wt)) { w.todo = Object.assign({ up: 1 }, o); w.st.going = !!(o.to || !o.act); w.sit = false; w.act = ''; glide(w, w.base[0] + .5, w.base[1] + .5); return; }   // 站起來再做
@@ -252,7 +253,7 @@
     w.act = ''; w.T = 0; w.secs = o.secs; if (rnd() < .3 || R.list.length < 2) { w.dir = Math.floor(rnd() * 4); return; }
     const L = R.list.filter(([x, y]) => (x !== w.base[0] || y !== w.base[1]) && Math.hypot(x - w.base[0], y - w.base[1]) < 6), L2 = L.filter(([x, y]) => x < w.rw - 1 && y < w.rh - 1), G = L2.length ? L2 : L; if (G.length) { setPath(w, pathOf(R, G[Math.min(G.length - 1, Math.floor(rnd() * G.length))])); w.secs = .8 + rnd() * 2.6; }
   }
-  function arrive(w) { const o = w.todo; if (!o || !o.spot) return; const s = o.spot; if (catOn(w, s)) { w.hang = (w.hang || 0) + .001; return; } w.hang = 0;   // 貓還在椅子上：站著等牠跳下來
+  function arrive(w) { const o = w.todo; if (!o || !o.spot) return; const s = o.spot; if (s.kind === 'nest') return root.XiaodaoCatday.settle(w, s); if (catOn(w, s)) { w.hang = (w.hang || 0) + .001; return; } w.hang = 0;   // 貓還在椅子上：站著等牠跳下來
       // 到了位子旁邊：再看一次還在不在
     if (s.kind === 'pet') { if (!petOk(s.pet) || Math.floor(s.pet.i) !== Math.floor(s.i + (s.dir === 1 ? 1.2 : s.dir === 3 ? -1.2 : 0)) || Math.floor(s.pet.j) !== Math.floor(s.j + (s.dir === 0 ? 1.2 : s.dir === 2 ? -1.2 : 0))) return fail(w); s.pet.actT = Math.max(s.pet.actT, o.secs + 1.2); w.over = s.over; w.h = s.h; }
     if ((s.cells || []).some(c => !w.free(...c) || !mine(w, ck(...c))) || !footOk(w, s)) return fail(w);
@@ -281,6 +282,7 @@
   // 現在這一張：給 XiaodaoAvatar.pixels 的 opt，加上 bed、fk（問哪一張遮擋表）、zz（頭上飄的 z）
   const WALK = [0, 1, 0, 3];
   function frameOf(w) {
+    const df = w.day && root.XiaodaoCatday.meFrame(w); if (df) return df;
     const A = root.XiaodaoAvatar, tapped = w.sayT > 0 && w.mood !== 'quiet' && (!w.act || HI(w.act)), walking = !(w.sayT > 0 && !w.act) && !tapped && !w.block && w.path.length > 0, a = tapped ? w.hail || 'wave' : w.act, T = tapped ? 3 - w.sayT : w.T, o = { dir: w.dir, step: walking ? WALK[Math.floor(w.ph * (w.mood === 'quiet' ? 4 : 6)) % 4] : 0, sit: w.sit, h: w.h - (w.low || 0), look: w.glance > 0 && (a === 'tea' || a === 'phone') ? 1 : 0, wear: w.wear, zz: [] };
     if (tapped && o.dir > 1) o.dir = o.dir === 2 ? 1 : 0;
     if (a) { let f = A.actF(a, T, w.calm);  if (f != null) { o.act = a; o.f = f; } }   // 揮完、伸完手就放下
