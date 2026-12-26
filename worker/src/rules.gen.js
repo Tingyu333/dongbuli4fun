@@ -4347,6 +4347,8 @@ function gaVisitErase(input) {
 }
 var CARD_HEADERS = ['timestamp', 'id', 'day', 'host', 'sender', 'name', 'avatar', 'picture', 'design', 'msg', 'tossed'];
 var CARD_DESIGNS = ['night27', 'sunrise', 'boat', 'temple', 'julie', 'fireworks'];
+var CARDS2_OPEN = false;
+var CARDS2_DESIGNS = ['cny', 'yuanxiao', 'solo', 'sakura', 'dragon', 'typhoon', 'moon', 'xmas', 'nye', 'birthday'];
 var CARD_MSG_MAX = 60, CARD_PER_DAY = 10, CARD_BOX_MAX = 60, CARD_ADMIN_LIST = 100;
 function cardsSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Postcards');
@@ -4379,7 +4381,10 @@ function cardOut(host, extra) {
 function cardSend(input) {
   var g = visitGate(input, true); if (g.error) return g.error.own ? { result: 'error', error: '自己的島不用寄明信片啦', own: true } : g.error;
   var design = String(input.design || '');
-  if (CARD_DESIGNS.indexOf(design) < 0) return { result: 'error', error: '沒有這款明信片' };
+  if (CARD_DESIGNS.indexOf(design) < 0) {
+    if (!CARDS2_OPEN || CARDS2_DESIGNS.indexOf(design) < 0) return { result: 'error', error: '沒有這款明信片' };
+    if (!XiaodaoRules.cardOpen(design, Date.now())) return { result: 'error', error: '這款明信片只有' + XiaodaoRules.CARD_DAYS[design].when + '寄得出去，換一款吧' };
+  }
   var m = visitMsg(input.msg, CARD_MSG_MAX); if (m.error) return { result: 'error', error: m.error };
   return withLock(function () {
     var today = wishDay(), rows = cardRows();
