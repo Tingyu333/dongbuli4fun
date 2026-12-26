@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：f2fc21c955（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'f2fc21c955';
+// 版本：d6ed528859（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'd6ed528859';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -699,6 +699,15 @@ var XIAODAO_RULES_VER = 'f2fc21c955';
     valentine19: { name: '咬過一口的地毯', cat: '情人節', season: 'valentine', tier: '平價', note: '地板層・一整片巧克力，右下角已經有人咬過。不是我', w: 3, h: 2, kind: 'rug', price: 1700, colors: [{ n: '黑巧克力', sw: '#5f4033' },{ n: '牛奶巧克力', sw: '#8a5a3c' },{ n: '白巧克力', sw: '#e6d5b4' }] },
     valentine20: { name: '中間有扶手的長椅', cat: '情人節', season: 'valentine', tier: '高級', note: '擺庭園、露台都好看。兩個人坐，中間隔一根扶手，不用太熟', w: 2, h: 1, kind: 'two', price: 4800, colors: [{ n: '墨綠', sw: '#41574a' },{ n: '奶油', sw: '#ead9bd' },{ n: '酒紅', sw: '#8a3448' }] },
     valentine21: { name: '玫瑰拱門', cat: '情人節', season: 'valentine', tier: '高級', note: '擺庭園最好看，爬滿玫瑰。拍照要站中間，花比人搶鏡', w: 3, h: 1, kind: 'two', price: 9800, colors: [{ n: '酒紅玫瑰', sw: '#8a3448' },{ n: '奶油玫瑰', sw: '#ead9bd' },{ n: '淡粉玫瑰', sw: '#d8a9a4' }] },
+    // 2026-12-26 洗衣間和家電 16 件（使用者：先設計、先存著；set3，還沒上線）：滾筒、直立、洗脫烘、循環扇、掃地機器人會動（xiaodao-iso.js 的 ANIMF）
+    hm1: { name: '滾筒洗衣機', cat: '家電', set3: 1, tier: '高級', note: '圓窗裡的衣服會一直轉。放進去一雙襪子，出來一隻，另一隻從來沒有交代', w: 1, h: 1, kind: 'four', price: 5800, colors: [{ n: '白', sw: '#f1efea' },{ n: '霧灰', sw: '#aeb4b8' },{ n: '薄荷', sw: '#a5cbb8' }] },
+    hm2: { name: '直立洗衣機', cat: '家電', set3: 1, tier: '平價', note: '上掀透明蓋，看得到水在轉。脫水的時候會自己走路，所以腳下墊了一塊摺起來的紙板', w: 1, h: 1, kind: 'four', price: 2200, colors: [{ n: '白', sw: '#f1efea' },{ n: '淺藍', sw: '#a4c0d6' },{ n: '奶油黃', sw: '#ecd9a0' }] },
+    hm3: { name: '洗衣機疊烘衣機', cat: '家電', set3: 1, tier: '高級', note: '下面洗、上面烘，兩個圓窗轉的方向不一樣。剛烘好的毛巾要先抱一下再摺，這是規定', w: 1, h: 1, kind: 'four', price: 9800, colors: [{ n: '白', sw: '#f1efea' },{ n: '石墨灰', sw: '#7e868c' },{ n: '奶茶', sw: '#d0b79c' }] },
+    hm4: { name: '洗衣水槽台', cat: '家電', set3: 1, tier: '高級', note: '深水槽、洗衣板、一塊用到很薄的肥皂。寫著「手洗」的那幾件都在旁邊排隊，等有空的那一天', w: 2, h: 1, kind: 'four', price: 5200, colors: [{ n: '原木', sw: '#b98555' },{ n: '灰藍', sw: '#8298ac' },{ n: '鼠尾草綠', sw: '#93a88a' }] },
+    hm5: { name: '熨衣板和掛燙機', cat: '家電', set3: 1, tier: '平價', note: '襯衫只燙了領子和袖口，其他地方穿上外套就看不到了', w: 3, h: 1, kind: 'four', price: 1800, colors: [{ n: '藍條紋', sw: '#7f9fc6' },{ n: '芥末黃', sw: '#dcb452' },{ n: '磚紅', sw: '#c0705a' }] },
+    hm6: { name: '室內曬衣架', cat: '家電', set3: 1, tier: '平價', note: '曬了三天還沒收。要穿的時候直接從上面拿，已經算是衣櫃了', w: 3, h: 1, kind: 'four', price: 900, colors: [{ n: '白架', sw: '#f1efea' },{ n: '木架', sw: '#c0905c' },{ n: '黑架', sw: '#5c6268' }] },
+    hm7: { name: '洗衣籃推車', cat: '家電', set3: 1, tier: '平價', note: '有四個輪子，推起來很像飯店的人。全程從房間到陽台，八步', w: 1, h: 1, kind: 'four', price: 800, colors: [{ n: '米白帆布', sw: '#e6dcc6' },{ n: '藍條紋', sw: '#7f9fc6' },{ n: '墨綠', sw: '#5f8068' }] },
+    hm8: { name: '清潔用品架', cat: '家電', set3: 1, tier: '平價', note: '拖把、水桶、噴霧、六種菜瓜布。全部買齊的那天，覺得家裡已經乾淨一半了', w: 2, h: 1, kind: 'four', price: 1400, colors: [{ n: '白', sw: '#f1efea' },{ n: '原木', sw: '#c0905c' },{ n: '黑鐵', sw: '#5c6268' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
