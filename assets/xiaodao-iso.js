@@ -2252,7 +2252,6 @@
       { bb: [1.0833, .1667, 1.9167, .8333, 14, 16], cl: (f, a, j) => f === 't' ? (a === 0 || a === 9 || j === 0 || j === 7 ? '#fffaf0' : '#f3e9d6') : j ? '#fffaf0' : '#cfc3ae' },
       { bb: [1.1667, .25, 1.8333, .75, 16, 20], dr: (put, P) => { [[1.29, .3], [1.71, .3], [1.29, .7], [1.71, .7]].map(([u, v]) => P(u, v, 16).map(Math.round)).sort((a, b) => a[1] - b[1]).forEach(([x, y], n) => hmS(put, x, y + 2, ['.r.', 'rRr', '.r.', '.g.'], { r: '#d8504a', R: '#ffe9a8', g: '#6a9c78' })); } }]; },
   };
-  // ==HS-BEGIN==
   // ===== 家庭美髮（2026-12-26，hs1～hs14，還沒上線）。白陶瓷、鍍鉻、粉彩皮面；頭都沒有臉，沒有字、沒有牌子 =====
   // 塊上面標 o：第 1000+o 張只畫那幾塊（給 hmFront 疊在坐著的人前面）
   const HS_CR = '#c3cbcd', HS_CD = '#8a9499', HS_CL = '#f3f7f7', HS_DK = '#5c656b', HS_WH = '#fbf8f0', HS_WD = '#d5d0c4', HS_CM = '#f3ecdc';   // 鍍鉻三階、深灰、白陶瓷兩階、奶油白
@@ -2313,7 +2312,6 @@
         for (let a = -R; a <= R; a++) { const q = Math.sqrt(Math.max(0, 1 - (a / 9.6) ** 2)), e = Math.round(4 * q), t = -Math.round(H * Math.max(0, 1 - Math.abs(a / 9.8) ** 2.8) ** .55); for (let b = t; b <= e; b++) { const n = -(b - e) / (e - t + 1); o(x + a, y + b, b === e ? '*#ffbe7c' : b === e - 1 ? HS_CL : b === e - 2 ? HS_CD : Math.hypot(a + 4, (b + 5) * .8) < 1.9 ? sh(sw, .62) : a < -R + 1 ? sh(sw, -.04) : a + b * .4 > 5 ? sh(sw, -.22) : a + b * .4 > 1.5 ? sh(sw, -.08) : a + b * .5 < -6 ? sh(sw, .26) : sh(sw, .1)); } }
         for (let a = -3; a <= 2; a++) o(x + a, y - H + 1, a < 0 ? HS_CL : a > 1 ? HS_CD : HS_CR); } }], fr); },
   });
-  // --HS2--
   Object.assign(HM, {
     // 燈泡大鏡台（4×1，靠牆）：下面三組抽屜、中間兩個膝蓋洞；一整片銀灰大鏡子分成兩半（反光只有兩道斜的，不用天空藍），厚框上十二顆大圓燈泡；檯面上一罐藍色的消毒液插著梳子、吹風機、噴水瓶、摺好的毛巾
     hs1: (sw, c, fr) => { const d = sh(sw, -.24), l = sh(sw, .32), dd = sh(sw, -.5), BL = [[3, 3], [3, 10], [3, 17], [43, 3], [43, 10], [43, 17], [3, 24], [11, 24], [19, 24], [27, 24], [35, 24], [43, 24]], it = (u, v, rows, pal) => ({ bb: [u - .2, v - .1, u + .2, v + .1, 15, 25], dr: (put, P) => { const [x, y] = P(u, v, 15).map(Math.round); hmS(put, x, y, rows, pal); } }), TW3 = ['#d79a86', '#8fbfae', '#8fbfae'][c]; return [
@@ -2356,7 +2354,7 @@
       o(x, y - 27, '*#ff6a4a'); o(x + 1, y - 27, '*#e8503a'); o(x, y - 26, '*#ff6a4a'); o(x + 1, y - 26, '*#d8482f');
       hsCyl(put, x, y - 29, 8, 2, (a, j) => j ? HS_CL : HS_CD, null); for (let a = -8; a <= 8; a++) { const q = Math.sqrt(1 - (a / 8.6) ** 2), e = Math.round(3.6 * q), t = -Math.round(7 * Math.max(0, 1 - Math.abs(a / 8.8) ** 2.4) ** .6); for (let b = t; b <= e; b++) o(x + a, y - 31 + b, a + b < -6 ? sh(sw, .3) : Math.hypot(a + 3, b + 3) < 1.6 ? sh(sw, .6) : a + b * .5 > 4 ? sh(sw, -.2) : a + b * .5 > 1 ? sh(sw, -.04) : sh(sw, .1)); } for (let a = -1; a <= 1; a++) { o(x + a, y - 39, a < 0 ? HS_CL : HS_CR); o(x + a, y - 38, HS_CD); } } }]; },
     // 三頂假髮（2×1）：矮白櫃上三顆沒有臉的木球架——左邊包頭、中間高一點的一大團爆炸頭、右邊旁分西裝頭。貓會縮在右邊前面當第四頂
-    hs10: (sw, c, fr) => { const d = sh(sw, -.28), l = sh(sw, .26), D = sh(sw, -.42), T = '#d6ab78', w = HS_WH, pal = { h: sw, H: l, d, w: T, W: sh(T, .4), e: sh(T, -.24) };
+    hs10: (sw, c, fr) => { const d = sh(sw, -.28), l = sh(sw, .26), D = sh(sw, -.36), T = '#d6ab78', w = HS_WH, pal = { h: sw, H: l, d, w: T, W: sh(T, .4), e: sh(T, -.24) };
       const wig = (u, up, rows, fuzz) => ({ bb: [u - .3, .1, u + .3, .55, 9, 24 + up], dr: (put, P) => { const [x, y] = P(u, .32, 9).map(Math.round), M = new Map(), at = (a, b, q) => M.set(a + ',' + b, [a, b, q]); for (let j = 0; j < up; j++) [-1, 0, 1].forEach(a => at(a, -2 - j, a < 0 ? pal.W : a ? pal.e : T)); ['..wwe...', '.wwwwee.'].forEach((r, q) => [...r].forEach((h, a) => h !== '.' && at(a - 4, q - 1, pal[h])));
         const G = ['.wwwwww.', '.wWwwwe.', '.wwwwwe.', '..wwee..', '...we...']; G.forEach((r, q) => [...r].forEach((h, a) => h !== '.' && at(a - 4, q - 6 - up, pal[h]))); if (fuzz) for (let b = -6; b <= 6; b++) for (let a = -7; a <= 6; a++) { const r = Math.hypot(a + .5, b) + (hash(a + 40, b + 44) > .5 ? .55 : 0); if (r > 6.7 || b > 3 && a > -4 && a < 3) continue; const n = hash(a * 3 + 90, b * 5 + 61); at(a, b - 9 - up, r > 5.4 && a + b > 2 ? d : n > .8 ? (a + b < 0 ? l : sh(sw, .12)) : n < .24 ? d : a + b < -4 ? sh(sw, .14) : sw); }
         else rows.forEach((r, q) => [...r].forEach((h, a) => h !== '.' && at(a - 4, q - rows.length - 2 - up, pal[h]))); M.forEach(([a, b]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([p, q]) => { if (!M.has((a + p) + ',' + (b + q))) put(x + a + p, y + b + q, b > -5 - up ? '#8a6a4a' : D, 0, 1); })); M.forEach(([a, b, q]) => put(x + a, y + b, q)); } }); return [
@@ -2389,7 +2387,6 @@
   // 哪幾塊會擋到人：[第幾張, u0, v0, u1, v1, z0, z1]
   const HS_OV = { hs2: [[1, .17, .5833, .83, .7, 0, 10], [2, .17, .33, .83, .58, 8, 27], [3, 0, .67, .16, 1.42, 8, 16], [4, .84, .67, 1, 1.42, 8, 16]], hs4: [[1, .17, .25, .83, .4, 0, 9], [2, .08, 0, .92, .25, 3, 38], [3, .02, .02, .98, .98, 34, 46], [4, 0, .25, .16, .75, 3, 13], [5, .84, .25, 1, .75, 3, 13]], hs6: [[1, .1, .25, 2.9, .4, 0, 10], [2, .1, .05, 2.9, .25, 8, 18], [3, 0, .15, .08, .85, 0, 16], [4, 2.92, .15, 3, .85, 0, 16]], hs11: [[1, .02, 1.04, 2.98, 1.96, 0, 25]] };
   const HS_GLOW = { hs1: [[1, .3, 34, 30, .2, '255,236,190'], [3, .3, 34, 30, .2, '255,236,190'], [2, 1.2, 0, 44, .24, '255,236,190', 1]], hs9: [[.5, .5, 26, 7, .3, '255,120,90']], hs5: [[.5, .5, 18, 26, .3, '255,232,200'], [.5, .5, 0, 26, .2, '255,226,190', 1]], hs4: [[.5, .6, 25, 14, .24, '255,190,120']], hs11: [[1.5, 2, 7, 30, .22, '255,240,214'], [1.5, 2.2, 0, 34, .2, '255,240,214', 1]] };
-  // ==HS-END==
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
     valentine3: { n: 8, sec: .225, list: P => GRAMO.map((g, i) => { const q = sculptAt(P, 'valentine3', g, p => p.rec); return q && [q[0], q[1], GRAMO.map((_, n) => n === i ? '#c4d0e4' : '#3f4a5e')]; }).filter(Boolean) },
