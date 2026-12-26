@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：bca1060c07（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'bca1060c07';
+// 版本：42f626e93e（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '42f626e93e';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -733,7 +733,7 @@ var XIAODAO_RULES_VER = 'bca1060c07';
     bo1: { name: '總開關箱', cat: '停電', blackout: 1, tier: '平價', note: '掛牆・每個開關都貼了名字，只有一個寫「不知道」。也沒有人敢去按', w: 1, h: 0, kind: 'pic', price: 900, colors: [{ n: '灰白鐵箱', sw: '#d9dad4' },{ n: '老綠鐵箱', sw: '#8fa58e' },{ n: '木蓋', sw: '#b98555' }] },
     bo2: { name: '露營燈', cat: '停電', blackout: 1, emer: 46, tier: '平價', note: '停電也會亮。買來兩年，第一次用是在客廳', w: 1, h: 1, kind: 'four', price: 700, colors: [{ n: '墨綠', sw: '#4f7a62' },{ n: '橘', sw: '#dc7a3c' },{ n: '奶油', sw: '#e9dcc0' }] },
     bo3: { name: '三支手電筒', cat: '停電', blackout: 1, emer: 26, tier: '平價', note: '一支會亮，一支要拍兩下，一支的電池被拿去裝遙控器了', w: 1, h: 1, kind: 'four', price: 450, colors: [{ n: '紅', sw: '#cf4a3e' },{ n: '藍', sw: '#4a78b0' },{ n: '黃', sw: '#e6b83e' }] },
-    bo4: { name: '電池收音機', cat: '停電', blackout: 1, tier: '平價', note: '找得到的台都在放老歌。聽到第三首，全家都會唱了', w: 1, h: 1, kind: 'four', price: 1200, colors: [{ n: '番茄紅', sw: '#c8503f' },{ n: '薄荷', sw: '#8dbba8' },{ n: '米白', sw: '#ece2ca' }] },
+    bo4: { name: '電池收音機', cat: '停電', blackout: 1, emer: 12, tier: '平價', note: '找得到的台都在放老歌。聽到第三首，全家都會唱了', w: 1, h: 1, kind: 'four', price: 1200, colors: [{ n: '番茄紅', sw: '#c8503f' },{ n: '薄荷', sw: '#8dbba8' },{ n: '米白', sw: '#ece2ca' }] },
     bo5: { name: '三個水桶', cat: '停電', blackout: 1, tier: '平價', note: '三個都接滿了，水一直都有。今天拖地特別大方', w: 2, h: 1, kind: 'four', price: 600, colors: [{ n: '紅藍綠', sw: '#cf4f45' },{ n: '粉彩', sw: '#e39aa6' },{ n: '鐵桶', sw: '#a9b2b6' }] },
     bo6: { name: '泡麵箱', cat: '停電', blackout: 1, tier: '平價', note: '說好晚上才能開。現在下午三點，已經少了兩碗', w: 1, h: 1, kind: 'four', price: 500, colors: [{ n: '紅碗', sw: '#cf4a3a' },{ n: '綠碗', sw: '#5e9a5a' },{ n: '黃碗', sw: '#e2ac38' }] },
     bo7: { name: '充電站', cat: '停電', blackout: 1, emer: 14, tier: '平價', note: '全家的手機都來排隊，排第一的那支還有八成', w: 1, h: 1, kind: 'four', price: 1600, colors: [{ n: '深灰', sw: '#59626a' },{ n: '白', sw: '#e9e8e2' },{ n: '橘', sw: '#dd8440' }] },

@@ -8610,7 +8610,7 @@
     const dot = (X1, Y1, c) => { if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (hid(n)) return; const al = c >>> 24, q0 = buf[n]; if (al === 255 || !q0) { buf[n] = c; return; }   // 半透明的疊在已經畫好的人、寵物上面：混一下
       const m = k => Math.round(((c >> k & 255) * al + (q0 >> k & 255) * (255 - al)) / 255); buf[n] = (Math.max(q0 >>> 24, al) << 24 | m(16) << 16 | m(8) << 8 | m(0)) >>> 0; };
     if (!w.bed) SHADOW_PX.forEach(([u, v]) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (!buf[n] && !hid(n)) buf[n] = SHADOW_C; });
-    const px = root.XiaodaoAvatar.pixels(w.who, o.wear, o), pc = packed(px, A.night); for (let k = 0; k < px.length; k++) dot(a + px[k][0], b + px[k][1], pc[k]);
+    const px = root.XiaodaoAvatar.pixels(w.who, o.wear, o), pc = packed(px, A.night && !(w.seat && w.seat.tuck)); for (let k = 0; k < px.length; k++) dot(a + px[k][0], b + px[k][1], pc[k]);
     o.zz.forEach(([ox, oy]) => root.XiaodaoStaff.ZZ.forEach(([u, v]) => { const X1 = a + ox + u, Y1 = b + oy + v; if (X1 >= 0 && Y1 >= 0 && X1 < W && Y1 < H) buf[Y1 * W + X1] = pack('#e8ecf6'); }));   // 睡著、打哈欠：頭上飄 z
   }
   function staffFrame(A, ctx, t, mid) {
@@ -8651,7 +8651,7 @@
     const boxY = G && G.use === 'box' && in0 && w.z < 6 ? Math.round(A.iso(G.i, G.j, 0)[1]) - 9 : 1e9;   // 紙箱：箱口以下、箱子外面的都不畫（尾巴才不會從箱底漏出來）
     const hid = n => { const id = ids[n]; if (n / W >= boxY && !(id && (boxes[id] || {}).fid === own)) return true; if (!id) return false; const bx = boxes[id]; if (own && bx && bx.fid === own) return !!(fr && fr.has(n)); let v = memo.get(id); if (v == null) { v = bx === 'front' || !!(bx && behind(sb, bx)); memo.set(id, v); } return v; };
     const fo = w.still ? null : PT.frameOf(w, a), px = w.still ? stillPixels(w.t.key, w.t.c, PT.stillFrame(w)) : PT.pixels(w.key, fo), pc = packed(px, A.night), up = fo && fo.up || 0; let rise = fo && fo.rise || 0;
-    const ex = !w.still && !over && root.XiaodaoPetuse ? root.XiaodaoPetuse.extra(w, fo, A.iso, a, b) : [], exDraw = () => { if (!ex.length) return; const c = packed(ex, A.night); ex.forEach(([u, v], k) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (ex.over ? !ids[n] || (boxes[ids[n]] || {}).fid === (ex.fid || own) : !hid(n)) buf[n] = c[k]; }); };   // 寵物用品（2026-12-26）：叼著的球、嘴邊的草、晃動的門簾
+    const ex = !w.still && !over && root.XiaodaoPetuse ? root.XiaodaoPetuse.extra(w, fo, A.iso, a, b) : [], exDraw = () => { if (!ex.length) return; const c = packed(ex, A.night && !ex.lit); ex.forEach(([u, v], k) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1; if (ex.over ? !ids[n] || (boxes[ids[n]] || {}).fid === (ex.fid || own) : !hid(n)) buf[n] = c[k]; }); };   // 寵物用品（2026-12-26）：叼著的球、嘴邊的草、晃動的門簾
     if (ex.pre) exDraw();
     if (rise > 50) return exDraw();   // 剛鑽進去：只看到黑黑的洞口
     // 穿過門洞（狗屋、貓窩）：這一欄已經在牆裡面的話，只有洞口看得到的那幾顆才畫
