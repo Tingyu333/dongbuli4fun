@@ -161,7 +161,7 @@
   // 一段字：回最後一行的底。o：{ x, y 第一行的頂, w 最寬, n 字級, min, rows 最多幾行, f 字型, b 粗細, c 顏色, a 對齊, lh, sk 描邊色, sw, fat 再加粗幾顆 }
   function text(g, t, o) {
     let n = o.n, L; const F = o.f || SA, rows = o.rows || 2, hf = mid(t);
-    if (rows > 1 && hf > 1 && hf < t.length) { font(g, n, o.b || 700, F); if (g.measureText(t).width > o.w) { const m = Math.max(g.measureText(t.slice(0, hf)).width, g.measureText(t.slice(hf)).width), k = Math.floor(n * Math.min(1, o.w / m)); if (k >= n * .72) n = k; } }   // 字縮一點點就能斷在標點、剛好兩行，那就縮
+    if (rows > 1 && hf > 1 && hf < t.length) { font(g, n, o.b || 700, F); if (g.measureText(t).width > o.w) { const m = Math.max(g.measureText(t.slice(0, hf)).width, g.measureText(t.slice(hf)).width), k = Math.floor(n * Math.min(1, o.w / m)); if (k >= n * .72 && k >= (o.min || 30)) n = k; } }   // 字縮一點點就能斷在標點、剛好兩行，那就縮
     const lone = q => q.length > 1 && q[q.length - 1].length < 3 && n > (o.min || 30) + 2;   // 最後一行只剩一兩個字：再縮一點
     do { font(g, n, o.b || 700, F); L = wrap(g, t, o.w); if (L.length <= rows && !lone(L)) break; n -= 2; } while (n > (o.min || 30)); if (LOG) LOG.push([t, n, L.length <= rows && Math.max(...L.map(q => g.measureText(q).width)) <= o.w + 1, L.join('／')]);
     g.textAlign = o.a || 'left'; g.textBaseline = 'top'; g.lineJoin = 'round'; const lh = n * (o.lh || 1.24);
