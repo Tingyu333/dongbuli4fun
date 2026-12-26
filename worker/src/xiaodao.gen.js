@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：b9f25271ae（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'b9f25271ae';
+// 版本：63504c12be（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '63504c12be';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -822,15 +822,15 @@ var XIAODAO_RULES_VER = 'b9f25271ae';
     tr1: { name: '車頭', cat: '末班車', train: 1, tier: '豪華', note: '坐上駕駛座先按兩下喇叭。廚房的人探頭出來，問是誰按的', w: 4, h: 3, kind: 'four', price: 78000, colors: [{ n: '奶油綠', sw: '#5f9478' }, { n: '奶油橘', sw: '#d98a4e' }, { n: '奶油藍', sw: '#5f8bb0' }] },
     tr2: { name: '面對面座位', cat: '末班車', train: 1, tier: '高級', note: '中間的小桌子只放得下一個便當，湯要自己端著', w: 3, h: 2, kind: 'four', price: 9800, colors: [{ n: '墨綠絨', sw: '#4f7a66' }, { n: '酒紅絨', sw: '#8f4450' }, { n: '藍絨', sw: '#50749a' }] },
     tr3: { name: '靠窗長座', cat: '末班車', train: 1, tier: '高級', note: '靠牆・三個人都想坐最旁邊那格，因為可以靠著睡', w: 3, h: 1, kind: 'wall', price: 6800, colors: [{ n: '墨綠絨', sw: '#4f7a66' }, { n: '酒紅絨', sw: '#8f4450' }, { n: '藍絨', sw: '#50749a' }] },
-    tr4: { name: '會動的車窗', cat: '末班車', train: 1, tier: '高級', note: '掛牆・晚上會亮。剛剛經過一間在收棉被的，回頭看已經過了', w: 3, h: 0, kind: 'pic', price: 5400, colors: [{ n: '鋁框', sw: '#aeb6b8' }, { n: '奶油框', sw: '#e4d8bc' }, { n: '木框', sw: '#a8744a' }] },
-    tr5: { name: '一排拉環', cat: '末班車', train: 1, ceil: 1, tier: '平價', note: '掛天花板・手剛碰到，車就晃了。最矮的那個人抓的是別人的包包', w: 3, h: 1, kind: 'two', price: 1100, colors: [{ n: '白環', sw: '#e9e4d8' }, { n: '綠環', sw: '#5f9478' }, { n: '橘環', sw: '#d98a4e' }] },
+    tr4: { name: '會動的車窗', cat: '末班車', train: 1, tier: '高級', note: '掛牆・晚上會亮。剛剛經過一個在收棉被的人，他也在看我們', w: 3, h: 0, kind: 'pic', price: 5400, colors: [{ n: '鋁框', sw: '#aeb6b8' }, { n: '奶油框', sw: '#e4d8bc' }, { n: '木框', sw: '#a8744a' }] },
+    tr5: { name: '一排拉環', cat: '末班車', train: 1, ceil: 1, tier: '平價', note: '掛天花板・手剛碰到，車就晃了。旁邊的人說，他的包包不是拉環', w: 3, h: 1, kind: 'two', price: 1100, colors: [{ n: '白環', sw: '#e9e4d8' }, { n: '綠環', sw: '#5f9478' }, { n: '橘環', sw: '#d98a4e' }] },
     tr6: { name: '剪票口', cat: '末班車', train: 1, tier: '高級', note: '票跟著褲子一起洗了。今天先從旁邊鑽過去', w: 2, h: 1, kind: 'four', price: 6800, colors: [{ n: '灰白配橘', sw: '#d98a4e' }, { n: '灰白配綠', sw: '#5f9478' }, { n: '灰白配藍', sw: '#5f8bb0' }] },
-    tr7: { name: '按鈕售票機', cat: '末班車', train: 1, tier: '高級', note: '最遠賣到樓下超商。來回票比較便宜，回程常常沒有用到', w: 1, h: 1, kind: 'four', price: 5800, colors: [{ n: '橘', sw: '#d98a4e' }, { n: '綠', sw: '#5f9478' }, { n: '奶油', sw: '#e4d8bc' }] },
+    tr7: { name: '按鈕售票機', cat: '末班車', train: 1, tier: '高級', note: '最遠賣到樓下超商。按錯兩次，現在有三張到廚房的票', w: 1, h: 1, kind: 'four', price: 5800, colors: [{ n: '橘', sw: '#d98a4e' }, { n: '綠', sw: '#5f9478' }, { n: '奶油', sw: '#e4d8bc' }] },
     tr8: { name: '站名牌', cat: '末班車', train: 1, tier: '平價', note: '這一站叫「絆」。晚上會亮，外送的人都約在這裡', w: 2, h: 1, kind: 'four', price: 1800, colors: [{ n: '橘帶', sw: '#d98a4e' }, { n: '綠帶', sw: '#5f9478' }, { n: '藍帶', sw: '#5f8bb0' }] },
-    tr9: { name: '月台吊鐘', cat: '末班車', train: 1, ceil: 1, tier: '平價', note: '掛天花板・會走。牆上那個快五分鐘，手機又被拿去充電，先看這個', w: 1, h: 1, kind: 'one', price: 1600, colors: [{ n: '白面黑框', sw: '#59626a' }, { n: '白面綠框', sw: '#5f9478' }, { n: '白面橘框', sw: '#d98a4e' }] },
-    tr10: { name: '翻牌時刻表', cat: '末班車', train: 1, tier: '高級', note: '掛牆・翻牌的時候全部的人都抬頭。翻完發現看錯排', w: 3, h: 0, kind: 'pic', price: 4800, colors: [{ n: '深灰', sw: '#59626a' }, { n: '墨綠', sw: '#4f7362' }, { n: '深藍', sw: '#4f6684' }] },
+    tr9: { name: '月台吊鐘', cat: '末班車', train: 1, ceil: 1, tier: '平價', note: '掛天花板・會走。看到的人都說還早，然後用跑的', w: 1, h: 1, kind: 'one', price: 1600, colors: [{ n: '白面黑框', sw: '#59626a' }, { n: '白面綠框', sw: '#5f9478' }, { n: '白面橘框', sw: '#d98a4e' }] },
+    tr10: { name: '翻牌時刻表', cat: '末班車', train: 1, tier: '高級', note: '掛牆・翻牌的聲音很大，睡著的人會突然站起來', w: 3, h: 0, kind: 'pic', price: 4800, colors: [{ n: '深灰', sw: '#59626a' }, { n: '墨綠', sw: '#4f7362' }, { n: '深藍', sw: '#4f6684' }] },
     tr11: { name: '投幣置物櫃', cat: '末班車', train: 1, tier: '高級', note: '右下那格門關不起來，裡面有貓。要放行李請用上面的', w: 2, h: 1, kind: 'four', price: 7200, colors: [{ n: '橘', sw: '#d98a4e' }, { n: '藍', sw: '#5f8bb0' }, { n: '奶油', sw: '#e4d8bc' }] },
-    tr12: { name: '月台塑膠椅', cat: '末班車', train: 1, tier: '平價', note: '夏天穿短褲坐，站起來會「啵」一聲', w: 3, h: 1, kind: 'four', price: 1800, colors: [{ n: '橘', sw: '#d98a4e' }, { n: '藍', sw: '#5f8bb0' }, { n: '奶油', sw: '#e4d8bc' }] },
+    tr12: { name: '月台塑膠椅', cat: '末班車', train: 1, tier: '平價', note: '三個人坐剛剛好。中間那位先睡著，兩邊都不敢動', w: 3, h: 1, kind: 'four', price: 1800, colors: [{ n: '橘', sw: '#d98a4e' }, { n: '藍', sw: '#5f8bb0' }, { n: '奶油', sw: '#e4d8bc' }] },
     tr13: { name: '月台販賣機', cat: '末班車', train: 1, tier: '高級', note: '晚上會亮。玉米濃湯放在最上面，踮腳按到的是冰茶', w: 1, h: 1, kind: 'four', price: 8800, colors: [{ n: '紅', sw: '#c4574c' }, { n: '白', sw: '#e8e4da' }, { n: '藍', sw: '#5f8bb0' }] },
     tr14: { name: '路線圖地毯', cat: '末班車', train: 1, tier: '高級', note: '地板層・大客廳用。拖鞋常常停在換車的那一站', w: 4, h: 3, kind: 'rug', price: 4600, colors: [{ n: '奶油底', sw: '#e6dcc4' }, { n: '深灰底', sw: '#59626a' }, { n: '墨綠底', sw: '#4f7362' }] },
     // 進得去、出不來的被爐（2026-12-26，還沒開放）：kotatsu: 1，網頁 KOTATSU_ON、後端 KOTATSU_OPEN；坐進去的人、寵物、雇員怎麼畫在 assets/xiaodao-kotatsu.js

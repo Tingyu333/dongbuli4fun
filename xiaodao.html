@@ -3683,7 +3683,7 @@
             function staffSay(w) { if (w.day) return staffBubble(w, X.FURN[w.key].name, catWrap(XiaodaoCatday.talk(w))); if (w.ktIn) return staffBubble(w, X.FURN[w.key].name, XiaodaoMe.wrap(XiaodaoKotatsu.staffSay(w, natNow()))); staffBubble(w, X.FURN[w.key].name, XiaodaoStaff.talk(w, staffOpt())); }
             const catWrap = t => t.split('|').map(p => `<span style="display:inline-block">${p}</span>`).join('');   // 貓當家的句子：| 是先從這裡換行（沒照過鏡子就沒載 XiaodaoMe）
             // 末班車點了跳的那一句：照順序輪，沒有機率、不花錢（句子的底稿在 docs/plans/jiayuan/train-copy.md）
-            const TRAIN_SAY = { tr1: ['叭——', '叭、叭——', '（駕駛座的門沒關好）'], tr6: ['嗶。請進', '嗶嗶嗶。票放反了', '嗶。這張是洗衣店的收據'], tr7: ['往 27 樓，單程一張', '往樓下超商，來回一張', '往被窩，沒有回程票'], tr10: ['末班車，還在樓下等紅燈', '往被窩，準時開', '往公司，明天再說'], tr13: ['掉下來一罐冰茶。按的是熱湯', '玉米濃湯。罐底還有三粒', '兩罐一起下來。先不要出聲'] }, trainN = {};
+            const TRAIN_SAY = { tr1: ['叭——', '叭、叭——', '（駕駛座的門沒關好）'], tr6: ['嗶。請進', '嗶嗶嗶。票放反了', '嗶。這張是洗衣店的收據'], tr7: ['往 27 樓，單程一張', '往樓下超商，來回一張', '往冰箱，來回一張'], tr10: ['末班車，還在樓下等紅燈', '往被窩，準時開', '往公司，明天再說'], tr13: ['叩、叩。卡在中間，不敢搖', '玉米濃湯。罐底還有三粒', '兩罐一起下來。先不要出聲'] }, trainN = {};
             function trainSay(t) { if (t.key === 'tr9') { const d = new Date(Date.now() + 288e5), h = d.getUTCHours(), m = String(d.getUTCMinutes()).padStart(2, '0'); showToast(`${h}:${m}，${h < 5 ? '沒車了，先坐一下' : '還有車'}`); return true; } const L = TRAIN_SAY[t.key]; if (!L) return false; trainN[t.key] = ((trainN[t.key] ?? -1) + 1) % L.length; showToast(L[trainN[t.key]]); return true; }
             const petBubble = (w, line) => { if (w.key === 'cs') return staffBubble(w, '店貓', line, w); const t = X.petsOf(S).find(q => q.id === w.t.id); if (t) staffBubble(w, X.petCalled(t), line, t); };
             function staffBubble(w, name, line, pt) {

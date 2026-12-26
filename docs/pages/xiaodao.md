@@ -2025,7 +2025,7 @@ Evan 要的：跟一般家具一樣全年都賣（不是季節限定），商店
 - **貓**（`xiaodao-petuse.js`，`PETS_ON` 要開）：`locker` 睡在置物櫃右下角開著的那一格，只露出頭和前腳；背對鏡頭就不去。
 - **點家具**（`xiaodao.html` 的 `TRAIN_SAY`）：車頭、剪票口、售票機、吊鐘、時刻表、販賣機各跳一句，照順序輪，沒有機率、不花錢。
 - **還沒做**：設計稿寫的車頭按喇叭亮燈、擋板打開、吐車票、掉飲料的動畫、一扇一扇打開置物櫃；小人拉拉環、站著刷卡；狗坐副駕駛；貓睡行李架。
-- **文字**在 `docs/plans/jiayuan/train-copy.md`，等文組妹妹審。
+- **文字**是文組妹妹 2026-12-26 定稿（`docs/plans/jiayuan/train-copy.md`），不要自己改；台詞最後面不加句號。
 - **出圖**（在專案根目錄跑）：`tools/xiaodao/train/` 的 `window.js`（車窗動圖）、`hero.js`（`room`、`sit`）、`walk.js`、`sheet.js`、`ck.js`、`real.js`、`busy.js`。
 
 ## 家庭美髮・家具（2026-12-26 畫好，**還沒開放**）
