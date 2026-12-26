@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-26a，634 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-26b，634 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin","gaInvest","ginnaBook"];
@@ -51,7 +51,7 @@ var FISH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次魚缸�
 var FISH_ROWS_PER_HOUR = 2000;
 var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
 var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
-var BACKEND_VERSION = '2026-12-26a';
+var BACKEND_VERSION = '2026-12-26b';
 function movedAt() {
   var cache = CacheService.getScriptCache(), hit = cache.get('moved');
   if (hit !== null) return Number(hit) || 0;
@@ -3040,8 +3040,8 @@ function adminWishSet(input) {
   if (input.hidden !== undefined) sheet.getRange(w.row, 9).setValue(_w1(!!input.hidden, 'adminWishSet'));
   return adminWishes();
 }
-var COIN_DATA_URL = 'https://tingyu333.github.io/dongbuli4fun/assets/coin/';
-var COIN_META = { launch: 1795708800000, q: 900000, chunk: 2976, q1: 60000, chunk1: 2880 };   // 跟 assets/coin/meta.json 一樣（2026-11-27 00:00 台灣開市）
+var COIN_DATA_URL = 'https://tingyu333.github.io/dongbuli4fun/assets/coin2/';   // 2026-12-26 從 assets/coin/ 換過來：雞塊幣 18:30 以後換成更細的價格
+var COIN_META = { launch: 1795708800000, q: 900000, chunk: 2976, q1: 60000, chunk1: 2880 };   // 跟 assets/coin2/meta.json 一樣（2026-11-27 00:00 台灣開市）
 var COINS = [
   { key: 'c1', name: '丼幣', tk: 'DON', digits: 1, pre: 2880, n: 108096, pre1: 43200, n1: 1621440 },
   { key: 'c2', name: '茱莉鴨幣', tk: 'DUCK', digits: 2, pre: 2880, n: 108096, pre1: 43200, n1: 1621440 },

@@ -2,6 +2,7 @@
 import fs from 'fs';
 const mode = process.argv[2] || 'analyze';
 const SYMS = ['BTCUSDT', 'ETHUSDT', 'DOGEUSDT', 'SOLUSDT', 'PEPEUSDT'];
+const OUT = 'assets/coin2';   // 2026-12-26 從 assets/coin 換過來（雞塊幣換細價格；新資料夾才不會跟快取裡的舊檔混在一起）
 const Q = 15 * 60 * 1000, DAY = 96, YEAR = 35040;
 
 function load(sym, base = 'raw', step = Q) {
@@ -53,7 +54,8 @@ if (mode === 'build') {
   const cfg = JSON.parse(fs.readFileSync('tools/coin/windows.json', 'utf8'));
   const meta = { launch: Date.parse(cfg.launch), q: Q, chunk: cfg.chunk, q1: 60000, chunk1: cfg.chunk1 || 2880, coins: [] };
   cfg.chunk1 = meta.chunk1;
-  fs.rmSync('assets/coin', { recursive: true, force: true });
+  const cfg0 = meta.launch;
+  fs.rmSync(OUT, { recursive: true, force: true });
   for (const c of cfg.coins) {
     const d = load(c.sym);
     const t0 = Date.parse(c.start + 'T00:00:00Z') - c.pre * DAY * Q;
@@ -64,7 +66,22 @@ if (mode === 'build') {
     if (w.length < n) console.log(`${c.sym} 只有 ${w.length} 根（要 ${n}）`);
     const p0 = w[c.pre * DAY] ? w[c.pre * DAY].c : w[0].c, k = 10 ** c.digits;
     const iv = p => Math.max(1, Math.round(p / p0 * c.base * k));
-    fs.mkdirSync('assets/coin/' + c.key, { recursive: true });
+    // 細價格（c.fine）：從 from 那一刻以後的每一根換成另一份更細的 K 線（除以 mul 換回同一個單位，縮放照舊），之前的完全不動
+    const swap = (arr, dir, step) => {
+      if (!c.fine) return;
+      const g = load(c.fine.sym, dir, step), at = new Map(g.filter(x => !x.gap).map(x => [x.t, x])), i0 = (Date.parse(c.fine.from) - cfg0) / step + c.pre * DAY * Q / step;
+      if (!Number.isInteger(i0) || !g.length) throw new Error(c.key + ' 細價格的起點不對或沒有資料');
+      let miss = 0, far = 0;
+      for (let i = i0; i < arr.length; i++) {
+        const x = at.get(arr[i].t), m = c.fine.mul;
+        if (!x) { miss++; const p = arr[i - 1].c; arr[i] = { t: arr[i].t, h: p, l: p, c: p }; continue; }   // 期貨缺的那一根：價格不動
+        far = Math.max(far, Math.abs(x.c / m / arr[i].c - 1));
+        arr[i] = { t: x.t, h: x.h / m, l: x.l / m, c: x.c / m };
+      }
+      console.log(`${c.key} ${step / 60000} 分鐘：第 ${i0} 根起換成 ${c.fine.sym}，缺 ${miss} 根，跟原本最多差 ${(far * 100).toFixed(2)}%`);
+    };
+    swap(w, 'fine', Q);
+    fs.mkdirSync(OUT + '/' + c.key, { recursive: true });
     let files = 0;
     for (let s = 0; s < w.length; s += cfg.chunk) {
       const part = w.slice(s, s + cfg.chunk), cs = part.map(x => iv(x.c));
@@ -73,7 +90,7 @@ if (mode === 'build') {
         h: part.map((x, i) => Math.max(0, iv(x.h) - cs[i])),
         l: part.map((x, i) => Math.max(0, cs[i] - iv(x.l)))
       };
-      fs.writeFileSync(`assets/coin/${c.key}/${files}.json`, JSON.stringify(out));
+      fs.writeFileSync(`${OUT}/${c.key}/${files}.json`, JSON.stringify(out));
       files++;
     }
     // 每分鐘（2026-11-27 使用者要每分鐘跳一次）：跟 15 分鐘同一個縮放（同一個 p0），從 15 分鐘第一根的時間開始對齊，15 根 1 分鐘＝1 根 15 分鐘。
@@ -85,6 +102,7 @@ if (mode === 'build') {
       if (j0 < 0 || d1[j0].t !== w[0].t) throw new Error(c.sym + ' 1 分鐘對不上 15 分鐘的起點');
       const w1 = d1.slice(j0, j0 + w.length * 15);
       n1 = w1.length;
+      swap(w1, 'fine1m', 60000);
       if (n1 < w.length * 15) console.log(`${c.sym} 1 分鐘只有 ${n1} 根（要 ${w.length * 15}）`);
       // 檢查：每 15 根的最後一根收盤＝15 分鐘那根的收盤（抽查）
       let bad = 0; for (let i = 0; i < w.length && i * 15 + 14 < n1; i += 97) if (Math.abs(w1[i * 15 + 14].c - w[i].c) > 1e-12) bad++;
@@ -92,7 +110,7 @@ if (mode === 'build') {
       for (let s = 0; s < n1; s += cfg.chunk1) {
         const part = w1.slice(s, s + cfg.chunk1), cs = part.map(x => iv(x.c));
         const out = { c: cs.map((v, i) => i ? v - cs[i - 1] : v), h: part.map((x, i) => Math.max(0, iv(x.h) - cs[i])), l: part.map((x, i) => Math.max(0, cs[i] - iv(x.l))) };
-        fs.writeFileSync(`assets/coin/${c.key}/m${files1}.json`, JSON.stringify(out));
+        fs.writeFileSync(`${OUT}/${c.key}/m${files1}.json`, JSON.stringify(out));
         files1++;
       }
     }
@@ -100,7 +118,7 @@ if (mode === 'build') {
     meta.coins.push({ key: c.key, base: c.base, digits: c.digits, pre: c.pre * DAY, n: w.length, files, pre1: c.pre * DAY * 15, n1, files1 });
     console.log(`${c.key} ← ${c.sym}：${w.length} 根、${files} 個檔、1 分鐘 ${n1} 根 ${files1} 個檔；起點後 3 年 ${cl[cl.length - 1].toFixed(2)} 倍，最低 ${Math.min(...cl).toFixed(2)}、最高 ${Math.max(...cl).toFixed(2)}`);
   }
-  fs.writeFileSync('assets/coin/meta.json', JSON.stringify(meta, null, 1));
-  console.log('總大小', Number(require_size('assets/coin') / 1024).toFixed(0), 'KB');
+  fs.writeFileSync(OUT + '/meta.json', JSON.stringify(meta, null, 1));
+  console.log('總大小', Number(require_size(OUT) / 1024).toFixed(0), 'KB');
 }
 function require_size(dir) { let s = 0; for (const f of fs.readdirSync(dir, { withFileTypes: true })) s += f.isDirectory() ? require_size(dir + '/' + f.name) : fs.statSync(dir + '/' + f.name).size; return s; }
