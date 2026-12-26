@@ -151,13 +151,14 @@
     // 情人節（v：正面、背面各坐多深；own：正面也要問扶手、桌子有沒有擋在人前面；pop：位子在桌子後面，用滑的會穿過桌子，走到開口就直接坐下、站起來也直接回開口）
     valentine7: { u: [.5], d: 1, face: 1, v: [.85, .55] }, valentine2: { u: [1.05, 2.08, 3.1], d: 2, own: 1, v: [1.72, 1.5] }, valentine1: { u: [1.4, 2.6], d: 2.9, own: 1, pop: 1, v: [1.3, 1.25] },
     // to：椅子面向 +u（雙人套餐，左邊那張空的；右邊那張放著外套和包包，不坐）；u 是 [正面, 背面]；ent：從哪幾格走進去；flip：直放時反過來朝看得到的那邊（長椅）
-    valentine5: { u: [[.7, .5]], d: 1, own: 1, pop: 1, to: 1, v: [1, 1], ent: [[.5, 2.5], [.5, -.5]] }, valentine20: { u: [.52, 1.5], d: 1, own: 1, flip: 1, v: [.8, .8] } };
+    valentine5: { u: [[.7, .5]], d: 1, own: 1, pop: 1, to: 1, v: [1, 1], ent: [[.5, 2.5], [.5, -.5]] }, valentine20: { u: [.52, 1.5], d: 1, own: 1, flip: 1, v: [.8, .8] },
+    bo9: { u: [1], d: 2, face: 1, own: 1, tuck: 1, v: [1.36, 1.36] } };   // tuck：棉被堡壘（2026-12-26），坐在地上、抱著膝蓋
   // 能睡的：頭在哪（u, v, z）、床面多高 bz；q：床上沒有被子的，自己帶一條薄被；l：床短的，身體畫短一點。上下舖、閣樓床、吊床、掛蚊帳的竹床不睡
   const BEDS = { bed1: [.95, .85, 13], bed2: [2.05, .85, 13], nd1: [2.05, .85, 13], bf13: [2.05, .85, 13], bed3: [2.8, .85, 13], bed8: [2.8, .85, 13], bed9: [2.8, 1, 13], bed10: [2.6, 1.2, 13, 10.8, null, 27], bed11: [2.8, 1, 18, 16], bed5: [1, .7, 5.4], lj1: [1, .85, 12, 9, '#8fb0c4'] };
   // 能澆的：low 矮的站在後面澆；高的站在前面，不然葉子會把水壺擋掉。2：兩格寬
   const PLANTS = { plant1: 'low', plant4: 'low', plant2: 1, plant8: 1, ot9: 1, ot10: 1, bf6: 1, zhongqiu9: 1, plant3: 2, plant5: 2, plant6: 2, plant10: 2 };
   function seatsOf(t) { const S = SEATS[t.key]; if (!S) return []; const tf = tfOf(t), rot = rotOf(t), flip = !!S.flip && !!(rot & 1) || !!S.flat && ROT_DIR[rot] > 1, dir = (ROT_DIR[rot] + (S.desk || flip ? 2 : 0) + (S.to || 0)) % 4, front = dir < 2, f = X.FURN[t.key], fv = q => flip ? f.h - q : q; if (S.face && !front) return [];   // flat：圓凳沒有正反面，一律面向看得到的那一側；face：椅背太高，背對鏡頭整個人都看不到，不坐
-    return S.u.map((u0, n) => { const u = Array.isArray(u0) ? u0[front ? 0 : 1] : u0, v = fv(S.v ? S.v[front ? 0 : 1] : S.d + (front ? .08 : -.45)), [i, j] = tf(u, v); return { id: t.id + ':s' + n, fid: t.id, kind: 'seat', one: S.desk || S.d === 1, u, v, i, j, dir, own: S.desk || S.own || !front, pop: S.pop, foot: [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].map(([a, b]) => cell([i + a, j + b])), ent: S.desk ? [[u, f.h + .5], [-.5, 1.5], [f.w + .5, 1.5]].map(q => cell(tf(...q))) : S.ent ? S.ent.map(q => cell(tf(...q))) : [cell(tf(u, fv(S.d + .5)))] }; }); }
+    return S.u.map((u0, n) => { const u = Array.isArray(u0) ? u0[front ? 0 : 1] : u0, v = fv(S.v ? S.v[front ? 0 : 1] : S.d + (front ? .08 : -.45)), [i, j] = tf(u, v); return { id: t.id + ':s' + n, fid: t.id, kind: 'seat', one: S.desk || S.d === 1, u, v, i, j, dir, own: S.desk || S.own || !front, pop: S.pop, tuck: S.tuck, foot: [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].map(([a, b]) => cell([i + a, j + b])), ent: S.desk ? [[u, f.h + .5], [-.5, 1.5], [f.w + .5, 1.5]].map(q => cell(tf(...q))) : S.ent ? S.ent.map(q => cell(tf(...q))) : [cell(tf(u, fv(S.d + .5)))] }; }); }
   // 兩個人一起坐：[左, 右]，中間留一個人的手臂寬，不貼在一起
   const PAIRS = { sofa3: [.75, 2.25], nd2: [.75, 2.25], cd2: [.75, 2.25], qixi19: [.75, 2.25], sofa4: [1.5, 3.2], sofa5: [1.2, 2.6], sofa10: [1.05, 2.95], bf1: [1.05, 2.95], valentine2: [1.05, 3.1], valentine1: [[1.05, 2.1], [2.95, 2.1]] };   // 半圓卡座：一人坐一邊，中間隔著小圓桌（[u, v]）
   function pairOf(t) { const P = PAIRS[t.key]; if (!P) return []; const L = seatsOf(t); if (!L.length) return []; const tf = tfOf(t), S = SEATS[t.key]; return P.map((q, n) => { const s = L[0], [u, v] = Array.isArray(q) ? q : [q, s.v], [i, j] = tf(u, v); return Object.assign({}, s, { id: t.id + ':p' + n, u, v, i, j, own: s.own || t.key === 'sofa5', foot: [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].map(([a, b]) => cell([i + a, j + b])), ent: [cell(tf(u, S.d + .5))] }); }); }
@@ -282,6 +283,7 @@
     if (tapped && o.dir > 1) o.dir = o.dir === 2 ? 1 : 0;
     if (a) { let f = A.actF(a, T, w.calm);  if (f != null) { o.act = a; o.f = f; } }   // 揮完、伸完手就放下
     if (w.bed) { o.act = 'sleep'; o.f = A.actF('sleep', w.T, w.calm); o.q = w.bed.q; o.l = w.bed.l; o.wear = sleepWear(w.items, w.wear); }
+    if (w.seat && w.seat.tuck && w.sit) { o.act = 'tuck'; o.f = !w.calm && w.T % 5 > 4.2 ? 1 : 0; o.sit = false; o.look = 0; o.h = 0; }   // 棉被堡壘：裡面太矮，不管在做什麼都縮著腳
     if (w.seat && w.seat.one) o.bagLow = 1;   // 單人椅旁邊沒有椅面：放身旁的包包改放腳邊，不要浮在空中
     const own = w.seat || w.bed; if (own && own.own) o.fk = own.id; if (own) o.fid = own.fid;
     if (!w.calm) { if (w.bed) { const c = w.T % 2.7, [sx, ox] = [[8, 2], [-12, -2], [-11, -2], [8, 2]][w.bed.dir]; [c, c - .7].forEach((q, n) => { if (q >= 0 && q < 2.1) o.zz.push([sx + Math.round(q * ox) - n, -14 - Math.floor(q * 6)]); }); } else if (o.act === 'yawn' && T > .7) o.zz.push([5, -38 - Math.floor((T - .7) * 5)]); }
