@@ -14,6 +14,21 @@ for SYM in BTCUSDT ETHUSDT DOGEUSDT SOLUSDT PEPEUSDT; do
   done
   echo "$SYM 15 分鐘：$(ls raw/$SYM | wc -l) 個月"
 done
+# 雞塊幣的細價格（2026-12-26）：現貨 PEPE 一跳就 0.77%，改用期貨 1000PEPEUSDT（一樣的走勢、跳動細很多）。抓到 fine/（15 分鐘）和 fine1m/（1 分鐘），process.mjs 從 windows.json 的 fine.from 開始用它
+if [ -f tools/coin/windows.json ]; then
+  node -e '
+    const c = require("./tools/coin/windows.json");
+    for (const x of c.coins.filter(x => x.fine)) {
+      const a = new Date(Date.parse(x.start + "T00:00:00Z")), b = new Date(a.getTime() + (x.years * 365.25 + 31) * 864e5);
+      for (let d = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), 1)); d <= b; d.setUTCMonth(d.getUTCMonth() + 1)) console.log(x.fine.sym, d.toISOString().slice(0, 7));
+    }' | while read SYM YM; do
+    for I in 15m:fine 1m:fine1m; do
+      F=$SYM-${I%%:*}-$YM; mkdir -p ${I##*:}/$SYM
+      curl -sf -o /tmp/$F.zip "https://data.binance.vision/data/futures/um/monthly/klines/$SYM/${I%%:*}/$F.zip" && unzip -oq /tmp/$F.zip -d ${I##*:}/$SYM && rm /tmp/$F.zip || echo "$F 沒有"
+    done
+  done
+  for D in fine/* fine1m/*; do echo "$D：$(ls $D | wc -l) 個月"; done
+fi
 # 1 分鐘：每一檔從（起點 − pre 天）到（起點 ＋ years 年 ＋ 1 個月）
 if [ -f tools/coin/windows.json ]; then
   node -e '
