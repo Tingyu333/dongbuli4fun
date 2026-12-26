@@ -699,6 +699,7 @@
     hm1: { name: '滾筒洗衣機', cat: '家電', set3: 1, tier: '高級', note: '圓窗裡的衣服會一直轉。放進去一雙襪子，出來一隻，另一隻從來沒有交代', w: 1, h: 1, kind: 'four', price: 5800, colors: [{ n: '白', sw: '#f1efea' },{ n: '霧灰', sw: '#aeb4b8' },{ n: '薄荷', sw: '#a5cbb8' }] },
     hm2: { name: '直立洗衣機', cat: '家電', set3: 1, tier: '平價', note: '上掀透明蓋，看得到水在轉。脫水的時候會自己走路，所以腳下墊了一塊摺起來的紙板', w: 1, h: 1, kind: 'four', price: 2200, colors: [{ n: '白', sw: '#f1efea' },{ n: '淺藍', sw: '#a4c0d6' },{ n: '奶油黃', sw: '#ecd9a0' }] },
     hm3: { name: '洗衣機疊烘衣機', cat: '家電', set3: 1, tier: '高級', note: '下面洗、上面烘，兩個圓窗轉的方向不一樣。剛烘好的毛巾要先抱一下再摺，這是規定', w: 1, h: 1, kind: 'four', price: 9800, colors: [{ n: '白', sw: '#f1efea' },{ n: '石墨灰', sw: '#7e868c' },{ n: '奶茶', sw: '#d0b79c' }] },
+    hm4: { name: '洗衣水槽台', cat: '家電', set3: 1, tier: '高級', note: '深水槽、洗衣板、一塊用到很薄的肥皂。寫著「手洗」的那幾件都在旁邊排隊，等有空的那一天', w: 2, h: 1, kind: 'four', price: 5200, colors: [{ n: '原木', sw: '#b98555' },{ n: '灰藍', sw: '#8298ac' },{ n: '鼠尾草綠', sw: '#93a88a' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
