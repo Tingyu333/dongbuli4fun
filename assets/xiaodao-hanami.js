@@ -280,7 +280,7 @@
     function draw() { if (dead || !B) return; const x0 = clamp(Math.floor(sx), 0, Math.max(0, W - Math.ceil(vw) - 1)); lx.setTransform(1, 0, 0, 1, -x0, -vy); paint(lx, B, state({ x0, x1: Math.min(W, x0 + low.width) })); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(low, 0, 0, low.width, low.height, -Math.round((sx - x0) * sc), 0, low.width * sc, low.height * sc); dirty = false; place(); }
     const live = () => !dead && !paused && seen && !document.hidden && !!B, busy = () => mode === 'walk' || down || Math.hypot(...w) > 14 || L.some(a => a.sh != null) || petals.some(p => p.drag);
     function frame(now) { raf = 0; if (!live()) return; const dt = Math.min(calm ? .3 : .1, (now - last) / 1000 || 0); last = now; step(dt); if (!calm || dirty) draw(); loop(); }
-    function loop() { if (timer || raf || !live()) return; timer = setTimeout(() => { timer = 0; if (live()) raf = requestAnimationFrame(frame); }, calm ? 260 : busy() ? 42 : 66); }
+    function loop() { if (timer || raf || !live()) return; timer = setTimeout(() => { timer = 0; if (live()) raf = requestAnimationFrame(frame); }, calm ? 260 : busy() ? 50 : 72); }
     function wake() { if (dead) return; last = performance.now(); if (live()) { draw(); loop(); } }
 
     // ---------- 摸 ----------
