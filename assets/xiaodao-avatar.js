@@ -841,7 +841,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       hand2(-10, (lv ? 2 : 1) + bk); if (!lv) { const L = front ? 9 : 7; for (let v = 0; v < L; v++) [[-15, 0], [-13, 1], [-14, 2]].forEach(([a, s]) => { if ((v + s * 2 + (f === 2 ? 1 : 0)) % 3 === 0) { glow(a, 8 + v + bk, v % 2 ? '#d6f0fa' : '#8fcbec'); } }); } }
     if (act === 'tuck' || act === 'ftea') tuck();
     if (act === 'pet') kneel();
-    { const P = [root.XiaodaoPose, root.XiaodaoBeach, root.XiaodaoGuest].find(q => q && q.ACT[act]); if (P) P.ACT[act]({ o, f, X, Y, at, set, arm, prop, shut, nod, kneel, glow, drop, HANDC, HEAD, front, flip, near, far, plush, cells, key, ty, late, C, K, skin, who, info, sit, sh: (c, k) => sh(c && c[0] === '~' ? veil(c, skin) : c, k), mix, lum, SKINC, SKIND, hairOf, SLP, SOCK, NONE, CX, H, T0, T1, L0, LN, PW, SW, HW, setD: v => { D = v; } }); }   // 合照、海邊的姿勢（assets/xiaodao-pose.js、xiaodao-beach.js，用到才載）
+    { const P = [root.XiaodaoPose, root.XiaodaoBeach, root.XiaodaoBlackout, root.XiaodaoFamily, root.XiaodaoGuest].find(q => q && q.ACT[act]); if (P) P.ACT[act]({ o, f, X, Y, at, set, arm, prop, shut, nod, kneel, glow, drop, HANDC, HEAD, front, flip, near, far, plush, cells, key, ty, late, C, K, skin, who, info, sit, sh: (c, k) => sh(c && c[0] === '~' ? veil(c, skin) : c, k), mix, lum, SKINC, SKIND, hairOf, SLP, SOCK, NONE, CX, H, T0, T1, L0, LN, PW, SW, HW, setD: v => { D = v; } }); }   // 合照、海邊、停電、作客的姿勢（assets/xiaodao-pose.js、xiaodao-beach.js，用到才載）
     if (act === 'sleep') lie();
 
     // 縮著腳坐在地上（棉被堡壘，2026-12-26）：上半身整塊往下十一顆，兩個膝蓋立在前面、兩手抱著小腿；穿裙子、短褲的蓋一條小毯子，只露出腳

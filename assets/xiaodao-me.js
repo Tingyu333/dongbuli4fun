@@ -238,14 +238,16 @@
     if (w.day) return root.XiaodaoCatday.me(w, rnd);   // 貓當家（2026-12-26）：那天小人睡窩
     if (w.duo && w.duo.co && w.duo.co.decide(w, rnd)) return;   // 來坐啦（2026-12-26，xiaodao-guest.js）：被叫去坐、去摸、島主在倒茶
     if (w.duo && duoHold(w, rnd)) return;
-    const R = reach(w), env = envOf(w, R), o = duoCalm(w, w.duo && duoNext(w, env, R, rnd) || next(w.st, env, rnd), rnd);
-    if (w.seat && !o.sit) { w.todo = Object.assign({ up: 1 }, o); w.st.going = !!(o.to || !o.act); w.sit = false; w.act = ''; glide(w, w.base[0] + .5, w.base[1] + .5); return; }   // 站起來再做
+    const R = reach(w), env = envOf(w, R), wt = w.want && env.seats.find(q => q.fid === w.want.fid); if (wt || w.want && w.ph > w.want.end) w.want = null; const o = wt ? { act: 'tea', sit: 1, secs: 40, to: wt } : duoCalm(w, w.duo && duoNext(w, env, R, rnd) || next(w.st, env, rnd), rnd);
+    if (w.seat && (!o.sit || wt)) { w.todo = Object.assign({ up: 1 }, o); w.st.going = !!(o.to || !o.act); w.sit = false; w.act = ''; glide(w, w.base[0] + .5, w.base[1] + .5); return; }   // 站起來再做
     if (w.bed && o.act !== 'sleep') { const c = w.bed.ent.find(e => w.free(...e) && mine(w, ck(...e))); if (!c) { w.st.act = 'sleep'; w.st.bed = w.bed; w.secs = 2; w.T = 0; return; }   // 床邊都站了人：再躺一下
       w.bed = null; w.z = 0; w.base = c; center(w); w.st.bed = null; act(w, o); return; }
     if (w.bed) { w.act = 'sleep'; w.secs = o.secs; w.T = 0; return; }   // 接著睡
     if (w.seat) { act(w, o); return; }   // 接著坐
     go(w, o, R, rnd);
   }
+  // 請他去坐那一件（停電時點棉被堡壘，2026-12-26）：坐得到才回 true；已經坐著就不動
+  function goSit(w, fid) { if (w.seat && w.seat.fid === fid && w.sit) return false; if (w.guest || w.bed || w.mv || !w.S.seats.some(q => q.fid === fid)) return false; const R = reach(w); if (!envOf(w, R).seats.some(q => q.fid === fid)) return false; w.want = { fid, end: w.ph + 20 }; w.st.act = 'tea'; if (w.path.length) { w.path = w.path.slice(0, 1); w.todo = null; w.st.going = false; } w.T = 0; w.secs = 0; return true; }
   function go(w, o, R, rnd) {
     if (o.to) { const s = o.to.spots ? o.to.spots[Math.min(o.to.spots.length - 1, Math.floor(rnd() * o.to.spots.length))] : o.to; const c = near(R, s.ent); if (!c) { w.todo = o; return fail(w); }
       w.todo = Object.assign({}, o, { spot: s, end: c }); w.st.going = true; setPath(w, pathOf(R, c)); w.act = ''; w.tries = 0; if (!w.path.length) arrive(w); return; }
@@ -422,5 +424,5 @@
   const wrap = t => { const b = q => `<span style="display:inline-block">${q}</span>`; return t.split('|').map(p => b((p.match(/[^，。]+[，。]*/g) || [p]).map(b).join(''))).join(''); };
 
   const kit = { ck, mine, reach, near, pathOf, send, glide, center, over, freeFor, chatSpots, speak, line, petOk, petSpot, act, seatsOf, pairOf, fail, claim };   // 給 xiaodao-guest.js 用
-  root.XiaodaoMe = { kit, CNY, cnyDay, cnyOf, gongDay, visitors, hostRoom, GUEST, TALKS, PAIRS, wrap, SAY, SLEEP, PAJAMA, SEATS, BEDS, PLANTS, enter, next, tap, line, linesOf, mirror, canSleep, sleepWear, hourOf, rich, hatted, spotsOf, fronts, walker, leave, petH, tick, frameOf, talk, face };
+  root.XiaodaoMe = { kit, goSit, CNY, cnyDay, cnyOf, gongDay, visitors, hostRoom, GUEST, TALKS, PAIRS, wrap, SAY, SLEEP, PAJAMA, SEATS, BEDS, PLANTS, enter, next, tap, line, linesOf, mirror, canSleep, sleepWear, hourOf, rich, hatted, spotsOf, fronts, walker, leave, petH, tick, frameOf, talk, face };
 })(typeof window !== 'undefined' ? window : globalThis);
