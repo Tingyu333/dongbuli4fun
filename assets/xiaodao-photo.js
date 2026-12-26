@@ -1,7 +1,7 @@
 // 我的小島：合照（2026-12-26，開關 PHOTO_ON）。按相機才載；姿勢在 xiaodao-pose.js，畫小人在 xiaodao-avatar.js
 //   照片只存在玩家自己的手機：不上傳、不存檔、不碰錢。存圖一律走 SaveImg（LINE 裡會放大讓人長按）
 //   XiaodaoPhoto.open(host)。host：{ kind 'room'／'door', people: [{ who, wear, name }]（自己排第一個；沒照過鏡子就沒有自己）, nome 還沒照過鏡子, mirror() 去照鏡子（朋友家沒有）, scene() 回要拍的畫面, place 島名, visit 在朋友家（照片下面印入鏡的人的名字）, night, calm, now(), toast, closed() }
-//     weekly() 有給的話，快門旁邊多一顆「上封面」（島主週刊，2026-12-26）
+//     weekly() 有給的話，快門旁邊多一顆「登上週刊」（島主週刊，2026-12-26）
 //     scene()（屋裡）：{ cv, A 走動那一層, free(x, y), w, h, at 人原本站哪, stairs 樓梯佔的 [x, y, 寬, 高] }；（家門口、海邊）：{ cv, foot 站的地方, move(x, y) 點這裡可以站到哪、person(…) 自己畫小人（海邊用，顏色跟著黃昏、晚上） }，都是一倍，放大在這裡做
 (function (root) {
   'use strict';
@@ -45,7 +45,8 @@
 #photo .go{display:block;margin:2px auto 0;width:64px;height:64px;border-radius:50%;border:4px solid #efe4cf;background:#b33a2f;box-shadow:inset 0 0 0 3px #2c241e;color:transparent;font-size:0}
 #photo .go:disabled{opacity:.45}
 #photo .gw{position:relative}
-#photo .wk{position:absolute;right:14px;top:50%;transform:translateY(-50%);min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(239,228,207,.4);background:transparent;color:#efe4cf;font-size:12.5px;letter-spacing:.08em}
+#photo .wk{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:44px;padding:0 11px;border-radius:999px;border:1px solid rgba(239,228,207,.4);background:transparent;color:#efe4cf;font-size:12.5px;letter-spacing:.04em;white-space:nowrap}
+#photo .wk svg{width:13.5px;height:16.5px}
 #photo .wd{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;touch-action:pan-x;scrollbar-width:none}#photo .wd::-webkit-scrollbar{display:none}
 #photo .wd button{flex:none;height:36px;white-space:nowrap;padding:0 11px;border-radius:999px;border:1px solid rgba(239,228,207,.3);background:transparent;color:#efe4cf;font:13px ${SE};letter-spacing:.03em}
 #photo .wd button.on{background:rgba(239,228,207,.92);color:#2c241e}
@@ -107,7 +108,7 @@
     // ---------- 畫面 ----------
     box.id = 'photo'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '合照');
     box.innerHTML = `<div class="pb"><button type="button" class="pl" data-x>← 不拍了</button><b>合照</b><div class="pz"><button type="button" data-z="-1" aria-label="縮小">－</button><button type="button" data-z="1" aria-label="放大">＋</button></div></div><div class="ps"><div class="pf"><div class="pw"></div><div class="pc" aria-live="assertive"></div></div></div>
-<div data-a><p class="ph"></p><div class="pt"></div><div class="pr"></div><div class="gw"><button type="button" class="go" aria-label="拍照">拍照</button>${host.weekly ? '<button type="button" class="wk">上封面</button>' : ''}</div></div><div data-b hidden><div class="wd"></div><div class="pe"><button type="button" data-re>重拍</button><button type="button" class="main" data-sv></button></div></div>`;
+<div data-a><p class="ph"></p><div class="pt"></div><div class="pr"></div><div class="gw"><button type="button" class="go" aria-label="拍照">拍照</button>${host.weekly ? '<button type="button" class="wk"><svg viewBox="0 0 9 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#efe4cf" d="M0 0h9v11H0z"/><path fill="#b33a2f" d="M1 1h7v2H1z"/><path fill="#5a7f96" d="M3 5h3v2H3zM2 7h5v3H2z"/><path fill="#c9b9a0" d="M8 1h1v10H8z"/></svg>登上週刊</button>' : ''}</div></div><div data-b hidden><div class="wd"></div><div class="pe"><button type="button" data-re>重拍</button><button type="button" class="main" data-sv></button></div></div>`;
     const $ = q => box.querySelector(q), pf = $('.pf'), stage = $('.ps'); pf.insertBefore(pcv, pf.firstChild); document.body.appendChild(box); U = { back: e => back(e) };
     const S9 = root.SaveImg; $('[data-sv]').textContent = !S9 ? '存照片' : S9.inApp ? '存照片' : navigator.canShare ? '分享照片' : '下載照片';
     const size = () => { const r = stage.getBoundingClientRect(), h = Math.max(160, r.height - 12), w = Math.min(h * OW / OH, r.width - 28); pf.style.width = w + 'px'; pf.style.height = w * OH / OW + 'px'; }, ro = new ResizeObserver(size); ro.observe(stage);

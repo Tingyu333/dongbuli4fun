@@ -1,4 +1,4 @@
-// 我的小島：島主週刊（2026-12-26，開關 WEEKLY_ON，還沒上線）。從合照裡按「上封面」進來，用到才載；畫小人 xiaodao-avatar.js、姿勢 xiaodao-pose.js、寵物 xiaodao-pets.js
+// 我的小島：島主週刊（2026-12-26，開關 WEEKLY_ON，還沒上線）。從合照裡按「登上週刊」進來，用到才載；畫小人 xiaodao-avatar.js、姿勢 xiaodao-pose.js、寵物 xiaodao-pets.js
 //   六本假雜誌，封面是玩家自己的小人、家裡、寵物，標題照有的東西挑。一週一期（台灣時間禮拜一換），同一座島同一週永遠一樣：照順序輪，不是抽的
 //   純畫面：不上傳、不存檔、不碰錢。存圖走 SaveImg。標題都在 LINES，要改字改這裡
 //   規矩：只拿自己的東西開玩笑。不寫錢包多少、感情、身材長相、別的玩家、前夫、真的新聞；刊名、版型不能像真的雜誌。玩家不分他她，一律寫「島主」
@@ -26,30 +26,30 @@
       ['a3', null, '凌晨三點，冰箱門開了', '本人說只是看一下。看了四次'],
       ['a4', null, '沙灘出現神祕腳印', '量過了，是島主自己的拖鞋'],
       ['a5', null, '垃圾車來了，島主沒有下樓', '人在窗邊看著它開走'],
-      ['a6', null, '目擊：同一件睡衣，連續三天', '本人表示有換，換成另一面朝外'],
+      ['a6', null, '目擊：島主出門，又走回來', '看瓦斯有沒有關。有關。看了兩次'],
       ['a7', F => F.cat('雇員') > 0, '家裡有人一直走來走去', '請來幫忙的。椅子拉好了，也都不坐'],
-      ['a8', F => F.lv('garage') > 0, '車庫半夜傳出引擎聲', '沒有要出門，只是想聽收音機'],
+      ['a8', F => F.lv('garage') > 0, '車庫半夜傳出引擎聲', '人坐在車上，把那首歌聽完才下來'],
       ['a9', F => F.lv('launchpad') > 0, '火箭準備好了，島主遲遲不出發', '要等天氣，也要等衣服曬乾'],
       ['a10', F => F.lv('airfield') > 0, '直升機降落，全島出來看', '送來一箱衛生紙'],
       ['a11', F => F.n('ent1') > 0, '客廳那台夾娃娃機，夾了一整晚', '娃娃還在裡面，跟昨天同一隻'],
       ['a12', F => F.n('ent6', 'weiya7') > 0, '深夜歌聲不斷，聽過的人說話了', '「每一首都有唱完，這點很厲害」'],
       ['a13', F => F.rooms >= 8, '有人在自己家裡迷路', '要去廁所，先走到了書房'],
-      ['a14', F => F.n('bf9') > 0, '純金馬桶曝光，島主只說一句話', '「冬天坐下去很冰」'],
-      ['a15', F => !F.furn, '島主家裡被搬空？', '沒有，是還沒買'],
+      ['a14', F => F.n('bf9') > 0, '純金馬桶曝光，島主只說一句話', '「請隨手關門」'],
+      ['a15', F => !F.furn, '島主家裡被搬空？', '家具還在路上。路有點遠'],
       ['a16', F => !F.who, '封面人物身分不明', '本刊寄了一面鏡子過去，還沒有人照'],
-      ['a17', F => F.lv('dock') > 0, '碼頭燈亮整夜，有人在等船', '不是等船，是在等魚'],
+      ['a17', F => F.lv('dock') > 0, '碼頭燈亮整夜，有人在等船', '船沒有來，魚來了兩次'],
     ],
     home: [
-      ['b1', F => !F.furn, '極簡生活，做到最底', '什麼都沒有，所以很好整理'],
+      ['b1', F => !F.furn, '極簡生活，做到底了', '什麼都沒有，所以很好整理'],
       ['b2', F => F.furn >= 60, '東西很多的人，怎麼收？', '不收，換一間房間住'],
-      ['b3', F => F.cat('沙發') > 2, F => `${num(F.cat('沙發'))}張沙發，坐了一張`, '其他幾張在放衣服、放包包、放明天要穿的'],
+      ['b3', F => F.cat('沙發') > 2, F => `${num(F.cat('沙發'))}張沙發，坐了一張`, '其他幾張留給客人。客人也坐那一張'],
       ['b4', F => F.n('store3', 'store4', 'store15', 'lb1', 'lb3') > 0, '家裡有書牆的人', '看過的放左邊。左邊是空的'],
-      ['b5', F => F.n('hm9') > 0, '掃地機器人的一天', '卡在同一張椅子底下，八個小時'],
+      ['b5', F => F.n('hm9') > 0, '掃地機器人的一天', '上午繞這塊地毯，下午也是'],
       ['b6', F => F.cat('盆栽') > 2, F => `種了${num(F.cat('盆栽'))}盆的心得`, '長得最好的那盆，是忘記澆水的那盆'],
-      ['b7', null, '收納全公開', '打開櫃子以前，請先退後一步'],
+      ['b7', null, '收納全公開', '收到哪裡去了，本人也在找'],
       ['b8', null, '陽光最好的那個位子', '已經有衣服在坐了'],
       ['b9', null, '客人說「我到樓下了」', '全部推進房間，門關好，深呼吸'],
-      ['b10', null, '一張椅子的三種用法', '坐，放衣服，踩上去換燈泡'],
+      ['b10', null, '一張椅子的三種用法', '坐，踩上去換燈泡，擋住牆上那塊髒的'],
       ['b11', F => F.cat('床') > 1 && F.cat('沙發') > 0, F => `床有${num(F.cat('床'))}張，睡在沙發上`, '走到一半就睏了，沙發比較近'],
       ['b12', F => F.n('bath4', 'bath5') > 0, '家裡最安靜的地方：浴缸', '手機掉進去以後，又更安靜了'],
       ['b13', F => F.cat('掛畫') > 4, '牆上沒有空位了', '有一幅是歪的。大家都看到了，沒有人去扶'],
@@ -61,29 +61,29 @@
       ['c3', F => F.dogs.length, F => `${who(F.dogs, F)}聽到「出去」兩個字`, '其實整句是「我出去倒垃圾」'],
       ['c4', F => F.rabbits.length, F => `${who(F.rabbits, F)}在想什麼？`, '草'],
       ['c5', F => F.pets.length > 1, F => `${num(F.pets.length)}隻都說自己還沒吃飯`, '碗是空的，嘴巴旁邊有渣'],
-      ['c6', F => F.cats.length && F.n('pg1', 'pg7') > 0, '買了貓窩，牠睡紙箱', '窩也沒浪費，拿來放紙箱'],
-      ['c7', null, '叫牠，牠有聽到', '耳朵動了一下，這就是回答'],
+      ['c6', F => F.cats.length && F.n('pg1') > 0 && F.n('pg7') > 0, '買了貓窩，牠睡紙箱', '窩也沒浪費，拿來放紙箱'],
+      ['c7', null, '叫牠，牠有聽到', '耳朵動了一下。今天就到這裡'],
       ['c8', null, '半夜兩點的賽跑', '選手一位，跑道是你的肚子'],
       ['c9', null, '罐頭打開的聲音，傳得多遠？', '實測：隔三個房間、關著門，都聽得到'],
       ['c10', null, '牠盯著牆角看了很久', '牆角沒有東西。我們也跟著看了很久'],
       ['c11', F => !F.pets.length, '沒養寵物的人也能看', '看別人的，不用鏟砂'],
-      ['c12', F => F.n('pet4') > 0, '魚缸前面的下午', '你看魚，魚看你，天就黑了'],
-      ['c13', F => F.cats.length && F.n('pg9') > 0, '推車裡坐的是貓', '走路的那個很喘'],
+      ['c12', F => F.n('pet4') > 0, '魚缸裡到底有幾隻？', '數到一半，牠們換位子了。重數'],
+      ['c13', F => F.cats.length && F.n('pg9') > 0, '推車裡坐的是貓', '路人彎下來看寶寶，看到鬍鬚'],
       ['c14', F => F.dogs.length && F.cats.length, '貓跟狗，誰是老大？', '問了狗，狗看向貓'],
     ],
     fashion: [
       ['d1', F => F.who && F.cloth < 2, '一套衣服，走遍全島', '第二套還沒買'],
-      ['d2', F => F.cloth >= 15, F => `衣服${F.cloth}件，沒有一件能穿`, '最後穿了最上面那件'],
+      ['d2', F => F.cloth >= 15, F => `衣服${F.cloth}件，還是不知道穿什麼`, '最後穿了最上面那件'],
       ['d3', F => F.plush, '布偶裝，正式場合怎麼穿', '目前還沒遇到那種場合'],
       ['d4', null, '睡衣穿出門的勇氣', '只走到信箱，遇到了三個人'],
       ['d5', null, '今年流行：少一隻襪子', '明年應該也是'],
       ['d6', null, '視訊穿搭，上半身就夠了', '請不要站起來'],
-      ['d7', null, '顏色怎麼配才安全', '關燈以後都很配'],
+      ['d7', null, '顏色怎麼配才安全', '全部穿黑的，黑得也不一樣'],
       ['d8', F => F.wear, '封面這一身哪裡買的？', F => `${F.wear}。自己買的，沒有贊助`],
       ['d9', F => F.acc > 2, F => `身上掛了${num(F.acc)}樣配件`, '走路有聲音，貓先跑了'],
       ['d10', F => F.n('cl2', 'store9') > 0, '鞋櫃打開來看', '出門穿的，還是門口那雙拖鞋'],
-      ['d11', F => F.n('store1', 'store2', 'rk6', 'ws1') > 1, F => `衣櫃買了${num(F.n('store1', 'store2', 'rk6', 'ws1'))}座`, '衣服都在椅子上'],
-      ['d12', F => F.n('hm6', 'hm18') > 0, '晾著的，就是明天要穿的', '省掉收衣服、摺衣服、找衣服'],
+      ['d11', F => F.n('store1', 'store2', 'rk6', 'ws1') > 1, F => `衣櫃買了${num(F.n('store1', 'store2', 'rk6', 'ws1'))}座`, '要穿的那件，永遠在另外一座'],
+      ['d12', F => F.n('hm6', 'hm18') > 0, '明天要穿的，還在滴水', '已經對著它吹了兩次電風扇'],
       ['d13', F => !F.who, '神祕模特兒，不肯露臉', '連鏡子都還沒照過'],
     ],
     food: [
@@ -94,8 +94,8 @@
       ['e5', F => F.n('kitchen4', 'kitchen5') > 0, '打開島主的冰箱', '三罐醬料、半顆洋蔥、一個不敢打開的盒子'],
       ['e6', F => F.n('kitchen4', 'kitchen5') > 1, F => `${num(F.n('kitchen4', 'kitchen5'))}台冰箱，沒東西吃`, '第二台的答案跟第一台一樣'],
       ['e7', F => !F.cat('廚房'), '沒有廚房的料理課', '第一步打電話，第二步去門口等'],
-      ['e8', F => F.n('kitchen8') > 0, '烤箱終於派上用場', '拿來放鍋子，剛好放得下'],
-      ['e9', F => F.n('kitchen6') > 0, '自己沖的咖啡，一杯四十分鐘', '找濾紙花了三十五分鐘'],
+      ['e8', F => F.n('kitchen8') > 0, '烤箱終於派上用場', '餅乾烤好了。形狀請不要問'],
+      ['e9', F => F.n('kitchen6') > 0, '自己沖的咖啡，一杯四十分鐘', '喝的時候已經涼了，還是說好喝'],
       ['e10', F => F.n('old3') > 0, '電鍋跳起來的那一刻', '家裡最準時的就是它'],
       ['e11', F => F.n('ot12', 'zhongqiu2', 'zhongqiu3') > 0, '烤肉的人，都沒吃到', '有吃到一片，焦的'],
       ['e12', F => F.n('table8', 'table14', 'bq1', 'bf11') > 0, '長桌的坐法', '坐中間，菜看起來比較多'],
@@ -104,14 +104,14 @@
     ],
     money: [
       ['f1', null, '專家：今天不適合做決定', '午餐吃什麼，明天再談'],
-      ['f2', null, '長期持有，考驗耐心', '那台跑步機已經放三年了'],
+      ['f2', null, '長期持有，考驗耐心', '冰箱裡那瓶辣醬，跟著搬過兩次家'],
       ['f3', null, '雞蛋不要放在同一個籃子', '放冰箱，門邊那一排'],
       ['f4', null, '午睡的代價，算給你看', '晚上睡不著'],
       ['f5', null, '排隊半小時，值得嗎？', '排到了才想起來要買什麼'],
       ['f6', F => F.bought > 0, '島主又買地了，用途曝光', '站在上面看海'],
-      ['f7', F => F.lv('garage') > 2, '車庫比客廳大，合理嗎？', '合理，車子不會亂丟襪子'],
+      ['f7', F => F.lv('garage') > 2, '車庫比客廳大，合理嗎？', '合理。車子不會忘記關燈'],
       ['f8', F => F.lv('resort') > 0, '度假村開張，老闆沒放過假', '早上收毛巾，下午收泳圈'],
-      ['f9', F => F.n('cl7', 'bf7') > 0, '保險箱裡到底放什麼？', '備用鑰匙。保險箱的'],
+      ['f9', F => F.n('cl7') > 0, '保險箱裡到底放什麼？', '備用鑰匙。保險箱的'],
       ['f10', F => F.n('bf5') > 0, '招財貓的手，舉了一整年', '本刊只關心會不會痠'],
       ['f11', F => F.furn >= 20, '家具盤點，結果出來了', '比上次多一張椅子，沒有人承認'],
       ['f12', F => F.veh > 2, F => `車船飛機共${num(F.veh)}台，出門用走的`, '找不到鑰匙'],
@@ -124,7 +124,7 @@
   const MAGS = [
     { k: 'gossip', n: '二十七樓週刊', sub: '樓上樓下，都有人在聽', price: '免費，因為沒人買', bar: '刷了不會有反應' },
     { k: 'home', n: '家裡很亂', sub: '拍照的時候有收', price: '借看就好', bar: '這是窗簾，不是條碼' },
-    { k: 'pet', n: '牠不理你', sub: '養了才知道的月薪零元工作', price: '罐頭一個', bar: '貓抓的，刷不過' },
+    { k: 'pet', n: '牠不理你', sub: '叫了也不會來的寵物刊物', price: '罐頭一個', bar: '貓抓的，刷不過' },
     { k: 'fashion', n: '穿錯了', sub: '出門才發現的那種', price: '試穿免費', bar: '洗的時候請翻面' },
     { k: 'food', n: '冰箱剩什麼', sub: '有什麼煮什麼', price: '請自備碗筷', bar: '開封後請趁熱看' },
     { k: 'money', n: '算了', sub: '看完還是不知道怎麼辦的財經刊物', price: '算了，不收', bar: '本刊唯一會漲的是頁數' },
@@ -161,18 +161,18 @@
   // 一段字：回最後一行的底。o：{ x, y 第一行的頂, w 最寬, n 字級, min, rows 最多幾行, f 字型, b 粗細, c 顏色, a 對齊, lh, sk 描邊色, sw, fat 再加粗幾顆 }
   function text(g, t, o) {
     let n = o.n, L; const F = o.f || SA, rows = o.rows || 2, hf = mid(t);
-    if (rows > 1 && hf > 1 && hf < t.length) { font(g, n, o.b || 700, F); if (g.measureText(t).width > o.w) { const m = Math.max(g.measureText(t.slice(0, hf)).width, g.measureText(t.slice(hf)).width), k = Math.floor(n * Math.min(1, o.w / m)); if (k >= n * .72 && k >= (o.min || 30)) n = k; } }   // 字縮一點點就能斷在標點、剛好兩行，那就縮
-    const lone = q => q.length > 1 && q[q.length - 1].length < 3 && n > (o.min || 30) + 2;   // 最後一行只剩一兩個字：再縮一點
-    do { font(g, n, o.b || 700, F); L = wrap(g, t, o.w); if (L.length <= rows && !lone(L)) break; n -= 2; } while (n > (o.min || 30)); if (LOG) LOG.push([t, n, L.length <= rows && Math.max(...L.map(q => g.measureText(q).width)) <= o.w + 1, L.join('／')]);
+    if (rows > 1 && hf > 1 && hf < t.length) { font(g, n, o.b || 700, F); if (g.measureText(t).width > o.w) { const m = Math.max(g.measureText(t.slice(0, hf)).width, g.measureText(t.slice(hf)).width), k = Math.floor(n * Math.min(1, o.w / m)); if (k >= n * .72 && k >= (o.min || 36)) n = k; } }   // 字縮一點點就能斷在標點、剛好兩行，那就縮
+    const lone = q => q.length > 1 && q[q.length - 1].length < 3 && n > (o.min || 36) + 2;   // 最後一行只剩一兩個字：再縮一點
+    do { font(g, n, o.b || 700, F); L = wrap(g, t, o.w); if (L.length <= rows && !lone(L)) break; if (n - 2 < (o.min || 36)) break; n -= 2; } while (true); if (LOG) LOG.push([t, n, L.length <= rows && Math.max(...L.map(q => g.measureText(q).width)) <= o.w + 1, L.join('／')]);
     g.textAlign = o.a || 'left'; g.textBaseline = 'top'; g.lineJoin = 'round'; const lh = n * (o.lh || 1.24);
     if (o.bg) { g.fillStyle = o.bg; L.forEach((s, i) => { const w = g.measureText(s).width, x = o.a === 'center' ? o.x - w / 2 : o.a === 'right' ? o.x - w : o.x; g.fillRect(x - 14, o.y + i * lh - 6, w + 28, lh + 2); }); }
     L.forEach((s, i) => { const y = o.y + i * lh + n * .1; if (o.sk) { g.strokeStyle = o.sk; g.lineWidth = o.sw || 10; g.strokeText(s, o.x, y); } if (o.fat) { g.strokeStyle = o.c; g.lineWidth = o.fat; g.strokeText(s, o.x, y); } g.fillStyle = o.c; g.fillText(s, o.x, y); }); return o.y + L.length * lh; }
-  const block = (g, l, o) => { const y = text(g, l.t, o); return text(g, l.s, Object.assign({}, o, { y: y + (o.gap || 6), n: o.sn || 34, min: 28, b: o.sb || 500, c: o.sc || o.c, rows: 3, fat: 0, lh: 1.32, bg: o.sbg })); };   // 一則：大標＋小字
+  const block = (g, l, o) => { const y = text(g, l.t, o); return text(g, l.s, Object.assign({}, o, { y: y + (o.gap || 6), w: o.w2 || o.w, n: o.sn || 36, min: 36, f: o.sf || o.f, b: o.sb || 500, c: o.sc || o.c, rows: o.sr || 3, fat: 0, lh: 1.3, bg: o.sbg, sk: o.ssk === '' ? null : o.sk })); };   // 一則：大標＋小字。w2 小字最寬、sr 小字最多幾行、sf 小字字型、ssk: '' 小字不描邊
   const space = (g, t, x, y, sp) => { [...t].forEach((c, i) => g.fillText(c, x + i * sp, y)); };
   const cover = (g, cv, fx, fy, k, x, y, w, h) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.imageSmoothingEnabled = false; g.drawImage(cv, Math.round(x + w / 2 - fx * k), Math.round(y + h / 2 - fy * k), cv.width * k, cv.height * k); g.restore(); };
-  function barcode(g, x, y, mag, no, ink = '#1c1c1c', paper = '#ffffff') {   // 假條碼：寬窄照期數和刊名排，下面一句小字
-    g.fillStyle = paper; g.fillRect(x, y, 230, 150); g.fillStyle = ink; let a = x + 18, i = 0; const c = codeN(mag.n) + no * 13; while (a < x + 208) { const w = 2 + (c * (i + 3) % 7 % 4) * 2; if (i % 2 === 0) g.fillRect(a, y + 14, w, i % 10 < 2 ? 88 : 78); a += w + (i % 2 ? 0 : 1); i++; }
-    font(g, 21, 500, SA); g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText(mag.bar, x + 115, y + 110); }
+  function barcode(g, mag, no, ink = '#1c1c1c', paper = '#ffffff') {   // 假條碼，貼在右下角：寬窄照期數和刊名排，下面一句字（長的從逗號或中間拆兩行）
+    font(g, 34, 500, SA); g.textAlign = 'center'; g.textBaseline = 'top'; const w = 276, L = wrap(g, mag.bar, w - 14), h = 122 + L.length * 42, x = W - 30 - w, y = H - 30 - h; g.fillStyle = paper; g.fillRect(x, y, w, h); g.fillStyle = ink; let a = x + 20, i = 0; const c = codeN(mag.n) + no * 13; while (a < x + w - 24) { const q = 2 + (c * (i + 3) % 7 % 4) * 2; if (i % 2 === 0) g.fillRect(a, y + 14, q, i % 10 < 2 ? 96 : 86); a += q + (i % 2 ? 0 : 1); i++; }
+    L.forEach((t, k) => g.fillText(t, x + w / 2, y + 114 + k * 42)); }
   // 封面上的人：沒照過鏡子就是一團影子加問號
   const shadow = px => px.map(([a, b]) => [a, b, '#3b3f4a']);
   function figure(C, act, dir) { const A = root.XiaodaoAvatar, P = root.XiaodaoPose, w = C.h.who || { hs: 'bob', hair: A.HAIRS[0], skin: A.SKINS[0], iris: 'black', eye: 'flat', face: 'f', acc: {} }, wear = C.h.who ? C.h.wear : {}, px = A.pixels(w, wear, act === 'dodge' ? P.duo('snap', w, w)[1][1] : P.opt(act, dir || 0, {}, wear)); return C.h.who ? px : shadow(px); }
@@ -186,63 +186,63 @@
     gossip(g, C) {
       const { L, mag, no, date } = C; g.fillStyle = C.room.bg; g.fillRect(0, 0, W, H); cover(g, C.room.cv, C.room.x, C.room.y, 7, 0, 0, W, H); g.fillStyle = 'rgba(18,24,60,.5)'; g.fillRect(0, 0, W, H);
       g.fillStyle = '#ffdc34'; g.fillRect(0, 0, W, 232); g.fillStyle = '#1d3f94'; g.fillRect(0, 232, W, 54); font(g, 168, 700, SA); g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.fillStyle = g.strokeStyle = '#1d3f94'; g.lineWidth = 7; const t = [...mag.n]; t.forEach((c, i) => { const y = 122 + (i % 2 ? 6 : -4); g.strokeText(c, 32 + i * 170, y); g.fillText(c, 32 + i * 170, y); });
-      font(g, 30, 500, SA); g.fillStyle = '#fff'; g.fillText(`第 ${no} 期・${date}`, 36, 260); g.textAlign = 'right'; g.fillText(`定價：${mag.price}`, W - 36, 260);
+      font(g, 36, 500, SA); g.fillStyle = '#fff'; g.fillText(`第 ${no} 期・${date}`, 36, 260); g.textAlign = 'right'; g.fillText(`定價：${mag.price}`, W - 36, 260);
       const z = 21, px = figure(C, C.h.who ? 'dodge' : 'stand', 0), x = 720, y = 1190; rim(g, px, x, y, z, 12, '#ffffff'); dots(g, px, x, y, z); if (!C.h.who) ask(g, x + 10, y - z * 27, 170);
       g.save(); g.translate(888, 440); g.rotate(.16); g.fillStyle = '#19a56b'; g.beginPath(); for (let i = 0; i < 28; i++) { const r = i % 2 ? 92 : 118, a = i / 28 * Math.PI * 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); font(g, 50, 700, SA); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(C.h.who ? '本人' : '是誰', 0, -26); g.fillText(C.h.who ? '沒說話' : '不知道', 0, 30); g.restore();
       block(g, L[1], { x: 44, y: 330, w: 500, n: 54, c: '#ffdc34', sc: '#ffffff', rows: 2, sk: '#14204a', sw: 10 });
-      block(g, L[2], { x: 44, y: 600, w: 400, n: 48, c: '#ffffff', sc: '#ffe98a', rows: 3, sk: '#14204a', sw: 10 });
-      g.save(); g.translate(40, 1002); g.rotate(-.045); const y2 = text(g, L[0].t, { x: 0, y: 0, w: 960, n: 122, min: 84, rows: 2, c: '#ffdc34', sk: '#14204a', sw: 30, fat: 5, lh: 1.16 }); text(g, L[0].s, { x: 6, y: y2 + 14, w: 716, n: 42, rows: 2, c: '#14204a', b: 700, bg: '#ffffff', lh: 1.3 }); g.restore();
-      barcode(g, W - 266, H - 186, mag, no); },
+      block(g, L[2], { x: 44, y: 610, w: 420, n: 48, c: '#ffffff', sc: '#ffe98a', rows: 3, sk: '#14204a', sw: 10 });
+      g.save(); g.translate(40, 1002); g.rotate(-.045); const y2 = text(g, L[0].t, { x: 0, y: 0, w: 960, n: 122, min: 84, rows: 2, c: '#ffdc34', sk: '#14204a', sw: 30, fat: 5, lh: 1.16 }); text(g, L[0].s, { x: 6, y: y2 + 14, w: 700, n: 42, rows: 2, c: '#14204a', b: 700, bg: '#ffffff', lh: 1.3 }); g.restore();
+      barcode(g, mag, no); },
     // 居家：留很多白，照片一大張，細細的明體；小人在家裡坐著
     home(g, C) {
       const { L, mag, no, date } = C; g.fillStyle = '#f5f0e6'; g.fillRect(0, 0, W, H); font(g, 128, 500, SE); g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#4a5a48'; [...mag.n].forEach((c, i) => g.fillText(c, W / 2 + (i - 1.5) * 196, 128));
-      font(g, 28, 400, SE); g.fillStyle = '#8a7f6c'; g.fillText(`${mag.sub}　　第 ${no} 期　　${date}`, W / 2, 226); g.fillStyle = '#4a5a48'; g.fillRect(60, 262, W - 120, 3);
+      font(g, 36, 500, SE); g.fillStyle = '#6f6552'; g.fillText(`${mag.sub}　第 ${no} 期・${date}　定價：${mag.price}`, W / 2, 226); g.fillStyle = '#4a5a48'; g.fillRect(60, 262, W - 120, 3);
       const px0 = 60, py0 = 292, pw = 744, ph = 760; g.fillStyle = C.room.bg; g.fillRect(px0, py0, pw, ph); const k = 5, fx = C.room.x * .6 + C.room.sit[0] * .4, fy = C.room.y * .6 + C.room.sit[1] * .4 - 12; cover(g, C.room.cv, fx, fy, k, px0, py0, pw, ph); const px = figure(C, C.h.who ? 'floor' : 'stand', 0), sx = Math.round(px0 + pw / 2 - fx * k) + C.room.sit[0] * k, sy = Math.round(py0 + ph / 2 - fy * k) + C.room.sit[1] * k; g.save(); g.beginPath(); g.rect(px0, py0, pw, ph); g.clip(); g.fillStyle = 'rgba(40,28,18,.22)'; g.fillRect(sx - 54, sy - 6, 114, 12); dots(g, px, sx, sy, k); if (!C.h.who) ask(g, sx + 3, sy - 27 * k, 60); g.restore();
       // 右邊直排一則
       const V = L[1]; g.textAlign = 'center'; g.textBaseline = 'middle'; const col = (s, x, n, w, c) => { font(g, n, w, SE); g.fillStyle = c; let y = 330; [...s].forEach(ch => { if ('，。、'.includes(ch)) { g.fillText(ch, x + n * .55, y - n * .55); y += n * .45; } else { if ('「」（）'.includes(ch)) { g.save(); g.translate(x, y); g.rotate(Math.PI / 2); g.fillText(ch, 0, 0); g.restore(); } else g.fillText(ch, x, y); y += n * 1.16; } }); };
-      const vt = [...V.t], nn = Math.min(62, 720 / (vt.length * 1.16)); col(V.t, 1004, nn, 600, '#4a5a48'); const vs = [...V.s], cut = vs.length > 14 ? (() => { const m = V.s.search(/[，。]/); return m > 3 && m < 16 ? m + 1 : 13; })() : vs.length; col(V.s.slice(0, cut), 922, 34, 400, '#6f6656'); if (cut < vs.length) col(V.s.slice(cut), 864, 34, 400, '#6f6656');
-      block(g, L[0], { x: 60, y: 1086, w: 960, n: 84, min: 60, f: SE, b: 700, c: '#33402f', sc: '#6f6656', sn: 40, sb: 400, rows: 1, gap: 4 });
-      block(g, L[2], { x: 60, y: 1262, w: 350, n: 38, min: 28, f: SE, b: 600, c: '#4a5a48', sc: '#6f6656', sn: 33, sb: 400, rows: 1, gap: 2 }); block(g, L[3], { x: 436, y: 1262, w: 340, n: 38, min: 28, f: SE, b: 600, c: '#4a5a48', sc: '#6f6656', sn: 33, sb: 400, rows: 1, gap: 2 }); barcode(g, W - 290, H - 184, mag, no, '#4a5a48', '#f5f0e6'); font(g, 24, 400, SE); g.fillStyle = '#8a7f6c'; g.textAlign = 'center'; g.fillText(`定價：${mag.price}`, W - 175, H - 208); },
+      const vt = [...V.t], nn = Math.min(62, 720 / (vt.length * 1.16)); col(V.t, 1004, nn, 600, '#4a5a48'); const vs = [...V.s], cut = vs.length > 14 ? (() => { const m = V.s.search(/[，。]/); return m > 3 && m < 16 ? m + 1 : 13; })() : vs.length; col(V.s.slice(0, cut), 922, 38, 600, '#3f3a30'); if (cut < vs.length) col(V.s.slice(cut), 864, 38, 600, '#3f3a30');
+      block(g, L[0], { x: 60, y: 1078, w: 960, w2: 690, sr: 1, n: 84, min: 60, f: SE, b: 700, c: '#33402f', sc: '#5a5244', sn: 40, sb: 500, rows: 1, gap: 4 });
+      block(g, L[2], { x: 60, y: 1282, w: 690, sr: 1, n: 46, f: SE, b: 600, c: '#4a5a48', sc: '#5a5244', sb: 500, rows: 1, gap: 2 }); barcode(g, mag, no, '#4a5a48', '#f5f0e6'); },   // 字放大以後，下面只放兩則
     // 寵物：整片薄荷綠，主角坐滿中間、頭蓋住刊名一點點；沒養就是空的坐墊和打開的罐頭
     pet(g, C) {
       const { L, mag, no, date, F } = C; g.fillStyle = '#bfe0cf'; g.fillRect(0, 0, W, H); g.fillStyle = '#d6ecdf'; for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) { const cx = 90 + x * 190 + (y % 2 ? 95 : 0), cy = 330 + y * 150; [[0, 0, 26], [-30, -30, 11], [-11, -44, 11], [11, -44, 11], [30, -30, 11]].forEach(([a, b, r]) => { g.beginPath(); g.arc(cx + a, cy + b, r, 0, 7); g.fill(); }); }
       const T = [...mag.n]; font(g, 226, 700, SA); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; T.forEach((c, i) => { const x = 150 + i * 260, y = 176 + (i % 2 ? 10 : 0); g.fillStyle = g.strokeStyle = '#e8663d'; if (!i) [[-1], [1]].forEach(([m]) => { g.beginPath(); g.moveTo(x + m * 96, y - 104); g.lineTo(x + m * 84, y - 160); g.lineTo(x + m * 34, y - 116); g.fill(); }); g.lineWidth = 12; g.strokeText(c, x, y); g.fillText(c, x, y); });
-      const st = F.star, bx = 570, by = 1010; if (st) { const px = petPx(st.key), ys = px.map(p => p[1]), xs = px.map(p => p[0]), z = Math.floor(Math.min(630 / (Math.max(...ys) - Math.min(...ys) + 1), 560 / (Math.max(...xs) - Math.min(...xs) + 1))), ox = bx - (Math.max(...xs) + Math.min(...xs) + 1) / 2 * z, oy = by - (Math.max(...ys) + 1) * z; g.fillStyle = 'rgba(40,80,64,.22)'; g.beginPath(); g.ellipse(bx, by, 300, 34, 0, 0, 7); g.fill(); rim(g, px, ox, oy, z, 10, '#ffffff'); dots(g, px, ox, oy, z);
+      const st = F.star, bx = 570, by = 1010; if (st) { const px = petPx(st.key), ys = px.map(p => p[1]), xs = px.map(p => p[0]), z = Math.floor(Math.min(590 / (Math.max(...ys) - Math.min(...ys) + 1), 520 / (Math.max(...xs) - Math.min(...xs) + 1))), ox = bx - (Math.max(...xs) + Math.min(...xs) + 1) / 2 * z, oy = by - (Math.max(...ys) + 1) * z; g.fillStyle = 'rgba(40,80,64,.22)'; g.beginPath(); g.ellipse(bx, by, 300, 34, 0, 0, 7); g.fill(); rim(g, px, ox, oy, z, 10, '#ffffff'); dots(g, px, ox, oy, z);
         C.h.pets.filter(p => p !== st).slice(0, 2).forEach((p, i) => { const q = petPx(p.key), z2 = 11; rim(g, q, i ? 930 : 170, 1010, z2, 6, '#ffffff'); dots(g, q, i ? 930 : 170, 1010, z2); }); }
       else { const z = 20, e = (cx, cy, rx, ry, c) => { for (let b = -ry; b <= ry; b++) for (let a = -rx; a <= rx; a++) if ((a / (rx + .4)) ** 2 + (b / (ry + .4)) ** 2 <= 1) { g.fillStyle = c; g.fillRect(bx + (cx + a) * z, by - 130 + (cy + b) * z, z, z); } }; e(0, 0, 14, 5, '#b8543a'); e(0, -2, 14, 5, '#e8815c'); e(0, -3, 9, 3, '#c9694a'); e(11, 4, 4, 2, '#8e9aa0'); e(11, 2, 4, 2, '#d3dadd'); e(11, 2, 3, 1, '#c08a5a'); font(g, 40, 700, SA); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('（還沒來）', bx, by - 190); }
-      font(g, 30, 700, SA); g.fillStyle = '#24584a'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(`第 ${no} 期・${date}`, 40, 336); g.textAlign = 'right'; g.fillText(`定價：${mag.price}`, W - 40, 336);
-      block(g, L[1], { x: 40, y: 392, w: 246, n: 44, min: 36, rows: 3, c: '#24584a', sn: 34 }); block(g, L[2], { x: W - 40, y: 392, w: 246, n: 44, min: 36, rows: 3, c: '#24584a', sn: 34, a: 'right' });
-      g.fillStyle = '#e8663d'; g.fillRect(0, 1062, W, H - 1062); block(g, L[0], { x: 44, y: 1092, w: 990, n: 104, min: 72, rows: 1, c: '#ffffff', fat: 4, sn: 46, sc: '#ffe9c8', sb: 700 }); block(g, L[3], { x: 44, y: 1300, w: 700, n: 40, rows: 1, c: '#ffe9c8', sn: 34, sc: '#ffffff', gap: 2 }); barcode(g, W - 266, H - 178, mag, no); },
+      font(g, 36, 700, SA); g.fillStyle = '#24584a'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(mag.sub, W / 2, 334); g.textAlign = 'left'; g.fillText(`第 ${no} 期・${date}`, 40, 386); g.textAlign = 'right'; g.fillText(`定價：${mag.price}`, W - 40, 386);
+      block(g, L[1], { x: 40, y: 436, w: 256, sr: 4, n: 44, min: 36, rows: 3, c: '#24584a' }); block(g, L[2], { x: W - 40, y: 436, w: 256, sr: 4, n: 44, min: 36, rows: 3, c: '#24584a', a: 'right' });
+      g.fillStyle = '#e8663d'; g.fillRect(0, 1062, W, H - 1062); block(g, L[0], { x: 44, y: 1088, w: 990, w2: 700, sr: 1, n: 104, min: 72, rows: 1, c: '#ffffff', fat: 4, sn: 46, sc: '#ffe9c8', sb: 700 }); block(g, L[3], { x: 44, y: 1306, w: 700, n: 42, rows: 1, sr: 1, c: '#ffe9c8', sc: '#ffffff', gap: 2 }); barcode(g, mag, no); },
     // 時尚：單色大背景、細長的刊名在頭後面，島主插口袋站著；字很少、間距很大
     fashion(g, C) {
-      const { L, mag, no, date } = C, BG = [['#c94f6a', '#e88a8f'], ['#3b6fa8', '#7fb0d0'], ['#c98a2e', '#ecc36a'], ['#5a4b8c', '#9a86c4']][(no + C.c) % 4], gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, BG[1]); gr.addColorStop(.72, BG[0]); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.fillStyle = mix(BG[0], '#141018', .28); g.fillRect(0, 1210, W, H - 1210);
-      font(g, 330, 300, SE); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; [...mag.n].forEach((c, i) => g.fillText(c, 190 + i * 350, 210)); font(g, 26, 500, SA); g.textAlign = 'left'; space(g, mag.sub, 60, 410, 40);
-      const z = 25, px = figure(C, C.h.who ? 'hips' : 'stand', 0), x = 520, y = 1190; g.fillStyle = 'rgba(20,14,24,.28)'; g.beginPath(); g.ellipse(x + 10, y + 22, 270, 30, 0, 0, 7); g.fill(); dots(g, px, x, y, z); if (!C.h.who) ask(g, x + 14, y - z * 27, 220);
-      const S1 = 'rgba(18,12,24,.55)'; block(g, L[1], { x: 56, y: 480, w: 232, n: 48, min: 36, f: SE, b: 600, c: '#ffffff', rows: 3, sn: 34, sb: 500, gap: 12, sk: S1, sw: 5 }); block(g, L[2], { x: W - 56, y: 640, w: 232, n: 48, min: 36, f: SE, b: 600, c: '#ffffff', rows: 3, sn: 34, sb: 500, gap: 12, a: 'right', sk: S1, sw: 5 });
-      const y1 = text(g, L[0].t, { x: 56, y: 1240, w: 720, n: 88, min: 56, f: SE, b: 700, rows: 1, c: '#ffffff' }); text(g, L[0].s, { x: 58, y: y1 + 4, w: 720, n: 38, min: 30, rows: 2, b: 500, c: '#ffffff' });
-      barcode(g, W - 280, H - 182, mag, no); font(g, 27, 500, SA); g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(`第 ${no} 期・${date}`, W - 56, 410); g.fillText(`定價：${mag.price}`, W - 56, 452); },
+      const { L, mag, no, date } = C, BG = [['#a8304e', '#c85a72'], ['#24548c', '#4a83b4'], ['#94580f', '#bd8426'], ['#443474', '#7460a8']][(no + C.c) % 4], gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, BG[1]); gr.addColorStop(.72, BG[0]); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.fillStyle = mix(BG[0], '#141018', .28); g.fillRect(0, 1210, W, H - 1210);
+      font(g, 330, 300, SE); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; [...mag.n].forEach((c, i) => g.fillText(c, 190 + i * 350, 210)); font(g, 36, 700, SA); g.textAlign = 'left'; space(g, mag.sub, 50, 412, 40);
+      const z = 23, px = figure(C, C.h.who ? 'hips' : 'stand', 0), x = 520, y = 1190; g.fillStyle = 'rgba(20,14,24,.28)'; g.beginPath(); g.ellipse(x + 10, y + 22, 270, 30, 0, 0, 7); g.fill(); dots(g, px, x, y, z); if (!C.h.who) ask(g, x + 14, y - z * 27, 220);
+      const SB = { n: 50, min: 38, b: 700, c: '#ffffff', sb: 700, sn: 38, sr: 4, gap: 10, rows: 3 }; block(g, L[1], { x: 50, y: 462, w: 262, ...SB }); block(g, L[2], { x: W - 50, y: 530, w: 290, a: 'right', ...SB });
+      const y1 = text(g, L[0].t, { x: 50, y: 1236, w: 704, n: 88, min: 50, f: SE, b: 700, rows: 1, c: '#ffffff' }); text(g, L[0].s, { x: 52, y: y1 + 6, w: 704, n: 40, min: 36, rows: 1, b: 700, c: '#ffffff' });
+      barcode(g, mag, no); font(g, 36, 700, SA); g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(`第 ${no} 期・${date}`, W - 50, 412); g.fillText(`定價：${mag.price}`, W - 50, 462); },
     // 美食：格子桌布、一大碗白飯加蛋，刊名一個字一個盤子；島主在角落等開飯
     food(g, C) {
       const { L, mag, no, date } = C, q = 90; for (let y = 0; y < 16; y++) for (let x = 0; x < 12; x++) { const a = x % 2, b = y % 2; g.fillStyle = a && b ? '#e59a3c' : a || b ? '#f3c884' : '#fdf3dd'; g.fillRect(x * q, y * q, q, q); }
       g.fillStyle = '#fffaf0'; g.fillRect(0, 0, W, 306); g.fillStyle = '#b5562a'; g.fillRect(0, 300, W, 8); [...mag.n].forEach((c, i) => { const x = 128 + i * 206, y = 130 + (i % 2 ? 12 : 0); g.fillStyle = '#b5562a'; g.beginPath(); g.arc(x, y, 98, 0, 7); g.fill(); g.strokeStyle = '#fff3d8'; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 84, 0, 7); g.stroke(); font(g, 116, 700, SE); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff3d8'; g.fillText(c, x, y + 2); });
-      font(g, 28, 500, SA); g.textAlign = 'left'; g.fillStyle = '#7a3a1c'; g.fillText(`第 ${no} 期・${date}`, 40, 268); g.textAlign = 'right'; g.fillText(`定價：${mag.price}`, W - 40, 268);
+      font(g, 36, 500, SA); g.textAlign = 'left'; g.fillStyle = '#7a3a1c'; g.fillText(`第 ${no} 期・${date}`, 36, 266); g.textAlign = 'right'; g.fillText(`定價：${mag.price}`, W - 36, 266); g.textAlign = 'center'; g.fillText(mag.sub, W / 2 + 44, 266);
       const z = 18, cx = 620, cy = 730, p = (a, b, c) => { g.fillStyle = c; g.fillRect(cx + a * z, cy + b * z, z, z); }, el = (rx, ry, y0, f) => { for (let b = -Math.ceil(ry); b <= ry; b++) for (let a = -rx; a <= rx; a++) if ((a / (rx + .4)) ** 2 + (b / (ry + .4)) ** 2 <= 1) { const c = f(a, b); if (c) p(a, b + y0, c); } };
       g.fillStyle = 'rgba(110,60,20,.28)'; g.beginPath(); g.ellipse(cx + 20, cy + 238, 350, 60, 0, 0, 7); g.fill(); for (let b = 0; b < 13; b++) { const w = Math.round(20 * Math.sqrt(1 - (b / 14.5) ** 2)); for (let a = -w; a <= w; a++) p(a, b, b === 3 || b === 5 ? '#f6efe0' : a < -w + 3 ? '#6f9fc4' : a > w - 5 ? '#2f5f8c' : '#4a80ac'); } for (let a = -8; a <= 8; a++) p(a, 13, '#2f5f8c'); el(20, 5, 0, (a, b) => (a / 18.4) ** 2 + (b / 4.2) ** 2 > 1 ? '#dfe9f0' : '#2f5f8c');
       el(17, 6, -3, (a, b) => X.hash(a + 50, b + 20) > .8 ? '#e8dfca' : b > 3 ? '#efe6d2' : '#fffdf4'); el(11, 4, -6, (a, b) => (a + b * 2 + 40) % 13 === 0 && Math.abs(a) > 8 ? '#e0a860' : '#ffffff'); el(5, 2, -7, (a, b) => a < -1 && b < 0 ? '#ffe08a' : b > 0 ? '#ee9a2c' : '#f9b93e'); [[-13, -4], [-11, -1], [9, -1], [13, -4], [3, 1], [-4, 1]].forEach(([a, b]) => { p(a, b, '#5fa04a'); p(a + 1, b, '#86c068'); });
       for (let i = 0; i < 26; i++) { p(12 + i * .5, -13 + i * .32 - 2, '#a8643a'); p(14 + i * .5, -14 + i * .32 - 2, '#c47c48'); }   // 筷子架在碗上
       [[-9, 0], [0, 1], [8, 0]].forEach(([a, k]) => { for (let i = 0; i < 9; i++) { g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(cx + (a + [0, 1, 1, 0, -1, -1, 0, 1, 1][(i + k * 3) % 9]) * z, cy + (-13 - i) * z, z, z); } });
-      const b = bust(C), z3 = 6; rim(g, b, 44, 800, z3, 9, '#fffaf0'); dots(g, b, 44, 800, z3); if (!C.h.who) ask(g, 44 + 32 * z3, 800 + 26 * z3, 130); g.fillStyle = '#b5562a'; g.fillRect(70, 1160, 330, 46); font(g, 29, 700, SA); g.fillStyle = '#fff3d8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(C.h.who ? '本期試吃員：島主' : '試吃員：不肯說', 235, 1184);
-      const pa = '#fffaf0'; block(g, L[1], { x: 44, y: 344, w: 370, n: 46, min: 38, rows: 3, c: '#7a3a1c', sn: 35, bg: pa, sbg: pa, gap: 4 }); block(g, L[2], { x: W - 44, y: 1004, w: 500, n: 44, min: 38, rows: 2, c: '#7a3a1c', sn: 35, a: 'right', bg: pa, sbg: pa, gap: 4 });
-      g.fillStyle = '#b5562a'; g.fillRect(0, 1218, W, H - 1218); block(g, L[0], { x: 44, y: 1240, w: 740, n: 82, min: 52, f: SE, rows: 1, c: '#fff3d8', sn: 38, sc: '#ffffff', lh: 1.2 }); barcode(g, W - 270, H - 186, mag, no); },
+      const b = bust(C), z3 = 6; rim(g, b, 44, 800, z3, 9, '#fffaf0'); dots(g, b, 44, 800, z3); if (!C.h.who) ask(g, 44 + 32 * z3, 800 + 26 * z3, 130); g.fillStyle = '#b5562a'; g.fillRect(60, 1150, 352, 56); font(g, 36, 700, SA); g.fillStyle = '#fff3d8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(C.h.who ? '本期試吃員：島主' : '試吃員：不肯說', 236, 1179);
+      const pa = '#fffaf0'; block(g, L[1], { x: 44, y: 344, w: 370, n: 46, min: 38, rows: 3, c: '#7a3a1c', bg: pa, sbg: pa, gap: 4 }); block(g, L[2], { x: W - 44, y: 1000, w: 540, n: 44, min: 38, rows: 2, c: '#7a3a1c', a: 'right', bg: pa, sbg: pa, gap: 4 });
+      g.fillStyle = '#b5562a'; g.fillRect(0, 1218, W, H - 1218); block(g, L[0], { x: 44, y: 1236, w: 706, sr: 1, n: 82, min: 50, f: SE, rows: 1, c: '#fff3d8', sn: 40, sb: 600, sc: '#ffffff', lh: 1.2 }); barcode(g, mag, no); },
     // 財經：灰綠底、格線、一條很認真的走勢圖，內容是島主幾點起床；島主半身照
     money(g, C) {
-      const { L, mag, no, date } = C; g.fillStyle = '#e4ebe4'; g.fillRect(0, 0, W, H); g.fillStyle = '#17453b'; g.fillRect(0, 0, 420, H); font(g, 210, 700, SE); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#e9c869'; g.fillText('算', 210, 168); g.fillText('了', 210, 392); font(g, 27, 500, SA); g.fillStyle = '#dfe9e2'; const sb = wrap(g, mag.sub, 330); sb.forEach((s, i) => g.fillText(s, 210, 530 + i * 38)); g.fillText(`第 ${no} 期`, 210, 632); g.fillText(date, 210, 670); g.fillText(`定價：${mag.price}`, 210, 708);
-      const x0 = 480, y0 = 90, w = 540, h = 316; g.strokeStyle = '#b8c8bc'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(x0, y0 + h * i / 4); g.lineTo(x0 + w, y0 + h * i / 4); g.stroke(); } const V = [.82, .7, .76, .52, .6, .3, .07]; font(g, 26, 500, SA); g.fillStyle = '#5a7266'; g.textAlign = 'center'; '一二三四五六日'.split('').forEach((c, i) => g.fillText(c, x0 + 72 + i * 73, y0 + h + 28)); g.textAlign = 'left'; font(g, 32, 700, SA); g.fillStyle = '#17453b'; g.fillText('走勢圖：島主幾點起床', x0, y0 - 34); font(g, 25, 500, SA); g.fillStyle = '#5a7266'; g.textBaseline = 'bottom'; g.fillText('中午', x0 + 4, y0 + h * .02 + 26); g.fillText('早上', x0 + 4, y0 + h - 2);
+      const { L, mag, no, date } = C; g.fillStyle = '#e4ebe4'; g.fillRect(0, 0, W, H); g.fillStyle = '#17453b'; g.fillRect(0, 0, 420, H); font(g, 196, 700, SE); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#e9c869'; g.fillText('算', 210, 140); g.fillText('了', 210, 340); font(g, 36, 500, SA); g.fillStyle = '#dfe9e2'; const sb = wrap(g, mag.sub, 370); sb.forEach((t, i) => g.fillText(t, 210, 486 + i * 46)); [`第 ${no} 期`, date, `定價：${mag.price}`].forEach((t, i) => g.fillText(t, 210, 502 + sb.length * 46 + i * 46));
+      const x0 = 480, y0 = 90, w = 540, h = 316; g.strokeStyle = '#b8c8bc'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(x0, y0 + h * i / 4); g.lineTo(x0 + w, y0 + h * i / 4); g.stroke(); } const V = [.82, .7, .76, .52, .6, .3, .07]; font(g, 36, 500, SA); g.fillStyle = '#4a6256'; g.textAlign = 'center'; '一二三四五六日'.split('').forEach((c, i) => g.fillText(c, x0 + 72 + i * 73, y0 + h + 32)); g.textAlign = 'left'; font(g, 42, 700, SA); g.fillStyle = '#17453b'; g.fillText('走勢圖：島主幾點起床', x0, y0 - 34); font(g, 36, 500, SA); g.fillStyle = '#4a6256'; g.textBaseline = 'bottom'; g.fillText('中午', x0 + 4, y0 + h * .02 + 38); g.fillText('早上', x0 + 4, y0 + h - 2);
       g.strokeStyle = '#d0602f'; g.lineWidth = 12; g.lineJoin = 'round'; g.beginPath(); V.forEach((v, i) => g[i ? 'lineTo' : 'moveTo'](x0 + 72 + i * 73, y0 + h * v)); g.stroke(); V.forEach((v, i) => { g.fillStyle = i === 6 ? '#d0602f' : '#fff'; g.beginPath(); g.arc(x0 + 72 + i * 73, y0 + h * v, 11, 0, 7); g.fill(); g.lineWidth = 5; g.stroke(); });
       const b = bust(C), z = 9; g.save(); g.beginPath(); g.rect(420, 500, W - 420, 540); g.clip(); g.fillStyle = '#cbd8cd'; g.beginPath(); g.arc(750, 850, 290, 0, 7); g.fill(); dots(g, b, 750 - 32 * z, 1040 - 64 * z, z); g.restore(); if (!C.h.who) ask(g, 750, 1040 - 38 * z, 210);
-      block(g, L[1], { x: 40, y: 762, w: 345, n: 42, min: 36, rows: 3, c: '#e9c869', sc: '#ffffff', sn: 34 }); 
-      g.fillStyle = '#e9c869'; g.fillRect(0, 1040, W, 236); block(g, L[0], { x: 44, y: 1058, w: 992, n: 96, min: 66, f: SE, rows: 1, c: '#17453b', fat: 3, sn: 46, sb: 700 });
-      g.fillStyle = '#17453b'; g.fillRect(0, 1276, W, H - 1276); block(g, L[2], { x: 44, y: 1296, w: 700, n: 40, rows: 1, c: '#e9c869', sc: '#ffffff', sn: 35, gap: 2 }); barcode(g, W - 266, H - 158, mag, no); },
+      block(g, L[1], { x: 36, y: 744, w: 356, sr: 3, n: 44, rows: 3, c: '#e9c869', sc: '#ffffff' }); 
+      g.fillStyle = '#e9c869'; g.fillRect(0, 1040, W, 236); block(g, L[0], { x: 44, y: 1054, w: 992, w2: 700, sr: 1, n: 96, min: 66, f: SE, rows: 1, c: '#17453b', fat: 3, sn: 46, sb: 700 });
+      g.fillStyle = '#17453b'; g.fillRect(0, 1276, W, H - 1276); block(g, L[2], { x: 44, y: 1300, w: 700, sr: 1, n: 44, rows: 1, c: '#e9c869', sc: '#ffffff', gap: 2 }); barcode(g, mag, no); },
   };
 
   // 家裡的一景：家具最多的那一間（都沒有就客廳、帳篷），白天的樣子。借一隻寵物的代號只是要拿到座標，不會畫出來
