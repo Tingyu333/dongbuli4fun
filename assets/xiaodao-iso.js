@@ -7903,7 +7903,7 @@
     if (!opt._tm) { const prev = TANK_MODE; TANK_MODE = opt.koi === 'mask' ? 'mask' : opt.koi === 'anim' ? 'empty' : null; try { return render(s, fi, rid, Object.assign({}, opt, { _tm: 1 })); } finally { TANK_MODE = prev; } }
     const R = roomInfo(s, fi, rid); if (!R) return null;
     MX.lit.length = 0;
-    const { r, OX, OY, W, H } = R, night = r.b1 ? !!r.cinema : !!opt.night, /* 捌：地下室不分白天晚上（一直開著燈），影音室一直是放映中的暗燈 */
+    const { r, OX, OY, W, H } = R, OFF = !!opt.out, /* 停電的晚上（2026-12-26）：燈全關、窗簾拉上，暗的部分由 xiaodao-blackout.js 調 */ night = OFF ? false : r.b1 ? !!r.cinema : !!opt.night, /* 捌：地下室不分白天晚上（一直開著燈），影音室一直是放映中的暗燈 */
       z = Math.max(1, Math.round(opt.z || 1)), st = X.styleOf(s, r.id);
     const iso = (i, j, zz = 0) => [OX + (i - j) * TW, OY + (i + j) * TH - zz];
     const ISO_R = iso;   // drawItem 裡浮在水上的家具要往下沉，先留一份原本的
@@ -8004,6 +8004,7 @@
     const onN = (i, zz) => iso(i, 0, zz), onWl = (j, zz) => iso(0, j, zz), onWu = (u, zz) => iso(0, -u, zz);   // onWu：西牆，u = −y（往畫面右邊增加，掛畫用）
     function windowOn(at, a0, a1) {
       const z0 = 16, z1 = 36, m = (a0 + a1) / 2;
+      if (OFF) { q([at(a0 - .45, z0 - 5), at(a1 + .45, z0 - 5), at(a1 + .45, z1 + 4), at(a0 - .45, z1 + 4)], '#e7d7b4'); for (let t = a0 - .33; t < a1 + .4; t += .17) q([at(t, z0 - 5), at(t + .04, z0 - 5), at(t + .04, z1 + 4), at(t, z1 + 4)], '#cbb68c'); q([at(m - .04, z0 - 5), at(m + .04, z0 - 5), at(m + .04, z1 + 4), at(m - .04, z1 + 4)], '#a88f62'); q([at(a0 - .6, z1 + 4), at(a1 + .6, z1 + 4), at(a1 + .6, z1 + 5), at(a0 - .6, z1 + 5)], '#5e3c22'); return; }
       q([at(a0 - .15, z0 - 2), at(a1 + .15, z0 - 2), at(a1 + .15, z1 + 2), at(a0 - .15, z1 + 2)], '#f6f1e6');
       q([at(a0, z0), at(a1, z0), at(a1, z1), at(a0, z1)], night ? '#1f2c4f' : '#a8d4e8');
       if (!night) q([at(a0, z1 - 6), at(a1, z1 - 6), at(a1, z1), at(a0, z1)], '#d4ecf5');
@@ -8014,11 +8015,11 @@
       [[a0 - .45, a0 - .05], [a1 + .05, a1 + .45]].forEach(([b0, b1]) => { q([at(b0, z0 - 5), at(b1, z0 - 5), at(b1, z1 + 4), at(b0, z1 + 4)], '#e7d7b4'); for (let t = b0 + .12; t < b1; t += .17) q([at(t, z0 - 5), at(t + .04, z0 - 5), at(t + .04, z1 + 4), at(t, z1 + 4)], '#cbb68c'); });
       q([at(a0 - .6, z1 + 4), at(a1 + .6, z1 + 4), at(a1 + .6, z1 + 5), at(a0 - .6, z1 + 5)], '#5e3c22');
     }
-    MX.wall({ night, r, q, x, onN, onWl, iso, pics, tallN, tallW });   // 陸、柒：落地海景窗、茶室的障子、露台的玻璃欄杆、庭園的竹籬
+    MX.wall({ night: OFF ? !!opt.outNight : night, r, q, x, onN, onWl, iso, pics, tallN, tallW });   // 陸、柒：落地海景窗、茶室的障子、露台的玻璃欄杆、庭園的竹籬
     winN.forEach(c => windowOn(onN, c, c + 2)); winW.forEach(c => { if (!doorW || c + 2 < doorW[0] || c > doorW[1]) windowOn(onWl, c, c + 2); });
     // 窗光（2026-11-27 審稿）：北窗、西窗照同一個太陽，每高 1 格往 (x +1, y +.45) 偏；窗台約 1.18 格高、窗頂約 2.67 格高；
     // 分成四塊，中間留窗框的影子；超出房間的切掉
-    if (!night) { x.save(); x.globalAlpha = st.floor === 11 || st.floor === 16 ? .1 : .28; x.beginPath();   // 端午審稿（設計師）：青石板上的窗光像半透明的分身，淡一點
+    if (OFF) MX.lit.length = 0; else if (!night) { x.save(); x.globalAlpha = st.floor === 11 || st.floor === 16 ? .1 : .28; x.beginPath();   // 端午審稿（設計師）：青石板上的窗光像半透明的分身，淡一點
       [iso(0, 0), iso(r.w, 0), iso(r.w, r.h), iso(0, r.h)].forEach((p, k2) => k2 ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.clip();
       const S0 = 1.18, S1 = 2.67, SM = (S0 + S1) / 2, lightN = (a0, a1, h0, h1) => q([iso(a0 + h0, h0 * .45), iso(a1 + h0, h0 * .45), iso(a1 + h1, h1 * .45), iso(a0 + h1, h1 * .45)], '#ffe9b8');
       const lightW = (a0, a1, h0, h1) => q([iso(h0, a0 + h0 * .45), iso(h0, a1 + h0 * .45), iso(h1, a1 + h1 * .45), iso(h1, a0 + h1 * .45)], '#ffe9b8');
