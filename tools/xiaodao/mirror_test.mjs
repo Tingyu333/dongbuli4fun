@@ -34,6 +34,8 @@ const tierOf = p => p >= 60000 ? '特別款' : p >= 20000 ? '豪華' : p >= 2000
 ok('價錢都在 MIRROR_PRICE，一個不多一個不少，等級跟價錢對得上', J(Object.keys(X.MIRROR_PRICE).sort()) === J(X.MIRROR_KEYS.concat(X.ACC_KEYS).sort()) && X.MIRROR_KEYS.every(k => X.CLOTH[k].price === X.MIRROR_PRICE[k] && X.CLOTH[k].tier === tierOf(X.CLOTH[k].price)) && X.ACC_KEYS.every(k => X.ACC[k].price === X.MIRROR_PRICE[k] && X.ACC[k].tier === tierOf(X.ACC[k].price)));
 ok('配件的代號沒有跟別的撞到', X.ACC_KEYS.concat('accs').every(k => !X.CLOTH[k] && !X.FURN[k] && !X.COLL[k] && !X.VEH[k] && !X.FAC[k]));
 
+ok('染法：底色、幾種跟小人檔一樣，染不了的只有小人檔沒標位置的', J(X.LOOK.dye.map(i => A.HAIRS[i])) === J(A.DYES.map(q => q[0])) && J(X.LOOK.hs.filter(h => !X.LOOK.nodye.includes(h)).sort()) === J([...A.CANDYE].sort()));
+
 // ---- 動作 ----
 open(1); let s = X.fresh(); const go = (a, m = 1e9) => { const r = X.apply(s, a, m, () => .5); if (r.ok) { s = r.state; ok(a.t + ' 做完再整理一次一樣', J(X.clean(copy(s))) === J(s)); } return r; };
 const D = { hs: 'waves', hair: 1, skin: 0, iris: 'brown', eye: 'lash', glam: 0, lip: 0 };
@@ -128,4 +130,18 @@ ok('整套和單件混在一起：整套優先', J(X.meOf(load([{ key: 'fit5', c
 ok('搭配：重複、超過五個、怪位子的丟掉', J(X.looksOf(one([0, 0, 1, 4, 5, -1, 'x', null].map(q => ({ key: 'mylook', slot: q, name: 'a' })))).map(t => t.slot)) === '[0,1,4]');
 open(0); { const q = X.fresh(); q.items.push({ id: 'me', key: 'me', ...D, wear: { set: ['fit5', 0] } }, { id: 'cd-fit5-0', key: 'fit5', c: 0, in: 'depot', qty: 1 }, { id: 'mylook-0', key: 'mylook', slot: 0, name: 'a', hs: 'bob', hair: 1, eye: 'lash', glam: 0, lip: 0, wear: { set: ['fit5', 0] } }); ok('開關關掉：小人、搭配、買過的衣服都還在', J(X.clean(copy(q))) === J(q)); }
 if (wait.length || noArt.length) console.log(`（小人檔還沒有：${wait.concat(noArt).join(' ')}，圖合進來會自動開始比）`);
+// ---- 第二批髮型、染髮（2026-12-26）----
+{ open(1); s = X.fresh(); const HS2 = X.LOOK.hs.slice(X.LOOK.hs2), m = () => X.meOf(s), no = (a, err) => { const b = J(s), r = X.apply(s, { t: 'me', wear: {}, ...a }, 0); return !r.ok && r.err === err && J(s) === b; };
+  ok('一開始是關的、新的十款', X.LOOK.closed2 === 1 && HS2.length === 10); ok('關著：新髮型、染髮都換不到，存檔不動', HS2.every(h => no({ hs: h }, '這個髮型還沒開放')) && no({ hs: 'bob', hair: 0, dye: 1 }, '染髮還沒開放'));
+  ok('關著：舊髮型照常，存檔一個字都沒多', go({ t: 'me', hs: 'bob', hair: 0, dye: 0 }).ok && !('dye' in m())); X.LOOK.closed2 = 0;
+  ok('開了：十款都換得到、不花錢', HS2.every(h => { const r = go({ t: 'me', hs: h, hair: 0, wear: {} }); return r.ok && r.cost === 0 && m().hs === h; }));
+  ok('八種染法都染得到', X.LOOK.dye.every((h, i) => go({ t: 'me', hs: 'lob', hair: h, dye: i + 1 }).ok && m().dye === i + 1 && m().hair === h));
+  for (const v of [9, -1, 1.5, '1', true, false, '', NaN, [1], {}, 'constructor']) ok('染法亂送不收 ' + J(v), no({ hs: 'bob', hair: 0, dye: v }, '沒有這種染法'));
+  ok('底色不對、頭髮太短：不收', no({ hs: 'bob', hair: 1, dye: 1 }, '沒有這種染法') && no({ hs: 'fade', hair: 0, dye: 1 }, '沒有這種染法'));
+  go({ t: 'me', hs: 'hipony', hair: 0, dye: 2 }); go({ t: 'looksave', slot: 0 }); ok('掛起來連染的一起記', X.looksOf(s)[0].dye === 2 && X.looksOf(s)[0].hs === 'hipony');
+  ok('舊網頁換衣服、換髮型（沒送 dye）：染的還在', go({ t: 'me', hs: 'bob', hair: 0, wear: {} }).ok && m().dye === 2); ok('舊網頁換髮色：染的拿掉', go({ t: 'me', hs: 'bob', hair: 3, wear: {} }).ok && !('dye' in m()));
+  go({ t: 'me', hs: 'bob', hair: 0, dye: 3 }); ok('換成寸頭（沒送）：拿掉', go({ t: 'me', hs: 'fade', hair: 0 }).ok && !('dye' in m())); go({ t: 'me', hs: 'claw', hair: 0, dye: 3 }); ok('送 0：不染', go({ t: 'me', hs: 'claw', hair: 0, dye: 0 }).ok && !('dye' in m()));
+  go({ t: 'me', hs: 'claw', hair: 0, dye: 3 }); X.LOOK.closed2 = 1; const was = J(s); ok('又關掉：存著的都在', J(X.clean(copy(s))) === was); ok('又關掉：本來那款、掛起來那款照樣能用，別款不行', go({ t: 'me', hs: 'claw', hair: 0, dye: 3 }).ok && go({ t: 'me', hs: 'hipony', hair: 0, dye: 2 }).ok && no({ hs: 'rows', hair: 0 }, '這個髮型還沒開放') && no({ hs: 'hipony', hair: 0, dye: 4 }, '染髮還沒開放'));
+  for (const v of [9, '2', 4.5, null, 5]) { const q = X.fresh(); q.items.push({ id: 'me', key: 'me', ...D, hs: 'bob', hair: 0, dye: v, wear: {} }); ok('存檔裡的怪染法拿掉 ' + J(v), !('dye' in X.meOf(X.clean(q)))); } open(0); }
+
 console.log(bad ? `\n${n} 項，沒過 ${bad}` : `${n} 項全部通過`); process.exit(bad ? 1 : 0);
