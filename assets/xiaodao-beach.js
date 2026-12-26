@@ -115,7 +115,7 @@
     // 坐在沙灘看海：背對我們，手撐在身後的沙上；裙子整片鋪在地上
     seat: G => { const { C, X, set, cells, key, plush, sh, H, T1, skin, SKINC, NONE, near, far } = G, S = 11, up = [], skirt = C.coat || plush ? 0 : C.skirt;
       cells.forEach(c => { if (/^(leg|shoe|boot)/.test(c.part) || c.part === 'tor' && c.y > T1 + (skirt ? 0 : C.hem || 0) || plush && c.y > 25) return; up.push(c); }); cells.clear();
-      const ok = c => c && c !== SKINC && c !== NONE && /^#/.test(c), leg = C.leg && C.leg(1, 1, { ...G.info(3, 13, G.CX), sit: 1 }), base = plush ? C.c : C.coat ? C.c : skirt ? (ok(leg) ? leg : C.sc || C.c) : (ok(leg) ? leg : C.pc || C.c), w = skirt ? [5, 7, 8, 9, 9] : plush ? [7, 8, 8, 8, 7] : [5, 6, 7, 7, 6];
+      const ok = c => c && c !== SKINC && c !== NONE && /^#/.test(c), leg = C.leg && C.leg(1, 1, { ...G.info(3, 13, G.CX), sit: 1 }), base = plush ? C.c : C.apron ? C.pc : C.coat ? C.c : skirt ? (ok(leg) ? leg : C.sc || C.c) : (ok(leg) ? leg : C.pc || C.c), w = skirt ? [5, 7, 8, 9, 9] : plush ? [7, 8, 8, 8, 7] : [5, 6, 7, 7, 6];
       for (let r = 0; r < 5; r++) for (let x = -w[r]; x <= w[r]; x++) set(X(x), 30 + r, 'leg', skirt && r > 1 && Math.abs(x) % 4 === 2 ? sh(base, -.18) : !skirt && r > 1 && x === 0 ? sh(base, -.25) : base);
       if (!skirt && !plush && !C.coat && (C.pants || 0) < .5) [-1, 1].forEach(m => { for (let r = 1; r < 4; r++) for (let u = 0; u < 3; u++) set(X(m * (6 + u)), 30 + r, 'leg', skin); });
       up.forEach(c => { const y = c.y + S; if (y > H - 1 || c.part === 'cape' && c.y > T1) return; cells.set(key(c.x, y), { ...c, y }); }); G.setD(S);

@@ -5903,6 +5903,9 @@ function potteryAllowed(lineId) { return POTTERY_OPEN || visitTesters().indexOf(
 // 春夏衣服（2026-12-26，規則 MIRROR_CLOTH 裡帶 summer: 1）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true（照鏡子要先開），網頁 xiaodao.html 的 SUMMER_ON 晚一點再改
 var SUMMER_OPEN = false;
 function summerAllowed(lineId) { return SUMMER_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 打工制服 10 套、帽子 3 頂（2026-12-26，規則 MIRROR_CLOTH、ACC 裡帶 uniform: 1）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true（照鏡子要先開），網頁 xiaodao.html 的 UNIFORM_ON 晚一點再改。已經買了的照常穿、照常賣
+var UNIFORM_OPEN = false;
+function uniformAllowed(lineId) { return UNIFORM_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 // 第二批髮型十款、染髮（2026-12-26，規則 LOOK.closed2）：還沒開放，只有 VISIT_TESTERS 名單的人換得到，免費；使用者說「上線」改 true（照鏡子要先開），網頁 xiaodao.html 的 HAIR2_ON 晚一點再改
 var HAIR2_OPEN = false;
 function hair2Allowed(lineId) { return HAIR2_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
@@ -6014,7 +6017,8 @@ function islandAct(input) {
     { var c2Shut = !cloth2Allowed(g.lineId); R.CLOTH_KEYS.forEach(function (k) { if (R.CLOTH[k].cloth2) R.CLOTH[k].closed = c2Shut; }); }
     { var gmShut = gamaAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].gama) R.FURN[k].closed = gmShut; }); }   // 柑仔店家具（2026-12-26）
     R.shutPottery(!potteryAllowed(g.lineId));   // 陶藝工作室（2026-12-26）
-    { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; R.LOOK.closed2 = hair2Allowed(g.lineId) ? 0 : 1; var suShut = mirShut || !summerAllowed(g.lineId) ? 1 : 0; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = R.CLOTH[k].summer ? suShut : mirShut; }); }   // 春夏衣服：照鏡子開了、SUMMER_OPEN 也開了才買得到
+    { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; R.LOOK.closed2 = hair2Allowed(g.lineId) ? 0 : 1; var suShut = mirShut || !summerAllowed(g.lineId) ? 1 : 0; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = R.CLOTH[k].summer ? suShut : mirShut; }); }
+    { var unShut = mirrorAllowed(g.lineId) && uniformAllowed(g.lineId) ? 0 : 1; R.MIRROR_KEYS.forEach(function (k) { if (R.CLOTH[k].uniform) R.CLOTH[k].closed = unShut; }); R.ACC_KEYS.forEach(function (k) { if (R.ACC[k].uniform) R.ACC[k].closed = unShut; }); }   // 春夏衣服：照鏡子開了、SUMMER_OPEN 也開了才買得到
     { var s3Shut = visitTesters().indexOf(playerKey(g.lineId)) < 0; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].set3) R.FURN[k].closed = s3Shut; R.FURN[k].colors.forEach(function (cc) { if (cc.set3) cc.closed = s3Shut; }); }); }   // 還沒上線的成套家具（rules 裡還有 set3: 1 的）：只有試玩名單買得到（2026-12-15）；上線的那件把 set3 拿掉   // 雇員還沒開放：規則的 furnInfo 回「還沒開賣」（已經買的照常擺、賣）   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
     var results = [], stop = -1, err = '', got = 0, spentNow = 0, logs = [];   // logs：小島帳本（2026-12-08）這次要記的列，最後一次寫進 IslandLog
     for (var i = 0; i < acts.length; i++) {

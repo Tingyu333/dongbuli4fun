@@ -475,12 +475,12 @@
       leg: (u, v, i) => { const o = i.sit ? 1 : 4, k = v - o, side = u < 2 || u > 3; if (side && k >= 0 && k < 2) return k ? qd : ql; return (u === 2 || u === 3) && v < 2 && !i.sit ? qd : null; } }; },
     // ---- 打工制服（2026-12-26）：俐落合身、男女同一個版；不改短、不改露、不透 ----
     // 坐洗部：長圍裙在背後交叉綁、收腰、前面開一道衩；短袖 T 配一雙撞色袖套
-    job1: c => { const q = PAL.job1[c], d = sh(q.a, -.26), l = sh(q.a, .24), td = lo(q.p); return { c: q.p, sleeve: 1, fit: 1, pants: 1, pc: q.q, sc: q.q, skirt: .74, coat: 1, shoe: { col: q.o, sole: lum(q.o) > 200 ? '#a8a49c' : null },
+    job1: c => { const q = PAL.job1[c], d = sh(q.a, -.26), l = sh(q.a, .24), td = lo(q.p); return { c: q.p, sleeve: 1, fit: 1, pants: 1, pc: q.q, apron: 1, sc: q.q, skirt: .74, coat: 1, shoe: { col: q.o, sole: lum(q.o) > 200 ? '#a8a49c' : null },
       top: (u, v, i) => { const a = Math.abs(u - 3); if (!i.front) { if (v === 6) return q.a; if (v > 6) return a === 1 ? v === 8 ? d : l : q.q; return v < 6 && a === [2, 2, 1, 0, 1, 2][v] ? q.a : v === 0 && a < 2 ? td : null; } if (v === 0) return a < 2 ? SKINC : q.a; if (v === 1) return a === 0 ? td : a === 2 ? q.a : null; if (v === 6) return a === 3 ? d : a === 2 ? l : d; if (v > 6) return a === 3 ? q.q : q.a; if (a === 3) return null; return v === 2 ? l : v === 4 && u > 3 ? l : v === 5 && u === 5 ? d : q.a; },
       arm: (u, v, i) => v < 3 ? v === 2 ? td : null : v < 5 ? SKINC : v === 5 || v === 8 ? sh(q.s, -.24) : u === (i.right ? 1 : 0) ? sh(q.s, .3) : q.s,
       leg: apron(q.a, 10, { slit: 1 }) }; },
     // 早餐店：小翻領短袖、撞色領子和袖口、脖子綁一條小方巾；短圍裙下襬一條白線、口袋插一支鏟子
-    job2: c => { const q = PAL.job2[c], d = sh(q.a, -.26), l = sh(q.a, .26), w = '#f8f1e2'; return { c: q.p, sleeve: .55, fit: 1, pants: 1, pc: q.q, sc: q.q, skirt: .74, coat: 1, shoe: { col: q.o, sole: '#a8a49c' },
+    job2: c => { const q = PAL.job2[c], d = sh(q.a, -.26), l = sh(q.a, .26), w = '#f8f1e2'; return { c: q.p, sleeve: .55, fit: 1, pants: 1, pc: q.q, apron: 1, sc: q.q, skirt: .74, coat: 1, shoe: { col: q.o, sole: '#a8a49c' },
       top: (u, v, i) => { const a = Math.abs(u - 3); if (v === 6) return a === 3 ? d : i.front ? d : a ? d : l; if (v > 6) return i.front ? a === 3 ? q.q : u === 5 ? '#c9d0d8' : q.a : a === 1 ? v === 8 ? d : q.a : q.q; if (!i.front) return v === 0 ? q.h : v === 1 && a < 3 ? q.a : null; if (v === 0) return a < 2 ? SKINC : q.a; if (v === 1) return a === 0 ? q.h : a === 1 ? sh(q.h, .3) : a === 2 ? q.a : null; if (v === 2) return a === 0 ? sh(q.h, -.16) : u === 4 ? q.h : null; if (v === 3 && u === 4) return sh(q.h, -.2); return u === 5 && v > 3 ? v === 4 ? '#8a5636' : '#e2e7ec' : a === 0 ? v % 2 ? lo(q.p) : lo(q.p, 2.2) : null; },
       arm: (u, v, i) => v === i.h - 1 ? q.a : null,
       leg: apron(q.a, 5, { edge: w, pat: (u, v) => v === 1 && u > 3 && u < 7 ? d : null }) }; },
@@ -1006,7 +1006,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
     // 縮著腳坐在地上（棉被堡壘，2026-12-26）：上半身整塊往下十一顆，兩個膝蓋立在前面、兩手抱著小腿；穿裙子、短褲的蓋一條小毯子，只露出腳
     function tuck() {
       const S = 11, up = []; cells.forEach(c => { if (/^(leg|shoe|boot|arm|hand)/.test(c.part) || c.part === 'tor' && c.y > T1 || c.part === 'cape' && c.y > T1 + 2 || plush && c.y > 23) return; up.push(c); }); cells.clear(); D = 0;
-      const long = plush ? 1 : C.skirt || C.coat ? 0 : C.pants || 0, bare = long < .7, n = plush ? LN : Math.round((LN - 2) * long), R = (dx, y, part, c) => set(X(dx), y, part, c), sho = plush ? { col: C.foot || C.c } : C.shoe || SLP, sl = sho.slip && !plush;
+      const long = plush ? 1 : (C.skirt || C.coat) && !C.apron ? 0 : C.pants || 0, bare = long < .7, n = plush ? LN : Math.round((LN - 2) * long), R = (dx, y, part, c) => set(X(dx), y, part, c), sho = plush ? { col: C.foot || C.c } : C.shoe || SLP, sl = sho.slip && !plush;
       const col = (k, u, v) => v < n && !bare ? plush ? C.c : C.leg && C.leg(u + (k ? PW : 0), v, { ...info(PW, LN - 2, k ? CX + 1 : CX - PW), sit: 1, near: k === near, kneel: 1 }) || C.pc : skin, BL = ['#5f8f96', '#d3e2dc', '#4a747c'];
       up.forEach(c => { const y = c.y + S; if (y < H) cells.set(key(c.x, y), { ...c, y }); });
       for (let y = 29; y < 35; y++) for (let x = -1; x < (y > 32 ? 6 : 5); x++) R(x, y, 'leg', bare ? (y === 34 ? BL[2] : BL[0]) : sh(col(near, 2, 1), y === 34 ? -.2 : -.08));   // 屁股坐著的那一塊

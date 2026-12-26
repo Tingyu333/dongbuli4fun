@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：e2e91c8a58（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'e2e91c8a58';
+// 版本：0a2181784f（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '0a2181784f';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -1014,6 +1014,9 @@ var XIAODAO_RULES_VER = 'e2e91c8a58';
     man1: 32000, man2: 9000, man3: 42000, man4: 7000, man5: 9000, man6: 8000,
     // 春夏（2026-12-26，另外一個開關 SUMMER_OPEN）
     su1: 9000, su2: 7000, su3: 22000, su4: 9000, su5: 20000, su6: 8000, su7: 8000, su8: 7000, su9: 9000, su10: 22000,
+    // 打工制服（2026-12-26，另外一個開關 UNIFORM_OPEN）
+    job1: 6000, job2: 5000, job3: 7000, job4: 6000, job5: 14000, job6: 8000, job7: 9000, job8: 7000, job9: 10000, job10: 11000,
+    jhat1: 900, jhat2: 1800, jhat3: 1200,
     // 新年 4 套
     ny1: 38000, ny2: 26800, ny3: 9800, ny4: 4800,
     // 配件 25 樣：脖子、包包、手上／帽子、髮飾、眼鏡、耳環（頭上 16 樣使用者 2026-12-24 定案，其他是建議價）
@@ -1071,6 +1074,17 @@ var XIAODAO_RULES_VER = 'e2e91c8a58';
     su8: { name: '無袖針織配寬褲', cat: '平常出門', tier: '高級', summer: 1, note: '出門的時候很涼，回家數了一下，五個蚊子包', shape: 'suit', colors: [{ n: '米白配黑', sw: '#f3f0e8' }, { n: '深藍配淺灰', sw: '#3f5284' }, { n: '磚橘配卡其', sw: '#c2623c' }] },
     su9: { name: '網紗長袖配高腰褲', cat: '平常出門', tier: '高級', summer: 1, note: '洞很多，穿的時候手指會走錯路', shape: 'suit', colors: [{ n: '黑網紗配銀灰', sw: '#474b58' }, { n: '酒紅網紗配黑', sw: '#a83250' }, { n: '寶藍網紗配米白', sw: '#3f62c0' }] },
     su10: { name: '皮背心配工裝褲', cat: '上台、上鏡頭', tier: '豪華', summer: 1, note: '皮還很硬，坐下來會發出開門的聲音', shape: 'suit', colors: [{ n: '黑皮配軍綠褲', sw: '#474b58' }, { n: '棕皮配沙色褲', sw: '#6e3d26' }, { n: '酒紅皮配黑褲', sw: '#8a2f3c' }] },
+    // 打工制服 10 套（2026-12-26，先存著）：uniform 還沒開放，跟照鏡子、春夏分開擋（UNIFORM_ON、UNIFORM_OPEN）
+    job1: { name: '坐洗部圍裙配袖套', cat: '打工制服', tier: '高級', uniform: 1, note: '圍裙是防水的。水都從袖子進去，所以還有袖套', shape: 'suit', colors: [{ n: '墨灰配泡泡藍', sw: '#4b505d' }, { n: '奶茶配白', sw: '#b48d68' }, { n: '深綠配米白', sw: '#3f6355' }] },
+    job2: { name: '早餐店短圍裙', cat: '打工制服', tier: '高級', uniform: 1, note: '熟客說老樣子。我點頭，再回頭問老闆', shape: 'suit', colors: [{ n: '招牌紅', sw: '#b9372d' }, { n: '紅茶咖啡', sw: '#7c4a30' }, { n: '蔥花綠', sw: '#4f8752' }] },
+    job3: { name: '房務斜襟制服', cat: '打工制服', tier: '高級', uniform: 1, note: '退房的客人留了半包洋芋片。制服有兩個口袋', shape: 'suit', colors: [{ n: '灰綠', sw: '#7f9780' }, { n: '靛藍', sw: '#46587f' }, { n: '地毯紅', sw: '#a8503c' }] },
+    job4: { name: '菜園吊帶褲', cat: '打工制服', tier: '高級', uniform: 1, note: '左邊口袋的蘿蔔是今天的。右邊那根先不要問', shape: 'suit', colors: [{ n: '丹寧配蘿蔔橘', sw: '#5878a4' }, { n: '葉子綠配米白', sw: '#4d7a48' }, { n: '泥土色配黃', sw: '#8a6040' }] },
+    job5: { name: '甜點師雙排釦', cat: '打工制服', tier: '高級', uniform: 1, note: '早上是白的。晚上看衣服，就知道今天賣了什麼', shape: 'suit', colors: [{ n: '白配藍', sw: '#f4f1e8' }, { n: '草莓粉配巧克力', sw: '#eab6b0' }, { n: '黑配金', sw: '#454955' }] },
+    job6: { name: '貨運水手條紋衫', cat: '打工制服', tier: '高級', uniform: 1, note: '紅雨鞋是船長同款。他說不要踩到他的', shape: 'suit', colors: [{ n: '藍條配紅雨鞋', sw: '#33527f' }, { n: '紅條配深藍', sw: '#b8392f' }, { n: '青江菜綠條', sw: '#3f7d52' }] },
+    job7: { name: '礦工連身褲綁腰', cat: '打工制服', tier: '高級', uniform: 1, note: '繩子有二十七公尺，用到的大概三公尺', shape: 'suit', colors: [{ n: '礦土棕', sw: '#9c6238' }, { n: '炭灰配黃', sw: '#575c68' }, { n: '深藍配橘', sw: '#3d5486' }] },
+    job8: { name: '疊書店員針織背心', cat: '打工制服', tier: '高級', uniform: 1, note: '名牌上寫可以幫忙找書。書在哪裡，我也在找', shape: 'suit', colors: [{ n: '烏鴉黑配咖啡', sw: '#474b5a' }, { n: '酒紅配灰', sw: '#8a3040' }, { n: '墨綠配駝', sw: '#3c6352' }] },
+    job9: { name: '看盤襯衫鬆領帶', cat: '打工制服', tier: '高級', uniform: 1, note: '袖子捲起來，領帶鬆開。股票沒有動', shape: 'suit', colors: [{ n: '白配漲停紅', sw: '#c9372e' }, { n: '淺藍配跌停綠', sw: '#2f8a5a' }, { n: '黑配金', sw: '#474b58' }] },
+    job10: { name: '養魚的連身雨褲', cat: '打工制服', tier: '高級', uniform: 1, note: '穿到胸口這麼高。魚缸的水只到手腕', shape: 'suit', colors: [{ n: '水藍綠配珊瑚', sw: '#2f8388' }, { n: '雨衣黃配深藍', sw: '#e6b432' }, { n: '橄欖配米白', sw: '#6a7444' }] },
     ny1: { name: '尾牙主持人西裝', cat: '逢年過節', tier: '豪華', note: '講了三個小時，自己一個獎都沒抽到', shape: 'suit', colors: [{ n: '朱紅', sw: '#a8323a' }, { n: '墨綠', sw: '#2f6a58' }, { n: '寶藍', sw: '#3f55a0' }] },
     ny2: { name: '織金馬面裙', cat: '逢年過節', tier: '豪華', note: '裙子很大，旁邊那個位子也算我的', shape: 'dress', colors: [{ n: '米白配朱紅', sw: '#b8362a' }, { n: '杏色配墨綠', sw: '#2f6a58' }, { n: '酒紅配黑', sw: '#a03a48' }] },
     ny3: { name: '捲毛羊外套', cat: '逢年過節', tier: '高級', note: '穿去朋友家坐一下，大家數著數著就睡著了', shape: 'suit', colors: [{ n: '白羊', sw: '#f1e7d3' }, { n: '黑羊', sw: '#565563' }, { n: '焦糖羊', sw: '#d2b08c' }] },
@@ -1078,7 +1092,7 @@ var XIAODAO_RULES_VER = 'e2e91c8a58';
   };
   const MIRROR_KEYS = Object.keys(MIRROR_CLOTH); MIRROR_KEYS.forEach(k => { CLOTH[k] = Object.assign({ mirror: 1, part: 'set', closed: 1, price: MIRROR_PRICE[k] }, MIRROR_CLOTH[k]); CLOTH[k].colors.forEach(c => { if (!c.d) { c.d = [475, 145, 24, 28]; c.noIco = 1; } }); });
   // ---------- 配件（2026-12-24）：圍巾、包包、手上的、帽子、髮飾、眼鏡、耳環，一格戴一樣 ----------
-  // 名字、說明、顏色跟小人檔的 BODY_ACC、ACC 一樣（mirror_test.mjs 會比）；價錢在上面 MIRROR_PRICE。沒開放看 LOOK.closed，不另外開關
+  // 名字、說明、顏色跟小人檔的 BODY_ACC、ACC 一樣（mirror_test.mjs 會比）；價錢在上面 MIRROR_PRICE。沒開放看 LOOK.closed；制服的帽子再多看一個 closed（uniform: 1，跟制服同一個開關）
   // 買一次就有：一個顏色算一件，有了不能再買；賣回一半；算進身價（衣服那一類）；不放衣櫃、不佔衣服 300 件
   // 存檔：買過的只有一筆 { id: 'accs', key: 'accs', own: ['hat1.0', 'sc1.2'] }（代號.第幾色，照買的順序）；戴著的在 me.acc、掛起來的在 mylook.acc：{ neck: ['sc1', 2], hat: ['hat1', 0] }，沒戴就不寫，整個沒戴連 acc 都沒有。
   //   hat: ['off'] 是把衣服附的帽子拿下來，不用買。帽子和髮飾可以都記著，畫的時候帽子優先
@@ -1098,6 +1112,10 @@ var XIAODAO_RULES_VER = 'e2e91c8a58';
     hat4: { slot: 'hat', name: '報童帽', tier: '高級', note: '號外：這個月又沒存到錢', colors: [{ n: '灰格', sw: '#8b8f9a' }, { n: '棕格', sw: '#96714c' }, { n: '深咖啡格', sw: '#634836' }] },
     hat5: { slot: 'hat', name: '鴨舌帽', tier: '平價', note: '帽簷壓低，開會打瞌睡沒人發現', colors: [{ n: '深灰', sw: '#474b58' }, { n: '米白', sw: '#f0ede8' }, { n: '深咖啡', sw: '#6b4d3a' }] },
     hat6: { slot: 'hat', name: '草帽', tier: '平價', note: '太陽擋得住，帳單擋不住', colors: [{ n: '白帶子', sw: '#fdf6ea' }, { n: '黑帶子', sw: '#474b58' }, { n: '海藍帶子', sw: '#3f7fb5' }] },
+    // 打工制服的帽子（uniform：跟制服同一個開關）
+    jhat1: { slot: 'hat', name: '斗笠', tier: '平價', uniform: 1, note: '遮太陽、遮雨、遮鄰居', colors: [{ n: '竹色', sw: '#dcbb7c' }, { n: '深竹色', sw: '#a97c48' }, { n: '黑漆', sw: '#474b58' }] },
+    jhat2: { slot: 'hat', name: '礦工頭燈帽', tier: '平價', uniform: 1, note: '燈一直亮著。半夜開冰箱很方便', colors: [{ n: '工地黃', sw: '#efb22c' }, { n: '白', sw: '#eef0f1' }, { n: '朱橘', sw: '#d65a34' }] },
+    jhat3: { slot: 'hat', name: '甜點師帽', tier: '平價', uniform: 1, note: '高度是照本事給的。我這頂是買的', colors: [{ n: '白', sw: '#f6f3ea' }, { n: '粉', sw: '#efc3bd' }, { n: '黑', sw: '#474b58' }] },
     pin1: { slot: 'pin', name: '寬髮帶', tier: '平價', note: '洗完臉忘記拿下來，就當造型', colors: [{ n: '米白', sw: '#efe6d4' }, { n: '駝', sw: '#c09a6c' }, { n: '霧藍', sw: '#7f9ab8' }] },
     pin2: { slot: 'pin', name: '一字夾', tier: '平價', note: '買了十支，剩兩支，其他在沙發縫裡', colors: [{ n: '金', sw: '#e8bc50' }, { n: '銀', sw: '#dfe4ec' }, { n: '黑', sw: '#30353a' }] },
     glass1: { slot: 'glass', name: '細框眼鏡', tier: '平價', note: '度數是假的，累是真的', colors: [{ n: '金', sw: '#c79a3e' }, { n: '銀', sw: '#8f98a8' }, { n: '玫瑰金', sw: '#c47f6e' }] },
@@ -1109,7 +1127,7 @@ var XIAODAO_RULES_VER = 'e2e91c8a58';
     ear3: { slot: 'ear', name: '垂墜耳環', tier: '高級', note: '晃得比心情還厲害', colors: [{ n: '金配綠', sw: '#3f8a6a' }, { n: '銀配藍', sw: '#4a78c0' }, { n: '金配酒紅', sw: '#a83a4c' }] },
     ear4: { slot: 'ear', name: '鑽石耳釘', tier: '豪華', note: '鑽石看得到，存款看不到了', colors: [{ n: '白鑽', sw: '#dff0fa' }, { n: '黃鑽', sw: '#f6dc7a' }] },
   };
-  const ACC_KEYS = Object.keys(ACC); ACC_KEYS.forEach(k => { ACC[k].price = MIRROR_PRICE[k]; });
+  const ACC_KEYS = Object.keys(ACC); ACC_KEYS.forEach(k => { ACC[k].price = MIRROR_PRICE[k]; if (ACC[k].uniform) ACC[k].closed = 1; });   // 制服的帽子（uniform: 1）一開始是關的，網頁 UNIFORM_ON、後端 uniformAllowed 才打開；買過的照常戴、照常賣
   // 每件衣服穿在哪裡：上身、下身、整套（沒寫到的都是上身）
   const PART = { low: ['bottom1', 'bottom2', 'bottom3', 'bottom4', 'cnyc5'], set: ['dress1', 'dress2', 'dress3', 'cnyc2', 'xmasc2', 'xmasc3', 'home1', 'home2', 'home4', 'home5', 'plush1', 'plush2', 'plush3', 'plush4', 'plush5', 'plush6'] };
   const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
@@ -2032,7 +2050,7 @@ var XIAODAO_RULES_VER = 'e2e91c8a58';
     }
     if (act.t === 'buya' || act.t === 'sella') {   // 買配件、賣配件 { t, k, c }（2026-12-24）：買了不會自動戴上，網頁接著送 me
       const k = String(act.k || ''), c = act.c, sell = act.t === 'sella'; if (LOOK.closed && !sell) return { ok: false, err: '鏡子還沒開放' };
-      if (!own(ACC, k)) return { ok: false, err: '沒有這個配件' }; const f = ACC[k]; if (!(Number.isInteger(c) && f.colors[c])) return { ok: false, err: '沒有這個顏色' };
+      if (!own(ACC, k)) return { ok: false, err: '沒有這個配件' }; const f = ACC[k]; if (!(Number.isInteger(c) && f.colors[c])) return { ok: false, err: '沒有這個顏色' }; if (f.closed && !sell) return { ok: false, err: '還沒開賣' };
       const id = k + '.' + c, has = hasAcc(s, k, c); let t = s.items.find(q => q.key === 'accs');
       if (sell) { if (!has) return { ok: false, err: '你還沒有這個配件' }; t.own = t.own.filter(q => q !== id); if (!t.own.length) s.items = s.items.filter(q => q !== t); return { ok: true, cost: -accSell(k), state: s }; }   // 正戴著的由 fixWear() 拿下來
       if (has) return { ok: false, err: '這個已經有了' }; if (!(money >= f.price)) return { ok: false, err: '錢包不夠' };
