@@ -60,7 +60,7 @@
   let made = 0; const warm = () => { if (made >= KIND.length * BN) return false; frame(Math.floor(made / BN), made % BN); made++; return true; };   // 零點以前先一張一張畫好，零點才不會頓
   // 現在天上有哪幾朵：[第幾朵, 種類, 左右 0～1, 高低 0～1, 放了幾秒]。前一分鐘每 .54 秒一朵（一秒不到兩朵、同時最多四朵），之後 14 秒左右一朵，00:30 停
   const STEP = .54, N1 = Math.floor((SHOW - LIFE) / STEP);
-  function kindOf(k, t) { const r = hs(k, 5); if (t < 18) return [0, 5, 3, 5][Math.floor(r * 4)]; if (t < 36) return [1, 2, 4, 2, 1][Math.floor(r * 5)]; if (t < 48) return Math.floor(r * 8); return k % 3 === 0 ? 0 : k % 3; }
+  function kindOf(k, t) { const r = hs(k, 5); if (k < 4) return [0, 1, 2, 0][k]; if (t < 18) return [0, 1, 2, 3, 5][Math.floor(r * 5)]; if (t < 36) return [1, 2, 4, 2, 1][Math.floor(r * 5)]; if (t < 48) return Math.floor(r * 8); return k % 3 === 0 ? 0 : k % 3; }
   function burstsAt(s) { const L = []; if (s < 0 || s > END) return L; const add = (n, t0, t) => { const g = s - t0; if (g >= 0 && g < LIFE) L.push([n, kindOf(n, t), .06 + ((n * .382) % 1) * .88, hs(n, 23), g]); };
     if (s < SHOW) for (let n = Math.max(0, Math.floor((s - LIFE) / STEP)); n <= Math.min(N1, s / STEP); n++) add(n, n * STEP, n * STEP);
     else { const q = Math.floor((s - SHOW) / 14); for (const n of [q - 1, q]) if (n >= 0 && n < 124) add(500 + n, SHOW + n * 14 + 2 + hs(n, 9) * 7, 40); } return L; }
