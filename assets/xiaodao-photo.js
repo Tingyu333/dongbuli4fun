@@ -55,7 +55,7 @@
 
   function open(host) {
     if (U) return; css(); const P = root.XiaodaoPose, A9 = root.XiaodaoAvatar, ppl = host.people || [], two = ppl.length > 1, sea = host.kind === 'beach', door = host.kind === 'door' || sea, LV = LEVELS[host.kind], sc = host.scene(), A = sc.A || null, cv = sc.cv, SW = cv.width, SH = cv.height, box = el('div'), day = Math.floor((host.now() / 3600e3 + 8) / 24);
-    const cats = A ? (A.pets || []).filter(w => w.sp === 'cat') : [], all = A ? (A.pets || []).slice() : [];
+    const inHut = w => w.act === 'hide', cats = A ? (A.pets || []).filter(w => w.sp === 'cat').sort((a, b) => inHut(a) - inHut(b)) : [], all = A ? (A.pets || []).slice() : [];
     const G = { pose: ppl.map(() => 'stand'), flip: ppl.map(() => 0), duo: '', tab: two ? 'duo' : 0, cat: 0, c: null, k: 0, x: 0, y: 0, busy: false, shot: null, word: null, tms: [] };
     if (two) G.pose = ['ya', 'stand'];
     const base = door ? cv : null, bg = cv.getContext('2d').getImageData(0, 0, 1, 1).data, BG = bg[3] ? `rgb(${bg[0]},${bg[1]},${bg[2]})` : host.night ? '#2b2836' : '#e6ddd0', view = document.createElement('canvas'); view.width = SW; view.height = SH; const vx = view.getContext('2d');
@@ -64,7 +64,8 @@
     // ---------- 站哪裡 ----------
     const gap = () => !two ? 0 : G.duo ? P.DUO.find(q => q[0] === G.duo)[2] : G.pose.includes('flop') ? 34 : G.pose.some(k => k === 'jump' || k === 'heart' || k === 'floor' || k === 'ya') ? 25 : 21;
     const offs = () => { const d = gap() / 48; return two ? [[-d, d], [d, -d]] : [[0, 0]]; };   // 畫面上一左一右、一樣高
-    const taken = (x, y) => (A.walkers || []).concat(all.filter(w => !w.spot && w !== hugCat())).some(w => Math.floor(w.i) === x && Math.floor(w.j) === y);
+    const taken = (x, y) => (A.walkers || []).concat(all.filter(w => w !== hugCat() && !(w.z > 8))).some(w => Math.floor(w.i) === x && Math.floor(w.j) === y);
+    // 躺在日光墊上的也算佔著（墊子不佔格子，不然人會站到牠身上，2026-12-26）；在牆上走道的不算
     const stair = (x, y) => (sc.stairs || []).some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h);
     function spots(want) {   // 空位照好壞排：離 want 近、前面不會被擋住；身後兩格有樓梯的往後排
       const L = [], ok = (i, j) => { const x = Math.floor(i), y = Math.floor(j); return x >= 0 && y >= 0 && x < sc.w && y < sc.h && sc.free(x, y) && !taken(x, y); }, O = offs(), h = two ? 0 : .5;
@@ -139,7 +140,7 @@
       else if (n === 2 && G.c) { const L = [[1.6, 1], [1, 1.6], [2.1, .5], [.5, 2.1], [1.9, 1.2], [1.2, 1.9]].map(([a, b]) => [G.c[0] + a, G.c[1] + b]).filter(([i, j]) => i < sc.w - 1 && j < sc.h - 1 && sc.free(Math.floor(i), Math.floor(j))); if (!L.length || G.walk) return; G.walk = true; [w.i, w.j] = L[0]; w.z = 0; w.sayT = 0; w.block = 0; w.dir = c % 2; w.path = [[w.i, w.j]]; } }); }   // 走過去：剛好在鏡頭前面，離鞋子一小段，不會像有人踩在貓背上
     const wait = (f, ms) => G.tms.push(setTimeout(f, ms));
     function shoot() { if (G.busy) return; G.busy = true; $('.go').disabled = true; const C = $('.pc'); [3, 2, 1].forEach((n, i) => wait(() => { C.textContent = n; }, i * 1000)); wait(() => { C.textContent = ''; if (A) { catsDo(); paint(); } const s = document.createElement('canvas'); s.width = SW; s.height = SH; s.getContext('2d').drawImage(view, 0, 0); G.shot = s; G.busy = false; history.pushState({ photo: 2 }, ''); if (!host.calm) { const w = $('.pw'); w.classList.remove('fl'); void w.offsetWidth; w.classList.add('fl'); } after(); }, 3000); }
-    const seen = () => { const x0 = G.x - PW / G.k / 2, y0 = G.y - PH / G.k / 2, inn = w => { const [a, b] = A.iso(w.i, w.j, w.z || 0); return a > x0 + 4 && a < x0 + PW / G.k - 4 && b > y0 + 8 && b < y0 + PH / G.k; }; return !!hugCat() || !!A && (A.pets || []).some(inn); };
+    const seen = () => { const x0 = G.x - PW / G.k / 2, y0 = G.y - PH / G.k / 2, inn = w => { const [a, b] = A.iso(w.i, w.j, w.z || 0); return a > x0 + 4 && a < x0 + PW / G.k - 4 && b > y0 + 8 && b < y0 + PH / G.k; }; return !!hugCat() || !!A && (A.pets || []).some(w => !inHut(w) && inn(w)); };   // 躲在貓砂屋裡的不算入鏡
     function after() {   // 先幫忙放一句（看日期輪流），不要的人按「不寫字」；重拍以後那句還適用就留著
       $('[data-a]').hidden = true; $('[data-b]').hidden = false; $('.pz').hidden = true; $('[data-x]').textContent = sea ? '← 回海邊' : door ? '← 回門口' : '← 回屋裡';
       const pet = seen() ? ppl.length ? WORDS.pet : [WORDS.pet[0], WORDS.pet[2], WORDS.pet[3]] : [], who = inn(), man = who.length > 1 ? WORDS.friend : !who.length ? [] : who[0] !== ppl[0] || host.nome ? [WORDS.friend[1], WORDS.friend[3]] : WORDS.solo, turn = q => q.map((_, i) => q[(i + day) % q.length]), L = hugCat() || G.walk ? turn(pet).concat(turn(man)) : turn(man).concat(turn(pet)), D = $('.wd');
