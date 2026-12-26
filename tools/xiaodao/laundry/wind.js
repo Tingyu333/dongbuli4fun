@@ -1,0 +1,2 @@
+// 冷氣的風：兩面牆、日夜，挑一張有風的。node wind.js 輸出
+const L=require('./lib.js');(async()=>{const o=await L.open();const R=await o.p.evaluate(()=>[0,1].map(n=>shot(mk([['hm13',2,-1,0,0],['hm13',-1,4,0,1],['hm16',3,0,0,0]],4,'main'),{night:n,t:24*.16*2+18.5*.16})));await o.page(R.map(m=>`<img src="${m[0]}" style="width:${m[1]*2.8}px;image-rendering:pixelated">`).join(''),process.argv[2],1900);console.log('錯誤',o.errs.length);await o.close()})()
