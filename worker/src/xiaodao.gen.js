@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：c9501b437f（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'c9501b437f';
+// 版本：f7ea2a2899（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'f7ea2a2899';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -1157,16 +1157,16 @@ var XIAODAO_RULES_VER = 'c9501b437f';
     job9: { name: '看盤襯衫鬆領帶', cat: '打工制服', tier: '高級', uniform: 1, note: '袖子捲起來，領帶鬆開。今天休市', shape: 'suit', colors: [{ n: '灰條紋配漲停紅', sw: '#8e2a40' }, { n: '淺藍配跌停綠', sw: '#2a6e52' }, { n: '黑配金', sw: '#474b58' }] },
     job10: { name: '養魚的連身雨褲', cat: '打工制服', tier: '高級', uniform: 1, note: '穿到胸口這麼高。魚缸的水只到手腕', shape: 'suit', colors: [{ n: '水藍綠配珊瑚', sw: '#2f8388' }, { n: '雨衣黃配深藍', sw: '#e6b432' }, { n: '橄欖配米白', sw: '#6a7444' }] },
     // 晚宴・走紅毯 10 套（2026-12-26，先存著）：gala 還沒開放，跟照鏡子分開擋（GALA_ON、GALA_OPEN）
-    ga1: { name: '單肩拖地長禮服', cat: '走紅毯', tier: '豪華', gala: 1, note: '裙襬拖過客廳，撿到三個瓶蓋和一張發票', shape: 'suit', colors: [{ n: '祖母綠', sw: '#1f7a5c' }, { n: '煙燻紫', sw: '#6f5488' }, { n: '象牙白', sw: '#eee6d8' }] },
-    ga2: { name: '露背亮片魚尾長裙', cat: '走紅毯', tier: '豪華', gala: 1, note: '一步只能走十五公分。上廁所要提早出發', shape: 'suit', colors: [{ n: '深海藍', sw: '#24457a' }, { n: '玫瑰金', sw: '#c48a78' }, { n: '黑銀', sw: '#3b3f4c' }] },
-    ga3: { name: '羽毛披肩配大圓裙', cat: '走紅毯', tier: '豪華', gala: 1, note: '進門要側身。電梯一次只能載我一個', shape: 'suit', colors: [{ n: '黑羽配孔雀藍', sw: '#1f7f8c' }, { n: '白羽配黑緞', sw: '#3a3d4a' }, { n: '粉羽配莓紅', sw: '#93304f' }] },
+    ga1: { name: '單肩拖地長禮服', cat: '走紅毯', tier: '豪華', gala: 1, note: '裙襬拖過客廳，一隻拖鞋跟著出門了', shape: 'suit', colors: [{ n: '祖母綠', sw: '#1f7a5c' }, { n: '煙燻紫', sw: '#6f5488' }, { n: '象牙白', sw: '#eee6d8' }] },
+    ga2: { name: '露背亮片魚尾長裙', cat: '走紅毯', tier: '豪華', gala: 1, note: '一步只能走十五公分。綠燈還沒走完，又變紅燈了', shape: 'suit', colors: [{ n: '深海藍', sw: '#24457a' }, { n: '玫瑰金', sw: '#c48a78' }, { n: '黑銀', sw: '#3b3f4c' }] },
+    ga3: { name: '羽毛披肩配長裙', cat: '走紅毯', tier: '豪華', gala: 1, note: '在客廳轉了一圈，桌上的東西全部換了位子', shape: 'suit', colors: [{ n: '黑羽配孔雀藍', sw: '#1f7f8c' }, { n: '白羽配黑緞', sw: '#3a3d4a' }, { n: '粉羽配莓紅', sw: '#93304f' }] },
     ga4: { name: '寬肩西裝長禮服', cat: '走紅毯', tier: '豪華', gala: 1, note: '肩膀先進門，人晚一點到', shape: 'suit', colors: [{ n: '黑配珍珠白', sw: '#343845' }, { n: '鈷藍配黑', sw: '#2f55b0' }, { n: '奶白配黑', sw: '#eee6d8' }] },
     ga5: { name: '連身褲拖大裙襬', cat: '走紅毯', tier: '豪華', gala: 1, note: '前面是褲子，後面是裙子。轉身要先看後照鏡', shape: 'suit', colors: [{ n: '白配銀灰', sw: '#f1ece2' }, { n: '墨黑配粉', sw: '#343845' }, { n: '酒紅配香檳', sw: '#7a2440' }] },
-    ga6: { name: '絲絨燕尾服', cat: '走紅毯', tier: '豪華', gala: 1, note: '坐下以前，要先跟後面兩條尾巴講一聲', shape: 'suit', colors: [{ n: '酒紅絲絨', sw: '#742640' }, { n: '墨綠絲絨', sw: '#23543f' }, { n: '午夜藍絲絨', sw: '#2c3c78' }] },
+    ga6: { name: '絲絨燕尾服', cat: '走紅毯', tier: '豪華', gala: 1, note: '吃飯的時候，有一條尾巴被隔壁坐著，不好意思講', shape: 'suit', colors: [{ n: '酒紅絲絨', sw: '#742640' }, { n: '墨綠絲絨', sw: '#23543f' }, { n: '午夜藍絲絨', sw: '#2c3c78' }] },
     ga7: { name: '亮片漸層西裝', cat: '走紅毯', tier: '豪華', gala: 1, note: '上半身很亮，下半身快沒電了', shape: 'suit', colors: [{ n: '銀', sw: '#c9d0dc' }, { n: '孔雀綠', sw: '#2f9a8c' }, { n: '紫羅蘭', sw: '#8a6ad0' }] },
     ga8: { name: '大蝴蝶結襯衫配高腰褲', cat: '走紅毯', tier: '豪華', gala: 1, note: '蝴蝶結打了四十分鐘。湯一口就沾到了', shape: 'suit', colors: [{ n: '象牙白配黑結', sw: '#f3ede0' }, { n: '黑配祖母綠結', sw: '#343845' }, { n: '霧粉配酒紅結', sw: '#d9a9a6' }] },
     ga9: { name: '單邊斗篷長大衣', cat: '走紅毯', tier: '豪華', gala: 1, note: '下樓買蔥。風一吹，整條街都讓開了', shape: 'suit', colors: [{ n: '黑配寶藍裡', sw: '#343845' }, { n: '石灰白配黑裡', sw: '#e6e0d4' }, { n: '深酒紅配灰裡', sw: '#6a2438' }] },
-    ga10: { name: '刺繡短外套', cat: '走紅毯', tier: '豪華', gala: 1, note: '整件手工繡的。第一次穿出去，是去吃火鍋', shape: 'suit', colors: [{ n: '黑底銀繡', sw: '#343845' }, { n: '米白底綠繡', sw: '#efe7d6' }, { n: '深紫底橘繡', sw: '#4e3468' }] },
+    ga10: { name: '刺繡短外套', cat: '走紅毯', tier: '豪華', gala: 1, note: '左邊袖子繡了三個月，右邊只剩一個晚上。拍照請拍左邊', shape: 'suit', colors: [{ n: '黑底銀繡', sw: '#343845' }, { n: '米白底綠繡', sw: '#efe7d6' }, { n: '深紫底橘繡', sw: '#4e3468' }] },
     // 睡衣和居家服 10 套（2026-12-26，先存著）：pajama 還沒開放，跟照鏡子分開擋（PAJAMA_ON、PAJAMA_OPEN）
     pj1: { name: '緞面翻領睡衣', cat: '在家不出門', tier: '高級', pajama: 1, note: '太滑了。坐在沙發邊邊，會慢慢掉到地上', shape: 'suit', colors: [{ n: '墨綠配淡金', sw: '#2f6355' }, { n: '酒紅配粉', sw: '#8a3248' }, { n: '香檳配咖啡', sw: '#dcc49a' }] },
     pj2: { name: '寬鬆針織居家套裝', cat: '在家不出門', tier: '高級', pajama: 1, note: '袖子比手長。接電話的時候要先找手', shape: 'suit', colors: [{ n: '燕麥', sw: '#dccdb2' }, { n: '霧藍', sw: '#8fa5bd' }, { n: '可可', sw: '#8a6a54' }] },
@@ -1233,9 +1233,9 @@ var XIAODAO_RULES_VER = 'c9501b437f';
     ear3: { slot: 'ear', name: '垂墜耳環', tier: '高級', note: '晃得比心情還厲害', colors: [{ n: '金配綠', sw: '#3f8a6a' }, { n: '銀配藍', sw: '#4a78c0' }, { n: '金配酒紅', sw: '#a83a4c' }] },
     ear4: { slot: 'ear', name: '鑽石耳釘', tier: '豪華', note: '鑽石看得到，存款看不到了', colors: [{ n: '白鑽', sw: '#dff0fa' }, { n: '黃鑽', sw: '#f6dc7a' }] },
     // 晚宴的配件（gala：跟晚宴同一個開關）
-    gv2: { slot: 'hand', name: '長手套', tier: '高級', gala: 1, note: '戴著滑手機，手機不理我', colors: [{ n: '黑', sw: '#343845' }, { n: '珍珠白', sw: '#efe9e0' }, { n: '酒紅', sw: '#7a2440' }] },
-    bg7: { slot: 'bag', name: '羽毛手拿包', tier: '高級', gala: 1, note: '裝得下一支口紅。其他的東西請朋友背', colors: [{ n: '黑', sw: '#3a3d4a' }, { n: '香檳', sw: '#dcc49a' }, { n: '霧粉', sw: '#e0aeb2' }] },
-    ear5: { slot: 'ear', name: '水滴耳環項鍊組', tier: '豪華', gala: 1, note: '一整組戴起來很重。點頭要想一下', colors: [{ n: '藍寶', sw: '#3f6ac8' }, { n: '祖母綠', sw: '#2f9a6a' }, { n: '白水晶', sw: '#dfe8f4' }] },
+    gv2: { slot: 'hand', name: '長手套', tier: '高級', gala: 1, note: '吃炸雞以前要先脫。脫完，炸雞已經沒了', colors: [{ n: '黑', sw: '#343845' }, { n: '珍珠白', sw: '#efe9e0' }, { n: '酒紅', sw: '#7a2440' }] },
+    bg7: { slot: 'bag', name: '羽毛手拿包', tier: '高級', gala: 1, note: '放在桌上沒多久，就有人拿去撢灰塵', colors: [{ n: '黑', sw: '#3a3d4a' }, { n: '香檳', sw: '#dcc49a' }, { n: '霧粉', sw: '#e0aeb2' }] },
+    ear5: { slot: 'ear', name: '水滴耳環項鍊組', tier: '豪華', gala: 1, note: '甩頭會打到自己。今天都看前面', colors: [{ n: '藍寶', sw: '#3f6ac8' }, { n: '祖母綠', sw: '#2f9a6a' }, { n: '白水晶', sw: '#dfe8f4' }] },
     pin5: { slot: 'pin', name: '水晶流蘇髮夾', tier: '高級', gala: 1, note: '轉頭會叮叮叮。玩躲貓貓，第一個被抓到', colors: [{ n: '銀', sw: '#dfe4ee' }, { n: '淡金', sw: '#e6cf96' }, { n: '玫瑰金', sw: '#e0a898' }] },
     // 睡衣的配件（pajama：跟睡衣同一個開關）
     pin3: { slot: 'pin', name: '眼罩推在額頭', tier: '平價', pajama: 1, note: '推在額頭上，表示我還沒有要睡', colors: [{ n: '黑', sw: '#474b58' }, { n: '薰衣草', sw: '#a99ac8' }, { n: '酒紅', sw: '#8a3a4c' }] },
