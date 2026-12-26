@@ -190,7 +190,7 @@
   function reach(w) { const from = w.base, back = new Map([[ck(...from), null]]), q = [from]; for (let k = 0; k < q.length; k++) for (const [dx, dy] of NB) { const c = [q[k][0] + dx, q[k][1] + dy], kk = ck(...c); if (back.has(kk) || !w.free(...c) || !mine(w, kk)) continue; back.set(kk, q[k]); q.push(c); } return { back, list: q }; }
   const pathOf = (R, c) => { const o = []; let k = c; while (k && R.back.get(ck(...k))) { o.unshift([k[0] + .5, k[1] + .5]); k = R.back.get(ck(...k)); } return o; };
   const near = (R, L) => { let b = null, n = 1e9; L.forEach(c => { if (!R.back.has(ck(...c))) return; const m = pathOf(R, c).length; if (m < n) { n = m; b = c; } }); return b; };
-  const petOk = p => p && !(p.md && p.md.k) && !p.path.length && !p.move && !p.spot && !(p.sayT > 0) && !p.greet && (p.act === 'sit' || p.act === 'stand');
+  const petOk = p => p && !(p.md && p.md.k) && !p.path.length && !p.move && !(p.sayT > 0) && !p.greet && (p.spot ? !!root.XiaodaoPetuse && root.XiaodaoPetuse.petable(p) : p.act === 'sit' || p.act === 'stand');   // 在窩裡、紙箱裡的貓也摸得到（2026-12-26）
   const petH = (sp, dir) => (sp === 'rabbit' ? -5 : -2) + (dir < 2 ? 0 : 5);   // 手伸多高：摸到頭頂；背對鏡頭的時候牠在畫面上面，手要舉高一點
   const petSpot = (w, R, p) => { const [x, y] = [Math.floor(p.i), Math.floor(p.j)], c = near(R, [[x - 1, y], [x, y - 1], [x + 1, y], [x, y + 1]]); if (!c) return null; const dx = x - c[0], dy = y - c[1], dir = dx > 0 ? 1 : dx < 0 ? 3 : dy > 0 ? 0 : 2; return { id: p.t.id, kind: 'pet', pet: p, dir, i: p.i - dx * 1.2, j: p.j - dy * 1.2, ent: [c], cells: [c], over: dir < 2 ? 1.4 : 0, h: petH(p.sp, dir) }; };
 

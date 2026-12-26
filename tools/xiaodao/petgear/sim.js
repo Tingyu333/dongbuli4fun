@@ -1,0 +1,11 @@
+// 模擬：一間擺滿寵物用品、五到九隻寵物，跑幾十分鐘，數每一種用了幾次、有沒有擠同一個、有沒有卡住。node sim.js [分鐘]
+const L=require('./lib.js');(async()=>{const o=await L.open();const R=await o.p.evaluate(min=>{const X=XiaodaoRules,PT=XiaodaoPets,U=XiaodaoPetuse,out=[];let s=7;Math.random=()=>(s=(s*16807)%2147483647)/2147483647;
+const G=(n,x,y,r=0,c=0)=>['pg'+n,x,y,r,c],F0=[G(12,3,-1,0,0),G(6,0,0,0,2),G(5,2,0,0,0),G(3,0,2,3,1),G(4,0,4,3,1),G(1,3,2,0,1),G(7,5,2,0,0),G(13,6,0,0,0),G(10,1,6,0,0),G(2,2,8,0,2),G(9,0,9,0,0),G(8,4,4,0,1)];
+const run=(tag,F,ps,night)=>{const S=mk(F,5,'main'),A=XiaodaoIso.render(S,0,'main',{canvas:document.createElement('canvas'),z:1,night,staff:'anim',pets:ps.map((k,i)=>({id:'p'+i,key:k,room:'main'}))}).staffAnim,W=A.pets,use={},bad={};let last=W.map(()=>''),idle=W.map(()=>0),mx=0,ball=0,fast=0;
+ for(let f=0;f<min*600;f++){W.forEach(w=>PT.tick(w,.1));const locks={};W.forEach((w,k)=>{const u=w.spot?w.spot.kind==='gear'?w.spot.use:w.spot.kind:'';if(u&&!w.move&&u!==last[k]){use[w.sp+':'+u]=(use[w.sp+':'+u]||0)+1}if(!w.move||!u)last[k]=w.move?last[k]:u;if(w.spot){if(locks[w.spot.lock])bad.擠同一個=(bad.擠同一個||0)+1;locks[w.spot.lock]=1}
+  if(w.toy)ball++;if(w.fast)fast++;const moving=w.path.length||w.move;idle[k]=moving?0:idle[k]+.1;mx=Math.max(mx,idle[k]);if(!isFinite(w.i+w.j+w.z))bad.壞掉=1;if(!w.spot&&w.z)bad.浮著=(bad.浮著||0)+1;
+  W.forEach((q,m)=>{if(m>k&&!w.move&&!q.move&&!w.path.length&&!q.path.length&&Math.hypot(w.i-q.i,w.j-q.j)<.5&&Math.abs(w.z-q.z)<8)bad['疊'+(w.spot?w.spot.use||w.spot.kind:'地')+(q.spot?q.spot.use||q.spot.kind:'地')]=(bad['疊'+(w.spot?w.spot.use||w.spot.kind:'地')+(q.spot?q.spot.use||q.spot.kind:'地')]||0)+1})});try{if(f%50===0)A.frame(document.createElement('canvas').getContext('2d'),f)}catch(e){bad.錯=e.stack.slice(0,300)}}
+ out.push(tag+' '+W.length+'隻 '+JSON.stringify(use)+' 壞的'+JSON.stringify(bad)+' 最久不動'+mx.toFixed(0)+'秒 球'+(ball/10).toFixed(0)+'秒 快跑'+(fast/10).toFixed(0)+'秒 位子'+[...new Set(W.flatMap(w=>w.spots.map(q=>w.sp+q.use)))].join(','))};
+run('白天',F0,['pc1','pc3','ps1','pm1','pr1'],false);run('晚上',F0,['pc1','pc3','ps1','pm1','pr1'],true);run('五隻貓',F0,['pc1','pc2','pc3','pc4','pc1'],false);
+const d=[];for(let n=0;n<4000;n++)d.push(U.boxDay('p'+(n%20),20800+(n/20|0)));out.push('紙箱日 '+(d.filter(Boolean).length/40).toFixed(1)+'%');
+return out},+process.argv[2]||30);console.log(R.join('\n'),'錯誤',o.errs.length);await o.close()})()
