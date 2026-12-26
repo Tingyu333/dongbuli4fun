@@ -1817,6 +1817,11 @@
         const disc = (sx, sy, rx, rz, fn) => { for (let i = -Math.ceil(rx); i <= rx; i++) for (let j = -Math.ceil(rz); j <= rz; j++) { const e = (i / rx) ** 2 + (j / rz) ** 2; if (e <= 1) put(Math.round(c0[0] + sx) + i, Math.round(c0[1] + sy + i * sl) - j, fn(i, j, e)); } }, back = P(.5, .2, 0), o = P(.5, .5, 0), bx = Math.sign(back[0] - o[0]) * 2;
         const cage = (i, j, e) => { if (e > .78) return c === 0 ? (i - j < -2 ? '#ffffff' : i - j > 5 ? '#98a0a4' : '#c9ced0') : i - j < -2 ? lt : i - j > 5 ? dk : sw; const r = Math.sqrt(e), th = Math.atan2(j, i) * side + fr * Math.PI / 6 + r * .9, s = ((th / (Math.PI * 2) * 3) % 1 + 1) % 1; return r < .24 ? (c === 1 ? '#c3c8c9' : '#e0584a') : s < .5 ? (c === 1 ? '#8e989e' : '#f4f8f8') : s < .62 ? (c === 1 ? '#6d767c' : '#cfd9dc') : c === 1 ? '#474e54' : '#aab9c0'; };
         if (sv) { disc(bx, -1, 7, 7.6, () => dk); disc(0, 0, 7, 7.6, cage); } else { disc(0, 0, 7, 7.6, cage); disc(bx * 1.5, 1, 4, 4.4, () => dk); disc(bx * 1.5, 1, 3.2, 3.6, (i, j) => i - j < -1 ? lt : i - j > 3 ? sh(sw, -.12) : sw); } } }]; },
+    // 電熱水瓶小櫃：櫃子上一個銀色熱水瓶（亮著紅燈）、一杯泡麵，紙蓋上壓一雙筷子
+    hm15: (sw, c) => { const dk = sh(sw, -.24), lt = sh(sw, .2); return [
+      { bb: [.06, .1, .94, .92, 0, 13], cl: hmShell(sw, 11, 13, (f, a, j) => { if (f !== '+v') return; if (j === 8) return dk; if (j > 8 && j < 12 && a > 0 && a < 10) return a === 5 && j === 10 ? '#e0b85c' : lt; if (j > 0 && j < 8) return a === 0 || a === 10 ? undefined : a === 5 ? dk : (a === 4 || a === 6) && j === 5 ? '#e0b85c' : j === 1 || j === 7 ? dk : undefined; }) },
+      { bb: [.12, .4, .48, .8, 13, 25], dr: (put, P) => { const [x, y] = P(.28, .6, 13).map(Math.round); ['...kkk....', '..KkkkK...', '.kkkkkkkkk', '.lwwggd.kk', '.lwwggd...', '.lwrrgd...', '.lwwggd...', '.lwwggd...', '.lwwggd...', '.kkkkkk...', '..KKKK....'].forEach((r, q) => [...r].forEach((h, p) => h !== '.' && put(x - 4 + p, y - 8 + q, { k: '#5c6268', K: '#7e868c', l: '#ffffff', w: '#e6eaea', g: '#c3c8c9', d: '#969da1', r: '#f0605a' }[h], h === 'r' ? 1 : 0))); } },
+      { bb: [.56, .2, .9, .58, 13, 20], dr: (put, P) => { const [x, y] = P(.72, .38, 13).map(Math.round); ['.ff......', '..fffff..', 'bbbbbbbbb', '.fffffff.', '.rrrrrrR.', '.wwrrwwW.', '.wwrrwwW.', '..rrrrR..', '..rrrrR..'].forEach((r, q) => [...r].forEach((h, p) => h !== '.' && put(x - 4 + p, y - 7 + q, { b: '#a8744a', f: '#f6ead0', r: '#e0584a', R: '#b8433a', w: '#fffaf0', W: '#ddd3c0' }[h]))); } }]; },
   };
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
@@ -6028,8 +6033,8 @@
         onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; const G = ['####......', '...#......', '##########', '...#......', '####......'], F9 = (d, col) => { x.fillStyle = col; G.forEach((r, j) => [...r].forEach((h, i) => h === '#' && x.fillRect(q + i - 5, w + j - 2 + d, 1, 1))); }; F9(1, 'rgba(50,40,34,.55)'); F9(0, '#f4f6f7'); });   // 一支叉子
         break;
       }
-      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': case 'hm11': case 'hm12': case 'hm14': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
-        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31, hm11: 22, hm12: 24, hm14: 27 }[k];
+      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': case 'hm11': case 'hm12': case 'hm14': case 'hm15': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
+        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31, hm11: 22, hm12: 24, hm14: 27, hm15: 25 }[k];
         parts.push({ t: 'fn', u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: 0, z1: hz, u: W / 2, v: H / 2, z: 0, hit: hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit) litDot(x, ox + a, oy + b, col); }); } });
         break;
       }
