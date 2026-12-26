@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：d3c189e5da（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'd3c189e5da';
+// 版本：47dd3a8163（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '47dd3a8163';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -757,6 +757,21 @@ var XIAODAO_RULES_VER = 'd3c189e5da';
     pg11: { name: '寵物照片牆', cat: '寵物', petgear: 1, tier: '平價', note: '掛牆・手機裡還有四千張，先掛這六張', w: 3, h: 0, kind: 'pic', price: 1600, colors: [{ n: '原木框', sw: '#b98a58' },{ n: '白框', sw: '#e9e1d2' },{ n: '胡桃木框', sw: '#6a4c38' }] },
     pg12: { name: '牆上貓走道', cat: '寵物', petgear: 1, tier: '高級', note: '掛牆・三層木板，貓專用道。人家在上面走，看你在下面找眼鏡', w: 3, h: 0, kind: 'pic', price: 3200, colors: [{ n: '原木配灰綠', sw: '#b98a58' },{ n: '白配豆沙', sw: '#e9e1d2' },{ n: '胡桃木配芥黃', sw: '#6a4c38' }] },
     pg13: { name: '曬太陽的小墊子', cat: '寵物', petgear: 1, tier: '平價', note: '地板層・太陽移到哪，墊子就要跟著搬到哪，搬的人是你', w: 2, h: 1, kind: 'rug', price: 400, colors: [{ n: '米黃', sw: '#e2c98e' },{ n: '灰藍', sw: '#8a9db5' },{ n: '豆沙', sw: '#c08a80' }] },
+    // 柑仔店 14 件（2026-12-26，還沒開放）：gama: 1，網頁 GAMA_ON、後端 GAMA_OPEN。不放抽抽樂、彈珠台、香菸、檳榔；包裝不能像真的牌子
+    gm1: { name: '柑仔店櫃台', cat: '柑仔店', gama: 1, tier: '高級', note: '站到後面就是老闆。今天賣最多的是零嘴，都是老闆自己吃的', w: 3, h: 2, kind: 'four', price: 5800, colors: [{ n: '原木', sw: '#b98555' },{ n: '湖綠漆', sw: '#7fae9c' },{ n: '磚紅漆', sw: '#b9604c' }] },
+    gm2: { name: '一排玻璃糖罐', cat: '柑仔店', gama: 1, tier: '平價', note: '四罐一起開的，只有酸梅那罐見底。沒有人承認', w: 2, h: 1, kind: 'four', price: 1200, colors: [{ n: '紅蓋子', sw: '#cf4a3e' },{ n: '綠蓋子', sw: '#5f9a6a' },{ n: '黃蓋子', sw: '#e2b03c' }] },
+    gm3: { name: '玻璃門冰櫃', cat: '柑仔店', gama: 1, tier: '高級', note: '晚上會亮。站在前面想喝什麼想了五分鐘，冷氣都跑光了', w: 1, h: 1, kind: 'four', price: 4600, colors: [{ n: '白', sw: '#eceae4' },{ n: '紅', sw: '#c94a40' },{ n: '藍', sw: '#4f82b4' }] },
+    gm4: { name: '冰淇淋櫃', cat: '柑仔店', gama: 1, tier: '高級', note: '推開玻璃蓋，整個人探進去找。要的那支在最下面', w: 2, h: 1, kind: 'four', price: 5200, colors: [{ n: '天藍', sw: '#5f9fd0' },{ n: '草莓粉', sw: '#e58fa0' },{ n: '檸檬黃', sw: '#e8bc48' }] },
+    gm5: { name: '磅秤', cat: '柑仔店', gama: 1, tier: '平價', note: '秤高麗菜很準。人不要站上去，它會講實話', w: 1, h: 1, kind: 'four', price: 900, colors: [{ n: '綠', sw: '#6f9a7c' },{ n: '紅', sw: '#c4564a' },{ n: '灰藍', sw: '#7f97ab' }] },
+    gm6: { name: '醬油米酒架', cat: '柑仔店', gama: 1, tier: '平價', note: '做菜做到一半才發現沒醬油的人，都是穿拖鞋來的', w: 2, h: 1, kind: 'four', price: 1800, colors: [{ n: '原木', sw: '#b98555' },{ n: '墨綠', sw: '#5c7f6a' },{ n: '奶油白', sw: '#e8dfc8' }] },
+    gm7: { name: '公用電話', cat: '柑仔店', gama: 1, tier: '平價', note: '打回家問要買什麼。講完了，還是忘記買蔥', w: 1, h: 1, kind: 'four', price: 1300, colors: [{ n: '紅', sw: '#c8483c' },{ n: '綠', sw: '#5f9a72' },{ n: '黃', sw: '#e2b03c' }] },
+    gm8: { name: '長板凳', cat: '柑仔店', gama: 1, tier: '平價', note: '說好坐一下就走。茶都泡第三次了', w: 3, h: 1, kind: 'four', price: 700, colors: [{ n: '原木', sw: '#b98555' },{ n: '紅漆', sw: '#b9604c' },{ n: '綠漆', sw: '#6f9a7c' }] },
+    gm9: { name: '零食掛架', cat: '柑仔店', gama: 1, tier: '平價', note: '一包一包夾好的。最下面那排，剛好是小朋友的高度', w: 1, h: 1, kind: 'four', price: 1000, colors: [{ n: '紅架子', sw: '#cf5a4a' },{ n: '藍架子', sw: '#5a86b8' },{ n: '白架子', sw: '#e6e4de' }] },
+    gm10: { name: '米缸', cat: '柑仔店', gama: 1, tier: '平價', note: '量米的盒子埋在裡面。每次都要先挖一挖', w: 1, h: 1, kind: 'four', price: 800, colors: [{ n: '陶褐', sw: '#a4623f' },{ n: '墨綠釉', sw: '#5f8270' },{ n: '白底藍邊', sw: '#e6e6e0' }] },
+    gm11: { name: '遮陽布棚', cat: '柑仔店', gama: 1, tier: '平價', note: '掛牆・掛在客廳，太陽曬不到，雨也淋不到。它很輕鬆', w: 3, h: 0, kind: 'pic', price: 1600, colors: [{ n: '紅白條', sw: '#cf4f45' },{ n: '綠白條', sw: '#5f9a72' },{ n: '藍白條', sw: '#5a8cc0' }] },
+    gm12: { name: '日光燈', cat: '柑仔店', gama: 1, ceil: 1, tier: '平價', note: '掛天花板・開燈要等它想一下。閃三次，就是答應了', w: 2, h: 1, kind: 'two', price: 600, colors: [{ n: '白鐵', sw: '#dfe2e0' },{ n: '綠鐵', sw: '#7fa591' },{ n: '奶油', sw: '#eadfc2' }] },
+    gm13: { name: '電蚊拍和雜物架', cat: '柑仔店', gama: 1, tier: '平價', note: '衛生紙、洗衣粉、臉盆都有。要找的那一樣，在最上面', w: 1, h: 1, kind: 'four', price: 1100, colors: [{ n: '黃拍子', sw: '#e8bc3c' },{ n: '藍拍子', sw: '#4f8cc4' },{ n: '桃紅拍子', sw: '#d9688c' }] },
+    gm14: { name: '紙箱收銀盒', cat: '柑仔店', gama: 1, tier: '平價', note: '找錢要先把貓抬起來。零錢都是溫的', w: 1, h: 1, kind: 'four', price: 400, colors: [{ n: '藍籃子', sw: '#4f82b8' },{ n: '紅籃子', sw: '#cf5a4a' },{ n: '綠籃子', sw: '#5f9a6a' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用

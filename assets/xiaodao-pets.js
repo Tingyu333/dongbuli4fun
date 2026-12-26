@@ -352,7 +352,7 @@
     return { act: w.act, f: 0, dir: w.dir };
   }
   // 點一下：睡著的繼續睡（講夢話）；貓轉過去不理你、狗坐下來搖尾巴、兔子站起來看你
-  function talk(w) { const K = KIND[w.key]; if (w.act === 'hide') { w.say = (w.say + 1) % U().SAY.length; return U().SAY[w.say]; } w.sayT = 3; if (w.act === 'sleep' && !w.path.length && !w.move) return SLEEP_SAY[w.sp]; if (!w.move && !w.spot) { w.path = []; w.goal = null; w.i = Math.floor(w.i) + .5; w.j = Math.floor(w.j) + .5; if (w.dir > 1) w.dir = w.dir === 2 ? 1 : 0; if (w.act !== 'peek') set(w, 'stand', 1); } else if (w.move) w.sayT = 0;
+  function talk(w) { const K = KIND[w.key]; if (w.act === 'hide') { w.say = (w.say + 1) % U().SAY.length; return U().SAY[w.say]; } w.sayT = 3; if (w.spot && !w.move && U() && U().SHOP[w.spot.use]) { const L = U().SHOP[w.spot.use]; w.say = (w.say + 1) % L.length; return L[w.say]; } if (w.act === 'sleep' && !w.path.length && !w.move) return SLEEP_SAY[w.sp]; if (!w.move && !w.spot) { w.path = []; w.goal = null; w.i = Math.floor(w.i) + .5; w.j = Math.floor(w.j) + .5; if (w.dir > 1) w.dir = w.dir === 2 ? 1 : 0; if (w.act !== 'peek') set(w, 'stand', 1); } else if (w.move) w.sayT = 0;
     if (w.say < 0) w.say = Math.floor(w.seed * K.say.length) - 1; w.say = (w.say + 1) % K.say.length; return K.say[w.say]; }
 
   // ---------- 家具上原本就有的動物（原本不會動）----------
