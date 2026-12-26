@@ -1,6 +1,6 @@
-// 我的小島・明信片（拜訪小島第三階段，2026-12-05；第一輪美術審稿後重畫）：6 款正面，像素風、跟小島同一個世界。
+// 我的小島・明信片（拜訪小島第三階段，2026-12-05；第一輪美術審稿後重畫）：6 款正面，像素風、跟小島同一個世界；2026-12-26 加節慶款 10 張（MORE）。
 // 六張都是同一個原始畫布 160 × 100、同一個整數倍放大（Z = 3），每張至少前中遠三層＋一個亮點；右下角小字編號 No.01～No.06。
-// 用法：XiaodaoCard.LIST（[{ k, name, no }]）、XiaodaoCard.draw(canvas, k)、XiaodaoCard.url(k)（圖片網址，記住）、XiaodaoCard.name(k)
+// 用法：XiaodaoCard.LIST（原本六款 [{ k, name, no }]）、XiaodaoCard.MORE（節慶款，多一個 say）、XiaodaoCard.draw(canvas, k)、XiaodaoCard.url(k)（圖片網址，記住）、XiaodaoCard.name(k)
 // 後端 Code.gs 的 CARD_DESIGNS 要跟 LIST 的 k 一樣（k 不改，只改名字）。只用網站自己的角色：茱莉鴨借 XiaodaoDoor.guest 畫（沒載就畫簡單版）。
 (function (root) {
   const W = 160, H = 100, Z = 3;
@@ -13,6 +13,197 @@
     { k: 'fireworks', name: '島上的煙火' },
   ].map((c, i) => Object.assign(c, { no: 'No.' + String(i + 1).padStart(2, '0') }));
   const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+  // ===== 節慶款 10 張（2026-12-26，還沒開放：網頁 CARDS2_ON、後端 CARDS2_OPEN）：No.07～No.16，一樣 160 × 100、同一個放大倍數、前中遠三層 =====
+  // 什麼時候可以寄在規則檔 xiaodao-rules.js 的 CARD_DAYS（網頁、後端同一份）；收到的照樣看得到。say 是「借這句」的那句話
+  // 角色借 Avatar.art（縮小成一顆一顆的）和 XiaodaoDoor.guest；兩支沒載到就少畫角色，不會壞
+  const MORE = [
+    { k: 'cny', name: '門口都是鞋子', say: '過年好。鞋子先到了，人還在電梯裡。' },
+    { k: 'yuanxiao', name: '湯圓多一顆', say: '元宵快樂。你先數，數到會笑的那顆就不要咬。' },
+    { k: 'solo', name: '旁邊放包包', say: '情人節快樂。爆米花是雙人份，一個人剛好。' },
+    { k: 'sakura', name: '船長撈花瓣', say: '花開了。船長說今天撈到三十斤，都不能吃。' },
+    { k: 'dragon', name: '有一個划反了', say: '端午安康。我們很努力，船一直在原地。' },
+    { k: 'typhoon', name: '風比假晚到', say: '颱風假放完，風才到。盆栽收了嗎？' },
+    { k: 'moon', name: '月亮被煙擋住', say: '中秋快樂。月亮在煙後面，肉在盤子裡。' },
+    { k: 'xmas', name: '煙囪蓋太小了', say: '聖誕快樂。煙囪蓋太小，禮物改走樓梯。' },
+    { k: 'nye', name: '零點在十四樓', say: '新年快樂。倒數的時候，電梯剛好停在十四樓。' },
+    { k: 'birthday', name: '蛋糕後面有人', say: '生日快樂。上面那顆蘋果不是裝飾，先不要切。' },
+  ].map((c, i) => Object.assign(c, { more: 1, no: 'No.' + String(LIST.length + i + 1).padStart(2, '0') })), ALL = LIST.concat(MORE), DARK = { night27: 1, fireworks: 1, solo: 1, moon: 1, xmas: 1, nye: 1, typhoon: 1, yuanxiao: 1 };
+  const GL = { 人: '............|............|.....##.....|.....##.....|.....##.....|.....##.....|....###.....|....#..#....|...##..##...|..##....##..|.##......##.|............', 都: '............|...#........|..#########.|..####.#..#.|...###.#.#..|.#####.#.#..|..####.#.#..|.##..#.#..#.|..####.#..#.|..#..#.####.|..####.#....|..#....#....', 到: '............|............|.######...#.|..##.#.##.#.|..#..#.##.#.|..#######.#.|....#..##.#.|.########.#.|....#..##.#.|...####...#.|.####...###.|............', 了: '............|............|..########..|........##..|.......##...|.....##.....|.....##.....|.....##.....|.....##.....|.....##.....|....###.....|....##......',
+    快: '............|..#....#....|..#....#....|..##.#####..|.####..#.#..|.##....#.#..|..#.#######.|..#...###...|..#...#.##..|..#..##..#..|..#.##...##.|............', 上: '............|.....#......|.....#......|.....#......|.....#......|.....#####..|.....#......|.....#......|.....#......|.....#......|.##########.|............', 來: '............|............|.....##.....|.##########.|...#.##.#...|...#.##.#...|..########..|.##.####....|....####....|..##.##.##..|.##..##..##.|............', 吧: '............|............|.###.######.|.###.#.##.#.|.#.#.#.##.#.|.#.#.#.##.#.|.#.#.######.|.###.##..##.|.###.#......|.#...#....#.|.....######.|............', 坐: '............|............|...#.##.#...|..##.##.#...|..##.#####..|.##.####.##.|.#...##...#.|..########..|.....##.....|.....##.....|.##########.|............' };
+  const sprC = new Map();
+  // 角色縮成 s 顆大的一張小圖（透明度只有有、沒有兩種，才跟其他像素一樣硬邊）
+  function sprite(key, s) { const id = key + s; if (sprC.has(id)) return sprC.get(id); const A = root.Avatar; if (!A || !A.art) return null; const c = document.createElement('canvas'), n = s + 6; c.width = c.height = n; const g = c.getContext('2d'); g.translate(n / 2, n / 2); g.scale(s / 96, s / 96); try { A.art(g, key); } catch (e) { return null; }
+    const d = g.getImageData(0, 0, n, n), D = d.data; for (let i = 0; i < D.length; i += 4) { if (D[i + 3] > 120) { const f = 255; D[i + 3] = f; } else D[i + 3] = 0; } g.putImageData(d, 0, 0); sprC.set(id, c); return c; }
+  const PAINT = {
+    // 過年：二十七樓的門口。門開一條縫，開晴探頭；地上的鞋子看得出是誰的，店貓佔了一個鞋盒
+    cny(t) { const { P, bands, glyph, spr, ell, ln, hash } = t;
+      bands(['#ead9bd', '#e6d3b4', '#e2cdab'], 0, 66); for (let i = 0; i < W; i += 20) P('#dcc6a2', i, 0, 1, 62); P('#a9805a', 0, 61, W, 4); P('#c49a70', 0, 61, W, 1);
+      bands(['#b9a28c', '#ae9680', '#a48c76'], 65, H); for (let y = 65, k = 0; y < H; y += 7 + k, k++) P('#978069', 0, y, W, 1); for (let i = -6; i <= 6; i++) ln(80 + i * 14, 65, 80 + i * 30, 99, '#978069');
+      P('#6e4a34', 54, 14, 52, 51); P('#8a5f44', 56, 16, 48, 49); P('#ffe3a4', 57, 17, 46, 48); P('#f6cf86', 57, 44, 46, 21);   // 門框、屋裡的光
+      spr('ito', 34, 70, 43); P('#a34a38', 78, 16, 26, 49); P('#bb5c48', 78, 16, 26, 1); P('#7f3428', 78, 16, 2, 49); P('#8d3d2e', 83, 21, 17, 17); P('#b2533f', 84, 22, 15, 15); P('#8d3d2e', 83, 43, 17, 18); P('#b2533f', 84, 44, 15, 16); P('#e0b85a', 81, 41, 2, 3);
+      for (let i = 0; i < 9; i++) P('rgba(255,227,164,.3)', 57 - i, 65 + i, 21 + i, 1);
+      const strip = (x, s) => { P('#8f2a20', x, 9, 15, 54); P('#c4402f', x, 8, 14, 54); P('#d95f4b', x, 8, 14, 1); [...s].forEach((c, i) => glyph(c, x + 1, 9 + i * 13, '#33211c')); };
+      strip(110, '人都到了'); strip(35, '快上來吧'); P('#8f2a20', 65, 1, 31, 13); P('#c4402f', 64, 0, 31, 13); glyph('來', 66, 0, '#33211c'); glyph('坐', 80, 0, '#33211c');
+      // 金桔
+      P('#7d5340', 137, 55, 13, 12); P('#97684f', 137, 55, 13, 2); P('#6e4a34', 142, 42, 2, 13); ell(143, 35, 12, 13, '#3f6e3c'); ell(140, 31, 8, 8, '#57894c'); [[134, 34], [139, 26], [146, 30], [151, 38], [142, 40], [136, 43], [148, 45], [143, 20]].forEach(([a, b]) => { P('#d97f22', a, b, 3, 3); P('#f6b14a', a, b, 2, 2); }); P('#c4402f', 139, 57, 9, 5);
+      // 鞋子一雙一雙：橘拖鞋、紫高跟、大王的紅靴、船長的白鞋、藍布鞋、黃拖鞋
+      const S = { low: ['......####....', '....##oooo#...', '..###oooooo#..', '.#cccooooooc#.', '#ccccccooccc#.', '#hccccccccccc#', '#sssssssssss#.'], heel: ['.........###..', '........#oo#..', '......##ooo#..', '...###ccccc#..', '.##ccccccc##..', '#hccccc###s#..', '#######..##...'], slip: ['....####......', '..##cccc##....', '.#cchccccc###.', '#cccccccc#ooo#', '#ccccccc#oooo#', '#sssssssssss#.', '.###########..'], boot: ['.....#######..', '.....#fffff#..', '.....#ccccc#..', '.....#cccyc#..', '.....#ccccc#..', '...###ccccc#..', '.##ccccccccc#.', '#hcccccccccc#.', '#sssssssssss#.'] };
+      const shoe = (k, x, y, c, d, h) => { P('rgba(50,34,24,.25)', x + 1, y + 1, 14, 2); S[k].forEach((q, n) => [...q].forEach((ch, m) => { const col = { '#': t.sh(d, -.35), c, o: '#4a352b', h, s: d, f: '#f6efe2', y: '#f0c24a' }[ch]; if (col) P(col, x + m, y - S[k].length + 1 + n); })); }, two = (k, x, y, c, d, h) => { shoe(k, x + 6, y - 4, c, d, h); shoe(k, x, y, c, d, h); };
+      two('slip', 5, 79, '#f0a04b', '#c97a2e', '#ffd09a'); two('heel', 33, 80, '#8f76c0', '#66508f', '#c9b8ea'); two('boot', 62, 80, '#c4402f', '#8f2a20', '#ec8a78'); two('low', 92, 77, '#f4f1e8', '#7d8790', '#ffffff'); two('low', 14, 95, '#5b86c4', '#365a92', '#a9c4e8'); two('slip', 48, 96, '#f0c23a', '#b98a20', '#fff0b0');
+      P('rgba(50,34,24,.28)', 82, 96, 46, 3); spr('cat', 34, 103, 78); P('#b98a5c', 82, 85, 43, 12); P('#d2a676', 82, 85, 43, 2); P('#9a6f46', 82, 96, 43, 1); P('#f4ead6', 96, 89, 15, 5); P('#8a6a50', 98, 91, 11, 1); },
+    // 元宵：從上面看一碗湯圓，七顆是湯圓、一顆是雞塊
+    yuanxiao(t) { const { P, bands, ell, spr, hash, ln } = t;
+      bands(['#7a4e36', '#71472f', '#69412b'], 0, H); for (let y = 4; y < H; y += 12) { P('#5d3824', 0, y, W, 1); for (let i = 0; i < 6; i++) P('#80553b', Math.floor(hash(i, y) * W), y + 2 + Math.floor(hash(y, i) * 8), 9 + Math.floor(hash(i, 3) * 14), 1); }
+      ell(78, 60, 66, 40, 'rgba(30,16,10,.35)'); ell(72, 54, 65, 43, '#cfd8dc'); ell(72, 53, 65, 43, '#f4f6f4'); for (let a = 0; a < 60; a++) { const q = a / 60 * Math.PI * 2; ell(72 + Math.cos(q) * 60, 53 + Math.sin(q) * 39, 1.4, 1.2, a % 3 ? '#7fa5cc' : '#4f7db0'); }
+      ell(72, 53, 55, 35, '#dfe6e6'); ell(72, 55, 53, 33, '#d99a54'); ell(72, 56, 51, 31, '#e8b46c'); ell(60, 46, 26, 11, '#f0c484');
+      const ball = (x, y, r, c, d, l) => { ell(x + 1, y + 2, r + .6, r * .92, '#bd7f42'); ell(x, y, r, r * .94, d); ell(x - .7, y - .8, r - 1, r * .82, c); ell(x - r * .35, y - r * .4, r * .32, r * .22, l); };
+      const wt = ['#fbf6ec', '#ddd2c0', '#ffffff'], pk = ['#f3b3ac', '#d98f8a', '#fbd6d0'];
+      [[42, 44, 10, wt], [64, 36, 9.5, pk], [88, 38, 10, wt], [50, 66, 10.5, pk], [104, 54, 10, pk], [73, 77, 9.5, wt], [95, 72, 10, wt]].forEach(([x, y, r, c]) => ball(x, y, r, ...c));
+      ell(73, 59, 13, 11, '#bd7f42'); spr('nugget', 30, 72, 58);
+      // 湯匙、猜燈謎的紙條、燈籠的光
+      ell(116, 63, 9, 7, '#b9c4ca'); ell(115, 62, 8.5, 6.5, '#e9eef0'); ell(115, 62, 6, 4.4, '#dca866');
+      for (let i = 0; i < 40; i++) P('#e9eef0', 118 + i * .8, 60 - i * .9, 6, 5); for (let i = 0; i < 40; i++) P('#b9c4ca', 122 + i * .8, 63 - i * .9, 3, 2);
+      P('rgba(30,16,10,.3)', 131, 71, 24, 21); P('#f6ecd2', 129, 69, 24, 21); P('#c4402f', 129, 69, 24, 3); P('#8a6a50', 133, 76, 15, 1); P('#8a6a50', 133, 80, 12, 1); P('#8a6a50', 133, 84, 8, 1);
+      [[50, 16], [96, 12]].forEach(([x, y], n) => { for (let i = 0; i < 15; i++) P('rgba(255,250,240,.32)', x + Math.sin(i / 2.4 + n) * 4, y + 20 - i * 2, 3, 2); }); },
+    // 情人節：從最後一排看過去的電影院。小吳鴨坐中間，左邊爆米花、右邊包包
+    solo(t) { const { P, bands, ell, spr, hash, hill } = t;
+      bands(['#241d2e', '#2a2234', '#31283a'], 0, H); P('#12101a', 24, 4, 112, 44); bands(['#7fa9c4', '#a7c4cc', '#d8d6c0', '#ecd0a0'], 6, 35, 26, 108); ell(104, 29, 8, 8, '#fff0c4');
+      for (let x = 26; x < 134; x++) { const y = 31 - Math.round(4 * Math.sin((x - 20) / 17)); if (x < 86) P('#5d7a86', x, y, 1, 46 - y); } bands(['#6f98a8', '#5d8798', '#4f7687'], 34, 46, 26, 108); for (let i = 0; i < 7; i++) P('#f2dfb0', 98 + (i % 3) * 2, 34 + i * 2 - (i > 5 ? 2 : 0), 10 - i, 1);
+      P('#8a5f44', 54, 36, 16, 3); P('#6a4632', 56, 39, 12, 1); P('#f4f0e6', 61, 26, 1, 10); for (let r = 0; r < 8; r++) P('#f4f0e6', 63, 27 + r, 1 + r * .8, 1);
+      for (let i = 0; i < 26; i++) { P('rgba(255,240,205,.05)', 24 - i, 48 + i, 112 + i * 2, 2); }
+      const seat = (x, y, w, h, c, l, d) => { P(d, x + 1, y + 1, w, h); P(c, x, y + 1, w, h); P(c, x + 2, y, w - 4, 1); P(l, x + 2, y + 1, w - 4, 1); P(l, x, y + 2, 1, h - 4); };
+      [[52, 13, 9, 11, 4], [58, 17, 11, 9, 0]].forEach(([y, w, h, n, o]) => { for (let i = 0; i < n; i++) seat(o + i * (w + 2) - 2, y, w, h, '#5a2a34', '#74404a', '#3c1c26'); });
+      seat(-6, 70, 40, 34, '#8c3440', '#b0545c', '#5a2029');
+      // 爆米花（左邊的位子）
+      const pop = (x, y) => { [[-9, 0], [-4, -4], [2, -5], [7, -2], [11, 0], [-6, 2], [0, 0], [5, 2], [-1, -8], [4, -8]].forEach(([a, b], i) => { ell(x + a, y + b, 3.6, 3, i % 3 ? '#fbeec4' : '#f3d88a'); P('#fffaf0', x + a - 2, y + b - 2, 2, 1); }); for (let r = 0; r < 26; r++) { const w = 24 - r * .28; for (let i = 0; i < 6; i++) P(i % 2 ? '#f6efe2' : '#c9473c', x - w / 2 + i * w / 6 + 1, y + 3 + r, w / 6 + 1, 1); } };
+      pop(49, 58); spr('xiaowu', 52, 84, 57); 
+      // 包包和圍巾（右邊的位子）
+      P('#54707c', 112, 52, 26, 26); P('#6b8a96', 112, 52, 26, 2); P('#3f5560', 112, 62, 26, 2); P('#e2b23a', 123, 61, 4, 4); P('#3f5560', 118, 43, 2, 10); P('#3f5560', 130, 43, 2, 10); P('#3f5560', 119, 42, 12, 2); P('#d9a84a', 131, 52, 7, 22); for (let i = 0; i < 4; i++) P('#b98630', 131, 55 + i * 5, 7, 1);
+      seat(30, 78, 34, 26, '#a03c48', '#c96a70', '#661f2a'); seat(66, 78, 34, 26, '#a03c48', '#c96a70', '#661f2a'); seat(102, 78, 38, 26, '#a03c48', '#c96a70', '#661f2a'); seat(142, 74, 40, 34, '#8c3440', '#b0545c', '#5a2029'); },
+    // 春天：從上面斜看一條被花瓣塞住的河，青江菜船長撐著小船
+    sakura(t) { const { P, bands, ell, spr, hash, ln } = t;
+      const mid = y => 96 - y * .52 + Math.sin(y / 15) * 7, hw = y => 25 + y * .16;
+      for (let y = 0; y < H; y++) { const m = mid(y), w = hw(y); P('#a3c47e', 0, y, W, 1); P('#7fa862', m - w - 3, y, 3, 1); P('#7fa862', m + w, y, 4, 1); P('#cbb78e', m - w - 1, y, 2, 1); P('#cbb78e', m + w - 1, y, 2, 1); P(y % 9 < 1 ? '#8cc7cf' : '#79b9c6', m - w + 1, y, w * 2 - 2, 1); }
+      for (let i = 0; i < 70; i++) { const x = Math.floor(hash(i, 21) * W), y = Math.floor(hash(21, i) * H); if (Math.abs(x - mid(y)) > hw(y) + 5) { P('#8bb069', x, y, 1, 2); P('#b6d392', x + 1, y); } }
+      // 花筏：越靠近船越密
+      for (let i = 0; i < 1500; i++) { const y = hash(i, 31) * H, w = hw(y) - 3, x = mid(y) + (hash(31, i) * 2 - 1) * w, n = Math.sin(x / 7 + y / 11) + Math.sin(y / 6 - x / 13); if (n < -.55) continue; P(['#f6cdd4', '#fbe2e5', '#eeb0bd', '#fff2f2'][Math.floor(hash(i, 7) * 4)], x, y, hash(i, 9) > .5 ? 2 : 1, 1); }
+      // 船走過的水路
+      for (let i = 0; i < 34; i++) { const y = 64 + i; P('#79b9c6', mid(y) - 6 + (i % 3), y, 9 - i * .1, 1); if (i % 5 === 0) P('#c9e9ec', mid(y) - 7, y, 3, 1); }
+      const bx = 55, by = 58; ell(bx + 1, by + 6, 25, 9, 'rgba(40,80,90,.3)'); ell(bx, by + 3, 24, 9, '#6e4a34'); ell(bx, by + 1, 24, 8, '#a8784f'); ell(bx, by + 1, 20, 6, '#7d5439'); P('#c4956a', bx - 22, by - 2, 4, 2); P('#8a5f44', bx + 9, by - 1, 3, 6);
+      ln(bx - 23, by - 38, bx - 14, by + 20, '#5b4030', 2); ln(bx - 23, by - 38, bx - 14, by + 20, '#8a6a4c');
+      spr('captain', 44, bx - 3, by - 18); ell(bx, by + 6, 23, 5, '#8a5f44'); P('#b98a60', bx - 21, by + 3, 43, 1); for (let i = 0; i < 26; i++) P(['#f6cdd4', '#fbe2e5', '#eeb0bd'][i % 3], bx - 19 + hash(i, 3) * 38, by + 2 + hash(3, i) * 4, 2, 1); [[-13, -37], [-4, -40], [6, -36], [-9, -33], [1, -36]].forEach(([a, b]) => P('#fbe2e5', bx + a, by + b, 2, 1));
+      // 網子：撈了一堆
+      ln(bx + 13, by - 12, bx + 27, by - 5, '#5b4030', 1); ell(bx + 32, by - 1, 7, 4, '#e9e4d6'); ell(bx + 32, by - 2, 6, 3, '#f3b9c5'); [[29, -4], [33, -5], [36, -2]].forEach(([a, b]) => P('#fff2f2', bx + a, by + b, 2, 1));
+      // 櫻花樹：左上一大叢、右下角一枝
+      const bl = (x, y, r, n) => { ell(x + 1, y + 2, r, r * .8, '#d791a3'); ell(x, y, r, r * .8, '#f0b4c1'); ell(x - r * .25, y - r * .25, r * .6, r * .45, '#fad5dc'); for (let i = 0; i < r * 1.4; i++) { const a = hash(i, n) * 6.28, d = Math.sqrt(hash(n, i)) * r * .85; P(i % 2 ? '#fff0f2' : '#e298aa', x + Math.cos(a) * d, y + Math.sin(a) * d * .8, 2, 1); } };
+      ln(0, 34, 30, 14, '#5b4030', 3); ln(14, 26, 20, 4, '#5b4030', 2); [[6, 8, 14], [28, 6, 13], [14, 22, 12], [40, 14, 8], [2, 34, 9]].forEach(([x, y, r], n) => bl(x, y, r, n + 3));
+      ln(160, 78, 128, 88, '#5b4030', 3); ln(146, 82, 138, 96, '#5b4030', 2); [[150, 74, 12], [132, 86, 10], [154, 92, 13], [140, 98, 9]].forEach(([x, y, r], n) => bl(x, y, r, n + 11));
+      [[58, 22], [120, 30], [46, 50], [104, 14], [122, 62], [30, 72], [18, 58], [112, 84]].forEach(([x, y]) => { P('#eeb0bd', x, y, 2, 1); P('#fbe2e5', x + 1, y - 1); }); },
+    // 端午：一條長長的龍舟，浣熊大王打鼓，其中一位臉朝後面、槳也往後
+    dragon(t) { const { P, bands, hill, ell, guest, ln, hash, glints, cloud } = t;
+      bands(['#bfe3ea', '#cfeaec', '#e0f1ea'], 0, 34); cloud(14, 5, 1); cloud(112, 9, 1); hill(30, 5, .05, 2, '#93bd9a', '#aacfad', 42); hill(35, 4, .09, 4, '#6fa370', '#88ba82', 44);
+      for (let i = 0; i < 22; i++) { const x = 6 + i * 7 + hash(i, 2) * 3; P(['#d8574a', '#f0c24a', '#5b86c4', '#f4f1e8', '#8a6fb8'][i % 5], x, 38, 3, 4); P('#f0c9a0', x, 36, 3, 2); } P('#a08a6a', 0, 42, W, 2); P('#c4ad88', 0, 42, W, 1);
+      bands(['#7cc4c8', '#5fb0bc', '#4a9fb0', '#3d90a4'], 44, H); glints(47, 99, 46, 'rgba(255,255,255,.4)', 15);
+      ell(80, 80, 74, 5, 'rgba(20,70,85,.35)');
+      const G = [[121, 'raccoon'], [91, 'julie'], [71, 'appleduck'], [51, 'dog'], [31, 'captain']];
+      G.forEach(([x, k]) => guest(k, x, k === 'raccoon' ? 66 : 70));
+      // 鼓和鼓棒
+      P('#7f3428', 101, 57, 11, 10); P('#c4402f', 102, 57, 9, 10); P('#f0c24a', 101, 59, 11, 1); ell(106.5, 56, 6, 2.4, '#f4ead6'); ln(114, 50, 108, 55, '#7a5030'); ln(131, 54, 136, 43, '#7a5030');
+      // 船身（龍鱗）、龍頭、龍尾、旗子
+      for (let y = 0; y < 13; y++) { const a = 14 + y * 1.1, b = 142 - y * 1.6; P(y < 2 ? '#f0c24a' : y < 10 ? '#3f8f6a' : '#2f7054', a, 66 + y, b - a, 1); } for (let x = 20; x < 120; x += 7) for (let r = 0; r < 2; r++) { const a = x + r * 3; P('#6fc090', a, 70 + r * 4, 4, 1); P('#2f7054', a, 72 + r * 4, 4, 1); P('#2f7054', a + 4, 70 + r * 4, 1, 2); } P('#c4402f', 27, 78, 98, 1);
+      ell(143, 60, 10, 8, '#3f8f6a'); ell(141, 57, 8, 5, '#57ab80'); P('#3f8f6a', 134, 62, 9, 8); P('#3f8f6a', 146, 60, 11, 5); P('#57ab80', 146, 59, 11, 2); P('#c4402f', 147, 64, 9, 2); P('#fff', 148, 63, 1, 2); P('#fff', 152, 63, 1, 2); ell(144, 55, 3, 3, '#ffffff'); P('#2c2c2c', 145, 55, 2, 2); P('#f0c24a', 137, 47, 2, 7); P('#f0c24a', 141, 46, 2, 6); P('#f0c24a', 135, 46, 3, 2); P('#f0c24a', 142, 45, 3, 2); P('#c4402f', 131, 56, 4, 3); P('#c4402f', 129, 61, 4, 3); ln(156, 60, 159, 55, '#f0c24a');
+      [[14, 67], [10, 63], [7, 58], [6, 52], [8, 47]].forEach(([x, y], i) => ell(x, y, 5 - i * .6, 5 - i * .4, i % 2 ? '#57ab80' : '#3f8f6a')); P('#f0c24a', 8, 42, 2, 4); P('#f0c24a', 11, 44, 3, 2);
+      // 槳：三支往同一邊，船長那支往另一邊，水花特別大
+      const oar = (x0, y0, x1, y1) => { ln(x0, y0, x1, y1, '#6e4a34', 2); ln(x0, y0, x1, y1, '#c4956a'); ell(x1, y1 + 2, 2.4, 4, '#c4956a'); P('#6e4a34', x1 - 2, y1 + 5, 5, 1); }, sp = (x, y) => [[0, 0], [-4, -3], [4, -4], [-7, 0], [7, -1], [1, -7]].forEach(([a, b]) => P('#f2fbfb', x + a, y + b, 2, 2));
+      [[93, 62], [73, 62], [53, 62]].forEach(([x, y]) => { oar(x, y, x + 12, 84); P('#e6f7f7', x + 4, 89, 15, 1); });
+      oar(28, 62, 15, 84); P('#e6f7f7', 4, 89, 22, 1); [[15, 84], [10, 79], [20, 78]].forEach(([x, y]) => sp(x, y));
+      for (let i = 0; i < 6; i++) P('#e6f7f7', 128 + i * 4, 80 + (i % 2), 6, 1); },
+    // 颱風天：屋裡看出去，窗戶貼了米字膠帶，外面一把傘飛過去；盆栽都搬進來了，茱莉鴨裹著棉被
+    typhoon(t) { const { P, bands, ell, spr, guest, ln, hash } = t;
+      bands(['#5a5048', '#554b44', '#4f4640'], 0, 74); for (let i = 6; i < W; i += 14) P('#4b423c', i, 0, 1, 74); P('#7a6450', 0, 74, W, 3); bands(['#8a6a4e', '#7d5f45', '#70543d'], 77, H);
+      const wx = 12, wy = 7, ww = 96, wh = 56; P('#3a3430', wx - 5, wy - 4, ww + 10, wh + 10); P('#d9cdb4', wx - 4, wy - 4, ww + 8, wh + 8); P('#b9ab92', wx - 4, wy + wh + 2, ww + 8, 2);
+      for (let y = 0; y < wh; y++) P(['#4a5f6c', '#526976', '#5b7480', '#647e88', '#6b868e'][Math.floor(y / wh * 5)], wx, wy + y, ww, 1);
+      const X2 = wx + ww, Y2 = wy + wh, clip = (c, x, y, w = 1, h = 1) => { if (x >= wx && y >= wy && x + w <= X2 && y + h <= Y2) P(c, x, y, w, h); };
+      [[22, 9, 20], [48, 14, 26], [80, 10, 22], [66, 20, 18]].forEach(([x, y, w]) => { for (let i = 0; i < 5; i++) for (let k = 0; k < w; k++) clip('#40535f', x + k - i * 2, wy + y + i - 6); });
+      for (let i = 0; i < 26; i++) { const x = 26 + i * i * .035, y = Y2 - 1 - i; clip('#3c3a36', Math.round(x), y, 3, 1); }   // 被吹歪的椰子樹
+      [[24, 3], [22, -2], [19, 7], [14, 10], [26, 0]].forEach(([l, d]) => { for (let i = 0; i < l; i++) { clip('#2f5145', Math.round(49 + i), Math.round(Y2 - 27 + d * i / l + i * i / 90), 1, 2); clip('#4c7564', Math.round(49 + i), Math.round(Y2 - 28 + d * i / l + i * i / 90)); } });
+      for (let i = 0; i < 3; i++) for (let k = 0; k < 30 - i * 6; k++) clip('#55707a', wx + 60 + k + i * 3, Y2 - 6 + i * 2, 1, 2);
+      // 飛走的傘
+      { const cx = 88, cy = 24; for (let j = 0; j < 9; j++) { const w = Math.round(Math.sqrt(81 - (8 - j) ** 2) * 1.25); for (let k = -w; k <= w; k++) clip(Math.floor((k + 20) / 6) % 2 ? '#c4402f' : '#e06a58', cx + k + Math.round(j * .8), cy - 8 + j - Math.round(k * .35)); } for (let i = 0; i < 13; i++) clip('#e9dcc0', cx + 6 + Math.round(i * .5), cy + 1 + i); clip('#e9dcc0', cx + 13, cy + 13, 3, 1); }
+      for (let i = 0; i < 95; i++) { const x = wx + hash(i, 41) * ww, y = wy + hash(41, i) * wh; for (let k = 0; k < 5; k++) clip(i % 3 ? 'rgba(200,222,230,.5)' : 'rgba(235,245,248,.75)', Math.round(x + k * 1.4), Math.round(y + k * .7)); }
+      P('#d9cdb4', wx + ww / 2 - 2, wy, 4, wh); P('#f0e6d0', wx + ww / 2 - 2, wy, 1, wh);
+      [[wx, wx + ww / 2 - 2], [wx + ww / 2 + 2, X2]].forEach(([a, b]) => { ln(a, wy, b - 3, Y2 - 2, 'rgba(238,222,176,.92)', 2); ln(b - 3, wy, a, Y2 - 2, 'rgba(238,222,176,.92)', 2); P('rgba(238,222,176,.92)', (a + b) / 2 - 1, wy, 2, wh); P('rgba(238,222,176,.92)', a, wy + wh / 2 - 1, b - a, 2); });
+      // 搬進來的盆栽、蠟燭、泡麵、手電筒
+      const pot = (x, y, w, c, l) => { P('rgba(30,20,12,.3)', x - 1, y, w + 4, 2); P('#8f4f38', x, y - 9, w, 9); P('#b46a4c', x, y - 9, w - 2, 9); P('#c98262', x - 1, y - 11, w + 2, 3); l.forEach(([dx, dy, r]) => { ell(x + w / 2 + dx, y - 11 + dy, r, r, '#3f6e3c'); ell(x + w / 2 + dx - 1, y - 12 + dy, r * .65, r * .6, c); }); };
+      pot(6, 86, 13, '#5a9150', [[0, -5, 6], [-4, -9, 4], [4, -11, 5]]); pot(28, 90, 12, '#7aa858', [[-3, -4, 5], [4, -6, 5], [0, -10, 4]]); pot(17, 98, 13, '#5a9150', [[0, -4, 6], [5, -7, 4]]); P('#e8b0c0', 16, 74, 2, 2); P('#e8b0c0', 23, 79, 2, 2); P('#f0c24a', 31, 76, 2, 2);
+      ell(68, 87, 20, 9, 'rgba(255,205,120,.16)'); ell(68, 80, 11, 11, 'rgba(255,205,120,.14)'); P('#e9dcc0', 65, 82, 7, 9); P('#fbf4e2', 65, 82, 2, 9); P('#c9b898', 63, 90, 11, 2); P('#5a4030', 68, 80, 1, 2); ell(68.5, 77, 1.8, 3.4, '#ffb84a'); P('#fff2c0', 68, 77, 1, 3);
+      P('rgba(30,20,12,.3)', 81, 95, 16, 2); for (let i = 0; i < 11; i++) P(i < 4 ? '#f4efe2' : i < 8 ? '#d8574a' : '#f4efe2', 82 + i * .22, 84 + i, 14 - i * .44, 1); P('#fbf8f2', 80, 82, 18, 2); P('#d9cdb4', 91, 81, 8, 2); P('#c9955f', 87, 76, 1, 6); P('#c9955f', 90, 76, 1, 6);
+      // 茱莉鴨裹棉被坐在旁邊
+      ell(134, 92, 27, 9, 'rgba(30,20,12,.3)'); spr('julie', 52, 134, 57); ell(134, 86, 25, 15, '#4f6a8c'); ell(132, 84, 23, 13, '#6484aa'); P('#6484aa', 111, 86, 46, 11); for (let i = 0; i < 5; i++) { P('#7f9dc0', 113 + i * 9, 78 + Math.abs(i - 2) * 2, 5, 1); P('#567397', 116 + i * 9, 84, 1, 12); } P('#e6dcc6', 118, 72, 31, 3); P('#cfc2a6', 118, 75, 31, 1); },
+    // 中秋：頂樓烤肉，月亮很大，煙更大。店貓坐在水塔上，青江菜船長離烤肉架很遠
+    moon(t) { const { P, bands, ell, spr, guest, hash, ln, ring } = t;
+      bands(['#141c3a', '#1a2446', '#212e54', '#2a3a62', '#34466e'], 0, 76); for (let i = 0; i < 46; i++) P(i % 5 ? '#93a2cc' : '#fff3cf', hash(i, 51) * W, hash(51, i) * 56);
+      ell(98, 36, 36, 36, 'rgba(255,236,180,.1)'); ell(98, 36, 32, 32, 'rgba(255,236,180,.14)'); ell(98, 36, 28, 28, '#f6e4ae'); ell(96, 34, 25, 25, '#fbefc6'); [[86, 28, 6], [104, 44, 7], [108, 26, 4], [90, 50, 4]].forEach(([x, y, r]) => ell(x, y, r, r * .8, '#ecd796'));
+      for (let i = 0, a = 0; a < W; i++) { const w = 8 + Math.floor(hash(i, 54) * 10), h = 6 + Math.floor(hash(54, i) * 13); P('#1c2645', a, 72 - h, w, h + 4); for (let y = 74 - h; y < 72; y += 3) for (let x = a + 1; x < a + w - 1; x += 3) if (hash(x, y) > .7) P('#e8c26a', x, y); a += w + 1; }
+      // 水塔
+      P('#58607a', 120, 34, 26, 25); P('#747d98', 120, 34, 7, 25); P('#3f465e', 140, 34, 6, 25); ell(133, 34, 13, 3, '#8a93ac'); P('#3f465e', 120, 42, 26, 1); P('#3f465e', 120, 51, 26, 1); [[121, 59], [132, 59], [143, 59]].forEach(([x, y]) => P('#333a52', x, y, 2, 17)); ln(122, 74, 143, 61, '#333a52'); guest('cat', 133, 34);
+      // 頂樓地板、矮牆
+      P('#6a5a58', 0, 72, W, 7); P('#857270', 0, 72, W, 2); bands(['#94604c', '#885643', '#7b4c3b'], 78, H); for (let y = 78, k = 0; y < H; y += 6 + k, k++) P('#6b4133', 0, y, W, 1); for (let i = -7; i <= 7; i++) ln(70 + i * 13, 78, 70 + i * 24, 99, '#6b4133');
+      // 雅鴨顧爐子
+      ell(24, 94, 19, 4, 'rgba(20,14,20,.35)'); spr('yaya', 46, 22, 72); 
+      ell(63, 96, 20, 4, 'rgba(20,14,20,.35)'); [[48, 84], [77, 84]].forEach(([x, y]) => P('#3a3f4a', x, y, 2, 13)); ell(63.5, 82, 19, 7, '#3a3f4a'); ell(63.5, 79, 19, 6, '#5a606c'); ell(63.5, 79, 17, 5, '#7a2e20'); for (let i = 0; i < 26; i++) P(i % 2 ? '#ff9a4a' : '#ffcf6a', 49 + hash(i, 3) * 28, 76 + hash(3, i) * 6, 2, 1); for (let i = 0; i < 9; i++) P('#2f343e', 48 + i * 4, 76, 1, 7);
+      [[52, 76], [61, 78], [70, 76]].forEach(([x, y]) => { P('#d9b98a', x - 5, y + 1, 16, 1); P('#b0603a', x - 1, y - 1, 4, 4); P('#6fa352', x + 3, y - 1, 2, 4); P('#d88a50', x + 5, y - 1, 4, 4); });
+      // 煙：從爐子一路往右上，剛好蓋住月亮
+      for (let i = 0; i < 26; i++) { const q = i / 25, x = 62 + q * 44 + Math.sin(i * .9) * 5, y = 70 - q * 48, r = 4 + q * 13; ell(x, y, r, r * .72, `rgba(206,212,224,${(.34 - q * .08).toFixed(2)})`); } for (let i = 0; i < 9; i++) { const q = i / 8; ell(70 + q * 34, 58 - q * 30, 3 + q * 6, 2 + q * 4, 'rgba(240,243,248,.35)'); }
+      // 船長站很遠；柚子
+      guest('captain', 148, 95); ell(110, 92, 5, 5, '#7f9a3a'); ell(109, 91, 4, 4, '#a5bf58'); P('#5a4030', 109, 86, 1, 2); ell(119, 95, 4.5, 4, '#7f9a3a'); ell(118, 94, 3.6, 3.2, '#a5bf58'); },
+    // 聖誕：雪夜的屋頂，浣熊大王只進得去一半，禮物一路滾下來
+    xmas(t) { const { P, bands, ell, spr, hash, ln, hill } = t;
+      bands(['#16244a', '#1d2f58', '#263b66', '#304874'], 0, 80); ell(140, 15, 11, 11, 'rgba(255,244,214,.14)'); ell(140, 15, 7, 7, '#fbf0cc'); hill(66, 5, .06, 3, '#2b4365', '#3d5a80', H);
+      for (let i = 0; i < 11; i++) { const x = 92 + i * 7, y = 66 + (i % 3) * 3; for (let r = 0; r < 13; r++) P(r % 4 === 0 ? '#dfe9f2' : '#22405a', x - r * .35, y - 13 + r, 1 + r * .7, 1); }
+      // 屋頂斜面（往右下）、雪
+      const ry = x => 44 + x * .36; for (let x = 0; x < W; x++) { const y = Math.round(ry(x)); P('#7d3a34', x, y, 1, H - y); if (x % 1 === 0) for (let k = 0; y + 12 + k * 9 < H; k++) P((x + k * 5) % 10 < 1 ? '#5e2923' : '#6a2f29', x, y + 12 + k * 9, 1, 1 + ((x + k * 5) % 10 < 1 ? 5 : 0)); const d = 8 + Math.round(2 * Math.sin(x / 7) + 1.5 * Math.sin(x / 3)); P('#f2f7fb', x, y - 2, 1, d + 2); P('#c6d6e6', x, y + d, 1, 2); P('#ffffff', x, y - 2, 1, 2); }
+      // 煙囪（磚），浣熊大王卡在上面
+      const cx = 30, cy = 38; spr('raccoon', 56, cx + 20, cy - 13);
+      P('#8d4337', cx, cy, 40, 34); P('#a8564a', cx, cy, 28, 34); for (let k = 0; k < 6; k++) { P('#c98a78', cx, cy + 5 + k * 5, 28, 1); P('#a56a5c', cx + 28, cy + 5 + k * 5, 12, 1); for (let i = 0; i < 5; i++) P(i < 3 ? '#c98a78' : '#a56a5c', cx + 5 + i * 9 + (k % 2) * 4, cy + 1 + k * 5, 1, 4); } P('#e6eef5', cx - 3, cy - 3, 46, 5); P('#ffffff', cx - 3, cy - 4, 46, 2); P('#c6d6e6', cx - 3, cy + 2, 46, 1); [[0, 4], [7, 3], [19, 5], [31, 3], [39, 4]].forEach(([a, h]) => P('#e6eef5', cx - 2 + a, cy + 2, 3, h));
+      for (let x = 24; x < 76; x++) { const y = Math.round(ry(x)); const h = Math.round(6 + 3 * Math.sin((x - 24) / 52 * Math.PI)); P('#f2f7fb', x, y + 12 - h, 1, h + 3); P('#ffffff', x, y + 12 - h, 1, 1); }
+      // 滾下去的禮物
+      const gift = (x, y, w, h, c, d, b) => { P('rgba(60,90,120,.35)', x, y + h, w + 2, 2); P(d, x, y, w, h); P(c, x, y, w - 2, h); P(b, x + w / 2 - 1, y, 2, h); P(b, x, y + h / 2 - 1, w, 2); P(b, x + w / 2 - 4, y - 3, 3, 2); P(b, x + w / 2 + 1, y - 3, 3, 2); };
+      gift(84, 65, 13, 11, '#4f8f6a', '#3a6e50', '#f0c24a'); gift(107, 74, 11, 10, '#5b86c4', '#3f659c', '#f6efe2'); gift(128, 78, 14, 12, '#c4402f', '#962e22', '#f0c24a'); for (let i = 0; i < 4; i++) { P('#c6d6e6', 78 + i * 2 - i, 74 + i, 4, 1); P('#c6d6e6', 100 + i * 2, 80 + i, 3, 1); }
+      for (let i = 0; i < 60; i++) P('#f2f7fb', hash(i, 61) * W, hash(61, i) * H, i % 4 ? 1 : 2, i % 4 ? 1 : 2); },
+    // 跨年：大樓切開來看，電梯剛好停在十三樓半，外面在放煙火
+    nye(t) { const { P, bands, ell, spr, guest, hash, ring, disc } = t;
+      bands(['#0f1836', '#142043', '#1a2950', '#22345e'], 0, H); for (let i = 0; i < 40; i++) P('#93a2cc', hash(i, 71) * W, hash(71, i) * H);
+      const burst = (cx, cy, r, c, l) => { for (let a = 0; a < 20; a++) { const q = a / 20 * Math.PI * 2 + r; for (let d = 4; d <= r; d += 2) P(d > r - 4 ? l : c, cx + Math.cos(q) * d, cy + Math.sin(q) * d); } P('#ffffff', cx - 1, cy - 1, 2, 2); };
+      burst(16, 24, 17, '#e9b04a', '#fff0c0'); burst(146, 20, 15, '#6fa8e8', '#e0eeff'); burst(141, 66, 17, '#e07a70', '#ffe0d8'); burst(12, 72, 13, '#c9d3e4', '#ffffff');
+      // 樓：左右外牆、樓板、電梯井
+      P('#7d8194', 34, 0, 92, H); P('#9a9eb0', 34, 0, 3, H); P('#5a5e72', 122, 0, 4, H); P('#2a2d3c', 46, 0, 68, H); for (let y = 0; y < H; y += 5) { P('#343848', 46, y, 68, 1); }
+      const lev = (y, a, b) => { P('#9a9eb0', 37, y, 9, 4); P('#6c7084', 37, y + 4, 9, 1); P('#9a9eb0', 114, y, 8, 4); P('#6c7084', 114, y + 4, 8, 1); }; [4, 94].forEach(y => lev(y)); lev(49);
+      [[38, 14], [38, 30], [38, 60], [38, 76], [115, 14], [115, 30], [115, 60], [115, 76]].forEach(([x, y], i) => { P('#4a4e62', x, y, 6, 10); P(i % 3 === 1 ? '#ffd98a' : '#343848', x + 1, y + 1, 4, 8); });
+      [[60, 0], [98, 0]].forEach(([x]) => { P('#12141e', x, 0, 2, 26); P('#6c7084', x, 0, 1, 26); }); P('#6c7084', 50, 0, 2, H); P('#6c7084', 108, 0, 2, H);
+      // 車廂
+      P('#b9bcc8', 53, 24, 54, 57); P('#d9dbe2', 53, 24, 54, 2); P('#7d8194', 53, 78, 54, 4); P('#5a5e72', 53, 81, 54, 2); P('#f4e2b8', 56, 28, 48, 50); P('#fff4d2', 56, 28, 48, 5); P('#e2cc9a', 56, 62, 48, 16); P('#c9b07c', 56, 62, 48, 1); P('#b98a5c', 56, 74, 48, 4);
+      // 樓層燈：14
+      P('#23252f', 70, 26, 20, 11); const N = { 1: ['.#.', '##.', '.#.', '.#.', '.#.', '.#.', '###'], 4: ['#..#', '#..#', '#..#', '####', '...#', '...#', '...#'] }; N[1].forEach((q, j) => [...q].forEach((c, i) => { if (c === '#') P('#ff6a4a', 74 + i, 28 + j); })); N[4].forEach((q, j) => [...q].forEach((c, i) => { if (c === '#') P('#ff6a4a', 79 + i, 28 + j); })); P('#ff6a4a', 86, 30); P('#ff6a4a', 85, 31, 3, 1); P('#ff6a4a', 86, 32, 1, 3);
+      spr('yaya', 40, 72, 60); guest('appleduck', 93, 76); guest('xiaowu', 62, 79); guest('cat', 81, 79);
+      P('#b9bcc8', 53, 28, 3, 50); P('#b9bcc8', 104, 28, 3, 50); P('#d9dbe2', 53, 28, 1, 50); P('#8a8ea0', 106, 28, 1, 50); P('#7d8194', 53, 78, 54, 4); P('#9a9eb0', 53, 78, 54, 1); },
+    // 生日：很近很近的蛋糕，後面只露出一顆蘋果和兩隻眼睛
+    birthday(t) { const { P, bands, ell, spr, hash, ln } = t;
+      bands(['#f3dcc4', '#f0d5ba', '#ebccae'], 0, 74); for (let i = 0; i < 9; i++) P('#e6c5a4', i * 20 + 4, 0, 6, 74); P('#d8b48e', 0, 72, W, 2);
+      for (let x = 0; x < W; x++) { const y = 5 + Math.round(Math.sin((x % 54) / 54 * Math.PI) * 9); P('#a07a5c', x, y); } for (let i = 0; i < 15; i++) { const x = 4 + i * 11, y = 6 + Math.round(Math.sin((x % 54) / 54 * Math.PI) * 9), c = ['#d8574a', '#f0c24a', '#5b86c4', '#6fa870', '#f4f1e8'][i % 5]; for (let r = 0; r < 7; r++) P(c, x - 3 + r * .5, y + r, 7 - r, 1); }
+      bands(['#e9e1d2', '#ded4c2', '#d2c6b2'], 74, H); P('#f7f2e8', 0, 74, W, 1); for (let x = 0; x < W; x += 12) for (let y = 77; y < H; y += 8) P('#cdbfa8', x + (y % 16 ? 0 : 6), y, 2, 1);
+      spr('appleduck', 62, 116, 48);
+      // 蛋糕
+      ell(74, 92, 60, 7, 'rgba(90,60,40,.25)'); ell(72, 89, 58, 8, '#f7f4ee'); ell(72, 88, 54, 6.6, '#dcd5c8');
+      for (let y = 0; y < 30; y++) { P('#d9a868', 26, 57 + y, 92, 1); } for (let x = 26; x < 118; x++) { const e = Math.abs(x - 72) / 46, c = e > .82 ? '#c08c50' : x < 62 ? '#e8bd80' : '#dcae6e'; P(c, x, 58, 1, 29 + Math.round(3 * Math.sqrt(1 - e * e))); P(x < 62 ? '#fbf3e6' : '#efe3d0', x, 70, 1, 4 + Math.round(2 * Math.sqrt(1 - e * e))); if (x % 9 < 4) P('#d8574a', x, 71 + Math.round(2 * Math.sqrt(1 - e * e)), 1, 2); }
+      ell(72, 57, 46, 9, '#fffaf0'); ell(72, 56, 43, 7.4, '#fdf3e2'); for (let x = 26; x < 118; x++) { const e = Math.abs(x - 72) / 46, b = 57 + 9 * Math.sqrt(1 - e * e), d = 3 + Math.round(2.6 * Math.sin(x / 3.4) + 2 * Math.sin(x / 7.7)); P(x > 100 ? '#eadcc6' : '#fffaf0', x, b - 1, 1, Math.max(2, d + 2)); P('#e2cfae', x, b + Math.max(1, d + 1), 1, 1); }
+      const berry = (x, y) => { ell(x, y + 3, 5, 2, '#e9d9bf'); ell(x, y, 4.2, 4.6, '#b8342a'); ell(x - .6, y - .6, 3.4, 3.8, '#dc4f42'); P('#ffd0a8', x - 2, y - 1); P('#ffd0a8', x + 1, y + 1); P('#ffd0a8', x, y - 2); P('#5f9a4a', x - 2, y - 5, 5, 1); P('#5f9a4a', x, y - 6, 1, 2); };
+      [[40, 53], [56, 58], [74, 60], [92, 57], [60, 50]].forEach(([x, y]) => berry(x, y));
+      // 蠟燭：剛被吹熄一根
+      const cd = (x, c, d) => { for (let i = 0; i < 18; i++) P(i % 5 < 2 ? c : '#fff6e8', x, 33 + i, 4, 1); P(d, x + 3, 33, 1, 18); P('#5a4030', x + 1, 30, 1, 3); }; cd(44, '#5b86c4', '#cfd8e4'); cd(76, '#e88aa0', '#ead0d4'); ell(45.8, 26, 2.6, 4.6, '#ffb84a'); ell(45.8, 27, 1.4, 3, '#fff2c0'); ell(46, 26, 9, 10, 'rgba(255,214,120,.2)'); for (let i = 0; i < 12; i++) P('rgba(130,120,116,.55)', 77 + Math.sin(i / 1.8) * 2.4, 28 - i * 1.7, i % 3 ? 1 : 2, 1);
+      // 叉子
+      P('#a9b1b8', 140, 84, 2, 14); P('#a9b1b8', 137, 78, 8, 6); P('#d2c6b2', 139, 77, 1, 5); P('#d2c6b2', 142, 77, 1, 5); },
+  };
   function draw(cv, k) {
     cv.width = W * Z; cv.height = H * Z;
     const x = cv.getContext('2d'); x.imageSmoothingEnabled = false; x.setTransform(Z, 0, 0, Z, 0, 0);
@@ -155,13 +346,21 @@
       [[48, 62, 7], [8, 66, 6], [58, 74, 5]].forEach(([a, b, r]) => { P('#3a2e1e', a - 1, b, 2, 8); disc(a, b - 2, r, '#24453a'); disc(a - 2, b - 4, Math.round(r * .5), '#36604e'); P('#4f7c66', a - 3, b - 6, 2, 1); });
       P('#3a3f4a', 36, 86, 3, 4); P('#e9c9a8', 36, 84, 3, 2); P('#3a3f4a', 41, 86, 3, 4); P('#e9c9a8', 41, 84, 3, 2); P('#b33a2f', 41, 86, 3, 1);
       P('rgba(255,217,138,.18)', 34, 82, 12, 2);   // 煙火照在人身上
+    } else if (PAINT[k]) {
+      const ell = (cx, cy, rx, ry, c) => { x.fillStyle = c; for (let j = Math.floor(cy - ry); j <= cy + ry; j++) { const v = (j + .5 - cy) / ry, w = 1 - v * v; if (w <= 0) continue; const h = Math.sqrt(w) * rx, a = Math.round(cx - h), b = Math.round(cx + h); if (b > a) x.fillRect(a, j, b - a, 1); } };
+      const ln = (x0, y0, x1, y1, c, w = 1) => { const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let i = 0; i <= n; i++) P(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, w, w); };
+      const spr = (key, s, cx, cy, flip, rot) => { const im = sprite(key, s); if (!im) return; x.save(); x.translate(Math.round(cx), Math.round(cy)); if (flip) x.scale(-1, 1); if (rot) x.rotate(rot * Math.PI / 2); x.drawImage(im, -im.width / 2, -im.height / 2); x.restore(); };
+      const guest = (key, a, b, flip) => { const D = root.XiaodaoDoor; if (!D || !D.guest || !D.GUEST_KEYS.includes(key)) return; x.save(); x.translate(a, b); x.scale(flip ? -2 : 2, 2); try { D.guest(x, key, 0, 0); } catch (e) { } x.restore(); };
+      const tint = (c, f) => '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)).toString(16).padStart(2, '0'); }).join('');
+      const glyph = (ch, a, b, c) => (GL[ch] || '').split('|').forEach((r, j) => [...r].forEach((q, i) => { if (q === '#') P(c, a + i, b + j); }));
+      PAINT[k]({ x, P, bands, disc, ring, hill, cloud, glints, hash, sh: tint, ell, ln, spr, guest, glyph });
     }
     // 右下角小字編號
     x.setTransform(1, 0, 0, 1, 0, 0);
-    const c = LIST.find(q => q.k === k);
+    const c = ALL.find(q => q.k === k);
     if (c) {
       x.font = `600 ${4 * Z}px "Noto Sans TC", sans-serif`; x.textAlign = 'right'; x.textBaseline = 'bottom';
-      const dark = k === 'night27' || k === 'fireworks';
+      const dark = DARK[k];
       x.fillStyle = dark ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.5)'; x.fillText(c.no, W * Z - 4 * Z + 1, H * Z - 2 * Z + 1);
       x.fillStyle = dark ? 'rgba(243,234,216,.85)' : 'rgba(60,50,40,.75)'; x.fillText(c.no, W * Z - 4 * Z, H * Z - 2 * Z);
     }
@@ -169,5 +368,5 @@
   }
   const cache = new Map();
   function url(k) { if (!cache.has(k)) cache.set(k, draw(document.createElement('canvas'), k).toDataURL()); return cache.get(k); }
-  root.XiaodaoCard = { LIST, W, H, Z, draw, url, name: k => (LIST.find(c => c.k === k) || {}).name || '明信片', no: k => (LIST.find(c => c.k === k) || {}).no || '' };
+  root.XiaodaoCard = { LIST, MORE, W, H, Z, draw, url, name: k => (ALL.find(c => c.k === k) || {}).name || '明信片', no: k => (ALL.find(c => c.k === k) || {}).no || '' };
 })(typeof window !== 'undefined' ? window : this);
