@@ -5894,6 +5894,9 @@ function cloth2Allowed(lineId) { return CLOTH2_OPEN || visitTesters().indexOf(pl
 // 小人「照鏡子」（2026-12-24，規則 LOOK、MIRROR_KEYS：動作 me、looksave、lookname、lookdel，42 款新衣服，25 樣配件 buya、sella）：還沒開放，只有 VISIT_TESTERS 名單的人能用、買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 MIRROR_ON 晚一點再改（後端先上）
 var MIRROR_OPEN = false;
 function mirrorAllowed(lineId) { return MIRROR_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 柑仔店家具（2026-12-26，規則裡 gama: 1 的 14 件）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 GAMA_ON 一起改（後端先）
+var GAMA_OPEN = false;
+function gamaAllowed(lineId) { return GAMA_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 // 春夏衣服（2026-12-26，規則 MIRROR_CLOTH 裡帶 summer: 1）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true（照鏡子要先開），網頁 xiaodao.html 的 SUMMER_ON 晚一點再改
 var SUMMER_OPEN = false;
 function summerAllowed(lineId) { return SUMMER_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
@@ -5903,6 +5906,9 @@ function valentineAllowed(lineId) { return VALENTINE_OPEN || visitTesters().inde
 // 尾牙系列（2026-12-26，規則裡 season: 'weiya' 的家具，每年 1/10～1/31）：還沒開放，只有 VISIT_TESTERS 名單的人在檔期內買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 WEIYA_ON 一起改
 var WEIYA_OPEN = false;
 function weiyaAllowed(lineId) { return WEIYA_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 停電的晚上・家具（2026-12-26，規則裡 blackout: 1 的 12 件）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 BLACKOUT_ON 一起改（後端先）
+var BLACKOUT_OPEN = false;
+function blackoutAllowed(lineId) { return BLACKOUT_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 // 佈置的「全部收回」（2026-12-18，規則的 clear 動作，一次把一間的家具收回倉庫）：還沒開放，只有 VISIT_TESTERS 名單的人用得了；使用者說「上線」改 true，網頁 xiaodao.html 的 CLEAR_ON 一起改
 var CLEAR_OPEN = true;   // 2026-12-18 22:39 使用者說「上線」
 function clearAllowed(lineId) { return CLEAR_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
@@ -5998,7 +6004,9 @@ function islandAct(input) {
     R.shutSeason('weiya', !weiyaAllowed(g.lineId));   // 尾牙還沒開放
     R.shutSeason('valentine', !valentineAllowed(g.lineId));   // 情人節還沒開放：買不到（檔期另外看 seasonOpen）
     { var ptShut = petsAllowed(g.lineId) ? 0 : 1; R.PET.closed = ptShut; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].petgear) R.FURN[k].closed = ptShut; }); }   // 寵物、寵物用品（2026-12-26）同一個開關
+    { var boShut = blackoutAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].blackout) R.FURN[k].closed = boShut; }); }   // 停電的家具（2026-12-26）
     { var c2Shut = !cloth2Allowed(g.lineId); R.CLOTH_KEYS.forEach(function (k) { if (R.CLOTH[k].cloth2) R.CLOTH[k].closed = c2Shut; }); }
+    { var gmShut = gamaAllowed(g.lineId) ? 0 : 1; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].gama) R.FURN[k].closed = gmShut; }); }   // 柑仔店家具（2026-12-26）
     { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; var suShut = mirShut || !summerAllowed(g.lineId) ? 1 : 0; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = R.CLOTH[k].summer ? suShut : mirShut; }); }   // 春夏衣服：照鏡子開了、SUMMER_OPEN 也開了才買得到
     { var s3Shut = visitTesters().indexOf(playerKey(g.lineId)) < 0; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].set3) R.FURN[k].closed = s3Shut; R.FURN[k].colors.forEach(function (cc) { if (cc.set3) cc.closed = s3Shut; }); }); }   // 還沒上線的成套家具（rules 裡還有 set3: 1 的）：只有試玩名單買得到（2026-12-15）；上線的那件把 set3 拿掉   // 雇員還沒開放：規則的 furnInfo 回「還沒開賣」（已經買的照常擺、賣）   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
     var results = [], stop = -1, err = '', got = 0, spentNow = 0, logs = [];   // logs：小島帳本（2026-12-08）這次要記的列，最後一次寫進 IslandLog

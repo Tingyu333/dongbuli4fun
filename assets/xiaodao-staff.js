@@ -326,6 +326,7 @@
   function climb(w) { const p = w.goSeat; w.goSeat = null; if (!p || !mine(w, ck(p.x, p.y))) { w.wait = 1 + rnd(w) * 2; return; }
     w.seat = p; w.i = p.x + .5; w.j = p.y + .5; w.dir = ROT_DIR[p.rot]; w.seatT = (12 + rnd(w) * 14) * (w.night ? 1.6 : 1); w.wait = 1.5 + rnd(w) * 2; claim(w); }
   function tick(w, dt) {
+    if (w.day && root.XiaodaoCatday.staff(w, dt)) return;   // 貓當家（2026-12-26）：端魚、搧風
     w.ph += dt;
     if (w.sayT > 0) { w.sayT -= dt; claim(w); if (w.sayT > 0) return; }   // 被點的時候停下來講話
     if (w.seat) {   // 坐在高腳椅上：晚上常常打哈欠；時間到、正面那格沒人就爬下來
