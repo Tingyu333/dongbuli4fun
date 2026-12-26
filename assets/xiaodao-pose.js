@@ -87,7 +87,7 @@
   const SOLO = [['stand', '站好'], ['ya', '比 YA'], ['pocket', '放輕鬆'], ['heart', '雙手比愛心'], ['hips', '叉腰'], ['floor', '坐在地上'], ['hug', '蹲下抱貓'], ['gaze', '放空看窗外'], ['jump', '跳起來'], ['flop', '累倒在地']];
   const DUO = [['pal', '搭肩', 13], ['backs', '背靠背', 11], ['five', '擊掌', 21], ['snap', '一拍一躲', 26]];
   // 給 XiaodaoAvatar.pixels 的選項。d：0 朝左、1 朝右；pet 抱哪一隻
-  const cut = wear => root.XiaodaoAvatar.cutOf(wear), red = wear => !!(wear.low && wear.low[0] === 'cnyc5'), light = wear => { const c = cut(wear); return !c.plush && (c.skirt ? c.skirt < .6 : c.pants < .5 || red(wear)); }, brief = wear => { const c = cut(wear); return !c.plush && (c.skirt ? c.skirt < .5 : c.pants < .3 || red(wear)); };   // light 趴下要蓋毛巾的；brief 坐下也要蓋的（泳衣、很短的裙子褲子）
+  const cut = wear => root.XiaodaoAvatar.cutOf(wear), red = wear => !!(wear.low && wear.low[0] === 'cnyc5') || !!(wear.set && /^home[45]$/.test(wear.set[0])), light = wear => { const c = cut(wear); return !c.plush && (c.skirt ? c.skirt < .6 : c.pants < .5 || red(wear)); }, brief = wear => { const c = cut(wear); return !c.plush && (c.skirt ? c.skirt < .5 : c.pants < .3 || red(wear)); };   // light 趴下要蓋毛巾的；brief 坐下也要蓋的（泳衣、很短的裙子褲子）
   function opt(key, d = 0, more = {}, wear) { if (key === 'stand') return { dir: d }; const x = JSON.stringify(wear && (key === 'floor' ? brief : light)(wear) ? { ...more, towel: 1 } : more); return { act: key, f: 0, dir: key === 'gaze' ? d ? 2 : 3 : d, step: key === 'jump' && !(wear && cut(wear).skirt) ? 1 : 0, x }; }
   // 兩個人：回要照順序疊的 [[0 左邊那位／1 右邊那位, 選項], ...]。搭肩：左邊那位先畫，手臂被右邊那位蓋住
   function duo(key, L, R) {

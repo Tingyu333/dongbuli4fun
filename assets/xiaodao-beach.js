@@ -1,6 +1,6 @@
 // 海邊（2026-12-26，開關 BEACH_ON）：從小島點進去的一段沙灘，畫在一張 canvas 上。不動錢、不存後端；釣到什麼只記在這支手機
 //   場景 XiaodaoBeach.scene(env)：不動的先畫成底圖；paint(ctx, B, st) 畫一張（海浪、小人、狗、雨雪都在這裡）
-//     env：{ tod 'day'|'dusk'|'night', season, weather 'sun'|'cloud'|'rain'|'fog'|'snow', snow 0～1 }；todOf(小時, 季節) 算白天、黃昏、晚上
+//     env：{ tod 'day'|'dusk'|'night', season, weather 'sun'|'cloud'|'rain'|'fog'|'snow', snow 0～1, floors 27 樓亮到第幾層（跨年那晚才給） }；todOf(小時, 季節) 算白天、黃昏、晚上
 //   釣魚 catchOf(ymd, n)：今天第 n 次（從 0 算）釣到什麼，用日期算好、同一天每個人都一樣，不是抽獎，也不給任何東西
 //   小人的動作 ACT 掛在 xiaodao-avatar.js 的 pose() 上：seat 坐沙灘看海、fish 釣魚、skip 打水漂、shell 撿貝殼、brolly 撐傘
 // 畫風照 docs/plans/jiayuan/README.md：硬邊、整數座標、光從左上、不用黑色描邊、紋理靠固定亂數的雜點
@@ -38,6 +38,7 @@
     const at = (x, y) => { const i = (y * w + x) * 4; return [d[i], d[i + 1], d[i + 2], d[i + 3]]; };
     return { w, h, raw, P, R, line, ell, at, d, done() { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.putImageData(new ImageData(d, w, h), 0, 0); return c; } }; }
 
+  const BAN = ['...#......#.....', '...#...#..##..#.', '..##...#..##.##.', '..#..#..#.##.#..', '.##.#...#.####..', '.####.....##....', '...#...########.', '..####....##....', '.##.##....##....', '.#####....##....', '......#########.', '.#.#.#....##....', '.#.#.#....##....', '.#.#.#....##....', '.#.#......##....', '..........#.....'];   // 屋頂招牌那個「絆」，跟 xiaodao-nye.js 同一個字
   const pierHalf = y => PIER.w0 + (PIER.w1 - PIER.w0) * (y - PIER.top) / (PIER.bot - PIER.top);
   const edgeX = x => SHORE + Math.round(3.4 * Math.sin(x / 37 + .6) + 1.8 * Math.sin(x / 15 + 2));   // 水邊的形狀
 
@@ -53,12 +54,15 @@
     const cloud = (cx, cy, w0, seed) => { const hi = night ? (gray ? '#5a6a88' : '#4a5c88') : e.tod === 'dusk' ? (gray ? '#c9a79c' : '#ffd2a2') : gray ? '#dbe3e4' : '#ffffff', md = night ? '#3c4a6e' : e.tod === 'dusk' ? (gray ? '#a58a92' : '#d98a88') : gray ? '#c0ccd0' : '#e2eef0', lo = night ? '#2c3858' : e.tod === 'dusk' ? (gray ? '#7d7288' : '#9a6a96') : gray ? '#a0b0b7' : '#bcd3dc', px = (x, y, c) => raw(x, y, hex(c)); for (let k = 0; k < 6; k++) { const u = (k - 2.5) / 2.5, r = w0 * (.2 + hash(seed, k) * .14) * (1 - Math.abs(u) * .4), x0 = cx + u * w0 * .72, y0 = cy - r * .36; for (let y = -r; y <= 0; y++) for (let x = -r * 1.5; x <= r * 1.5; x++) if ((x / (r * 1.5)) ** 2 + (y / r) ** 2 <= 1 && y0 + y < HZ - 6) px(x0 + x, y0 + y, x / r + y / r * 1.4 < -1 ? hi : y > -r * .28 ? lo : md); } };
     if (e.weather === 'sun') [[52, 84, 24, 1], [318, 112, 20, 2], [128, 56, 15, 3], [286, 36, 26, 4]].forEach(q => cloud(...q)); else if (e.weather !== 'fog') for (let k = 0; k < 9; k++) cloud(8 + k * 44, 58 + hash(k, 5) * 54, 28 + hash(5, k) * 12, k + 11);
     // 遠方：一排樓，最高那棟是 27 樓。下雨、起霧看不清楚
-    const far = e.weather === 'fog' ? .16 : e.weather === 'rain' || e.weather === 'snow' ? .5 : .9, hz = sky(HZ - 1), base = night ? [30, 42, 78] : e.tod === 'dusk' ? [122, 88, 128] : [126, 164, 184], bld = lerp(hz, base, far), lit = [255, 214, 130], BX = 112;
+    const far = e.weather === 'fog' ? .16 : e.weather === 'rain' || e.weather === 'snow' ? .5 : .9, hz = sky(HZ - 1), base = night ? [30, 42, 78] : e.tod === 'dusk' ? [122, 88, 128] : [126, 164, 184], bld = lerp(hz, base, far), lit = [255, 214, 130], BX = 104;
     { const hill = x => 3 + Math.round(3.2 * Math.sin(x / 19) + 2.4 * Math.sin(x / 7 + 1)); for (let x = 74; x < 214; x++) for (let y = 0; y < Math.max(1, hill(x) * Math.min(1, (x - 74) / 16, (214 - x) / 18)); y++) raw(x, HZ - 1 - y, lerp(hz, base, far * .7)); }
-    [[-30, 6, 11], [-22, 8, 17], [-12, 6, 13], [-5, 5, 23], [15, 7, 20], [23, 9, 13], [33, 6, 18], [41, 8, 9], [51, 5, 14]].forEach(([u, w0, h0], n) => { for (let y = 0; y < h0; y++) for (let x = 0; x < w0; x++) raw(BX + u + x, HZ - 1 - y, lerp(bld, hz, x < 1 ? .3 : x === w0 - 1 ? 0 : .12)); if (night && far > .3) for (let y = 3; y < h0 - 1; y += 3) for (let x = 1; x < w0 - 1; x += 2) if (hash(n * 9 + x, y) > .62) raw(BX + u + x, HZ - 1 - y, lit, .75 * far); });
-    { const w0 = 12, h0 = 58, x0 = BX; for (let y = 0; y < h0; y++) for (let x = 0; x < w0; x++) raw(x0 + x, HZ - 1 - y, x === 0 ? lerp(bld, hz, .42) : x > 8 ? lerp(bld, [20, 30, 60], .16) : bld); for (let y = 0; y < 27; y++) for (let x = 0; x < 4; x++) { const on = night && hash(x + 5, y * 3) > .6, yy = HZ - 3 - y * 2; raw(x0 + 2 + x * 2 + (x > 1 ? 1 : 0), yy, on ? lit : lerp(bld, night ? [12, 20, 46] : [255, 255, 255], night ? .4 : .24), on ? .8 * far + .1 : 1); }
-      if (far > .3) { const y = HZ - 3 - 26 * 2; for (let x = 2; x < 10; x++) raw(x0 + x, y, night || e.tod === 'dusk' || gray ? [255, 226, 140] : [255, 246, 206]); raw(x0 + 1, y, lit, .5); raw(x0 + 10, y, lit, .5); }   // 27 樓那一層燈是亮的
-      for (let y = 0; y < 7; y++) raw(x0 + 6, HZ - h0 - 1 - y, bld); }
+    [[-37, 6, 11], [-29, 8, 17], [-19, 6, 13], [-12, 5, 23], [22, 7, 20], [30, 9, 13], [40, 6, 18], [48, 8, 9], [58, 5, 14]].forEach(([u, w0, h0], n) => { for (let y = 0; y < h0; y++) for (let x = 0; x < w0; x++) raw(BX + u + x, HZ - 1 - y, lerp(bld, hz, x < 1 ? .3 : x === w0 - 1 ? 0 : .12)); if (night && far > .3) for (let y = 3; y < h0 - 1; y += 3) for (let x = 1; x < w0 - 1; x += 2) if (hash(n * 9 + x, y) > .62) raw(BX + u + x, HZ - 1 - y, lit, .75 * far); });
+    {   // 27 樓：跟跨年夜（xiaodao-nye.js 的 tower，一層 2 顆）、夜市街同一棟，屋頂一塊朱色的「絆」。平常晚上零星幾扇窗、27 樓整層亮；env.floors 有給（跨年那晚）就照一層一層亮
+      const C = (night ? ['#46537f', '#35406a', '#28325a', '#1d2648', '#5a2a30', '#8a6a68', '#2a3154'] : ['#f1ede4', '#dcd6ca', '#bdb6aa', '#8fb0c0', '#b33a2f', '#fdf5e4', '#8a8378']).map(c => lerp(hz, night ? hex(c) : tone(c, e), night ? Math.min(1, far + .08) : far * .86)), TX = BX + 6, y = HZ - 1, l = TX - 13, t = y - 57, n = e.floors != null ? e.floors : null, up = n == null || n >= 27, B4 = (a, b, c, w = 1, h = 1, al) => { for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) raw(a + u, b + v, c, al); };
+      B4(l, t, C[1], 27, 57); B4(l, t, C[0], 2, 57); B4(l + 22, t, C[2], 5, 57); B4(l - 1, t - 2, C[0], 29, 2); B4(l - 1, t, C[2], 29);
+      for (let f = 1; f <= 27; f++) { const v = y - f * 2 - 2; for (let i = 0; i < 5; i++) { const on = n != null ? f <= n : night ? f === 27 || hash(f, i + 3) > .74 : f === 27 && (e.tod === 'dusk' || gray); B4(l + 3 + i * 4, v + 1, on ? [255, 214 + (hash(i, f) * 26 | 0), 140] : C[3], 3, 1, on ? Math.max(.4, far) : 1); } }
+      B4(l - 3, y - 4, C[2], 33, 4); B4(l - 3, y - 5, C[0], 33); B4(TX - 8, t - 6, C[6], 1, 5); B4(TX + 7, t - 6, C[6], 1, 5);
+      const glow = night && up && far > .3, bg = glow ? [190, 62, 48] : C[4], ink = glow ? [255, 240, 214] : C[5]; B4(TX - 11, t - 25, bg, 22, 21); BAN.forEach((q, j) => [...q].forEach((c, i) => { if (c === '#') raw(TX - 8 + i, t - 23 + j, ink); })); if (glow) { B4(TX - 11, t - 25, [255, 217, 138], 22, 1, .8); B4(TX - 11, t - 5, [255, 217, 138], 22, 1, .8); } }
     // 海
     const sea = y => ramp(SEA[key], (y - HZ) / (SHORE - HZ)); for (let y = HZ; y < SHORE + 16; y++) for (let x = 0; x < W; x++) { const j = (BAY[(y & 3) * 4 + (x & 3)] / 16 - .5) * (5 + (y - HZ) * .08); raw(x, y, sea(clamp(y + j, HZ, SHORE))); }
     for (let x = 0; x < W; x++) raw(x, HZ, lerp(sea(HZ), hz, .5));
@@ -87,7 +91,7 @@
     const w0 = Math.round(PIER.w0);
     for (let x = -Math.round(PIER.w1); x <= PIER.w1; x++) for (let y = 0; y < 3; y++) if (hash(x + 50, y) > y * .34) P(PIER.cx + x, PIER.bot + y - 1, y === 0 ? '#c4ac7c' : '#cdb789');
     if (e.snow > .3) for (let y = PIER.top; y < PIER.bot; y++) { const w = Math.round(pierHalf(y)); for (let x = -w; x <= w; x++) if (vn((x + 60) / 7, y / 5) * .8 + hash(x + 60, y) * .2 > .86 - e.snow * .36 && Math.abs(x) > 4) P(PIER.cx + x, y, '#f3f6f8'); }
-    [186, 210, 236, 264].forEach((y, n) => { const w = Math.round(pierHalf(y)); [-w - 2, w].forEach((x, k) => { if (k && !n) return; const b = y + (y < SHORE ? 11 : 4); for (let j = y - 6; j <= b; j++) { P(PIER.cx + x, j, '#c79a6c'); P(PIER.cx + x + 1, j, '#a5774c'); P(PIER.cx + x + 2, j, '#7a5434'); } R(PIER.cx + x, y - 7, 3, 1, e.snow > .3 ? '#ffffff' : '#dcb68a'); if (y < SHORE) for (let u = -2; u < 5; u++) P(PIER.cx + x + u, b + 1, '#f4fcfa', hash(u + 9, n) > .3 ? .85 : .3); }); });
+    [186, 210, 236, 264].forEach((y, n) => { const w = Math.round(pierHalf(y)); [-w - 1, w - 1].forEach((x, k) => { if (k && !n) return; const b = y + (y < SHORE ? 11 : 4); for (let j = y - 6; j <= b; j++) { P(PIER.cx + x, j, '#c79a6c'); P(PIER.cx + x + 1, j, '#a5774c'); P(PIER.cx + x + 2, j, '#7a5434'); } R(PIER.cx + x, y - 7, 3, 1, e.snow > .3 ? '#ffffff' : '#dcb68a'); if (y < SHORE) for (let u = -2; u < 5; u++) P(PIER.cx + x + u, b + 1, '#f4fcfa', hash(u + 9, n) > .3 ? .85 : .3); }); });
     { const x = PIER.cx + w0 - 1, y = PIER.top + 1; for (let j = 0; j < 46; j++) { P(x, y - 36 + j, '#9a8a78'); P(x + 1, y - 36 + j, '#6f6256'); } for (let u = 0; u < 6; u++) P(x - u, y - 36, '#6f6256'); const lx = x - 6, ly = y - 34, on = e.tod !== 'day' || dull(e); R(lx - 1, ly - 1, 4, 1, '#5d5248'); for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) on ? raw(lx - 1 + i, ly + j, i === 0 ? [255, 240, 184] : [255, 214, 124]) : P(lx - 1 + i, ly + j, i ? '#e9dfc6' : '#fbf5e2'); R(lx - 1, ly + 5, 4, 1, '#5d5248'); } }
   function lampLight(S) { const { raw, at } = S, lx = PIER.cx + 7, ly = PIER.top - 24; for (let y = -26; y < 62; y++) for (let x = -46; x <= 46; x++) { const X0 = lx + x, Y0 = ly + y, d = Math.hypot(x / 46, (y - 22) / 42); if (X0 < 0 || X0 >= W || d >= 1) continue; const a = at(X0, Y0), k = (1 - d) ** 1.3, on = Math.abs(X0 - PIER.cx) <= pierHalf(Y0) + 1 && Y0 >= PIER.top; if (Y0 < HZ) { if (Math.hypot(x, y - 2) < 13) raw(X0, Y0, [255, 206, 120], .22 * (1 - Math.hypot(x, y - 2) / 13)); continue; } raw(X0, Y0, on ? [Math.min(255, a[0] * 2.5 + 44), Math.min(255, a[1] * 2 + 24), a[2] * 1.15] : [255, 200, 116], on ? k * .95 : k * .16); } }
   // 歪的椰子樹：樹幹、樹冠分開，樹冠會動
@@ -123,7 +127,13 @@
     // 丟石頭打水漂：背對我們。f 0 手往後拉、1 甩出去、2 手搭在額頭看跳了幾下
     skip: G => { const f = G.o.f | 0; if (f === 0) { side(G, G.near, v2('4,1,0,1 5,2,0,1 6,3,0,1 7,3,0,1 8,4,0,1 9,4,0,1 10,4,0,1'), v2('11,4 12,4 11,5 12,5'), [11, 5]); G.glow(13, 4, '#8d867c'); G.glow(13, 5, '#6f685f'); G.glow(14, 4, '#a9a196'); } else if (f === 1) side(G, G.far, v2('4,1,0,1 5,1,0,1 6,0,0,1 7,0,0,1 8,-1,0,1 9,-1,0,1 10,-2,0,1'), v2('11,-2 12,-2 11,-3 12,-3'), [11, -2]); else side(G, G.far, v2('4,0,1,0 5,-1,1,0 6,-2,1,0 7,-3,1,0 7,-4,1,0 6,-5,1,0'), v2('5,-6 6,-6 5,-7 6,-7'), [6, -6]); },
     // 撿貝殼：f 0 蹲下去撿、1 拿起來看
-    shell: G => { G.kneel(); if (!(G.o.f | 0)) { side(G, G.far, v2('4,1,1,0 5,2,1,0 5,3,1,0 6,4,1,0 6,5,1,0 7,6,1,0 7,7,1,0 8,8,1,0'), v2('8,9 9,9 8,10 9,10'), [8, 9]); return; } side(G, G.far, v2('4,1,1,0 5,2,1,0 5,3,0,1 6,3,0,1 7,2,1,0 7,1,1,0'), v2('7,0 8,0 7,-1 8,-1'), [8, 0]); [[0, 0, '#f7ece0'], [1, 0, '#eec9b4'], [2, 0, '#d9a896'], [0, -1, '#fff8ee'], [1, -1, '#f7ddd0'], [2, -1, '#eec9b4'], [1, -2, '#fff8ee'], [-1, 0, '#8f5a4a'], [3, 0, '#8f5a4a'], [0, 1, '#8f5a4a'], [1, 1, '#8f5a4a'], [2, 1, '#8f5a4a']].forEach(([a, b, c]) => G.glow(-10 + a, -2 + b, c)); },
+    // 撿貝殼：f 0 撿、1 拿起來看。長褲、長裙蹲下去撿；泳衣、短褲、短裙站著彎腰撿、站著看（蹲下看起來像小朋友），瀏海撥開
+    shell: G => { const { C, plush, cells, key, ty, T0, front, flip, HEAD, K } = G, light = !plush && !C.coat && (C.skirt ? C.skirt < .6 : (C.pants || 0) <= .5), f = G.o.f | 0, sea = (a, b) => [[0, 0, '#f7ece0'], [1, 0, '#eec9b4'], [2, 0, '#d9a896'], [0, -1, '#fff8ee'], [1, -1, '#f7ddd0'], [2, -1, '#eec9b4'], [1, -2, '#fff8ee'], [-1, 0, '#8f5a4a'], [3, 0, '#8f5a4a'], [0, 1, '#8f5a4a'], [1, 1, '#8f5a4a'], [2, 1, '#8f5a4a']].forEach(([u, v, c]) => G.glow(a + u, b + v, c)), up = v2('4,1,1,0 5,2,1,0 5,3,0,1 6,3,0,1 7,2,1,0 7,1,1,0');
+      if (!light) { G.kneel(); if (!f) side(G, G.far, v2('4,1,1,0 5,2,1,0 5,3,1,0 6,4,1,0 6,5,1,0 7,6,1,0 7,7,1,0 8,8,1,0'), v2('8,9 9,9 8,10 9,10'), [8, 9]); else { side(G, G.far, up, v2('7,0 8,0 7,-1 8,-1'), [8, 0]); sea(-10, -2); } return; }
+      if (front) for (let x = -3; x <= 1; x++) { const e = cells.get(key(G.X(x), ty(4))); if (e && e.part === 'hair') { e.c = K.b; e.part = 'face'; } }
+      if (f) { side(G, G.far, up, v2('7,0 8,0 7,-1 8,-1'), [8, 0]); sea(-10, -2); return; }
+      G.drop(c => /^(arm|hand)/.test(c.part)); const y0 = ty(T0), m = []; cells.forEach((c, k) => { if (c.y < y0 + 9) { m.push(c); cells.delete(k); } }); m.sort((a, b) => b.y - a.y).forEach(c => { const q = Math.min(1, Math.max(0, (y0 + 9 - c.y) / 9)); c.x += (flip ? 1 : -1) * Math.round(5 * q); c.y += Math.round(4 * q); cells.set(key(c.x, c.y), c); });
+      G.arm(G.near, v2('1,4,1,0 2,5,1,0 3,6,1,0 3,7,1,0 3,8,1,0 2,9,1,0'), v2('2,10 3,10 2,11'), [2, 10]); G.arm(G.far, v2('-8,4,-1,0 -8,5,-1,0 -8,6,-1,0 -9,7,-1,0 -9,8,-1,0 -9,9,-1,0 -9,10,-1,0 -10,11,-1,0 -10,12,-1,0'), v2('-10,13 -11,13 -10,14 -11,14'), [-10, 13]); },
     // 撐傘：走路、站著都可以
     brolly: G => { side(G, G.far, v2('4,0,1,0 5,1,1,0 5,2,1,0 5,3,1,0 5,4,0,1 5,3,0,1'), [], [6, 3]); const hx = -6, col = UMB[(G.who.acc && G.who.acc.hand && G.who.acc.hand[0] === 'um1' && G.who.acc.hand[1]) | 0], sh = G.sh; for (let y = 2; y > -20; y--) G.glow(hx, y, y > 0 ? '#8a5636' : '#8b8f9c'); G.glow(hx, 3, '#8a5636'); G.glow(hx + 1, 4, '#8a5636');
       for (let r = 0; r < 9; r++) { const w = [3, 7, 9, 11, 12, 13, 14, 14, 14][r]; for (let x = -w; x <= w; x++) { if (r === 8 && (x + 14) % 7 < 2) continue; const q = Math.abs((x + 14) % 7) === 0; G.glow(hx + 4 + x, -26 + r, r === 0 || x === -w ? sh(col, .34) : r === 8 || x === w ? sh(col, -.34) : q ? sh(col, -.2) : x < -w * .3 ? sh(col, .14) : x > w * .45 ? sh(col, -.16) : col); } } G.glow(hx + 4, -27, '#c5c8d0'); G.glow(hx + 4, -28, '#c5c8d0'); [[0, 2], [-1, 2], [0, 1], [-1, 1]].forEach(([a, b]) => G.glow(hx + a, b, G.HANDC)); },
@@ -137,7 +147,7 @@
     const A = root.XiaodaoAvatar, px = A.pixels(a.who, a.wear, { dir: a.dir | 0, step: a.step | 0, ...(a.sit ? { sit: true } : {}), ...(a.act ? { act: a.act, f: a.f | 0 } : {}) }); dots(ctx, B, px, a.x, a.y, o); }
   function dots(ctx, B, px, x, y, o = {}) { const e = B.env, lamp = B.night ? clamp(1 - Math.hypot((x - PIER.cx - 6) / 60, (y - PIER.top - 6) / 64), 0, 1) : 0; if (o.shadow !== 0) { ctx.fillStyle = B.night ? 'rgba(6,10,30,.34)' : 'rgba(60,44,30,.24)'; const w = o.shadow || 7; for (let v = -1; v <= 1; v++) ctx.fillRect(Math.round(x) - w + Math.abs(v) * 2 + 2, Math.round(y) + v, w * 2 + 1 - Math.abs(v) * 4, 1); }
     px.forEach(([a, b, c, g]) => { let q = hex(c); if (!g) { const T = e.tod === 'dusk' ? [q[0] * .98 + 8, q[1] * .86 + 5, q[2] * .86 + 14] : e.tod === 'night' ? lerp(q.map((v, i) => v * [.5, .56, .72][i] + [8, 12, 26][i]), [q[0] * 1.02, q[1] * .92, q[2] * .74], lamp * .8) : q; q = B.gray && !B.night ? T.map(v => v * .95) : T; } ctx.fillStyle = c.length > 7 ? c : css(q); ctx.fillRect(Math.round(x) + a, Math.round(y) + b, 1, 1); }); }
-  function paint(ctx, B, st) {   // st：{ t 秒, still 不要動, me, dog, fish: { x, y, dip }, stone: { x, y, p }, prints: [[x, y, 左右, 淡]] }；ctx 已經放大好，座標是場景的
+  function paint(ctx, B, st) {   // st：{ t 秒, still 不要動, me, pals 其他人, dog, fish: { x, y, dip }, stone: { x, y, p }, prints: [[x, y, 左右, 淡]] }；ctx 已經放大好，座標是場景的
     const e = B.env, t = st.still ? 2.1 : st.t, night = B.night, F = (x, y, w, h, c, al) => { if (al != null) ctx.globalAlpha = al; ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); ctx.globalAlpha = 1; };
     ctx.drawImage(B.base, 0, 0);
     // 海面的小波紋：越近越長，一亮一暗
@@ -156,11 +166,13 @@
     const L = [], cr = B.palm.crown[st.still ? 1 : [0, 1, 2, 1][Math.floor(t * .9) % 4]];
     L.push([B.bench.foot - 2, () => ctx.drawImage(B.bench.c, B.bench.x, B.bench.y)]); L.push([B.palm.foot, () => { for (let k = -2; k < 4; k++) F(50 + Math.abs(k) * 3, 342 + k, 30 - Math.abs(k) * 6, 1, night ? 'rgba(6,10,30,.3)' : 'rgba(80,60,34,.22)'); ctx.drawImage(B.palm.trunk, B.palm.x, B.palm.y); }]);
     if (e.weather === 'rain') L.push([PIER.top + 6, () => ctx.drawImage(B.umb, PIER.cx - 41, PIER.top - 58)]);
-    if (st.me) L.push([st.me.y, () => person(ctx, B, st.me, { shadow: st.me.act === 'seat' ? 10 : 7 })]);
+    [st.me, ...(st.pals || [])].filter(Boolean).forEach(a => L.push([a.y, () => person(ctx, B, a, { shadow: a.sit ? 0 : a.act === 'seat' ? 10 : 7 })]));
     if (st.dog) L.push([st.dog.y, () => dots(ctx, B, root.XiaodaoPets.pixels(st.dog.key, { act: st.dog.act, f: st.dog.f, dir: st.dog.dir }), st.dog.x, st.dog.y, { shadow: 8 })]);
     L.sort((a, b) => a[0] - b[0]).forEach(q => q[1]()); ctx.drawImage(cr, B.palm.x, B.palm.y);
     // 釣線、浮標
-    if (st.fish && st.me) { const f = st.me.f | 0, m = st.me.dir === 1 ? -1 : 1, tx = st.me.x + TIP[f][0] * m, ty = st.me.y + TIP[f][1] - 23, { x, y, dip } = st.fish, c = css(tone('#ffffff', e)); const n = 40; for (let i = 0; i <= n; i++) { const q = i / n; F(tx + (x - tx) * q, ty + (y - ty) * q + (f ? 0 : Math.sin(q * Math.PI) * 5), 1, 1, c, .6); } if (st.fish.item) { const s = ITEM_ART[st.fish.item]; s && art(ctx, s, x - 6, y, 1, e); } else { const d = dip ? 2 : Math.round(Math.sin(t * 2)); F(x - 1, y - 3 + d, 3, 2, '#d8433a'); F(x - 1, y - 1 + d, 3, 1, '#ffffff'); F(x, y - 5 + d, 1, 2, '#efe4cf'); F(x - 4, y + 1, 9, 1, li, .7); if (dip) { F(x - 7, y + 2, 15, 1, li, .6); F(x - 5, y - 3, 1, 2, li); F(x + 5, y - 4, 1, 2, li); F(x + 1, y - 7, 1, 2, li); } } }
+    if (st.splash) { const [a, b, p] = st.splash; for (let k = 0; k < 9; k++) { const q = (k - 4) / 4; F(a + q * 9 * p, b - Math.sin(p * Math.PI) * (9 - Math.abs(q) * 5), k % 2 ? 1 : 2, 2, li, 1 - p * .7); } F(a - 6 * p - 2, b + 1, 12 * p + 4, 1, li, .8 * (1 - p)); }
+    if (st.fly) art(ctx, ITEM_ART[st.fly[0]], st.fly[1] - 6, st.fly[2] - 3, 1, e);
+    if (st.fish && st.me && !st.fish.off) { const f = st.me.f | 0, m = st.me.dir === 1 ? -1 : 1, tx = st.me.x + TIP[f][0] * m, ty = st.me.y + TIP[f][1] - 23, { x, y, dip } = st.fish, c = css(tone('#ffffff', e)); const n = 40; for (let i = 0; i <= n; i++) { const q = i / n; F(tx + (x - tx) * q, ty + (y - ty) * q + (f ? 0 : Math.sin(q * Math.PI) * 5), 1, 1, c, .6); } if (st.fish.item) { const s = ITEM_ART[st.fish.item]; art(ctx, s, x - (s[0].length >> 1), y, 1, e); } else { const d = dip ? 2 : Math.round(Math.sin(t * 2)); F(x - 1, y - 3 + d, 3, 2, '#d8433a'); F(x - 1, y - 1 + d, 3, 1, '#ffffff'); F(x, y - 5 + d, 1, 2, '#efe4cf'); F(x - 4, y + 1, 9, 1, li, .7); if (dip) { F(x - 7, y + 2, 15, 1, li, .6); F(x - 5, y - 3, 1, 2, li); F(x + 5, y - 4, 1, 2, li); F(x + 1, y - 7, 1, 2, li); } } }
     // 天上掉下來的
     const m = (v, n) => ((v % n) + n) % n; if (e.weather === 'rain') for (let k = 0; k < 150; k++) { const x = m(hash(k, 503) * W - t * 34, W), y = m(hash(503, k) * H + t * 320 * (.8 + hash(k, 4) * .4), H), z = k % 3; F(x, y, 1, 4, night ? '#a9bfe6' : '#f0f6f8', .5); F(x - 1, y + 4, 1, z ? 4 : 2, night ? '#a9bfe6' : '#f0f6f8', .45); }
     else if (e.weather === 'snow') for (let k = 0; k < 100; k++) { const x = m(hash(k, 509) * W - t * 6 + Math.sin(t * .8 + k) * 6, W), y = m(hash(509, k) * H + t * 24 * (.7 + hash(k, 4) * .6), H), z = k % 5 === 0 ? 3 : k % 2 ? 2 : 1; F(x, y, z, z, night ? '#cdd8f0' : '#ffffff', .95); }
@@ -168,22 +180,22 @@
   }
 
   // ---------- 釣到的東西 ----------
-  const ART_C = { b: '#5f8aa4', B: '#7fa9c0', w: '#f3efe6', W: '#ffffff', d: '#3f6078', g: '#4f7a4a', G: '#6f9a5a', e: '#35563a', s: '#a9b8c4', S: '#d3dee4', k: '#3a4650', r: '#e0a08a', y: '#efe4cf', t: '#c9a468', T: '#a87a4c', c: '#b9e0d8', C: '#e2f6f0', o: '#7fb8ae' };
+  const ART_C = { q: '#3a4650', n: '#6a4a30', L: '#9cc07a', b: '#5f8aa4', B: '#7fa9c0', w: '#f3efe6', W: '#ffffff', d: '#3f6078', g: '#4f7a4a', G: '#6f9a5a', e: '#35563a', s: '#a9b8c4', S: '#d3dee4', k: '#a8794c', r: '#e0a08a', y: '#efe4cf', t: '#d9bd8c', T: '#c4a06a', c: '#b9e0d8', C: '#e2f6f0', o: '#7fb8ae' };
   const ITEM_ART = {
-    slipper: ['...dddddd.......', '.ddBBBBBbd......', 'dBWWBBBBbbddddd.', 'dBWBBBBBbdyyyytd', 'dBBBBBBBbdyyyytd', 'dbBBBBBbbdyytttd', '.ddbbbbbddddddd.', '...dddddd.......'],
-    kelp: ['...ee...e...', '..eGGe.eGe..', '.eGGgeeGGge.', '.eGgeeGGge..', '..eGgeGgeee.', '...eGgGgeGGe', '.eeeGGgeGge.', 'eGGeGGgGge..', '.eGgGGgge...', '..eeGGge....', '....eGe.....', '....ee......'],
-    fish: ['....ddddd....', '..ddBBBBBdd.d', '.dBkkBBBBBbdd', 'dBBWkBBBBbbbd', 'dBBBBBBbbbbdd', '.dSSSSSSbdd.d', '..dddddddd...'],
-    bottle: ['..oooooooooo......', '.oWWCCCCCCCcoo....', 'oWCyyyyyyyCcccoTTt', 'oCCytytytyCcccoTTt', 'oCCyyyyyyyCcccoTTt', '.occccccccccoo....', '..oooooooooo......'],
+    slipper: ['..kkkkkkk.........', '.kBBdBBBbkkkkkkk..', 'kyBBdBBBbttttttyk.', 'kyBBdBBBbtTTTTttyk', 'kyBBdBBBbtTTTTttyk', 'kyBBdBBBbttttttyk.', '.kBBdBBBbkkkkkkkn.', '.nkkkkkkknnnnnnn..', '..nnnnnnn.........'],
+    kelp: Array.from({ length: 27 }, (_, y) => { const c = 5 + Math.round(1.8 * Math.sin(y / 3.6)), w = y < 2 ? 0 : y > 24 ? 27 - y - 1 : 2 + (y % 5 < 2 ? 1 : 0); return Array.from({ length: 12 }, (_, x) => { const d = Math.abs(x - c); return d > w ? '.' : d === w ? 'e' : d === 0 ? 'L' : x < c ? 'G' : 'g'; }).join(''); }),   // 長長一條，邊邊波浪
+    fish: ['....ddddd....', '..ddBBBBBdd.d', '.dBqqBBBBBbdd', 'dBBWqBBBBbbbd', 'dBBBBBBbbbbdd', '.dSSSSSSbdd.d', '..dddddddd...'],
+    bottle: ['..oooooooooo......', '.oWWCCCCCCCcoo....', 'oWCyyyyyyyCcccokkT', 'oCCykykykyCcccokkT', 'oCCyyyyyyyCcccokkT', '.occccccccccoo....', '..oooooooooo......'],
   };
   function art(ctx, rows, x, y, z = 1, e) { rows.forEach((r, v) => [...r].forEach((ch, u) => { if (ch === '.') return; ctx.fillStyle = e ? css(lerp(hex(ART_C[ch]), tone(ART_C[ch], e), .5)) : ART_C[ch]; ctx.fillRect(Math.round(x + u * z), Math.round(y + v * z), z, z); })); }
   // 每一樣：名字、記在「今天釣到」的那一行、釣到當下講的話（照順序輪，| 是先從這裡換行）
   const ITEMS = {
-    slipper: { n: '拖鞋', L: [['左腳的拖鞋', '左腳。|右腳可能還在走'], ['右腳的拖鞋', '右腳來了。|跟上次那隻不是一雙'], ['浴室的拖鞋', '上面寫坐洗部。|改天拿去還']] },
+    slipper: { n: '拖鞋', L: [['左腳的拖鞋', '左腳。|右腳可能還在走'], ['右腳的拖鞋', '右腳。|左腳不知道漂去哪一國'], ['洗頭店的拖鞋', '鞋底寫著「坐洗部」。|改天拿去還']] },
     kelp: { n: '海帶', L: [['一條海帶', '剛剛拉得好用力，|結果是湯料'], ['很長的海帶', '拉了三分鐘，|還沒看到另一頭'], ['打結的海帶', '有人先打過結了。|手藝不錯']] },
-    fish: { n: '很有主見的魚', L: [['很有主見的魚', '牠看了我一眼，|自己跳回去了'], ['同一條魚', '又是你。|牠好像也這樣想'], ['很有主見的魚，今天不想談', '牠把餌吃了，|鉤子還給我'], ['帶朋友來的魚', '牠帶了另一條來看我。|兩條都沒有要上來']] },
+    fish: { n: '很有主見的魚', L: [['很有主見的魚', '牠看了我一眼，|自己跳回去了'], ['同一條魚', '這條好像看過。|牠也這樣看我'], ['很有主見的魚，今天不想談', '牠把餌吃了，|鉤子還給我'], ['帶朋友來的魚', '牠帶了另一條來看我。|兩條都沒有要上來']] },
     bottle: { n: '瓶中信', L: [['瓶中信', '有一封信。|字有點暈開了']] },
   };
-  const LETTERS = ['「撿到的人你好。我只是想試試看瓶子會不會浮。」', '「船上的蘿蔔少了一箱。看到請假裝沒看到。青江菜船長」', '「今天的海跟昨天一樣好看，所以我又寫了一次。」', '「如果你也在發呆，那我們算是一起。」', '「這是第二封。第一封忘記塞信進去。」', '「27 樓看得到海。海這邊看得到 27 樓。扯平了。」', '「請幫我轉告大海，牠的聲音有點大，但沒關係。」', '「信紙是早餐店的點菜單，背面還可以點蛋餅。」', '「我在另一座島。這邊也沒什麼事。」', '「不用回信。瓶子可以留著插花。」'];
+  const LETTERS = ['「撿到的人你好。我只是想試試看瓶子會不會浮。」', '「船上的蘿蔔少了一箱。看到請假裝沒看到。青江菜船長」', '「寄件人：前夫。收件人：算了。」', '「如果你也在發呆，那我們算是一起。」', '「這是第二封。第一封忘記塞信進去。」', '「27 樓看得到海。海這邊看得到 27 樓。扯平了。」', '「請幫我轉告大海，浪可以小聲一點，我在午睡。」', '「信紙是早餐店的點菜單，背面還可以點蛋餅。」', '「我在另一座島。這邊也沒什麼事。」', '「不用回信。瓶子可以留著插花。」'];
   const ORDER = ['slipper', 'kelp', 'fish', 'bottle'], dayOf = ymd => Math.floor(Date.UTC(+String(ymd).slice(0, 4), +String(ymd).slice(-4, -2) - 1, +String(ymd).slice(-2)) / 864e5);
   // 今天的第 n 次：每四次剛好四樣各一次，順序照日期排；同一樣的講法、信照天數輪，不會連兩天一樣
   function catchOf(ymd, n) { const d = dayOf(String(ymd).replace(/\D/g, '')), r = Math.floor(n / 4), L = ORDER.map((k, i) => [hash(d * 5 + r, i * 7 + 3), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]), k = L[n % 4], I = ITEMS[k], [n1, say] = I.L[(d + r) % I.L.length]; return { key: k, name: n1, say, letter: k === 'bottle' ? LETTERS[(d + r) % LETTERS.length] : '', wait: 4 + Math.round(hash(d, n + 60) * 5) }; }   // wait：浮標幾秒後會動
@@ -192,22 +204,117 @@
   const SAY = {
     enter: ['來看海。|海也沒在忙', '走到這裡，|手機訊號剩一格', '風有點大，|頭髮先不管了'],
     walk: ['沿著水邊走，|鞋子還是濕了', '走到那邊，|再走回來', '剛剛的腳印被海擦掉了，|等於沒來過'],
-    seat: ['看了十分鐘，|海還在', '沙子坐起來很舒服，|站起來才知道', '浪一直來，|也沒說要幹嘛', '那棟最高的，|燈還亮著的就是 27 樓'],
+    seat: ['看了十分鐘，|只記得有一朵雲像雞塊', '沙子坐起來很舒服，|站起來才知道', '浪一直來，|也沒說要幹嘛', '本來想想一些事，|坐下來就忘了'],
     bench: ['這張椅子面向大海，|不用找話聊', '椅子是乾的，|今天運氣用完了'],
-    fish: ['魚不急，|我也不急', '剛剛動了一下。|是浪', '釣魚就是坐著，|但是有理由'],
+    fish: ['魚不急，|我也不急', '剛剛動了一下。|是浪', '這不叫發呆，|這叫釣魚'],
     bite: ['動了！', '有東西！'],
+    early: ['還沒。|那是浪', '再等一下，|魚也在看我'],
+    done: '海說今天就這樣。|我再坐一下',
+    host: ['你坐，|這半邊的海算你的', '我常常來。|海都認得我了', '不用講話也可以。|海會講', '要釣魚的話棧橋在那邊，|釣到什麼都算你的'],   // 去朋友的海邊，島主坐在長椅上
+    pair: ['旁邊有人，|海看起來比較寬', '兩個人看海，|誰先說話誰去買喝的'],
+    dogTap: ['汪。（意思是：再丟一次）', '（尾巴把沙子掃出一個扇形）', '（在挖洞。沒有要埋什麼）'],
     late: ['跑掉了。|牠也只是路過'],
     skip: ['跳了三下。|第三下是沉下去', '跳了五下，|旁邊沒有人看到', '一下。|石頭的問題'],   // 跟畫面上跳幾下對好：SKIPS
     shell: ['這個形狀很好，|放回去給下一個人', '貼在耳朵旁邊聽，|是隔壁在洗衣服', '撿起來看，|裡面有人住，不好意思'],
-    stretch: ['伸到最高，|離 27 樓近了一點', '骨頭響了一聲，|海浪幫忙蓋過去'],
+    stretch: ['伸到最高，|離 27 樓近了一點', '伸完懶腰，|又沒事做了。真好'],
     day: ['太陽很大，|影子比我會躺'], dusk: ['太陽下班了，|走得很慢', '橘色的，|連臉色都變好了', '這個時間的海，|拍起來都不用修'],
     night: ['晚上的海看不清楚，|聽得比較清楚', '星星很多，|認得的只有月亮', '遠遠那盞是 27 樓，|還有人醒著'],
-    rain: ['下雨也來，|反正海本來就是濕的', '雨下在海上，|好像在補水'], snow: ['海邊下雪，|兩邊都覺得對方比較冷'], fog: ['今天看不到 27 樓，|它應該還在', '霧很大，|先跟左邊的影子打招呼'], cloud: ['陰天剛好，|不用瞇眼睛'],
+    rain: ['下雨也來，|反正海本來就是濕的', '雨下在海上，|好像在補水'], snow: ['海邊下雪，|兩邊都覺得對方比較冷'], fog: ['今天看不到 27 樓，|先用想的', '霧很大，|先跟左邊的影子打招呼'], cloud: ['陰天剛好，|不用瞇眼睛'],
     spring: ['風是暖的，|水還是冰的'], summer: ['腳底很燙，|走快一點就好'], autumn: ['芒草長得比我高，|今年又輸了'], winter: ['冬天的海沒有人，|位子隨便坐'],
-    dog: ['牠跑得比我快，|還回頭等我', '牠對海叫了一聲，|海沒理牠', '回家要先洗牠，|再洗我'],
-    cat: ['貓不來。牠說這麼大一盆水，|不用連我都帶去', '有問過貓。|牠看了沙子一眼，問廁所要蓋這麼大嗎'],
-    empty: '還沒照過鏡子，海邊先空著。海不介意。',
+    dog: ['牠跑得比我快，|還回頭等我', '牠對海叫了一聲，|浪一來就躲我後面', '回家要先洗牠，|再洗我'],
+    cat: ['貓不來。|牠說家裡那碗水就夠了', '有問過貓。|牠以為這整片都是牠的廁所'],
+    empty: '還沒照過鏡子，|所以海邊看不到你。照完再來。',
   };
   const SKIPS = [3, 5, 1];
-  root.XiaodaoBeach = { W, H, HZ, SHORE, PIER, ACT, TIP, SKIPS, scene, paint, todOf, surge, art, ITEMS, ITEM_ART, LETTERS, catchOf, SAY };
+  // 有些話要看天氣、時間：椅子乾的不在下雨下雪講，太陽、燙腳只在晴天白天，橘色的海要看得到夕陽，數星星要晴天晚上
+  const fits = (s, e) => { const sun = e.weather === 'sun'; return /椅子是乾的/.test(s) ? e.weather !== 'rain' && e.weather !== 'snow' : /太陽很大|腳底很燙/.test(s) ? sun && e.tod === 'day' : /太陽下班|橘色的|這個時間的海/.test(s) ? sun && e.tod === 'dusk' : /星星很多/.test(s) ? sun && e.tod === 'night' : /遠遠那盞是 27 樓/.test(s) ? e.weather !== 'fog' : true; };
+  // ---------- 走進去：小人自己會動、點沙灘、釣魚、狗跟著跑 ----------
+  // const b = XiaodaoBeach.open(canvas, { env, people: [{ who, wear }]（自己；朋友的海邊另外一位 host: true 是島主，坐在長椅上）, dog: { key }, cat 有養貓, ymd, count 今天釣到幾次, reduced,
+  //   onSay(字, 'me'|'host'|'dog'|'note'), onCatch({ key, name, say, letter }, 第幾次), onMove() 鏡頭或人動了 })
+  //   b.setEnv(env)、b.pause(布林)、b.resize()、b.stop()、b.anchor(誰) → { x, y } 頭頂的 CSS 座標、b.stand() → 拍合照要的 { cv, foot, person, move }
+  // 每秒最多約 15 張（走路時 20 張）；看不見、切走分頁、pause 就整個停。reduced：海不動、小人不自己走，點了直接到
+  const BENCH = [[164, 309], [137, 309]], SPOT = { cast: [246, 201], pier: [246, 286], bob: [192, 209] };
+  function open(canvas, o) {
+    const ctx = canvas.getContext('2d'), still = !!o.reduced, onSay = (s, w) => { if (s) (o.onSay || (() => {}))(s, w); }, onMove = o.onMove || (() => {}), P0 = o.people || [], own = P0.find(p => !p.host) || null, host = P0.find(p => p.host) || null;
+    let env = o.env, B = scene(env), sc = 4, cs = 2, vw = 188, vh = 300, vy = 80, sx = 0, dead = false, paused = false, seen = true, raf = 0, timer = 0, last = 0, t = 3, n = o.count | 0, k = 0, dirty = true, dragAt = -99, prints = [], stone = null, splash = null, fly = null, fish = null, wiped = 0, down = null;
+    const seed = [...String(o.ymd || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) + (o.seed != null ? o.seed : new Date().getMinutes()), rnd = () => hash(seed + ++k, k * 7 + 3), wet = () => env.weather === 'rain', idx = {};
+    const line = key => { const L = SAY[key].filter(s => fits(s, env)); if (!L.length) return null; idx[key] = idx[key] == null ? Math.floor(hash(seed, key.length * 13 + key.charCodeAt(0)) * L.length) : (idx[key] + 1) % L.length; return L[idx[key] % L.length]; };
+    const me = own ? { who: own.who, wear: own.wear, x: 206, y: 292, dir: 3, path: [], do: 'idle', t0: 0, len: 5, dist: 0, then: '' } : null, pal = host ? { who: host.who, wear: host.wear, x: BENCH[1][0], y: BENCH[1][1], dir: 3, sit: true } : null, dog = o.dog ? { key: o.dog.key, x: 230, y: 300, dir: 0, act: 'sit', f: 0, dist: 0, t0: 0, go: null } : null;
+    const say = (s, who = 'me') => onSay(s, who), dirTo = (dx, dy, was) => Math.abs(dx) < .01 && Math.abs(dy) < .01 ? was : Math.abs(dx) < .01 ? (dy < 0 ? (was === 1 || was === 2 ? 2 : 3) : was === 1 || was === 2 ? 1 : 0) : dx < 0 ? (dy < dx * .5 ? 3 : 0) : dy < -dx * .5 ? 2 : 1;
+
+    // ---------- 走去哪 ----------
+    const onPier = (x, y) => y < 262 && Math.abs(x - PIER.cx) <= pierHalf(y) + 6, land = (x, y) => { x = clamp(x, 10, W - 10); y = clamp(y, edgeX(Math.round(x)) + 10, H - 12); if (x > 108 && x < 192 && y > 304 && y < 330) y = y < 316 ? 302 : 332; if (x > 34 && x < 76 && y > 332 && y < 350) y = 354; return [x, y]; };
+    function route(to) { const L = []; let [x, y] = [me.x, me.y]; if (onPier(x, y)) { L.push(SPOT.pier); [x, y] = SPOT.pier; }   // 從棧橋下來先走回沙灘
+      const [a, b] = to; if (Math.min(x, a) < 192 && Math.max(x, a) > 108 && (y - 316) * (b - 316) < 0) { const cx = Math.abs(x - 104) + Math.abs(a - 104) < Math.abs(x - 196) + Math.abs(a - 196) ? 104 : 196; L.push([cx, y < 316 ? 302 : 332], [cx, b < 316 ? 302 : 332]); }   // 繞過長椅
+      if (onPier(a, b)) L.push(SPOT.pier); L.push(to); return L; }
+    function walk(to, then = '') { fish = null; stone = null; if (me.sit) { me.sit = false; me.y = 303; } me.said = 0; me.then = then; dirty = true; if (still) { [me.x, me.y] = to; me.path = []; return arrive(); } me.path = route(to); me.do = 'walk'; me.t0 = t; }
+    const set = (d, len) => { me.do = d; me.t0 = t; me.len = len; me.said = 0; dirty = true; };
+    function arrive() { const d = me.then; me.then = ''; me.path = []; if (dog) dog.go = null;
+      if (d === 'seat') { me.dir = rnd() < .5 ? 3 : 2; set('seat', 14 + rnd() * 16); if (me.called || rnd() < .5) say(line('seat')); } else if (d === 'bench') { [me.x, me.y] = BENCH[0]; me.dir = 2; me.sit = true; set('bench', 20 + rnd() * 20); say(line(pal ? 'pair' : 'bench')); } else if (d === 'skip') { me.dir = me.x > PIER.cx ? (me.x > W - 46 ? 2 : 3) : me.x > PIER.cx - 70 ? 3 : me.x < 80 ? 2 : rnd() < .5 ? 3 : 2; me.n = Math.floor(rnd() * SKIPS.length); set('skip', 4.4); }
+      else if (d === 'shell') { me.n = Math.floor(rnd() * SAY.shell.length); set('shell', 5); } else if (d === 'fish') { me.dir = 0; cast(); if (n < 8) say(line('fish')); } else if (d === 'look') { me.dir = rnd() < .5 ? 3 : 2; set('idle', 5 + rnd() * 5); } else { me.dir = me.dir === 2 ? 1 : me.dir === 3 ? 0 : me.dir; set('idle', 3 + rnd() * 4); } me.called = 0; }
+    const shoreAt = x => [x, edgeX(clamp(Math.round(x), 0, W - 1)) + 11 + rnd() * 5];
+    function next() {   // 沒人叫他的時候自己找事做；下雨撐傘，只散步、看海、釣魚
+      const r = rnd(), far = () => { const x = 24 + rnd() * (W - 48); return Math.abs(x - me.x) < 50 ? (me.x > W / 2 ? me.x - 80 : me.x + 80) : x; };
+      if (r < (wet() ? .6 : .36)) { walk(land(...shoreAt(far())), rnd() < .5 ? 'look' : ''); if (rnd() < .35) say(line('walk')); return; }
+      if (r < (wet() ? .8 : .44)) return walk(SPOT.cast, 'fish'); if (wet()) { me.dir = 3; return set('idle', 6); }
+      if (r < .6) return walk(land(30 + rnd() * 160, 276 + rnd() * 22), 'seat'); if (r < .7) return walk([BENCH[0][0] + 6, 303], 'bench'); if (r < .82) return walk(land(...shoreAt(rnd() < .8 ? 60 + rnd() * 120 : 300)), 'skip'); if (r < .92) return walk(land(far(), 268 + rnd() * 24), 'shell'); set('stretch', 2.6); say(line('stretch')); }
+
+    // ---------- 釣魚 ----------
+    function cast() { fish = { st: 'wait', t0: t, c: catchOf(o.ymd, n), miss: 0, x: SPOT.bob[0], y: SPOT.bob[1] }; me.do = 'fish'; dirty = true; if (n >= 8) say(SAY.done); }
+    function reel() { if (fish.st === 'wait') return say(line('early')); if (fish.st !== 'bite') return; fish.st = 'pull'; fish.t0 = t; dirty = true; }
+    function fishing() { const q = t - fish.t0, c = fish.c;
+      if (fish.st === 'wait' && q > c.wait) { fish.st = 'bite'; fish.t0 = t; fish.dip = 1; dirty = true; say(line('bite')); } else if (fish.st === 'bite' && q > 3) { fish.st = 'wait'; fish.t0 = t; fish.dip = 0; fish.miss++; dirty = true; say(line('late')); if (fish.miss > 1 && !fish.mine) walk([200, 288]); }
+      else if (fish.st === 'pull' && q > (still ? 0 : .55)) { fish.st = 'show'; fish.t0 = t; fish.dip = 0; if (!still) splash = [SPOT.bob[0], SPOT.bob[1], 0]; dirty = true; const i = ++n; say(c.say); if (o.onCatch) o.onCatch(c, i); } else if (fish.st === 'show' && c.key === 'fish' && q > 2.2 && !fish.off) { fish.off = 1; dirty = true; if (!still) fly = { k: 'fish', x0: me.x + TIP[2][0], y0: me.y + TIP[2][1] - 8, t0: t }; } else if (fish.st === 'show' && q > 5) cast(); }
+
+    // ---------- 一步 ----------
+    function step(dt) { t += dt; if (me) {
+        if (me.path.length) { const [a, b] = me.path[0], dx = a - me.x, dy = b - me.y, d = Math.hypot(dx, dy * 1.3), go = 27 * dt; if (d <= go) { me.x = a; me.y = b; me.path.shift(); if (!me.path.length) arrive(); } else { me.x += dx / d * go; me.y += dy / d * go; me.dir = dirTo(dx, dy, me.dir); const was = Math.floor(me.dist / 8); me.dist += go; if (Math.floor(me.dist / 8) !== was && !onPier(me.x, me.y) && (Math.abs(me.x - PIER.cx) > 28 || me.y > PIER.bot)) prints.push([Math.round(me.x) - 1, Math.round(me.y), was & 1, .75]); } }
+        else if (fish) fishing(); else { const q = t - me.t0; if (me.do === 'skip') { if (q > .7 && !stone && !still) { const s = me.dir === 3 ? -1 : 1; stone = { s, t0: t, hops: SKIPS[me.n], ring: [], x0: me.x + s * 12, y0: me.y - 21 }; } if (q > me.len) { stone = null; say(SAY.skip[me.n]); set('idle', 4); } } else { if (me.do === 'shell' && !me.said && q > 2.4) { me.said = 1; say(SAY.shell[me.n]); } if (q > me.len) { if (still) { if (me.do !== 'idle' && me.do !== 'seat' && me.do !== 'bench') set('idle', 1e9); } else next(); } } } }
+      if (stone) { const L = stone, q = t - L.t0, D = .34, i = Math.floor(q / D), p = q / D - i, at = j => [L.x0 + L.s * j * (15 - j), L.y0 - 4 - j * (15 - j * 1.1)], [xa, ya] = i ? at(i) : [L.x0, L.y0], [xb, yb] = at(i + 1); L.x = i < L.hops ? xa + (xb - xa) * p : null; L.y = L.x == null ? null : ya + (yb - ya) * p - Math.sin(p * Math.PI) * (i ? 6 - i * .6 : 3); L.ring = []; for (let j = 1; j <= L.hops; j++) { const a = q - j * D; if (a > 0 && a < 1.3) { const [x, y] = at(j); L.ring.push([x, y, 2 + a * 7, .95 * (1 - a / 1.3)]); } } }
+      if (splash && (splash[2] += dt * 1.8) >= 1) splash = null; if (fly) { const p = (t - fly.t0) / .8; if (p >= 1) { splash = [SPOT.bob[0] + 6, SPOT.bob[1] + 4, 0]; fly = null; } }
+      const up = still ? -4 : surge(t); prints = prints.filter(q => { const hit = q[1] < edgeX(clamp(q[0], 0, W - 1)) + up + 1; q[3] -= dt * (hit ? 2.2 : .035); if (hit && q[3] <= 0 && !wiped && me && me.path.length) { wiped = 1; say(SAY.walk[2]); } return q[3] > 0; }); if (prints.length > 90) prints.splice(0, prints.length - 90);
+      if (dog) pup(dt); }
+    // 狗：跟在後面，有時候先跑到前面回頭等；人上棧橋，牠在橋頭坐著等
+    function pup(dt) { const lead = me || { x: 150, y: 300, path: [], dir: 1 }, pier = me && (onPier(me.x, me.y) || me.then === 'fish' || fish); if (!dog.go && lead.path.length && !pier && rnd() < dt * .16) dog.go = 1;
+      let to; if (pier) to = [PIER.cx - 36, 294]; else if (dog.go && lead.path.length) { const [a, b] = lead.path[lead.path.length - 1]; to = [a + (a > lead.x ? 24 : -24), b + 8]; } else to = [lead.x + (lead.dir === 0 || lead.dir === 3 ? 25 : -25), lead.y + 7]; to = land(...to); const dx = to[0] - dog.x, dy = to[1] - dog.y, d = Math.hypot(dx, dy * 1.2);
+      if (still) { [dog.x, dog.y] = to; dog.act = 'sit'; dog.dir = to[0] > lead.x ? 0 : 1; dog.f = 0; return; } if (d > (dog.run ? 2 : 13)) { dog.run = 1; const go = Math.min(d, (d > 44 ? 58 : 33) * dt); dog.x += dx / d * go; dog.y += dy / d * go; dog.dist += go; dog.dir = dirTo(dx, dy, dog.dir); dog.act = 'walk'; dog.f = Math.floor(dog.dist) % 8; dog.t0 = t; if (Math.floor(dog.dist / 9) !== dog.pp) { dog.pp = Math.floor(dog.dist / 9); prints.push([Math.round(dog.x), Math.round(dog.y), dog.pp & 1, .5]); } }
+      else { dog.run = 0; if (dog.dir > 1 || t - dog.t0 < .2) dog.dir = dog.x > lead.x ? 0 : 1; const q = t - dog.t0; if (dog.pet > t || q < 1.6) { dog.act = 'happy'; dog.f = [0, 1, 2, 1][Math.floor(t * 7) % 4]; } else { dog.act = 'sit'; dog.f = t % 3.4 < .16 ? 1 : 0; } } }
+
+    // ---------- 畫 ----------
+    function look() { if (!me) return null; const q = t - me.t0, a = { who: me.who, wear: me.wear, x: me.x, y: me.y, dir: me.dir, step: 0 }, um = wet() && !fish; if (me.path.length) { a.step = [0, 1, 0, 2][Math.floor(t * 6) % 4]; if (um) a.act = 'brolly'; return a; }
+      if (me.sit) { a.sit = true; return a; } if (fish) { a.act = 'fish'; a.f = fish.st === 'pull' ? 1 : fish.st === 'show' || !still && fish.st === 'wait' && t - fish.t0 < .35 ? 2 : 0; return a; } if (me.do === 'seat') a.act = 'seat'; else if (me.do === 'skip') { a.act = 'skip'; a.f = q < .7 ? 0 : q < 1.05 ? 1 : 2; } else if (me.do === 'shell') { a.act = 'shell'; a.dir = me.dir === 1 || me.dir === 2 ? 1 : 0; a.f = q < 1.8 ? 0 : 1; } else if (me.do === 'stretch') { a.act = 'stretch'; a.dir = 0; a.f = q < .3 || q > 2.3 ? 0 : q < 1.2 ? 1 : 2; } else if (um) a.act = 'brolly'; return a; }
+    function state() { const a = look(); let F1 = null; if (fish && !fly) { F1 = { x: fish.x, y: fish.y, dip: fish.dip, off: fish.off || a.f === 2 && fish.st === 'wait' }; if (fish.st === 'show' && !fish.off) { F1.item = fish.c.key; const p = still ? 1 : clamp((t - fish.t0) / .4, 0, 1), tx = me.x + TIP[2][0], ty = me.y + TIP[2][1] - 8; F1.x = SPOT.bob[0] + (tx - SPOT.bob[0]) * p; F1.y = SPOT.bob[1] + (ty - SPOT.bob[1]) * p; } }
+      const p = fly ? clamp((t - fly.t0) / .8, 0, 1) : 0, ex = SPOT.bob[0] + 6, ey = SPOT.bob[1] + 4; return { t, still, me: a, pals: pal ? [pal] : [], dog, fish: F1, stone, splash, fly: fly ? [fly.k, fly.x0 + (ex - fly.x0) * p, fly.y0 + (ey - fly.y0) * p - Math.sin(p * Math.PI) * 18] : null, prints }; }
+    function measure() { const r = canvas.getBoundingClientRect(), dpr = Math.min(4, window.devicePixelRatio || 1), cw = Math.max(1, Math.round((r.width || 375) * dpr)), ch = Math.max(1, Math.round((r.height || 600) * dpr)); if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; } sc = Math.max(1, Math.round(2 * dpr), Math.ceil(cw / W)); cs = sc / dpr; vw = cw / sc; vh = ch / sc; const cut = H - vh; vy = cut > 0 ? Math.min(64, cut) : cut; dirty = true; }
+    const aim = () => clamp((me ? me.x : 166) - vw / 2 + (fish ? -24 : 0), 0, Math.max(0, W - vw));
+    function draw() { if (dead) return; const ox = -Math.round(sx * sc), oy = -Math.round(vy * sc); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = false; if (vy < 0) { ctx.fillStyle = css(B.sky(0)); ctx.fillRect(0, 0, canvas.width, oy + sc); } ctx.setTransform(sc, 0, 0, sc, ox, oy); paint(ctx, B, state()); dirty = false; onMove(); }
+
+    // ---------- 迴圈 ----------
+    const live = () => !dead && !paused && seen && !document.hidden;
+    function cam(dt) { if (t - dragAt <= 5 || down) return; const g = aim(), d = g - sx; if (Math.abs(d) > .3) { sx = still ? g : sx + d * Math.min(1, dt * 1.8); dirty = true; } }
+    function frame(now) { raf = 0; if (!live()) return; const dt = Math.min(still ? .3 : .12, (now - last) / 1000 || 0); last = now; step(dt); cam(dt); if (!still || dirty) draw(); loop(); }
+    function loop() { if (timer || raf || !live()) return; timer = setTimeout(() => { timer = 0; if (live()) raf = requestAnimationFrame(frame); }, still ? 250 : me && me.path.length || down || stone || fly ? 38 : 58); }
+    function wake() { if (dead) return; last = performance.now(); if (live()) { draw(); loop(); } }
+
+    // ---------- 摸 ----------
+    const at = e => { const r = canvas.getBoundingClientRect(); return [sx + (e.clientX - r.left) / cs, vy + (e.clientY - r.top) / cs]; }, near = (p, x, y, h) => p && Math.abs(x - p.x) < 13 && y > p.y - h && y < p.y + 6;
+    const onDown = e => { if (down) return; down = { id: e.pointerId, x: e.clientX, sx, mv: 0 }; try { canvas.setPointerCapture(e.pointerId); } catch (q) { } }, onMv = e => { if (!down || e.pointerId !== down.id) return; const d = e.clientX - down.x; if (Math.abs(d) > 7) down.mv = 1; if (down.mv) { sx = clamp(down.sx - d / cs, 0, Math.max(0, W - vw)); dragAt = t; draw(); } };
+    const onUp = e => { if (!down || e.pointerId !== down.id) return; const mv = down.mv; down = null; if (mv || e.type !== 'pointerup') return; tap(...at(e)); };
+    function talk() { const doing = me.sit ? (pal ? 'pair' : 'bench') : me.path.length ? 'walk' : { fish: 'fish', seat: 'seat' }[me.do], L = [doing, { rain: 'rain', snow: 'snow', fog: 'fog', cloud: 'cloud' }[env.weather], env.tod, env.season, dog ? 'dog' : o.cat ? 'cat' : null, 'walk'].filter(Boolean); me.say = me.say == null ? 0 : me.say + 1; for (let i = 0; i < L.length; i++) { const s = line(L[(me.say + i) % L.length]); if (s) { me.say += i; return say(s); } } }
+    function tap(x, y) { dragAt = -99; dirty = true;
+      if (near(dog, x, y, 18) && !near(me, x, y, 24)) { dog.pet = t + 2; return say(line('dogTap'), 'dog'); } if (near(pal, x, y, 38)) return say(line('host'), 'host'); if (y > 66 && y < HZ && x > 94 && x < 126) return say(env.weather === 'fog' ? SAY.fog[0] : '那棟是 27 樓。|從這裡看，房間很小', me ? 'me' : 'note'); if (!me) return say(SAY.empty, 'note');
+      if (fish && (near(me, x, y, 46) || y < 262)) { fish.mine = 1; return reel(); } if (near(me, x, y, 44)) return talk(); me.called = 1;
+      if (y < 268 && y > PIER.top - 44 && Math.abs(x - PIER.cx) <= pierHalf(clamp(y, PIER.top, PIER.bot)) + 8) return walk(SPOT.cast, 'fish'); if (x > 116 && x < 186 && y > 292 && y < 328 && !wet()) return walk([BENCH[0][0] + 6, 303], 'bench');
+      if (y > HZ && y < edgeX(clamp(Math.round(x), 0, W - 1)) + 2) return walk(land(...shoreAt(x)), wet() ? 'look' : 'skip'); if (y > HZ) return walk(land(x, y)); }
+    canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMv); canvas.addEventListener('pointerup', onUp); canvas.addEventListener('pointercancel', onUp);
+    const vis = () => { if (!document.hidden) wake(); }, io = window.IntersectionObserver && !o.manual ? new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) wake(); }) : null; if (io) io.observe(canvas); document.addEventListener('visibilitychange', vis);
+    measure(); sx = aim(); draw(); if (!o.manual) { loop(); setTimeout(() => { if (dead) return; if (!me) return say(SAY.empty, 'note'); say(line('enter')); if (!dog && o.cat) setTimeout(() => { if (!dead && !fish) say(line('cat')); }, 5200); }, 500); } else paused = true;
+    return { setEnv(e) { if (JSON.stringify(e) === JSON.stringify(env)) return; env = e; B = scene(e); if (me && wet() && (me.do === 'seat' || me.sit)) { if (me.sit) { me.sit = false; me.y = 303; } set('idle', 1); } wake(); }, pause(v) { paused = !!v; if (!v) wake(); }, resize() { measure(); sx = clamp(sx, 0, Math.max(0, W - vw)); draw(); wake(); },
+      stop() { dead = true; clearTimeout(timer); cancelAnimationFrame(raf); if (io) io.disconnect(); document.removeEventListener('visibilitychange', vis); ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach((q, i) => canvas.removeEventListener(q, [onDown, onMv, onUp, onUp][i])); },
+      anchor(w) { const p = w === 'dog' ? dog : w === 'host' ? pal : w === 'note' ? null : me; if (!p) return { x: vw * cs / 2, y: 92 }; const x = (p.x - sx) * cs; return x < -10 || x > vw * cs + 10 ? null : { x, y: (p.y - vy - (w === 'dog' ? 18 : p.sit ? 37 : p === me && me.do === 'seat' ? 34 : p === me && wet() && !fish ? 54 : 44)) * cs }; },
+      // 拍合照：沒有人的那張底圖（狗留著），和站的地方
+      stand() { const c = document.createElement('canvas'); c.width = W; c.height = H; paint(c.getContext('2d'), B, { t, still, me: null, dog, prints: [] }); const ok = (x, y) => { x = clamp(Math.round(x), 26, W - 26); return [x, clamp(Math.round(y), edgeX(x) + 12, 294)]; }; return { cv: c, foot: ok(me ? me.x : 206, me ? me.y : 286), move: (x, y) => y > HZ ? ok(x, y) : null, person: (q, who, wear, opt, x, y) => dots(q, B, root.XiaodaoAvatar.pixels(who, wear, opt), x, y) }; },
+      tap, walk, get test() { return { me, dog, fish, prints, stone, n, t, sx, vy, cs, env }; }, run(s) { for (let i = 0; i < Math.round(s * 20); i++) { step(.05); cam(.05); } draw(); } };
+  }
+  root.XiaodaoBeach = { open, W, H, HZ, SHORE, PIER, ACT, TIP, SKIPS, scene, paint, todOf, surge, art, ITEMS, ITEM_ART, LETTERS, catchOf, SAY };
 })(typeof window !== 'undefined' ? window : globalThis);

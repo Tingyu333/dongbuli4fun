@@ -132,10 +132,17 @@
         .dbtns { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }   /* 信箱先藏起來（2026-12-01 使用者：先做小日記），回來時改回 1fr 1fr 1.3fr */
         #door { position: relative; }
         .app.street .top { display: none; }   /* 逛夜市：上面的標題、試玩框收起來，整頁都是街（2026-12-22 使用者：「試玩畫面被切掉了」） */
-        #yeshi .rbar { padding-top: calc(8px + env(safe-area-inset-top)); }
+        #yeshi .rbar, #beach .rbar { padding-top: calc(8px + env(safe-area-inset-top)); }
+        #bcv { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; }
+        /* 海邊（2026-12-26）：島上的小木牌（點得穿，點擊照 tapAt 的順序）、今天釣到的紙條 */
+        .bsign { position: absolute; transform: translate(-50%, -100%); z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: center; } .bsign[hidden] { display: none; }
+        .bsign span { padding: 1px 5px 2px 7px; background: linear-gradient(#cfa06c, #b98a5c 40%, #a8764a); border: 1.5px solid #6f4c30; border-radius: 2px; color: #fff8e8; text-shadow: 0 1px 0 #6f4c30; font: 600 12px/16px 'Noto Serif TC', serif; letter-spacing: .12em; white-space: nowrap; } .bsign i { width: 4px; height: 9px; background: linear-gradient(90deg, #a8764a, #6f4c30); } html.night .bsign { filter: brightness(.68); }
+        .bgot { position: absolute; left: 10px; bottom: 12px; z-index: 2; min-height: 44px; padding: 0 14px; border: 0; background: #fcfaf8; color: #3e3a36; font: 13px 'Noto Serif TC', serif; letter-spacing: .06em; box-shadow: 0 3px 10px rgba(0, 0, 0, .3); transform: rotate(-1.5deg); cursor: pointer; touch-action: manipulation; } .bgot b { font-weight: 600; color: #b33a2f; padding-left: 4px; } .bgot[hidden] { display: none; }
+        .bnote { position: absolute; left: 14px; right: 14px; bottom: 66px; z-index: 3; max-height: calc(100% - 90px); overflow-y: auto; padding: 16px 16px 14px; background: #fcfaf8; color: #3e3a36; box-shadow: 0 6px 22px rgba(0, 0, 0, .4); } .bnote[hidden] { display: none; } .bnote h3 { margin: 0 0 8px; font: 600 16px 'Noto Serif TC', serif; letter-spacing: .14em; } .bnote ul { list-style: none; margin: 0; padding: 0; } .bnote li { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid #e6dfd2; font: 14px/1.6 'Noto Serif TC', serif; } .bnote li canvas { flex: none; width: 40px; height: 40px; image-rendering: pixelated; } .bnote small { display: block; color: #7d7062; font-size: 13px; } .bnote p { margin: 10px 0 0; font: 12px/1.7 'Noto Sans TC', sans-serif; color: #7d7062; } .bnote button { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 1px solid #cfc6b8; background: transparent; color: #3e3a36; font: 13px 'Noto Sans TC', sans-serif; letter-spacing: .1em; cursor: pointer; }
+        .bhint { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 2; margin: 0; padding: 5px 13px; border-radius: 999px; background: rgba(44, 36, 30, .72); color: #f3ead8; font: 12px/1.6 'Noto Sans TC', sans-serif; letter-spacing: .06em; white-space: nowrap; pointer-events: none; } .bhint[hidden] { display: none; }
         #ycv { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; }
-        #yOpen { display: inline-block; min-width: 64px; text-align: center; font-style: normal; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .12em; color: #c9b9a0; }
-        #yOpen.ff { padding: 10px 0; text-decoration: underline dotted; text-underline-offset: 4px; }
+        #yOpen, #bTod { display: inline-block; min-width: 64px; text-align: center; font-style: normal; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .12em; color: #c9b9a0; }
+        #yOpen.ff, #bTod.ff { padding: 10px 0; text-decoration: underline dotted; text-underline-offset: 4px; }
         .ywait { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; background: #2c241e; font-family: 'Noto Serif TC', serif; font-size: 14px; letter-spacing: .25em; color: #c9b9a0; } .ywait[hidden] { display: none; }
         /* 對話泡泡：跟著老闆（yPlace），尖角在 --tx */
         .ysay { position: absolute; left: 0; top: 0; width: max-content; max-width: min(250px, calc(100% - 16px)); padding: 9px 13px 10px; background: rgba(252, 250, 248, .98); color: #3e3a36; border-radius: 4px; box-shadow: 0 3px 12px rgba(0, 0, 0, .35); pointer-events: none; font-family: 'Noto Serif TC', serif; transform-origin: var(--tx, 50%) 100%; }
@@ -788,6 +795,11 @@
             <div class="rbar"><span><button type="button" id="yBack">← 回島上</button></span><b>夜市街</b><span><i id="yOpen"></i></span></div>
             <div class="rstage"><canvas id="ycv" aria-label="夜市街，左右拖著逛"></canvas><p id="yWait" class="ywait">走過去…</p><div id="ySay" class="ysay" role="status" hidden><b></b><p></p><i hidden></i></div></div>
         </div>
+        <!-- 海邊（2026-12-26，開關 BEACH_ON）：assets/xiaodao-beach.js 畫的，點島上的木牌「海邊」才載 -->
+        <div id="beach" class="room yeshi" hidden>
+            <div class="rbar"><span><button type="button" id="bBack">← 回島上</button></span><b id="bName">海邊</b><span><i id="bTod"></i></span></div>
+            <div id="bStage" class="rstage"><canvas id="bcv" aria-label="海邊，點沙灘走過去，點棧橋釣魚"></canvas><p id="bWait" class="ywait">走過去…</p><p id="bHint" class="bhint" hidden></p><div id="bSay" class="ysay" role="status" hidden><b></b><p></p><i hidden></i></div><button type="button" id="bGot" class="bgot" hidden></button><div id="bNote" class="bnote" role="dialog" aria-label="今天釣到" hidden></div></div>
+        </div>
         <div id="room" class="room" hidden>
             <div class="rbar"><span id="rLeft"></span><b id="rName"></b><span id="rRight"></span></div>
             <div id="rWings" class="rwings" role="group" aria-label="哪一棟" hidden></div>
@@ -1001,6 +1013,8 @@
         window.XIAODAO_BEDFIX = PREVIEW || BETA;   // 床頭靠鏡頭時被子不會被白床墊蓋住（2026-12-24，六種床）：還沒上線，使用者說「上線」改 true
         const MIRROR_ON = (PREVIEW || BETA) && !!X.LOOK;   // 小人「照鏡子」（2026-12-24，規則 LOOK、MIRROR_KEYS，畫面 assets/xiaodao-mirror.js）：還沒上線，只有試玩看得到。後端 Code.gs 的 MIRROR_OPEN 要先開、確定部署好了，這裡再改 `!!X.LOOK`
         let photoOn = false;   // 正在拍合照
+        let beachOn = false;   // 正在海邊
+        const BEACH_ON = PREVIEW;   // 海邊（2026-12-26，assets/xiaodao-beach.js）：還沒上線，只有試玩看得到。純畫面，不碰錢、不改規則、不改後端；釣到什麼只記在這支手機。要開放改成 `true`
         let mirOn = false, mirQuiet = false, mirDirty = false, mirT = 0, mirBad = false, mirP = null;   // 鏡子開著沒、鏡子裡按的（不跳原本的紙條、不重畫房間）、關掉以後要不要重畫、換樣子停手 0.8 秒才送、連不到後端
         if (X.LOOK) { X.LOOK.closed = MIRROR_ON ? 0 : 1; X.MIRROR_KEYS.forEach(k => { X.CLOTH[k].closed = MIRROR_ON ? 0 : 1; }); }
         const SET3_ON = PREVIEW || BETA;   // 2026-12-14 補成套的家具（rules 裡 set3: 1）：還沒上線的只有試玩看得到。一件一件上線：把那件的 set3 拿掉，跑 rules_to_gas.sh 和 worker 的 gen_rules.mjs（後端 Code.gs 也會擋 set3）。2026-12-15 浣熊大王、雲朵、北歐、中式（字畫橫幅除外）25 件上線
@@ -1666,7 +1680,7 @@
             //   雪花畫布最多 2 倍解析度（量過：3 倍的話家門口的主執行緒忙一倍，看起來沒差）
             const snowL = {}, snowVis = { view: true, dStage: true }; let dsT = 0, dsR = 0, dsN = 0, snowIO = null;
             const snowing = () => { const N = nature(); return !!N && N.weather === 'snow' && !calm; };
-            const covered = () => !!document.querySelector('.sheet.on, .rdim, .up:not([hidden]), .vmodal:not([hidden]), .gfx:not([hidden]), .stealfx:not([hidden]), #mirror, #photo');
+            const covered = () => !!document.querySelector('.sheet.on, .rdim, .up:not([hidden]), .vmodal:not([hidden]), .gfx:not([hidden]), .stealfx:not([hidden]), #mirror, #photo') || beachOn;
             function snowLayer(k, under) {   // k：'isle' 島、'door' 家門口；under：蓋在哪張畫布上面
                 if (!snowing()) { if (snowL[k]) { if (snowL[k].fx.off) snowL[k].fx.off(); snowL[k].el.remove(); snowL[k] = null; } return null; }
                 if (!snowL[k]) {
@@ -1949,7 +1963,7 @@
             new MutationObserver(() => { dnLabel(); draw(); if (mirOn) XiaodaoMirror.night(); if (typeof roomOn !== 'undefined' && roomOn) renderRoom(); if (typeof doorOn !== 'undefined' && doorOn) renderDoor(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
             dnLabel();
             if (PREVIEW) window.__bang = () => bangL && { S: bangL.S, W: $('dcv').width / 4, pt: k => bangL.pt(k) };   // 測試用
-            if (PREVIEW || BETA) window.__xiaodao = { street: () => yst, yard: () => nyIsle, queue: () => queue.map(q => q.a), rev: () => rev, crit: () => ({ isle: isleC, door: doorC && doorC.d }), staff: () => roomStaff, staffTap: n => { const h = roomStaff && roomStaff.shown[n]; if (h) staffSay(h.w); return !!h; }, koiAnim: on => { KOI_ANIM = !!on; if (!on) { roomKoi = doorKoi = null; koiStop(); } }, traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), sleep: list => { hostBook = Object.assign({}, hostBook, { sleep: list }); if (roomOn) renderRoom(); }, wall: list => { hostBook = Object.assign({}, hostBook, { wall: X.stampWall(list) }); if (roomOn) renderRoom(); }, sleepTap: () => { const z = sleepNow()[0]; if (z) rHint(sleepLine(z)); return z ? sleepLine(z) : ''; }, openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
+            if (PREVIEW || BETA) window.__xiaodao = { street: () => yst, beach: () => bst, yard: () => nyIsle, queue: () => queue.map(q => q.a), rev: () => rev, crit: () => ({ isle: isleC, door: doorC && doorC.d }), staff: () => roomStaff, staffTap: n => { const h = roomStaff && roomStaff.shown[n]; if (h) staffSay(h.w); return !!h; }, koiAnim: on => { KOI_ANIM = !!on; if (!on) { roomKoi = doorKoi = null; koiStop(); } }, traceRoute: k => k === 'resort' ? resortSteps(X.level(S, k)) : traceRoute(k, X.level(S, k)), setTrace: t => { trace = t; placeTraces(); }, landF: (x, y) => out && out.F && out.F[Math.round(y) * out.W + Math.round(x)], act: a => act(a), S: () => S, money: () => money, rent: () => rent, resync: () => resync(true), rentTap: k => collectRent(k, true), fx: () => fx, cam, tap: (wx, wy) => tapAt(wx, wy), room: () => ({ rio, rscale }), door: () => openDoor(), sleep: list => { hostBook = Object.assign({}, hostBook, { sleep: list }); if (roomOn) renderRoom(); }, wall: list => { hostBook = Object.assign({}, hostBook, { wall: X.stampWall(list) }); if (roomOn) renderRoom(); }, sleepTap: () => { const z = sleepNow()[0]; if (z) rHint(sleepLine(z)); return z ? sleepLine(z) : ''; }, openRoom: (fi, ri) => { rfl = fi || 0; rri = ri || 0; openRoom('view'); }, zoom: (s2, wx, wy) => { const r = cv.getBoundingClientRect(); cam.s = s2; cam.x = wx - r.width / 2 / s2; cam.y = wy - r.height / 2 / s2; clampCam(); draw(); } };   // 試玩時給測試用
             // 設施卡片的「出去一趟」
             const TRIP = { garage: '開一台出去兜風', dock: '開一艘出海繞一圈', airfield: '飛一架起來', launchpad: '發射' };
             const TRIP_V = { garage: '看它開出去兜一圈', dock: '看它出海繞一圈', airfield: '看它飛一圈', launchpad: '看它發射' };   // 作客：主人的車船，看看就好
@@ -1996,6 +2010,7 @@
                 // 設施（蓋好的、或可以蓋的工地）
                 const hit = X.FAC_KEYS.slice().reverse().find(k => { const lv = X.level(S, k); if (!lv && !siteVisible(k)) return false; if (lv && X.FAC[k].hit && X.FAC[k].hit[lv]) return X.boxesOf(k, lv).some(r => wx >= r.x && wx < r.x + r.w && wy >= r.y && wy < r.y + r.h); const r = siteR(k); return wx >= r.x && wx < r.x + r.w && wy >= r.y && wy < (r.shore != null && !lv ? r.shore : r.y + r.h); });   // 家的玖、拾照小框點（2026-12-18：點內灣的水不會跳出家的卡片）
                 if (hit && !(VISIT && !X.level(S, hit))) { sel = { t: 'fac', k: hit }; openFac(hit); draw(); focusFac(hit); return; }   // 作客：只有蓋好的設施點得到
+                if (BEACH_ON && beachHit(wx, wy)) { openBeach(); return; }   // 木牌「海邊」：排在設施後面
                 const critAt = tight => { const k = isleC && !isNight() && isleC.hit(wx, wy, cam.s, tight); if (k) showToast(isleC.tap(k)); return !!k; };   // 小動物：排在設施、訪客後面；底下是能買的地時，要點在牠身上才算
                 if (nyIsle && nyIsle.hit(wx, wy, cam.s)) { closeCard(); showToast(nyIsle.tap()); return; }   // 圓環（小島是橋邊）的大金桔、元宵主燈
                 if (VISIT) { if (!critAt(false)) closeCard(); return; }   // 作客：地不能買
@@ -2222,6 +2237,7 @@
                     if (n) { const r = X.rect('house', lv); hd.style.left = ((r.x + r.w - 6 - cam.x) * cam.s) + 'px'; hd.style.top = ((r.y + 6 - cam.y) * cam.s) + 'px'; }
                 }
                 if (isleTagEl && isleLay && !isleTagEl.hidden) { isleTagEl.style.visibility = off ? 'hidden' : ''; isleTagEl.style.left = ((isleLay.x + 33 - cam.x) * cam.s) + 'px'; isleTagEl.style.top = ((isleLay.y + 16 - cam.y) * cam.s) + 'px'; }
+                if (BEACH_ON) placeBeachSign(off);
                 placeTut(); placeTraces();
                 X.FAC_KEYS.forEach(k => {
                     const el = tagEls[k]; if (!el) return;
@@ -2721,6 +2737,51 @@
                 yKey = key; el.hidden = false; yPlace(); yT = setTimeout(yHide, 3600);
                 if (open && !VISIT) { if ((key === 'goldfish' || key === 'rings') && !yFlag(key)) act({ t: 'play', k: key }); if (full && !yFlag('all')) act({ t: 'play', k: 'all' }); }   // 第一次玩、十三攤都打過招呼：各寫一行小日記
             }
+            // ----- 海邊（2026-12-26，開關 BEACH_ON）：木牌在離家最近的沙灘上，點了走進去。畫和動作都在 assets/xiaodao-beach.js；釣到什麼只記在這支手機，不碰錢、不送後端 -----
+            let bst = null, bTick = 0, bSayT = 0, bWho = null, bHintT = 0, bSignEl = null, bSpot = null, beachHush = 0, bGoing = 0; const BEACH_KEY = 'dongbuli-beach' + (PREVIEW ? '-trial' : '');
+            // 木牌插哪裡：沙灘上、南邊有水，離家越近越好（在家的北邊多算一點），木牌不壓到設施、工地、功德・山。k 是全島大小時木牌佔的範圍，縮放不換位置
+            function beachAt() {
+                if (!out || !out.F) return null; const key = cam.base.toFixed(2); if (bSpot && bSpot.o === out && bSpot.key === key) return bSpot.at;
+                const W = out.W, H = out.H, F = out.F, lv = X.level(S, 'house'), hr = X.rect('house', lv || 1), hx = hr.x + hr.w / 2, hy = hr.y + hr.h, bw = 23 / cam.base, bh = 34 / cam.base, box = X.FAC_KEYS.filter(k => X.level(S, k) || siteVisible(k)).flatMap(k => X.level(S, k) && X.FAC[k].hit && X.FAC[k].hit[X.level(S, k)] ? X.boxesOf(k, X.level(S, k)) : [siteR(k)]).concat(isleLay ? [isleLay.hit] : []); let best = null, bn = 1e9;
+                for (let y = 14; y < H - 14; y += 2) for (let x = 14; x < W - 14; x += 2) { const f = F[y * W + x]; if (f < .54 || f > .7) continue; let n = Math.hypot(x - hx, y - hy) + (y < hy - 6 ? 60 : 0); if (n > bn) continue; if (F[(y + 9) * W + x] > .5) n += 34; const over = box.some(r => x + bw > r.x && x - bw < r.x + r.w && y > r.y && y - bh < r.y + r.h); if (over) n += 300; if (n < bn) { bn = n; best = [x, y]; } }
+                bSpot = { o: out, key, at: best }; return best;
+            }
+            function beachHit(wx, wy) { const p = beachAt(); return !!p && Math.abs(wx - p[0]) < 23 / cam.s && wy > p[1] - 34 / cam.s && wy < p[1] + 8 / cam.s; }
+            function placeBeachSign(off) { const p = beachAt(); if (!bSignEl) { if (!p) return; bSignEl = document.createElement('div'); bSignEl.className = 'bsign'; bSignEl.innerHTML = '<span>海邊</span><i></i>'; $('rtags').appendChild(bSignEl); } bSignEl.hidden = !p || !!off; if (p) { bSignEl.style.left = (p[0] - cam.x) * cam.s + 'px'; bSignEl.style.top = (p[1] - cam.y) * cam.s + 'px'; } }
+            const bHour = () => { const m = PREVIEW && /[?&]hour=(\d+(?:\.\d+)?)\b/.exec(location.search); return ((m ? +m[1] + shift / 3600e3 : nowMs() / 3600e3 + 8) % 24 + 24) % 24; };
+            const bEnv = () => { const N = nature(), nye = window.XiaodaoNye && XiaodaoNye.at(natNow()), w = N ? N.weather : 'sun', sn = N ? N.season : 'summer'; return { tod: XiaodaoBeach.todOf(bHour(), sn), season: sn, weather: !NATURE2_ON && /rain|fog/.test(w) ? 'cloud' : w, snow: N ? N.snow || 0 : 0, ...(nye && nye.s < XiaodaoNye.SUN[0] ? { floors: XiaodaoNye.floorsAt(nye.s) } : {}) }; };   // floors：跨年那晚 27 樓一層一層亮，跟跨年夜同一個時間
+            const bSync = () => { if (!bst) return; const e = bEnv(); bst.setEnv(e); $('bTod').textContent = { day: '白天', dusk: '黃昏', night: '晚上' }[e.tod] + (PREVIEW ? '・快轉' : ''); };
+            if (PREVIEW) { $('bTod').className = 'ff'; $('bTod').onclick = () => { shift += 3600000; save(); refreshTags(); bHide(); bSync(); showToast(`快轉 1 小時・現在 ${Math.floor(bHour())} 點`); }; }
+            const bLog = () => { let d = null; try { d = JSON.parse(localStorage.getItem(BEACH_KEY) || 'null'); } catch (e) { } const day = new Date(natNow() + 288e5).toISOString().slice(0, 10); return d && d.d === day && Array.isArray(d.got) ? d : { d: day, n: 0, got: [] }; };
+            function bGot() { const L = bLog(), el = $('bGot'); el.hidden = !L.n; el.innerHTML = `今天釣到<b>${L.n | 0}</b>`; }
+            function bPaper() {   // 今天釣到的紙條：一樣一行，釣到幾次；瓶中信寫出來
+                const el = $('bNote'); if (!el.hidden) { el.hidden = true; return; } bHide(); const L = bLog(), rows = []; L.got.forEach(([k, n, t]) => { const q = rows.find(r => r.n === n && r.t === t); if (q) q.c++; else rows.push({ k, n, t, c: 1 }); });
+                el.innerHTML = `<h3>今天釣到</h3><ul>${rows.map(r => `<li><canvas width="40" height="40" data-k="${esc(r.k)}"></canvas><span>${esc(r.n)}${r.c > 1 ? ` ×${r.c}` : ''}${r.t ? `<small>${esc(r.t)}</small>` : ''}</span></li>`).join('')}</ul><p>都放回去了，不能賣。明天換一張新的紙。</p><button type="button">收起來</button>`;
+                el.querySelectorAll('canvas').forEach(c => { const a = XiaodaoBeach.ITEM_ART[c.dataset.k]; if (!a) return; const w = a[0].length, h = Math.min(20, a.length), z = Math.max(1, Math.floor(Math.min(40 / w, 40 / h))); XiaodaoBeach.art(c.getContext('2d'), a.slice(0, h), Math.floor((40 - w * z) / 2), Math.floor((40 - h * z) / 2), z); }); el.querySelector('button').onclick = () => { el.hidden = true; }; el.hidden = false;
+            }
+            function bHide() { clearTimeout(bSayT); bWho = null; $('bSay').hidden = true; }
+            function bPlace() { if (!bWho || !bst) return; const el = $('bSay'), p = bst.anchor(bWho); if (!p) return bHide(); const W = el.parentNode.clientWidth, w = el.offsetWidth, h = el.offsetHeight, x = Math.max(8, Math.min(W - w - 8, p.x - w / 2)), y = Math.max(8, p.y - h - 12); el.style.left = Math.round(x) + 'px'; el.style.top = Math.round(y) + 'px'; el.style.setProperty('--tx', Math.max(14, Math.min(w - 14, p.x - x)) + 'px'); }
+            function bTalk(s, who, extra) {
+                if (!$('bNote').hidden) return; const el = $('bSay'), d = bst && bst.dogT, b = el.querySelector('b'), i = el.querySelector('i'); clearTimeout(bSayT); b.textContent = who === 'host' ? VISIT.name : who === 'dog' ? d && (d.nm || XiaodaoPets.KIND[d.key].n) || '' : who === 'me' && VISIT ? '我' : ''; b.hidden = !b.textContent;
+                el.querySelector('p').innerHTML = s.split('|').map(q => `<span style="display:inline-block">${esc(q)}</span>`).join(''); i.textContent = extra || ''; i.hidden = !extra; el.classList.toggle('note', !!extra); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); bWho = who; el.hidden = false; bPlace(); bSayT = setTimeout(bHide, extra ? 8000 : 3800);
+            }
+            function bCatch(c, n) { const L = bLog(); L.n = n; L.got.push([c.key, c.name, c.letter || '']); if (L.got.length > 200) L.got.shift(); try { localStorage.setItem(BEACH_KEY, JSON.stringify(L)); } catch (e) { } bGot(); if (c.letter) setTimeout(() => { if (beachOn && bst && !photoOn) bTalk(c.say, 'me', c.letter); }, 60); }
+            async function openBeach() {
+                if (!BEACH_ON || beachOn) return; closeCard(); closeSheet(); if (park) exitPark(); beachOn = true; bGoing = 0; $('view').hidden = true; setTabs(false); $('app').classList.add('street'); $('beach').hidden = false; $('bWait').hidden = false; $('bNote').hidden = true; bHide(); $('bHint').hidden = true; $('bName').textContent = VISIT ? `${VISIT.name}的海邊` : '海邊';
+                if (!(history.state && history.state.sea)) history.pushState({ sea: 1 }, '');
+                const mm = VISIT ? mineOf() && mineOf().m : MIRROR_ON ? X.meOf(S) : null, hm = VISIT && MIRROR_ON ? X.meOf(S) : null;
+                try { if ((mm || hm) && !window.XiaodaoAvatar) await mirJs('xiaodao-avatar'); if (!window.XiaodaoBeach) await mirJs('xiaodao-beach'); await new Promise(r => requestAnimationFrame(() => setTimeout(r, 30))); } catch (e) { if (beachOn) { leaveBeach(); showToast('去海邊的路還沒通・等一下再試'); } return; }
+                if (!beachOn) return;   // 還沒走到就按了回島上
+                const A = window.XiaodaoAvatar, who = (m, h) => { const q = meLook(m, [], A); return { who: q.who, wear: q.wear, host: h }; }, pets = X.petsOf(S).filter(t => t.in !== 'depot'), dog = pets.find(t => /^p[sm]/.test(t.k)), L = bLog();
+                bst = XiaodaoBeach.open($('bcv'), { env: bEnv(), people: [mm && who(mm), hm && who(hm, true)].filter(Boolean), dog: dog ? { key: dog.k } : null, cat: pets.some(t => /^pc/.test(t.k)), ymd: L.d, count: L.n, reduced: calm, onSay: bTalk, onCatch: bCatch, onMove: bPlace }); bst.dogT = dog && { key: dog.k, nm: dog.nm };
+                bSync(); bGot(); $('bWait').hidden = true; clearInterval(bTick); bTick = setInterval(bSync, 20000); if (PHOTO_ON) camBtn($('bStage'), true);
+                if (mm) { const h = $('bHint'); h.textContent = '點沙灘走過去・點棧橋釣魚'; h.hidden = false; clearTimeout(bHintT); bHintT = setTimeout(() => { h.hidden = true; }, 6000); }
+            }
+            function closeBeach() { if (!beachOn) return; clearInterval(bTick); clearTimeout(bHintT); bHide(); if (bst) bst.stop(); bst = null; beachOn = false; $('app').classList.remove('street'); $('beach').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
+            // 返回鍵：進海邊多記一筆瀏覽紀錄（跟照鏡子、合照同一套）。紙條開著先收紙條，不然回小島，不會離開頁面
+            function beachBack(e) { if (e && e.state && e.state.sea) return; if (!$('bNote').hidden) { $('bNote').hidden = true; history.pushState({ sea: 1 }, ''); return; } closeBeach(); }
+            function leaveBeach(then) { if (bGoing) return; bGoing = 1; beachHush = 1; let hit = 0; const f = () => { if (hit) return; hit = 1; removeEventListener('popstate', f); beachHush = 0; closeBeach(); if (typeof then === 'function') then(); }; addEventListener('popstate', f); history.back(); setTimeout(f, 600); }   // 有的 App 內瀏覽器不會通知：0.6 秒後自己關
+            if (BEACH_ON) { $('bBack').onclick = () => leaveBeach(); $('bGot').onclick = bPaper; addEventListener('resize', () => { if (bst) { bst.resize(); bPlace(); } }); addEventListener('keydown', e => { if (e.key === 'Escape' && beachOn && !photoOn && !mirOn) { if (!$('bNote').hidden) $('bNote').hidden = true; else leaveBeach(); } }); }
             $('yBack').onclick = closeYeshi; addEventListener('resize', () => { if (yst) yst.resize(); });
             // 錦鯉慢慢游（2026-12-10 使用者）：屋內斜看的錦鯉池、家門口柒的池子。只重畫池子那一塊、每秒約 8 張（魚游得慢）；
             //   CLAUDE.md 的動畫迴圈規矩：畫布捲出畫面、分頁切走、關掉屋內或家門口就停，回來再接著
@@ -2859,6 +2920,7 @@
                 if (roomOn) renderRoom(); else if (doorOn) renderDoor(); else nextFrame();
             }
             if (MIRROR_ON) addEventListener('popstate', e => { if (mirOn) XiaodaoMirror.back(e); else if (photoOn && window.XiaodaoPhoto) XiaodaoPhoto.back(e); });
+            if (BEACH_ON) addEventListener('popstate', e => { if (beachOn && !mirOn && !photoOn && !beachHush) beachBack(e); });
             // 左上角那面鏡子：還沒照過是空的、一顆朱色小點（留到照過為止），第一次多一張紙條；照過就是自己的大頭照（存在這支手機，沒有或舊了進屋會補畫）
             function mirBtn(box, on) {
                 let el = box.querySelector('.mebtn'); on = on && !VISIT; if (!on) { if (el) { el.hidden = true; box.querySelector('.mel').hidden = true; const n = box.querySelector('.menote'); if (n) n.remove(); } return; }
@@ -2874,14 +2936,14 @@
             const loadPhoto = async who => { if (who) { if (!window.XiaodaoAvatar) await mirJs('xiaodao-avatar'); if (!window.XiaodaoMe) await mirJs('xiaodao-me'); if (!window.XiaodaoPose) await mirJs('xiaodao-pose'); } if (!window.XiaodaoPhoto) await mirJs('xiaodao-photo'); };
             async function openPhoto() {
                 if (!PHOTO_ON || photoOn || mirOn) return; const mm = VISIT ? mineOf() && mineOf().m : X.meOf(S), hm = VISIT && MIRROR_ON ? X.meOf(S) : null; photoOn = true; hideToasts(); staffBubble(); const slow = setTimeout(() => showToast('找相機…'), 350);
-                try { await loadPhoto(mm || hm); } catch (e) { clearTimeout(slow); photoOn = false; showToast('相機沒電了・等一下再拍'); return; } clearTimeout(slow); hideToasts(); if (!roomOn && !doorOn || roomOn && (rmode !== 'view' || rview !== 'iso')) { photoOn = false; return; }
-                koiStop(); if (bangL) bangL.run(false); const A = window.XiaodaoAvatar, mine = (window.Line && Line.profile && Line.profile.name) || (PREVIEW ? '試玩的你' : '我'), who = (m, name, tag) => ({ ...meLook(m, [], A), name, tag }), people = [mm && who(mm, mine, '我'), hm && who(hm, VISIT.name, VISIT.name)].filter(Boolean), fl = !doorOn && X.floorsOf(S)[rfl], r = fl && fl.rooms[rri];
-                const scene = () => { const cv = document.createElement('canvas');
+                try { await loadPhoto(mm || hm); } catch (e) { clearTimeout(slow); photoOn = false; showToast('相機沒電了・等一下再拍'); return; } clearTimeout(slow); hideToasts(); if (!roomOn && !doorOn && !beachOn || roomOn && (rmode !== 'view' || rview !== 'iso')) { photoOn = false; return; } if (beachOn) { bHide(); $('bNote').hidden = true; bst.pause(true); }
+                koiStop(); if (bangL) bangL.run(false); const A = window.XiaodaoAvatar, mine = (window.Line && Line.profile && Line.profile.name) || (PREVIEW ? '試玩的你' : '我'), who = (m, name, tag) => ({ ...meLook(m, [], A), name, tag }), people = [mm && who(mm, mine, '我'), hm && who(hm, VISIT.name, VISIT.name)].filter(Boolean), fl = !doorOn && !beachOn && X.floorsOf(S)[rfl], r = fl && fl.rooms[rri];
+                const scene = () => { if (beachOn) return bst.stand(); const cv = document.createElement('canvas');
                     if (doorOn) { const o = XiaodaoDoor.render(X.level(S, 'house'), { nature: nature(), n2: NATURE2_ON, canvas: cv, z: 2, night: isNight(), clothes: myClothes(), mail: false, guests: XiaodaoDoor.todayGuests(), guestBoat: !!VISIT, cny: nyDay() }), w = o.walk, at = t => [(w.from[0] * t + w.to[0] * (1 - t)) * 2, (w.from[1] * t + w.to[1] * (1 - t)) * 2], box = o.spots && o.spots.mail, far = ([x, y]) => box && Math.abs(x / 2 - box[0] - box[2] / 2) < 13 && y / 2 > box[1] - 6 && y / 2 < box[1] + box[3] ? 0 : Math.min(99, ...(o.guests || []).map(q => q.r).map(([a, b, c, d]) => Math.hypot((x / 2 - a - c / 2) * 1, (y / 2 - b - d) * 1.6)));
                         return { cv, foot: w ? (X.level(S, 'house') > 4 && X.level(S, 'house') < 10 ? [.06, .12, 0] : [.6, .75, .45, .9, .3]).map(at).sort((p, q) => Math.min(26, far(q)) - Math.min(26, far(p))).map(([a, b]) => [a + (X.level(S, 'house') === 4 ? 7 : 0), b])[0] : [o.W, o.H * 1.4] }; }   // 肆階往右站一點，離開路燈桿子；家門口的小人是半顆畫的，所以兩倍才是一顆一顆
                     const kp = roomStaff ? new Map((roomStaff.walkers || []).concat(roomStaff.pets || []).map(w => [w.t.id, w])) : null, p0 = people[0], o = RI.render(S, rfl, r.id, { canvas: cv, z: 1, night: isNight(), sleepers: sleepMap(), visit: !!VISIT, stamps: stampWallList().map(w => w.who), staff: 'anim', staffKeep: kp, me: p0 ? { who: p0.who, wear: p0.wear, items: [], now: () => Date.now() } : null, pets: petList([r.id]) }), g = XiaodaoStaff.walkGrid(S, r, rfl), at = VISIT && myW && myW.room === r.id ? myW : meW && meW.room === r.id ? meW : null;
                     return { cv, A: o.staffAnim, free: g.free, w: r.w, h: r.h, stairs: (r.block || []).filter(b => !b[4] || /stair/.test(b[4])), at: at && !at.bed ? [at.i, at.j] : null }; };
-                try { XiaodaoPhoto.open({ kind: doorOn ? 'door' : 'room', people, nome: !mm, mirror: VISIT ? null : () => openMirror(), scene, place: VISIT ? `${VISIT.name}的小島` : mine === '我' || PREVIEW ? '我的小島' : `${mine}的小島`, visit: !!VISIT, night: isNight(), calm: matchMedia('(prefers-reduced-motion: reduce)').matches, now: natNow, toast: showToast, closed: () => { photoOn = false; if (roomOn) renderRoom(); else if (doorOn) renderDoor(); } }); } catch (e) { photoOn = false; koiStart(); throw e; }
+                try { XiaodaoPhoto.open({ kind: beachOn ? 'beach' : doorOn ? 'door' : 'room', people, nome: !mm, mirror: VISIT ? null : () => beachOn ? leaveBeach(() => openMirror()) : openMirror(), scene, place: (VISIT ? `${VISIT.name}的小島` : mine === '我' || PREVIEW ? '我的小島' : `${mine}的小島`) + (beachOn ? '・海邊' : ''), visit: !!VISIT, night: isNight(), calm: matchMedia('(prefers-reduced-motion: reduce)').matches, now: natNow, toast: showToast, closed: () => { photoOn = false; if (beachOn) bst.pause(false); else if (roomOn) renderRoom(); else if (doorOn) renderDoor(); } }); } catch (e) { photoOn = false; koiStart(); throw e; }
             }
             // ----- 小日記（2026-12-01）：島上的大事自己寫進來，存檔只有代號，字在這裡寫 -----
             // 每個設施每一級各一句（2026-12-01 使用者：每個升級文案都不同）
