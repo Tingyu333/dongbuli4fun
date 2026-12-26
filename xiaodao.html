@@ -371,7 +371,7 @@
         @keyframes rb { 50% { margin-top: -4px; } }
         .coin { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #e9c13f; box-shadow: inset -1px -1px 0 #b8902a, 0 0 4px rgba(255, 220, 120, .9); z-index: 30; pointer-events: none; }
         /* 跨年夜（2026-12-26）：最後十秒的大字，點一下關掉；字以外的地方照常點得到 */
-        .nyenum { position: absolute; left: 50%; top: 73%; z-index: 24; transform: translate(-50%, -50%); padding: 0 18px; border: 0; background: none; color: #fff6dc; font-family: 'Noto Serif TC', serif; font-weight: 500; font-size: 128px; line-height: 1; white-space: nowrap; text-shadow: 0 2px 0 rgba(20, 24, 40, .55), 0 0 26px rgba(20, 24, 40, .7); -webkit-tap-highlight-color: transparent; }
+        .nyenum { position: absolute; left: 50%; top: 73%; z-index: 24; transform: translate(-50%, -50%); padding: 18px 46px; border: 0; background: radial-gradient(closest-side, rgba(12, 18, 40, .66), rgba(12, 18, 40, .42) 55%, rgba(12, 18, 40, 0)); color: #fff6dc; font-family: 'Noto Serif TC', serif; font-weight: 500; font-size: 128px; line-height: 1; white-space: nowrap; text-shadow: 0 2px 0 rgba(20, 24, 40, .55), 0 0 26px rgba(20, 24, 40, .7); -webkit-tap-highlight-color: transparent; }
         .nyenum[hidden] { display: none; } .nyenum.zh { font-size: 46px; letter-spacing: .24em; text-indent: .24em; }
         @media (prefers-reduced-motion: no-preference) { .nyenum.pop { animation: nyepop .5s ease-out; } } @keyframes nyepop { from { opacity: .2; transform: translate(-50%, -50%) scale(1.16); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
         .rdim { position: absolute; inset: 0; background: rgba(20, 24, 30, .35); z-index: 25; }
@@ -997,7 +997,7 @@
         const NEWYEAR_ON = PREVIEW && /[?&]newyear\b/.test(location.search), NEWYEAR_VER = '20261225e';
         // 跨年夜（2026-12-26，還沒上線）：12/31 18:00 到 1/1 8:00 的倒數牌、27 樓、煙火、元旦日出，夜市街的燈串和台詞；畫法、時間、字都在 assets/xiaodao-nye.js，只有這段時間才載。不改規則、不改後端、不送東西
         //   要看：?preview&nye（晚上八點）、&nye=23:59:40（12/31）、&nye=06:30（1/1）、&nyex=60 時間快 60 倍；使用者說「上線」改成 const NYE_ON = true，只有這一個開關，過了 1/1 改回 false
-        const NYE_ON = PREVIEW && /[?&]nye\b/.test(location.search), NYE_VER = '20261226b';
+        const NYE_ON = PREVIEW && /[?&]nye\b/.test(location.search), NYE_VER = '20261226c';
         const NYE_T0 = (() => { if (!NYE_ON || !PREVIEW) return null; const m = /[?&]nye=(\d{1,2}):(\d\d)(?::(\d\d))?/.exec(location.search), d = new Date(Date.now() + 288e5), y = d.getUTCFullYear() - (d.getUTCMonth() === 0 && d.getUTCDate() === 1 ? 1 : 0), h = m ? +m[1] : 20; return Date.UTC(y, 11, 31 + (h < 12 ? 1 : 0), h, m ? +m[2] : 0, m && m[3] ? +m[3] : 0) - 288e5; })(), NYE_X = Math.max(1, Math.min(600, +(/[?&]nyex=(\d+)/.exec(location.search) || [])[1] || 1)), NYE_P0 = Date.now();   // 試玩指定的時間
         let NAT_AT = null;   // 試玩假裝是哪一天（&season= 節慶、&day=），平常 null＝今天
         const CLOTH2_ON = PREVIEW || BETA;   // 第二批衣服 20 款（2026-12-23 接進來，rules 裡 cloth2: 1）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 CLOTH2_OPEN 一起改
@@ -1027,7 +1027,7 @@
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
         // 夜市（2026-12-22，第七個設施，企劃 docs/plans/jiayuan/eastland/yeshi.md）：還沒開放；要開放跟後端 Code.gs 的 YESHI_OPEN 一起改 true（度假村要先開或一起開，條件是度假村第三階）。
         //   ?preview、?beta 看得到。走進去逛的街是 assets/xiaodao-yeshi.js，點「逛夜市」才載
-        const YESHI_OPEN = false, YESHI_VER = '20261226b';
+        const YESHI_OPEN = false, YESHI_VER = '20261226c';
         const YESHI_ON = YESHI_OPEN || PREVIEW || BETA;
         if (!YESHI_ON && X.FAC.yeshi) X.FAC.yeshi.closed = true;
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
