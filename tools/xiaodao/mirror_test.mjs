@@ -145,8 +145,8 @@ if (wait.length || noArt.length) console.log(`（小人檔還沒有：${wait.con
   ok('關著：舊髮型照常，存檔一個字都沒多', go({ t: 'me', hs: 'bob', hair: 0, dye: 0 }).ok && !('dye' in m())); X.LOOK.closed2 = 0;
   ok('開了：十款都換得到、不花錢', HS2.every(h => { const r = go({ t: 'me', hs: h, hair: 0, wear: {} }); return r.ok && r.cost === 0 && m().hs === h; }));
   ok('八種染法都染得到', X.LOOK.dye.every((h, i) => go({ t: 'me', hs: 'lob', hair: h, dye: i + 1 }).ok && m().dye === i + 1 && m().hair === h));
-  for (const v of [9, -1, 1.5, '1', true, false, '', NaN, [1], {}, 'constructor']) ok('染法亂送不收 ' + J(v), no({ hs: 'bob', hair: 0, dye: v }, '沒有這種染法'));
-  ok('底色不對、頭髮太短：不收', no({ hs: 'bob', hair: 1, dye: 1 }, '沒有這種染法') && no({ hs: 'fade', hair: 0, dye: 1 }, '沒有這種染法'));
+  for (const v of [9, -1, 1.5, '1', true, false, '', NaN, [1], {}, 'constructor']) ok('染法亂送不收 ' + J(v), no({ hs: 'bob', hair: 0, dye: v }, '這個髮型配不了這個顏色，換一個試試'));
+  ok('底色不對、頭髮太短：不收', no({ hs: 'bob', hair: 1, dye: 1 }, '這個髮型配不了這個顏色，換一個試試') && no({ hs: 'fade', hair: 0, dye: 1 }, '這個髮型配不了這個顏色，換一個試試'));
   go({ t: 'me', hs: 'hipony', hair: 0, dye: 2 }); go({ t: 'looksave', slot: 0 }); ok('掛起來連染的一起記', X.looksOf(s)[0].dye === 2 && X.looksOf(s)[0].hs === 'hipony');
   ok('舊網頁換衣服、換髮型（沒送 dye）：染的還在', go({ t: 'me', hs: 'bob', hair: 0, wear: {} }).ok && m().dye === 2); ok('舊網頁換髮色：染的拿掉', go({ t: 'me', hs: 'bob', hair: 3, wear: {} }).ok && !('dye' in m()));
   go({ t: 'me', hs: 'bob', hair: 0, dye: 3 }); ok('換成寸頭（沒送）：拿掉', go({ t: 'me', hs: 'fade', hair: 0 }).ok && !('dye' in m())); go({ t: 'me', hs: 'claw', hair: 0, dye: 3 }); ok('送 0：不染', go({ t: 'me', hs: 'claw', hair: 0, dye: 0 }).ok && !('dye' in m()));

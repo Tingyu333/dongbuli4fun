@@ -8,7 +8,7 @@
 (function (root) {
   'use strict';
   const X = root.XiaodaoRules, A = root.XiaodaoAvatar, J = v => JSON.stringify(v), copy = v => JSON.parse(J(v)), PARTS = ['set', 'up', 'low'], NARROW = 350;
-  const HAIR = [['短', [['fade', '漸層寸頭'], ['slick', '後梳油頭'], ['short', '短髮'], ['part', '旁分'], ['mid', '中分短髮'], ['quiff', '側削飛機頭'], ['perm', '漸層濕捲'], ['rows', '貼頭辮'], ['knot', '武士髻']]], ['中', [['pixie', '精靈短髮'], ['comma', '逗號瀏海'], ['curly', '蓬鬆微捲'], ['bob', '及肩'], ['wolf', '狼尾'], ['mullet', '鯔魚頭'], ['lob', '斜長鮑伯']]], ['長', [['long', '長直髮'], ['waves', '大波浪'], ['pony', '馬尾'], ['lowbun', '低髮髻'], ['bun', '丸子頭'], ['hipony', '高馬尾'], ['sideb', '單側貼頭編'], ['wetlong', '濕髮後撥'], ['claw', '抓夾盤髮']]]];
+  const HAIR = [['短', [['fade', '漸層寸頭'], ['slick', '後梳油頭'], ['short', '短髮'], ['part', '旁分'], ['mid', '中分短髮'], ['quiff', '飛機頭'], ['perm', '推短小捲'], ['rows', '貼頭辮'], ['knot', '武士頭']]], ['中', [['pixie', '精靈短髮'], ['comma', '逗號瀏海'], ['curly', '蓬鬆微捲'], ['bob', '及肩'], ['wolf', '狼尾'], ['mullet', '鯔魚頭'], ['lob', '長短鮑伯']]], ['長', [['long', '長直髮'], ['waves', '大波浪'], ['pony', '馬尾'], ['lowbun', '低髮髻'], ['bun', '丸子頭'], ['hipony', '高馬尾'], ['sideb', '單邊編髮'], ['wetlong', '濕感長髮'], ['claw', '抓夾盤髮']]]];
   const DN = ['黑配銀灰', '黑配酒紅', '黑配藍紫', '黑配海軍藍', '深棕配奶茶', '深棕配焦糖', '深棕配奶金', '栗色配奶金'];   // 染法的名字，順序跟規則檔 LOOK.dye、小人檔 DYES 一樣
   const HN = ['黑', '深棕', '栗色', '粉紅', '銀灰', '藍紫', '酒紅', '奶金'], SN = ['淺', '中', '深'], IN = { brown: '棕', black: '黑', gray: '灰', blue: '藍', green: '綠' };
   // 店裡的場合分類（照順序，不分男女）；還沒畫、不在檔期的不出現，整類都沒有就不出標題。單件在「上身」「下身」也看得到
@@ -93,7 +93,7 @@
   }
   const styles = L => L.filter(([h]) => !X.LOOK.closed2 || X.LOOK.hs.indexOf(h) < X.LOOK.hs2 || me().hs === h), recolor = q => { const m = { ...me(), ...q }; return { ...q, dye: X.dyeOk(m.dye, m.hair, m.hs) ? m.dye : 0 }; };   // 還沒開放的髮型不列（本來就是那款的除外）；換髮型、髮色時不能染的就拿掉
   const hairOf = (m, h) => face({ ...m, hs: h, acc: null }, {}), hairs = m => HAIR.flatMap(g => styles(g[1])).map(([h]) => hairOf(m, h));   // 頭髮那頁的小圖不穿現在的衣服、不戴配件：看得清楚髮型，換衣服也不用重畫
-  const drawDye = m => X.LOOK.closed2 ? '' : `<div class="lab">染兩色<small>${X.LOOK.nodye.includes(m.hs) ? '頭髮太短，沒地方染' : '也免費，要變回去就點上面那排'}</small></div>${X.LOOK.nodye.includes(m.hs) ? '' : `<div class="sws dy" role="group" aria-label="染兩色">${A.DYES.map(([a, b], i) => `<button type="button" class="${m.dye === i + 1 ? 'on' : ''}" aria-pressed="${m.dye === i + 1}" data-dye="${i + 1}" aria-label="${DN[i]}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i></button>`).join('')}</div>`}`;
+  const drawDye = m => X.LOOK.closed2 ? '' : `<div class="lab">染兩色<small>${X.LOOK.nodye.includes(m.hs) ? '頭髮太短，沒地方染' : '也免費。想變回單色，點上面那排'}</small></div>${X.LOOK.nodye.includes(m.hs) ? '' : `<div class="sws dy" role="group" aria-label="染兩色">${A.DYES.map(([a, b], i) => `<button type="button" class="${m.dye === i + 1 ? 'on' : ''}" aria-pressed="${m.dye === i + 1}" data-dye="${i + 1}" aria-label="${DN[i]}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i></button>`).join('')}</div>`}`;
   function drawHair() { const m = me(); return `<div class="lab">${first ? '先挑一顆頭' : '頭髮'}<small>免費，剪壞了隨時接得回來</small></div><div class="sws" role="group" aria-label="髮色">${A.HAIRS.map((h, i) => `<button type="button" class="${m.hair === i && !m.dye ? 'on' : ''}" aria-pressed="${m.hair === i && !m.dye}" data-hair="${i}" aria-label="${HN[i]}"><i style="background:${h}"></i></button>`).join('')}</div>${drawDye(m)}
     <div class="hg">${HAIR.map(([g, L]) => `<div class="m-v" style="grid-column:1;grid-row:span ${Math.ceil(styles(L).length / 5)}">${g}</div>${styles(L).map(([h, n]) => cell('', m.hs === h, C(hairOf(m, h), 1, 'h' + h), n, '', `data-hs="${h}"`)).join('')}`).join('')}</div>`; }
   function drawFace() { const m = dressed(); return `<div class="fs"><div class="lab">臉型</div><div class="lab">膚色</div>${PICK.map(([k, n]) => cell('', (m.face || 'f') === k, C(face({ ...m, face: k }, cur()), 1, 'z' + k), n, '', `data-face="${k}"`)).join('')}${A.SKINS.map((s, i) => cell('', m.skin === i, C(face({ ...m, skin: i }, cur()), 1, 'k' + i), SN[i], '', `data-skin="${i}"`)).join('')}</div>
@@ -107,8 +107,8 @@
     const p = X.ACC[k].slot, m = me(), hat = curA().hat, cap = hat && hat[0] !== 'off', bust = (accArt(k) || {}).bustOnly, hs = (cap || !hat && ownCap()) && A.LOWER[m.hs] || m.hs, ears = A.earsOf ? A.earsOf(hs) : 2;
     if (wrapped() && p !== 'glass') return ['這件把整個人包住了，戴了也看不到'];
     if (p === 'ear' && !ears) return ['現在的頭髮蓋住耳朵，戴了看不到。|換髮型免費，先換再買', 1]; if (p === 'ear' && ears === 1) return [bust ? '這個髮型只看得到一邊，還要照鏡子才看得到。|買來自己開心的' : '這個髮型只看得到一邊。另一邊也有戴'];
-    if (k === 'pin2' && A.NOPIN.includes(hs)) return ['頭髮太短，夾不住']; if (p === 'pin' && !hat && ownTie()) return ['頭上綁著毛巾，髮飾看不到。毛巾先拿下來']; if (p === 'pin' && (cap || !hat && ownCap())) return ['戴著帽子，髮飾看不到。帽子先拿下來'];
-    if (p === 'hat' && A.LOWER[m.hs]) return [{ bun: '戴帽子的時候，丸子會放低盤到後面', hipony: '戴帽子的時候，馬尾會綁低一點', claw: '戴帽子的時候，抓夾先拿下來，|頭髮盤到後面' }[m.hs]]; if (p === 'hat' && ownTie()) return ['這件衣服本來就綁一條毛巾，會換成你選的這頂']; if (p === 'hat' && ownCap()) return ['這件衣服本來就附一頂帽子，會換成你選的這頂'];
+    if (k === 'pin2' && A.NOPIN[hs]) return [A.NOPIN[hs]]; if (p === 'pin' && !hat && ownTie()) return ['頭上綁著毛巾，髮飾看不到。毛巾先拿下來']; if (p === 'pin' && (cap || !hat && ownCap())) return ['戴著帽子，髮飾看不到。帽子先拿下來'];
+    if (p === 'hat' && A.HATTIP[m.hs]) return [A.HATTIP[m.hs]]; if (p === 'hat' && ownTie()) return ['這件衣服本來就綁一條毛巾，會換成你選的這頂']; if (p === 'hat' && ownCap()) return ['這件衣服本來就附一頂帽子，會換成你選的這頂'];
     return [bust ? '照鏡子才看得到，在房間裡看不出來。|買來自己開心的' : ''];
   }
   function drawAcc() {

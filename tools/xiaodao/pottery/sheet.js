@@ -1,4 +1,4 @@
-// 陶藝：交件圖。node tools/xiaodao/pottery/sheet.js 輸出 [只出哪幾段：1 整組 2 拉坏 3 杯子 4 每件]
+// 陶藝：交件圖。node tools/xiaodao/pottery/sheet.js 輸出 [只出哪幾段：1 整組 2 拉坏 3 杯子 4 每件；36 補看：杯子、舉起來、陶土袋三色]
 const L=require('../petgear/lib.js');(async()=>{const o=await L.open(),want=process.argv[3]||'1234';const R=await o.p.evaluate(want=>{const X=XiaodaoRules,V=XiaodaoAvatar,I=XiaodaoIso,PT=XiaodaoPets,out={};
 const who=(hs,h,face='f')=>({hs,hair:V.HAIRS[h],skin:V.SKINS[0],iris:'brown',eye:'lash',face,acc:{}}),OUTFIT={up:['top6',1],low:['bottom3',1]};let day=0;const now=()=>1798200000000+day*864e5;
 const crop=(c,x,y,w,h)=>{const q=document.createElement('canvas');q.width=w;q.height=h;q.getContext('2d').drawImage(c,-x,-y);return q.toDataURL()};
@@ -9,8 +9,10 @@ const scene=(S,RM,night,pets)=>{const c=document.createElement('canvas'),r=I.ren
  const at=(ph,d=0)=>{day=d;A.me[0].ph=ph;A.me[0].potAt=0;PT.tick=()=>{};XiaodaoMe.tick=()=>{};const x=c.getContext('2d');A.frame(x,ph,r.koiAnim?()=>I.koiFrame(r.koiAnim,x,ph):()=>{});PT.tick=T1;XiaodaoMe.tick=T2;return c};return {A,c,sit,cat,at}};
 const RM='kitchen',LIST=[['cer2',0,0,0,0],['cer3',2,0,0,0],['cer8',4,-1,0,0],['cer5',4,0,0,0],['cer7',6,0,0,0],['cer9',7,-1,0,0],['cer7',7,0,0,1],['cer4',0,3,3,0],['cer6',0,6,3,0],['cer13',0,9,3,0],['cer1',3,3,0,0],['cer10',6,3,0,0],['cer12',5,2,0,0],['cer11',5,6,0,0],['cer14',2,9,0,0],['cer1',2,5,3,1]];
 if(want.includes('1')){LIST.forEach(([k,x,y,r],i)=>{const q=X.canPlace(mk(LIST.slice(0,i),6,RM),RM,k,x,y,r);if(!q.ok)console.log('擺不下',k,x,y,q.why)});out.set=[0,1].map(n=>{const s=scene(mk(LIST,6,RM,[29,25]),RM,!!n,'pc1');s.sit('cer1');s.cat();const c=s.at(6);return [c.toDataURL(),c.width,c.height]})}
+if(want.includes('6')){const s=scene(mk([['cer1',3,3,0,0]],4,'main',[29,25]),'main',false),[cx,cy]=s.A.iso(4,4,0).map(Math.round);s.sit('cer1');out.lift6=[0,1,2,3,4,5].map(d=>[d,crop(s.at(16.5,d),cx-32,cy-56,54,52)]).sort((a,b)=>Math.floor((1798200000000+a[0]*864e5)/864e5+8/24)%6-Math.floor((1798200000000+b[0]*864e5)/864e5+8/24)%6).map(q=>q[1]);
+ const g=[0,1].map(n=>shot(mk([0,1,2].map(c=>['cer7',2+c,3-c,0,c]),4,'main',[29,25]),{night:!!n})),w=[0,1].map(n=>shot(mk([['cer4',1,2,0,0],['cer4',1,4,3,1],['cer12',5,1,0,0],['cer12',6,1,0,2],['cer9',3,-1,0,0],['cer9',4,-1,0,1]],10,'gsuite',[29,25]),{room:'gsuite'}));out.bag=[...g.map(q=>[...q,0,110,38]),[...w[0],0,152,22]]}
 if(want.includes('2')){const s=scene(mk([['cer1',3,3,0,0]],4,'main',[29,25]),'main',false,'pc3'),[cx,cy]=s.A.iso(4,4,0).map(Math.round),cut=c=>crop(c,cx-36,cy-52,66,68);s.sit('cer1');s.cat();
- out.throw=[[.3,'剛放上去'],[2.5,'壓成碗'],[5,'長高'],[8,'變花瓶'],[10.5,'開始歪'],[12.5,'歪掉'],[14.6,'塌了']].map(([t,n])=>[n,cut(s.at(t))]);out.lift=[0,1,2,3,4,5].map(d=>cut(s.at(16.5,d)))
+ out.throw=[[.3,'剛放上去'],[2.9,'壓成碗'],[5.6,'長高'],[8.6,'變花瓶'],[10.4,'歪了'],[12.2,'快撐不住'],[14.6,'塌了']].map(([t,n])=>[n,cut(s.at(t))]);out.lift=[0,1,2,3,4,5].map(d=>cut(s.at(16.5,d)))
  out.four=[0,1,2,3].map(r=>{const q=scene(mk([['cer1',3,3,r,r%3]],10,'gsuite',[29,25]),'gsuite',r===3,'pc1'),[a,b]=q.A.iso(4,4,0).map(Math.round);q.sit('cer1');q.cat();return crop(q.at(7),a-36,b-54,72,74)})
  out.bench=[0,1,2,3].map(r=>{const q=scene(mk([['cer14',3,3,r,0]],10,'gsuite',[29,25]),'gsuite',r===3),[a,b]=q.A.iso(4,4,0).map(Math.round);q.sit('cer14',r%2);return crop(q.at(1),a-36,b-50,72,74)})}
 if(want.includes('3')){out.cups=Array.from({length:6},(_,n)=>{const c=document.createElement('canvas');c.width=24;c.height=22;const x=c.getContext('2d');I.POT.cupPx((u,v,col)=>{x.fillStyle=col;x.fillRect(u,v,1,1)},12,17,n);return c.toDataURL()})}
@@ -21,5 +23,6 @@ const im=(u,w)=>`<img src="${u}" style="width:${w}px;image-rendering:pixelated;d
 if(R.set)H+=h('陶藝工作室・白天、晚上')+row(R.set.map(q=>im(q[0],q[1]*3)),14);
 if(R.throw)H+=h('坐上拉坏機：一直長高，然後歪掉')+row(R.throw.map(([n,u])=>cap(u,264,n)))+h('做完舉起來看（一天一種，六天輪一圈）')+row(R.lift.map((u,n)=>cap(u,264,'第 '+(n+1)+' 天')))+h('四個方向捏（第四張是晚上）、長凳坐人')+row([...R.four,...R.bench].map(u=>im(u,228)));
 if(R.cups)H+=h('六種歪杯子')+row(R.cups.map(u=>im(u,300)),12);
+if(R.lift6)H+=h('舉起來看（跟上面同一個順序）')+row(R.lift6.map(u=>im(u,324)),12)+h('陶土袋三色（白天、晚上）；晾杯子木架、碎片箱、圍裙')+row(R.bag.map(([u,w,hh,q,x0,x,y])=>`<div style="width:640px;height:440px;overflow:hidden;position:relative"><img src="${u}" style="position:absolute;width:${w*5}px;left:-${(x)*5}px;top:-${y*5}px;image-rendering:pixelated"></div>`),12);
 if(R.each)H+=h('每件：三個顏色各四個方向，最右邊兩張是晚上（靠牆、掛牆的只有兩面牆）')+R.each.map(([n,cs,W,a,b])=>`<div style="margin:0 0 10px"><div style="font-size:19px">${n}（${cs.join('、')}）</div>${row([...a,...b].map(u=>im(u,W*(W>60?2:3))),4)}</div>`).join('');
 await o.page('<div style="padding:16px">'+H+'</div>',process.argv[2],+(process.env.W||2110));console.log('錯誤',o.errs.length);await o.close()})()
