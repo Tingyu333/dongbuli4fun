@@ -1053,6 +1053,32 @@ Evan 定的：訪客簿可以自由留言；不給任何獎勵、不碰錢包、
 - 後端見 `docs/api.md` 的「明信片」。
 - 測試：`/home/claude/work/visit/test_visit3.js`（30 項）、`/home/claude/work/visit/shoot3.js`（截圖＋接模擬後端），截圖在 `/home/claude/work/visit/out3/`。
 
+### 節慶明信片 10 款（2026-12-26 畫好、接好，**還沒開放**）
+
+接在原本的信箱和寄明信片流程裡，沒有另外做一套。不寄信、不碰錢包、不送獎勵，不動資料表（`design` 存的是代號）。
+
+| 編號 | 代號 | 卡名 | 什麼時候可以寄（台灣日期，頭尾都算） |
+| --- | --- | --- | --- |
+| No.07 | `cny` | 門口都是鞋子 | 除夕前一週到初十 |
+| No.08 | `yuanxiao` | 湯圓多一顆 | 元宵前 4 天到後 2 天 |
+| No.09 | `solo` | 旁邊放包包（情人節） | 2/10～2/16 |
+| No.10 | `sakura` | 船長撈花瓣 | 4/5～4/25 |
+| No.11 | `dragon` | 有一個划反了 | 端午前 7 天到後 3 天 |
+| No.12 | `typhoon` | 風比假晚到 | 7/1～8/31 |
+| No.13 | `moon` | 月亮被煙擋住 | 中秋前 7 天到後 3 天 |
+| No.14 | `xmas` | 煙囪蓋太小了 | 12/15～12/26 |
+| No.15 | `nye` | 零點在十四樓 | 12/27～1/5 |
+| No.16 | `birthday` | 蛋糕後面有人 | 一直都可以 |
+
+- **開關兩個**：`Code.gs` 的 `CARDS2_OPEN`（現在 `false`，關著一律不收，名單的人也不收）、`xiaodao.html` 的 `CARDS2_ON`（現在 `PREVIEW`）。上線順序是後端先開、部署好，網頁再開。關著只是不能寄，收到的照樣看得到。
+- **日期表 `CARD_DAYS`、`cardOpen(k, now)` 在規則檔 `xiaodao-rules.js`**，網頁和後端看同一張；過年、端午、中秋跟著同一份農曆表走（到 2037，用完一起往後補）。同一天最多兩款節慶（情人節碰到過年或元宵）加生日。
+- **代號三個地方要一樣**：`assets/xiaodao-card.js` 的 `MORE`、規則的 `CARD_DAYS`、`Code.gs` 的 `CARDS2_DESIGNS`（`admin.html` 的 `CARD_NAMES` 也有名字）。`node tools/xiaodao/cards_test.mjs` 會比，也測日期和後端收不收。
+- **畫法**：跟原本六款同一張 160 × 100 畫布、同一個放大倍數（`PAINT`）。大的角色把 `Avatar.art` 縮成一顆一顆的（`sprite`），小的借 `XiaodaoDoor.guest`；春聯的字是點好的（`GL`）。
+- **挑卡**：當季的排最前面、原本六款、生日最後；超過六張改成一排四張（`.pcgrid.four`），八張以內兩排、九張三排。關著的時候跟以前一樣六張三欄。
+- **借這句**：節慶款各附一句現成的話（`say`），挑了卡、還沒寫字才出現，按了才放進去；借了再換卡會清掉，自己寫的不會動。
+- **試玩**：`?preview&visit=demojulie000&day=2026-12-24` 看那天有哪幾款，再加 `&cards=all` 十款都挑得到；`?preview&bookdemo` 的信箱最後兩張是節慶款。
+- 樣張 `docs/plans/jiayuan/cards/sheet.png`；全部正面排一起看 `tools/xiaodao/cards_sheet.html`。
+
 ## 前夫的備份鑰匙（2026-12-07 做好、兩輪審稿改完，**2026-12-07 15:44 正式開放**）
 
 **開放（2026-12-07 15:44）**：使用者說「上線」。兩個開關改 `true`：`xiaodao.html` 的 `STEAL_OPEN`、`apps-script/Code.gs` 的 `STEAL_OPEN`（後端版本 `2026-12-07c`）。開放後不用再在試玩名單，**還是只有 admin 發過鑰匙的人能偷**。要下架兩個一起改回 `false`、後端重新部署。

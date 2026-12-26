@@ -725,6 +725,27 @@
     if (!md) return 0; const [m, dd] = md.split('-').map(Number), c = Date.UTC(y, m - 1, dd);
     return day >= c - S.before * 864e5 && day <= c + S.after * 864e5 ? y : 0;
   }
+  // 節慶明信片什麼時候可以寄（2026-12-26；圖在 assets/xiaodao-card.js 的 MORE，網頁挑卡、後端 cardSend 都看這張表）。台灣日期，頭尾都算；收到的不管哪一天都看得到
+  //   lunar：跟著上面的農曆表走，off 是那天往後幾天（元宵是初一後 14 天），從 before 天前到 after 天後；from～to：每年固定的日期，to 比 from 小就是跨年；always：一直都可以。同一天最多兩款節慶（情人節有些年碰到過年或元宵）
+  const CARD_DAYS = {
+    cny: { lunar: CNY, before: 8, after: 9, when: '過年前後（除夕前一週到初十）' },
+    yuanxiao: { lunar: CNY, off: 14, before: 4, after: 2, when: '元宵前後' },
+    solo: { from: '02-10', to: '02-16', when: '2 月 10 日到 16 日' },
+    sakura: { from: '04-05', to: '04-25', when: '4 月 5 日到 25 日' },
+    dragon: { lunar: DUANWU, before: 7, after: 3, when: '端午前後' },
+    typhoon: { from: '07-01', to: '08-31', when: '7 月、8 月' },
+    moon: { lunar: ZHONGQIU, before: 7, after: 3, when: '中秋前後' },
+    xmas: { from: '12-15', to: '12-26', when: '12 月 15 日到 26 日' },
+    nye: { from: '12-27', to: '01-05', when: '12 月 27 日到 1 月 5 日' },
+    birthday: { always: 1, when: '一直都可以' },
+  };
+  function cardOpen(k, now) {
+    const C = CARD_DAYS[k]; if (!C) return false; if (C.always) return true;
+    const d = twDate(now), y = d.getUTCFullYear(), md = d.toISOString().slice(5, 10);
+    if (C.from) return C.from <= C.to ? md >= C.from && md <= C.to : md >= C.from || md <= C.to;
+    if (!C.lunar[y]) return false; const [m, dd] = C.lunar[y].split('-').map(Number), c = Date.UTC(y, m - 1, dd + (C.off || 0)), day = Date.UTC(y, d.getUTCMonth(), d.getUTCDate());
+    return day >= c - C.before * 864e5 && day <= c + C.after * 864e5;
+  }
   const ZODIAC = ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'];
   const zodiacOf = y => (y - 2020 + 1200) % 12;   // 2020 鼠 → 0；2027 羊 → 7
   const seasonOpen = (k, now, f) => { if (!k || !SEASONS[k]) return true; if (k === 'cny') { const y = cnyYear(now); return !!y && (f == null || f.zodiac == null || zodiacOf(y) === f.zodiac); } if (SEASONS[k].lunar) return !!lunarYear(k, now); if (SEASONS[k].from) { const md = twDate(now).toISOString().slice(5, 10); return md >= SEASONS[k].from && md <= SEASONS[k].to; } return twMonth(now) === SEASONS[k].month; };
@@ -2139,7 +2160,7 @@
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { shutSeason, STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, MIRROR_KEYS, LOOK, partOf, meOf, looksOf, hasCloth, wearOwn, wearCheck, drawOf, lookName, ACC, ACC_KEYS, ACC_SLOTS, SX, sxOf, MIRROR_PRICE, accsOf, hasAcc, accOwn, accSell, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, tabOrder, wingsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, sleepMax, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { CARD_DAYS, cardOpen, shutSeason, STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, MIRROR_KEYS, LOOK, partOf, meOf, looksOf, hasCloth, wearOwn, wearCheck, drawOf, lookName, ACC, ACC_KEYS, ACC_SLOTS, SX, sxOf, MIRROR_PRICE, accsOf, hasAcc, accOwn, accSell, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, tabOrder, wingsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, sleepMax, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis

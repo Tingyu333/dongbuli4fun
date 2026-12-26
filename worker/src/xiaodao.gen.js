@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：f2fc21c955（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'f2fc21c955';
+// 版本：6fed133b69（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '6fed133b69';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -731,6 +731,27 @@ var XIAODAO_RULES_VER = 'f2fc21c955';
     const S = SEASONS[k], d = twDate(now), y = d.getUTCFullYear(), day = Date.UTC(y, d.getUTCMonth(), d.getUTCDate()), md = S.lunar[y];
     if (!md) return 0; const [m, dd] = md.split('-').map(Number), c = Date.UTC(y, m - 1, dd);
     return day >= c - S.before * 864e5 && day <= c + S.after * 864e5 ? y : 0;
+  }
+  // 節慶明信片什麼時候可以寄（2026-12-26；圖在 assets/xiaodao-card.js 的 MORE，網頁挑卡、後端 cardSend 都看這張表）。台灣日期，頭尾都算；收到的不管哪一天都看得到
+  //   lunar：跟著上面的農曆表走，off 是那天往後幾天（元宵是初一後 14 天），從 before 天前到 after 天後；from～to：每年固定的日期，to 比 from 小就是跨年；always：一直都可以。同一天最多兩款節慶（情人節有些年碰到過年或元宵）
+  const CARD_DAYS = {
+    cny: { lunar: CNY, before: 8, after: 9, when: '過年前後（除夕前一週到初十）' },
+    yuanxiao: { lunar: CNY, off: 14, before: 4, after: 2, when: '元宵前後' },
+    solo: { from: '02-10', to: '02-16', when: '2 月 10 日到 16 日' },
+    sakura: { from: '04-05', to: '04-25', when: '4 月 5 日到 25 日' },
+    dragon: { lunar: DUANWU, before: 7, after: 3, when: '端午前後' },
+    typhoon: { from: '07-01', to: '08-31', when: '7 月、8 月' },
+    moon: { lunar: ZHONGQIU, before: 7, after: 3, when: '中秋前後' },
+    xmas: { from: '12-15', to: '12-26', when: '12 月 15 日到 26 日' },
+    nye: { from: '12-27', to: '01-05', when: '12 月 27 日到 1 月 5 日' },
+    birthday: { always: 1, when: '一直都可以' },
+  };
+  function cardOpen(k, now) {
+    const C = CARD_DAYS[k]; if (!C) return false; if (C.always) return true;
+    const d = twDate(now), y = d.getUTCFullYear(), md = d.toISOString().slice(5, 10);
+    if (C.from) return C.from <= C.to ? md >= C.from && md <= C.to : md >= C.from || md <= C.to;
+    if (!C.lunar[y]) return false; const [m, dd] = C.lunar[y].split('-').map(Number), c = Date.UTC(y, m - 1, dd + (C.off || 0)), day = Date.UTC(y, d.getUTCMonth(), d.getUTCDate());
+    return day >= c - C.before * 864e5 && day <= c + C.after * 864e5;
   }
   const ZODIAC = ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'];
   const zodiacOf = y => (y - 2020 + 1200) % 12;   // 2020 鼠 → 0；2027 羊 → 7
@@ -2146,7 +2167,7 @@ var XIAODAO_RULES_VER = 'f2fc21c955';
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { shutSeason, STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, MIRROR_KEYS, LOOK, partOf, meOf, looksOf, hasCloth, wearOwn, wearCheck, drawOf, lookName, ACC, ACC_KEYS, ACC_SLOTS, SX, sxOf, MIRROR_PRICE, accsOf, hasAcc, accOwn, accSell, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, tabOrder, wingsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, sleepMax, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { CARD_DAYS, cardOpen, shutSeason, STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, MIRROR_KEYS, LOOK, partOf, meOf, looksOf, hasCloth, wearOwn, wearCheck, drawOf, lookName, ACC, ACC_KEYS, ACC_SLOTS, SX, sxOf, MIRROR_PRICE, accsOf, hasAcc, accOwn, accSell, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, tabOrder, wingsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, sleepMax, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(ROOT);   // 後端（Apps Script）用 globalThis

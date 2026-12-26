@@ -6437,13 +6437,17 @@ function gaVisitErase(input) {
 }
 
 // ===== 拜訪小島・第三階段：明信片（2026-12-05）=====
-// 作客的人在家門口的信箱寄一張明信片給島主：從固定的 6 款圖案挑（CARD_DESIGNS，網頁 assets/xiaodao-card.js 畫，兩邊要一樣），背面一句話（選填，最多 60 字，規則跟訪客簿一樣）。
+// 作客的人在家門口的信箱寄一張明信片給島主：從固定的 6 款圖案挑（CARD_DESIGNS，網頁 assets/xiaodao-card.js 畫，兩邊要一樣；節慶款是 CARDS2_DESIGNS，2026-12-26），背面一句話（選填，最多 60 字，規則跟訪客簿一樣）。
 // 每人每天對同一座島 1 張、一天全部最多 10 張；一座島信箱最多 60 張，滿了最舊的自動丟掉（tossed 記 full）。不給獎勵、不碰錢包、不寄 email。
 // 只有島主看得到自己信箱裡的明信片（cardList），別人看不到。開關跟拜訪小島一樣（VISIT_OPEN、VISIT_TESTERS）。
 // Sheet Postcards（自動建）：A timestamp、B id（c＋12 碼）、C day、D host（島主的玩家代號）、E sender（寄件人的玩家代號）、F name、G avatar、H picture（寄的當下，暱稱優先）、
 //   I design、J msg、K tossed（host／admin／full＋時間）。只存玩家代號，不存 LINE 代號；回應不回寄件人的代號（只回 vk：寄件人有島才給，回訪用，理由見訪客簿）。
 var CARD_HEADERS = ['timestamp', 'id', 'day', 'host', 'sender', 'name', 'avatar', 'picture', 'design', 'msg', 'tossed'];
 var CARD_DESIGNS = ['night27', 'sunrise', 'boat', 'temple', 'julie', 'fireworks'];
+// 節慶款 10 張（2026-12-26，網頁 assets/xiaodao-card.js 的 MORE，代號兩邊要一樣）：還沒開放，關著的時候一律不收。使用者說「上線」改 true（先部署後端），網頁 xiaodao.html 的 CARDS2_ON 再改。
+// 只有那個節日前後可以寄（規則檔 XiaodaoRules.gs 的 CARD_DAYS，生日一直都可以）；收到的不受影響
+var CARDS2_OPEN = false;
+var CARDS2_DESIGNS = ['cny', 'yuanxiao', 'solo', 'sakura', 'dragon', 'typhoon', 'moon', 'xmas', 'nye', 'birthday'];
 var CARD_MSG_MAX = 60, CARD_PER_DAY = 10, CARD_BOX_MAX = 60, CARD_ADMIN_LIST = 100;
 function cardsSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Postcards');
@@ -6479,7 +6483,10 @@ function cardOut(host, extra) {
 function cardSend(input) {
   var g = visitGate(input, true); if (g.error) return g.error.own ? { result: 'error', error: '自己的島不用寄明信片啦', own: true } : g.error;
   var design = String(input.design || '');
-  if (CARD_DESIGNS.indexOf(design) < 0) return { result: 'error', error: '沒有這款明信片' };
+  if (CARD_DESIGNS.indexOf(design) < 0) {
+    if (!CARDS2_OPEN || CARDS2_DESIGNS.indexOf(design) < 0) return { result: 'error', error: '沒有這款明信片' };
+    if (!XiaodaoRules.cardOpen(design, Date.now())) return { result: 'error', error: '這款明信片只有' + XiaodaoRules.CARD_DAYS[design].when + '寄得出去，換一款吧' };
+  }
   var m = visitMsg(input.msg, CARD_MSG_MAX); if (m.error) return { result: 'error', error: m.error };
   return withLock(function () {
     var today = wishDay(), rows = cardRows();

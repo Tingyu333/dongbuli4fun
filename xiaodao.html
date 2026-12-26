@@ -30,7 +30,7 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261226e"></script>
+    <script src="assets/xiaodao-rules.js?v=20261226g"></script>
     <script src="assets/xiaodao-nature.js?v=20261225e"></script>
     <script src="assets/xiaodao-draw.js?v=20261225b"></script>
     <script src="assets/xiaodao-fx.js?v=20261225b"></script>
@@ -40,7 +40,7 @@
     <script src="assets/xiaodao-iso.js?v=20261226e"></script>
     <script src="assets/xiaodao-share.js?v=20261222f"></script>
     <script src="assets/xiaodao-door.js?v=20261226b"></script>
-    <script src="assets/xiaodao-card.js?v=20261217o"></script>
+    <script src="assets/xiaodao-card.js?v=20261226g"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
@@ -599,6 +599,9 @@
         html.night .pcgrid button { background: rgb(var(--wabi-bg)); }
         .pcgrid button img { width: 100%; aspect-ratio: 8 / 5; image-rendering: pixelated; border: 2px solid #fbf8f2; box-shadow: 0 1px 2px rgba(0, 0, 0, .18); box-sizing: border-box; }
         .pcgrid button span { display: block; }
+        .pcgrid.four { grid-template-columns: repeat(4, 1fr); gap: 6px; } .pcgrid.four button { padding: 3px 1px 3px; font-size: 10px; letter-spacing: 0; white-space: nowrap; }   /* 有節慶款的時候一排四張，總高度跟六張三欄差不多 */
+        .pcsay { display: block; width: 100%; margin: 0 0 6px; padding: 7px 2px; border: 0; background: none; text-align: left; font-family: 'Noto Sans TC', sans-serif; font-size: 12px; line-height: 1.6; letter-spacing: .02em; color: rgb(var(--wabi-accent)); touch-action: manipulation; } .pcsay[hidden] { display: none; } .pcsay b { margin-left: 6px; font-weight: 500; color: rgb(var(--wabi-shu)); white-space: nowrap; }
+        .vmodal.kb .pcsay { display: none; }
         .vmodal.kb .pcgrid { display: flex; gap: 6px; overflow-x: auto; margin: 8px 0 8px; touch-action: pan-x; }   /* 鍵盤跳出來：六張縮成一排左右滑、藏卡名 */
         .vmodal.kb .pcgrid button { flex: none; width: 84px; padding: 3px; } .vmodal.kb .pcgrid button span { display: none; }
         .pcta { min-height: 62px; max-height: 120px; overflow-y: auto; }   /* 跟著內容長高，最多 4 行 */
@@ -871,6 +874,7 @@
             <h2 id="vpTitle">寄一張明信片</h2>
             <div id="vpForm">
                 <div id="vpGrid" class="pcgrid"></div>
+                <button type="button" id="vpSay" class="pcsay" hidden></button>
                 <textarea id="vpMsg" class="vta pcta" rows="2" maxlength="60" placeholder="在背面寫幾句話，空白也寄得出去" aria-label="在背面寫幾句話"></textarea>
                 <div class="vcnt"><span>不能放連結，像網址的會被海風吹走</span><b id="vpCnt">0／60</b></div>
                 <div class="btns"><button type="button" class="btn" id="vpNo">先不要</button><button type="button" class="btn main" id="vpGo">投進信箱</button></div>
@@ -993,6 +997,9 @@
         const STAFF_ON = true;   // 2026-12-17 使用者說上線（「我想上 僱員」）；跟雇員一起開的家具（staffGear）也跟著開
         const PETS_ON = PREVIEW || BETA;   // 會走動的寵物（2026-12-23）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 PETS_OPEN 一起改。已經養的不受影響
         X.PET.closed = PETS_ON ? 0 : 1;
+        // 節慶明信片 10 款（2026-12-26，assets/xiaodao-card.js 的 MORE）：還沒上線，只有試玩看得到。使用者說「上線」：後端 Code.gs 的 CARDS2_OPEN 先改 true、部署好，這裡再改 true。關著只是不能寄，收到的照樣看得到
+        //   試玩：?preview&visit=demojulie000&day=2026-12-24 看那天挑得到哪幾款；再加 &cards=all 十款全部都挑得到
+        const CARDS2_ON = PREVIEW, CARDS2_ALL = PREVIEW && /[?&]cards=all\b/.test(location.search);
         const NATURE_ON = true;   // 四季、天氣、積雪、會飄的雪、半個雪人：2026-12-23 上線（使用者「下雪可以上線」）；改 false 就下架（純畫面，後端不用改）；畫法 assets/xiaodao-nature.js
         const NATURE2_ON = NATURE_ON && (PREVIEW || BETA);   // 雨絲、霧、雲影、換季那天的一句話、比較省的下雪（2026-12-24）：還沒上線，只有試玩看得到。使用者說「上線」改成 NATURE_ON。關著的時候雨天、霧天只有天色變暗，跟以前一顆不差
         // 家門口過年（2026-12-24，還沒上線）：春聯、燈籠、金桔、鞭炮，除夕前兩週到元宵自動出現（檔期照新春家具），不用買、不進存檔、後端不用改；畫法和字在 assets/xiaodao-newyear.js，檔期內才載
@@ -1146,9 +1153,9 @@
                 start({ visit: { key: r.key, name: r.name || '旅人', avatar: r.avatar || '', picture: r.picture || '', worth: r.worth || 0, demoBook: r.book, rv, rb, rm, exkey: PREVIEW ? !/[?&]nokey\b/.test(STEAL_Q) : !!r.exkey, steal: PREVIEW ? (/[?&]stealbusy\b/.test(STEAL_Q) ? 'busy' : 'ok') : r.steal || 'ok' }, save: r.save, isle: r.isle, now: r.now }); };
             if (PREVIEW) {   // 試玩：假資料（兩座範例島），不碰後端
                 const demo = q.get('visitdemo');
-                if (demo === 'gate') { let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261205d')).json(); } catch (e) { } const h = d && d.islands && d.islands.find(x => x.key === VISIT_Q); return visitGate(VISIT_GATE(random, h && h.name), true); }
+                if (demo === 'gate') { let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261226g')).json(); } catch (e) { } const h = d && d.islands && d.islands.find(x => x.key === VISIT_Q); return visitGate(VISIT_GATE(random, h && h.name), true); }
                 if (demo === 'closed') return stop({ closed: true });
-                let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261205d')).json(); } catch (e) { }
+                let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20261226g')).json(); } catch (e) { }
                 if (!d || !d.islands) return gate('讀不到試玩的範例島。', false);
                 let isl = !random && d.islands.find(x => x.key === VISIT_Q);
                 if (!isl) { const pool = d.islands.filter(x => x.key !== not); isl = pool[Math.floor(Math.random() * pool.length)] || d.islands[0]; }
@@ -4048,7 +4055,7 @@
                 const hq = new URLSearchParams(location.search), home = hq.get('home');   // 回訪完按「搭船回家」：回到家門口、打開訪客簿（book）或信箱停在剛才那張（mail）
                 if (home === 'book' || home === 'mail') { justVk = hq.get('just') || ''; const card = hq.get('card') || ''; try { history.replaceState(null, '', selfUrl()); } catch (e) { } notified = true; setTimeout(async () => { if (demoWait) await demoWait; openDoor(); if (home === 'mail') openMailbox({ card }); else openVbook(); }, 500); }
                 if (PREVIEW && /[?&]bookdemo\b/.test(location.search)) {   // 試玩：假的訪客簿＋小日記多幾行訪客（?preview&bookdemo）
-                    demoWait = fetch('assets/xiaodao/visit-demo.json?v=20261205d').then(r => r.json()).then(d => {
+                    demoWait = fetch('assets/xiaodao/visit-demo.json?v=20261226g').then(r => r.json()).then(d => {
                         const h = d.hostBook || {}; demo = { entries: (h.entries || []).map(x => Object.assign({}, x)), likes: h.likes || 0, me: {}, cards: (d.hostCards || []).map(x => Object.assign({}, x)) };
                         const t0 = Date.now() - 5 * 3600e3; (h.entries || []).slice().reverse().forEach((e, i) => X.diaryGuest(S, Math.max(e.at || 0, t0 + i * 600000), e.name, i));
                         const ft = X.FAC_KEYS.filter(k => X.level(S, k)), fk = ft.includes('garage') ? 'garage' : ft[0] || 'house', st0 = Date.now() - 2.5 * 3600e3;   // 前夫的備份鑰匙（2026-12-07）：試玩的「前夫來過」
@@ -4063,10 +4070,15 @@
             }
 
             // ===== 拜訪小島・第三階段：明信片（2026-12-05；第一輪審稿 2026-12-05 改）=====
-            // 作客：家門口「寄明信片」（或點信箱）→ 從 6 款挑一張、背面寫幾句（最多 60 字）、投進信箱（動畫：沿弧線往信箱飛、越飛越小越轉越快，塞進信箱口，小旗子「啪」地豎起來）。每天每座島一張；寄過了那顆改「今天寄過了」，點開是唯讀的「你今天寄的」。
+            // 作客：家門口「寄明信片」（或點信箱）→ 從 6 款（加上當季的節慶款，CARDS2_ON）挑一張、背面寫幾句（最多 60 字）、投進信箱（動畫：沿弧線往信箱飛、越飛越小越轉越快，塞進信箱口，小旗子「啪」地豎起來）。每天每座島一張；寄過了那顆改「今天寄過了」，點開是唯讀的「你今天寄的」。
             // 島主：家門口信箱有新信時小旗子豎起來（旗面是網頁疊上去的，會晃）、按鈕寫「信箱 N」；打開一張一張翻（點＝翻面、左右滑＝換張），寄件人可以點回訪；「拿去回收」按兩下、5 秒內可以復原。打開就把旗子放下。
             const PC_MAX = 60, PC = window.XiaodaoCard;
             let pcPick = 'night27', guestFlag = false;   // guestFlag：作客的今天寄過了，家門口的小旗子豎著
+            // 今天挑得到哪幾款：當季的排最前面、原本六款、生日；開關關著就是原本六款
+            const pcList = () => { const L = PC ? PC.LIST : []; if (!CARDS2_ON || !PC || !PC.MORE || !X.cardOpen) return L; const M = PC.MORE.filter(c => CARDS2_ALL || X.cardOpen(c.k, natNow())), day = c => X.CARD_DAYS[c.k] && X.CARD_DAYS[c.k].always; return M.filter(c => !day(c)).concat(L, M.filter(day)); };
+            // 節慶款附一句現成的話：按「借這句」才放進去，自己寫了就不動它
+            const pcOf = k => PC && (PC.MORE || []).find(c => c.k === k), pcSays = () => (PC && PC.MORE || []).map(c => c.say);
+            function pcSay() { const c = pcOf(pcPick), v = $('vpMsg').value.trim(), b = $('vpSay'); b.hidden = !c || !!v; if (!b.hidden) b.innerHTML = `${esc(c.say)}<b>借這句</b>`; }
             const pcName = k => PC ? PC.name(k) : '明信片';
             const pcUrl = k => PC ? PC.url(k) : '';
             // 郵戳：上半圈「二十七樓郵局」、中間日期；圓心對準郵票左下角（只蓋到郵票左下約四分之一）；三條波浪蓋銷線穿過郵票
@@ -4100,9 +4112,10 @@
                         <p class="pcnote">郵差今天已經來收過信了，明天再寄一張給${esc(VISIT.name)}吧。</p></div>`;   // 只留右上角的「關上」（第二輪審稿）
                 } else {
                     $('vpTitle').textContent = `寄一張明信片給${VISIT.name}`;
-                    $('vpGrid').innerHTML = (PC ? PC.LIST : []).map(c => `<button type="button" data-pc="${c.k}" class="${c.k === pcPick ? 'on' : ''}"><img src="${pcUrl(c.k)}" alt=""><span>${c.name}</span></button>`).join('');
-                    $('vpGrid').querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { pcPick = b.dataset.pc; $('vpGrid').querySelectorAll('[data-pc]').forEach(x => x.classList.toggle('on', x === b)); });
-                    $('vpMsg').placeholder = `在背面寫幾句話給${VISIT.name}，空白也寄得出去`; $('vpMsg').value = ''; pcCnt();
+                    const list = pcList(); if (!list.some(c => c.k === pcPick)) pcPick = 'night27'; $('vpGrid').classList.toggle('four', list.length > 6);
+                    $('vpGrid').innerHTML = list.map(c => `<button type="button" data-pc="${c.k}" class="${c.k === pcPick ? 'on' : ''}"><img src="${pcUrl(c.k)}" alt=""><span>${c.name}</span></button>`).join('');
+                    $('vpGrid').querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { pcPick = b.dataset.pc; $('vpGrid').querySelectorAll('[data-pc]').forEach(x => x.classList.toggle('on', x === b)); if (pcSays().includes($('vpMsg').value.trim())) { $('vpMsg').value = ''; pcCnt(); } pcSay(); });   // 借來的那句跟著卡走，換卡就清掉
+                    $('vpMsg').placeholder = `在背面寫幾句話給${VISIT.name}，空白也寄得出去`; $('vpMsg').value = ''; pcCnt(); pcSay();
                 }
                 vpMaxH = 0; $('vpost').hidden = false; fitKbP();
             }
@@ -4121,7 +4134,7 @@
             }
             if (window.visualViewport) { visualViewport.addEventListener('resize', fitKbP); visualViewport.addEventListener('scroll', fitKbP); }
             function closePost() { $('vpost').hidden = true; $('vpMsg').blur(); }
-            $('vpMsg').addEventListener('input', pcCnt); $('vpClose').onclick = closePost; $('vpNo').onclick = closePost;
+            $('vpMsg').addEventListener('input', () => { pcCnt(); pcSay(); }); $('vpSay').onclick = () => { const c = pcOf(pcPick); if (!c) return; $('vpMsg').value = c.say; pcCnt(); pcSay(); }; $('vpClose').onclick = closePost; $('vpNo').onclick = closePost;
             $('vpost').addEventListener('click', e => { if (e.target === $('vpost')) closePost(); });
             let pcBusy = false;
             $('vpGo').onclick = async () => {
