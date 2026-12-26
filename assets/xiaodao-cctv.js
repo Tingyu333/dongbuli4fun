@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
   const X = root.XiaodaoRules, RI = root.XiaodaoIso, P = root.XiaodaoPets, ST = root.XiaodaoStaff, ck = (x, y) => x + ',' + y, DT = .1, VW = 960, VH = 720;
-  if (P && !P.KIND.cs) P.KIND.cs = { sp: 'cat', n: '店貓', note: '', c: { B: '#e0a058', W: '#f7ecd9', C: '#f7ecd9', P: '#f7ecd9', k: '#4a3a2a', n: '#e08a80', i: '#f0c0a8', e: '#7a4a26' }, ink: '#7a4a28', say: ['喵。'],
+  if (P && !P.KIND.cs) P.KIND.cs = { sp: 'cat', n: '店貓', note: '', c: { B: '#e0a058', W: '#f7ecd9', C: '#f7ecd9', P: '#f7ecd9', k: '#4a3a2a', n: '#e08a80', i: '#f0c0a8', e: '#7a4a26' }, ink: '#7a4a28', say: ['喵'],
     at: (ch, u, v) => ch === 'H' ? (v < .45 && Math.abs(u - .3) % .3 < .1 ? '#b97532' : null) : ch === 'B' ? (Math.floor(u * 9 + v * 1.5) % 3 === 0 && v < .7 ? '#c07c38' : null) : ch === 'T' ? (Math.floor(v * 5) % 2 ? '#b97532' : null) : null };
 
   // ---------- 東西（小圖）----------
