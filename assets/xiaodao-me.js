@@ -158,7 +158,7 @@
     // 陶藝工作室（2026-12-26）：pot 是拉坏機，坐在凳子上朝著轉盤捏；長凳兩面都能坐
     cer1: { u: [.82], d: 1, own: 1, pop: 1, to: 1, pot: 1, v: [.5, .5], ent: [[.5, 1.5], [.5, -.5], [-.5, .5]] }, cer14: { u: [.62, 1.5], d: 1, own: 1, flat: 1, v: [.84, .84] } };
   // 捏的時候點他、舉著今天的杯子的時候點他（六種杯子各一句）
-  const POT = ['中間要出力，|旁邊也要出力', '剛剛還是圓的', '手拿開就會歪，|所以先不拿開', '衣服已經放棄了'], CUP = ['它在看右邊。|叫它也不理', '肚子這麼大，|一定很能裝', '中間瘦了一圈。|本人沒有', '把手很好拿，|杯子比較麻煩', '說好是杯子。|放餅乾也可以', '有一個洞。|喝快一點就好'], POT_T = 20, POT_L = 15.5;
+  const POT = ['大家都說要放鬆。|一放鬆就飛出去了', '剛剛還是圓的', '手拿開就會歪，|所以先不拿開', '衣服上的泥巴，|比轉盤上的多'], CUP = ['它一直往右邊倒。|放在桌子左邊就好', '本來在上面的，|全部跑到下面了', '中間有一個手印。|剛剛太緊張', '把手做太大了。|杯子像是送的', '說好是杯子。|放餅乾也可以', '有一個洞。|喝快一點就好'], POT_T = 20, POT_L = 15.5;
   const cupOf = now => Math.floor((now / HOUR + 8) / 24) % 6;
   const SHOP = ['五百塊喔。|有沒有小一點的？', '今天賣最多的是話梅。|都是我吃的', '先拿去沒關係，|我記在日曆後面'];
   // 能睡的：頭在哪（u, v, z）、床面多高 bz；q：床上沒有被子的，自己帶一條薄被；l：床短的，身體畫短一點。上下舖、閣樓床、吊床、掛蚊帳的竹床不睡
@@ -297,7 +297,7 @@
     if (a) { let f = A.actF(a, T, w.calm);  if (f != null) { o.act = a; o.f = f; } }   // 揮完、伸完手就放下
     if (w.bed) { o.act = 'sleep'; o.f = A.actF('sleep', w.T, w.calm); o.q = w.bed.q; o.l = w.bed.l; o.wear = sleepWear(w.items, w.wear); }
     if (w.seat && w.seat.tuck && w.sit) { o.act = 'tuck'; o.f = !w.calm && w.T % 5 > 4.2 ? 1 : 0; o.sit = false; o.look = 0; o.h = 0; }   // 棉被堡壘：裡面太矮，不管在做什麼都縮著腳
-    if (w.seat && w.seat.pot && w.sit) { if (w.potS !== w.seat) { w.potS = w.seat; w.potAt = w.ph; } const q = w.calm ? 9 : (w.ph - w.potAt) % POT_T; o.look = 0; o.h = 0; if (q < POT_L) { o.act = 'throw'; o.f = Math.floor(q / POT_L * 45); } else { o.act = 'lift'; o.f = Math.floor((q - POT_L) * 1.5) % 2; o.x = String(cupOf(w.now())); } o.top = [-22, -34, 22, -14]; }   // 拉坏機：泥和手不被機身擋住
+    if (w.seat && w.seat.pot && w.sit) { if (w.potS !== w.seat) { w.potS = w.seat; w.potAt = w.ph; } const q = w.calm ? 9 : (w.ph - w.potAt) % POT_T; o.look = 0; o.h = 0; if (q < POT_L) { o.act = 'throw'; o.f = q < 12.6 ? Math.floor(q / 12.6 * 45) : q < 13 ? 45 : q < 13.3 ? 46 : 47; } else { o.act = 'lift'; o.f = Math.floor((q - POT_L) * 1.5) % 2; o.x = String(cupOf(w.now())); } o.top = [-22, -34, 22, -14]; }   // 拉坏機：泥和手不被機身擋住
     if (w.seat && w.seat.stand) o.sit = false;   // 站櫃台
     if (w.seat && w.seat.one) o.bagLow = 1;   // 單人椅旁邊沒有椅面：放身旁的包包改放腳邊，不要浮在空中
     const own = w.seat || w.bed; if (own && own.own) o.fk = own.id; if (own) o.fid = own.fid;
