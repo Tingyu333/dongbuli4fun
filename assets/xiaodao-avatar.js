@@ -168,7 +168,7 @@
     su4: { name: '薄紗長罩衫配背心', note: '冷氣房裡剛剛好，出門五分鐘就黏在背上', colors: [{ n: '煙灰紗配黑', sw: '#a9b0c4' }, { n: '天藍紗配深藍', sw: '#8fb8dc' }, { n: '金紗配墨綠', sw: '#d8b45c' }] },
     su5: { name: '交叉領開衩長洋裝', note: '步伐可以很大，公車還是沒趕上', colors: [{ n: '番茄紅', sw: '#cf3f38' }, { n: '黑底大白花', sw: '#474b58' }, { n: '孔雀綠', sw: '#1f7f74' }] },
     su6: { name: '亞麻短上衣配沙龍裙', note: '結打在旁邊，吃飽了自己調鬆', colors: [{ n: '白配靛藍', sw: '#2f5fa8' }, { n: '黃配墨綠', sw: '#f2cf4e' }, { n: '黑配磚紅', sw: '#b8482a' }] },
-    su7: { name: '開領花襯衫配西裝短褲', note: '跟公司說我在出差，襯衫說不是', colors: [{ n: '黑底橘花', sw: '#474b58' }, { n: '米白底黑花', sw: '#f1e6cf' }, { n: '酒紅底金花', sw: '#8a3444' }] },
+    su7: { name: '開領花襯衫配西裝長褲', note: '跟公司說我在出差，襯衫說不是', colors: [{ n: '黑底橘花', sw: '#474b58' }, { n: '米白底黑花', sw: '#f1e6cf' }, { n: '酒紅底金花', sw: '#8a3444' }] },
     su8: { name: '無袖針織配寬褲', note: '褲管蓋到鞋子，左右腳穿錯也沒人知道', colors: [{ n: '米白配黑', sw: '#f3f0e8' }, { n: '深藍配淺灰', sw: '#3f5284' }, { n: '磚橘配卡其', sw: '#c2623c' }] },
     su9: { name: '薄紗襯衫配長褲', note: '灰塵都黏在上面，拍照的時候說是亮粉', colors: [{ n: '墨綠紗配淺灰', sw: '#3f7a68' }, { n: '黑紗配灰', sw: '#5a5f74' }, { n: '深藍紗配黑', sw: '#4a68a8' }] },
     su10: { name: '皮背心配工裝褲', note: '皮還很硬，坐下來會發出開門的聲音', colors: [{ n: '黑皮配灰褲', sw: '#474b58' }, { n: '棕皮配沙色褲', sw: '#7a4a30' }, { n: '酒紅皮配黑褲', sw: '#7a3038' }] },
@@ -354,11 +354,11 @@
       arm: (u, v, i) => v < 3 ? bareArm(u, v, i) : v === 3 || v === i.h - 1 ? sh(q.p, lt ? -.2 : .24) : null,
       leg: (u, v, i) => v === i.h - 1 ? sh(q.q, -.24) : i.front && !i.sit && v < 4 && u === i.w - 3 - (v >> 1) ? sh(q.z, -.25) : u === 1 ? hi : q.q,
       bootc: (u, v) => v === 0 ? sh(q.b, .4) : u === 0 && v > 1 && v < 5 ? sh(q.b, .26) : null }; },
-    // 開領花襯衫配西裝短褲：古巴領開三顆、金鍊子、大朵的花和葉子，紮進褲子、皮帶一顆金釦；中間燙線的西裝短褲到膝蓋上，樂福鞋
-    su7: c => { const q = PAL.su7[c], hi = sh(q.p, .26), qd = sh(q.q, lum(q.q) > 180 ? -.17 : -.26), fl = (u, v) => flower(u, v, [[1, 4], [5, 7], [5, 2]], q.f, sh(q.f, -.3)) || ([[3, 5], [2, 7], [0, 8], [6, 4], [3, 9]].some(([a, b]) => u === a && v === b) ? q.l : null); return { c: q.p, sleeve: .55, big: 1, bigAt: 3, pants: .5, pc: q.q, bare: (u, v) => v === 6 ? qd : SKINC, shoe: { col: q.s },
+    // 開領花襯衫配西裝長褲：古巴領開三顆、金鍊子、大朵的花和葉子，紮進褲子、皮帶一顆金釦；中間燙線的西裝長褲、樂福鞋（原本是短褲，坐地上、跳起來會顯小，2026-12-26 改）
+    su7: c => { const q = PAL.su7[c], hi = sh(q.p, .26), qd = sh(q.q, lum(q.q) > 180 ? -.17 : -.26), fl = (u, v) => flower(u, v, [[1, 4], [5, 7], [5, 2]], q.f, sh(q.f, -.3)) || ([[3, 5], [2, 7], [0, 8], [6, 4], [3, 9]].some(([a, b]) => u === a && v === b) ? q.l : null); return { c: q.p, sleeve: .55, big: 1, bigAt: 3, pants: 1, pc: q.q, shoe: { col: q.s },
       top: (u, v, i) => { const a = Math.abs(u - 3); if (v > 6) return q.q; if (v === 6) return i.front && !a ? '#ecc65e' : q.s; if (!i.front) return v === 0 ? hi : flower(u, v, [[2, 3], [5, 6], [1, 7]], q.f, sh(q.f, -.3)) || (u === 4 && v === 2 || u === 3 && v === 5 || u === 0 && v === 5 ? q.l : null); if (v === 0) return a < 2 ? SKINC : a === 2 ? hi : null; if (v === 1) return a < 2 ? a ? '#e8c35a' : SKINC : a === 2 ? hi : null; if (v < 4) return a === 0 ? v === 2 ? '#e8c35a' : SKINC : a === 1 ? hi : fl(u, v); return a === 0 ? v % 2 ? sh(q.p, .5) : sh(q.p, -.26) : fl(u, v); },
       arm: (u, v, i) => v === i.h - 1 ? hi : v === 3 && u === (i.right ? 0 : 1) ? q.f : null,
-      leg: (u, v, i) => v === 6 && (!i.sit || i.kneel) ? qd : (u === 1 || u === 4) && v < 6 ? qd : null }; },
+      leg: (u, v, i) => u === 1 || u === 4 ? qd : null }; },
     // 無袖針織配寬褲：窄窄的深 V 羅紋針織、背後挖低，只有領口一圈撞色；紮進高腰寬褲（房間裡不畫項鍊）
     su8: c => { const q = PAL.su8[c], lt = lum(q.p) > 200, rib = sh(q.p, lt ? -.07 : .12), e = q.t, qd = sh(q.q, lum(q.q) > 170 ? -.15 : -.24); return { c: q.p, sleeve: 1, fit: 1, pants: 1, pc: q.q, wide: 1, flareAt: 4, shoe: { col: q.s }, arm: () => SKINC,
       top: (u, v, i) => { const a = Math.abs(u - 3); if (v > 6) return i.front && a === 1 && v === 8 ? qd : q.q; if (v === 6) return i.front && !a ? '#ecc65e' : q.b; const n = i.front ? [1, 1, 0, 0][v] : [1, 1, 1][v]; if (n != null && a <= n) return SKINC; if (n != null && a === n + 1 || v === (i.front ? 4 : 3) && a <= (i.front ? 0 : 1)) return e; if (a === 3) return null; return u % 2 ? rib : null; },

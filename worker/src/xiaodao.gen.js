@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：363b87c70e（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '363b87c70e';
+// 版本：6652b90c08（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '6652b90c08';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -989,7 +989,7 @@ var XIAODAO_RULES_VER = '363b87c70e';
     su4: { name: '薄紗長罩衫配背心', cat: '平常出門', tier: '高級', summer: 1, note: '冷氣房裡剛剛好，出門五分鐘就黏在背上', shape: 'suit', colors: [{ n: '煙灰紗配黑', sw: '#a9b0c4' }, { n: '天藍紗配深藍', sw: '#8fb8dc' }, { n: '金紗配墨綠', sw: '#d8b45c' }] },
     su5: { name: '交叉領開衩長洋裝', cat: '有人請吃飯', tier: '豪華', summer: 1, note: '步伐可以很大，公車還是沒趕上', shape: 'dress', colors: [{ n: '番茄紅', sw: '#cf3f38' }, { n: '黑底大白花', sw: '#474b58' }, { n: '孔雀綠', sw: '#1f7f74' }] },
     su6: { name: '亞麻短上衣配沙龍裙', cat: '去海邊', tier: '高級', summer: 1, note: '結打在旁邊，吃飽了自己調鬆', shape: 'dress', colors: [{ n: '白配靛藍', sw: '#2f5fa8' }, { n: '黃配墨綠', sw: '#f2cf4e' }, { n: '黑配磚紅', sw: '#b8482a' }] },
-    su7: { name: '開領花襯衫配西裝短褲', cat: '去海邊', tier: '高級', summer: 1, note: '跟公司說我在出差，襯衫說不是', shape: 'suit', colors: [{ n: '黑底橘花', sw: '#474b58' }, { n: '米白底黑花', sw: '#f1e6cf' }, { n: '酒紅底金花', sw: '#8a3444' }] },
+    su7: { name: '開領花襯衫配西裝長褲', cat: '去海邊', tier: '高級', summer: 1, note: '跟公司說我在出差，襯衫說不是', shape: 'suit', colors: [{ n: '黑底橘花', sw: '#474b58' }, { n: '米白底黑花', sw: '#f1e6cf' }, { n: '酒紅底金花', sw: '#8a3444' }] },
     su8: { name: '無袖針織配寬褲', cat: '平常出門', tier: '高級', summer: 1, note: '褲管蓋到鞋子，左右腳穿錯也沒人知道', shape: 'suit', colors: [{ n: '米白配黑', sw: '#f3f0e8' }, { n: '深藍配淺灰', sw: '#3f5284' }, { n: '磚橘配卡其', sw: '#c2623c' }] },
     su9: { name: '薄紗襯衫配長褲', cat: '平常出門', tier: '高級', summer: 1, note: '灰塵都黏在上面，拍照的時候說是亮粉', shape: 'suit', colors: [{ n: '墨綠紗配淺灰', sw: '#3f7a68' }, { n: '黑紗配灰', sw: '#5a5f74' }, { n: '深藍紗配黑', sw: '#4a68a8' }] },
     su10: { name: '皮背心配工裝褲', cat: '上台、上鏡頭', tier: '豪華', summer: 1, note: '皮還很硬，坐下來會發出開門的聲音', shape: 'suit', colors: [{ n: '黑皮配灰褲', sw: '#474b58' }, { n: '棕皮配沙色褲', sw: '#7a4a30' }, { n: '酒紅皮配黑褲', sw: '#7a3038' }] },
