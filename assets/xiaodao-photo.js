@@ -109,7 +109,7 @@
     const size = () => { const r = stage.getBoundingClientRect(), h = Math.max(160, r.height - 12), w = Math.min(h * OW / OH, r.width - 28); pf.style.width = w + 'px'; pf.style.height = w * OH / OW + 'px'; }, ro = new ResizeObserver(size); ro.observe(stage);
     const more = q => { const f = () => q.classList.toggle('more', q.scrollLeft + q.clientWidth < q.scrollWidth - 4); q.onscroll = f; f(); };   // 右邊還有就淡出
     const say = t => { if (host.nome) { const p = $('.ph'); p.textContent = sea && !ppl.length ? '你還沒照過鏡子，這張先拍海。' : !host.visit ? '你還沒照過鏡子，這張先拍家裡。' : ppl.length ? `你還沒照過鏡子，這張先幫${ppl[0].name}拍。` : '你們都還沒照過鏡子，這張先拍房子。'; if (host.mirror) { const b = el('button', '', '去照鏡子'); b.type = 'button'; b.onclick = () => { if (!G.busy) leave(host.mirror); }; p.append(b); } if (!t) return; }
-      $('.ph').textContent = t || (ppl.length ? door && !sc.move ? '拖動畫面取景' : '拖動取景・點地板換位置' : '拖動畫面取景'); };
+      $('.ph').textContent = t || (ppl.length ? door && !sc.move ? '拖動畫面取景' : sea ? '拖動取景・點沙灘換位置' : '拖動取景・點地板換位置' : '拖動畫面取景'); };
     
     function tabs() { const L = !ppl.length ? [] : two ? [['duo', '一起擺'], [0, ppl[0].tag], [1, ppl[1].tag]] : []; $('.pt').innerHTML = L.map(([k, n]) => `<button type="button" data-t="${k}" class="${String(G.tab) === String(k) ? 'on' : ''}">${esc(n)}</button>`).join(''); $('.pt').hidden = !L.length; box.querySelectorAll('[data-t]').forEach(b => { b.onclick = () => { G.tab = b.dataset.t === 'duo' ? 'duo' : +b.dataset.t; tabs(); row(); }; }); }
     function row() {
