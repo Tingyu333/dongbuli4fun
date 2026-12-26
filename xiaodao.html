@@ -2947,7 +2947,7 @@
             async function openBoard() {
                 if (!BOARD_ON || boardOn || balloonOn || hanamiOn || tourOn || mirOn || photoOn || doorOn || roomOn || beachOn) return; boardOn = true; hideToasts(); closeCard(); closeSheet(); if (park) exitPark(); const slow = setTimeout(() => showToast('擦一下公告欄…'), 350);
                 try { if (!window.XiaodaoBoard) await mirJs('xiaodao-board'); } catch (e) { clearTimeout(slow); boardOn = false; nextFrame(); showToast('公告欄被風吹歪了・等一下再看'); return; } clearTimeout(slow); hideToasts(); const fresh = ntNew(); try { localStorage.setItem(BOARD_KEY, ntDay()); } catch (e) { }
-                try { XiaodaoBoard.open({ now: natNow, force: BOARD_TRY, fresh, fast: PREVIEW, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, toast: showToast, closed: () => { boardOn = false; draw(); nextFrame(); } }); } catch (e) { boardOn = false; nextFrame(); throw e; }
+                try { XiaodaoBoard.open({ now: natNow, force: BOARD_TRY, fresh, tip: () => { try { const k = BOARD_KEY + '-tip'; if (localStorage.getItem(k)) return false; localStorage.setItem(k, '1'); return true; } catch (e) { return false; } }, fast: PREVIEW, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, toast: showToast, closed: () => { boardOn = false; draw(); nextFrame(); } }); } catch (e) { boardOn = false; nextFrame(); throw e; }
             }
             if (BOARD_ON) addEventListener('popstate', e => { if (boardOn && window.XiaodaoBoard) XiaodaoBoard.back(e); });
             if (BOARD_TRY.go) setTimeout(function go(n) { if (islandVisible() && !covered()) openBoard(); else if ((n | 0) < 20) setTimeout(() => go((n | 0) + 1), 500); }, 900);
@@ -3162,7 +3162,7 @@
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20270114a', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20270115a', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {
