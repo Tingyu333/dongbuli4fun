@@ -30,7 +30,7 @@
 #photo .pz button:disabled{opacity:.3}
 #photo .pc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font:500 96px ${SE};color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55);z-index:3}
 #photo .pw{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
-#photo .pw.go{animation:phw .5s ease-out}@keyframes phw{0%{opacity:.92}100%{opacity:0}}
+#photo .pw.fl{animation:phw .5s ease-out}@keyframes phw{0%{opacity:.92}100%{opacity:0}}
 #photo .ph{margin:0;padding:2px 14px 0;text-align:center;font-size:12px;letter-spacing:.06em;color:#c9b9a0;min-height:20px}
 #photo .pt{display:flex;gap:6px;justify-content:center;padding:6px 12px 0}
 #photo .pt button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(239,228,207,.3);background:transparent;color:#efe4cf;font-size:12.5px;letter-spacing:.06em;max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -137,7 +137,7 @@
       if (n === 1) { w.path = []; w.act = 'sit'; w.sayT = 0; w.ph = 0; if (w.dir > 1) w.dir = w.dir === 2 ? 1 : 0; }   // 閉眼
       else if (n === 2 && G.c) { const L = [[1.15, .55], [.55, 1.15], [1.5, 0], [0, 1.5]].map(([a, b]) => [G.c[0] + a, G.c[1] + b]).filter(([i, j]) => i < sc.w - 1 && j < sc.h - 1 && sc.free(Math.floor(i), Math.floor(j))); if (!L.length || G.walk) return; G.walk = true; [w.i, w.j] = L[0]; w.z = 0; w.sayT = 0; w.block = 0; w.dir = c % 2; w.path = [[w.i, w.j]]; } }); }   // 走過去：剛好在鏡頭前面
     const wait = (f, ms) => G.tms.push(setTimeout(f, ms));
-    function shoot() { if (G.busy) return; G.busy = true; $('.go').disabled = true; const C = $('.pc'); [3, 2, 1].forEach((n, i) => wait(() => { C.textContent = n; }, i * 1000)); wait(() => { C.textContent = ''; if (A) { catsDo(); paint(); } const s = document.createElement('canvas'); s.width = SW; s.height = SH; s.getContext('2d').drawImage(view, 0, 0); G.shot = s; G.busy = false; history.pushState({ photo: 2 }, ''); if (!host.calm) { const w = $('.pw'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); } after(); }, 3000); }
+    function shoot() { if (G.busy) return; G.busy = true; $('.go').disabled = true; const C = $('.pc'); [3, 2, 1].forEach((n, i) => wait(() => { C.textContent = n; }, i * 1000)); wait(() => { C.textContent = ''; if (A) { catsDo(); paint(); } const s = document.createElement('canvas'); s.width = SW; s.height = SH; s.getContext('2d').drawImage(view, 0, 0); G.shot = s; G.busy = false; history.pushState({ photo: 2 }, ''); if (!host.calm) { const w = $('.pw'); w.classList.remove('fl'); void w.offsetWidth; w.classList.add('fl'); } after(); }, 3000); }
     const seen = () => { const x0 = G.x - PW / G.k / 2, y0 = G.y - PH / G.k / 2, inn = w => { const [a, b] = A.iso(w.i, w.j, w.z || 0); return a > x0 + 4 && a < x0 + PW / G.k - 4 && b > y0 + 8 && b < y0 + PH / G.k; }; return !!hugCat() || !!A && (A.pets || []).some(inn); };
     function after() {   // 先幫忙放一句（看日期輪流），不要的人按「不寫字」；重拍以後那句還適用就留著
       $('[data-a]').hidden = true; $('[data-b]').hidden = false; $('.pz').hidden = true; $('[data-x]').textContent = door ? '← 回門口' : '← 回屋裡';
