@@ -152,7 +152,7 @@
       if (O.kind === 'look') { if (!O.said && O.t > .8) { O.said = true; one(D, 'g', O.fish ? pick('fish') : K().line(g.st, O.what === 'win' ? 'win' : 'look', { guest: true })); } if (O.t > 9 && !D.talk) end(D, 6); return true; }
       if (O.kind === 'stand') { if (O.t > 5) end(D, 4); return true; }
       // 坐著：先講一句，島主來倒茶；島主不在就自己倒
-      if (!O.said && O.t > .5) { O.said = true; const quiet = g.mood === 'quiet'; one(D, 'g', quiet ? K().line(g.st, 'quiet', { guest: true }) : pick(O.kind === 'floor' ? 'floor' : 'sit')); O.dry = O.s.stand || O.s.tuck || O.s.pot || O.s.kt; }
+      if (!O.said && O.t > .5) { O.said = true; const quiet = g.mood === 'quiet'; one(D, 'g', quiet ? K().line(g.st, 'quiet', { guest: true }) : O.s.kt ? root.XiaodaoKotatsu.hello(rnd) : pick(O.kind === 'floor' ? 'floor' : 'sit')); O.dry = O.s.stand || O.s.tuck || O.s.pot || O.s.kt; }
       if (O.dry) { if (O.t > 40) end(D, 10); return true; }
       if (awake(D) && O.t > .9) hostTick(D, dt, rnd); else if (!awake(D)) O.hp = 'no';
       if (O.hp === 'no' && !O.tea && O.t > 4.5) { O.tea = true; O.dt = 0; O.self = true; }

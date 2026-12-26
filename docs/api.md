@@ -108,6 +108,7 @@
     - **柑仔店家具**（2026-12-26，**還沒開放**：`GAMA_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `gamaAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）把規則裡 `gama: 1` 的 14 件設 `closed`，關著時回「還沒開賣」；沒有檔期。
     - **家庭美髮**（2026-12-26，**還沒開放**：`SALON_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `salonAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）把規則裡 `salon: 1` 的 14 件家具、2 款地板、2 款壁紙設 `closed`，關著時回「還沒開賣」；沒有檔期。
     - **末班車**（2026-12-26，**還沒開放**：`TRAIN_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `trainAllowed()` 把規則裡 `train: 1` 的 14 件家具、2 款地板、2 款壁紙設 `closed`，關著時回「還沒開賣」；沒有檔期。
+    - **被爐**（2026-12-26，**還沒開放**：`KOTATSU_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `kotatsuAllowed()` 把規則裡 `kotatsu: 1` 的 1 件家具（`kt1`）設 `closed`，關著時回「還沒開賣」；沒有檔期。誰坐在裡面是純畫面，後端不知道。
     - **陶藝工作室**（2026-12-26，**還沒開放**：`POTTERY_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `potteryAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）呼叫 `R.shutPottery()`，把規則裡 `pottery: 1` 的 14 件家具、地板和壁紙各一款設 `closed`，關著時回「還沒開賣」；沒有檔期。
     - **春夏衣服**（2026-12-26，**還沒開放**：`SUMMER_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。規則檔 `MIRROR_CLOTH` 裡帶 `summer: 1` 的，要 `mirrorAllowed()` 和 `summerAllowed()` 都過才買得到，不然回「還沒開賣」。照鏡子先上線也不會一起冒出來。
     - **打工制服**（2026-12-26，**還沒開放**：`UNIFORM_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。規則檔 `MIRROR_CLOTH`、`ACC` 裡帶 `uniform: 1` 的（10 套、3 頂帽子），要 `mirrorAllowed()` 和 `uniformAllowed()` 都過才買得到，不然回「還沒開賣」；已經買了的照常穿、照常賣。配件的買賣（`buya`）因此多看一個 `ACC[k].closed`。

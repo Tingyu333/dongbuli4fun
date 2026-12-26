@@ -35,8 +35,8 @@
       else if (stage === 1) { put(torso, 1, 15); lap(); limb(Q, [[6, -6], [5, -2], [0, -2]], slv, null); limb(Q, [[-6, -7], [-8, -4], [-2, -2]], slv2, null); put(HEAD, -1, 19 + (f ? 1 : 0)); shut(-1, 19 + (f ? 1 : 0)); limb(Q, [[2, -1], [-4, -2]], slv, K); }
       else { mound(Q, c, 1, -7, 9, 7, cut); put(r => r <= 10, 0, 20 + (f ? 1 : 0)); if (f) shut(0, 21); mound(Q, c, 1, -3, 9, 4, (x, y) => cut(x, y) || Math.abs(x) < 5 || y < -7, { r: 3 }); } }
     else {
-      if (stage === 0) { put((r, u) => r > 10 && r <= 19 && (Math.abs(u) <= 3 || r <= 17), 0, 14); put(r => r <= 10, f === 1 ? -1 : 0, 14 + (f === 1 ? 1 : 0)); }
-      else if (stage === 1) { const b = r => -Math.round((22 - r) / 5); put((r, u) => r > 10 && r <= 19 && (Math.abs(u) <= 3 || r <= 16), b, 14); put(r => r <= 10, -3, 19 + (f ? 1 : 0)); }
+      if (stage === 0) { put((r, u) => r > 10 && r <= 18 && (Math.abs(u) <= 3 || r <= 17), 0, 16); put(r => r <= 10, f === 1 ? -1 : 0, 16 + (f === 1 ? 1 : 0)); }
+      else if (stage === 1) { const b = r => -Math.round((22 - r) / 5); put((r, u) => r > 10 && r <= 18 && (Math.abs(u) <= 3 || r <= 16), b, 16); put(r => r <= 10, -3, 21 + (f ? 1 : 0)); }
       else { mound(Q, c, -3, -6, 9, 5); put(r => r <= 10, 0, 24 + (f ? 1 : 0)); if (f) shut(0, 25); for (let x = -3; x <= 3; x++) { const y = 1 + (f ? 1 : 0); if (!Q.has(x, y) && Q.has(x, y - 1)) Q.P(x, y, sh(KT().pal(c).q, -.5)); } } }
     return Q.list();
   }
@@ -77,9 +77,9 @@
     const at = (w, s) => { w.i = s.i; w.j = s.j; w.dir = s.dir; w.path = []; w.pose = ''; w.poseT = 0; }, lock = w => { w.claims.forEach(kk => { if (w.group.get(kk) === w) w.group.delete(kk); }); w.claims = [w.kt.s.foot[0].join()]; w.claims.forEach(kk => w.group.set(kk, w)); };
     const all = () => list.flatMap(seats), openS = w => { const S = all().filter(s => free(w, s)); return S.sort((a, b) => a.back - b.back); }, h0 = hourOf(now()), max = h => h >= 5 && h < 14 ? 0 : h >= 18 || h < 5 ? 2 : 1, okW = w => !w.lent && !w.day && !w.seat && !/^st[4]$/.test('') && w.key;
     A.walkers.forEach(w => { const q = kp && kp.get(w.t.id); if (!q || !q.kt || q.key !== w.key) return; const s = all().find(e => e.id === q.kt.s.id && Math.abs(e.i - q.kt.s.i) + Math.abs(e.j - q.kt.s.j) < .01); if (!s || !free(w, s)) return; if (q.kt.ph !== 'in') return; w.kt = Object.assign({}, q.kt, { s }); w.ph = q.ph; w.sayT = q.sayT; w.ktIn = true; at(w, s); lock(w); });
-    if (o.fresh && list.length && cold(now())) {   // 一打開房間：照現在幾點，該在裡面的已經在裡面
-      const me = (A.me || []).find(w => !w.guest && !w.day), M = root.XiaodaoMe; if (me && !me.kept && !me.bed && !(h0 < 7) && !me.duo) { const s = openS(me)[0], c = s && s.ent.find(e => me.free(...e) && !(me.group.get(e.join()) && me.group.get(e.join()) !== me)); if (s && c) { const q = me.S.seats.find(e => e.id === s.id); if (q) { me.base = c; me.seat = q; me.i = q.i; me.j = q.j; me.dir = q.dir; me.path = []; me.sit = true; me.st.hi = true; me.st.act = me.act = 'tea'; me.st.sitAt = now(); me.secs = 3; me.hold = q.foot.slice(); me.st.kt = { id: q.id, t0: me.ph, pre: preOf(h0), end: preOf(h0) + 480 }; M.kit.claim(me); } } }
-      const n = h0 >= 5 && h0 < 15 ? 0 : h0 >= 19 || h0 < 5 ? 2 : 1; A.walkers.filter(w => okW(w) && !w.kt).slice(0, n).forEach((w, k) => { const s = openS(w)[0]; if (!s || k && A.guest) return; w.kt = { s, ph: 'in', t: 0, pre: Math.max(T1 + 4, preOf(h0)) + k, n: k, r: 1 }; w.ktIn = true; at(w, s); lock(w); }); }
+    const cd = list.length && cold(now());   // 一打開房間：照現在幾點，該在裡面的已經在裡面（小人的程式晚一點才載好，所以分開看）
+    if (o.freshMe && cd) { const me = (A.me || []).find(w => !w.guest && !w.day), M = root.XiaodaoMe; if (me && !me.kept && !me.bed && !(h0 < 7) && !me.duo) { const s = openS(me)[0], c = s && s.ent.find(e => me.free(...e) && !(me.group.get(e.join()) && me.group.get(e.join()) !== me)); if (s && c) { const q = me.S.seats.find(e => e.id === s.id); if (q) { me.base = c; me.seat = q; me.i = q.i; me.j = q.j; me.dir = q.dir; me.path = []; me.sit = true; me.st.hi = true; me.st.act = me.act = 'tea'; me.st.sitAt = now(); me.secs = 3; me.hold = q.foot.slice(); me.st.kt = { id: q.id, t0: me.ph, pre: preOf(h0), end: preOf(h0) + 480 }; M.kit.claim(me); } } } }
+    if (o.fresh && cd) { const n = h0 >= 5 && h0 < 15 ? 0 : h0 >= 19 || h0 < 5 ? 2 : 1; A.walkers.filter(w => okW(w) && !w.kt).slice(0, n).forEach((w, k) => { const s = openS(w)[0]; if (!s || k && A.guest) return; w.kt = { s, ph: 'in', t: 0, pre: Math.max(T1 + 4, preOf(h0)) + k, n: k, r: 1 }; w.ktIn = true; at(w, s); lock(w); }); }
     let wait = o.fresh ? 5 : 2.5;
     const route = (w, s) => { const g = [Math.floor(w.i), Math.floor(w.j)], B = new Map([[g.join(), null]]), q = [g], own = c => { const e = w.group.get(c.join()); return !e || e === w; }; for (let k = 0; k < q.length; k++) { if (s.ent.some(e => e[0] === q[k][0] && e[1] === q[k][1])) { const p = []; let c = q[k]; while (B.get(c.join())) { p.unshift([c[0] + .5, c[1] + .5]); c = B.get(c.join()); } return p; } for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = [q[k][0] + a, q[k][1] + b]; if (!B.has(c.join()) && o.grid.free(...c) && own(c)) { B.set(c.join(), q[k]); q.push(c); } } } return null; };
     return { list,
@@ -106,7 +106,7 @@
       ['再五分鐘，|臉先放桌上', '有人按電鈴。|他等一下會走的', '我有在聽，|眼睛閉著比較專心', '手機剩百分之二。|充電線在房間，算了'],
       ['我起來了。|（沒有起來）', '再五分鐘。|這次是真的五分鐘', '拖鞋呢？|沒關係，用不到了', '在想晚餐要吃什麼。|想好了再想誰去煮', '誰先站起來，|誰去補橘子']],
     hot: ['熱，|可是不想動', '沒有插電。|我只是習慣有蓋東西', '冷氣開十八度，|這樣剛好', '棉被五月就該收了。|要收的人得先站起來'],
-    host: ['你坐，|我就不起來送了', '外面風很大。|再五分鐘', '杯子在廚房。|你比較靠近廚房'],
+    host: ['要走了喔？|我就不起來送了', '外面風很大。|再五分鐘', '杯子在廚房。|你比較靠近廚房'],
     guest: ['我本來只是|來還保鮮盒', '再五分鐘我就走。|外套都穿好了', '下一班船幾點？|那班不用等我', '這個橘子很甜。|我帶來的那袋先不要拿出來'], guestHot: ['你家冷氣好強。|難怪沒有人要出來'],
     staffCome: ['杯子我收走喔', '我來叫他|回去上班'], staffIn: ['我坐一下，|杯子等一下再收', '他說再五分鐘。|我坐著等他'],
     staff: ['有一杯還沒喝完，|我等', '再五分鐘就下班了。|那剛好不用起來', '他說他去拿橘子。|他沒有動'], staffHot: ['冰塊拿來了。|放桌上，我先坐'],
@@ -115,6 +115,7 @@
   const turnL = (w, k, L) => { const N = w.ktN || (w.ktN = {}); N[k] = ((N[k] == null ? -1 : N[k]) + 1) % L.length; return L[N[k]]; };   // 照順序輪
   function say(w) { const now = w.now(), H = hot(now), T = stageOf(timeK(w)); w.ktS = (w.ktS | 0) + 1; w.sayT = 3; w.said = true; if (w.guest) return H && w.ktS % 3 === 0 ? turnL(w, 'gh', SAY.guestHot) : turnL(w, 'g', SAY.guest); if (H && w.ktS % 2) return turnL(w, 'hot', SAY.hot); if (w.duo && w.ktS % 2 === 0) return turnL(w, 'host', SAY.host); return turnL(w, 'm' + T, SAY.me[T]); }
   function staffSay(w, now) { w.sayT = 3; w.ktS = (w.ktS | 0) + 1; const L = SAY.staff; return hot(now) && w.ktS % 2 ? turnL(w, 'sh', SAY.staffHot) : w.kt.n && w.ktS % 3 === 1 ? SAY.staffIn[1] : turnL(w, 's', L); }
+  const hello = rnd => SAY.guest[Math.min(SAY.guest.length - 1, Math.floor(rnd() * SAY.guest.length))];   // 朋友剛坐進去講的
   let tapN = -1; const tap = () => SAY.tap[tapN = (tapN + 1) % SAY.tap.length];
-  root.XiaodaoKotatsu = { px, sit, AT, seats, free, stay, lure, best, frame, stageOf, timeK, join, staffFrame, staffSay, petSpot, petOn, petPx, say, tap, SAY, DUO, T1, T2, TURN, cold, hot, on: false };
+  root.XiaodaoKotatsu = { px, sit, AT, seats, free, stay, lure, best, frame, stageOf, timeK, join, staffFrame, staffSay, hello, petSpot, petOn, petPx, say, tap, SAY, DUO, T1, T2, TURN, cold, hot, on: false };
 })(typeof window !== 'undefined' ? window : globalThis);
