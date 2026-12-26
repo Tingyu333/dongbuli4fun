@@ -116,7 +116,7 @@
         out.push([X1 - a, Y1 - b, z < 5.4 + lift ? '#453a34' : up && z < 6.3 + lift ? '#eef6f6' : Math.abs(q) > 2.3 ? '#453a34' : u + z * .5 + sw * .8 > 8.9 && u + z * .5 + sw * .8 < 10 ? '#eef6f6' : '#a9c0c4', 0]); } out.over = true; out.pre = !!M || !!F; out.fid = S0.fid; }   // pre：畫在貓後面（牠從掀開的門簾底下出來）
     return out; }
   const still = w => { if (w.act === 'hide') return true; w.act = w.spot.use === 'box' || w.spot.use === 'walk' || w.spot.bare && w.spot.use !== 'mat' ? 'sit' : 'sleep'; w.ph = 1; return true; };
-  const SHOP = { desk: ['（要結帳，先摸我）', '（我是店長）', '（這一格不賣）'], till: ['（找錢？明天再來）', '（孵著呢，快有五塊了）', '（零錢是溫的，不用謝）'] };   // 睡在櫃台上、收銀盒裡點牠
+  const SHOP = { desk: ['（要結帳，先摸我）', '（我是店長）', '（這一格不賣）'], till: ['（找錢？明天再來）', '（在孵。快有五塊了）', '（零錢是溫的，不用謝）'] };   // 睡在櫃台上、收銀盒裡點牠
   const SAY = ['（裡面有人，等一下）', '（挖挖挖）', '（沙子換牌子了。我知道）'];
   const petable = p => !!p.spot && p.spot.kind === 'gear' && REST[p.spot.use] === 1 && p.sp === 'cat' && !p.move && (p.act === 'sit' || p.act === 'sleep');   // 小人摸得到正在窩裡、紙箱裡、墊子上的貓
   root.XiaodaoPetuse = { spots, uses, pick, weigh, boxDay, can, stage, wake, enter, arrive, next, leave, gone, here, more, keep, frame, extra, still, petable, SAY, SHOP, FAST: 3.1 };
