@@ -703,6 +703,7 @@
     hm5: { name: '熨衣板和掛燙機', cat: '家電', set3: 1, tier: '平價', note: '襯衫只燙了領子和袖口，其他地方穿上外套就看不到了', w: 3, h: 1, kind: 'four', price: 1800, colors: [{ n: '藍條紋', sw: '#7f9fc6' },{ n: '芥末黃', sw: '#dcb452' },{ n: '磚紅', sw: '#c0705a' }] },
     hm6: { name: '室內曬衣架', cat: '家電', set3: 1, tier: '平價', note: '曬了三天還沒收。要穿的時候直接從上面拿，已經算是衣櫃了', w: 3, h: 1, kind: 'four', price: 900, colors: [{ n: '白架', sw: '#f1efea' },{ n: '木架', sw: '#c0905c' },{ n: '黑架', sw: '#5c6268' }] },
     hm7: { name: '洗衣籃推車', cat: '家電', set3: 1, tier: '平價', note: '有四個輪子，推起來很像飯店的人。全程從房間到陽台，八步', w: 1, h: 1, kind: 'four', price: 800, colors: [{ n: '米白帆布', sw: '#e6dcc6' },{ n: '藍條紋', sw: '#7f9fc6' },{ n: '墨綠', sw: '#5f8068' }] },
+    hm8: { name: '清潔用品架', cat: '家電', set3: 1, tier: '平價', note: '拖把、水桶、噴霧、六種菜瓜布。全部買齊的那天，覺得家裡已經乾淨一半了', w: 2, h: 1, kind: 'four', price: 1400, colors: [{ n: '白', sw: '#f1efea' },{ n: '原木', sw: '#c0905c' },{ n: '黑鐵', sw: '#5c6268' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
