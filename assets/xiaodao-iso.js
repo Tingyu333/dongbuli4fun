@@ -1782,11 +1782,17 @@
         sp(.6, .4, 25, ['#f0cf57', '#5d8f5a']), sp(.62, .4, 27, ['#e58aa0', '#c0607a']), sp(.96, .44, 25, ['#8fc0d8', '#5f8fbe']), sp(.98, .44, 27, ['#f0cf57', '#5d8f5a']), sp(1.32, .42, 25, ['#a9cf8a', '#6f9a5a']), sp(1.34, .42, 27, ['#ee9a5a', '#c06f34']),
         { bb: [1.66, .6, 1.86, .9, 25, 29], dr: (put, P) => { const [x, y] = P(1.76, .88, 25).map(Math.round); ['yyyy', 'yyyY', 'yyyY', 'yYyY', 'y.yY', 'y.y.'].forEach((r, q) => [...r].forEach((h, p) => h !== '.' && put(x - 2 + p, y - 1 + q, h === 'y' ? '#f0cf57' : '#c9a236'))); } },
         { bb: [.1, .3, .4, .7, 0, 36], dr: (put, P) => { const p = P(.2, .5, 0).map(Math.round), r = P(.36, .5, 34).map(Math.round), n = p[1] - r[1]; for (let i = 6; i <= n; i++) { const x = Math.round(p[0] + (r[0] - p[0]) * i / n), y = p[1] - i; put(x, y, '#d9ac74'); put(x + 1, y, '#a87a48'); } for (let j = 0; j < 8; j++) { const w = j > 5 ? 2 : j > 2 ? 3 : 4; for (let i = -w; i <= w; i++) put(p[0] + 1 + i, p[1] + 1 - j, j > 5 ? '#d8574a' : (i + j * 0 + 8) % 2 ? '#f4f1ea' : '#cfc8ba'); } } }]; },
+    // 掃地機器人（2×2）：一塊有毛邊的地毯，機器人在上面慢慢繞圈，繞過的那一圈比較亮；二十四張一圈
+    hm9: (sw, c, fr) => { const [rg, rl, rd] = [['#8fa5b8', '#b4c5d3', '#6f879c'], ['#d8c6a4', '#efe3c8', '#b39c74'], ['#b8705c', '#d59a86', '#93503f']][c], ol = c === 1 ? '#33383e' : lerpC(sw, '#3a332e', .5); return [
+      { bb: [.08, .08, 1.92, 1.92, 0, 1], cl: (f, a, j) => { if (f !== 't') return a % 2 ? rl : rd; const e = Math.min(a, 21 - a, j, 21 - j), r = Math.hypot(a - 10.5, j - 10.5); if (a === 0 || a === 21) return j % 2 ? '#f4ecd8' : rd; return e === 2 ? rl : e < 2 ? rd : r > 2.6 && r < 8 ? sh(rg, .14) : rg; } },
+      { bb: [.2, .2, 1.8, 1.8, 1, 6], dr: (put, P) => { const t = fr / 24 * Math.PI * 2, [x, y] = P(1 + Math.cos(t) * .42, 1 + Math.sin(t) * .42, 1).map(Math.round), q = P(1 + Math.cos(t + .9) * .42, 1 + Math.sin(t + .9) * .42, 1), dx = q[0] - x, dy = (q[1] - y) * 2, n = Math.hypot(dx, dy) || 1;
+        const D = (yy, rx, ry, col) => { for (let j = -Math.ceil(ry); j <= ry; j++) for (let i = -Math.ceil(rx); i <= rx; i++) if ((i / (rx + .3)) ** 2 + (j / (ry + .2)) ** 2 <= 1) put(x + i, y + yy + j, typeof col === 'function' ? col(i, j) : col); };
+        D(1, 8, 4, rd); D(0, 7, 3.4, ol); D(-1, 7, 3.4, sh(sw, -.24)); D(-3, 7, 3.4, ol); D(-3, 6.2, 2.7, (i, j) => i + j * 2 < -5 ? sh(sw, .3) : i + j * 2 > 6 ? sh(sw, -.12) : sw); D(-4, 2, .9, sh(sw, c === 1 ? .3 : -.24)); put(x, y - 4, '#e0584a'); const fx = Math.round(x + dx / n * 5), fy = Math.round(y - 3 + dy / n * 2.2); put(fx, fy, '#49c98a'); put(fx + 1, fy, '#49c98a'); } }]; },
   };
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
     valentine3: { n: 8, sec: .225, list: P => GRAMO.map((g, i) => { const q = sculptAt(P, 'valentine3', g, p => p.rec); return q && [q[0], q[1], GRAMO.map((_, n) => n === i ? '#c4d0e4' : '#3f4a5e')]; }).filter(Boolean) },
-    hm1: { n: 8, sec: .3, list: hmList('hm1', 8) }, hm2: { n: 8, sec: .2, list: hmList('hm2', 8) }, hm3: { n: 8, sec: .3, list: hmList('hm3', 8) } }, ANIM_KEY = '#01ff7f', ANIM_PX = new Map();
+    hm1: { n: 8, sec: .3, list: hmList('hm1', 8) }, hm2: { n: 8, sec: .2, list: hmList('hm2', 8) }, hm3: { n: 8, sec: .3, list: hmList('hm3', 8) }, hm9: { n: 24, sec: .35, list: hmList('hm9', 24) } }, ANIM_KEY = '#01ff7f', ANIM_PX = new Map();
   function animPx(k, c) { const id = k + c; if (ANIM_PX.has(id)) return ANIM_PX.get(id); const A = ANIMF[k], sw = X.FURN[k].colors[c].sw, F = Array.from({ length: A.n }, (_, i) => { const m = new Map(); A.px((x, y, col) => m.set(x + ',' + y, col), sw, i); return m; }), out = [];   // 每張不一樣的那幾顆：[x, y, 各張的顏色]
     F[0].forEach((v, kk) => { const cs = F.map(m => m.get(kk) || v); if (cs.some(q => q !== v)) out.push(kk.split(',').map(Number).concat([cs])); }); ANIM_PX.set(id, out); return out; }
   // 心形盒：平放在小茶几上，十二格紙杯剩一顆薄荷；lidOnly 是拿下來的蓋子，靠在桌腳邊的地上。(ox, oy)：盒子是桌面正中間，蓋子是左上角
@@ -5993,8 +5999,8 @@
         onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; const G = ['####......', '...#......', '##########', '...#......', '####......'], F9 = (d, col) => { x.fillStyle = col; G.forEach((r, j) => [...r].forEach((h, i) => h === '#' && x.fillRect(q + i - 5, w + j - 2 + d, 1, 1))); }; F9(1, 'rgba(50,40,34,.55)'); F9(0, '#f4f6f7'); });   // 一支叉子
         break;
       }
-      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
-        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36 }[k];
+      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
+        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8 }[k];
         parts.push({ t: 'fn', u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: 0, z1: hz, u: W / 2, v: H / 2, z: 0, hit: hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit) litDot(x, ox + a, oy + b, col); }); } });
         break;
       }
