@@ -8,32 +8,32 @@
 
   // ---------- 台詞（| 是先從這裡換行）----------
   const SAY = {
-    sit: ['坐下來才發現，|剛剛一直踮著腳', '這個角度看你家，|好像大了一點', '這裡是不是你平常坐的，|有一個形狀', '椅子有點冰，|等它認識我', '我坐一下就好。|包包先放遠一點'],
-    floor: ['坐地上最好，|不會再掉下去', '這間好寬。|我講話好像有回音', '椅子大概還在船上，|先坐地板', '東西掉了也不用撿，|本來就在地上'],
-    pet: ['牠在聞我的襪子，|先不要動', '手放上去，|就忘記要拿回來', '牠叫什麼名字。|我先叫牠你好', '蹲到腳麻了，|牠沒有要讓我起來', '衣服沾到毛了，|這算紀念品'],
+    sit: ['坐下來才發現，|剛剛一直踮著腳', '這個角度看你家，|好像大了一點', '我坐這裡可以嗎。|已經坐了', '我坐一下就好。|外套已經掛好了'],
+    floor: ['坐地上最好，|不會再掉下去', '地板擦得很滑，|我差點坐到隔壁去', '坐在地上喝茶，|好像在野餐', '東西掉了也不用撿，|本來就在地上'],
+    pet: ['牠在聞我的襪子，|先不要動', '牠用頭撞我的手。|好，我繼續', '牠叫什麼名字。|我先叫牠你好', '蹲到腳麻了，|牠沒有要讓我起來', '我帶了零食。|牠早就知道了'],
     drink: ['好燙。|我先假裝在喝', '喝到茶葉了，|吞下去比較有禮貌', '這個杯子好喝。|不是，茶好喝', '我留一口，|不然又要倒', '有餅乾嗎。|我只是問問'],
-    self: ['自己倒自己喝，|很快就熟了', '杯子在第二個櫃子，|我是猜的', '茶包泡第二次了，|沒有人看到'],   // 島主不在這間、沒照過鏡子：自己倒
-    bye: ['我走囉。|這次是真的', '腳有點麻，|先讓我站一下', '鞋子呢。|喔，在這裡', '不用送，|門口才三步', '時間怎麼過的，|我只喝了一杯'],
-    pour: ['杯子洗過了。|昨天洗的', '倒滿一點，|你就會坐久一點', '手先不要動，|我倒茶不太準', '家裡有兩種茶，|熱的跟放涼的', '這壺泡很久了，|從你說要來的時候'],
-    send: ['到家不用講，|我看得到你的船', '慢走。|那塊地板我也滑過', '東西都帶了嗎。|人也算一件', '下次不用按電鈴，|反正壞了', '我在這裡看你走，|比較省力'],
-    fish: ['牠們一直看我。|到底是誰在缸裡', '數了三次，|三次都不一樣', '這隻嘴巴一直動，|應該是在跟我說話'],
+    self: ['自己倒自己喝。|我對自己很客氣', '杯子在第二個櫃子，|我是猜的', '茶包只剩一包，|我泡淡一點'],   // 島主不在這間、沒照過鏡子：自己倒
+    bye: ['我走囉。|這次是真的', '我先走了。|下一班船還有四十分鐘', '鞋子呢。|喔，在這裡', '不用送，|門口才三步', '我走了。|杯子放水槽，泡著'],
+    pour: ['杯子洗過了。|昨天洗的', '倒太滿了。|先不要拿起來', '手先不要動，|我倒茶不太準', '家裡有兩種茶，|熱的跟放涼的', '這壺泡太久了，|顏色有點像醬油'],
+    send: ['到家不用講，|我看得到你的船', '慢走。|那塊地板我也滑過', '東西都帶了嗎。|上次的雨傘還在我這裡', '下次不用按電鈴，|反正壞了', '我在這裡看你走，|比較省力'],   // 最後一句只在島主坐著的時候講
+    fish: ['牠們一直看我。|到底是誰在缸裡', '有一隻躲起來了。|我也會', '這隻嘴巴一直動，|應該是在跟我說話'],
     seat: ['有貓。|那我站著好了', '這個位子有貓了。|我懂規矩'],
     mine: ['我的鞋。|等一下要記得穿回去', '左右腳沒有擺反。|我看過了'],
   };
   // 自己家門口的鞋：這雙是誰的。人已經回去了，鞋還在
   const WHOSE = {   // 每款兩句；門口有兩雙同款的，第二雙講第二句
-    slip: [n => `${n}的拖鞋。穿拖鞋搭船來的，應該沒有想很久`, n => `${n}的拖鞋。有一隻比較舊，不知道為什麼`], canvas: [n => `${n}的布鞋。鞋帶沒解開，是直接踩掉的`, n => `${n}的布鞋。白色的地方已經不白了`],
+    slip: [n => `${n}的拖鞋。穿拖鞋搭船來的，應該沒有想很久`, n => `${n}的拖鞋。有一隻被風吹翻了，我有扶正`], canvas: [n => `${n}的布鞋。鞋帶沒解開，是直接踩掉的`, n => `${n}的布鞋。鞋帶綁了蝴蝶結，兩邊不一樣大`],
     leather: [n => `${n}的皮鞋。說來坐一下，穿得像要開會`, n => `${n}的皮鞋。擦得很亮，走過草地就算了`], rain: [n => `${n}的雨鞋。那天好像沒有下雨`, n => `${n}的雨鞋。裡面是乾的，算有用`],
-    sandal: [n => `${n}的涼鞋。沙子也跟著一起來作客`, n => `${n}的涼鞋。什麼季節都是這雙`], fluff: [n => `${n}的毛毛鞋。遠遠看，以為是兩隻寵物`, n => `${n}的毛毛鞋。整個門口最暖的一雙`],
+    sandal: [n => `${n}的涼鞋。倒出來的沙子，可以種一盆仙人掌`, n => `${n}的涼鞋。放在草地上，螞蟻已經進去看過了`], fluff: [n => `${n}的毛毛鞋。遠遠看，以為是兩隻寵物`, n => `${n}的毛毛鞋。下過雨會變兩倍大`],
   };
-  const AGAIN = ['人回去了，鞋還在這裡', '回去的時候穿什麼，沒有人知道', '先放著，下次來就有得穿'];
+  const AGAIN = ['回去的時候，穿走的是我的拖鞋', '已經通知失主了，失主說先放著', '先放著，下次來就有得穿'];
 
   // ---------- 六款鞋：一隻一隻畫，鞋尖朝左下、鞋口在右上（鞋口的深色 d、裡面 i 都看得到）；第二隻往右下挪 ----------
   //   o 描邊、b 本色、h 亮、s 暗、w 白、d 鞋口裡面、i 鞋墊、e 鞋底
   const SHOE = {
     slip: { n: '拖鞋', c: [['#9fc3d8', '#5f8197'], ['#e2b0a4', '#9c6d62'], ['#b9cba0', '#768a5e']], i: '#efe0c2', rows: ['.....ooo.', '...ooiiio', '..obhiiio', '.obhbbiio', 'obhbbbso.', 'obbbbso..', '.eeeeo...'] },
     canvas: { n: '布鞋', c: [['#d98274', '#8f4d44'], ['#7f9fc6', '#4d6688'], ['#e0bd6a', '#95783a']], i: '#f3ead8', rows: ['.....ooo.', '....obddo', '...ohbddo', '..owhwbbo', '.wwhwbbeo', 'owwbbeeo.', '.eeeeo...'] },
-    leather: { n: '皮鞋', c: [['#b98458', '#6d4527'], ['#a86a52', '#623828'], ['#93918f', '#53514f']], i: '#e3c79c', rows: ['.....ooo.', '....obiio', '...obdiio', '..obbbbbo', '.ohhbbseo', 'ohhbbsoo.', '.oooo....'] },
+    leather: { n: '皮鞋', c: [['#3d3f49', '#1d1e25'], ['#473a40', '#241b20'], ['#39455a', '#1a212e']], i: '#d9c39c', rows: ['.....ooo.', '....odiio', '..ooobiio', '.obbwwbbo', 'obwbbbbeo', 'obbbbbeo.', 'obbbbeo..', '.oooo....'] },
     rain: { n: '雨鞋', c: [['#efcf5c', '#a07e26'], ['#8fbf9d', '#517a5e'], ['#e39a86', '#98584a']], i: '#8d7a52', rows: ['....oooo.', '...obdddo', '...ohbbbo', '...ohbbso', '...ohbbso', '..obhbbso', '.obhbbbso', 'obhbbbso.', '.eeeeo...'] },
     sandal: { n: '涼鞋', c: [['#7fb5ae', '#47766f'], ['#dd98a4', '#8f5663'], ['#a7b55f', '#66722f']], i: '#f0dfbe', rows: ['.....ooo.', '....obiso', '...oiibbo', '..obbiio.', '.oibbbio.', 'oiiibbo..', '.eeeeo...'] },
     fluff: { n: '毛毛鞋', c: [['#f3e4d6', '#b59a86'], ['#ecc9cf', '#a97f88'], ['#cfd6e6', '#8089a0']], i: '#a98f7e', rows: ['....oooo..', '..oohdddo.', '.ohhbdddo.', 'ohwhbbbbso', 'obhhwbbsbo', 'obbbbbsbo.', '.obsbsoo..', '..ooo.....'] },
@@ -73,7 +73,7 @@
   //   entry：從哪一間進門（鞋只擺在那間）；name：自己的名字（跟朋友家門口看到的是同一雙）；calm：減少動態
   function create(o = {}) {
     const st = { entry: o.entry || null, off: false, t: 0, auto: 0, n: Object.assign({}, o.n), left: false, bye: null }, my = shoeOf(o.name), calm = !!o.calm;
-    const pick = k => { const L = SAY[k], n = st.n[k] = st.n[k] == null ? 0 : st.n[k] + 1; return L[n % L.length]; };
+    const pick = (k, ok) => { const L = SAY[k]; let t; do { st.n[k] = st.n[k] == null ? 0 : st.n[k] + 1; t = L[st.n[k] % L.length]; } while (ok && !ok(t)); return t; };
     const one = (D, who, t) => { D.talk = { L: [[who, t]], k: 0, t: 0, on: false }; };
     const awake = D => D.h && !D.h.bed && !(D.h.day), idle = w => !w.path.length && !w.mv && !w.todo;
     const at = (w, s) => !!s && idle(w) && (s.kind === 'seat' ? !!w.seat && w.seat.id === s.id : !w.seat && s.cells && w.base[0] === s.cells[0][0] && w.base[1] === s.cells[0][1]);
@@ -136,16 +136,18 @@
         const s = none ? null : seatFor(D); if (s && !busy(g, s)) return start(D, { kind: 'sit', s }); if (none) { const f = floorFor(D); if (f) return start(D, { kind: 'floor', s: f.s, hs: f.h }); } return false; }
       O.t += dt; if (g.look && O.kind !== 'look') g.look = false;
       if (O.ph === 'go') {
-        if (O.kind === 'pet') { if (!drop(g)) return true; const R = K().reach(g), p = g.pets.find(q => q.t.id === O.pid), s = K().petOk(p) ? K().petSpot(g, R, p) : null; if (!s) { if (O.t > 9 || !p) end(D, 3); return true; } O.s = s; if (K().send(g, s, { act: 'pet', secs: 6.8 })) { O.ph = 'way'; O.t = 0; } else if (++O.tries > 6) end(D, 3); return true; }
+        if (O.kind === 'pet') { if (!drop(g)) return true; const R = K().reach(g), p = g.pets.find(q => q.t.id === O.pid), s = K().petOk(p) ? K().petSpot(g, R, p) : null; if (!s) { if (p && !p.spot && !p.move && !p.greet) { if (p.path.length) { p.path = p.path.slice(0, 1); p.goal = null; } else if (!(p.md && p.md.k) && !(p.sayT > 0) && p.act !== 'sleep') { p.act = 'sit'; p.actT = Math.max(p.actT, 2); } } if (O.t > 14 || !p) end(D, 3); return true; } /* 牠還在走：走完這一步就停下來等 */ O.s = s; if (K().send(g, s, { act: 'pet', secs: 6.8 })) { O.ph = 'way'; O.t = 0; } else if (++O.tries > 6) end(D, 3); return true; }
         if (O.kind === 'sit' && g.seat && g.seat.id === O.s.id && !g.mv) { O.ph = 'on'; O.t = 0; O.st = 0; g.duty = { s: O.s }; return true; }
         if (!drop(g)) return true; if (O.s.kind === 'seat' && busy(g, O.s) && O.tries) { one(D, 'g', pick('seat')); end(D, 6); return true; }
         if (!K().send(g, O.s, O.kind === 'sit' ? { act: '', sit: 1, secs: 15.4 } : { act: '', secs: 1 })) { if (++O.tries > 8) end(D, 3); return true; } O.ph = 'way'; O.t = 0; return true; }
       if (O.ph === 'way') {
         if ((O.kind === 'sit' || O.kind === 'floor') && O.t > 1.2 && awake(D) && !(O.s.stand || O.s.tuck)) hostTick(D, dt, rnd);
+        if (O.kind === 'pet' && g.path.length < 3) { const p = O.s.pet; if (K().petOk(p) && !p.spot && p.act !== 'sleep') { p.act = 'sit'; p.actT = Math.max(p.actT, 1.2); } }   // 走到旁邊以前，牠先停下來坐好，手再伸過去
         if (O.kind === 'pet' ? g.act === 'pet' && !g.mv : at(g, O.s)) { O.ph = 'on'; O.t = 0; O.st = 0; g.rush = 0; if (O.s.kind === 'look') g.dir = O.s.dir; if (O.kind === 'floor') g.g = 'ftea'; if (O.kind === 'look') g.look = O.what === 'win' ? 'win' : 'furn'; return true; }
         if (idle(g) && !(g.sayT > 0) && O.t > .5 || O.t > 30) { if (++O.tries < 3) { O.ph = 'go'; O.t = 0; } else { if (O.s && O.s.kind === 'seat' && busy(g, O.s)) one(D, 'g', pick('seat')); end(D, 5); } } return true; }
       // 到了
-      if (O.kind === 'pet') { if (!O.said && O.t > 1.2) { O.said = true; one(D, 'g', pick('pet')); } if (g.act !== 'pet' && O.t > 1) { const k = 'pet:' + g.petK; end(D, 8); if (awake(D) && Me().TALKS[k] && !D.talk && rnd() < .5) K().speak(D, k, rnd); } return true; }
+      if (O.kind === 'pet') { const m = O.s.pet.md; if (m && m.by === g && m.k === 'off') { m.k = 'rub'; g.petK = g.st.cat = 'rub'; g.st.after = 0; }   // 客人摸的時候貓不走開（自己家裡照舊會走）
+        if (!O.said && O.t > 1.2) { O.said = true; one(D, 'g', pick('pet')); } if (g.act !== 'pet' && O.t > 1) { const k = 'pet:' + g.petK; end(D, 8); if (awake(D) && Me().TALKS[k] && !D.talk && rnd() < .5) K().speak(D, k, rnd); } return true; }
       if (O.kind === 'look') { if (!O.said && O.t > .8) { O.said = true; one(D, 'g', O.fish ? pick('fish') : K().line(g.st, O.what === 'win' ? 'win' : 'look', { guest: true })); } if (O.t > 9 && !D.talk) end(D, 6); return true; }
       if (O.kind === 'stand') { if (O.t > 5) end(D, 4); return true; }
       // 坐著：先講一句，島主來倒茶；島主不在就自己倒
@@ -167,7 +169,8 @@
     // 現在這一張要改什麼：腳上剩襪子、端茶壺、坐在地上
     function frame(w, f) {
       if (w.guest ? st.off && !(st.bye && st.bye.on) : true) f.socks = 1;
-      const D = w.duo, O = D && D.ord, k = w.g; if (!k || w.bed || w.mv || w.day) return; const A = root.XiaodaoAvatar, still = calm, T = w.ph, wave = w.sayT > 0;
+      const D = w.duo, O = D && D.ord, k = w.g; if (O && O.kind === 'pet' && w.guest && w.act === 'pet' && w.low && w.dir < 2) f.h -= 3;   // 翻肚子：手再低一點，碰得到
+      if (!k || w.bed || w.mv || w.day) return; const A = root.XiaodaoAvatar, still = calm, T = w.ph, wave = w.sayT > 0;
       if (k === 'kneel') { f.act = 'pet'; f.f = !still && Math.floor(T * 3) % 2; f.h = -5; f.look = 0; f.step = 0; return; }
       if (k === 'carry') { f.act = 'carry'; f.f = 0; return; }
       if (wave && k !== 'tea' && k !== 'ftea') return;
@@ -202,7 +205,7 @@
       if (h && awake(D) && !h.seat && B.ph < 2 && !idle(h)) drop(h);
       if (h && awake(D) && !h.seat && idle(h)) h.dir = h.i - g.i < h.j - g.j ? 1 : 0;
       if (B.ph === 0) { if (!drop(g)) return; const R = K().reach(g), c = K().near(R, [st.at.n]) || K().near(R, [[1, 0], [-1, 0], [0, -1], [0, 1]].map(([a, b]) => [st.at.n[0] + a, st.at.n[1] + b])); const n = c ? K().pathOf(R, c).length : 0; if (c && n) { g.rush = Math.max(1.3, Math.min(5.5, n / .75 / 1.5)); K().send(g, { id: 'bye', kind: 'look', dir: 0, i: c[0] + .5, j: c[1] + .5, cells: [c], ent: [c] }, { act: '', secs: 1 }); } B.ph = 1; return; }
-      if (B.ph === 1) { if (!idle(g) && B.t < 3.4) return; g.rush = 0; g.path = []; g.todo = null; g.g = 'kneel'; B.ph = 2; B.k = B.t; if (h && awake(D)) { if (!h.seat) { h.act = h.hail || 'wave'; h.T = 0; h.secs = 9; } one(D, 'h', pick('send')); } return; }
+      if (B.ph === 1) { if (!idle(g) && B.t < 3.4) return; g.rush = 0; g.path = []; g.todo = null; g.g = 'kneel'; B.ph = 2; B.k = B.t; if (h && awake(D)) { if (!h.seat) { h.act = h.hail || 'wave'; h.T = 0; h.secs = 9; } one(D, 'h', pick('send', t => h.seat || !/比較省力/.test(t))); } return; }
       if (B.ph === 2 && B.t > B.k + .8) { B.on = true; g.g = ''; g.dir = 0; g.act = g.hail || 'wave'; g.T = 0; g.secs = 9; B.ph = 3; return; }
       if (B.ph === 3 && B.t > B.k + (h && awake(D) ? 2.7 : 1.5)) fin();
     }
