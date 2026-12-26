@@ -7,7 +7,10 @@
   const v2 = s => s.trim().split(/\s+/).map(q => q.split(',').map(Number));   // 'dx,y,ex,ey ...'
   const shift = (G, t, dx, dy) => { const m = []; G.cells.forEach((c, k) => { if (t(c)) { m.push(c); G.cells.delete(k); } }); m.forEach(c => { c.x += dx; c.y += dy; G.cells.set(G.key(c.x, c.y), c); }); };
   const lean = (G, d) => { const s = G.flip ? -d : d; shift(G, c => c.y < G.ty(G.T0 + 5) && !/^(hand|arm)/.test(c.part) || /^(hand|arm)/.test(c.part) && c.y < G.ty(G.T0 + 5), s, 0); shift(G, c => c.y < G.ty(G.T0), s, 0); };   // 上半身歪一點：腰以上一顆、脖子以上兩顆；d 正的是往背後
-  const HIP = v2('4,0,1,0 5,1,1,0 6,2,1,0 7,3,1,0 7,4,1,0 7,5,0,1 6,6,0,1 5,6,0,1 4,6,0,1'), POCKET = v2('4,0,1,0 4,1,1,0 5,2,1,0 5,3,1,0 5,4,1,0 5,5,1,0 5,6,1,0 4,7,1,0 4,8,1,0'), UPV = v2('4,0,0,1 5,0,0,1 6,-1,1,0 7,-2,1,0 7,-3,1,0 8,-4,1,0 8,-5,1,0 9,-6,1,0 9,-7,1,0');
+  const BEHIND = v2('4,0,1,0 4,1,1,0 5,2,1,0 5,3,1,0 5,4,1,0 5,5,1,0 4,6,1,0 4,7,0,0'), HIP = v2('4,0,1,0 5,1,1,0 6,2,1,0 7,3,1,0 7,4,1,0 7,5,0,1 6,6,0,1 5,6,0,1 4,6,0,1'), POCKET = v2('4,0,1,0 4,1,1,0 5,2,1,0 5,3,1,0 5,4,1,0 5,5,1,0 5,6,1,0 4,7,1,0 4,8,1,0'), UPV = v2('4,0,0,1 5,0,0,1 6,-1,1,0 7,-2,1,0 7,-3,1,0 8,-4,1,0 8,-5,1,0 9,-6,1,0 9,-7,1,0');
+
+  // 大毛巾：米白底、一條一條淺藍
+  const TOWEL = (p, q, sh) => { const c = Math.floor(p) % 6 === 4 ? '#7fa3b8' : '#f3eee2'; return Math.abs(q) > 4.2 ? sh(c, -.1) : c; };
 
   // 坐在地上：褲子盤腿；裙子腳收到旁邊、整片蓋到膝蓋以下；布偶裝兩隻腳往前伸
   function floor(G) {
@@ -22,6 +25,7 @@
       [[far, -1], [near, 1]].forEach(([k, m]) => { for (let t = 0; t < 8; t++) for (let u = 0; u < 3; u++) if (!(t === 7 && !u)) R(m * (t + 1), 29 + u + (t > 2 ? 1 : 0), 'leg' + k, pc(k, u, Math.min(6, t))); for (let u = -1; u < 2; u++) R(u, 29, 'leg' + k, pc(k, 1, 0)); });   // 大腿往兩邊
       [[near, 1], [far, -1]].forEach(([k, m]) => { for (let t = 0; t < 9; t++) for (let u = 0; u < 2; u++) R(m * (7 - t), 32 + u + (t > 3 ? 0 : 0), 'shin' + k, low(k, u, 6 + t)); });   // 小腿收回來交叉
       [[near, -5], [far, 3]].forEach(([k, a]) => shoe(a, 34, 3, k)); }
+    if (JSON.parse(G.o.x || '{}').towel) for (let r = 0; r < 5; r++) { const w = [6, 8, 9, 9, 8][r]; for (let x = -w; x <= w; x++) set(X(x), 29 + r, 'towel', x % 5 === 0 ? '#7fa3b8' : r === 4 ? '#ddd5c4' : '#f3eee2'); }   // 腿上蓋毛巾
     up.forEach(c => { const y = c.y + S; if (y > H - 1 || c.part === 'cape' && c.y > T1) return; cells.set(key(c.x, y), { ...c, y }); }); G.setD(S);
     both(G, v2('4,0,1,0 5,1,1,0 5,2,1,0 6,3,1,0 6,4,1,0 7,5,1,0 7,6,1,0'), v2('7,7 8,7 7,8 8,8'), [7, 7]); }
 
@@ -30,7 +34,7 @@
     const { C, X, set, cells, key, plush, sh, CX, H, T0, HEAD, skin, K, NONE, SKINC, LN, info } = G, all = [...cells.values()]; G.shut();
     const hd = all.filter(c => HEAD[c.part] || c.part === 'neck0' || plush && (c.part === 'plush' || c.part === 'deck') && c.y < 13 || c.part === 'acc' && c.y < T0 - 1); cells.clear();
     const m = G.flip ? -1 : 1, OY = H - 4, skirt = plush || C.coat ? 0 : C.skirt || 0, sho = plush ? { col: C.foot || C.c } : C.shoe || G.SLP, end = 26, n = Math.round((LN - 2) * (plush ? 1 : C.pants || 0)), sk = skirt ? 10 + Math.round((LN - 1) * skirt) : 0, sl = C.sleeve == null ? 1 : C.sleeve, tone = c => c === SKINC ? skin : c === G.SKIND ? K.k : c === NONE || c == null ? null : c;
-    const bare = (u, v) => tone(C.bare ? C.bare(u, v, K) : skin) || skin, color = (p, q) => { const aq = Math.abs(q); if (p >= 1 && p < 11 && aq <= 3.4) return ['tor', C.top && tone(C.top(Math.round(q) + 3, Math.min(8, Math.floor(p - 1)), { ...info(7, 9, CX), front: false })) || C.c];
+    const bare = (u, v) => tone(C.bare ? C.bare(u, v, K) : skin) || skin, towel = !!JSON.parse(G.o.x || '{}').towel, color = (p, q) => { const aq = Math.abs(q); if (towel && p >= 4 && p < 22 && aq <= 5) return ['towel', TOWEL(p, q, sh)]; if (p >= 1 && p < 11 && aq <= 3.4) return ['tor', C.top && tone(C.top(Math.round(q) + 3, Math.min(8, Math.floor(p - 1)), { ...info(7, 9, CX), front: false })) || C.c];
       if (skirt && p >= 10 && p <= sk && aq <= 3.6 + (p - 10) * .08) return ['leg', tone(C.leg(Math.round(q) + 3, Math.floor(p - 10), { ...info(7, LN, CX), front: false })) || C.sc || C.c];
       if (C.coat && p >= 10 && p < 17 && aq <= 4) return ['coat', C.c]; if (p >= 10 && p <= end) { const w = plush ? 4 : 3.4; if (aq > w || aq < .6) return null; const k = q > 0 ? 1 : 0, v = Math.floor(p - 11); if (p > end - 3) return ['shoe' + k, sho.sole && p > end - 1 ? sho.sole : sho.col]; return ['leg' + k, plush ? C.c : v < n ? C.leg && !skirt && tone(C.leg(Math.min(5, Math.floor(aq) + k * 3), Math.max(0, v), info(3, 13, CX))) || C.pc || C.c : C.boot && v > 12 - C.boot ? sho.col : C.sock && v >= 12 - C.sock ? G.SOCK : bare(aq > 2 ? 0 : 1, Math.max(0, v))]; } return null; };
     const top = new Map(); for (let a = -8; a <= 34; a++) for (let b = -20; b <= 8; b++) { const A = a, B = -b * 2, p = (A + B) / 2, q = (B - A) / 2, z = color(p, q); if (z) top.set(a + ',' + b, [a, b, ...z]); }
@@ -44,37 +48,45 @@
   function hug(G) {
     G.kneel(); const { C, K, skin, X, Y, glow, sh, plush, HANDC, flip } = G, key = JSON.parse(G.o.x || '{}').pet, P = root.XiaodaoPets; const sl = C.sleeve == null ? 1 : C.sleeve, ac = plush ? C.c : sl > .5 ? C.arm && C.arm(0, 5, { front: true, w: 2, h: 9, m: .5, right: false }) || C.c : skin, col = ac === G.SKINC || ac === G.NONE ? skin : ac;
     one(G, G.far, v2('4,0,1,0 5,1,1,0 5,2,1,0 5,3,1,0 5,4,1,0 5,5,1,0'), [], [6, 5]); one(G, G.near, v2('4,0,1,0 5,1,1,0 5,2,1,0 5,3,1,0 5,4,1,0 5,5,1,0'), [], [6, 5]);
-    if (key && P) P.pixels(key, { act: 'sit', f: 0, dir: flip ? 1 : 0 }).filter(q => q[1] > -17 && q[1] < -4).forEach(([a, b, c, g]) => { const x = flip ? -a : a; glow(x + 0, b + 13, c, g); });
-    const ink = sh(col, -.45); for (let u = -5; u <= 5; u++) { const y = 6 + (Math.abs(u) < 3 ? 1 : 0); glow(u, y - 1, ink); glow(u, y, sh(col, .1)); glow(u, y + 1, sh(col, -.14)); glow(u, y + 2, ink); } [[-1, 7], [0, 7], [-1, 8], [0, 8]].forEach(([a, b]) => glow(a, b, b > 7 ? sh(HANDC, -.12) : HANDC)); }
+    if (key && P) { const q = P.pixels(key, { act: 'sit', f: 0, dir: flip ? 1 : 0 }).filter(q => q[1] > -17 && q[1] < -5).map(([a, b, c, g]) => [flip ? -a : a, b + 15, c, g]), has = new Set(q.map(([a, b]) => a + ',' + b)); q.forEach(([a, b]) => [[1, 0], [-1, 0], [0, -1]].forEach(([u, v]) => { if (!has.has((a + u) + ',' + (b + v))) glow(a + u, b + v, '#3a3230'); })); q.forEach(z => glow(...z)); }   // 外面多描一圈深色，跟衣服、頭髮才分得開
+    const ink = sh(col, -.45); for (let u = -5; u <= 5; u++) { const y = 7 + (Math.abs(u) < 3 ? 1 : 0); glow(u, y - 1, ink); glow(u, y, sh(col, .1)); glow(u, y + 1, sh(col, -.14)); glow(u, y + 2, ink); } [[-1, 8], [0, 8], [-1, 9], [0, 9]].forEach(([a, b]) => glow(a, b, b > 8 ? sh(HANDC, -.12) : HANDC)); }
 
   const side = G => JSON.parse(G.o.x || '{}');
   const ACT = {
     // 比 YA：靠鏡頭的手舉到臉旁邊、兩根手指
     ya: G => { one(G, G.near, v2('4,1,0,1 5,2,0,1 6,2,0,1 7,1,1,0 7,0,1,0 7,-1,1,0 7,-2,1,0'), G.plush ? v2('7,-4') : [], [9, -3]); if (G.plush) return; const o = G.K.o;   // 兩根手指中間要空得出來，描邊自己畫
-      ['.o...o.', 'oso.oso', 'oso.oso', 'oso.oso', '.ososo.', '.ossso.', '.osssk.', '..osk..'].forEach((t, v) => [...t].forEach((c, u) => { if (c !== '.') G.glow(u + 5, v - 10, c === 'o' ? o : c === 'k' ? G.K.k : G.C.hand || G.K.b); })); },
-    pocket: G => { both(G, POCKET, [], [6, 8]); if (!G.plush) [-1, 1].forEach(m => [2, 3].forEach(d => { const e = G.at(G.X(d * m), G.Y(8)); if (e && !/^(arm|hand)/.test(e.part)) e.c = G.sh(e.c, -.3); })); },
+      ['ok...ko', 'ok...ko', '.ok.ko.', '.ok.ko.', '.ossso.', '.osssso', '.ossko.', '..osk..'].forEach((t, v) => [...t].forEach((c, u) => { if (c !== '.') G.glow(u + 5, v - 10, c === 'o' ? o : c === 'k' ? G.K.k : G.C.hand || G.K.b); })); },
+    // 放輕鬆：褲子手插口袋；裙子、洋裝沒有口袋，手放背後
+    pocket: G => { if (G.C.skirt && !G.C.coat && !G.plush) { both(G, BEHIND, []); return; } both(G, POCKET, [], [6, 8]); if (!G.plush) [-1, 1].forEach(m => [2, 3].forEach(d => { const e = G.at(G.X(d * m), G.Y(8)); if (e && !/^(arm|hand)/.test(e.part)) e.c = G.sh(e.c, -.3); })); },
     // 雙手舉過頭，圍成一顆大愛心（手放在胸口縮小像衣服敞開，所以舉高）
     heart: G => G.plush ? (both(G, [], [], [9, -9]), ['.r.r.', 'rrrrr', 'rrrrr', '.rrr.', '..r..'].forEach((t, y) => [...t].forEach((c, x) => { if (c === 'r') G.glow(x - 2, -20 + y, y < 2 && x === 1 ? '#e58a80' : '#c8524a'); }))) : both(G, v2('4,0,0,1 5,0,0,1 6,-1,1,0 7,-2,1,0 8,-3,1,0 9,-5,1,0 9,-6,1,0 9,-8,1,0 9,-9,1,0 8,-11,1,0 8,-12,1,0 7,-14,1,0 6,-15,0,1 5,-16,0,1 4,-16,0,1').flatMap((q, i, L) => { const n = L[i + 1]; return n && Math.abs(n[1] - q[1]) > 1 ? [q, [q[0], q[1] - 1, q[2], q[3]]] : [q]; }), v2('3,-16 2,-15 3,-15 1,-14 2,-14 1,-13'), [4, -14]),
     hips: G => both(G, HIP, v2('3,6 3,7 4,7'), [8, 5]),
     floor, hug, flop,
-    // 背對鏡頭回頭：身體是背面、頭轉過來（xiaodao-avatar.js 的 hf），一隻手插口袋、一隻手舉起來揮
-    turn: G => { one(G, G.far, POCKET, [], [6, 8]); one(G, G.near, v2('4,1,0,1 5,2,0,1 6,2,0,1 7,1,1,0 7,0,1,0 7,-1,1,0 7,-2,1,0'), v2('7,-3 8,-3 7,-4 8,-4 9,-4 7,-5 8,-5 9,-5 7,-6 8,-6'), [9, -3]); if (!G.plush) shift(G, c => G.HEAD[c.part] && c.y < G.ty(9) || c.part === 'acc' && c.y < G.ty(9), G.flip ? 1 : -1, 0); },
-    jump: G => { both(G, UPV, v2('9,-8 10,-8 9,-9 10,-9 10,-10'), [11, -6]); shift(G, () => true, 0, -7); },
+    // 放空看窗外：側身站著（背面朝我們）、手背在後面，只看得到一點側臉
+    gaze: G => { const { cells, plush, K, ty, flip, CX, who, HEAD } = G; [G.near, G.far].forEach(k => { const m = k === G.near ? 1 : -1; one(G, k, v2('4,0,1,0 5,1,1,0 5,2,1,0 5,3,1,0 5,4,1,0 4,5,0,1 3,6,0,1'), v2(m > 0 ? '2,6 1,6 2,7 1,7' : '1,7 0,7 1,8 0,8'), [1, 7]); }); if (plush) return;
+      const ey = '#47302e', L = [...cells.values()].filter(c => HEAD[c.part] && c.y >= ty(3) && c.y <= ty(9)); if (!L.length) return; for (let y = 4; y <= 9; y++) { const row = L.filter(c => c.y === ty(y)); if (!row.length) continue; const e = flip ? Math.max(...row.map(c => c.x)) : Math.min(...row.map(c => c.x)), d = flip ? -1 : 1, w = y < 5 ? 2 : y > 8 ? 2 : 3; for (let u = 0; u < w; u++) { const x = e + d * u; cells.set(G.key(x, ty(y)), { x, y: ty(y), part: 'face', c: (y === 5 || y === 6) && u === 1 ? ey : u === w - 1 ? K.k : K.b, fx: true, ol: K.o }); } } },
+    jump: G => { both(G, UPV, v2('9,-8 10,-8 9,-9 10,-9 10,-10'), [11, -6]); shift(G, () => true, 0, -7); },   // 裙子的腳併攏（opt 的 step），裙襬不飄
     // 兩人的。x：side 朋友在自己的哪一邊（1 背後那邊、-1 臉朝的那邊）、mc 朋友的手什麼顏色
-    pal: G => { const { side: s = 1, mc } = side(G), k = s > 0 ? G.near : G.far; if (side(G).cut) { G.drop(c => c.part === 'arm' + k || c.part === 'hand' + k); return; } one(G, k, v2('4,0,0,1 5,0,0,1 6,0,0,1 7,0,0,1 8,0,0,1 9,0,0,1 10,0,0,1'), [], [11, 1]); if (mc) [[3, 0], [4, 0], [5, 0], [3, 1], [4, 1], [5, 1]].forEach(([a, b]) => G.set(G.X(-a * s), G.Y(b), 'hand2', mc, 0, G.sh(mc, -.45))); },
-    backs: G => { both(G, POCKET, [], [6, 8]); lean(G, 1); },
+    // 搭肩：手從對方背後繞過去，只看得到對方肩膀上的手；手臂微彎，中間露出一小截
+    pal: G => { const { side: s = 1, mc, cut } = side(G), k = s > 0 ? G.near : G.far; if (cut) G.drop(c => c.part === 'arm' + k || c.part === 'hand' + k); else one(G, k, v2('4,1,0,1 5,2,0,1 6,2,0,1 7,1,0,1 8,1,0,1'), [], [9, 3]);
+      if (mc) (G.plush ? [[5, 3], [6, 3], [7, 3], [5, 4], [6, 4], [7, 4]] : [[4, 0], [5, 0], [4, 1], [5, 1], [4, 2], [5, 2]]).forEach(([a, b]) => G.set(G.X(-a * s), G.Y(b), 'hand2', mc, 0, G.sh(mc, -.45))); },
+    // 背靠背：一個朝左前、一個朝右前，兩個人都抱胸；頭往外一顆，背才貼得起來
+    backs: G => { if (G.plush) { G.arm(G.near, [], [], [-2, 5]); G.arm(G.far, [], [], [2, 6]); return; }
+      G.arm(G.far, v2('-4,0,-1,0 -5,1,-1,0 -5,2,-1,0 -5,3,-1,0 -4,4,-1,0 -3,5,0,1 -2,5,0,1 -1,5,0,1 0,5,0,1 1,5,0,1'), v2('2,5 2,6')); G.arm(G.near, v2('4,0,1,0 5,1,1,0 5,2,1,0 4,3,1,0 3,4,0,1 2,4,0,1 1,4,0,1 0,3,0,1 -1,3,0,1 -2,3,0,1'), v2('-3,3 -4,3 -3,4 -4,4'));
+      shift(G, c => (G.HEAD[c.part] || c.part === 'neck' || c.part === 'acc') && c.y < G.ty(G.T0), G.flip ? 1 : -1, 0); },
     five: G => { const s = side(G).side || -1; one(G, s > 0 ? G.near : G.far, v2('4,0,0,1 5,0,0,1 6,-1,1,0 7,-2,1,0 7,-3,1,0 8,-4,1,0 8,-5,1,0 9,-6,1,0'), v2('9,-7 10,-7 9,-8 10,-8 9,-9 10,-9 10,-10'), [10, -7]); },
     snap: G => { const { prop, X, set, HANDC, far } = G; one(G, far, v2('4,0,0,1 5,0,0,1 6,-1,0,1 7,-1,0,1 8,-2,0,1 9,-2,0,1 10,-3,0,1'), [], [10, -2]); prop(['kkkkk', 'klwkk', 'kllkk', 'kkkkk', 'kkkkk', 'kkkkk', 'kkkkk'], -15, -9, { k: '#59606c', l: '#2f333c', w: '#dfe6ee' }, '#2f333c'); [[-12, -3], [-11, -3], [-11, -2], [-12, -2]].forEach(([a, b]) => set(X(a), G.Y(b), 'hand' + far, HANDC)); },
     dodge: G => { G.shut(); one(G, G.far, v2('4,1,0,1 5,2,0,1 6,2,0,1 7,1,1,0 7,0,1,0 6,-1,1,0 6,-2,1,0 5,-3,1,0 5,-4,1,0'), v2('4,-5 5,-5 6,-5 4,-6 5,-6 6,-6 4,-7 5,-7 6,-7 4,-8 6,-8 7,-5'), [6, -5]); one(G, G.near, HIP, v2('3,6 3,7 4,7'), [8, 5]); lean(G, 1); },
   };
   // 單人的順序、名字；dirs 朝哪（0 左前、1 右前、2 右後、3 左後）；兩人的：[左邊那位, 右邊那位, 隔幾顆]
-  const SOLO = [['stand', '站好'], ['ya', '比 YA'], ['pocket', '手插口袋'], ['heart', '雙手比愛心'], ['hips', '叉腰'], ['floor', '坐在地上'], ['hug', '蹲下抱貓'], ['turn', '回頭'], ['jump', '跳起來'], ['flop', '累倒在地']];
-  const DUO = [['pal', '搭肩', 14], ['backs', '背靠背', 14], ['five', '擊掌', 21], ['snap', '一個拍一個躲', 26]];
+  const SOLO = [['stand', '站好'], ['ya', '比 YA'], ['pocket', '放輕鬆'], ['heart', '雙手比愛心'], ['hips', '叉腰'], ['floor', '坐在地上'], ['hug', '蹲下抱貓'], ['gaze', '放空看窗外'], ['jump', '跳起來'], ['flop', '累倒在地']];
+  const DUO = [['pal', '搭肩', 13], ['backs', '背靠背', 11], ['five', '擊掌', 21], ['snap', '一個拍一個躲', 26]];
   // 給 XiaodaoAvatar.pixels 的選項。d：0 朝左、1 朝右；pet 抱哪一隻
-  function opt(key, d = 0, more = {}) { const x = JSON.stringify(more); if (key === 'stand') return { dir: d }; return { act: key, f: 0, dir: key === 'turn' ? d ? 2 : 3 : d, step: key === 'jump' ? 1 : 0, x }; }
-  // 兩個人：回要照順序疊的 [[0 左邊那位／1 右邊那位, 選項], ...]。搭肩要三層：兩隻手都在對方背後，所以右邊那位最後再補一次沒有手的
+  const cut = wear => root.XiaodaoAvatar.cutOf(wear), light = wear => { const c = cut(wear); return !c.plush && (c.skirt ? c.skirt < .6 : c.pants < .5 || !!(wear.low && wear.low[0] === 'cnyc5')); };   // light：短裙、短褲、泳衣這類，坐下、趴下蓋一條大毛巾
+  function opt(key, d = 0, more = {}, wear) { if (key === 'stand') return { dir: d }; const x = JSON.stringify(wear && light(wear) ? { ...more, towel: 1 } : more); return { act: key, f: 0, dir: key === 'gaze' ? d ? 2 : 3 : d, step: key === 'jump' && !(wear && cut(wear).skirt) ? 1 : 0, x }; }
+  // 兩個人：回要照順序疊的 [[0 左邊那位／1 右邊那位, 選項], ...]。搭肩：左邊那位先畫，手臂被右邊那位蓋住
   function duo(key, L, R) {
-    if (key === 'pal') return [[1, opt('pal', 0, { side: -1, mc: L.skin })], [0, opt('pal', 1, { side: -1, mc: R.skin })], [1, opt('pal', 0, { side: -1, cut: 1 })]];
+    if (key === 'pal') return [[0, opt('pal', 1, { side: -1, mc: R.skin })], [1, opt('pal', 0, { side: -1, mc: L.skin, cut: 1 })]];
     return { backs: [[0, opt('backs', 0)], [1, opt('backs', 1)]], five: [[0, opt('five', 1)], [1, opt('five', 0)]], snap: [[0, opt('snap', 1)], [1, opt('dodge', 0)]] }[key]; }
-  root.XiaodaoPose = { ACT, SOLO, DUO, opt, duo };
+  root.XiaodaoPose = { ACT, SOLO, DUO, opt, duo, light };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3,7 +3,7 @@ import json,subprocess,sys
 from PIL import Image,ImageDraw
 OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/sweep.png';Z=2
 JS="""global.window=globalThis;const B=process.cwd()+'/assets/xiaodao-';['rules','pets','avatar','pose'].forEach(f=>require(B+f+'.js'));const A=XiaodaoAvatar,P=XiaodaoPose;const w=[...A.CLOTHES.map(k=>[k,{set:[k,0]}]),...A.LOW.map(k=>[k,{up:['top1',0],low:[k,0]}]),...A.UP.map(k=>[k,{up:[k,0],low:['bottom1',0]}])];
-console.log(JSON.stringify(w.map(([n,c],i)=>[n,['floor','hug','flop','jump','turn'].map(k=>A.pixels({hs:A.HS[i%15],hair:'#4f4a55',skin:'#f2cfae',iris:'brown',face:i%2?'m':'f'},c,P.opt(k,0,k==='hug'?{pet:'pc4'}:{})))])))"""
+console.log(JSON.stringify(w.map(([n,c],i)=>[n,['floor','hug','flop','jump','gaze'].map(k=>A.pixels({hs:A.HS[i%15],hair:'#4f4a55',skin:'#f2cfae',iris:'brown',face:i%2?'m':'f'},c,P.opt(k,0,k==='hug'?{pet:'pc4'}:{},c)))])))"""
 D=json.loads(subprocess.run(['node','-e',JS],capture_output=True,text=True,check=True,).stdout)
 CW,CH=[34,30,42,32,30],52;S=sum(CW);per=5;im=Image.new('RGB',(S*per,CH*((len(D)+per-1)//per)),'#e2d3b4')
 for i,(n,L) in enumerate(D):

@@ -6,7 +6,7 @@ JS="""global.window=globalThis;const B=process.cwd()+'/assets/xiaodao-';['rules'
 const W=[[{who:{hs:'long',hair:'#4f4a55',skin:'#f2cfae',iris:'brown',face:'f'},wear:{up:['top6',1],low:['bottom3',1]}},{who:{hs:'short',hair:'#6b4a3a',skin:'#f2cfae',iris:'brown',face:'m'},wear:{up:['top1',0],low:['bottom1',0]}}],
 [{who:{hs:'bun',hair:'#6b4a3a',skin:'#dcaa80',iris:'brown',face:'f'},wear:{set:['cnyc2',0]}},{who:{hs:'fade',hair:'#4f4a55',skin:'#dcaa80',iris:'brown',face:'m'},wear:{up:['coat2',0],low:['bottom1',0]}}],
 [{who:{hs:'bob',hair:'#4f4a55',skin:'#f2cfae',iris:'brown',face:'f'},wear:{set:['plush2',0]}},{who:{hs:'mid',hair:'#4f4a55',skin:'#a8714a',iris:'brown',face:'m'},wear:{set:['man3',0]}}]];
-const solo=W.map(p=>p.map((q,n)=>P.SOLO.map(([k])=>A.pixels(q.who,q.wear,P.opt(k,n,k==='hug'?{pet:['pc2','pc4'][n]}:{})))));const duo=W.map(p=>P.DUO.map(([k,,g])=>{return{g,L:P.duo(k,p[0].who,p[1].who).map(([n,o])=>[n,A.pixels(p[n].who,p[n].wear,o)])}}));console.log(JSON.stringify({solo,duo,SN:P.SOLO.map(q=>q[1]),DN:P.DUO.map(q=>q[1])}))"""
+const solo=W.map(p=>p.map((q,n)=>P.SOLO.map(([k])=>A.pixels(q.who,q.wear,P.opt(k,n,k==='hug'?{pet:['pc2','pc4'][n]}:{},q.wear)))));const duo=W.map(p=>P.DUO.map(([k,,g])=>{return{g,L:P.duo(k,p[0].who,p[1].who).map(([n,o])=>[n,A.pixels(p[n].who,p[n].wear,o)])}}));console.log(JSON.stringify({solo,duo,SN:P.SOLO.map(q=>q[1]),DN:P.DUO.map(q=>q[1])}))"""
 D=json.loads(subprocess.run(['node','-e',JS],capture_output=True,text=True,check=True).stdout)
 def put(im,px,ox,oy):
     for x,y,c,*_ in px:
