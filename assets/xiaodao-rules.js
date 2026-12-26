@@ -993,7 +993,7 @@
     // 春夏（2026-12-26，另外一個開關 SUMMER_OPEN）
     su1: 9000, su2: 7000, su3: 22000, su4: 9000, su5: 20000, su6: 8000, su7: 8000, su8: 7000, su9: 9000, su10: 22000,
     // 秋冬（2026-12-26，另外一個開關 WINTER_OPEN）
-    aw1: 24000, aw2: 8000, aw3: 21000, aw7: 23000, aw9: 8000, aw10: 25000,
+    aw1: 24000, aw2: 8000, aw3: 21000, aw7: 23000, aw9: 8000, aw10: 25000, aw4: 26000, aw5: 9000, aw6: 9000, aw8: 28000, aw11: 7000, aw12: 9000,
     // 新年 4 套
     ny1: 38000, ny2: 26800, ny3: 9800, ny4: 4800,
     // 配件 25 樣：脖子、包包、手上／帽子、髮飾、眼鏡、耳環（頭上 16 樣使用者 2026-12-24 定案，其他是建議價）
@@ -1058,6 +1058,12 @@
     aw7: { name: '大毛領飛行外套', cat: '平常出門', tier: '豪華', winter: 1, note: '領子立起來，左右都要轉身才看得到', shape: 'suit', colors: [{ n: '黑皮配白毛', sw: '#454955' }, { n: '棕皮配丹寧', sw: '#6a3f2a' }, { n: '墨綠皮配棕毛', sw: '#41604c' }] },
     aw9: { name: '深 V 毛衣配皮褲', cat: '平常出門', tier: '高級', winter: 1, note: 'V 領開到這裡，風也開到這裡', shape: 'suit', colors: [{ n: '白配黑皮', sw: '#f4f1ea' }, { n: '鈷藍配黑皮', sw: '#3858b4' }, { n: '炭灰配酒紅皮', sw: '#50545f' }] },
     aw10: { name: '大衣披著不穿', cat: '有人請吃飯', tier: '豪華', winter: 1, note: '袖子有兩隻，今天都沒有上班', shape: 'suit', colors: [{ n: '深駝配黑', sw: '#94602e' }, { n: '黑配白', sw: '#454955' }, { n: '酒紅配灰', sw: '#7c2838' }] },
+    aw4: { name: '絲絨深 V 連身褲', cat: '有人請吃飯', tier: '豪華', winter: 1, note: '很美。去洗手間要提早十分鐘出發', shape: 'suit', colors: [{ n: '寶石綠', sw: '#1f6b56' }, { n: '午夜藍', sw: '#33428a' }, { n: '梅紅', sw: '#962a58' }] },
+    aw5: { name: '西裝外套當洋裝穿', cat: '上台、上鏡頭', tier: '高級', winter: 1, note: '外套是借的。褲子不是忘了穿，是沒有借到', shape: 'dress', colors: [{ n: '黑底直條紋', sw: '#474b58' }, { n: '奶白配咖啡靴', sw: '#f3efe4' }, { n: '正紅', sw: '#c0322e' }] },
+    aw6: { name: '毛滾邊麂皮外套配喇叭褲', cat: '平常出門', tier: '高級', winter: 1, note: '媽媽說她年輕的時候也有一件。後來發現就是這件', shape: 'suit', colors: [{ n: '焦糖配丹寧', sw: '#a35c30' }, { n: '酒紅配黑', sw: '#7e2c3a' }, { n: '灰藍配咖啡', sw: '#4f7396' }] },
+    aw8: { name: '繫腰帶長皮衣', cat: '上台、上鏡頭', tier: '豪華', winter: 1, note: '走進便利商店，店員先說沒有要加點數', shape: 'suit', colors: [{ n: '黑', sw: '#41444f' }, { n: '深酒紅', sw: '#7a2434' }, { n: '橄欖配奶白領', sw: '#4f5e3c' }] },
+    aw11: { name: '毛海條紋開衫配背心', cat: '平常出門', tier: '高級', winter: 1, note: '經過店貓旁邊，貓以為是同類', shape: 'suit', colors: [{ n: '橘紫黃', sw: '#d8662e' }, { n: '綠白藍', sw: '#2f7a5c' }, { n: '黑粉灰', sw: '#dc5a84' }] },
+    aw12: { name: '刺子羽織配寬褲', cat: '平常出門', tier: '高級', winter: 1, note: '上面每一針都是手縫的。縫的人不是我', shape: 'suit', colors: [{ n: '靛藍', sw: '#34487e' }, { n: '炭灰配朱', sw: '#4c505c' }, { n: '抹茶配咖啡', sw: '#6a7a40' }] },
     ny1: { name: '尾牙主持人西裝', cat: '逢年過節', tier: '豪華', note: '講了三個小時，自己一個獎都沒抽到', shape: 'suit', colors: [{ n: '朱紅', sw: '#a8323a' }, { n: '墨綠', sw: '#2f6a58' }, { n: '寶藍', sw: '#3f55a0' }] },
     ny2: { name: '織金馬面裙', cat: '逢年過節', tier: '豪華', note: '裙子很大，旁邊那個位子也算我的', shape: 'dress', colors: [{ n: '米白配朱紅', sw: '#b8362a' }, { n: '杏色配墨綠', sw: '#2f6a58' }, { n: '酒紅配黑', sw: '#a03a48' }] },
     ny3: { name: '捲毛羊外套', cat: '逢年過節', tier: '高級', note: '穿去朋友家坐一下，大家數著數著就睡著了', shape: 'suit', colors: [{ n: '白羊', sw: '#f1e7d3' }, { n: '黑羊', sw: '#565563' }, { n: '焦糖羊', sw: '#d2b08c' }] },
@@ -1102,8 +1108,8 @@
   const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
   const partOf = k => CLOTH[k].part || (PART.low.includes(k) ? 'low' : PART.set.includes(k) ? 'set' : 'up');
   // 店裡分男生款、女生款（2026-12-24 使用者同意；名單是服裝設計師給的）：沒列的是都可以。只影響店裡怎麼分類，買和穿都不限制。同一件兩種穿法可以分別標（ways，空字串是都可以）
-  const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9 man1 man2 man3 man4 man5 man6 su7 su8 su9 su10 aw7 aw9 aw10'.split(' '),
-    f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 su1 su2 su3 su4 su5 su6 aw1 aw2 aw3 pin1 pin2 ear3'.split(' '),
+  const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9 man1 man2 man3 man4 man5 man6 su7 su8 su9 su10 aw7 aw9 aw10 aw8 aw11 aw12'.split(' '),
+    f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 su1 su2 su3 su4 su5 su6 aw1 aw2 aw3 aw4 aw5 aw6 pin1 pin2 ear3'.split(' '),
     ways: { idol3: ['', 'f'], idol7: ['', 'f'] } };
   const sxOf = (k, way) => way != null && SX.ways[k] ? SX.ways[k][way] || '' : SX.m.includes(k) ? 'm' : SX.f.includes(k) ? 'f' : '';   // 'm'、'f'、''（都可以）
   // 外表全部免費。髮型、髮色、膚色、瞳色跟 xiaodao-avatar.js 的 HS、HAIRS、SKINS、IRIS、EYES 一樣；hair、skin 存的是第幾個，以後只能往後加、不能插隊。第一個不是預設，預設在 def
