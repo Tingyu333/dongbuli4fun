@@ -6342,7 +6342,7 @@
         break;
       }
       case 'gm1': case 'gm2': case 'gm3': case 'gm4': case 'gm5': case 'gm6': case 'gm7': case 'gm8': case 'gm9': case 'gm10': case 'gm12': case 'gm13': case 'gm14': {   // 柑仔店（2026-12-26）：畫法在上面的 HM
-        let at = null; const hz = { gm1: 24, gm2: 24, gm3: 39, gm4: 28, gm5: 28, gm6: 38, gm7: 35, gm8: 10, gm9: 41, gm10: 20, gm12: 44, gm13: 36, gm14: 15 }[k], up = k === 'gm12' ? 26 : 0;
+        let at = null; const hz = { gm1: 24, gm2: 24, gm3: 39, gm4: 28, gm5: 28, gm6: 38, gm7: 35, gm8: 9, gm9: 41, gm10: 20, gm12: 44, gm13: 36, gm14: 13 }[k], up = k === 'gm12' ? 26 : 0;
         parts.push({ t: 'fn', u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: up, z1: hz, u: W / 2, v: H / 2, z: 0, hit: up ? P => hitR(.04, .2, W - .04, H - .2, 18)((u, v, z) => P(u, v, z + up)) : hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit === 2) { x.fillStyle = col; x.fillRect(ox + a, oy + b, 1, 1); } else if (lit) litDot(x, ox + a, oy + b, col); }); const g = { gm3: [[.5, 1.3, 14, 22, .26]], gm12: [[1, .5, 29, 26, .34], [1, .5, 0, 34, .24, 1]] }[k]; if (g) g.forEach(([u, v, z, r, al, fl]) => { const [a, b] = at(u, v, z); glowOn(x, a, b, r, '226,240,255', al, fl); }); } });
         // 櫃台、紙箱靠鏡頭那面：再疊一次，站在後面的人、睡在裡面的貓才擋得到
         if (k === 'gm1') parts.push({ t: 'fn', u0: .02, v0: 1.04, u1: 2.98, v1: 1.96, z0: 0, z1: 15, u: 1.5, v: 1, z: 0, draw: (x, a, b2, n2, P) => gmOver(x, P, k, c) });
