@@ -5894,6 +5894,9 @@ function cloth2Allowed(lineId) { return CLOTH2_OPEN || visitTesters().indexOf(pl
 // 小人「照鏡子」（2026-12-24，規則 LOOK、MIRROR_KEYS：動作 me、looksave、lookname、lookdel，42 款新衣服，25 樣配件 buya、sella）：還沒開放，只有 VISIT_TESTERS 名單的人能用、買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 MIRROR_ON 晚一點再改（後端先上）
 var MIRROR_OPEN = false;
 function mirrorAllowed(lineId) { return MIRROR_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
+// 春夏衣服（2026-12-26，規則 MIRROR_CLOTH 裡帶 summer: 1）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true（照鏡子要先開），網頁 xiaodao.html 的 SUMMER_ON 晚一點再改
+var SUMMER_OPEN = false;
+function summerAllowed(lineId) { return SUMMER_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 // 情人節系列（2026-12-25，規則裡 season: 'valentine' 的 21 件家具、2 款地板、2 款壁紙，每年 2/1～2/20）：還沒開放，只有 VISIT_TESTERS 名單的人在檔期內買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 VALENTINE_ON 一起改。已經買了的照常擺
 var VALENTINE_OPEN = false;
 function valentineAllowed(lineId) { return VALENTINE_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
@@ -5996,7 +5999,7 @@ function islandAct(input) {
     R.shutSeason('valentine', !valentineAllowed(g.lineId));   // 情人節還沒開放：買不到（檔期另外看 seasonOpen）
     { var ptShut = petsAllowed(g.lineId) ? 0 : 1; R.PET.closed = ptShut; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].petgear) R.FURN[k].closed = ptShut; }); }   // 寵物、寵物用品（2026-12-26）同一個開關
     { var c2Shut = !cloth2Allowed(g.lineId); R.CLOTH_KEYS.forEach(function (k) { if (R.CLOTH[k].cloth2) R.CLOTH[k].closed = c2Shut; }); }
-    { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = mirShut; }); }
+    { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; var suShut = mirShut || !summerAllowed(g.lineId) ? 1 : 0; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = R.CLOTH[k].summer ? suShut : mirShut; }); }   // 春夏衣服：照鏡子開了、SUMMER_OPEN 也開了才買得到
     { var s3Shut = visitTesters().indexOf(playerKey(g.lineId)) < 0; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].set3) R.FURN[k].closed = s3Shut; R.FURN[k].colors.forEach(function (cc) { if (cc.set3) cc.closed = s3Shut; }); }); }   // 還沒上線的成套家具（rules 裡還有 set3: 1 的）：只有試玩名單買得到（2026-12-15）；上線的那件把 set3 拿掉   // 雇員還沒開放：規則的 furnInfo 回「還沒開賣」（已經買的照常擺、賣）   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
     var results = [], stop = -1, err = '', got = 0, spentNow = 0, logs = [];   // logs：小島帳本（2026-12-08）這次要記的列，最後一次寫進 IslandLog
     for (var i = 0; i < acts.length; i++) {
@@ -6451,7 +6454,7 @@ var CARD_DESIGNS = ['night27', 'sunrise', 'boat', 'temple', 'julie', 'fireworks'
 // 節慶款 10 張（2026-12-26，網頁 assets/xiaodao-card.js 的 MORE，代號兩邊要一樣）：還沒開放，關著的時候一律不收。使用者說「上線」改 true（先部署後端），網頁 xiaodao.html 的 CARDS2_ON 再改。
 // 只有那個節日前後可以寄（規則檔 XiaodaoRules.gs 的 CARD_DAYS，生日一直都可以）；收到的不受影響
 var CARDS2_OPEN = false;
-var CARDS2_DESIGNS = ['cny', 'yuanxiao', 'solo', 'sakura', 'dragon', 'typhoon', 'moon', 'xmas', 'nye', 'birthday'];
+var CARDS2_DESIGNS = ['cny', 'yuanxiao', 'solo', 'sakura', 'dragon', 'rain', 'moon', 'xmas', 'nye', 'birthday'];
 var CARD_MSG_MAX = 60, CARD_PER_DAY = 10, CARD_BOX_MAX = 60, CARD_ADMIN_LIST = 100;
 function cardsSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Postcards');
