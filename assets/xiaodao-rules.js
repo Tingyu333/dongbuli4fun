@@ -992,6 +992,8 @@
     man1: 32000, man2: 9000, man3: 42000, man4: 7000, man5: 9000, man6: 8000,
     // 春夏（2026-12-26，另外一個開關 SUMMER_OPEN）
     su1: 9000, su2: 7000, su3: 22000, su4: 9000, su5: 20000, su6: 8000, su7: 8000, su8: 7000, su9: 9000, su10: 22000,
+    // 秋冬（2026-12-26，另外一個開關 WINTER_OPEN）
+    aw1: 24000, aw2: 8000, aw3: 21000, aw7: 23000, aw9: 8000, aw10: 25000,
     // 新年 4 套
     ny1: 38000, ny2: 26800, ny3: 9800, ny4: 4800,
     // 配件 25 樣：脖子、包包、手上／帽子、髮飾、眼鏡、耳環（頭上 16 樣使用者 2026-12-24 定案，其他是建議價）
@@ -1049,6 +1051,13 @@
     su8: { name: '無袖針織配寬褲', cat: '平常出門', tier: '高級', summer: 1, note: '出門的時候很涼，回家數了一下，五個蚊子包', shape: 'suit', colors: [{ n: '米白配黑', sw: '#f3f0e8' }, { n: '深藍配淺灰', sw: '#3f5284' }, { n: '磚橘配卡其', sw: '#c2623c' }] },
     su9: { name: '網紗長袖配高腰褲', cat: '平常出門', tier: '高級', summer: 1, note: '洞很多，穿的時候手指會走錯路', shape: 'suit', colors: [{ n: '黑網紗配銀灰', sw: '#474b58' }, { n: '酒紅網紗配黑', sw: '#a83250' }, { n: '寶藍網紗配米白', sw: '#3f62c0' }] },
     su10: { name: '皮背心配工裝褲', cat: '上台、上鏡頭', tier: '豪華', summer: 1, note: '皮還很硬，坐下來會發出開門的聲音', shape: 'suit', colors: [{ n: '黑皮配軍綠褲', sw: '#474b58' }, { n: '棕皮配沙色褲', sw: '#6e3d26' }, { n: '酒紅皮配黑褲', sw: '#8a2f3c' }] },
+    // 秋冬 12 套（2026-12-26，先存著）：winter 還沒開放，跟照鏡子、春夏分開擋（WINTER_ON、WINTER_OPEN）
+    aw1: { name: '毛毛短外套配緞面長裙', cat: '有人請吃飯', tier: '豪華', winter: 1, note: '毛是假的，靜電是真的', shape: 'dress', colors: [{ n: '黑毛配酒紅', sw: '#a82a44' }, { n: '焦糖毛配墨綠', sw: '#1f6b56' }, { n: '霧藍毛配深藍', sw: '#b7c6de' }] },
+    aw2: { name: '露背羅紋針織洋裝', cat: '平常出門', tier: '高級', winter: 1, note: '前面保暖，後面通風', shape: 'dress', colors: [{ n: '磚紅', sw: '#b0402e' }, { n: '孔雀藍', sw: '#1f6f80' }, { n: '葡萄紫', sw: '#5f4c7c' }] },
+    aw3: { name: '短斗篷配皮短褲長靴', cat: '平常出門', tier: '豪華', winter: 1, note: '手收在裡面，要付錢的時候才拿出來', shape: 'suit', colors: [{ n: '奶白配黑', sw: '#f6f3ec' }, { n: '暖紅配黑', sw: '#b8352f' }, { n: '墨綠配咖啡', sw: '#2f5a4a' }] },
+    aw7: { name: '大毛領飛行外套', cat: '平常出門', tier: '豪華', winter: 1, note: '領子立起來，左右都要轉身才看得到', shape: 'suit', colors: [{ n: '黑皮配白毛', sw: '#454955' }, { n: '棕皮配丹寧', sw: '#6a3f2a' }, { n: '墨綠皮配棕毛', sw: '#41604c' }] },
+    aw9: { name: '深 V 毛衣配皮褲', cat: '平常出門', tier: '高級', winter: 1, note: 'V 領開到這裡，風也開到這裡', shape: 'suit', colors: [{ n: '白配黑皮', sw: '#f4f1ea' }, { n: '鈷藍配黑皮', sw: '#3858b4' }, { n: '炭灰配酒紅皮', sw: '#50545f' }] },
+    aw10: { name: '大衣披著不穿', cat: '有人請吃飯', tier: '豪華', winter: 1, note: '袖子有兩隻，今天都沒有上班', shape: 'suit', colors: [{ n: '深駝配黑', sw: '#94602e' }, { n: '黑配白', sw: '#454955' }, { n: '酒紅配灰', sw: '#7c2838' }] },
     ny1: { name: '尾牙主持人西裝', cat: '逢年過節', tier: '豪華', note: '講了三個小時，自己一個獎都沒抽到', shape: 'suit', colors: [{ n: '朱紅', sw: '#a8323a' }, { n: '墨綠', sw: '#2f6a58' }, { n: '寶藍', sw: '#3f55a0' }] },
     ny2: { name: '織金馬面裙', cat: '逢年過節', tier: '豪華', note: '裙子很大，旁邊那個位子也算我的', shape: 'dress', colors: [{ n: '米白配朱紅', sw: '#b8362a' }, { n: '杏色配墨綠', sw: '#2f6a58' }, { n: '酒紅配黑', sw: '#a03a48' }] },
     ny3: { name: '捲毛羊外套', cat: '逢年過節', tier: '高級', note: '穿去朋友家坐一下，大家數著數著就睡著了', shape: 'suit', colors: [{ n: '白羊', sw: '#f1e7d3' }, { n: '黑羊', sw: '#565563' }, { n: '焦糖羊', sw: '#d2b08c' }] },
@@ -1056,7 +1065,7 @@
   };
   const MIRROR_KEYS = Object.keys(MIRROR_CLOTH); MIRROR_KEYS.forEach(k => { CLOTH[k] = Object.assign({ mirror: 1, part: 'set', closed: 1, price: MIRROR_PRICE[k] }, MIRROR_CLOTH[k]); CLOTH[k].colors.forEach(c => { if (!c.d) { c.d = [475, 145, 24, 28]; c.noIco = 1; } }); });
   // ---------- 配件（2026-12-24）：圍巾、包包、手上的、帽子、髮飾、眼鏡、耳環，一格戴一樣 ----------
-  // 名字、說明、顏色跟小人檔的 BODY_ACC、ACC 一樣（mirror_test.mjs 會比）；價錢在上面 MIRROR_PRICE。沒開放看 LOOK.closed，不另外開關
+  // 名字、說明、顏色跟小人檔的 BODY_ACC、ACC 一樣（mirror_test.mjs 會比）；價錢在上面 MIRROR_PRICE。沒開放看 LOOK.closed；秋冬的再多看一個 closed（winter: 1，跟秋冬衣服同一個開關）
   // 買一次就有：一個顏色算一件，有了不能再買；賣回一半；算進身價（衣服那一類）；不放衣櫃、不佔衣服 300 件
   // 存檔：買過的只有一筆 { id: 'accs', key: 'accs', own: ['hat1.0', 'sc1.2'] }（代號.第幾色，照買的順序）；戴著的在 me.acc、掛起來的在 mylook.acc：{ neck: ['sc1', 2], hat: ['hat1', 0] }，沒戴就不寫，整個沒戴連 acc 都沒有。
   //   hat: ['off'] 是把衣服附的帽子拿下來，不用買。帽子和髮飾可以都記著，畫的時候帽子優先
@@ -1087,14 +1096,14 @@
     ear3: { slot: 'ear', name: '垂墜耳環', tier: '高級', note: '晃得比心情還厲害', colors: [{ n: '金配綠', sw: '#3f8a6a' }, { n: '銀配藍', sw: '#4a78c0' }, { n: '金配酒紅', sw: '#a83a4c' }] },
     ear4: { slot: 'ear', name: '鑽石耳釘', tier: '豪華', note: '鑽石看得到，存款看不到了', colors: [{ n: '白鑽', sw: '#dff0fa' }, { n: '黃鑽', sw: '#f6dc7a' }] },
   };
-  const ACC_KEYS = Object.keys(ACC); ACC_KEYS.forEach(k => { ACC[k].price = MIRROR_PRICE[k]; });
+  const ACC_KEYS = Object.keys(ACC); ACC_KEYS.forEach(k => { ACC[k].price = MIRROR_PRICE[k]; if (ACC[k].winter) ACC[k].closed = 1; });   // 秋冬的（winter: 1）一開始是關的，網頁 WINTER_ON、後端 winterAllowed 才打開；買過的照常戴、照常賣
   // 每件衣服穿在哪裡：上身、下身、整套（沒寫到的都是上身）
   const PART = { low: ['bottom1', 'bottom2', 'bottom3', 'bottom4', 'cnyc5'], set: ['dress1', 'dress2', 'dress3', 'cnyc2', 'xmasc2', 'xmasc3', 'home1', 'home2', 'home4', 'home5', 'plush1', 'plush2', 'plush3', 'plush4', 'plush5', 'plush6'] };
   const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
   const partOf = k => CLOTH[k].part || (PART.low.includes(k) ? 'low' : PART.set.includes(k) ? 'set' : 'up');
   // 店裡分男生款、女生款（2026-12-24 使用者同意；名單是服裝設計師給的）：沒列的是都可以。只影響店裡怎麼分類，買和穿都不限制。同一件兩種穿法可以分別標（ways，空字串是都可以）
-  const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9 man1 man2 man3 man4 man5 man6 su7 su8 su9 su10'.split(' '),
-    f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 su1 su2 su3 su4 su5 su6 pin1 pin2 ear3'.split(' '),
+  const SX = { m: 'home4 cool3 cool2 bold7 cool1 cool4 bold3 bold5 bold9 man1 man2 man3 man4 man5 man6 su7 su8 su9 su10 aw7 aw9 aw10'.split(' '),
+    f: 'bottom3 dress1 dress2 cnyc2 home5 fit1 fit6 bold6 fit7 fit5 fit2 bold1 fit4 bold4 fit3 fit8 bold2 fit10 bold8 fit9 ny2 su1 su2 su3 su4 su5 su6 aw1 aw2 aw3 pin1 pin2 ear3'.split(' '),
     ways: { idol3: ['', 'f'], idol7: ['', 'f'] } };
   const sxOf = (k, way) => way != null && SX.ways[k] ? SX.ways[k][way] || '' : SX.m.includes(k) ? 'm' : SX.f.includes(k) ? 'f' : '';   // 'm'、'f'、''（都可以）
   // 外表全部免費。髮型、髮色、膚色、瞳色跟 xiaodao-avatar.js 的 HS、HAIRS、SKINS、IRIS、EYES 一樣；hair、skin 存的是第幾個，以後只能往後加、不能插隊。第一個不是預設，預設在 def
@@ -2005,7 +2014,7 @@
     }
     if (act.t === 'buya' || act.t === 'sella') {   // 買配件、賣配件 { t, k, c }（2026-12-24）：買了不會自動戴上，網頁接著送 me
       const k = String(act.k || ''), c = act.c, sell = act.t === 'sella'; if (LOOK.closed && !sell) return { ok: false, err: '鏡子還沒開放' };
-      if (!own(ACC, k)) return { ok: false, err: '沒有這個配件' }; const f = ACC[k]; if (!(Number.isInteger(c) && f.colors[c])) return { ok: false, err: '沒有這個顏色' };
+      if (!own(ACC, k)) return { ok: false, err: '沒有這個配件' }; const f = ACC[k]; if (!(Number.isInteger(c) && f.colors[c])) return { ok: false, err: '沒有這個顏色' }; if (f.closed && !sell) return { ok: false, err: '還沒開賣' };
       const id = k + '.' + c, has = hasAcc(s, k, c); let t = s.items.find(q => q.key === 'accs');
       if (sell) { if (!has) return { ok: false, err: '你還沒有這個配件' }; t.own = t.own.filter(q => q !== id); if (!t.own.length) s.items = s.items.filter(q => q !== t); return { ok: true, cost: -accSell(k), state: s }; }   // 正戴著的由 fixWear() 拿下來
       if (has) return { ok: false, err: '這個已經有了' }; if (!(money >= f.price)) return { ok: false, err: '錢包不夠' };
