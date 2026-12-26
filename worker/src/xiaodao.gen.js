@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：dab43ba18d（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = 'dab43ba18d';
+// 版本：36dc224ba4（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '36dc224ba4';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -739,6 +739,20 @@ var XIAODAO_RULES_VER = 'dab43ba18d';
     weiya14: { name: '散場的外套堆', cat: '尾牙', season: 'weiya', tier: '平價', note: '你的那件永遠在最下面。有沒有拿錯，到家摸口袋就知道', w: 2, h: 1, kind: 'four', price: 700, colors: [{ n: '黑', sw: '#565c66' },{ n: '深藍', sw: '#4a6290' },{ n: '卡其', sw: '#b89f74' }] },
     weiya15: { name: '刈包蒸籠', cat: '尾牙', season: 'weiya', tier: '平價', note: '尾牙一定要吃。花生粉掉了一桌，每個人都說不是自己', w: 1, h: 1, kind: 'four', price: 480, colors: [{ n: '原木桌', sw: '#b98555' },{ n: '紅桌', sw: '#cf4440' },{ n: '綠桌', sw: '#6a9c78' }] },
     weiya16: { name: '簽到桌', cat: '尾牙', season: 'weiya', tier: '平價', note: '簽名簿第一頁很整齊。第二頁開始，看不出誰是誰', w: 2, h: 1, kind: 'four', price: 1200, colors: [{ n: '紅桌布', sw: '#d2413a' },{ n: '粉紅桌布', sw: '#ea9aa8' },{ n: '金黃桌布', sw: '#e6b84a' }] },
+    // 寵物用品（2026-12-26，還沒開放）：petgear: 1，開關跟寵物同一個（網頁 PETS_ON、後端 PETS_OPEN）；畫法 assets/xiaodao-petgear.js
+    pg1: { name: '貓窩', cat: '寵物', petgear: 1, tier: '平價', note: '圓圓一圈，後面兩隻耳朵。貓聞了一個禮拜，今天終於躺進去，明天又不認識它了', w: 1, h: 1, kind: 'four', price: 900, colors: [{ n: '奶油', sw: '#e6dac2' },{ n: '灰藍', sw: '#8a9db5' },{ n: '豆沙', sw: '#c08a80' }] },
+    pg2: { name: '狗窩', cat: '寵物', petgear: 1, tier: '平價', note: '靠枕是一根大骨頭。一天睡十四個小時，起床第一件事是換邊睡', w: 2, h: 1, kind: 'four', price: 1600, colors: [{ n: '駝色', sw: '#b98a5e' },{ n: '灰藍', sw: '#7f93ab' },{ n: '苔綠', sw: '#8a9a6c' }] },
+    pg3: { name: '飯碗組', cat: '寵物', petgear: 1, tier: '平價', note: '一碗吃飯、一碗喝水。六點開飯，五點就有人坐在碗前面提醒你', w: 1, h: 1, kind: 'four', price: 600, colors: [{ n: '白瓷', sw: '#efe9df' },{ n: '朱紅', sw: '#c0503f' },{ n: '湖綠', sw: '#7aa79a' }] },
+    pg4: { name: '自動飲水器', cat: '寵物', petgear: 1, tier: '平價', note: '水一直在流，晚上一顆小藍燈。花了錢，牠還是比較喜歡你杯子裡的', w: 1, h: 1, kind: 'four', price: 1200, colors: [{ n: '白', sw: '#ece6da' },{ n: '薄荷', sw: '#93bfae' },{ n: '粉紅', sw: '#dba6a6' }] },
+    pg5: { name: '貓砂屋', cat: '寵物', petgear: 1, tier: '高級', note: '門簾會自己關上。挖的聲音很大，出來的時候走得很快，請當作沒看到', w: 1, h: 1, kind: 'four', price: 2400, colors: [{ n: '米白', sw: '#efe6d6' },{ n: '灰藍', sw: '#8a9db5' },{ n: '豆沙', sw: '#c08a80' }] },
+    pg6: { name: '貓抓柱', cat: '寵物', petgear: 1, tier: '平價', note: '麻繩繞到頂。專門買來保護沙發的，貓也知道，所以兩邊都抓', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '奶油', sw: '#e0d3ba' },{ n: '灰', sw: '#9a958e' },{ n: '苔綠', sw: '#8a9a6c' }] },
+    pg7: { name: '紙箱', cat: '寵物', petgear: 1, tier: '平價', note: '裝貓跳台來的那個箱子。貓跳台放客廳，貓在這裡', w: 1, h: 1, kind: 'four', price: 200, colors: [{ n: '牛皮', sw: '#c49a6a' },{ n: '白紙箱', sw: '#ece4d4' },{ n: '水果箱', sw: '#8aa36a' }] },
+    pg8: { name: '兔子圍欄和牧草架', cat: '寵物', petgear: 1, tier: '高級', note: '牧草、水、墊子都有，門一直開著。牠出去逛一圈，還是準時回來吃飯', w: 2, h: 2, kind: 'four', price: 2600, colors: [{ n: '原木', sw: '#c9a072' },{ n: '白', sw: '#efe9df' },{ n: '胡桃木', sw: '#8a5f3e' }] },
+    pg9: { name: '寵物推車', cat: '寵物', petgear: 1, tier: '高級', note: '有遮陽棚、有杯架。出門是為了讓牠走路，最後是你在走路', w: 2, h: 1, kind: 'four', price: 3800, colors: [{ n: '酒紅', sw: '#9a4a48' },{ n: '墨綠', sw: '#5f8070' },{ n: '奶油', sw: '#e6dac2' }] },
+    pg10: { name: '玩具籃', cat: '寵物', petgear: 1, tier: '平價', note: '球、布老鼠、骨頭。收好要五分鐘，全部倒出來要三秒', w: 1, h: 1, kind: 'one', price: 500, colors: [{ n: '藤編', sw: '#c9a46a' },{ n: '白', sw: '#e9e1d2' },{ n: '深褐', sw: '#8a6244' }] },
+    pg11: { name: '寵物照片牆', cat: '寵物', petgear: 1, tier: '平價', note: '掛牆・手機裡還有四千張，先掛這六張', w: 3, h: 0, kind: 'pic', price: 1600, colors: [{ n: '原木框', sw: '#b98a58' },{ n: '白框', sw: '#e9e1d2' },{ n: '胡桃木框', sw: '#6a4c38' }] },
+    pg12: { name: '牆上貓走道', cat: '寵物', petgear: 1, tier: '高級', note: '掛牆・三層木板，貓專用道。人家在上面走，看你在下面找眼鏡', w: 3, h: 0, kind: 'pic', price: 3200, colors: [{ n: '原木配灰綠', sw: '#b98a58' },{ n: '白配豆沙', sw: '#e9e1d2' },{ n: '胡桃木配芥黃', sw: '#6a4c38' }] },
+    pg13: { name: '曬太陽的小墊子', cat: '寵物', petgear: 1, tier: '平價', note: '地板層・太陽移到哪，墊子就要跟著搬到哪，搬的人是你', w: 2, h: 1, kind: 'rug', price: 400, colors: [{ n: '米黃', sw: '#e2c98e' },{ n: '灰藍', sw: '#8a9db5' },{ n: '豆沙', sw: '#c08a80' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
