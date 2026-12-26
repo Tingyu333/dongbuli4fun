@@ -125,6 +125,9 @@
         .mebtn[hidden], .mel[hidden] { display: none; } .mebtn img { flex: none; width: 50px; height: 50px; object-fit: none; object-position: 50% 0; image-rendering: pixelated; pointer-events: none; } .mebtn.no { background: linear-gradient(#cfdce0, #b4c6cc); overflow: visible; } html.night .mebtn { background: #4a4660; } html.night .mebtn.no { background: linear-gradient(#5b6680, #454e68); }
         .glare { position: absolute; inset: 0; background: linear-gradient(114deg, transparent 30%, rgba(255, 255, 255, .5) 30%, rgba(255, 255, 255, .5) 46%, transparent 46%); pointer-events: none; } .mebtn.dot::after { content: ''; position: absolute; right: -8px; top: -8px; width: 14px; height: 14px; border-radius: 50%; background: #b33a2f; border: 2px solid #2c241e; box-sizing: border-box; }
         .mel { position: absolute; left: 7px; top: 67px; z-index: 2; width: 62px; text-align: center; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; line-height: 17px; border-radius: 3px; background: rgba(44, 36, 30, .82); color: #efe4cf; cursor: pointer; }
+        /* 合照的小相機：鏡子下面；朋友家沒有鏡子，放在鏡子的位置 */
+        .cambtn { position: absolute; left: 12px; top: 92px; z-index: 2; width: 52px; padding: 5px 0 3px; border: 1px solid rgba(239, 228, 207, .38); border-radius: 8px; background: rgba(44, 36, 30, .82); color: #efe4cf; font: 11px/16px 'Noto Sans TC', sans-serif; text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+        .cambtn svg { display: block; width: 30px; height: 24px; margin: 0 auto 2px; } .cambtn.top { top: 8px; } .cambtn[hidden] { display: none; }
         .menote { position: absolute; left: 80px; top: 16px; z-index: 2; margin: 0; max-width: calc(100% - 134px); padding: 8px 13px; background: rgb(var(--wabi-card)); color: rgb(var(--wabi-dark)); border: 1px solid rgb(var(--wabi-sub)); font: 13.5px/1.7 'Noto Serif TC', serif; letter-spacing: .04em; transform: rotate(-1.5deg); pointer-events: none; } .menote span { display: inline-block; }
         .dbtns { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; }   /* 信箱先藏起來（2026-12-01 使用者：先做小日記），回來時改回 1fr 1fr 1.3fr */
         #door { position: relative; }
@@ -997,6 +1000,7 @@
         window.XIAODAO_ANIMFIX = PREVIEW || BETA;   // 魚缸的魚、櫻花、金招財貓又會動（2026-12-25）：還沒上線，使用者說「上線」改 true
         window.XIAODAO_BEDFIX = PREVIEW || BETA;   // 床頭靠鏡頭時被子不會被白床墊蓋住（2026-12-24，六種床）：還沒上線，使用者說「上線」改 true
         const MIRROR_ON = (PREVIEW || BETA) && !!X.LOOK;   // 小人「照鏡子」（2026-12-24，規則 LOOK、MIRROR_KEYS，畫面 assets/xiaodao-mirror.js）：還沒上線，只有試玩看得到。後端 Code.gs 的 MIRROR_OPEN 要先開、確定部署好了，這裡再改 `!!X.LOOK`
+        let photoOn = false;   // 正在拍合照
         let mirOn = false, mirQuiet = false, mirDirty = false, mirT = 0, mirBad = false, mirP = null;   // 鏡子開著沒、鏡子裡按的（不跳原本的紙條、不重畫房間）、關掉以後要不要重畫、換樣子停手 0.8 秒才送、連不到後端
         if (X.LOOK) { X.LOOK.closed = MIRROR_ON ? 0 : 1; X.MIRROR_KEYS.forEach(k => { X.CLOTH[k].closed = MIRROR_ON ? 0 : 1; }); }
         const SET3_ON = PREVIEW || BETA;   // 2026-12-14 補成套的家具（rules 裡 set3: 1）：還沒上線的只有試玩看得到。一件一件上線：把那件的 set3 拿掉，跑 rules_to_gas.sh 和 worker 的 gen_rules.mjs（後端 Code.gs 也會擋 set3）。2026-12-15 浣熊大王、雲朵、北歐、中式（字畫橫幅除外）25 件上線
@@ -1008,6 +1012,7 @@
         const VISIT_OPEN = true;   // 2026-12-07 10:51 使用者說「上線」；要下架三個一起改回 false（rank.html、Code.gs）
         const VISIT_ON = VISIT_OPEN || PREVIEW || BETA;
         const VISITME_ON = MIRROR_ON && VISIT_ON;   // 去朋友家作客看得到自己的小人（2026-12-25）：還沒上線，跟著照鏡子只有試玩看得到；要單獨關掉改 false
+        const PHOTO_ON = PREVIEW && MIRROR_ON;   // 合照（2026-12-26，assets/xiaodao-photo.js、姿勢 xiaodao-pose.js）：還沒上線，只有試玩看得到。照片只存在玩家手機，不改規則、不改後端；要開放改成 `MIRROR_ON`
         const STEAL_OPEN = true;    // 前夫的備份鑰匙：2026-12-07 15:44 使用者說「上線」；要下架跟後端 Code.gs 的 STEAL_OPEN 一起改 false。
         const STEAL_ON = STEAL_OPEN || PREVIEW || BETA;
         const STEAL_Q = location.search;   // 試玩用的 ?stealempty（金庫空的）、?nokey（沒鑰匙）：作客時網址會被換掉，先記下來
@@ -1661,7 +1666,7 @@
             //   雪花畫布最多 2 倍解析度（量過：3 倍的話家門口的主執行緒忙一倍，看起來沒差）
             const snowL = {}, snowVis = { view: true, dStage: true }; let dsT = 0, dsR = 0, dsN = 0, snowIO = null;
             const snowing = () => { const N = nature(); return !!N && N.weather === 'snow' && !calm; };
-            const covered = () => !!document.querySelector('.sheet.on, .rdim, .up:not([hidden]), .vmodal:not([hidden]), .gfx:not([hidden]), .stealfx:not([hidden]), #mirror');
+            const covered = () => !!document.querySelector('.sheet.on, .rdim, .up:not([hidden]), .vmodal:not([hidden]), .gfx:not([hidden]), .stealfx:not([hidden]), #mirror, #photo');
             function snowLayer(k, under) {   // k：'isle' 島、'door' 家門口；under：蓋在哪張畫布上面
                 if (!snowing()) { if (snowL[k]) { if (snowL[k].fx.off) snowL[k].fx.off(); snowL[k].el.remove(); snowL[k] = null; } return null; }
                 if (!snowL[k]) {
@@ -2752,14 +2757,14 @@
             const faceOf = (w, mood) => w.me ? XiaodaoMe.face(w.who, w.bed ? XiaodaoMe.sleepWear(w.items, w.wear) : w.wear, w.bed ? 'close' : mood) : XiaodaoStaff.portrait(w.key, w.c, 1, mood);   // 自己的小人睡著：閉著眼、穿睡衣
             function koiStop() { clearTimeout(koiT); cancelAnimationFrame(koiR); koiT = koiR = 0; }
             function koiNext() { koiT = setTimeout(() => { koiT = 0; koiR = requestAnimationFrame(koiFrame); }, roomStaff && roomOn ? 90 : 120); }
-            function koiFrame(now) { koiR = 0; if (document.hidden || mirOn) return; let any = false;
+            function koiFrame(now) { koiR = 0; if (document.hidden || mirOn || photoOn) return; let any = false;
                 if (roomStaff && roomOn && koiVis.rcv) { const cx = rcv.getContext('2d'); roomStaff.frame(cx, now / 1000, roomKoi ? () => RI.koiFrame(roomKoi, cx, now / 1000) : null); any = true;
                     const hi = (roomStaff.pets || []).find(w => w.bubble && !w.said); if (hi) { hi.said = true; petBubble(hi, VISIT ? '你是誰！沒關係！歡迎！' : hi.bubble); }   // 黃狗跑到門口打招呼
                     const mw = (roomStaff.me || []).find(w => !w.said); if (mw && !bubW) { mw.said = true; staffBubble(mw, meName(mw), XiaodaoMe.wrap(mw.bubble)); } }   // 朋友來作客：島主的小人揮手的時候講一句
                 else if (roomKoi && roomOn && koiVis.rcv) { RI.koiFrame(roomKoi, rcv.getContext('2d'), now / 1000); any = true; }
                 if (doorKoi && doorOn && koiVis.dcv) { XiaodaoDoor.koiFrame(doorKoi, $('dcv').getContext('2d'), now / 1000); any = true; }
                 if (any) koiNext(); }
-            function koiStart() { koiStop(); if (!document.hidden && !mirOn && (((roomKoi || roomStaff) && roomOn && koiVis.rcv) || (doorKoi && doorOn && koiVis.dcv))) koiR = requestAnimationFrame(koiFrame); }
+            function koiStart() { koiStop(); if (!document.hidden && !mirOn && !photoOn && (((roomKoi || roomStaff) && roomOn && koiVis.rcv) || (doorKoi && doorOn && koiVis.dcv))) koiR = requestAnimationFrame(koiFrame); }
             if (window.IntersectionObserver) ['rcv', 'dcv'].forEach(id => new IntersectionObserver(es => { koiVis[id] = es[es.length - 1].isIntersecting; koiStart(); }).observe($(id)));
             document.addEventListener('visibilitychange', () => { if (document.hidden) koiStop(); else koiStart(); });
             function closeDoor() { doorKoi = null; koiStop(); doorOn = false; $('door').hidden = true; $('view').hidden = false; setTabs(true); size(); fit(); nextFrame(); }
@@ -2818,7 +2823,7 @@
                 if (NATURE_ON) placeDoorSnow();
                 if (NATURE2_ON) { placeDoorWx(o); placeDoorCrit(o); }
                 if (NEWYEAR_ON) placeBang(o);
-                if (MIRROR_ON) mirBtn($('dStage'), true);
+                if (MIRROR_ON) mirBtn($('dStage'), true); if (PHOTO_ON) camBtn($('dStage'), true);
                 placeFlag(o, pop);   // 小旗子的旗面（明信片）：有新信／作客寄出了才有
                 placeSteps(o);   // 前夫的備份鑰匙：腳印畫布
                 hostBookUI();
@@ -2863,6 +2868,20 @@
                 el.hidden = box.querySelector('.mel').hidden = false; const html = pic ? `<img alt="" src="${pic}">` : '<i class="glare"></i>'; if (el.innerHTML !== html) el.innerHTML = html; el.classList.toggle('no', !pic); el.classList.toggle('dot', !has);
                 let seen = has; try { seen = seen || !!localStorage.getItem(MIR_HINT); } catch (e) { } const n0 = box.querySelector('.menote'); if (has && n0) n0.remove();
                 if (!seen && !n0) { try { localStorage.setItem(MIR_HINT, '1'); } catch (e) { } const n = document.createElement('p'); n.className = 'menote'; n.innerHTML = '<span>鏡子裡還沒有人，</span><span>去照一下</span>'; box.appendChild(n); setTimeout(() => n.remove(), 8000); }
+            }
+            // ----- 合照（2026-12-26，開關 PHOTO_ON）：屋裡（斜看）、家門口、朋友家都有一顆小相機；畫面在 assets/xiaodao-photo.js。不存檔、不送後端 -----
+            function camBtn(box, on) { let b = box.querySelector('.cambtn'); if (!b) { if (!on) return; b = document.createElement('button'); b.type = 'button'; b.className = 'cambtn'; b.setAttribute('aria-label', '拍合照'); b.innerHTML = '<svg viewBox="0 0 15 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#4a4f58" d="M1 3h13v8H1zM4 1h5v2H4z"/><path fill="#6d747f" d="M1 3h13v1H1zM4 1h5v1H4z"/><path fill="#efe4cf" d="M5 5h5v1h1v3h-1v1H5V9H4V6h1z"/><path fill="#5a94bc" d="M6 6h3v3H6z"/><path fill="#d6f0fa" d="M6 6h1v1H6z"/><path fill="#b33a2f" d="M11 1h2v1h-2z"/></svg>合照'; b.onclick = openPhoto; box.appendChild(b); } b.hidden = !on; b.classList.toggle('top', !!VISIT); }
+            const loadPhoto = async who => { if (who) { if (!window.XiaodaoAvatar) await mirJs('xiaodao-avatar'); if (!window.XiaodaoMe) await mirJs('xiaodao-me'); if (!window.XiaodaoPose) await mirJs('xiaodao-pose'); } if (!window.XiaodaoPhoto) await mirJs('xiaodao-photo'); };
+            async function openPhoto() {
+                if (!PHOTO_ON || photoOn || mirOn) return; const mm = VISIT ? mineOf() && mineOf().m : X.meOf(S), hm = VISIT && MIRROR_ON ? X.meOf(S) : null; photoOn = true; hideToasts(); staffBubble(); const slow = setTimeout(() => showToast('找相機…'), 350);
+                try { await loadPhoto(mm || hm); } catch (e) { clearTimeout(slow); photoOn = false; showToast('相機沒電了・等一下再拍'); return; } clearTimeout(slow); hideToasts(); if (!roomOn && !doorOn || roomOn && (rmode !== 'view' || rview !== 'iso')) { photoOn = false; return; }
+                koiStop(); if (bangL) bangL.run(false); const A = window.XiaodaoAvatar, mine = (window.Line && Line.profile && Line.profile.name) || (PREVIEW ? '試玩的你' : '我'), who = (m, name, tag) => ({ ...meLook(m, [], A), name, tag }), people = [mm && who(mm, mine, '我'), hm && who(hm, VISIT.name, VISIT.name)].filter(Boolean), fl = !doorOn && X.floorsOf(S)[rfl], r = fl && fl.rooms[rri];
+                const scene = () => { const cv = document.createElement('canvas');
+                    if (doorOn) { const o = XiaodaoDoor.render(X.level(S, 'house'), { nature: nature(), n2: NATURE2_ON, canvas: cv, z: 2, night: isNight(), clothes: myClothes(), mail: false, guests: XiaodaoDoor.todayGuests(), guestBoat: !!VISIT, cny: nyDay() }), w = o.walk, at = t => [(w.from[0] * t + w.to[0] * (1 - t)) * 2, (w.from[1] * t + w.to[1] * (1 - t)) * 2], far = ([x, y]) => Math.min(99, ...(o.guests || []).map(({ r: [a, b, c, d] }) => Math.hypot((x / 2 - a - c / 2) * 1, (y / 2 - b - d) * 1.6)));
+                        return { cv, foot: w ? (X.level(S, 'house') > 4 && X.level(S, 'house') < 10 ? [.06, .12, 0] : [.6, .75, .45, .9, .3]).map(at).sort((p, q) => Math.min(26, far(q)) - Math.min(26, far(p)))[0] : [o.W, o.H * 1.4] }; }   // 家門口的小人是半顆畫的，所以兩倍才是一顆一顆
+                    const kp = roomStaff ? new Map((roomStaff.walkers || []).concat(roomStaff.pets || []).map(w => [w.t.id, w])) : null, p0 = people[0], o = RI.render(S, rfl, r.id, { canvas: cv, z: 1, night: isNight(), sleepers: sleepMap(), visit: !!VISIT, stamps: stampWallList().map(w => w.who), staff: 'anim', staffKeep: kp, me: p0 ? { who: p0.who, wear: p0.wear, items: [], now: () => Date.now() } : null, pets: petList([r.id]) }), g = XiaodaoStaff.walkGrid(S, r, rfl), at = VISIT && myW && myW.room === r.id ? myW : meW && meW.room === r.id ? meW : null;
+                    return { cv, A: o.staffAnim, free: g.free, w: r.w, h: r.h, at: at && !at.bed ? [at.i, at.j] : null }; };
+                try { XiaodaoPhoto.open({ kind: doorOn ? 'door' : 'room', people, scene, place: VISIT ? `${VISIT.name}的小島` : mine === '我' || PREVIEW ? '我的小島' : `${mine}的小島`, names: VISIT ? `${VISIT.name}和${mine}` : '', night: isNight(), calm: matchMedia('(prefers-reduced-motion: reduce)').matches, now: natNow, toast: showToast, closed: () => { photoOn = false; if (roomOn) renderRoom(); else if (doorOn) renderDoor(); } }); } catch (e) { photoOn = false; koiStart(); throw e; }
             }
             // ----- 小日記（2026-12-01）：島上的大事自己寫進來，存檔只有代號，字在這裡寫 -----
             // 每個設施每一級各一句（2026-12-01 使用者：每個升級文案都不同）
@@ -3036,7 +3055,7 @@
                 if (rdeco && rview === 'flat') { const r = rlay.rooms.find(q => q.id === rdeco); if (r) { const x = rcv.getContext('2d'); x.setTransform(RZ, 0, 0, RZ, 0, 0); x.strokeStyle = '#b33a2f'; x.lineWidth = 2; x.strokeRect(r.x0 - 3, 1, r.w * RM.T + 6, RM.TOP + r.h * RM.T + 2); x.setTransform(1, 0, 0, 1, 0, 0); } }
                 applyRZ();
                 renderRoomPanel();
-                if (MIRROR_ON) mirBtn($('rStage'), rmode === 'view');
+                if (MIRROR_ON) mirBtn($('rStage'), rmode === 'view'); if (PHOTO_ON) camBtn($('rStage'), rmode === 'view' && rview === 'iso');
             }
             const placeHint = () => rHint(wallSwap() ? `點左邊或右邊的牆，掛「${X.FURN[pm.k].name}」` : `點房間裡的一格放「${X.FURN[pm.k].name}」`);
             const rHint = (t, bad) => { const h = $('rHint'); h.textContent = t || ''; h.classList.toggle('bad', !!bad); };
