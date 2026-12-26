@@ -1,6 +1,7 @@
 // 我的小島：合照（2026-12-26，開關 PHOTO_ON）。按相機才載；姿勢在 xiaodao-pose.js，畫小人在 xiaodao-avatar.js
 //   照片只存在玩家自己的手機：不上傳、不存檔、不碰錢。存圖一律走 SaveImg（LINE 裡會放大讓人長按）
 //   XiaodaoPhoto.open(host)。host：{ kind 'room'／'door', people: [{ who, wear, name }]（自己排第一個；沒照過鏡子就沒有自己）, nome 還沒照過鏡子, mirror() 去照鏡子（朋友家沒有）, scene() 回要拍的畫面, family() 去拍全家福（自己家才有）, place 島名, visit 在朋友家（照片下面印入鏡的人的名字）, night, calm, now(), toast, closed() }
+//     weekly() 有給的話，快門旁邊多一顆「登上週刊」（島主週刊，2026-12-26）
 //     scene()（屋裡）：{ cv, A 走動那一層, free(x, y), w, h, at 人原本站哪, stairs 樓梯佔的 [x, y, 寬, 高] }；（家門口、海邊）：{ cv, foot 站的地方, move(x, y) 點這裡可以站到哪、person(…) 自己畫小人（海邊用，顏色跟著黃昏、晚上） }，都是一倍，放大在這裡做
 (function (root) {
   'use strict';
@@ -43,6 +44,9 @@
 #photo .pr canvas{display:block;margin:0 auto 2px;width:58px;height:56px;image-rendering:pixelated}
 #photo .go{display:block;margin:2px auto 0;width:64px;height:64px;border-radius:50%;border:4px solid #efe4cf;background:#b33a2f;box-shadow:inset 0 0 0 3px #2c241e;color:transparent;font-size:0}
 #photo .go:disabled{opacity:.45}
+#photo .gw{position:relative}
+#photo .wk{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;min-height:44px;padding:0 11px;border-radius:999px;border:1px solid rgba(239,228,207,.4);background:transparent;color:#efe4cf;font-size:12.5px;letter-spacing:.04em;white-space:nowrap}
+#photo .wk svg{width:13.5px;height:16.5px}
 #photo .wd{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 0;touch-action:pan-x;scrollbar-width:none}#photo .wd::-webkit-scrollbar{display:none}
 #photo .wd button{flex:none;height:36px;white-space:nowrap;padding:0 11px;border-radius:999px;border:1px solid rgba(239,228,207,.3);background:transparent;color:#efe4cf;font:13px ${SE};letter-spacing:.03em}
 #photo .wd button.on{background:rgba(239,228,207,.92);color:#2c241e}
@@ -62,20 +66,22 @@
     if (A) A.still = true;
 
     // ---------- 站哪裡 ----------
-    const gap = () => !two ? 0 : G.duo ? P.DUO.find(q => q[0] === G.duo)[2] : G.pose.includes('flop') ? 34 : G.pose.some(k => k === 'jump' || k === 'heart' || k === 'floor' || k === 'ya') ? 25 : 21;
+    const gap = () => !two ? 0 : host.catday ? 34 : G.duo ? P.DUO.find(q => q[0] === G.duo)[2] : G.pose.includes('flop') ? 34 : G.pose.some(k => k === 'jump' || k === 'heart' || k === 'floor' || k === 'ya') ? 25 : 21;
     const offs = () => { const d = gap() / 48; return two ? [[-d, d], [d, -d]] : [[0, 0]]; };   // 畫面上一左一右、一樣高
     const taken = (x, y) => (A.walkers || []).concat(all.filter(w => w !== hugCat() && !(w.z > 8))).some(w => Math.floor(w.i) === x && Math.floor(w.j) === y);
     // 躺在日光墊上的也算佔著（墊子不佔格子，不然人會站到牠身上，2026-12-26）；在牆上走道的不算
     const stair = (x, y) => (sc.stairs || []).some(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h);
     function spots(want) {   // 空位照好壞排：離 want 近、前面不會被擋住；身後兩格有樓梯的往後排
       const L = [], ok = (i, j) => { const x = Math.floor(i), y = Math.floor(j); return x >= 0 && y >= 0 && x < sc.w && y < sc.h && sc.free(x, y) && !taken(x, y); }, O = offs(), h = two ? 0 : .5;
-      for (let y = 0; y < sc.h; y++) for (let x = 0; x < sc.w; x++) { const i = x + (two ? 1 : h), j = y + (two ? 1 : h); if (!O.every(([a, b]) => ok(i + a, j + b))) continue; let n = Math.hypot(i - want[0], j - want[1]); for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) if (Math.floor(i) + p < sc.w && Math.floor(j) + q < sc.h && !(Math.floor(i) + p >= 0 && Math.floor(j) + q >= 0 && sc.free(Math.floor(i) + p, Math.floor(j) + q))) n += .3; O.forEach(([a, b]) => { const u = Math.floor(i + a), v = Math.floor(j + b); if (u >= sc.w - 1 || v >= sc.h - 1) n += 3; if ([[1, 0], [0, 1], [1, 1], [2, 0], [0, 2], [2, 1], [1, 2], [2, 2]].some(([p, q]) => stair(u - p, v - q))) n += 6; [[1, 1, 2.2], [1, 0, 1.4], [0, 1, 1.4], [2, 2, 1.8], [2, 1, 1.2], [1, 2, 1.2], [3, 3, .8]].forEach(([p, q, c]) => { if (u + p < sc.w && v + q < sc.h && !sc.free(u + p, v + q)) n += c; }); }); L.push([n, i, j]); }
+      for (let y = 0; y < sc.h; y++) for (let x = 0; x < sc.w; x++) { const i = x + (two ? 1 : h), j = y + (two ? 1 : h); if (!O.every(([a, b]) => ok(i + a, j + b)) || bossOf() && !ok(i + CAT_AT, j + CAT_AT)) continue; let n = Math.hypot(i - want[0], j - want[1]); if (bossOf() && all.concat(A.walkers || []).some(w => !w.boss && !(w.z > 8) && Math.hypot(w.i - i - CAT_AT, w.j - j - CAT_AT) < 1.5)) n += 6; if (bossOf()) (A.walkers || []).forEach(w => { const x = Math.abs((w.i - w.j) - (i - j)), y = (i + j) - (w.i + w.j); if (x < 2.3 && y > -2 && y < 5) n += (2.3 - x) * 3 + (5 - y) * .4; }); if (bossOf()) [[-1, -1], [-1, 0], [0, -1]].forEach(([p, q]) => { const u = Math.floor(i) + p, v = Math.floor(j) + q; if (u >= 0 && v >= 0 && !sc.free(u, v)) n += 1.6; }); for (let q = -2; q <= 2; q++) for (let p = -2; p <= 2; p++) if (Math.floor(i) + p < sc.w && Math.floor(j) + q < sc.h && !(Math.floor(i) + p >= 0 && Math.floor(j) + q >= 0 && sc.free(Math.floor(i) + p, Math.floor(j) + q))) n += .3; O.forEach(([a, b]) => { const u = Math.floor(i + a), v = Math.floor(j + b); if (u >= sc.w - 1 || v >= sc.h - 1) n += 3; if ([[1, 0], [0, 1], [1, 1], [2, 0], [0, 2], [2, 1], [1, 2], [2, 2]].some(([p, q]) => stair(u - p, v - q))) n += 6; [[1, 1, 2.2], [1, 0, 1.4], [0, 1, 1.4], [2, 2, 1.8], [2, 1, 1.2], [1, 2, 1.2], [3, 3, .8]].forEach(([p, q, c]) => { if (u + p < sc.w && v + q < sc.h && !sc.free(u + p, v + q)) n += c; }); }); L.push([n, i, j]); }
       return L.sort((a, b) => a[0] - b[0]).map(q => q.slice(1)); }
     const spot = want => spots(want)[0] || null;
     function clear(want) {   // 一打開站哪裡：照順序真的畫一次，看人有沒有被家具擋住，露出九成五以上就站那裡
       const g = cv.getContext('2d', { willReadFrequently: true }), L = spots(want).slice(0, 30), ask = layers(), all0 = ask.reduce((a, [n, o]) => a + A9.pixels(ppl[n].who, ppl[n].wear, o).length, 0), O = offs(); let top = null, most = -1; A.me = []; A.frame(g, 0); const base = document.createElement('canvas'); base.width = SW; base.height = SH; const bx = base.getContext('2d', { willReadFrequently: true }); bx.drawImage(cv, 0, 0);
       for (const c of L) { G.c = c; body(O); A.frame(g, 0); const [a, b] = A.iso(c[0], c[1], 0), x = Math.max(0, Math.round(a) - 40), y = Math.max(0, Math.round(b) - 52), w = Math.min(80, SW - x), h = Math.min(56, SH - y); if (w < 1 || h < 1) continue; const p = g.getImageData(x, y, w, h).data, q = bx.getImageData(x, y, w, h).data; let n = 0; for (let i = 0; i < p.length; i += 4) if (p[i] !== q[i] || p[i + 1] !== q[i + 1] || p[i + 2] !== q[i + 2]) n++; if (n > most) { most = n; top = c; } if (n >= all0 * .95) return c; }
       return top; }
+    // 貓當家（host.catday，2026-12-26）：坐主位的那隻搬到人的正前方，坐在紅坐墊上
+    const CD = host.catday && root.XiaodaoCatday, bossOf = () => CD && A ? all.find(w => w.boss) || null : null, cen = () => { const b = bossOf(); return b && b !== hugCat() && G.c ? b : null; }, CAT_AT = two ? .3 : .62;
     const hugCat = () => cats.length && ppl.some((_, n) => G.pose[n] === 'hug' && !G.duo) ? cats[G.cat % cats.length] : null;
 
     // ---------- 畫 ----------
@@ -84,10 +90,11 @@
       return ppl.map((p, n) => { const d = (two ? n ? 0 : 1 : 0) ^ G.flip[n], k = G.pose[n]; return [n, P.opt(k, d, k === 'hug' ? { pet: h ? h.key : '' } : {}, p.wear)]; }); }
     const body = O => { A.me = layers().map(([n, o], z) => ({ me: true, i: G.c[0] + O[n][0], j: G.c[1] + O[n][1], z: 0, over: z * .01, who: ppl[n].who, wear: ppl[n].wear, photo: { zz: [], wear: ppl[n].wear, ...o } })); };
     function paint() {
-      if (A) { if (ppl.length && !G.c) { const m = [sc.w * .45, sc.h * .45], w = sc.at ? [m[0] * .65 + sc.at[0] * .35, m[1] * .65 + sc.at[1] * .35] : m; G.c = clear(w) || w; } const h = hugCat(); A.pets = all.filter(w => w !== h); body(offs()); A.frame(cv.getContext('2d'), 0); vx.clearRect(0, 0, SW, SH); vx.drawImage(cv, 0, 0); }
+      if (A) { if (ppl.length && !G.c) { const m = [sc.w * .45, sc.h * .45], w = sc.at ? [m[0] * .65 + sc.at[0] * .35, m[1] * .65 + sc.at[1] * .35] : m; G.c = clear(w) || w; } const h = hugCat(), b = cen(); A.pets = all.filter(w => w !== h && w !== b); if (b) A.pets.push({ pet: true, photoCat: true, t: b.t, key: b.key, sp: 'cat', i: G.c[0] + CAT_AT, j: G.c[1] + CAT_AT, z: 3, dir: 0, ph: 1, act: 'sit', sayT: 0, path: [], move: null, spot: null, claims: [], under: CD.CUSHION }); body(offs()); A.frame(cv.getContext('2d'), 0); vx.clearRect(0, 0, SW, SH); vx.drawImage(cv, 0, 0); }
       else { vx.clearRect(0, 0, SW, SH); vx.drawImage(cv, 0, 0); if (ppl.length && sc.foot) { const g = gap(); layers().forEach(([n, o]) => { const x = Math.round(sc.foot[0] + (two ? (n - .5) * g : 0)), y = Math.round(sc.foot[1]); if (sc.person) return sc.person(vx, ppl[n].who, ppl[n].wear, o, x, y); vx.fillStyle = 'rgba(30,36,40,.24)'; for (let v = -1; v <= 1; v++) vx.fillRect(x - 6 + Math.abs(v) * 2, y + v, 13 - Math.abs(v) * 4, 1); vx.drawImage(sprite(A9.pixels(ppl[n].who, ppl[n].wear, o), 90, 80, 45, 70, host.night), x - 45, y - 70); }); } }
+      if (CD && !A && sc.foot && host.catday.key) { const f = [Math.round(sc.foot[0]), Math.round(sc.foot[1]) + 7]; vx.drawImage(sprite(CD.CUSHION, 60, 40, 30, 20, host.night), f[0] - 30, f[1] - 17); vx.drawImage(sprite(root.XiaodaoPets.pixels(host.catday.key, { act: 'sit', f: 0, dir: 0 }), 60, 50, 30, 40, host.night), f[0] - 30, f[1] - 40); }
       show(); }
-    const mid = () => { if (door && sc.foot && ppl.length) return [sc.foot[0], sc.foot[1] - (sea ? 52 : 22)]; if (A && G.c) { const [a, b] = A.iso(G.c[0], G.c[1], 0); return [a, b - 22]; } return [SW / 2, SH / 2]; }, aim = () => { [G.x, G.y] = mid(); };   // 人的正中間（腳往上 22 顆）
+    const mid = () => { if (door && sc.foot && ppl.length) return [sc.foot[0], sc.foot[1] - (sea ? 52 : 22)]; if (A && G.c) { const [a, b] = A.iso(G.c[0], G.c[1], 0); return [a, b - 22]; } return [SW / 2, SH / 2]; }, aim = () => { [G.x, G.y] = mid(); if (CD && A && G.c) { const w2 = PW / G.k / 2, h2 = PH / G.k / 2, foot = A.iso(G.c[0] + CAT_AT, G.c[1] + CAT_AT, 0)[1] + 7, low = foot - h2; let y = G.y; (A.walkers || []).forEach(w => { const [a, b] = A.iso(w.i, w.j, 0); if (Math.abs(a - G.x) < w2 + 6 && b > G.y - h2 + 4) y = Math.min(y, b - 38 + h2); }); G.cut = y < low; G.y = Math.max(Math.min(G.y, low), y); } };   // 貓當家：後面雇員的頭要在框裡，坐墊也不能切掉   // 人的正中間（腳往上 22 顆）
     const inn = () => { const x0 = G.x - PW / G.k / 2, y0 = G.y - PH / G.k / 2, O = offs(); return ppl.filter((_, n) => { const [a, b] = A ? A.iso(G.c[0] + O[n][0], G.c[1] + O[n][1], 0) : [sc.foot[0] + (two ? (n - .5) * gap() : 0), sc.foot[1]]; return a > x0 && a < x0 + PW / G.k && b - 22 > y0 && b - 22 < y0 + PH / G.k; }); };   // 真的在照片裡的人（拖到外面的不算）
     const clamp = () => { G.x = Math.max(0, Math.min(SW, G.x)); G.y = Math.max(0, Math.min(SH, G.y)); };
     // 照片：out 是 2d 畫布；預覽、存檔同一支，看到什麼就存什麼
@@ -104,7 +111,7 @@
     // ---------- 畫面 ----------
     box.id = 'photo'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '合照');
     box.innerHTML = `<div class="pb"><button type="button" class="pl" data-x>← 不拍了</button><b>合照</b><div class="pz"><button type="button" data-z="-1" aria-label="縮小">－</button><button type="button" data-z="1" aria-label="放大">＋</button></div></div><div class="ps"><div class="pf"><div class="pw"></div><div class="pc" aria-live="assertive"></div></div></div>
-<div data-a><p class="ph"></p><div class="pt"></div><div class="pr"></div><button type="button" class="go" aria-label="拍照">拍照</button></div><div data-b hidden><div class="wd"></div><div class="pe"><button type="button" data-re>重拍</button><button type="button" class="main" data-sv></button></div></div>`;
+<div data-a><p class="ph"></p><div class="pt"></div><div class="pr"></div><div class="gw"><button type="button" class="go" aria-label="拍照">拍照</button>${host.weekly ? '<button type="button" class="wk"><svg viewBox="0 0 9 11" shape-rendering="crispEdges" aria-hidden="true"><path fill="#efe4cf" d="M0 0h9v11H0z"/><path fill="#b33a2f" d="M1 1h7v2H1z"/><path fill="#5a7f96" d="M3 5h3v2H3zM2 7h5v3H2z"/><path fill="#c9b9a0" d="M8 1h1v10H8z"/></svg>登上週刊</button>' : ''}</div></div><div data-b hidden><div class="wd"></div><div class="pe"><button type="button" data-re>重拍</button><button type="button" class="main" data-sv></button></div></div>`;
     const $ = q => box.querySelector(q), pf = $('.pf'), stage = $('.ps'); pf.insertBefore(pcv, pf.firstChild); document.body.appendChild(box); U = { back: e => back(e) };
     const S9 = root.SaveImg; $('[data-sv]').textContent = !S9 ? '存照片' : S9.inApp ? '存照片' : navigator.canShare ? '分享照片' : '下載照片';
     const size = () => { const r = stage.getBoundingClientRect(), h = Math.max(160, r.height - 12), w = Math.min(h * OW / OH, r.width - 28); pf.style.width = w + 'px'; pf.style.height = w * OH / OW + 'px'; }, ro = new ResizeObserver(size); ro.observe(stage);
@@ -143,7 +150,7 @@
     const seen = () => { const x0 = G.x - PW / G.k / 2, y0 = G.y - PH / G.k / 2, inn = w => { const [a, b] = A.iso(w.i, w.j, w.z || 0); return a > x0 + 4 && a < x0 + PW / G.k - 4 && b > y0 + 8 && b < y0 + PH / G.k; }; return !!hugCat() || !!A && (A.pets || []).some(w => !inHut(w) && inn(w)); };   // 躲在貓砂屋裡的不算入鏡
     function after() {   // 先幫忙放一句（看日期輪流），不要的人按「不寫字」；重拍以後那句還適用就留著
       $('[data-a]').hidden = true; $('[data-b]').hidden = false; $('.pz').hidden = true; $('[data-x]').textContent = sea ? '← 回海邊' : door ? '← 回門口' : '← 回屋裡';
-      const pet = seen() ? ppl.length ? WORDS.pet : [WORDS.pet[0], WORDS.pet[2], WORDS.pet[3]] : [], who = inn(), man = who.length > 1 ? WORDS.friend : !who.length ? [] : who[0] !== ppl[0] || host.nome ? [WORDS.friend[1], WORDS.friend[3]] : WORDS.solo, turn = q => q.map((_, i) => q[(i + day) % q.length]), L = hugCat() || G.walk ? turn(pet).concat(turn(man)) : turn(man).concat(turn(pet)), D = $('.wd');
+      const pet = seen() ? ppl.length ? WORDS.pet : [WORDS.pet[0], WORDS.pet[2], WORDS.pet[3]] : [], who = inn(), man = who.length > 1 ? WORDS.friend : !who.length ? [] : who[0] !== ppl[0] || host.nome ? [WORDS.friend[1], WORDS.friend[3]] : WORDS.solo, turn = q => q.map((_, i) => q[(i + day) % q.length]), L = CD && (cen() || !A) ? turn(CD.PHOTO).concat(turn(man)) : hugCat() || G.walk ? turn(pet).concat(turn(man)) : turn(man).concat(turn(pet)), D = $('.wd');
       if (G.word == null || G.word && !L.includes(G.word)) G.word = L[0] || ''; D.hidden = !L.length; D.innerHTML = [''].concat(L).map(t => `<button type="button" data-w="${esc(t)}" class="${t === G.word ? 'on' : ''}">${esc(t) || '不寫字'}</button>`).join('');
       D.querySelectorAll('button').forEach(b => { b.onclick = () => { G.word = b.dataset.w; D.querySelectorAll('button').forEach(q => q.classList.toggle('on', q === b)); show(); }; }); const on = D.querySelector('.on'); D.scrollLeft = on && L.indexOf(G.word) > 0 ? on.offsetLeft - 40 : 0; more(D); size(); show(); }
     function again() { G.shot = null; G.walk = false; $('[data-a]').hidden = false; $('[data-b]').hidden = true; $('.pz').hidden = false; $('[data-x]').textContent = '← 不拍了'; $('.go').disabled = false; size(); if (A) paint(); else show(); }
@@ -154,9 +161,9 @@
     const leave = then => { if (going) return; if (wait1) wait1(); going = 1; step(G.shot ? 2 : 1, () => { shut(); if (typeof then === 'function') then(); }); };
     function back(e) { if (wait1) return wait1(); const st = e && e.state || {}, si = document.getElementById('saveimg'); if (G.shot && st.photo === 2) return; if (G.shot && si) { si.remove(); history.pushState({ photo: 2 }, ''); return; } if (!st.photo) shut(); else if (G.shot) again(); }
     const key = e => { if (e.key === 'Escape' && !document.getElementById('saveimg')) { e.preventDefault(); leave(); } }; addEventListener('keydown', key);
-    $('[data-x]').onclick = () => leave(); $('.go').onclick = shoot; $('[data-re]').onclick = () => step(1, again); $('[data-sv]').onclick = save;
+    $('[data-x]').onclick = () => leave(); if (host.weekly) $('.wk').onclick = () => { if (!G.busy) leave(host.weekly); }; $('.go').onclick = shoot; $('[data-re]').onclick = () => step(1, again); $('[data-sv]').onclick = save;
 
-    say(); tabs(); row(); G.k = LV[0]; paint(); { const want = ppl.length ? sea ? 6 : door ? 8 : 12 : LV.find(k => k * SW >= PW * 1.15) || LV[0]; G.k = LV.includes(want) ? want : LV[0]; aim(); } if (history.state && history.state.photo) history.replaceState({ photo: 1 }, ''); else history.pushState({ photo: 1 }, ''); size(); show();
+    say(); tabs(); row(); G.k = LV[0]; paint(); { const want = ppl.length ? sea ? 6 : door ? 8 : 12 : LV.find(k => k * SW >= PW * 1.15) || LV[0]; G.k = LV.includes(want) ? want : LV[0]; aim(); if (G.cut && LV.indexOf(G.k) > 0) { G.k = LV[LV.indexOf(G.k) - 1]; aim(); } } if (history.state && history.state.photo) history.replaceState({ photo: 1 }, ''); else history.pushState({ photo: 1 }, ''); size(); show();
     U.test = { G, shoot, paint, photo: () => pcv, A, spot };
   }
   root.XiaodaoPhoto = { open, css, el, esc, WORDS, back(e) { if (U) U.back(e); }, get on() { return !!U; }, get test() { return U && U.test; } };
