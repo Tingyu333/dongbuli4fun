@@ -1870,6 +1870,8 @@
         { const a = P(CU, CV + .5, Z), b = P(CU, CV + 1, Z), d = Math.sign(b[0] - a[0]) || 1, f = b[1] > a[1] ? 1 : -1; dish(0, .56, (x, y) => { top(x, y, ['..yyyyy..', '.yYyYyYy.', '.YyYyYyY.'], { y: '#f0d48a', Y: '#d8b05e' }); const hx = x + d * 4, hy = y + (f > 0 ? 1 : -3); ['.rr..', '.yyy.', '.yky.', '.yyyo', 'yyy..', 'yy...'].forEach((r, q) => [...r].forEach((h, p) => h !== '.' && put(hx + (p - 1) * d, hy - 5 + q, { r: '#d8453a', y: q < 4 ? '#f6dc98' : '#e8c878', k: '#3f3430', o: '#e08a3a' }[h]))); }); }   // 白斬雞：頭朝空椅子
         at(1.02, -.5, (x, y) => S(x, y, ['.r.', '.k.', 'kkk', 'kwk', 'kwk', 'kkk'], { r: '#d8453a', k: '#5a3a30', w: '#f4e6c8' })); at(-1.02, .5, (x, y) => S(x, y, ['.gg.', 'oooO', 'owwO', 'oooO', 'oooO'], { g: '#5f9a5a', o: '#f0a04a', O: '#d07f30', w: '#fff6e0' }));   // 沙士、柳橙汁
         it.sort((p, q) => p[0] - q[0]).forEach(q => q[1]()); } }, ...hmStool('#d2413a', 1, 3)]; },
+    // 塑膠圓凳：圓角椅面、中間一個手指洞，四隻腳、一圈橫條
+    weiya2: (sw, c) => hmStool(sw, 0, 0),
   };
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
@@ -6081,8 +6083,8 @@
         onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; const G = ['####......', '...#......', '##########', '...#......', '####......'], F9 = (d, col) => { x.fillStyle = col; G.forEach((r, j) => [...r].forEach((h, i) => h === '#' && x.fillRect(q + i - 5, w + j - 2 + d, 1, 1))); }; F9(1, 'rgba(50,40,34,.55)'); F9(0, '#f4f6f7'); });   // 一支叉子
         break;
       }
-      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': case 'hm11': case 'hm12': case 'hm14': case 'hm15': case 'hm16': case 'hm17': case 'hm18': case 'hm19': case 'weiya1': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
-        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31, hm11: 22, hm12: 24, hm14: 27, hm15: 25, hm16: 34, hm17: 20, hm18: 44, hm19: 41, weiya1: 26 }[k];
+      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': case 'hm11': case 'hm12': case 'hm14': case 'hm15': case 'hm16': case 'hm17': case 'hm18': case 'hm19': case 'weiya1': case 'weiya2': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
+        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31, hm11: 22, hm12: 24, hm14: 27, hm15: 25, hm16: 34, hm17: 20, hm18: 44, hm19: 41, weiya1: 26, weiya2: 11 }[k];
         parts.push({ t: 'fn', u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: k === 'hm18' ? 12 : 0, z1: hz, u: W / 2, v: H / 2, z: 0, hit: k === 'hm18' ? P => hitR(.04, .06, W - .04, H - .04, 32)((u, v, z) => P(u, v, z + 12)) : hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit) litDot(x, ox + a, oy + b, col); }); } });
         break;
       }
