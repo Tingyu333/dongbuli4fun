@@ -108,7 +108,7 @@
       return { id: 'pour', kind: 'look', dir: c.dir, i: c.c[0] + .5, j: c.c[1] + .5, cells: [c.c], ent: [c.c] };
     }
     function besideSeat(D) {
-      const { h, g } = D, R = K().reach(h), O = D.ord, L = (h.S.pairs || []).filter(s => g.seat && s.fid === g.seat.fid && s.id !== g.seat.id && Math.hypot(s.i - g.seat.i, s.j - g.seat.j) > 1.2).concat(h.S.seats.filter(s => !s.stand && Math.hypot(s.i - g.i, s.j - g.j) > (s.fid === g.seat.fid ? 1.45 : 1.25) && Math.hypot(s.i - g.i, s.j - g.j) < 5.5));
+      const { h, g } = D, R = K().reach(h), O = D.ord, L = (h.S.pairs || []).filter(s => g.seat && s.fid === g.seat.fid && s.id !== g.seat.id && Math.hypot(s.i - g.seat.i, s.j - g.seat.j) > 1.2).concat(h.S.seats.filter(s => !s.stand && !s.pot && Math.hypot(s.i - g.i, s.j - g.j) > (s.fid === g.seat.fid ? 1.45 : 1.25) && Math.hypot(s.i - g.i, s.j - g.j) < 5.5));
       const ok = s => s.ent.some(c => R.back.has(K().ck(...c))) && (s.foot || []).every(c => K().mine(h, K().ck(...c)) || g.seat && s.fid === g.seat.fid && h.group.get(K().ck(...c)) === g);   // 同一張沙發：中間那格是客人的腳邊，可以一起用
       return L.filter(s => ok(s) && !busy(h, s)).sort((a, b) => Math.hypot(a.i - g.i, a.j - g.j) - Math.hypot(b.i - g.i, b.j - g.j))[0] || null;
     }
@@ -141,7 +141,7 @@
         if (!drop(g)) return true; if (O.s.kind === 'seat' && busy(g, O.s) && O.tries) { one(D, 'g', pick('seat')); end(D, 6); return true; }
         if (!K().send(g, O.s, O.kind === 'sit' ? { act: '', sit: 1, secs: 15.4 } : { act: '', secs: 1 })) { if (++O.tries > 8) end(D, 3); return true; } O.ph = 'way'; O.t = 0; return true; }
       if (O.ph === 'way') {
-        if ((O.kind === 'sit' || O.kind === 'floor') && O.t > 1.2 && awake(D) && !(O.s.stand || O.s.tuck)) hostTick(D, dt, rnd);
+        if ((O.kind === 'sit' || O.kind === 'floor') && O.t > 1.2 && awake(D) && !(O.s.stand || O.s.tuck || O.s.pot)) hostTick(D, dt, rnd);
         if (O.kind === 'pet' && g.path.length < 3) { const p = O.s.pet; if (K().petOk(p) && !p.spot && p.act !== 'sleep') { p.act = 'sit'; p.actT = Math.max(p.actT, 1.2); } }   // 走到旁邊以前，牠先停下來坐好，手再伸過去
         if (O.kind === 'pet' ? g.act === 'pet' && !g.mv : at(g, O.s)) { O.ph = 'on'; O.t = 0; O.st = 0; g.rush = 0; if (O.s.kind === 'look') g.dir = O.s.dir; if (O.kind === 'floor') g.g = 'ftea'; if (O.kind === 'look') g.look = O.what === 'win' ? 'win' : 'furn'; return true; }
         if (idle(g) && !(g.sayT > 0) && O.t > .5 || O.t > 30) { if (++O.tries < 3) { O.ph = 'go'; O.t = 0; } else { if (O.s && O.s.kind === 'seat' && busy(g, O.s)) one(D, 'g', pick('seat')); end(D, 5); } } return true; }
@@ -151,7 +151,7 @@
       if (O.kind === 'look') { if (!O.said && O.t > .8) { O.said = true; one(D, 'g', O.fish ? pick('fish') : K().line(g.st, O.what === 'win' ? 'win' : 'look', { guest: true })); } if (O.t > 9 && !D.talk) end(D, 6); return true; }
       if (O.kind === 'stand') { if (O.t > 5) end(D, 4); return true; }
       // 坐著：先講一句，島主來倒茶；島主不在就自己倒
-      if (!O.said && O.t > .5) { O.said = true; const quiet = g.mood === 'quiet'; one(D, 'g', quiet ? K().line(g.st, 'quiet', { guest: true }) : pick(O.kind === 'floor' ? 'floor' : 'sit')); O.dry = O.s.stand || O.s.tuck; }
+      if (!O.said && O.t > .5) { O.said = true; const quiet = g.mood === 'quiet'; one(D, 'g', quiet ? K().line(g.st, 'quiet', { guest: true }) : pick(O.kind === 'floor' ? 'floor' : 'sit')); O.dry = O.s.stand || O.s.tuck || O.s.pot; }
       if (O.dry) { if (O.t > 40) end(D, 10); return true; }
       if (awake(D) && O.t > .9) hostTick(D, dt, rnd); else if (!awake(D)) O.hp = 'no';
       if (O.hp === 'no' && !O.tea && O.t > 4.5) { O.tea = true; O.dt = 0; O.self = true; }
@@ -176,7 +176,7 @@
       if (wave && k !== 'tea' && k !== 'ftea') return;
       if (k === 'pour') { f.act = 'pour'; f.f = still ? 0 : Math.floor(T * 7) % 3; f.h = O && O.kind === 'floor' ? 5 : 0; f.step = 0; return; }
       if (k === 'ftea') { const mt = O && !O.tea; f.act = 'ftea'; f.f = mt ? 0 : A.actF('tea', T, still); f.empty = mt ? 1 : 0; f.x = mt ? 'e' : ''; f.sit = false; f.look = 0; f.h = 0; f.step = 0; return; }
-      if (k === 'tea' && w.seat && w.sit && !w.seat.tuck && !w.seat.stand) { f.act = 'tea'; f.f = A.actF('tea', T, still); }
+      if (k === 'tea' && w.seat && w.sit && !w.seat.tuck && !w.seat.stand && !w.seat.pot) { f.act = 'tea'; f.f = A.actF('tea', T, still); }
     }
     // 沒有固定正面的（魚缸靠西牆、桌子）：站到旁邊最近的一格，面向它。地毯、掛的、床不用
     function beside(g, R, t) {

@@ -106,6 +106,7 @@
     - **情人節系列**（2026-12-25，**還沒開放**：`VALENTINE_OPEN = false`，後端版本 `2026-12-25a`）：沒有新動作。`islandAct` 每次照 `valentineAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）叫規則檔的 `shutSeason('valentine', …)`，關著時 21 件家具、2 款地板、2 款壁紙回「還沒開賣」；檔期 2/1～2/20 另外看 `seasonOpen`。買過的照常擺、賣。
     - **尾牙系列**（2026-12-26，**還沒開放**：`WEIYA_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作，寫法跟情人節一樣。`islandAct` 照 `weiyaAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）叫 `shutSeason('weiya', …)`，關著時 16 件家具回「還沒開賣」；檔期 1/10～1/31 另外看 `seasonOpen`，過了檔期名單裡的人也買不到。
     - **柑仔店家具**（2026-12-26，**還沒開放**：`GAMA_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `gamaAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）把規則裡 `gama: 1` 的 14 件設 `closed`，關著時回「還沒開賣」；沒有檔期。
+    - **陶藝工作室**（2026-12-26，**還沒開放**：`POTTERY_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `potteryAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）呼叫 `R.shutPottery()`，把規則裡 `pottery: 1` 的 14 件家具、地板和壁紙各一款設 `closed`，關著時回「還沒開賣」；沒有檔期。
     - **春夏衣服**（2026-12-26，**還沒開放**：`SUMMER_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。規則檔 `MIRROR_CLOTH` 裡帶 `summer: 1` 的，要 `mirrorAllowed()` 和 `summerAllowed()` 都過才買得到，不然回「還沒開賣」。照鏡子先上線也不會一起冒出來。
     - **第二批髮型、染髮**（2026-12-26，**還沒開放**：`HAIR2_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`me` 多一個可以不填的 `dye`（1～8；沒送留著原本的，0 是不染）。關著時換新髮型回「這個髮型還沒開放」、染髮回「染髮還沒開放」，本來就存著的照常；對不上的回「這個髮型配不了這個顏色，換一個試試」。
     - **停電的家具**（2026-12-26，**還沒開放**：`BLACKOUT_OPEN = false`，`BACKEND_VERSION` 還沒換）：沒有新動作。`islandAct` 照 `blackoutAllowed()`（開關打開或在 `VISIT_TESTERS` 名單）把規則裡 `blackout: 1` 的 12 件設 `closed`，關著時回「還沒開賣」；沒有檔期。
