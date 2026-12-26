@@ -23,6 +23,7 @@
       wig: { cx: 6, y: 5, g: ['..E...E.......', '..EE.EEBBB....', '..HHHHHBBBBB..', '.HHHHHHHBBBBB.', '.eeHHHeeBBBBBB', '.HHWnWHHBBBBBB', '..WWWWWCBBBBBB', '...PPCPPBBBBTT', '............TT', '............T.', '...........TT.', '...........T..', '..........TT..'], breathe: '......BBBB....' },   // 蹲在假髮旁邊當第四頂（家庭美髮）
       stretch: { cx: 8, y: 0, g: ['..............TT.', '...............T.', '...........BB.TT.', '.........BBBBBT..', '.E..E...BBBBBBB..', '.EE.EE.BBBBBBBB..', '.HHHHHBBBBBBBBB..', '.eHHeHHBBBBBBBB..', '.WnWHHHBBBB.PBB..', '.WWWHHBBB...PP.P.', 'PPPBBBB.....PP.P.', 'PPPPP......PPPPP.'] },
       leap: { cx: 9, y: -3, g: ['....E...E..........', '....EE.EE........T.', '....HHHHHH......TT.', '....HHHHHHH....TT..', 'PP..HkHHkHHBBBBB...', 'PPP.WWnWHHBBBBBBB..', '.PPPCWWWCBBBBBBBBB.', '...CCCCCBBBBBBBBBBP', '....CCC.BB...BBBPPP'] },   // 跳上、跳下貓跳台：前腳往前上方伸、後腳往後蹬
+      hold: { cx: 6, y: 13, g: ['E...E..........', 'EE.EE..........', 'HHHHHH.........', 'HHHHHHHBB......', 'HkHHkHHBBBB....', 'WWnWHHHBBBBB...', '.WWWHHBBBBBBB..', '..CCCBBBBBBBB..', '..CCCBBBBBBBBTT.', '...CCPPPBBBB..TT', '...............T', '...............T', '...............T', '..............TT', '..............T.'] },   // 斜抱在胸前（合照「蹲下抱貓」，2026-12-26）：一整隻，頭在左上、背一條弧線到右下、後腳收在手臂上、尾巴從手肘外面垂下來
       peek: { cx: 3, y: 0, g: ['E...E..', 'EE.EE..', 'HHHHHH.', 'HHHHHHH', 'HkHHkHH', 'WWnWHHH', '.WPP.PP'] },
     },
     shiba: {
