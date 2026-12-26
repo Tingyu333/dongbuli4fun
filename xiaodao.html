@@ -1044,6 +1044,13 @@
         const SUMMER_ON = PREVIEW || BETA;   // 春夏衣服（2026-12-26，rules 裡 summer: 1）：還沒上線，只有試玩看得到。要照鏡子也開著才看得到；使用者說「上線」改 true，後端 Code.gs 的 SUMMER_OPEN 先開
         let photoOn = false;   // 正在拍合照
         let beachOn = false;   // 正在海邊
+        // 第二輪囤的設計（2026-12-26，docs/plans/jiayuan/stock-next2.md）：都還沒上線，只有試玩看得到
+        const LODGER_ON = PREVIEW;    // 有人來借住
+        const HANAMI_ON = PREVIEW;    // 後山賞櫻
+        const POTTERY_ON = PREVIEW;   // 陶藝工作室
+        const OFFDUTY_ON = PREVIEW;   // 雇員被抓包
+        const BALLOON_ON = PREVIEW;   // 熱氣球
+        const UNIFORM_ON = PREVIEW;   // 打工制服
         const TOUR_ON = PREVIEW, TOUR_GO = PREVIEW && /[?&]tour\b/.test(location.search);   // 浣熊大王導覽（2026-12-26，assets/xiaodao-tour.js）：還沒上線，只有試玩看得到。純畫面，不進存檔、不改後端、不給錢。要開放改成 `true`；試玩加 &tour 直接開始
         let blkOn = false;   // 正在停電
         const FAMILY_ON = PREVIEW;   // 全家福（2026-12-26，assets/xiaodao-family.js）：還沒上線，只有試玩看得到；從合照進去，要先開 PHOTO_ON。純畫面，不進存檔、不改後端
