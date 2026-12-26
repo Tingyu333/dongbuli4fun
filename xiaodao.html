@@ -997,7 +997,7 @@
         const NEWYEAR_ON = PREVIEW && /[?&]newyear\b/.test(location.search), NEWYEAR_VER = '20261225e';
         // 跨年夜（2026-12-26，還沒上線）：12/31 18:00 到 1/1 8:00 的倒數牌、27 樓、煙火、元旦日出，夜市街的燈串和台詞；畫法、時間、字都在 assets/xiaodao-nye.js，只有這段時間才載。不改規則、不改後端、不送東西
         //   要看：?preview&nye（晚上八點）、&nye=23:59:40（12/31）、&nye=06:30（1/1）、&nyex=60 時間快 60 倍；使用者說「上線」改成 const NYE_ON = true，只有這一個開關，過了 1/1 改回 false
-        const NYE_ON = PREVIEW && /[?&]nye\b/.test(location.search), NYE_VER = '20261226a';
+        const NYE_ON = PREVIEW && /[?&]nye\b/.test(location.search), NYE_VER = '20261226b';
         const NYE_T0 = (() => { if (!NYE_ON || !PREVIEW) return null; const m = /[?&]nye=(\d{1,2}):(\d\d)(?::(\d\d))?/.exec(location.search), d = new Date(Date.now() + 288e5), y = d.getUTCFullYear() - (d.getUTCMonth() === 0 && d.getUTCDate() === 1 ? 1 : 0), h = m ? +m[1] : 20; return Date.UTC(y, 11, 31 + (h < 12 ? 1 : 0), h, m ? +m[2] : 0, m && m[3] ? +m[3] : 0) - 288e5; })(), NYE_X = Math.max(1, Math.min(600, +(/[?&]nyex=(\d+)/.exec(location.search) || [])[1] || 1)), NYE_P0 = Date.now();   // 試玩指定的時間
         let NAT_AT = null;   // 試玩假裝是哪一天（&season= 節慶、&day=），平常 null＝今天
         const CLOTH2_ON = PREVIEW || BETA;   // 第二批衣服 20 款（2026-12-23 接進來，rules 裡 cloth2: 1）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 CLOTH2_OPEN 一起改
@@ -1027,7 +1027,7 @@
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
         // 夜市（2026-12-22，第七個設施，企劃 docs/plans/jiayuan/eastland/yeshi.md）：還沒開放；要開放跟後端 Code.gs 的 YESHI_OPEN 一起改 true（度假村要先開或一起開，條件是度假村第三階）。
         //   ?preview、?beta 看得到。走進去逛的街是 assets/xiaodao-yeshi.js，點「逛夜市」才載
-        const YESHI_OPEN = false, YESHI_VER = '20261226a';
+        const YESHI_OPEN = false, YESHI_VER = '20261226b';
         const YESHI_ON = YESHI_OPEN || PREVIEW || BETA;
         if (!YESHI_ON && X.FAC.yeshi) X.FAC.yeshi.closed = true;
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
@@ -1672,15 +1672,21 @@
             // 最後十秒：畫面中間大字倒數，點一下關掉；其他地方照常點得到
             function nyeStart() { clearTimeout(nyeWatch); const T = nyeT(); if (!T) return; const s = T.s, el = $('nyeNum'), n = Math.ceil(-s);
                 if (s >= -10 && s < 4 && !nyeOff) { const tx = s < 0 ? String(n) : XiaodaoNye.SAY.zero; if (el.textContent !== tx) { el.textContent = tx; el.classList.toggle('zh', s >= 0); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); } el.hidden = false; } else el.hidden = true;
+                if (s < -12) nyeEve();
                 if (s >= 0 && s < 1800 && nyeSaw !== T.y) { nyeSaw = T.y; if (!PREVIEW) try { localStorage.setItem('dongbuli-nye-saw', T.y); } catch (e) { } }   // 零點半以前有打開的人：小日記多一行（只顯示，不進存檔）
                 if (s < 5) nyeWatch = setTimeout(nyeStart, Math.max(30, (s < -11 ? Math.min(30, -11 - s) : 1 - (s - Math.floor(s))) * 1000 / NYE_X + 12)); else nyeSun(); }
             $('nyeNum').onclick = () => { nyeOff = true; $('nyeNum').hidden = true; };
             document.addEventListener('visibilitychange', () => { if (NYE_ON && !document.hidden && nyeT()) nyeStart(); });
             let nyeSaw = 0; if (NYE_ON && !PREVIEW) try { nyeSaw = +localStorage.getItem('dongbuli-nye-saw') || 0; } catch (e) { }
-            // 元旦早上 6:20～8:00 第一次打開小島：一張小紙條，一年一次；作客不跳
-            let nyeSaid = false;
-            function nyeSun() { const T = nyeT(); if (VISIT || nyeSaid || !T || T.s < 5) return; if (T.s < XiaodaoNye.SUN[0]) { nyeWatch = setTimeout(nyeSun, 30000 / NYE_X); return; } try { if (!PREVIEW && +localStorage.getItem('dongbuli-nye-sun') === T.y) return; } catch (e) { }
-                nyeSaid = true; setTimeout(function say(n) { const q = nyeT(); if (!q) return; if (islandVisible() && !covered() && !document.querySelector('body > .toast')) { showToast(XiaodaoNye.SAY.sun[XiaodaoNye.sunAt(q.s) < .42 ? 0 : 1]); try { if (!PREVIEW) localStorage.setItem('dongbuli-nye-sun', q.y); } catch (e) { } } else if ((n | 0) < 40) setTimeout(() => say((n | 0) + 1), 1500); }, 1800); }
+            // 紙條（作客不跳）：跨年當晚第一次打開島一張；元旦早上 6:20～8:00 一張——太陽還沒出來就打開的人，出來以後再看到「同一顆」那張。記在這支手機：dongbuli-nye-eve 是哪一年，dongbuli-nye-sun 是「年」（看完了）或「年-1」（看過第一張）
+            const nyeGot = (k, v) => { try { if (v == null) return PREVIEW ? nyeMem[k] || '' : localStorage.getItem('dongbuli-nye-' + k) || ''; if (PREVIEW) nyeMem[k] = v; else localStorage.setItem('dongbuli-nye-' + k, v); } catch (e) { nyeMem[k] = v || nyeMem[k]; } return nyeMem[k] || ''; }, nyeMem = {}, nyeBusy = {};
+            // 等島上沒有別的東西擋著再跳；text() 回空的就不跳了。字比較長，放久一點
+            function nyeNote(k, text, done, wait) { if (nyeBusy[k]) return; nyeBusy[k] = 1; setTimeout(function say(n) { const T = nyeT(), t = T && text(T); if (!t) { nyeBusy[k] = 0; return; }
+                if (islandVisible() && !covered() && !document.querySelector('body > .toast')) { nyeBusy[k] = 0; done(T); const el = document.createElement('div'); el.className = 'toast'; el.style.textWrap = 'balance'; el.textContent = t; document.body.appendChild(el); setTimeout(() => { el.style.opacity = '0'; }, 4500); setTimeout(() => el.remove(), 5000); } else if ((n | 0) < 40) setTimeout(() => say((n | 0) + 1), 1500); else nyeBusy[k] = 0; }, wait); }
+            function nyeEve() { if (VISIT) return; const T = nyeT(); if (nyeGot('eve') === String(T.y)) return; nyeNote('eve', q => q.s < -12 ? XiaodaoNye.SAY.eve[q.s < -1500 ? 0 : 1] : '', q => nyeGot('eve', String(q.y)), 1800); }
+            function nyeSun() { const T = nyeT(); if (VISIT || !T || T.s < 5) return; const U = q => XiaodaoNye.sunAt(q.s), had = nyeGot('sun'); if (had === String(T.y)) return;
+                nyeWatch = setTimeout(nyeSun, 30000 / NYE_X); const u = U(T); if (u < 0 || had === T.y + '-1' && u < .5) return;
+                nyeNote('sun', q => XiaodaoNye.SAY.sun[U(q) < .42 ? 0 : 1], q => nyeGot('sun', q.y + (U(q) < .42 ? '-1' : '')), 1800); }
             let natC = null, natDrawn = null, nyDrawn = null, nyIsle = null;   // nyDrawn：島上現在畫的是過年第幾天（不在檔期、開關沒開是 null）
             const natOff = VISIT && boot.now ? boot.now - Date.now() : 0, natNow = () => NYE_T0 != null ? nyeClock() : NAT_AT != null ? NAT_AT : LIVE ? nowMs() : Date.now() + natOff;   // 自己的島、作客都照後端的時間（手機時鐘不準也一樣）；試玩照手機
             function nature() {

@@ -11,30 +11,31 @@
   // ---------- 時間（秒，零點是 0）----------
   const FROM = -6 * 3600, TO = 8 * 3600, LAMPS = -600, DARK = [-1800, 1860], SHOW = 60, END = 1800, SUN = [22800, 25800];   // SUN：6:20～7:10
   function at(ms) { const d = new Date(ms + 288e5 + 12 * 3600e3), y = d.getUTCFullYear(), s = (ms - (Date.UTC(y, 0, 1) - 288e5)) / 1000; return s >= FROM && s < TO ? { y, s } : null; }
-  const floorsAt = s => Math.max(1, Math.min(27, 27 + Math.floor(s / 60)));   // 23:34 起一分鐘亮一層，零點亮到 27 樓；之前只有一樓大廳
+  const floorsAt = s => Math.max(1, Math.min(27, 27 + Math.floor(s / 60)));   // 23:35 起一分鐘亮一層（23:35 亮第二層），零點亮到 27 樓；之前只有一樓大廳
   const sunAt = s => (s - SUN[0]) / (SUN[1] - SUN[0]);
 
   // ---------- 字 ----------
-  const GL = {"跨": [".####..#....", ".#..#######.", ".#..#.#..#..", ".##########.", "...#........", ".#.########.", ".#.#..#.....", ".#.#..#####.", ".####.....#.", ".###.....##.", ".......###.."], "年": ["...#........", "...#........", "..#########.", ".##...#.....", ".##########.", "..##..#.....", "..##..#.....", "..##..#.....", "############", "......#.....", "......#.....", "......#....."], "新": ["...#.....##.", ".#####.###..", "....#..#....", "..#.#..#....", ".#####.#####", "...#...#.#..", ".#####.#.#..", "...#...#.#..", ".#.#####.#..", ".#.#.##..#..", "...#..#..#..", "...#..#..#.."], "絆": ["...#......#.....", "...#...#..##..#.", "..##...#..##.##.", "..#..#..#.##.#..", ".##.#...#.####..", ".####.....##....", "...#...########.", "..####....##....", ".##.##....##....", ".#####....##....", "......#########.", ".#.#.#....##....", ".#.#.#....##....", ".#.#.#....##....", ".#.#......##....", "..........#....."]};
+  const GL = {"倒": [".#.........#", ".#.#####.#.#", "##..#....#.#", "##.#..#..#.#", ".#.#####.#.#", ".#...#...#.#", ".#.#####.#.#", ".#...#...#.#", ".#...#.....#", ".#.#####...#", ".#........##"], "數": ["...#....#...", ".#####..#...", ".#.#.#.#####", "#######.#.#.", ".#.#.#.#..#.", ".#####..#.#.", "..#.....#.#.", "#######..#..", ".#..#...###.", "..##...#..#.", "##..##.#...#"], "跨": [".####..#....", ".#..#######.", ".#..#.#..#..", ".##########.", "...#........", ".#.########.", ".#.#..#.....", ".#.#..#####.", ".####.....#.", ".###.....##.", ".......###.."], "年": ["...#........", "...#........", "..#########.", ".##...#.....", ".##########.", "..##..#.....", "..##..#.....", "..##..#.....", "############", "......#.....", "......#.....", "......#....."], "新": ["...#.....##.", ".#####.###..", "....#..#....", "..#.#..#....", ".#####.#####", "...#...#.#..", ".#####.#.#..", "...#...#.#..", ".#.#####.#..", ".#.#.##..#..", "...#..#..#..", "...#..#..#.."], "絆": ["...#......#.....", "...#...#..##..#.", "..##...#..##.##.", "..#..#..#.##.#..", ".##.#...#.####..", ".####.....##....", "...#...########.", "..####....##....", ".##.##....##....", ".#####....##....", "......#########.", ".#.#.#....##....", ".#.#.#....##....", ".#.#.#....##....", ".#.#......##....", "..........#....."]};
   const NUM = ['01110,10001,10011,10101,11001,10001,01110', '00100,01100,00100,00100,00100,00100,01110', '01110,10001,00001,00110,01000,10000,11111', '11110,00001,00001,01110,00001,00001,11110', '00010,00110,01010,10010,11111,00010,00010', '11111,10000,11110,00001,00001,10001,01110', '00110,01000,10000,11110,10001,10001,01110', '11111,00001,00010,00100,01000,01000,01000', '01110,10001,10001,01110,10001,10001,01110', '01110,10001,10001,01111,00001,00010,01100'].map(r => r.split(','));
   const SAY = {
     board: (y, s) => { const r = Math.ceil(-s); if (s >= 0) return `${y} 年了。牌子放到早上八點，燈泡還沒壞就先不拆。`; if (r <= 60) return `剩 ${r} 秒。別看我，看海那邊。`; const m = Math.floor(r / 60), h = Math.floor(m / 60); return `還有${h ? ` ${h} 小時` : ''}${m % 60 ? ` ${m % 60} 分` : '整'}。牌子有插電，人不用一直盯著。`; },
-    tower: n => n < 2 ? '27 樓十一點三十四分開始，一分鐘亮一層。現在只有一樓大廳。' : n < 27 ? `亮到 ${n} 樓了。管理員是走樓梯上去按的。` : '27 層都亮了。電費單下個月再看。',
+    tower: (n, s) => s >= SUN[0] ? '燈都關了。管理員又走了一趟。' : n < 2 ? '十一點三十五分起，一分鐘亮一層。現在只有一樓大廳。' : n < 26 ? `亮到 ${n} 樓了，還有 ${27 - n} 分鐘。管理員是走樓梯上去按的。` : n < 27 ? '剩最後一層。管理員在 26 樓，先喘一下。' : '27 層都亮了。電費單下個月再看。',
+    eve: ['對面那棟 27 樓，十一點三十五分起一分鐘亮一層。亮到頂，就是明年。', '對面那棟 27 樓在倒數。亮到頂，就是明年。'],   // 當晚第一次打開島；23:35 以後換後面那句
     dn: '跨年這一段先放夜景，零點半以後再換。',
-    zero: '新年快樂', sun: ['天快亮了。太陽從右邊的海上來。', '元旦的太陽，跟昨天是同一顆。早。'],
+    zero: '新年快樂', sun: ['天快亮了。太陽會從右邊的海上來。', '元旦的太陽，跟昨天是同一顆。早。'],
   };
   // 夜市街：before 零點以前、after 零點以後（老闆一攤一句，路人輪流）
   const STREET = {
-    before: { boss: { nugget: '今晚起鍋的，都叫金色煙火。', sausage: '倒數的時候，我也不會眨眼。', tea: '跨年限定：新年全糖，舊年去冰。', books: '今年沒看完的，明年再繼續不看。', chair: '我致詞到零點。大家剛好有事可以倒數。' }, folk: ['先吃宵夜，再跨年。順序不能錯。', '對面那棟再亮幾層，我就吃完了。', '這條隊伍很長，可能會排到明年。', '大家在等零點，老闆在等我點餐。', '說好早點回去。每年都這樣說。'] },
-    after: { boss: { yam: '新年第一條地瓜。跟去年最後一條同一爐。', braise: '新的一年，我還是很冷靜。先夾。', dessert: '布丁說它跨年了，還是布丁。' }, folk: ['去年買的雞排，今年才吃完。', '新年願望是再來一份，要辣。', '煙火看完了，脖子也酸了。'] },
+    before: { boss: { nugget: '油鍋劈哩啪啦的，是煙火在彩排。', sausage: '倒數的時候，我也不會眨眼。', tea: '跨年限定：新年全糖，舊年去冰。', books: '今年沒看完的，明年再繼續不看。', chair: '我會致詞到零點。大家已經開始倒數了。' }, folk: ['先吃宵夜，再跨年。順序不能錯。', '等對面那棟亮到頂，我就不吃了。真的。', '這條隊伍很長，可能會排到明年。', '大家在等零點，老闆在等我點餐。', '說好早點回去。每年都這樣說。'] },
+    after: { boss: { yam: '新年第一條地瓜。去年就開始烤了。', braise: '新的一年，先夾再許願。', dessert: '布丁說它跨年了，還是布丁。' }, folk: ['去年買的雞排，今年才吃完。', '新年願望是再來一份，要辣。', '煙火看完了，脖子也酸了。'] },
   };
 
-  // ---------- 天空：上到下五個顏色，直的一小條（有網點）橫向鋪滿 ----------
+  // ---------- 天空：上到下五個顏色，直的一小條（有網點）橫向鋪滿；照螢幕的點畫，不跟著島放大（1.46 倍這種倍數會把網點拉成一格一格深淺的方塊，2026-12-26 修）----------
   const NIGHT = ['#0a1838', '#0e2250', '#152c62', '#223a78', '#3c4a88'], DAY = ['#5fb2d4', '#86c6dd', '#aed9e2', '#d2e8e0', '#eef0dc'];
   const DAWN = [[0, NIGHT], [.16, ['#1c1c50', '#34296a', '#5e3c80', '#93527f', '#c06c78']], [.44, ['#364686', '#6a5a9c', '#b87094', '#f09a6e', '#ffcf86']], [.72, ['#5c8cbc', '#94a8c4', '#dcb8b0', '#fbd098', '#ffe8a8']], [1, DAY]];
   const dawn = u => { u = clamp(u); let i = 0; while (i < DAWN.length - 2 && u > DAWN[i + 1][0]) i++; const [a, p] = DAWN[i], [b, q] = DAWN[i + 1], t = (u - a) / (b - a); return p.map((c, k) => mix(c, q[k], t)); };
   const SH = 260, BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  function skyTile(C) { const c = mk(8, SH), P = pen(c.getContext('2d')); for (let j = 0; j < SH; j++) { const t = Math.pow(j / (SH - 1), 1.3) * (C.length - 1), k = Math.min(C.length - 2, Math.floor(t)), f = t - k; for (let i = 0; i < 8; i++) P(i, j, C[k + (f * 16 > BAYER[(j & 3) * 4 + (i & 3)] + .5 ? 1 : 0)]); } return c; }
+  function skyTile(C, N) { const c = mk(8, N), P = pen(c.getContext('2d')); for (let j = 0; j < N; j++) { const t = Math.pow(j / (N - 1), 1.3) * (C.length - 1), k = Math.min(C.length - 2, Math.floor(t)), f = t - k; for (let i = 0; i < 8; i++) P(i, j, C[k + (f * 16 > BAYER[(j & 3) * 4 + (i & 3)] + .5 ? 1 : 0)]); } return c; }
 
   // ---------- 對岸那棟 27 樓：一層四顆高、五扇窗；屋頂一塊朱色的「絆」 ----------
   const FH = 4, TW = 27;
@@ -67,16 +68,16 @@
   const STILL = [900, 0, .55, .5, RISE + 4.5 / FPS];   // 減少動態效果：靜靜的一朵
   function burstDraw(x, [n, k, , , g], cx, cy, y0) { cx = Math.round(cx); cy = Math.round(cy); if (g < RISE) { const u = g / RISE, e = 1 - (1 - u) * (1 - u), b = Math.round(y0 + (cy - y0) * e); x.fillStyle = 'rgba(255,214,150,.4)'; x.fillRect(cx, b + 3, 1, 5); x.fillStyle = '#fff0c4'; x.fillRect(cx, b, 1, 3); return; } const c = frame(k, Math.min(BN - 1, Math.floor((g - RISE) * FPS))); x.drawImage(c, cx - c.width / 2, cy - c.width / 2); }
 
-  // ---------- 倒數牌：木架、燈泡排的字；沒有圓環的島擺在中間海上的木筏 ----------
+  // ---------- 倒數牌（還有一小時以上是「時：分」，最後一小時是「分：秒」）：木架、燈泡排的字；沒有圓環的島擺在中間海上的木筏 ----------
   const BW = 92, BH = 66, boards = new Map();
-  const faceText = (y, s) => { if (s >= 0) return String(y); const r = Math.ceil(-s); if (r <= 60) return ':' + String(r).padStart(2, '0'); const m = Math.floor(r / 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
+  const faceText = (y, s) => { if (s >= 0) return String(y); const r = Math.ceil(-s); const p2 = n => String(n).padStart(2, '0'); if (r < 3600) return p2(Math.floor(r / 60)) + ':' + p2(r % 60); const m = Math.floor(r / 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
   function board(text, ph, night, raft, head) { const id = [text, ph, night, raft].join(); if (boards.has(id)) return boards.get(id); if (boards.size > 24) boards.clear();
     const c = mk(BW, BH), x = c.getContext('2d'), P0 = pen(x), P = (a, b, q, w, h) => P0(a, b, night && q[0] === '#' ? dim(q) : q, w, h), cx = BW >> 1, ft = BH - (raft ? 9 : 5), W1 = '#a87048', W2 = '#8a5a36', W3 = '#6a4226';
     if (raft) { P(6, ft + 6, 'rgba(20,40,60,.3)', BW - 10, 3); for (let i = 0; i < 4; i++) { P(4, ft - 2 + i * 2, i % 2 ? W2 : W1, BW - 8, 2); P(4, ft - 1 + i * 2, W3, BW - 8); } for (let i = 14; i < BW - 8; i += 21) P(i, ft - 2, '#d9cba5', 2, 8); P0(1, ft + 5, night ? 'rgba(150,180,225,.4)' : 'rgba(244,252,250,.8)', 9); P0(BW - 11, ft + 6, night ? 'rgba(150,180,225,.4)' : 'rgba(244,252,250,.8)', 9); }
     else P(cx - 32, ft + 1, 'rgba(30,40,30,.26)', 68, 3);
     [cx - 27, cx + 24].forEach(a => { P(a, 13, W1, 1, ft - 12); P(a + 1, 13, W2, 1, ft - 12); P(a + 2, 13, W3, 1, ft - 12); P(a - 3, ft - 1, W2, 9, 2); P(a - 3, ft - 1, W1, 9); });
     for (let i = 0; i < 9; i++) { P(cx - 36 + i, ft - i, W2, 2); P(cx + 34 - i, ft - i, W3, 2); }
-    // 上面一小塊木牌：跨年／新年
+    // 上面一小塊木牌：倒數／新年
     P(cx - 16, 0, W3, 32, 15); P0(cx - 15, 1, night ? '#c79a5c' : '#d9b98a', 30, 13); P0(cx - 15, 1, night ? '#e0b878' : '#ecd5ae', 30); [...head].forEach((ch, k) => GL[ch].forEach((r, j) => [...r].forEach((q, i) => { if (q === '#') P0(cx - 13 + k * 13 + i, 1 + j, '#3a2114'); })));
     // 牌面
     P(cx - 34, 16, W3, 69, 30); P(cx - 33, 17, W1, 67, 28); P(cx - 31, 19, '#2b2733', 63, 24);
@@ -106,8 +107,8 @@
       hy, bulbs: bulbs.length, hub, raft, bp, tx,
       // v：看得到的範圍 { x, y, w, h }；night：現在畫的是不是夜景；u：日出 0～1（不是那段時間 null）
       back(x, v, night, T, now) { const s = T.s, u = sunAt(s), rising = u >= 0 && u < 1, top = v.y - 2; if (!warmed && s > LAMPS && s < 0) warmed = !warm();
-        if (top < hy) { const id = rising ? 'r' + Math.floor(u * 60) : night ? 'n' : 'd'; if (id !== skyId) { skyId = id; const C = rising ? dawn(u) : night ? NIGHT : DAY; sky = { t: skyTile(C), top: C[0], low: C[4], pat: null }; }
-          if (!sky.pat) sky.pat = x.createPattern(sky.t, 'repeat'); x.save(); x.translate(0, hy - SH); x.fillStyle = sky.pat; const y0 = Math.max(0, top - hy + SH); x.fillRect(v.x - 2, y0, v.w + 4, SH - y0); x.restore(); if (top < hy - SH) { x.fillStyle = sky.top; x.fillRect(v.x - 2, top, v.w + 4, hy - SH - top + 1); }
+        if (top < hy) { const m = x.getTransform(), d = Math.max(1, Math.round(m.a)), N = Math.round(SH * m.a / d), id = (rising ? 'r' + Math.floor(u * 60) : night ? 'n' : 'd') + N; if (id !== skyId) { skyId = id; const C = rising ? dawn(u) : night ? NIGHT : DAY; sky = { t: skyTile(C, N), top: C[0], low: C[4], pat: null }; }
+          if (!sky.pat) sky.pat = x.createPattern(sky.t, 'repeat'); const t0 = Math.round(hy * m.d + m.f) - N * d, cw = x.canvas.width; x.save(); x.setTransform(d, 0, 0, d, 0, t0); x.fillStyle = sky.pat; x.fillRect(0, 0, Math.ceil(cw / d), N); x.setTransform(1, 0, 0, 1, 0, 0); if (t0 > 0) { x.fillStyle = sky.top; x.fillRect(0, 0, cw, t0); } x.restore();
           const st = night && !rising ? 1 : rising ? clamp(1 - u * 3) : 0; if (st > .02) { x.globalAlpha = st; for (let k = 0; k < 74; k++) { const a = v.x + hs(k, 5) * v.w, c = hy - 24 - Math.pow(hs(5, k), .8) * 240; if (c < top) continue; const tw = !calm && k % 6 === 0 && Math.floor(now / 900 + k) % 3 === 0; x.fillStyle = tw ? '#7f8ab8' : k % 3 ? '#a9b2d8' : '#fff3cf'; x.fillRect(Math.round(a), Math.round(c), k % 9 ? 1 : 2, k % 9 ? 1 : 2); } x.globalAlpha = 1; }
           if (!night && !rising) for (const [a, c, w] of [[.12, 96, 60], [.5, 150, 74], [.86, 74, 50]]) { const l = Math.round(v.x + v.w * a - w / 2), y = hy - c; x.fillStyle = '#f7f8f1'; x.fillRect(l + 6, y - 5, w - 22, 3); x.fillRect(l, y - 2, w, 4); x.fillStyle = '#dbe9e8'; x.fillRect(l + 5, y + 2, w - 8, 2); }
           // 太陽：六點四十從海面冒出來
@@ -124,9 +125,9 @@
       // 日出：一層從右邊來的顏色蓋在整座島上
       wash(x, v, T) { const u = sunAt(T.s); if (!(u >= 0 && u < 1)) return; const g = x.createLinearGradient(b.x, 0, b.x + b.w, 0), a = Math.sin(Math.PI * clamp(u * 1.05)); g.addColorStop(0, `rgba(120,80,150,${(.2 * a).toFixed(3)})`); g.addColorStop(1, `rgba(255,150,80,${(.3 * a).toFixed(3)})`); x.fillStyle = g; x.fillRect(v.x - 2, Math.max(hy, v.y - 2), v.w + 4, v.h + 4); },
       front(x, night, T, now) { const s = T.s; x.drawImage(deco(night), 0, 0); const n = litAt(s); if (n) x.drawImage(litTo(n), 0, 0);
-        const ph = calm ? 0 : Math.floor(now / (s > -60 && s < SHOW ? 400 : 1100)) % 2, c = board(faceText(T.y, s), ph, night, raft, s < 0 ? '跨年' : '新年'), l = bp[0] - (BW >> 1), t = bp[1] - BH; x.drawImage(c, l, t); if (night) { const g = x.createRadialGradient(bp[0], t + 31, 6, bp[0], t + 31, 48); g.addColorStop(0, 'rgba(255,214,120,.26)'); g.addColorStop(1, 'rgba(255,214,120,0)'); x.globalCompositeOperation = 'lighter'; x.fillStyle = g; x.fillRect(bp[0] - 48, t - 17, 96, 96); x.globalCompositeOperation = 'source-over'; } },
+        const ph = calm ? 0 : Math.floor(now / (s > -60 && s < SHOW ? 400 : 1100)) % 2, c = board(faceText(T.y, s), ph, night, raft, s < 0 ? '倒數' : '新年'), l = bp[0] - (BW >> 1), t = bp[1] - BH; x.drawImage(c, l, t); if (night) { const g = x.createRadialGradient(bp[0], t + 31, 6, bp[0], t + 31, 48); g.addColorStop(0, 'rgba(255,214,120,.26)'); g.addColorStop(1, 'rgba(255,214,120,0)'); x.globalCompositeOperation = 'lighter'; x.fillStyle = g; x.fillRect(bp[0] - 48, t - 17, 96, 96); x.globalCompositeOperation = 'source-over'; } },
       hit(wx, wy, sc) { const g = 22 / sc; if (Math.abs(wx - bp[0]) < Math.max(36, g) && Math.abs(wy - bp[1] + 34) < Math.max(34, g)) return 'board'; if (Math.abs(wx - tx) < Math.max(18, g) && wy < hy + 4 && wy > hy - 146) return 'tower'; return ''; },
-      tap: (k, T) => k === 'board' ? SAY.board(T.y, T.s) : SAY.tower(floorsAt(T.s)),
+      tap: (k, T) => k === 'board' ? SAY.board(T.y, T.s) : SAY.tower(floorsAt(T.s), T.s),
       extra: 206,   // 看全島的時候，上面多留這麼高給天空
     };
     return api;
