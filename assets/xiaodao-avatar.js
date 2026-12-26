@@ -432,9 +432,9 @@
       top: (u, v, i) => { const a = Math.abs(u - 3); if (v === 5) return i.front && u === 3 ? sh(d, -.25) : d; if (!i.front) return v === 0 ? h : dot(u, v); if (v < 5) { const e = 1 - (v >> 1); if (a <= e) return SKINC; if (a <= e + 1 + (v < 2 ? 1 : 0)) return u < 3 ? h : d; } return v > 5 && (u === 2 || u === 4) ? d : dot(u, v); }, arm: (u, v, i) => v >= i.h - 2 ? v === i.h - 2 ? d : h : dot(u, v + 3),
       leg: (u, v, i) => v === i.h - 1 ? d : !i.sit && i.front && (u === 2 && v < 3 || u === 4 && v < 2) ? d : i.front && u === 3 ? lo(p, .8) : dot(u, v + 9) }; },
     // 泳褲：上面一件深灰素色的無袖背心，平口短泳褲、白綁繩、夾腳拖
-    home4: c => { const p = col('home4', c), s = ['#8aa6d6', '#46608f', '#f0d98a'][c], w = '#f3f1ec', g = '#5f6473'; return { c: g, sleeve: 1, pants: .24, pc: p, shoe: { col: '#6b7082', slip: 1 }, arm: () => SKINC,
+    home4: c => { const p = col('home4', c), s = ['#8aa6d6', '#46608f', '#f0d98a'][c], w = '#f3f1ec', g = '#5f6473'; return { c: g, sleeve: 1, pants: .45, pc: p, shoe: { col: '#6b7082', slip: 1 }, arm: () => SKINC,   // 褲長到膝蓋上面一點（2026-12-26）
       top: (u, v, i) => { const a = Math.abs(u - 3); if (v > 6) return v === 7 ? i.front && !a ? w : up1(p, .8) : a === 3 ? s : i.front && u === 4 ? w : p; if (v === 0) return a === 2 ? sh(g, .22) : SKINC; if (v === 1) return a === 3 ? SKINC : i.front && a < 2 ? sh(g, .22) : null; return null; },
-      leg: (u, v, i) => v > (i.sit ? 4 : 2) ? SKINC : v === (i.sit ? 4 : 2) ? lo(p) : u === 0 || u === 5 ? s : null }; },
+      leg: (u, v, i) => v > (i.sit ? 5 : 6) ? SKINC : v === (i.sit ? 5 : 6) ? lo(p) : u === 0 || u === 5 ? s : null }; },
     // 連身泳衣：寬肩帶、圓領、平口褲腳；墨綠配金色細腰帶／酒紅配深色細腰帶／黑配金腰帶，夾腳拖
     home5: c => { const p = col('home5', c), w = '#f3f1ec'; return { c: p, sleeve: 1, pants: .16, pc: p, shoe: { col: [w, '#e6c982', GB][c], slip: 1 }, arm: () => SKINC,
       top: (u, v, i) => { const a = Math.abs(u - 3); if (v < 2) return a === 2 || v && a < 2 && !i.front ? p : SKINC; if (v === 2 && a === 3) return SKINC; if (c !== 1) return v === 5 ? i.front && !a ? '#f4dc95' : GB : null; return v === 5 ? i.front && !a ? GB : sh(p, -.38) : null; },
@@ -766,7 +766,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       if (lv) prop(['....hhh.', 'r..h...h', 'rcc.cccc', '..cccccc', '...ccccc', '...ccccc'], -14, 2 + bk, pal, '#2c4658'); else prop(['...hh...', '..h..hcc', '..h.cccc', '..cccccc', '.cccccc.', 'rcccc...', 'rr......'], -14, 1 + bk, pal, '#2c4658');
       hand2(-10, (lv ? 2 : 1) + bk); if (!lv) { const L = front ? 9 : 7; for (let v = 0; v < L; v++) [[-15, 0], [-13, 1], [-14, 2]].forEach(([a, s]) => { if ((v + s * 2 + (f === 2 ? 1 : 0)) % 3 === 0) { glow(a, 8 + v + bk, v % 2 ? '#d6f0fa' : '#8fcbec'); } }); } }
     if (act === 'pet') kneel();
-    { const P = root.XiaodaoPose; if (P && P.ACT[act]) P.ACT[act]({ o, f, X, Y, at, set, arm, prop, shut, nod, kneel, glow, drop, HANDC, HEAD, front, flip, near, far, plush, cells, key, ty, late, C, K, skin, who, info, sit, sh, mix, lum, SKINC, SKIND, hairOf, SLP, SOCK, NONE, CX, H, T0, T1, L0, LN, PW, SW, HW, setD: v => { D = v; } }); }   // 合照的姿勢（assets/xiaodao-pose.js，拍照才載）
+    { const P = [root.XiaodaoPose, root.XiaodaoBeach].find(q => q && q.ACT[act]); if (P) P.ACT[act]({ o, f, X, Y, at, set, arm, prop, shut, nod, kneel, glow, drop, HANDC, HEAD, front, flip, near, far, plush, cells, key, ty, late, C, K, skin, who, info, sit, sh, mix, lum, SKINC, SKIND, hairOf, SLP, SOCK, NONE, CX, H, T0, T1, L0, LN, PW, SW, HW, setD: v => { D = v; } }); }   // 合照、海邊的姿勢（assets/xiaodao-pose.js、xiaodao-beach.js，用到才載）
     if (act === 'sleep') lie();
 
     // 單膝蹲下：上半身整塊往下七顆；遠的那隻腳踩在前面、膝蓋立起來，近的那隻膝蓋著地、小腿往後。裙子整片蓋過大腿
