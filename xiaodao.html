@@ -4187,6 +4187,7 @@
                     const list = pcList(), fest = list.find(c => c.more && !X.CARD_DAYS[c.k].always && X.cardOpen(c.k, natNow())); if (fest && !pcMine) pcPick = fest.k; if (!list.some(c => c.k === pcPick)) pcPick = 'night27'; $('vpGrid').classList.toggle('four', list.length > 6);
                     $('vpGrid').innerHTML = list.map(c => `<button type="button" data-pc="${c.k}" class="${c.k === pcPick ? 'on' : ''}"><img src="${pcUrl(c.k)}" alt=""><span>${c.name}</span></button>`).join('');
                     $('vpGrid').querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { pcPick = b.dataset.pc; pcMine = true; $('vpGrid').querySelectorAll('[data-pc]').forEach(x => x.classList.toggle('on', x === b)); if (pcSays().includes($('vpMsg').value.trim())) { $('vpMsg').value = ''; pcCnt(); } pcSay(); });   // 借來的那句跟著卡走，換卡就清掉
+                    if (!CARDS2_ON) $('vpMsg').placeholder = `在背面寫幾句話給${VISIT.name}，空白也寄得出去`;   // 沒開放時跟以前一樣
                     $('vpMsg').value = ''; pcCnt(); pcSay();
                 }
                 vpMaxH = 0; $('vpost').hidden = false; fitKbP();
