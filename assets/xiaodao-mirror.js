@@ -12,7 +12,7 @@
   const DN = ['黑配銀灰', '黑配酒紅', '黑配藍紫', '黑配海軍藍', '深棕配奶茶', '深棕配焦糖', '深棕配奶金', '栗色配奶金'];   // 染法的名字，順序跟規則檔 LOOK.dye、小人檔 DYES 一樣
   const HN = ['黑', '深棕', '栗色', '粉紅', '銀灰', '藍紫', '酒紅', '奶金'], SN = ['淺', '中', '深'], IN = { brown: '棕', black: '黑', gray: '灰', blue: '藍', green: '綠' };
   // 店裡的場合分類（照順序，不分男女）；還沒畫、不在檔期的不出現，整類都沒有就不出標題。單件在「上身」「下身」也看得到
-  const GROUPS = [['平常出門', 'aw7 aw3 aw6 aw12 aw9 aw11 aw2 fit5 cool1 cool4 man6 su8 su9 su2 su4 fit1 fit2 fit6 fit7 cool2 cool3 bold7 bold6 idol2 idol4 idol4f idol6 idol6f idol3 dress2 dress3'], ['打工制服', 'job1 job2 job3 job4 job5 job6 job7 job8 job9 job10'], ['上台、上鏡頭', 'aw8 aw5 idol1 idol5 idol7 su3 su10 fit4 bold1 bold3 bold5 bold4'], ['在家不出門', 'pj1 pj2 pj4 pj5 pj7 pj6 pj3 pj8 pj10 pj9 home1 home2 home3'], ['有人請吃飯', 'aw10 aw1 aw4 su5 fit3 fit8 bold2 fit10 bold8 man1 man3 man2'], ['去海邊', 'su1 su6 su7 fit9 bold9 man4 home6 home4 home5'],
+  const GROUPS = [['平常出門', 'aw7 aw3 aw6 aw12 aw9 aw11 aw2 fit5 cool1 cool4 man6 su8 su9 su2 su4 fit1 fit2 fit6 fit7 cool2 cool3 bold7 bold6 idol2 idol4 idol4f idol6 idol6f idol3 dress2 dress3'], ['打工制服', 'job1 job2 job3 job4 job5 job6 job7 job8 job9 job10'], ['上台、上鏡頭', 'aw8 aw5 idol1 idol5 idol7 su3 su10 fit4 bold1 bold3 bold5 bold4'], ['在家不出門', 'pj1 pj2 pj4 pj5 pj7 pj6 pj3 pj8 pj10 pj9 home1 home2 home3'], ['走紅毯', 'ga3 ga2 ga1 ga5 ga4 ga9 ga7 ga6 ga10 ga8'], ['有人請吃飯', 'aw10 aw1 aw4 su5 fit3 fit8 bold2 fit10 bold8 man1 man3 man2'], ['去海邊', 'su1 su6 su7 fit9 bold9 man4 home6 home4 home5'],
     ['逢年過節', 'cnyc2 cnyc1 cnyc3 cnyc4 cnyc5 man5 ny1 ny2 ny3 ny4 xmasc1 xmasc2 dress1'], ['穿了會被笑', 'plush1 plush2 plush3 plush4 plush5 plush6 xmasc3'], ['可以自己配的', 'top1 top2 top3 top4 top5 top6 top7 coat1 coat2 coat3 coat4 special1 special2 bottom1 bottom2 bottom3 bottom4']].map(([n, L]) => [n, L.split(' ')]);
   const PICK = [['m', '男生', '剛睡醒'], ['f', '女生', '也剛睡醒']];   // 第一次先選哪一個；樣子在規則檔 LOOK.start
   const HOLD = new Set([]);   // 還在改圖、審過才拿掉（2026-12-24）：雞塊布偶裝
@@ -109,6 +109,7 @@
     if (p === 'ear' && muff) return ['耳罩把耳朵蓋住了，耳環看不到。|耳罩先拿下來']; if (p === 'pin' && muff) return ['戴著耳罩，髮飾看不到。|耳罩先拿下來'];   // 秋冬（2026-12-26）
     if (p === 'ear' && !ears) return ['現在的頭髮蓋住耳朵，戴了看不到。|換髮型免費，先換再買', 1]; if (p === 'ear' && ears === 1) return [bust ? '這個髮型只看得到一邊，還要照鏡子才看得到。|買來自己開心的' : '這個髮型只看得到一邊。另一邊也有戴'];
     if (k === 'pin2' && A.NOPIN[hs]) return [A.NOPIN[hs]]; if (p === 'pin' && !hat && ownTie()) return ['頭上綁著毛巾，髮飾看不到。毛巾先拿下來']; if (p === 'pin' && (cap || !hat && ownCap())) return ['戴著帽子，髮飾看不到。帽子先拿下來'];
+    if (k === 'hat8') return ['頭髮會全部包進毛巾裡'];
     if (p === 'hat' && A.HATTIP[m.hs] && !(k === 'hat7' && A.TOPKNOT.includes(m.hs))) return [A.HATTIP[m.hs]]; if (p === 'hat' && ownTie()) return ['這件衣服本來就綁一條毛巾，會換成你選的這頂']; if (p === 'hat' && ownCap()) return ['這件衣服本來就附一頂帽子，會換成你選的這頂'];
     if (k === 'hat7' && curA().ear && ears) return ['耳朵會被蓋住，耳環就看不到了'];
     return [bust ? '照鏡子才看得到，在房間裡看不出來。|買來自己開心的' : ''];
