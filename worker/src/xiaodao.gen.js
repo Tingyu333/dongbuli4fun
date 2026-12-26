@@ -3,8 +3,8 @@
 const ROOT = {}, module = undefined;
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：0da70d55c1（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '0da70d55c1';
+// 版本：8edf45bd07（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '8edf45bd07';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -1154,7 +1154,7 @@ var XIAODAO_RULES_VER = '0da70d55c1';
     job9: { name: '看盤襯衫鬆領帶', cat: '打工制服', tier: '高級', uniform: 1, note: '袖子捲起來，領帶鬆開。今天休市', shape: 'suit', colors: [{ n: '灰條紋配漲停紅', sw: '#8e2a40' }, { n: '淺藍配跌停綠', sw: '#2a6e52' }, { n: '黑配金', sw: '#474b58' }] },
     job10: { name: '養魚的連身雨褲', cat: '打工制服', tier: '高級', uniform: 1, note: '穿到胸口這麼高。魚缸的水只到手腕', shape: 'suit', colors: [{ n: '水藍綠配珊瑚', sw: '#2f8388' }, { n: '雨衣黃配深藍', sw: '#e6b432' }, { n: '橄欖配米白', sw: '#6a7444' }] },
     // 睡衣和居家服 10 套（2026-12-26，先存著）：pajama 還沒開放，跟照鏡子分開擋（PAJAMA_ON、PAJAMA_OPEN）
-    pj1: { name: '緞面翻領睡衣', cat: '在家不出門', tier: '高級', pajama: 1, note: '太滑了。坐在沙發邊邊，會慢慢掉到地上', shape: 'suit', colors: [{ n: '墨綠配奶白', sw: '#2f6355' }, { n: '酒紅配粉', sw: '#8a3248' }, { n: '香檳配咖啡', sw: '#dcc49a' }] },
+    pj1: { name: '緞面翻領睡衣', cat: '在家不出門', tier: '高級', pajama: 1, note: '太滑了。坐在沙發邊邊，會慢慢掉到地上', shape: 'suit', colors: [{ n: '墨綠配淡金', sw: '#2f6355' }, { n: '酒紅配粉', sw: '#8a3248' }, { n: '香檳配咖啡', sw: '#dcc49a' }] },
     pj2: { name: '寬鬆針織居家套裝', cat: '在家不出門', tier: '高級', pajama: 1, note: '袖子比手長。接電話的時候要先找手', shape: 'suit', colors: [{ n: '燕麥', sw: '#dccdb2' }, { n: '霧藍', sw: '#8fa5bd' }, { n: '可可', sw: '#8a6a54' }] },
     pj3: { name: '舊社團 T 配格子長褲', cat: '在家不出門', tier: '平價', pajama: 1, note: '登山社的。那年只爬到二十七樓', shape: 'suit', colors: [{ n: '洗舊黑配紅格', sw: '#55565e' }, { n: '褪色藍配綠格', sw: '#6f88a8' }, { n: '芥末配藍格', sw: '#c99a3e' }] },
     pj4: { name: '毛茸茸長罩袍', cat: '在家不出門', tier: '高級', pajama: 1, note: '躺在地上休息，朋友在我身上擦了腳', shape: 'suit', colors: [{ n: '奶茶', sw: '#cdb193' }, { n: '霧紫', sw: '#a79cc4' }, { n: '鼠尾草', sw: '#9db39a' }] },
@@ -1163,7 +1163,7 @@ var XIAODAO_RULES_VER = '0da70d55c1';
     pj7: { name: '抓毛連帽外套配棉褲', cat: '在家不出門', tier: '高級', pajama: 1, note: '拉鍊拉到最上面，開會只看得到眼睛', shape: 'suit', colors: [{ n: '奶油配湖綠', sw: '#eadfc6' }, { n: '灰配橘', sw: '#8f949f' }, { n: '深藍配黃', sw: '#3f5078' }] },
     pj8: { name: '熱水袋養生組', cat: '在家不出門', tier: '高級', pajama: 1, note: '熱水袋掛在腰上。走路有水聲，貓一直跟著我', shape: 'suit', colors: [{ n: '棗紅', sw: '#8f3f48' }, { n: '墨綠', sw: '#47665a' }, { n: '駝', sw: '#b08a5c' }] },
     pj9: { name: '假日整天沒換的那套', cat: '在家不出門', tier: '平價', pajama: 1, note: '星期六早上穿的。現在是星期日晚上', shape: 'suit', colors: [{ n: '麻灰', sw: '#a3a5a9' }, { n: '洗白粉', sw: '#d0a09a' }, { n: '米黃', sw: '#cdbf9f' }] },
-    pj10: { name: '披著毯子走來走去', cat: '在家不出門', tier: '高級', pajama: 1, note: '拖在地上的那一截，順便掃了走廊', shape: 'suit', colors: [{ n: '紅格毯', sw: '#b5493c' }, { n: '芥末針織毯', sw: '#c9973c' }, { n: '灰藍羊毛毯', sw: '#7088a4' }] },
+    pj10: { name: '披著毯子走來走去', cat: '在家不出門', tier: '高級', pajama: 1, note: '走到廚房倒水，毯子的尾巴還在客廳', shape: 'suit', colors: [{ n: '紅格毯', sw: '#b5493c' }, { n: '芥末針織毯', sw: '#c9973c' }, { n: '灰藍羊毛毯', sw: '#7088a4' }] },
     // 秋冬 12 套（2026-12-26，先存著）：winter 還沒開放，跟照鏡子、春夏分開擋（WINTER_ON、WINTER_OPEN）
     aw1: { name: '毛毛短外套配緞面長裙', cat: '有人請吃飯', tier: '豪華', winter: 1, note: '脫下來會劈啪響，頭髮也跟著站起來', shape: 'dress', colors: [{ n: '黑毛配酒紅', sw: '#a82a44' }, { n: '焦糖毛配墨綠', sw: '#1f6b56' }, { n: '霧藍毛配深藍', sw: '#b7c6de' }] },
     aw2: { name: '露背羅紋針織洋裝', cat: '平常出門', tier: '高級', winter: 1, note: '靠到冰的椅背，整個人會彈起來', shape: 'dress', colors: [{ n: '磚紅', sw: '#b0402e' }, { n: '孔雀藍', sw: '#1f6f80' }, { n: '葡萄紫', sw: '#5f4c7c' }] },
@@ -1220,8 +1220,8 @@ var XIAODAO_RULES_VER = '0da70d55c1';
     ear4: { slot: 'ear', name: '鑽石耳釘', tier: '豪華', note: '鑽石看得到，存款看不到了', colors: [{ n: '白鑽', sw: '#dff0fa' }, { n: '黃鑽', sw: '#f6dc7a' }] },
     // 睡衣的配件（pajama：跟睡衣同一個開關）
     pin3: { slot: 'pin', name: '眼罩推在額頭', tier: '平價', pajama: 1, note: '推在額頭上，表示我還沒有要睡', colors: [{ n: '黑', sw: '#474b58' }, { n: '薰衣草', sw: '#a99ac8' }, { n: '酒紅', sw: '#8a3a4c' }] },
-    pin4: { slot: 'pin', name: '洗臉髮帶', tier: '平價', pajama: 1, note: '蝴蝶結是濕的，水都被它喝走了', colors: [{ n: '米白', sw: '#f0e6d6' }, { n: '粉', sw: '#e8b4b0' }, { n: '薄荷', sw: '#a5cfc0' }] },
-    hat8: { slot: 'hat', name: '毛巾包頭', tier: '平價', pajama: 1, note: '包起來那一下，覺得自己長高了', colors: [{ n: '白', sw: '#f3efe6' }, { n: '粉橘', sw: '#e8a48c' }, { n: '灰藍', sw: '#8fa8bd' }] },
+    pin4: { slot: 'pin', name: '洗臉髮帶', tier: '平價', pajama: 1, note: '洗臉用的。戴了一整天，臉還沒洗', colors: [{ n: '米白', sw: '#f0e6d6' }, { n: '粉', sw: '#e8b4b0' }, { n: '薄荷', sw: '#a5cfc0' }] },
+    hat8: { slot: 'hat', name: '毛巾包頭', tier: '平價', pajama: 1, note: '說好等頭髮乾就拿下來。現在要吃晚餐了', colors: [{ n: '白', sw: '#f3efe6' }, { n: '粉橘', sw: '#e8a48c' }, { n: '灰藍', sw: '#8fa8bd' }] },
     nk1: { slot: 'neck', name: 'U 型頸枕', tier: '平價', pajama: 1, note: '搭飛機買的。後來都在搭沙發', colors: [{ n: '灰', sw: '#8d929e' }, { n: '芥末黃', sw: '#cf9f42' }, { n: '墨綠', sw: '#4a6f60' }] },
     // 秋冬（2026-12-26，先存著）：winter 還沒開放，跟秋冬衣服同一個開關（WINTER_ON、WINTER_OPEN）
     sc4: { slot: 'neck', name: '毛領圍脖', tier: '高級', winter: 1, note: '講話會吃到毛，所以先點頭', colors: [{ n: '奶白', sw: '#f4efe4' }, { n: '酒紅', sw: '#8a2f3c' }, { n: '霧藍', sw: '#b7c6de' }] },
