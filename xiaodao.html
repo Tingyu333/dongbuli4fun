@@ -144,6 +144,8 @@
         .bsign span { padding: 1px 5px 2px 7px; background: linear-gradient(#cfa06c, #b98a5c 40%, #a8764a); border: 1.5px solid #6f4c30; border-radius: 2px; color: #fff8e8; text-shadow: 0 1px 0 #6f4c30; font: 600 12px/16px 'Noto Serif TC', serif; letter-spacing: .12em; white-space: nowrap; } .bsign i { width: 4px; height: 9px; background: linear-gradient(90deg, #a8764a, #6f4c30); } html.night .bsign { filter: brightness(.68); }
         .tsign { position: absolute; transform: translate(-50%, -100%); z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: center; } .tsign[hidden] { display: none; }   /* 導覽車的站牌（2026-12-26）：跟海邊木牌一樣點得穿 */
         .tsign span { padding: 1px 4px 2px 6px; background: #fcfaf8; border: 1.5px solid #8f2a20; border-top: 5px solid #b33a2f; border-radius: 3px; color: #8f2a20; font: 600 12px/15px 'Noto Serif TC', serif; letter-spacing: .1em; white-space: nowrap; } .tsign i { width: 3px; height: 9px; background: linear-gradient(90deg, #9aa0a8, #5f656e); } html.night .tsign span { background: #d9d2c4; border-color: #6e2018; border-top-color: #8f2a20; color: #6e2018; }
+        .hbsign { position: absolute; transform: translate(-50%, -100%); z-index: 3; pointer-events: none; display: flex; flex-direction: column; align-items: center; } .hbsign[hidden] { display: none; }   /* 熱氣球的牌子（2026-12-26）：上面繫一顆小的 */
+        .hbsign canvas { width: 26px; height: 34px; image-rendering: pixelated; } .hbsign span { margin-top: -1px; padding: 1px 3px 2px 5px; background: #fcfaf8; border: 1.5px solid #2f5a48; border-radius: 3px; color: #2f5a48; font: 600 12px/15px 'Noto Serif TC', serif; letter-spacing: .1em; white-space: nowrap; } html.night .hbsign span { background: #d9d2c4; } html.night .hbsign canvas { filter: brightness(.78); }
         .bgot { position: absolute; left: 10px; bottom: 12px; z-index: 2; min-height: 44px; padding: 0 14px; border: 0; background: #fcfaf8; color: #3e3a36; font: 13px 'Noto Serif TC', serif; letter-spacing: .06em; box-shadow: 0 3px 10px rgba(0, 0, 0, .3); transform: rotate(-1.5deg); cursor: pointer; touch-action: manipulation; } .bgot b { font-weight: 600; color: #b33a2f; padding-left: 4px; } .bgot[hidden] { display: none; }
         .bnote { position: absolute; left: 14px; right: 14px; bottom: 66px; z-index: 3; max-height: calc(100% - 90px); overflow-y: auto; padding: 16px 16px 14px; background: #fcfaf8; color: #3e3a36; box-shadow: 0 6px 22px rgba(0, 0, 0, .4); } .bnote[hidden] { display: none; } .bnote h3 { margin: 0 0 8px; font: 600 16px 'Noto Serif TC', serif; letter-spacing: .14em; } .bnote ul { list-style: none; margin: 0; padding: 0; } .bnote li { display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid #e6dfd2; font: 14px/1.6 'Noto Serif TC', serif; } .bnote li canvas { flex: none; width: 40px; height: 40px; image-rendering: pixelated; } .bnote small { display: block; color: #7d7062; font-size: 13px; } .bnote p { margin: 10px 0 0; font: 12px/1.7 'Noto Sans TC', sans-serif; color: #7d7062; } .bnote button { display: block; width: 100%; min-height: 44px; margin-top: 10px; border: 1px solid #cfc6b8; background: transparent; color: #3e3a36; font: 13px 'Noto Sans TC', sans-serif; letter-spacing: .1em; cursor: pointer; }
         #bStage .cambtn { left: auto; right: 12px; top: 10px; }   /* 左上是 27 樓的招牌，相機放右邊 */
@@ -1051,7 +1053,8 @@
         const POTTERY_ON = PREVIEW;   // 陶藝工作室 14 件、地板壁紙各一款（rules 裡 pottery: 1）。使用者說「上線」：後端 Code.gs 的 POTTERY_OPEN 先改 true、部署好，這裡再改 true
         X.shutPottery(!POTTERY_ON);
         const OFFDUTY_ON = PREVIEW;   // 雇員被抓包
-        const BALLOON_ON = PREVIEW;   // 熱氣球
+        const BALLOON_ON = PREVIEW, BALLOON_GO = PREVIEW && /[?&]balloon\b/.test(location.search);   // 熱氣球（assets/xiaodao-balloon.js）：純畫面，不進存檔、不改後端、不碰錢。要開放改成 `true`；試玩加 &balloon 直接上去
+        let balloonOn = false;   // 正在坐熱氣球
         const UNIFORM_ON = PREVIEW;   // 打工制服
         const TOUR_ON = PREVIEW, TOUR_GO = PREVIEW && /[?&]tour\b/.test(location.search);   // 浣熊大王導覽（2026-12-26，assets/xiaodao-tour.js）：還沒上線，只有試玩看得到。純畫面，不進存檔、不改後端、不給錢。要開放改成 `true`；試玩加 &tour 直接開始
         let blkOn = false;   // 正在停電
@@ -1756,7 +1759,7 @@
             //   雪花畫布最多 2 倍解析度（量過：3 倍的話家門口的主執行緒忙一倍，看起來沒差）
             const snowL = {}, snowVis = { view: true, dStage: true }; let dsT = 0, dsR = 0, dsN = 0, snowIO = null;
             const snowing = () => { const N = nature(); return !!N && N.weather === 'snow' && !calm; };
-            const covered = () => !!document.querySelector('.sheet.on, .rdim, .up:not([hidden]), .vmodal:not([hidden]), .gfx:not([hidden]), .stealfx:not([hidden]), #mirror, #photo, #blk') || beachOn || tourOn;
+            const covered = () => !!document.querySelector('.sheet.on, .rdim, .up:not([hidden]), .vmodal:not([hidden]), .gfx:not([hidden]), .stealfx:not([hidden]), #mirror, #photo, #blk') || beachOn || tourOn || balloonOn;
             function snowLayer(k, under) {   // k：'isle' 島、'door' 家門口；under：蓋在哪張畫布上面
                 if (!snowing()) { if (snowL[k]) { if (snowL[k].fx.off) snowL[k].fx.off(); snowL[k].el.remove(); snowL[k] = null; } return null; }
                 if (!snowL[k]) {
@@ -2026,7 +2029,7 @@
             let fx = null, loopOn = false, nextAmb = performance.now() + 5000;
             const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
             const isNight = () => document.documentElement.classList.contains('night');
-            const islandVisible = () => world && !mirOn && !tourOn && !$('app').hidden && !$('view').hidden && document.visibilityState === 'visible';
+            const islandVisible = () => world && !mirOn && !tourOn && !balloonOn && !$('app').hidden && !$('view').hidden && document.visibilityState === 'visible';
             function tick() {
                 loopOn = false; if (!islandVisible()) return;
                 const NT = nyeT(); if (!NT !== !nyeIsle) { rebuild(true); return; }   // 跨年：六點換上、早上八點收掉
@@ -2098,6 +2101,7 @@
                 if (hit && !(VISIT && !X.level(S, hit))) { sel = { t: 'fac', k: hit }; openFac(hit); draw(); focusFac(hit); return; }   // 作客：只有蓋好的設施點得到
                 if (BEACH_ON && beachHit(wx, wy)) { openBeach(); return; }   // 木牌「海邊」：排在設施後面
                 if (TOUR_ON && tourHit(wx, wy)) { openTour(); return; }   // 導覽車站牌：排在設施、海邊木牌後面
+                if (BALLOON_ON && balloonHit(wx, wy)) { openBalloon(); return; }   // 熱氣球
                 const critAt = tight => { const k = isleC && !isNight() && isleC.hit(wx, wy, cam.s, tight); if (k) showToast(isleC.tap(k)); return !!k; };   // 小動物：排在設施、訪客後面；底下是能買的地時，要點在牠身上才算
                 { const T = nyeIsle && nyeT(), k = T && nyeIsle.hit(wx, wy, cam.s); if (k) { closeCard(); showToast(nyeIsle.tap(k, T)); return; } }   // 跨年：倒數牌、27 樓
                 if (nyIsle && nyIsle.hit(wx, wy, cam.s)) { closeCard(); showToast(nyIsle.tap()); return; }   // 圓環（小島是橋邊）的大金桔、元宵主燈
@@ -2187,7 +2191,7 @@
                     <p class="line">${f.name}・${facLine(k)}</p>
                     ${note ? `<p class="note">${note}</p>` : ''}${ck}
                     <div class="rbox" data-k="${k}">${rentLines(k, i)}</div>
-                    ${k === 'house' && lv ? `<button type="button" class="btn" data-a="in" style="width:100%;margin-top:12px">回家・${X.floorsOf(S).reduce((n, f) => n + f.rooms.length, 0)} 間・擺了 ${S.items.filter(t => X.FURN[t.key] && t.in !== 'depot').length} 件家具</button>` : ''}${lv ? tourBtn(k) : ''}
+                    ${k === 'house' && lv ? `<button type="button" class="btn" data-a="in" style="width:100%;margin-top:12px">回家・${X.floorsOf(S).reduce((n, f) => n + f.rooms.length, 0)} 間・擺了 ${S.items.filter(t => X.FURN[t.key] && t.in !== 'depot').length} 件家具</button>` : ''}${lv ? tourBtn(k) + balloonBtn(k) : ''}
                     ${k === 'yeshi' && lv ? `<button type="button" class="btn" data-a="walk" style="width:100%;margin-top:12px">${X.marketOpen(mktMs()) ? '逛夜市・開市中' : '逛夜市・收攤了'}</button>` : ''}
                     ${sl && TRIP[k] && fx && fx.can(k) ? `<button type="button" class="btn" data-a="trip" style="width:100%;margin-top:12px">${TRIP[k]}</button>` : ''}
                     ${sl ? `<button type="button" class="btn" data-a="park" style="width:100%;margin-top:12px">${KIND[k].park}・${k === 'launchpad' ? (sl[0].v ? `立著「${X.VEH[sl[0].v].name}」` : '還沒有火箭') : `停了 ${sl.filter(q => q.v).length}／${sl.length}`}</button>` : ''}
@@ -2199,7 +2203,7 @@
                 card.classList.add('on'); bindNy(k);
                 card.querySelector('[data-a=no]').onclick = closeCard;
                 const pb = card.querySelector('[data-a=park]'); if (pb) pb.onclick = () => enterPark(k);
-                const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor(); bindTour();
+                const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor(); bindTour(); bindBalloon();
                 const wb = card.querySelector('[data-a=walk]'); if (wb) wb.onclick = () => openYeshi();
                 bindRent(k);
                 const tb = card.querySelector('[data-a=trip]'); if (tb) tb.onclick = () => goTrip(k);
@@ -2244,12 +2248,12 @@
                 vcardOpen(`<h2>${f.levels[lv - 1]}<span class="seal lvseal">${NUM[lv]}</span></h2>
                     <p class="line">${f.name}・${facLine(k)}</p>
                     ${note ? `<p class="note">${note}</p>` : ''}
-                    ${k === 'house' ? `<button type="button" class="btn main" data-a="in" style="width:100%;margin-top:12px">去家門口看看</button>` : ''}${tourBtn(k)}
+                    ${k === 'house' ? `<button type="button" class="btn main" data-a="in" style="width:100%;margin-top:12px">去家門口看看</button>` : ''}${tourBtn(k) + balloonBtn(k)}
                     ${k === 'yeshi' ? `<button type="button" class="btn main" data-a="walk" style="width:100%;margin-top:12px">逛夜市</button>` : ''}
                     ${trip ? `<button type="button" class="btn main" data-a="trip" style="width:100%;margin-top:12px">${TRIP_V[k]}</button>` : ''}
                     ${facNy(k) ? `<button type="button" class="btn" data-a="ny" style="width:100%;margin-top:12px">看春聯</button>` : ''}`);
                 bindNy(k);
-                const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor(); bindTour();
+                const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor(); bindTour(); bindBalloon();
                 const wb = card.querySelector('[data-a=walk]'); if (wb) wb.onclick = () => openYeshi();
                 const tb = card.querySelector('[data-a=trip]'); if (tb) tb.onclick = () => goTrip(k);
             }
@@ -2327,6 +2331,7 @@
                 if (isleTagEl && isleLay && !isleTagEl.hidden) { isleTagEl.style.visibility = off ? 'hidden' : ''; isleTagEl.style.left = ((isleLay.x + 33 - cam.x) * cam.s) + 'px'; isleTagEl.style.top = ((isleLay.y + 16 - cam.y) * cam.s) + 'px'; }
                 if (BEACH_ON) placeBeachSign(off);
                 if (TOUR_ON) placeTourSign(off);
+                if (BALLOON_ON) placeBalloonSign(off);
                 placeTut(); placeTraces();
                 X.FAC_KEYS.forEach(k => {
                     const el = tagEls[k]; if (!el) return;
@@ -2853,6 +2858,35 @@
             }
             if (TOUR_ON) addEventListener('popstate', e => { if (tourOn && window.XiaodaoTour) XiaodaoTour.back(e); });
             if (TOUR_GO) setTimeout(function go(n) { if (islandVisible() && !covered()) openTour(); else if ((n | 0) < 20) setTimeout(() => go((n | 0) + 1), 500); }, 900);
+            // ----- 熱氣球（2026-12-26，開關 BALLOON_ON）：牌子插在家附近的空地，點了坐上去；畫、手感、字都在 assets/xiaodao-balloon.js。底下的島就是現在這張，不多送請求 -----
+            let bnEl = null, bnSpot = null; const bnOwn = () => S.items.some(t => t.key === 'fly1');
+            // 牌子插哪裡：跟導覽車站牌同一種找法，再避開站牌和它的字。k 是全島大小時佔的範圍；塞不下回 null，改放在「家」的卡片裡
+            function balloonAt() {
+                if (!out || !out.F || VISIT) return null; const bs = BEACH_ON ? beachAt() : null, ts = TOUR_ON ? tourAt() : null, key = cam.base.toFixed(2) + (bs || '') + '|' + (ts || '') + !!isleLay; if (bnSpot && bnSpot.o === out && bnSpot.key === key) return bnSpot.at;
+                const W = out.W, H = out.H, F = out.F, k = 1 / cam.base, lv = X.level(S, 'house'), hr = X.rect('house', lv || 1), hx = hr.x + hr.w / 2, hy = hr.y + hr.h, bw = 27 * k, bh = 54 * k, b0 = vb(), box = [], soft = [];
+                X.FAC_KEYS.forEach(f => { const l = X.level(S, f); if (l) { box.push(...(X.FAC[f].hit && X.FAC[f].hit[l] ? X.boxesOf(f, l) : [siteR(f)])); const r = X.rect(f, l), c = r.x + r.w / 2; soft.push([{ x: c - 46 * k, y: r.y + 6 - 44 * k, w: 92 * k, h: 44 * k }, 70]); } else if (siteVisible(f)) soft.push([siteR(f), 50]); });
+                if (isleLay) box.push(isleLay.hit); if (bs) box.push({ x: bs[0] - 27 * k, y: bs[1] - 38 * k, w: 54 * k, h: 50 * k }); if (ts) box.push({ x: ts[0] - 30 * k, y: ts[1] - 40 * k, w: 60 * k, h: 50 * k }); out.buyable.forEach(p => { const [a, b] = D.lockAt(S, p); soft.push([{ x: a - 7, y: b - 8, w: 14, h: 16 }, 40]); });
+                let best = null, bn = 1e9; const on = (r, x, y) => x + bw > r.x && x - bw < r.x + r.w && y + 4 * k > r.y && y - bh < r.y + r.h;
+                for (let y = 14; y < H - 14; y += 3) for (let x = 14; x < W - 14; x += 3) { const f = F[y * W + x]; if (f < .58) continue; let n = Math.hypot(x - hx, (y - hy) * 1.2) + (y < hy ? 25 : 0) + (f < .72 ? 14 : 0); if (n > bn || n > 800 || x - bw < b0.x || x + bw > b0.x + b0.w || y - bh < b0.y || box.some(r => on(r, x, y))) continue; soft.forEach(([r, c]) => { if (on(r, x, y)) n += c; }); if (n < bn) { bn = n; best = [x, y]; } }
+                bnSpot = { o: out, key, at: best }; return best;
+            }
+            function balloonHit(wx, wy) { const p = balloonAt(); return !!p && Math.abs(wx - p[0]) < 27 / cam.s && wy > p[1] - 55 / cam.s && wy < p[1] + 9 / cam.s; }
+            // 牌子上的小氣球：有自己的是紅白，沒有的是借的那顆（黃色）
+            function balloonMini(c, own) { c.width = 26; c.height = 34; const g = c.getContext('2d'), P = own ? ['#e8604f', '#fbf6ec', '#a02c24', '#d8c8b4'] : ['#e8b448', '#fbf2d4', '#a87a24', '#d8c698'], R = (q, x, y, w = 1, h = 1) => { g.fillStyle = q; g.fillRect(x, y, w, h); }; for (let y = 0; y < 23; y++) { const w = y < 11 ? Math.sqrt(1 - ((11 - y) / 11.4) ** 2) * 11.5 : 11.5 * (1 - ((y - 11) / 12) ** 1.7 * .78); for (let x = -Math.round(w); x < Math.round(w); x++) { const k = Math.floor((x / w + 1) * 2.5) & 1, e = x >= w - 3; R(P[(k ? 1 : 0) + (e ? 2 : 0)], 13 + x, y); } } if (!own) R('#2f5a48', 5, 15, 16, 2); [9, 16].forEach(x => R('#5a4a3c', x, 23, 1, 4)); R('#c08a50', 8, 27, 10, 6); R('#8a5c30', 8, 27, 10, 1); R('#9a6a3a', 8, 30, 10, 1); }
+            function placeBalloonSign(off) { const p = balloonAt(); if (!bnEl) { if (!p) return; bnEl = document.createElement('div'); bnEl.className = 'hbsign'; bnEl.innerHTML = '<canvas></canvas><span>熱氣球</span>'; $('rtags').appendChild(bnEl); } bnEl.hidden = !p || !!off; if (p) { const own = bnOwn(); if (bnEl.own !== own) { bnEl.own = own; balloonMini(bnEl.firstChild, own); } bnEl.style.left = (p[0] - cam.x) * cam.s + 'px'; bnEl.style.top = (p[1] - cam.y) * cam.s + 'px'; } }
+            const balloonBtn = k => BALLOON_ON && !VISIT && k === 'house' && !balloonAt() ? '<button type="button" class="btn" data-a="balloon" style="width:100%;margin-top:12px">坐熱氣球</button>' : '', bindBalloon = () => { const b = card.querySelector('[data-a=balloon]'); if (b) b.onclick = openBalloon; };   // 島上插不下牌子才有
+            async function openBalloon() {
+                if (!BALLOON_ON || VISIT || balloonOn || tourOn || mirOn || photoOn || doorOn || roomOn || beachOn || !out) return; balloonOn = true; hideToasts(); closeCard(); closeSheet(); if (park) exitPark(); const slow = setTimeout(() => showToast('正在打氣…'), 350), m = MIRROR_ON ? X.meOf(S) : null;
+                try { if (m && !window.XiaodaoAvatar) await mirJs('xiaodao-avatar'); if (!window.XiaodaoBalloon) await mirJs('xiaodao-balloon'); await new Promise(r => setTimeout(r, 0)); } catch (e) { clearTimeout(slow); balloonOn = false; nextFrame(); showToast('氣球還沒吹好・等一下再試'); return; } clearTimeout(slow); hideToasts();
+                const A = window.XiaodaoAvatar, look = m && meLook(m, [], A), L = isleLay, day = Math.floor((natNow() + 288e5) / 864e5), mine = (window.Line && Line.profile && Line.profile.name) || '', pets = X.petsOf(S).filter(t => t.in !== 'depot' && XiaodaoPets.KIND[t.k]), hl = X.level(S, 'house') || 1, box = k => { const r = X.rect(k, X.level(S, k)); return [r.x, r.y, r.w, r.h]; }, has = X.FAC_KEYS.filter(k => X.level(S, k)), hr = X.rect('house', hl), bs = BEACH_ON ? beachAt() : null;
+                const map = night => { const c = document.createElement('canvas'); c.width = out.W; c.height = out.H; const g = c.getContext('2d'); g.drawImage(night && fx ? fx.night(world) : world, 0, 0); if (L) g.drawImage(night ? L.night : L.day, L.x, L.y); if (fx) fx.paint(g, 0, night, true); return c; };   // 整座島畫一張：白天、晚上
+                const env = () => { const N = nature(), w = N ? N.weather : 'sun'; return { tod: XiaodaoBalloon.todOf(bHour()), weather: !NATURE2_ON && /rain|fog/.test(w) ? 'cloud' : w }; };
+                const all = has.length ? has.map(box) : [[hr.x, hr.y, hr.w, hr.h]], x0 = Math.min(...all.map(r => r[0])), x1 = Math.max(...all.map(r => r[0] + r[2])), y0 = Math.min(...all.map(r => r[1])), y1 = Math.max(...all.map(r => r[1] + r[3]));
+                const lamps = has.map(k => { const r = box(k); return [r[0] + r[2] / 2, r[1] + r[3] * .6, k === 'house']; }), spots = ['tree', 'sand'].concat(hl >= 2 ? ['roof'] : [], hl >= 5 ? ['pool'] : [], X.level(S, 'dock') ? ['dock'] : []);
+                try { XiaodaoBalloon.open({ map, home: [hr.x, hr.y, hr.w, hr.h], dock: X.level(S, 'dock') ? box('dock') : null, beach: bs, view: [(x0 + x1) / 2, (y0 + y1) / 2 + 10], lamps, spots, own: bnOwn(), me: look && { who: look.who, wear: look.wear }, pet: pets.length ? { key: pets[day % pets.length].k } : null, day, env, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, fast: PREVIEW ? () => { shift += 3 * 3600e3; save(); refreshTags(); } : null, now: natNow, place: mine ? `${mine}的小島` : '我的小島', toast: showToast, closed: () => { balloonOn = false; draw(); nextFrame(); } }); } catch (e) { balloonOn = false; nextFrame(); throw e; }
+            }
+            if (BALLOON_ON) addEventListener('popstate', e => { if (balloonOn && window.XiaodaoBalloon) XiaodaoBalloon.back(e); });
+            if (BALLOON_GO) setTimeout(function go(n) { if (islandVisible() && !covered()) openBalloon(); else if ((n | 0) < 20) setTimeout(() => go((n | 0) + 1), 500); }, 900);
             // ----- 海邊（2026-12-26，開關 BEACH_ON）：木牌在離家最近的沙灘上，點了走進去。畫和動作都在 assets/xiaodao-beach.js；釣到什麼只記在這支手機，不碰錢、不送後端 -----
             let bst = null, bTick = 0, bSayT = 0, bWho = null, bHintT = 0, bSignEl = null, bSpot = null, beachHush = 0, bGoing = 0; const BEACH_KEY = 'dongbuli-beach' + (PREVIEW ? '-trial' : '');
             // 木牌插哪裡：沙灘上、南邊有水，離家越近越好（在家的北邊多算一點），木牌不壓到設施、工地、功德・山。k 是全島大小時木牌佔的範圍，縮放不換位置
@@ -3048,7 +3082,7 @@
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20270101d', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20270108a', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {
