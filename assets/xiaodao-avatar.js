@@ -773,6 +773,7 @@
   const accOf = (who, slot) => { const q = (who.acc || {})[slot], a = q && ACC[q[0]]; return a ? { k: q[0], i: q[1] | 0, c: (a.colors[q[1] | 0] || a.colors[0]).sw } : null; };
   // 換上另外買的帽子：衣服附的那頂先拿掉；戴帽子的時候丸子頭放低、盤到後頸（丸子會把帽子頂起來）
   // 毛球耳罩不蓋頭髮（丸子頭不用放低）；耳罩、護耳毛帽會蓋住耳朵，耳環不畫
+  const TOPKNOT = ['bun', 'knot'];   // 頭頂綁一團的：耳罩的頭箍從那一團前面繞過去
   const muff = who => ((who.acc || {}).hat || [])[0] === 'hat7', earsHid = who => /^hat[78]$/.test(((who.acc || {}).hat || [])[0] || '');
   const underHat = (C, who) => { const h = (who.acc || {}).hat, own = C.cap || C.straw || C.headTie; if (h && own) { C.acc = null; C.cap = C.straw = C.headTie = null; } if (!C.plush && (C.cap || C.straw || accOf(who, 'hat') && !muff(who)) && who.hs === 'bun') return { ...who, hs: 'lowbun' }; return who; };
   // 耳環看得到幾邊：0 被頭髮蓋住、1 只有一邊、2 兩邊
@@ -814,7 +815,7 @@
       if (gl.k === 'glass4') { const Z = pixInk(gl.c); if (gl.i === 1) Z[0] = Z[3]; [[5, 0], [6, 1], [9, 0], [10, 1]].forEach(([c, e]) => { F(c, 5, Z[e]); F(c, 6, Z[1 - e]); }); [7, 8].forEach(c => F(c, 5, Z[3])); [4, 11].forEach(c => tint(fx(c - 8), 5, Z[3])); } }
     if (plush) return;
     const e4 = accOf(who, 'ear'); if (front && !earsHid(who) && e4 && e4.k === 'ear4') { const n = earsOf(who.hs), L = FHAIR[who.hs].ear === 'l'; if (n) (n === 2 ? [4, 11] : [L ? 4 : 11]).forEach(c => px(col(c), 7, e4.i ? '#fff0a0' : '#ffffff', e4.i ? '#b08a30' : '#7f9fc0')); }   // 鑽石：房間裡耳朵下面亮一顆
-    if (ht) { const H = HATS[ht.k], a = front ? H.f : H.b, Q = hatInk(ht.k, ht.c), o = sh(Q.a, lum(Q.a) > 200 ? -.42 : -.5); if (H.keep) rim(who.hs === 'bun' ? 0 : -9, 3, Q.w, o); else bare(1); a.r.forEach((r, v) => [...r].forEach((ch, c) => { if (ch !== '.') px(col(c), a.y + v, Q[ch], o); })); if (a.tip) for (let c = 4 - a.tip; c <= 7; c++) px(fx(c - 8), 2, Q.d, o); }
+    if (ht) { const H = HATS[ht.k], a = front ? H.f : H.b, Q = hatInk(ht.k, ht.c), o = sh(Q.a, lum(Q.a) > 200 ? -.42 : -.5); if (H.keep) rim(TOPKNOT.includes(who.hs) ? 0 : -9, 3, Q.w, o); else bare(1); a.r.forEach((r, v) => [...r].forEach((ch, c) => { if (ch !== '.') px(col(c), a.y + v, Q[ch], o); })); if (a.tip) for (let c = 4 - a.tip; c <= 7; c++) px(fx(c - 8), 2, Q.d, o); }
     else if (!own && pn && pn.k === 'pin1') for (let c = 3; c <= 13; c++) { const x = col(c), e = c < 5 || c > 10 ? 1 : 0; tint(x, e + 1, c < 7 ? sh(pn.c, .16) : c > 9 ? sh(pn.c, -.18) : pn.c, sh(pn.c, -.5)); }
   }
   // 大頭照：g 是整張的格子；T 是 { at, id, K, HC, hs, mood }
@@ -838,9 +839,9 @@
       if (pn.k === 'pin2' && hs !== 'fade') { const s = hs === 'pixie' ? -1 : 1; [0, 1].forEach(r => { for (let t = 0; t < 6; t++) { const X = 41 + t, y = 14 + r * 3 + Math.round(t * .8), x = s > 0 ? X : 63 - X; [0, 1].forEach(e => { const p = at(x, y + e); if (p && p.part === 'hair') p.c = e ? sh(pn.c, -.4) : t === 1 ? sh(pn.c, .6) : pn.c; }); } }); } }
     if (!ht || ht.k === 'hat5' || ht.k === 'hat6') return;   // 鴨舌帽、草帽用原本畫好的那兩頂
     if (ht.k === 'hat7') {   // 毛球耳罩：頭箍貼著頭髮外緣走一圈（每種髮型的頭不一樣大），兩顆毛球蓋住耳朵
-      const c = ht.c, lt = lum(c) > 170, o = sh(c, lt ? -.45 : -.5), cy = 25, R = []; for (let i = 0; i <= 60; i++) { const a = Math.PI * (1 + i / 60); let r = 30; for (; r > 12; r -= .5) { const p = at(Math.floor(32 + Math.cos(a) * r), Math.floor(cy + Math.sin(a) * r)); if (p && (p.part === 'hair' && p.n < 20 || p.part === 'face')) break; } R.push(Math.max(16, Math.min(24.6, r))); }
+      const c = ht.c, lt = lum(c) > 170, o = sh(c, lt ? -.45 : -.5), cy = 25, R = []; for (let i = 0; i <= 60; i++) { const a = Math.PI * (1 + i / 60); let r = 30; for (; r > 12; r -= .5) { const p = at(Math.floor(32 + Math.cos(a) * r), Math.floor(cy + Math.sin(a) * r)); if (p && (p.part === 'hair' && p.n < 20 || p.part === 'face')) break; } R.push(Math.max(16, Math.min(hs === 'knot' ? 17.6 : 24.6, r))); }
       const S = R.map((_, i) => { let t = 0, n = 0; for (let j = -7; j <= 7; j++) if (R[i + j]) { t += R[i + j]; n++; } return t / n; });
-      for (let y = 0; y < 27; y++) for (let x = 6; x < 58; x++) { const dx = x + .5 - 32, dy = y + .5 - cy, d = Math.hypot(dx, dy); if (dy > 2) continue; const i = Math.max(0, Math.min(60, Math.round((Math.atan2(-Math.min(dy, 0), -dx) / Math.PI) * 60))), e = d - S[i]; if (e >= .9 && dy < -4) { const p = at(x, y); if (p && p.part === 'hair' && (p.n < 20 || hs !== 'bun')) g.delete(id(x, y)); } if (e > -1.3 && e < .9) dot(x, y, e > -.1 ? sh(c, x > 44 ? -.1 : lt ? .3 : .2) : sh(c, x > 44 ? -.28 : -.18), o); }
+      for (let y = 0; y < 27; y++) for (let x = 6; x < 58; x++) { const dx = x + .5 - 32, dy = y + .5 - cy, d = Math.hypot(dx, dy); if (dy > 2) continue; const i = Math.max(0, Math.min(60, Math.round((Math.atan2(-Math.min(dy, 0), -dx) / Math.PI) * 60))), e = d - S[i]; if (e >= .9 && dy < -4) { const p = at(x, y); if (p && p.part === 'hair' && (p.n < 20 && hs !== 'knot' || !TOPKNOT.includes(hs))) g.delete(id(x, y)); } if (e > -1.3 && e < .9) dot(x, y, e > -.1 ? sh(c, x > 44 ? -.1 : lt ? .3 : .2) : sh(c, x > 44 ? -.28 : -.18), o); }
       [[14.6, 30], [49.4, 30]].forEach(([mx, my], k) => { for (let y = 20; y < 41; y++) for (let x = 5; x < 60; x++) { const u = x + .5 - mx, v = y + .5 - my, a = Math.atan2(v, u), r = 6.3 + Math.sin(a * 9 + k) * .55, d = Math.hypot(u, v); if (d < r) dot(x, y, d > r - 1.1 && (u > 1 || v > 2) ? sh(c, lt ? -.2 : -.28) : fluff(u + 20, y, c), o); } });
       return; }
     const Q = hatInk(ht.k, ht.c), c = ht.c, o = sh(c, lum(c) > 200 ? -.46 : -.5), low = x => { const a = (x + .5 - 32) / 18; return ht.k === 'hat3' ? 13 : 14 + a * a * 2.4; };
