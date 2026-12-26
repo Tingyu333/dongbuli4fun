@@ -711,6 +711,7 @@
     hm13: { name: '冷氣', cat: '洗衣・家電', set3: 1, tier: '高級', note: '掛牆・開二十六度很舒服。遙控器找了半小時，原來一直放在冷氣上面', w: 3, h: 0, kind: 'pic', price: 5400, colors: [{ n: '白', sw: '#f1efea' },{ n: '木紋', sw: '#b98a5c' },{ n: '灰綠', sw: '#9db3a2' }] },
     hm14: { name: '循環扇', cat: '洗衣・家電', set3: 1, tier: '平價', note: '會一直轉。對著它講話，聲音會變成外星人，每個人都試過', w: 1, h: 1, kind: 'four', price: 1300, colors: [{ n: '白', sw: '#f1efea' },{ n: '黑', sw: '#555b62' },{ n: '薄荷', sw: '#a5cbb8' }] },
     hm15: { name: '電熱水瓶小櫃', cat: '洗衣・家電', set3: 1, tier: '平價', note: '九十八度保溫，旁邊一杯泡麵正在等三分鐘。通常兩分鐘就打開了', w: 1, h: 1, kind: 'four', price: 1500, colors: [{ n: '原木', sw: '#c0905c' },{ n: '白', sw: '#f1efea' },{ n: '墨綠', sw: '#5f8068' }] },
+    hm16: { name: '飲水機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '水桶很重，要兩個人才換得動。所以剩最後一杯的時候，大家都說不渴', w: 1, h: 1, kind: 'four', price: 2400, colors: [{ n: '白', sw: '#f1efea' },{ n: '霧灰', sw: '#aeb4b8' },{ n: '奶油黃', sw: '#ecd9a0' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
