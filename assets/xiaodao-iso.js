@@ -1841,6 +1841,12 @@
         cloth(.5, 1.12, 24, '#e7dcc4', (a, j) => j === 2 || j === 4 ? '#c8837a' : undefined),
         cloth(1.26, 1.96, 24, '#8fae96', (a, j, h, f) => (a < 1 || a > 6) && j < h - 6 && f[1] === 'v' ? null : j === h - 7 && a > 2 && a < 6 && f[1] === 'v' ? '#f4f1ea' : undefined),
         cloth(2.1, 2.58, 17, '#6d8bb4', (a, j, h, f) => f[1] === 'v' && (a === 2 || a === 3) && j < h - 6 ? (a === 2 ? null : undefined) : j === h - 2 ? '#4a5f80' : j < 2 ? '#a9c0dc' : undefined)]; },
+    // 瓦斯熱水器（1×1，靠牆）：掛在牆上的方機身、小窗裡一排藍火、頂上排氣管，兩根水管往下；腳邊一桶瓦斯
+    hm19: (sw, c) => { const dk = sh(sw, -.22); return [
+      { bb: [.17, .02, .84, .36, 18, 34], cl: hmShell(sw, 8, 16, (f, a, j) => { if (f !== '+v') return; if (j > 11 && j < 15 && a > 1 && a < 6) return j % 2 ? dk : undefined; if (j > 5 && j < 9 && a > 1 && a < 6) return j === 6 ? (a % 2 ? '*#6fb8ff' : '*#3f86e0') : '#33404a'; if (j === 3 && (a === 2 || a === 5)) return '#7e868c'; if (j === 3 && a === 3) return '#e0584a'; }) },
+      { bb: [.42, .1, .59, .27, 34, 41], cl: (f, a, j) => f === 't' ? '#5c6268' : j === 5 || j === 2 ? '#8c9397' : a ? '#aeb4b8' : '#dfe3e4' },
+      ...[[.25, '#d08a5a'], [.67, '#aeb4b8']].map(([u, q]) => ({ bb: [u, .08, u + 1 / 12, .08 + 1 / 12, 2, 18], cl: () => q })),
+      { bb: [.3, .42, .76, .88, 0, 17], dr: (put, P) => { const [x, y] = P(.53, .66, 0).map(Math.round), g = ['#cfd4d5', '#a9b0b3', '#7e868c']; for (let j = 0; j < 13; j++) { const w = j < 1 || j > 11 ? 4 : 5; for (let i = -w; i <= w; i++) { const b = Math.round(Math.sqrt(1 - (i / (w + .5)) ** 2) * 2.2); for (let k = j === 12 ? -2 * b : 0; k <= 0; k++) put(x + i, y + b - j + k, j > 3 && j < 7 ? (i < -2 ? '#ee7a6a' : i > 2 ? '#b8433a' : '#e0584a') : g[i < -2 ? 0 : i > 2 ? 2 : 1]); } } [[-2, -14], [-2, -15], [2, -14], [2, -15], [-1, -16], [0, -16], [1, -16], [-2, -16], [2, -16]].forEach(([a, b]) => put(x + a, y + b, '#7e868c')); put(x, y - 14, '#e9c46a'); put(x, y - 15, '#c9a236'); } }]; },
   };
   // 會動的家具（外形不動、只有幾顆換亮度）：n 幾張、sec 一張幾秒、px(put, 顏色, 第幾張) 畫整件；位置會跟著方向變的（留聲機）改用 list(P)，直接給畫面上那幾顆和各張的顏色。噴泉、留聲機都掛在這裡，整間房只多算一次遮擋
   const ANIMF = { valentine4: { n: 3, sec: .16, at: [.5, .5, 0], px: (put, sw, fr) => chocFount(put, sw, fr) },
@@ -6052,8 +6058,8 @@
         onTop([.04, .1, 1.96, .84], 24, 1, .6, .5, (x, a, b2) => { const [q, w] = [Math.round(a), Math.round(b2)]; const G = ['####......', '...#......', '##########', '...#......', '####......'], F9 = (d, col) => { x.fillStyle = col; G.forEach((r, j) => [...r].forEach((h, i) => h === '#' && x.fillRect(q + i - 5, w + j - 2 + d, 1, 1))); }; F9(1, 'rgba(50,40,34,.55)'); F9(0, '#f4f6f7'); });   // 一支叉子
         break;
       }
-      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': case 'hm11': case 'hm12': case 'hm14': case 'hm15': case 'hm16': case 'hm17': case 'hm18': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
-        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31, hm11: 22, hm12: 24, hm14: 27, hm15: 25, hm16: 34, hm17: 20, hm18: 44 }[k];
+      case 'hm1': case 'hm2': case 'hm3': case 'hm4': case 'hm5': case 'hm6': case 'hm7': case 'hm8': case 'hm9': case 'hm10': case 'hm11': case 'hm12': case 'hm14': case 'hm15': case 'hm16': case 'hm17': case 'hm18': case 'hm19': {   // 洗衣間和家電（2026-12-26）：畫法在上面的 HM
+        let at = null; const hz = { hm1: 20, hm2: 20, hm3: 36, hm4: 24, hm5: 34, hm6: 24, hm7: 22, hm8: 36, hm9: 8, hm10: 31, hm11: 22, hm12: 24, hm14: 27, hm15: 25, hm16: 34, hm17: 20, hm18: 44, hm19: 41 }[k];
         parts.push({ t: 'fn', u0: .04, v0: .06, u1: W - .04, v1: H - .04, z0: k === 'hm18' ? 17 : 0, z1: hz, u: W / 2, v: H / 2, z: 0, hit: k === 'hm18' ? P => hitR(.04, .06, W - .04, H - .04, 27)((u, v, z) => P(u, v, z + 17)) : hitR(.04, .06, W - .04, H - .04, hz), draw: (x, a, b2, n2, P) => { at = P; hmDraw(x, P, k, c, n2); }, glow: x => { if (!at) return; const O = at(0, 0, 0), ox = Math.floor(O[0]), oy = Math.floor(O[1]); hmScene(k, c, at).forEach(([a, b, col, lit]) => { if (lit) litDot(x, ox + a, oy + b, col); }); } });
         break;
       }
