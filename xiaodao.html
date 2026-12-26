@@ -1036,7 +1036,7 @@
         const NEWYEAR_ON = PREVIEW && /[?&]newyear\b/.test(location.search), NEWYEAR_VER = '20261225e';
         // 跨年夜（2026-12-26，還沒上線）：12/31 18:00 到 1/1 8:00 的倒數牌、27 樓、煙火、元旦日出，夜市街的燈串和台詞；畫法、時間、字都在 assets/xiaodao-nye.js，只有這段時間才載。不改規則、不改後端、不送東西
         //   要看：?preview&nye（晚上八點）、&nye=23:59:40（12/31）、&nye=06:30（1/1）、&nyex=60 時間快 60 倍；使用者說「上線」改成 const NYE_ON = true，只有這一個開關，過了 1/1 改回 false
-        const NYE_ON = PREVIEW && /[?&]nye\b/.test(location.search), NYE_VER = '20270101c';
+        const NYE_ON = PREVIEW && /[?&]nye\b/.test(location.search), NYE_VER = '20270107a';
         const NYE_T0 = (() => { if (!NYE_ON || !PREVIEW) return null; const m = /[?&]nye=(\d{1,2}):(\d\d)(?::(\d\d))?/.exec(location.search), d = new Date(Date.now() + 288e5), y = d.getUTCFullYear() - (d.getUTCMonth() === 0 && d.getUTCDate() === 1 ? 1 : 0), h = m ? +m[1] : 20; return Date.UTC(y, 11, 31 + (h < 12 ? 1 : 0), h, m ? +m[2] : 0, m && m[3] ? +m[3] : 0) - 288e5; })(), NYE_X = Math.max(1, Math.min(600, +(/[?&]nyex=(\d+)/.exec(location.search) || [])[1] || 1)), NYE_P0 = Date.now();   // 試玩指定的時間
         let NAT_AT = null;   // 試玩假裝是哪一天（&season= 節慶、&day=），平常 null＝今天
         const CLOTH2_ON = PREVIEW || BETA;   // 第二批衣服 20 款（2026-12-23 接進來，rules 裡 cloth2: 1）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 CLOTH2_OPEN 一起改
@@ -1052,7 +1052,8 @@
         // 第二輪囤的設計（2026-12-26，docs/plans/jiayuan/stock-next2.md）：都還沒上線，只有試玩看得到
         const LODGER_ON = PREVIEW;    // 有人來借住（2026-12-26，assets/xiaodao-lodger.js）：還沒上線，只有試玩看得到；試玩可以指定 &lodger=mole（raccoon、xiaowu、nugget）&lodgerday=1～7。純畫面，不進存檔、不改後端；要開放改成 `true`
         const LOD_TRY = PREVIEW ? { force: (/[?&]lodger=(\w+)/.exec(location.search) || [])[1], day: +(/[?&]lodgerday=(\d)/.exec(location.search) || [])[1] || 0 } : {};   // 要在網址被整理掉以前先讀
-        const HANAMI_ON = PREVIEW;    // 後山賞櫻
+        const HANAMI_ON = PREVIEW, HANAMI_GO = PREVIEW && /[?&]hanami\b/.test(location.search);    // 後山賞櫻（assets/xiaodao-hanami.js，每年 3/20～4/25）：純畫面，不進存檔、不改後端。試玩加 &hanami 直接進去（不管日期）
+        let hanamiOn = false;   // 正在賞櫻
         const POTTERY_ON = PREVIEW;   // 陶藝工作室 14 件、地板壁紙各一款（rules 裡 pottery: 1）。使用者說「上線」：後端 Code.gs 的 POTTERY_OPEN 先改 true、部署好，這裡再改 true
         X.shutPottery(!POTTERY_ON);
         const OFFDUTY_ON = PREVIEW;   // 雇員被抓包（2026-12-26，assets/xiaodao-offduty.js）：還沒上線，只有試玩看得到；試玩可以指定 &offduty=1～11 哪一段（每次進屋都演，缺的雇員先借一位）。純畫面，不進存檔、不改後端；要開放改成 `true`
@@ -1091,7 +1092,7 @@
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
         // 夜市（2026-12-22，第七個設施，企劃 docs/plans/jiayuan/eastland/yeshi.md）：還沒開放；要開放跟後端 Code.gs 的 YESHI_OPEN 一起改 true（度假村要先開或一起開，條件是度假村第三階）。
         //   ?preview、?beta 看得到。走進去逛的街是 assets/xiaodao-yeshi.js，點「逛夜市」才載
-        const YESHI_OPEN = false, YESHI_VER = '20270101c';
+        const YESHI_OPEN = false, YESHI_VER = '20270107a';
         const YESHI_ON = YESHI_OPEN || PREVIEW || BETA;
         if (!YESHI_ON && X.FAC.yeshi) X.FAC.yeshi.closed = true;
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
@@ -1762,7 +1763,7 @@
             //   雪花畫布最多 2 倍解析度（量過：3 倍的話家門口的主執行緒忙一倍，看起來沒差）
             const snowL = {}, snowVis = { view: true, dStage: true }; let dsT = 0, dsR = 0, dsN = 0, snowIO = null;
             const snowing = () => { const N = nature(); return !!N && N.weather === 'snow' && !calm; };
-            const covered = () => !!document.querySelector('.sheet.on, .rdim, .up:not([hidden]), .vmodal:not([hidden]), .gfx:not([hidden]), .stealfx:not([hidden]), #mirror, #photo, #blk') || beachOn || tourOn;
+            const covered = () => !!document.querySelector('.sheet.on, .rdim, .up:not([hidden]), .vmodal:not([hidden]), .gfx:not([hidden]), .stealfx:not([hidden]), #mirror, #photo, #blk') || beachOn || tourOn || hanamiOn;
             function snowLayer(k, under) {   // k：'isle' 島、'door' 家門口；under：蓋在哪張畫布上面
                 if (!snowing()) { if (snowL[k]) { if (snowL[k].fx.off) snowL[k].fx.off(); snowL[k].el.remove(); snowL[k] = null; } return null; }
                 if (!snowL[k]) {
@@ -1897,8 +1898,9 @@
                 card.innerHTML = `<h2>功德・山</h2>
                     <p class="line">${b ? `山上蓋到「${ISLE_TEMPLE[b]}」，${isleInfo.fairToday ? '今天的廟會正熱鬧' : '今天還沒辦廟會'}。` : '山上起霧，看不到廟。捐香油錢到善信，霧就散了，可以蓋第一座廟。'}</p>
                     <p class="note">你的功德位階：${ISLE_NAMES[isleInfo.eligible]}${isleInfo.eligible > b ? `・可以擴建到「${ISLE_TEMPLE[b + 1]}」了（免費）` : ''}。每天可以辦一次廟會拿香油錢。</p>
+                    ${hanamiDay() ? '<button type="button" class="btn" data-a="hanami" style="width:100%;margin-top:12px">後山步道・去賞櫻</button>' : ''}
                     <div class="btns"><button type="button" class="btn" data-a="no">關上</button><button type="button" class="btn main" data-a="go">上山去功德・山</button></div>`;
-                card.classList.add('on');
+                card.classList.add('on'); { const h = card.querySelector('[data-a=hanami]'); if (h) h.onclick = openHanami; }
                 card.querySelector('[data-a=no]').onclick = closeCard;
                 card.querySelector('[data-a=go]').onclick = () => { location.href = 'gongdeyu.html'; };
                 if (isleLay) { const h = isleLay.hit; focus(h.x + h.w / 2, h.y + h.h / 2); }
@@ -2032,7 +2034,7 @@
             let fx = null, loopOn = false, nextAmb = performance.now() + 5000;
             const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
             const isNight = () => document.documentElement.classList.contains('night');
-            const islandVisible = () => world && !mirOn && !tourOn && !$('app').hidden && !$('view').hidden && document.visibilityState === 'visible';
+            const islandVisible = () => world && !mirOn && !tourOn && !hanamiOn && !$('app').hidden && !$('view').hidden && document.visibilityState === 'visible';
             function tick() {
                 loopOn = false; if (!islandVisible()) return;
                 const NT = nyeT(); if (!NT !== !nyeIsle) { rebuild(true); return; }   // 跨年：六點換上、早上八點收掉
@@ -2859,6 +2861,20 @@
             }
             if (TOUR_ON) addEventListener('popstate', e => { if (tourOn && window.XiaodaoTour) XiaodaoTour.back(e); });
             if (TOUR_GO) setTimeout(function go(n) { if (islandVisible() && !covered()) openTour(); else if ((n | 0) < 20) setTimeout(() => go((n | 0) + 1), 500); }, 900);
+            // ----- 後山賞櫻（2026-12-26，開關 HANAMI_ON）：每年 3/20～4/25，小山的卡片多一顆「去賞櫻」；畫、風、花瓣、字都在 assets/xiaodao-hanami.js。朋友用蓋章名單和這支手機記得的樣子（跟全家福一樣），不多送請求 -----
+            function hanamiDay() { if (!HANAMI_ON || VISIT) return false; const d = new Date(natNow() + 288e5), k = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); return k >= 320 && k <= 425; }
+            async function openHanami() {
+                if (!HANAMI_ON || VISIT || hanamiOn || tourOn || mirOn || photoOn || doorOn || roomOn || beachOn) return; hanamiOn = true; hideToasts(); closeCard(); closeSheet(); if (park) exitPark(); const slow = setTimeout(() => showToast('走上步道…'), 350), m = MIRROR_ON ? X.meOf(S) : null, wall = m ? stampWallList().filter(w => !/前夫/.test(w.name)).slice(0, 2) : [], KEY = 'dongbuli-hanami' + (PREVIEW ? '-trial' : '');
+                try { if (!window.XiaodaoAvatar) await mirJs('xiaodao-avatar'); if (!window.XiaodaoPose) await mirJs('xiaodao-pose'); if (wall.length && !window.XiaodaoFamily) await mirJs('xiaodao-family'); if (!window.XiaodaoHanami) await mirJs('xiaodao-hanami'); } catch (e) { clearTimeout(slow); hanamiOn = false; nextFrame(); showToast('步道還沒掃好・等一下再來'); return; } clearTimeout(slow); hideToasts();
+                const A = window.XiaodaoAvatar, look = m && meLook(m, [], A), looks = looksRead(), used = new Set(), one = (L, n, k) => L.filter(q => q[k] === n).length === 1, friends = wall.map(w => { let o = null; if (one(wall, w.name, 'name') && one(looks, w.name, 'n')) try { o = meLook(looks.find(q => q.n === w.name).m, [], A); A.pixels(o.who, o.wear, {}); } catch (e) { o = null; } if (!o) o = XiaodaoFamily.guestOf(w.name, used); return { who: o.who, wear: o.wear, name: w.name }; });
+                const day = Math.floor((natNow() + 288e5) / 864e5), mine = (window.Line && Line.profile && Line.profile.name) || '', place = mine ? `${mine}的小島` : '我的小島'; let first = true; try { first = localStorage.getItem(KEY) !== String(day); localStorage.setItem(KEY, day); } catch (e) { }
+                const env = () => { const N = nature(), w = N ? N.weather : 'sun'; return { tod: XiaodaoHanami.todOf(bHour()), weather: w === 'snow' || !NATURE2_ON && /rain|fog/.test(w) ? 'cloud' : w }; };
+                const photo = async o => { if (photoOn) return; photoOn = true; const h = { kind: 'hanami', people: m ? [{ ...look, name: mine || '我', tag: '我' }] : [], nome: !m, nomeSay: '你還沒照過鏡子，這張先拍店貓和鞋子。', mirror: () => { XiaodaoHanami.leave(); setTimeout(() => openMirror(), 750); }, scene: o.scene, words: o.words, pose0: 'floor', hint: '拖動取景・點草地換位置', back: '← 回樹下', place: place + '・後山', night: false, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, now: natNow, toast: showToast, closed: () => { photoOn = false; o.done(!!h.took); } };
+                    try { await loadPhoto(true); XiaodaoPhoto.open(h); } catch (e) { photoOn = false; o.done(false); showToast('相機沒電了・等一下再拍'); } };
+                try { XiaodaoHanami.open({ env, me: look && { who: look.who, wear: look.wear }, pets: X.petsOf(S).filter(t => t.in !== 'depot').map(t => ({ key: t.k, name: X.petCalled(t) })), friends, day, first, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, fast: PREVIEW ? () => { shift += 3 * 3600e3; save(); refreshTags(); } : null, photo, toast: showToast, closed: () => { hanamiOn = false; draw(); nextFrame(); } }); } catch (e) { hanamiOn = false; nextFrame(); throw e; }
+            }
+            if (HANAMI_ON) addEventListener('popstate', e => { if (hanamiOn && !photoOn && !mirOn && window.XiaodaoHanami) XiaodaoHanami.back(e); });
+            if (HANAMI_GO) setTimeout(function go(n) { if (islandVisible() && !covered()) openHanami(); else if ((n | 0) < 20) setTimeout(() => go((n | 0) + 1), 500); }, 900);
             // ----- 海邊（2026-12-26，開關 BEACH_ON）：木牌在離家最近的沙灘上，點了走進去。畫和動作都在 assets/xiaodao-beach.js；釣到什麼只記在這支手機，不碰錢、不送後端 -----
             let bst = null, bTick = 0, bSayT = 0, bWho = null, bHintT = 0, bSignEl = null, bSpot = null, beachHush = 0, bGoing = 0; const BEACH_KEY = 'dongbuli-beach' + (PREVIEW ? '-trial' : '');
             // 木牌插哪裡：沙灘上、南邊有水，離家越近越好（在家的北邊多算一點），木牌不壓到設施、工地、功德・山。k 是全島大小時木牌佔的範圍，縮放不換位置
@@ -3054,7 +3070,7 @@
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20270101e', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20270107d', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {
