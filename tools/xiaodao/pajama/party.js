@@ -1,0 +1,14 @@
+// 睡衣派對：真的房間（大宅客房），十套一起拍。node tools/xiaodao/pajama/party.js 輸出.png（白天、晚上各一張，放大 4 倍；sheet.js 也用）
+const L=require('../petgear/lib.js');
+exports.draw=async root=>{const o=await L.open(root);await o.p.addScriptTag({url:o.base+'/assets/xiaodao-pose.js'});await o.p.addScriptTag({url:o.base+'/assets/xiaodao-guest.js'});
+const R=await o.p.evaluate(()=>{const X=XiaodaoRules,V=XiaodaoAvatar,W=(hs,h,s,face,acc={})=>({hs,hair:V.HAIRS[h],skin:V.SKINS[s],iris:'brown',eye:face==='m'?'flat':'lash',face,acc}),P=(k,w)=>XiaodaoPose.opt(k,0,{},w);
+const S=mk([['rug5',2,3,0,0],['sofa4',2,0,0,1],['lamp3',0,0,0,0],['sofa6',8,1,0,1],['sofa6',0,5,0,2]],10,'gsuite',[29,25]),fi=X.floorsOf(S).findIndex(f=>f.rooms.some(r=>r.id==='gsuite'));
+const T=[['pj1',0,W('waves',1,0,'f',{pin:['pin3',2]}),2.9,1.5,{sit:1,dir:0,up:5}],['pj2',1,W('perm',0,1,'m',{pin:['pin4',0]}),4.4,1.5,{sit:1,dir:0,act:'tea',f:0,up:5}],['pj4',1,W('bob',0,1,'f',{hat:['hat8',0]}),5.9,1.5,{sit:1,dir:0,up:5}],
+['pj10',0,W('part',1,1,'m'),0.9,3.4,{dir:0}],['pj7',0,W('lob',7,2,'f'),8.8,3.2,{pose:'hips'}],['pj5',0,W('hipony',2,0,'f'),3.4,4.6,{pose:'floor'}],['pj9',0,W('short',2,0,'m',{neck:['nk1',1]}),5.6,4,{pose:'floor'}],['pj3',2,W('pony',0,0,'f'),4.2,6.8,{pose:'floor'}],['pj6',0,W('comma',0,1,'m'),1.2,6.4,{pose:'heart'}],['pj8',0,W('quiff',1,0,'m'),8.2,5.4,{pose:'ya'}]];
+const dk=c=>'#'+[1,3,5].map((p,n)=>Math.round(parseInt(c.slice(p,p+2),16)*.66+[31,36,80][n]*.34).toString(16).padStart(2,'0')).join('');
+return [false,true].map(night=>{const cv=document.createElement('canvas'),r=XiaodaoIso.render(S,fi,'gsuite',{canvas:cv,z:1,night,koi:'anim',staff:'anim',pets:[{id:'p1',key:'pc4',room:'gsuite'}],life:{now:()=>Date.UTC(2027,0,10,night?13:4),sun:{}}}),A=r.staffAnim,cx=cv.getContext('2d');const c=A.pets[0];Object.assign(c,{i:6.2,j:5.8,path:[],move:null,goal:null,act:'sit',actT:99,dir:0,spot:null});A.frame(cx,1,null);
+T.map(q=>[...q]).sort((a,b)=>a[3]+a[4]-b[3]-b[4]).forEach(([k,n,w,i,j,q])=>{const wr={set:[k,n]},[x,y]=A.iso(i,j,0).map(Math.round),op=q.pose?P(q.pose,wr):q;cx.fillStyle='#281c2830';for(let e=-7;e<=7;e++)for(let v=-2;v<=2;v++)if((e/7)**2+(v/2.4)**2<1&&!q.up)cx.fillRect(x+e,y+v,1,1);
+V.pixels(w,wr,op).forEach(z=>{cx.fillStyle=night?dk(z[2]):z[2];cx.fillRect(x+z[0],y+z[1]-(q.up||0)+1,1,1)})});
+const [a,b]=A.iso(4.6,3.6,0).map(Math.round),w=190,h=140,z=4,u=document.createElement('canvas');u.width=w*z;u.height=h*z;const g=u.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,a-(w>>1),b-80,w,h,0,0,w*z,h*z);return u.toDataURL()})});
+return {R,errs:o.errs,o}};
+if(require.main===module)(async()=>{const {R,o}=await exports.draw(process.cwd());await o.page(`<div style="display:flex;gap:8px;width:1530px">${R.map(u=>`<img src="${u}">`).join('')}</div>`,process.argv[2],1540);console.log('錯誤',o.errs.length);await o.close()})()
