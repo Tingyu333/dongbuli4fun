@@ -1558,7 +1558,7 @@
   const clothRamp = { r: ['#b9ac98', '#cbbfab', '#ddd2bf', '#eee6d6', '#f6f0e4', '#fdfaf3'], line: '#ffffff', o: '#a08f76', seam: '#b9ac98' };   // 白桌巾
   const SCULPT = new Map(), SHAPE = new Map();   // SHAPE：算好的形狀（每一顆碰到哪裡、哪個零件），白天晚上、每個顏色共用
   // 會亮的（蠟燭）：o.lamp [x, y, z, 照多遠]；零件的 lit(x, y, z, n) 回 true 的地方才被照到（照每一顆算遠近和朝向，分三階），零件 em 是火焰本身。draw 回傳的那個給 glow 用
-  // o：{ key 快取名、box [u0, v0, u1, v1, z1]、parts [{ d(x, y, z) 離表面多遠、m 色階、mark(x, y, z, n) 'line'／'seam'／顏色／數字（多亮幾階） }]、dots [[x, y, z, 顏色]] 釘子這種小點（被擋住就不畫） }
+  // o：{ key 快取名、box [u0, v0, u1, v1, z1]、parts [{ d(x, y, z) 離表面多遠、m 色階、mark(x, y, z, n) 'line'／'seam'／顏色／數字（多亮幾階）、thin 不描外框（欄杆這種細的，縫才看得穿） }]、dots [[x, y, z, 顏色]] 釘子這種小點（被擋住就不畫） }
   function sculpt(x, P, o) {
     const O = P(0, 0, 0), U = P(1, 0, 0), V = P(0, 1, 0), ax = U[0] - O[0], ay = U[1] - O[1], bx = V[0] - O[0], by = V[1] - O[1], id = o.key + (o.night ? 'n' : '') + '|' + (ax > 0 ? 1 : 0) + (ay > 0 ? 1 : 0); let S = SCULPT.get(id);
     if (!S) {
@@ -1578,7 +1578,7 @@
       // 直的拉溝（零件的 vote）：同一欄連著的直面一起決定是不是溝，線才不會斷成虛線
       for (let i = 0; i < w; i++) for (let j = 0; j < h;) { const q = hit[j * w + i], ok = t => t && t.p === q.p && t.n[2] < .5; if (!q || !q.p.vote || !ok(q)) { j++; continue; } let e = j; while (e < h && ok(hit[e * w + i])) e++;
         const L = []; for (let t = j; t < e; t++) L.push(hit[t * w + i]); ['seam', 'nrib'].forEach(s => { const c = L.filter(t => t.mk === s).length; if (!c) return; const on = c > L.length * .45; L.forEach(t => { if (on) t.mk = s; else if (t.mk === s) t.mk = 0; }); }); j = e; }
-      hit.forEach((q, k) => { const i = k % w, j = (k - i) / w; if (!q) { const nb = [H2(i, j - 1), H2(i - 1, j), H2(i + 1, j), H2(i, j + 1)].find(Boolean); if (nb) { g.fillStyle = nb.p.m.o; g.fillRect(i, j, 1, 1); } return; }
+      hit.forEach((q, k) => { const i = k % w, j = (k - i) / w; if (!q) { const nb = [H2(i, j - 1), H2(i - 1, j), H2(i + 1, j), H2(i, j + 1)].find(Boolean); if (nb && !nb.p.thin) { g.fillStyle = nb.p.m.o; g.fillRect(i, j, 1, 1); } return; }
         const { a, b, z, p, n, nx, ny, mk } = q, nz = n[2], m = p.m;
         if (mk && typeof mk === 'string') { g.fillStyle = o.night && mk === 'line' && m.nline || m[mk] || mk; g.fillRect(i, j, 1, 1); return; }
         // 亮度：頂面亮、左前本色、右前暗；絨布的毛讓「快要轉過去看不到」的邊緣亮一點；旁邊有東西擋著的凹處暗一點
@@ -7803,6 +7803,7 @@
         const X0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p[0])) - 24)), Y0 = Math.max(0, Math.floor(Math.min(...pts.map(p => p[1])) - 24)), X1 = Math.min(cv.width, Math.ceil(Math.max(...pts.map(p => p[0])) + 24)), Y1 = Math.min(cv.height, Math.ceil(Math.max(...pts.map(p => p[1])) + 6));
         stMark(() => drawOne(it), isCeil(it) ? 'front' : it.t && X.FURN[it.t.key] && X.FURN[it.t.key].perch ? Object.assign({ perch: it.t.id }, it.wb) : (opt.pets || opt.me || opt.guest) && it.t ? Object.assign({ fid: it.t.id }, it.wb) : it.wb, X0, Y0, X1 - X0, Y1 - Y0);
         if (opt.pets && it.t && it.t.key === 'pet1' && !it.block) { const fm = stIds.front || (stIds.front = new Map()), fo = (u, v, d, z0, z1) => frontOf(it, X0, Y0, X1 - X0, Y1 - Y0, [u, v, d, z0, z1]); fm.set(it.t.id, fo(1.49, root.XiaodaoPets.PLAT_V[it.rot & 3], .3, 21.6, 34)); fm.set(it.t.id + ':cat', fo(.62, .6, .05, 31.4, 41.4)); }
+        if (opt.pets && root.XiaodaoPetgear && it.t && !it.block && it.bd && root.XiaodaoPetgear.SIT[it.t.key]) (stIds.front || (stIds.front = new Map())).set(it.t.id, frontOf(it, X0, Y0, X1 - X0, Y1 - Y0, root.XiaodaoPetgear.SIT[it.t.key]));   // 寵物用品（2026-12-26）：窩在裡面的時候，前面那一段擋得到牠
         if (opt.life && opt.pets && root.XiaodaoMood && it.t && !it.block && it.bd) root.XiaodaoMood.fronts(it.t).forEach(([k, v]) => { const fm = stIds.front || (stIds.front = new Map()), f = frontOf(it, X0, Y0, X1 - X0, Y1 - Y0, v), f0 = fm.get(k); if (f0) f0.forEach(n => f.add(n)); fm.set(k, f); });   // 貓跳上椅子（2026-12-25）：扶手擋得到牠
         if ((opt.me || opt.guest) && root.XiaodaoMe && it.t && !it.block && it.bd) root.XiaodaoMe.fronts(it.t, !!opt.guest).forEach(([k, v]) => (stIds.front || (stIds.front = new Map())).set(k, frontOf(it, X0, Y0, X1 - X0, Y1 - Y0, v))); });   // 高腳椅：記下是哪一張（坐在上面的人不被自己的椅子擋）   // 掛天花板的一定擋在雇員前面（跟吊燈、前面的矮牆一樣）
     } else objs.forEach(drawOne);

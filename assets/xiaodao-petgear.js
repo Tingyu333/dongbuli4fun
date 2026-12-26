@@ -14,11 +14,11 @@
   }
   // ---------- 貓窩（1×1，四個方向，開口朝 +Y）：一圈鼓鼓的絨布邊，前面低後面高，後面兩隻三角耳朵；中間一塊軟墊 ----------
   DEF.pg1 = (K, sw, c) => { const m = K.velvet(sw), pad = K.velvet(['#c9938c', '#e6dac2', '#efe6d4'][c]), ink = ['#efdcd0', '#c4a988', '#c98a80'][c];
-    const cz = (x, y) => 2.1 + .75 * (1 - (y - 6) / (H(x - 6, y - 6) || 1)), ring = (x, y, z) => { const c0 = cz(x, y); return H(H(x - 6, y - 6) - 4.35, z > c0 ? z - c0 : z < 1.4 ? z - 1.4 : 0) - 1.45; };
-    const ear = s => (x, y, z) => K.smax(K.smax(Math.abs(x - 6 - s * 2.9) - 2.5 * (1 - (z - 4) / 6.4), Math.abs(y - 2.3) - .8, .5), 3 - z, .5);
+    const cz = (x, y) => 2 + 1.25 * (1 - (y - 6) / (H(x - 6, y - 6) || 1)), ring = (x, y, z) => { const c0 = cz(x, y); return H(H(x - 6, y - 6) - 4.35, z > c0 ? z - c0 : z < 1.4 ? z - 1.4 : 0) - 1.45; };
+    const ear = s => (x, y, z) => K.smax(K.smax(Math.abs(x - 6 - s * 2.9) - 2.9 * (1 - (z - 4) / 5.6), Math.abs(y - 2.3) - .8, .5), 3 - z, .5);
     return { z: 12, parts: [
       { bb: [1, 1, 0, 11, 11, 2.2], d: (x, y, z) => K.smax(H(x - 6, y - 6) - 3.6, z - 1.9, .8), m: pad, mark: (x, y, z, n) => { return n.nz > .7 && Math.abs(H(x - 6, y - 6) - 1.9) < .3 ? ink : .3; } },
-      { bb: [.6, 1.4, 3, 5.8, 3.3, 10.6], d: ear(-1), m, mark: (x, y, z, n) => n.n[1] > .6 && Math.abs(x - 3.1) < 1.5 * (1 - (z - 4) / 5.2) ? pad.r[3] : .3 }, { bb: [6.2, 1.4, 3, 11.4, 3.3, 10.6], d: ear(1), m, mark: (x, y, z, n) => n.n[1] > .6 && Math.abs(x - 8.9) < 1.5 * (1 - (z - 4) / 5.2) ? pad.r[3] : .3 },
+      { bb: [.6, 1.4, 3, 5.8, 3.3, 10.6], d: ear(-1), m, mark: (x, y, z, n) => n.n[1] > .6 && z > 4.8 && Math.abs(x - 3.1) < 1.7 * (1 - (z - 4.4) / 4) ? pad.r[3] : .3 }, { bb: [6.2, 1.4, 3, 11.4, 3.3, 10.6], d: ear(1), m, mark: (x, y, z, n) => n.n[1] > .6 && z > 4.8 && Math.abs(x - 8.9) < 1.7 * (1 - (z - 4.4) / 4) ? pad.r[3] : .3 },
       { d: ring, m, mark: (x, y, z, n) => { return n.nz > .86 ? .5 : 0; } }] }; };
   FLAT.pg1 = (R, w, h, sw, s) => { R(2, 0, 2, 2, s(sw, -.1)); R(6, 0, 2, 2, s(sw, -.1)); R(2, 1, 6, 8, sw); R(1, 2, 8, 6, sw); R(3, 1, 4, 1, s(sw, .25)); R(1, 7, 8, 1, s(sw, -.2)); R(3, 3, 4, 4, s(sw, -.32)); R(4, 4, 2, 2, s(sw, .4)); };
 
@@ -63,7 +63,7 @@
   FLAT.pg5 = (R, w, h, sw, s) => { R(1, 0, 8, 9, sw); R(1, 0, 8, 1, s(sw, .3)); R(1, 7, 8, 1, s(sw, -.18)); R(3, 3, 4, 1, s(sw, -.3)); R(3, 8, 4, 1, '#453a34'); R(3, 9, 4, 1, '#9c948a'); };
 
   // ---------- 貓抓柱（1×1）：厚底座、麻繩一圈一圈繞到頂、頂上一塊圓墊，旁邊吊一顆毛球；中間那段被抓得起毛 ----------
-  DEF.pg6 = (K, sw) => { const m = K.velvet(sw), rp = K.woodRamp('#cdb588'), bl = K.velvet('#c8604e');
+  DEF.pg6 = (K, sw) => { const m = K.velvet(sw), rp = K.woodRamp('#e2c795'), bl = K.velvet('#c8604e');
     return { z: 24, parts: [
       { bb: [1, 1, 0, 11, 11, 2.4], d: (x, y, z) => K.rbox(x, y, z, 1.4, 1.4, 0, 10.6, 10.6, 2.2, .9), m, mark: (x, y, z, n) => n.nz > .8 ? .3 : 0 },
       { bb: [3.4, 3.4, 2, 8.6, 8.6, 21], d: (x, y, z) => { const fz = z > 7 && z < 13 ? .12 * Math.sin(z * 9 + x * 7) : 0; return cyl(x, y, z, 6, 6, 2 + fz, 1.8, 20); }, m: rp, mark: (x, y, z) => { if (z > 7 && z < 14 && K.hash(Math.floor(z), Math.floor(x - y + 40)) > .72) return '#f2e6c8'; return z / 2 % 1 < .5 ? -1 : .9; } },
@@ -72,14 +72,13 @@
       { bb: [7.4, 2.2, 11, 10.8, 5.6, 14.6], d: (x, y, z) => H(x - 9.1, y - 3.9, z - 12.8) - 1.5, m: bl, mark: (x, y, z, n) => n.nz > .6 ? .8 : 0 }] }; };
   FLAT.pg6 = (R, w, h, sw, s) => { R(1, 1, 8, 8, s(sw, -.16)); R(1, 1, 8, 1, sw); R(3, 2, 4, 6, sw); R(2, 3, 6, 4, sw); R(3, 2, 4, 1, s(sw, .3)); R(7, 7, 2, 2, '#c8604e'); };
 
-  // ---------- 紙箱（1×1，四個方向）：開著口，四片蓋子往外翻；每一面兩支朝上的箭頭 ----------
-  DEF.pg7 = (K, sw, c) => { const bx = c === 1 ? K.velvet('#ece4d4') : K.woodRamp(sw), ink = ['#7a4e2e', '#a8604e', '#f2ead6'][c], inn = K.woodRamp(K.sh(c === 1 ? '#d8cbb2' : sw, -.16));
-    const flap = (p, z) => { const t = cl((p * 1.9 - (z - 8.4) * 1.5) / 5.86, 0, 1); return H(p - 1.9 * t, z - 8.4 + 1.5 * t) - .42; };
-    const ar = (a, z) => Math.abs(a) < .5 && z > 1.4 && z < 5.6 || z > 3.6 && z < 4.8 && Math.abs(a) < 1.5;
-    const face = (a, z) => ar(a - 4, z) || ar(a - 8, z) ? ink : 0;
-    return { z: 10, parts: [
-      { d: (x, y, z) => Math.max(Math.abs(x - 6) - 4, Math.abs(y - 6) - 4, z - 8.6, -z, -Math.max(Math.abs(x - 6) - 3.3, Math.abs(y - 6) - 3.3, .8 - z)), m: bx, mark: (x, y, z, n) => { const out = Math.max(Math.abs(x - 6), Math.abs(y - 6)) > 3.8; if (!out && n.nz < .6) return inn.r[n.nx + n.ny > .5 ? 3 : 1]; if (!out) return inn.r[2]; return n.nz > .6 ? .5 : (Math.abs(n.n[1]) > .6 ? face(n.n[1] > 0 ? x : 12 - x, z) : face(y, z)) || (z < .8 ? 'seam' : 0); } },
-      ...[[(x, y) => y - 10, x => x], [(x, y) => 2 - y, x => x], [(x, y) => x - 10, (x, y) => y], [(x, y) => 2 - x, (x, y) => y]].map(([p, q]) => ({ d: (x, y, z) => Math.max(flap(p(x, y), z), Math.abs(q(x, y) - 6) - 3.9), m: bx, mark: (x, y, z, n) => n.nz > .3 ? .7 : 0 }))] }; };
+  // ---------- 紙箱（1×1，四個方向）：開著口，四片蓋子往外翻平；前後兩面各貼一張出貨單 ----------
+  DEF.pg7 = (K, sw, c) => { const bx = c === 1 ? K.velvet('#ece4d4') : K.woodRamp(sw), ink = ['#8a6a50', '#a8604e', '#6a7c4e'][c], lb = c === 1 ? '#dcc09a' : '#f2ead8', inn = K.woodRamp(K.sh(c === 1 ? '#d8cbb2' : sw, -.16));
+    const flap = (p, z) => { const t = cl(p / 1.9, 0, 1); return H(p - 1.9 * t, z - 8.3 + .5 * t) - .42; };
+    const face = (a, z) => a > 3 && a < 8 && z > 1.4 && z < 5.6 ? (z > 2.3 && z < 3.4 && a > 4 && a < 7 ? ink : lb) : 0;   // 出貨單：貼紙上一條字
+    return { z: 11, parts: [
+      { d: (x, y, z) => Math.max(Math.abs(x - 6) - 4, Math.abs(y - 6) - 4, z - 8.6, -z, -Math.max(Math.abs(x - 6) - 3.3, Math.abs(y - 6) - 3.3, .8 - z)), m: bx, mark: (x, y, z, n) => { const out = Math.max(Math.abs(x - 6), Math.abs(y - 6)) > 3.55; if (!out && n.nz < .6) return inn.r[n.nx + n.ny > .5 ? 3 : 1]; if (!out) return inn.r[2]; return n.nz > .6 ? .5 : (Math.abs(n.n[1]) > .6 && face(n.n[1] > 0 ? x : 12 - x, z)) || (z < .8 ? 'seam' : 0); } },
+      ...[[(x, y) => y - 10, x => x], [(x, y) => 2 - y, x => x], [(x, y) => x - 10, (x, y) => y], [(x, y) => 2 - x, (x, y) => y]].map(([p, q]) => ({ d: (x, y, z) => Math.max(flap(p(x, y), z), Math.abs(q(x, y) - 6) - 3.3), m: bx, mark: (x, y, z, n) => n.nz > .3 ? .9 : -.4 }))] }; };
   FLAT.pg7 = (R, w, h, sw, s) => { R(2, 0, 6, 10, s(sw, .18)); R(0, 2, 10, 6, s(sw, .18)); R(2, 2, 6, 6, s(sw, -.34)); R(2, 2, 6, 1, sw); R(2, 7, 6, 1, sw); R(2, 2, 1, 6, sw); R(7, 2, 1, 6, sw); };
 
   // ---------- 兔子圍欄和牧草架（2×2，四個方向，門朝 +Y）：一圈矮木欄杆，右前面的門往裡開著；裡面一塊草綠色的墊子、左後面一座塞滿牧草的木架、右邊欄杆上掛一支水瓶 ----------
@@ -88,9 +87,9 @@
     const fm = (x, y, z, n) => n.nz > .7 ? .4 : 0;
     return { z: 13, parts: [
       { bb: [1, 1, 0, 23, 23, 1], d: (x, y, z) => K.rbox(x, y, z, 1.6, 1.6, -1, 22.4, 22.4, .8, .4), m: K.velvet('#a9b588'), mark: (x, y, z, n) => { const e = Math.min(x - 1.6, 22.4 - x, y - 1.6, 22.4 - y); return n.nz < .6 ? 0 : e > 1.1 && e < 1.7 ? '#c6cfa6' : K.hash(Math.floor(x), Math.floor(y)) > .9 ? .8 : 0; } },
-      { bb: [.8, .8, 0, 23.2, 1.9, 10.4], d: (x, y, z) => pan(x, y - 1.4, z, 1.5, 22.5), m: wd, mark: fm }, { bb: [.8, .8, 0, 1.9, 23.2, 10.4], d: (x, y, z) => pan(y, x - 1.4, z, 1.5, 22.5), m: wd, mark: fm }, { bb: [22.1, .8, 0, 23.2, 23.2, 10.4], d: (x, y, z) => pan(y, x - 22.6, z, 1.5, 22.5), m: wd, mark: fm },
-      { bb: [.8, 22.1, 0, 12.5, 23.2, 10.4], d: (x, y, z) => pan(x, y - 22.6, z, 1.5, 12), m: wd, mark: fm }, { bb: [11.4, 14, 0, 12.7, 22.4, 10.4], d: (x, y, z) => pan(y, x - 12, z, 14.4, 22), m: wd, mark: fm },
-      { d: (x, y, z) => Math.min(post(x, y, z, 1.4, 1.4), post(x, y, z, 22.6, 1.4), post(x, y, z, 1.4, 22.6), post(x, y, z, 22.6, 22.6), post(x, y, z, 12, 22.6)), m: wd, mark: fm },
+      { bb: [.8, .8, 0, 23.2, 1.9, 10.4], d: (x, y, z) => pan(x, y - 1.4, z, 1.5, 22.5), m: wd, thin: 1, mark: fm }, { bb: [.8, .8, 0, 1.9, 23.2, 10.4], d: (x, y, z) => pan(y, x - 1.4, z, 1.5, 22.5), m: wd, thin: 1, mark: fm }, { bb: [22.1, .8, 0, 23.2, 23.2, 10.4], d: (x, y, z) => pan(y, x - 22.6, z, 1.5, 22.5), m: wd, thin: 1, mark: fm },
+      { bb: [.8, 22.1, 0, 12.5, 23.2, 10.4], d: (x, y, z) => pan(x, y - 22.6, z, 1.5, 12), m: wd, thin: 1, mark: fm }, { bb: [11.4, 14, 0, 12.7, 22.4, 10.4], d: (x, y, z) => pan(y, x - 12, z, 14.4, 22), m: wd, thin: 1, mark: fm },
+      { d: (x, y, z) => Math.min(post(x, y, z, 1.4, 1.4), post(x, y, z, 22.6, 1.4), post(x, y, z, 1.4, 22.6), post(x, y, z, 22.6, 22.6), post(x, y, z, 12, 22.6)), m: wd, thin: 1, mark: fm },
       { bb: [2.8, 2.8, 0, 11.4, 7.6, 7], d: (x, y, z) => Math.max(K.rbox(x, y, z, 3, 3, 0, 11.2, 7.4, 6.6, .3), -K.rbox(x, y, z, 3.8, 3.8, 1, 10.4, 6.6, 9, .2)), m: rk, mark: (x, y, z, n) => n.nz < .5 && z < 5.4 && Math.abs(((n.n[1] > .5 || n.n[1] < -.5 ? x : y) * 10 % 20) / 10 - 1) < .34 ? 'seam' : .2 },
       { bb: [3, 3, 3, 12, 9, 11], d: (x, y, z) => { const b = .5 * Math.sin(x * 2.3 + y) + .4 * Math.sin(y * 3.1 - x); return Math.min(Math.max(H((x - 7.1) / 1.9, (y - 5.2) * 1.05, (z - 6.2) * .62) - 2 - b * .3, 4 - z), cap(x, y, z, [9.6, 6.6, 7], [11.4, 8.4, 4.6], .5), cap(x, y, z, [5, 6.6, 7], [4.4, 8.6, 5], .5)) * .8; }, m: hay, mark: (x, y, z) => { const q = K.hash(Math.floor(x * 1.2 + z * .6), Math.floor(y * 1.1 - z * .4)); return q > .7 ? 'line' : q < .26 ? 'seam' : 0; } },
       { bb: [19.6, 7, 3, 22.2, 10, 10.6], d: (x, y, z) => Math.min(K.smax(H(x - 21, y - 8.6) - 1.25, Math.abs(z - 7.4) - 2.4, .6), cap(x, y, z, [21, 8.6, 5], [20, 9, 3.6], .45)), m: wt, mark: (x, y, z) => z > 8.9 ? '#d07a62' : z < 5 ? '#9aa0a4' : z > 7.6 ? '#eaf6f8' : 0 }] }; };
@@ -121,11 +120,11 @@
       { bb: [8.4, 5, 0, 12, 9, 3], d: (x, y, z) => H(x - 10.5, y - 7, z - 1.4) - 1.4, m: Bl, mark: (x, y, z) => Math.abs(z - 1.4) < .35 ? '#efe6d4' : 0 }] }; };
   FLAT.pg10 = (R, w, h, sw, s) => { R(2, 0, 5, 9, sw); R(1, 1, 7, 7, sw); R(0, 2, 9, 5, sw); R(2, 0, 5, 1, s(sw, .3)); R(1, 7, 7, 1, s(sw, -.25)); R(2, 2, 3, 3, '#c8604e'); R(5, 2, 3, 2, '#d9b04a'); R(2, 5, 3, 2, '#9aa0a6'); R(5, 4, 1, 4, '#f3ead8'); R(8, 8, 2, 2, '#6f93b4'); };
 
-  // ---------- 寵物照片牆（掛牆，3 格寬）：六個相框，貓、柴犬、米克斯、兔子各一張大頭照，一張只拍到背影、一張只拍到尾巴 ----------
+  // ---------- 寵物照片牆（掛牆，3 格寬）：六個相框，貓、柴犬、米克斯、兔子各一張大頭照，一張只拍到後腦勺、一張只拍到尾巴 ----------
   PIC.pg11 = { a0: .05, a1: -.05, z0: 17, z1: 40 };
   pic.pg11 = (x, cx, cy, c, wl) => { const S = wl ? -1 : 1, Y = u => cy + Math.floor(u * S / 2), P = (u, v, q) => { x.fillStyle = q; x.fillRect(cx + u, Y(u) + v, 1, 1); }, fr = [['#d9b483', '#b98a58', '#8f6640'], ['#fffaf0', '#ddd2bf', '#b9ac98'], ['#8a6a50', '#6a4c38', '#54402f']][c];
     // [左, 上, 寬, 高, 哪一隻, 動作, 方向, 從那隻的左上角往右下幾顆開始取, 底色]
-    [[-17, -11, 12, 12, 'pc1', 'sit', 0, 0, 0, '#cfdcd6'], [-3, -9, 11, 11, 'ps1', 'sit', 0, 0, 0, '#ecdcb8'], [10, -11, 8, 10, 'pr1', 'stand', 0, 0, 0, '#c9d6e2'], [-15, 3, 10, 9, 'pm1', 'sit', 0, 1, 1, '#d9cfe0'], [-3, 4, 11, 8, 'pc3', 'stand', 2, 2, 0, '#e8cfc6'], [10, 1, 8, 9, 'ps2', 'stand', 0, 11, 2, '#dfe2c8']].forEach(([u0, v0, w, h, k, act, dir, ox, oy, bg]) => {
+    [[-17, -11, 12, 12, 'pc1', 'sit', 0, 0, 0, '#cfdcd6'], [-3, -9, 11, 11, 'ps1', 'sit', 0, 0, 0, '#ecdcb8'], [10, -11, 8, 10, 'pr1', 'stand', 0, 0, 3, '#c9d6e2'], [-15, 3, 10, 9, 'pm1', 'sit', 0, 1, 1, '#d9cfe0'], [-3, 4, 11, 8, 'pc3', 'sit', 2, 0, 0, '#e8cfc6'], [10, 1, 8, 9, 'ps2', 'stand', 0, 11, 2, '#dfe2c8']].forEach(([u0, v0, w, h, k, act, dir, ox, oy, bg]) => {
       for (let i = 0; i <= w; i++) for (let j = 0; j <= h; j++) if (i === w || j === h) P(u0 + i, v0 + j, 'rgba(40,28,18,.16)');
       for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) { const e = i === 0 || j === 0 || i === w - 1 || j === h - 1; P(u0 + i, v0 + j, e ? j === 0 || i === 0 ? fr[0] : j === h - 1 || i === w - 1 ? fr[2] : fr[1] : j > h - 4 ? mixW(bg, -.1) : bg); }
       const PT = root.XiaodaoPets, px = PT ? PT.pixels(k, { act, f: 0, dir }) : []; if (!px.length) return; const mx = Math.min(...px.map(q => q[0])), my = Math.min(...px.map(q => q[1]));
@@ -133,17 +132,15 @@
   const mixW = (q, f) => '#' + [1, 3, 5].map(i => Math.round(parseInt(q.slice(i, i + 2), 16) * (1 + f)).toString(16).padStart(2, '0')).join('');
   FLAT.pg11 = (R, w, h, sw, s) => { [[1, 1, 7, 7, '#cfdcd6', '#d9a45c'], [10, 2, 7, 7, '#ecdcb8', '#c98a4e'], [20, 1, 6, 6, '#c9d6e2', '#f6f1e6'], [2, 9, 6, 5, '#d9cfe0', '#c9a45e'], [10, 10, 8, 5, '#e8cfc6', '#8a8078'], [20, 8, 7, 6, '#dfe2c8', '#5a5048']].forEach(([a, b, c, d, bg, q]) => { R(a, b, c, d, sw); R(a + 1, b + 1, c - 2, d - 2, bg); R(a + 2, b + 2, c - 4, d - 3, q); }); };
 
-  // ---------- 牆上貓走道（掛牆，3 格寬）：三層木板從牆上伸出來，一階比一階高，鋪著小地毯；底下鐵架 ----------
+  // ---------- 牆上貓走道（掛牆，3 格寬）：三層木板從牆上伸出來，一階比一階高，鋪著小地毯，底下的牆有影子 ----------
   PIC.pg12 = { a0: 0, a1: 0, z0: 14, z1: 38 };
-  const STEP12 = [[1, 12, 18], [12.5, 23.5, 25], [24, 35, 32]], DEEP = 7;   // [從第幾顆, 到第幾顆, 離地多高]；伸出來 7 顆
+  const STEP12 = [[1, 10.5, 15], [13, 22.5, 24], [25, 34.5, 33]], DEEP = 6;   // [從第幾顆, 到第幾顆, 離地多高]；伸出來 6 顆
   pic.pg12 = (x, cx, cy, c, wl) => { const wd = [['#dcb98a', '#b98a58', '#946a40', '#d0ab7a'], ['#fbf6ea', '#d9cdb8', '#b5a78f', '#efe6d4'], ['#94694a', '#6a4a34', '#54402f', '#825c42']][c], rug = [['#7f9a86', '#94ae9a', '#6b8672'], ['#c9938c', '#dcaaa2', '#b07c76'], ['#d9b04a', '#e6c46a', '#bd9638']][c];
     const P = (sx, sy, q) => { x.fillStyle = q; x.fillRect(cx + (wl ? -sx - 1 : sx), cy + sy, 1, 1); }, end = wl ? wd[1] : wd[2], face = wl ? wd[2] : wd[1];
     STEP12.forEach(([a0, a1, z]) => { const oy = 26 - z;
-      for (let sx = Math.floor(a0) - 18; sx < a1 - 18; sx++) for (let j = 0; j < 4; j++) P(sx, Math.floor(sx / 2) + oy + 3 + j, `rgba(40,28,18,${.2 - j * .045})`);   // 牆上的影子
-      [a0 + 2, a1 - 3].forEach(a => { for (let t = 0; t < 5; t++) P(Math.floor(a) - 18, Math.floor((a - 18) / 2) + oy + 2 + t, '#5a6068'); for (let d = 0; d < 5; d++) P(Math.floor(a) - 18 - d, Math.floor((a - 18) / 2 + d / 2) + oy + 6 - d, '#6d7278'); });   // 三角鐵架
-      for (let sx = Math.floor(a0 - 18 - DEEP); sx < a1 - 18; sx++) { let top = null, bot = null; for (let sy = -30; sy < 30; sy++) { const p = sx + .5, q = sy + .5 - oy, u = q + p / 2 + 18 - 0, d = q - p / 2; if (d < 0 || d > DEEP || u + p / 2 < 0) { continue; } const a = p + d + 18; if (a < a0 || a > a1) continue; if (top === null) top = sy; bot = sy;
+      for (let sx = Math.floor(a0 - 18 - DEEP); sx < a1 - 18; sx++) { let top = null, bot = null; for (let sy = -30; sy < 30; sy++) { const p = sx + .5, q = sy + .5 - oy, u = q + p / 2 + 18 - 0, d = q - p / 2; if (d < 0 || d > DEEP) continue; const a = p + d + 18; if (a < a0 || a > a1) continue; if (top === null) top = sy; bot = sy;
           const e = Math.min(a - a0, a1 - a, d, DEEP - d), st = K12(a, d); P(sx, sy, e > 1.1 ? e < 2 ? rug[2] : st ? rug[1] : rug[0] : wd[e < .7 ? 0 : 3]); }
-        if (bot !== null) { const right = sx + .5 + DEEP + 18 > a1; for (let j = 1; j <= 2; j++) P(sx, bot + j, right ? end : j === 2 ? K12d(face) : face); } } }); };
+        if (bot !== null) { if (sx >= a0 - 18) for (let j = 3; j < 7; j++) P(sx, Math.max(bot, Math.floor(sx / 2) + oy + 5) + j, `rgba(40,28,18,${.26 - j * .035})`); const right = sx + .5 + DEEP + 18 > a1; for (let j = 1; j <= 2; j++) P(sx, bot + j, right ? end : j === 2 ? K12d(face) : face); } } }); };
   const K12 = (a, d) => (Math.floor(a) + Math.floor(d) * 2) % 5 === 0, K12d = q => '#' + [1, 3, 5].map(i => Math.round(parseInt(q.slice(i, i + 2), 16) * .88).toString(16).padStart(2, '0')).join('');
   FLAT.pg12 = (R, w, h, sw, s) => { [[1, 8], [10, 5], [19, 2]].forEach(([a, b]) => { R(a, b, 10, 6, sw); R(a, b, 10, 1, s(sw, .3)); R(a + 1, b + 1, 8, 3, '#7f9a86'); R(a, b + 5, 10, 1, s(sw, -.25)); }); };
 
@@ -154,5 +151,7 @@
       { d: (x, y, z) => { const t = (y - 1) % 1.6 - .8; return Math.max(Math.abs(Math.abs(x - 12) - 10.3) - .8, Math.abs(t) - .5, z - .7, Math.abs(y - 6) - 4.8); }, m: ed, mark: () => .4 }] }; };
   FLAT.pg13 = (R, w, h, sw, s) => { R(1, 1, 18, 8, s(sw, .4)); R(2, 2, 16, 6, sw); for (const i of [3, 6, 13, 16]) R(i, 2, 1, 6, s(sw, -.14)); for (let j = 1; j < 9; j += 2) { R(0, j, 1, 1, s(sw, .4)); R(19, j, 1, 1, s(sw, .4)); } R(9, 4, 2, 2, '#e8c05a'); [[7, 4], [12, 5], [9, 2], [10, 7]].forEach(([a, b]) => R(a, b, 1, 1, '#e8c05a')); };
 
-  root.XiaodaoPetgear = { build, pic, PIC, flat: shade => { Object.keys(FLAT).forEach(k => { const g = FLAT[k]; FLAT[k] = (R, w, h, sw, n) => g(R, w, h, sw, shade, n); }); return FLAT; } };
+  // 寵物窩在裡面的位置 [u, v, 佔多寬, 離地, 頭頂]：iso 用這個算哪幾顆擋在牠前面
+  const SIT = { pg1: [.5, .5, .04, 2, 14], pg2: [1.1, .5, .04, 2, 14], pg7: [.5, .5, .04, 1, 16], pg8: [1.2, 1.2, .04, 1, 16], pg9: [1.15, .5, .04, 10, 24] };
+  root.XiaodaoPetgear = { SIT, build, pic, PIC, flat: shade => { Object.keys(FLAT).forEach(k => { const g = FLAT[k]; FLAT[k] = (R, w, h, sw, n) => g(R, w, h, sw, shade, n); }); return FLAT; } };
 })(window);

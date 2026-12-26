@@ -707,7 +707,7 @@
     pg9: { name: '寵物推車', cat: '寵物', petgear: 1, tier: '高級', note: '有遮陽棚、有杯架。出門是為了讓牠走路，最後是你在走路', w: 2, h: 1, kind: 'four', price: 3800, colors: [{ n: '酒紅', sw: '#9a4a48' },{ n: '墨綠', sw: '#5f8070' },{ n: '奶油', sw: '#e6dac2' }] },
     pg10: { name: '玩具籃', cat: '寵物', petgear: 1, tier: '平價', note: '球、布老鼠、骨頭。收好要五分鐘，全部倒出來要三秒', w: 1, h: 1, kind: 'one', price: 500, colors: [{ n: '藤編', sw: '#c9a46a' },{ n: '白', sw: '#e9e1d2' },{ n: '深褐', sw: '#8a6244' }] },
     pg11: { name: '寵物照片牆', cat: '寵物', petgear: 1, tier: '平價', note: '掛牆・六張都有點糊，因為牠們聽到「看這邊」就走了', w: 3, h: 0, kind: 'pic', price: 1600, colors: [{ n: '原木框', sw: '#b98a58' },{ n: '白框', sw: '#e9e1d2' },{ n: '胡桃木框', sw: '#6a4c38' }] },
-    pg12: { name: '牆上貓走道', cat: '寵物', petgear: 1, tier: '高級', note: '掛牆・三層木板，貓專用道。人家在上面走，看你在下面找眼鏡', w: 3, h: 0, kind: 'pic', price: 3200, colors: [{ n: '原木・灰綠', sw: '#b98a58' },{ n: '白・豆沙', sw: '#e9e1d2' },{ n: '胡桃木・芥黃', sw: '#6a4c38' }] },
+    pg12: { name: '牆上貓走道', cat: '寵物', petgear: 1, tier: '高級', note: '掛牆・三層木板，貓專用道。人家在上面走，看你在下面找眼鏡', w: 3, h: 0, kind: 'pic', price: 3200, colors: [{ n: '原木配灰綠', sw: '#b98a58' },{ n: '白配豆沙', sw: '#e9e1d2' },{ n: '胡桃木配芥黃', sw: '#6a4c38' }] },
     pg13: { name: '曬太陽的小墊子', cat: '寵物', petgear: 1, tier: '平價', note: '地板層・太陽移到哪，墊子就要跟著搬到哪，搬的人是你', w: 2, h: 1, kind: 'rug', price: 400, colors: [{ n: '米黃', sw: '#e2c98e' },{ n: '灰藍', sw: '#8a9db5' },{ n: '豆沙', sw: '#c08a80' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
