@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：6652b90c08（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '6652b90c08';
+// 版本：058a42ddf7（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '058a42ddf7';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -743,6 +743,20 @@ var XIAODAO_RULES_VER = '6652b90c08';
     weiya14: { name: '散場的外套堆', cat: '尾牙', season: 'weiya', tier: '平價', note: '你的那件永遠在最下面。有沒有拿錯，到家摸口袋就知道', w: 2, h: 1, kind: 'four', price: 700, colors: [{ n: '黑', sw: '#565c66' },{ n: '深藍', sw: '#4a6290' },{ n: '卡其', sw: '#b89f74' }] },
     weiya15: { name: '刈包蒸籠', cat: '尾牙', season: 'weiya', tier: '平價', note: '尾牙一定要吃。花生粉掉了一桌，每個人都說不是自己', w: 1, h: 1, kind: 'four', price: 480, colors: [{ n: '原木桌', sw: '#b98555' },{ n: '紅桌', sw: '#cf4440' },{ n: '綠桌', sw: '#6a9c78' }] },
     weiya16: { name: '簽到桌', cat: '尾牙', season: 'weiya', tier: '平價', note: '簽名簿第一頁很整齊。第二頁開始，看不出誰是誰', w: 2, h: 1, kind: 'four', price: 1200, colors: [{ n: '紅桌布', sw: '#d2413a' },{ n: '粉紅桌布', sw: '#ea9aa8' },{ n: '金黃桌布', sw: '#e6b84a' }] },
+    // 寵物用品（2026-12-26，還沒開放）：petgear: 1，開關跟寵物同一個（網頁 PETS_ON、後端 PETS_OPEN）；畫法 assets/xiaodao-petgear.js
+    pg1: { name: '貓窩', cat: '寵物', petgear: 1, tier: '平價', note: '圓圓一圈，後面兩隻耳朵。貓聞了一個禮拜，今天終於躺進去，明天又不認識它了', w: 1, h: 1, kind: 'four', price: 900, colors: [{ n: '奶油', sw: '#e6dac2' },{ n: '灰藍', sw: '#8a9db5' },{ n: '豆沙', sw: '#c08a80' }] },
+    pg2: { name: '狗窩', cat: '寵物', petgear: 1, tier: '平價', note: '靠枕是一根大骨頭。一天睡十四個小時，起床第一件事是換邊睡', w: 2, h: 1, kind: 'four', price: 1600, colors: [{ n: '駝色', sw: '#b98a5e' },{ n: '灰藍', sw: '#7f93ab' },{ n: '苔綠', sw: '#8a9a6c' }] },
+    pg3: { name: '飯碗組', cat: '寵物', petgear: 1, tier: '平價', note: '一碗吃飯、一碗喝水。六點開飯，五點就有人坐在碗前面提醒你', w: 1, h: 1, kind: 'four', price: 600, colors: [{ n: '白瓷', sw: '#efe9df' },{ n: '朱紅', sw: '#c0503f' },{ n: '湖綠', sw: '#7aa79a' }] },
+    pg4: { name: '自動飲水器', cat: '寵物', petgear: 1, tier: '平價', note: '水一直在流，晚上一顆小藍燈。花了錢，牠還是比較喜歡你杯子裡的', w: 1, h: 1, kind: 'four', price: 1200, colors: [{ n: '白', sw: '#ece6da' },{ n: '薄荷', sw: '#93bfae' },{ n: '粉紅', sw: '#dba6a6' }] },
+    pg5: { name: '貓砂屋', cat: '寵物', petgear: 1, tier: '高級', note: '門簾會自己關上。挖的聲音很大，出來的時候走得很快，請當作沒看到', w: 1, h: 1, kind: 'four', price: 2400, colors: [{ n: '米白', sw: '#efe6d6' },{ n: '灰藍', sw: '#8a9db5' },{ n: '豆沙', sw: '#c08a80' }] },
+    pg6: { name: '貓抓柱', cat: '寵物', petgear: 1, tier: '平價', note: '麻繩繞到頂。專門買來保護沙發的，貓也知道，所以兩邊都抓', w: 1, h: 1, kind: 'one', price: 700, colors: [{ n: '奶油', sw: '#e0d3ba' },{ n: '灰', sw: '#9a958e' },{ n: '苔綠', sw: '#8a9a6c' }] },
+    pg7: { name: '紙箱', cat: '寵物', petgear: 1, tier: '平價', note: '裝貓跳台來的那個箱子。貓跳台放客廳，貓在這裡', w: 1, h: 1, kind: 'four', price: 200, colors: [{ n: '牛皮', sw: '#c49a6a' },{ n: '白紙箱', sw: '#ece4d4' },{ n: '水果箱', sw: '#8aa36a' }] },
+    pg8: { name: '兔子圍欄和牧草架', cat: '寵物', petgear: 1, tier: '高級', note: '牧草、水、墊子都有，門一直開著。牠出去逛一圈，還是準時回來吃飯', w: 2, h: 2, kind: 'four', price: 2600, colors: [{ n: '原木', sw: '#c9a072' },{ n: '白', sw: '#efe9df' },{ n: '胡桃木', sw: '#8a5f3e' }] },
+    pg9: { name: '寵物推車', cat: '寵物', petgear: 1, tier: '高級', note: '有遮陽棚、有杯架。出門是為了讓牠走路，最後是你在走路', w: 2, h: 1, kind: 'four', price: 3800, colors: [{ n: '酒紅', sw: '#9a4a48' },{ n: '墨綠', sw: '#5f8070' },{ n: '奶油', sw: '#e6dac2' }] },
+    pg10: { name: '玩具籃', cat: '寵物', petgear: 1, tier: '平價', note: '球、布老鼠、骨頭。收好要五分鐘，全部倒出來要三秒', w: 1, h: 1, kind: 'one', price: 500, colors: [{ n: '藤編', sw: '#c9a46a' },{ n: '白', sw: '#e9e1d2' },{ n: '深褐', sw: '#8a6244' }] },
+    pg11: { name: '寵物照片牆', cat: '寵物', petgear: 1, tier: '平價', note: '掛牆・手機裡還有四千張，先掛這六張', w: 3, h: 0, kind: 'pic', price: 1600, colors: [{ n: '原木框', sw: '#b98a58' },{ n: '白框', sw: '#e9e1d2' },{ n: '胡桃木框', sw: '#6a4c38' }] },
+    pg12: { name: '牆上貓走道', cat: '寵物', petgear: 1, tier: '高級', note: '掛牆・三層木板，貓專用道。人家在上面走，看你在下面找眼鏡', w: 3, h: 0, kind: 'pic', price: 3200, colors: [{ n: '原木配灰綠', sw: '#b98a58' },{ n: '白配豆沙', sw: '#e9e1d2' },{ n: '胡桃木配芥黃', sw: '#6a4c38' }] },
+    pg13: { name: '曬太陽的小墊子', cat: '寵物', petgear: 1, tier: '平價', note: '地板層・太陽移到哪，墊子就要跟著搬到哪，搬的人是你', w: 2, h: 1, kind: 'rug', price: 400, colors: [{ n: '米黃', sw: '#e2c98e' },{ n: '灰藍', sw: '#8a9db5' },{ n: '豆沙', sw: '#c08a80' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
@@ -772,6 +786,27 @@ var XIAODAO_RULES_VER = '6652b90c08';
     const S = SEASONS[k], d = twDate(now), y = d.getUTCFullYear(), day = Date.UTC(y, d.getUTCMonth(), d.getUTCDate()), md = S.lunar[y];
     if (!md) return 0; const [m, dd] = md.split('-').map(Number), c = Date.UTC(y, m - 1, dd);
     return day >= c - S.before * 864e5 && day <= c + S.after * 864e5 ? y : 0;
+  }
+  // 節慶明信片什麼時候可以寄（2026-12-26；圖在 assets/xiaodao-card.js 的 MORE，網頁挑卡、後端 cardSend 都看這張表）。台灣日期，頭尾都算；收到的不管哪一天都看得到
+  //   lunar：跟著上面的農曆表走，off 是那天往後幾天（元宵是初一後 14 天），從 before 天前到 after 天後；from～to：每年固定的日期，to 比 from 小就是跨年；always：一直都可以。同一天最多兩款節慶（情人節有些年碰到過年或元宵）
+  const CARD_DAYS = {
+    cny: { lunar: CNY, before: 8, after: 9, when: '過年前後（除夕前一週到初十）' },
+    yuanxiao: { lunar: CNY, off: 14, before: 4, after: 2, when: '元宵前後' },
+    solo: { from: '02-10', to: '02-16', when: '2 月 10 日到 16 日' },
+    sakura: { from: '04-05', to: '04-25', when: '4 月 5 日到 25 日' },
+    dragon: { lunar: DUANWU, before: 7, after: 3, when: '端午前後' },
+    typhoon: { from: '07-01', to: '08-31', when: '7 月、8 月' },
+    moon: { lunar: ZHONGQIU, before: 7, after: 3, when: '中秋前後' },
+    xmas: { from: '12-15', to: '12-26', when: '12 月 15 日到 26 日' },
+    nye: { from: '12-27', to: '01-05', when: '12 月 27 日到 1 月 5 日' },
+    birthday: { always: 1, when: '一直都可以' },
+  };
+  function cardOpen(k, now) {
+    const C = CARD_DAYS[k]; if (!C) return false; if (C.always) return true;
+    const d = twDate(now), y = d.getUTCFullYear(), md = d.toISOString().slice(5, 10);
+    if (C.from) return C.from <= C.to ? md >= C.from && md <= C.to : md >= C.from || md <= C.to;
+    if (!C.lunar[y]) return false; const [m, dd] = C.lunar[y].split('-').map(Number), c = Date.UTC(y, m - 1, dd + (C.off || 0)), day = Date.UTC(y, d.getUTCMonth(), d.getUTCDate());
+    return day >= c - C.before * 864e5 && day <= c + C.after * 864e5;
   }
   const ZODIAC = ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'];
   const zodiacOf = y => (y - 2020 + 1200) % 12;   // 2020 鼠 → 0；2027 羊 → 7
@@ -983,13 +1018,13 @@ var XIAODAO_RULES_VER = '6652b90c08';
     su1: { name: '一字領荷葉邊洋裝', cat: '去海邊', tier: '高級', summer: 1, note: '只去了一個下午，肩膀上的曬痕留到冬天', shape: 'dress', colors: [{ n: '日落橘', sw: '#e2714a' }, { n: '檸檬黃', sw: '#efcf5a' }, { n: '湖水藍', sw: '#3f8fa6' }] },
     su2: { name: '條紋小背心配高腰寬褲', cat: '平常出門', tier: '高級', summer: 1, note: '褲腰很高，口袋也很高，手機差點放到腋下', shape: 'suit', colors: [{ n: '橘條配米白', sw: '#dc6230' }, { n: '黑條配卡其', sw: '#474b58' }, { n: '桃紅條配墨綠', sw: '#d8588a' }] },
     su3: { name: '削肩上衣配皮短裙長靴', cat: '上台、上鏡頭', tier: '豪華', summer: 1, note: '兩隻袖子跟衣服分手了，還是每天一起出門', shape: 'suit', colors: [{ n: '白配黑皮', sw: '#474b58' }, { n: '黑配紅皮', sw: '#b8323e' }, { n: '紫配銀皮', sw: '#a9b0c4' }] },
-    su4: { name: '薄紗長罩衫配背心', cat: '平常出門', tier: '高級', summer: 1, note: '冷氣房裡剛剛好，出門五分鐘就黏在背上', shape: 'suit', colors: [{ n: '煙灰紗配黑', sw: '#a9b0c4' }, { n: '天藍紗配深藍', sw: '#8fb8dc' }, { n: '金紗配墨綠', sw: '#d8b45c' }] },
+    su4: { name: '薄紗長罩衫配短背心', cat: '平常出門', tier: '高級', summer: 1, note: '冷氣房裡剛剛好，出門五分鐘就黏在背上', shape: 'suit', colors: [{ n: '紫紗配黑', sw: '#a88ad0' }, { n: '天藍紗配白', sw: '#7fb8e8' }, { n: '玫紅紗配黑', sw: '#e0648c' }] },
     su5: { name: '交叉領開衩長洋裝', cat: '有人請吃飯', tier: '豪華', summer: 1, note: '步伐可以很大，公車還是沒趕上', shape: 'dress', colors: [{ n: '番茄紅', sw: '#cf3f38' }, { n: '黑底大白花', sw: '#474b58' }, { n: '孔雀綠', sw: '#1f7f74' }] },
-    su6: { name: '亞麻短上衣配沙龍裙', cat: '去海邊', tier: '高級', summer: 1, note: '結打在旁邊，吃飽了自己調鬆', shape: 'dress', colors: [{ n: '白配靛藍', sw: '#2f5fa8' }, { n: '黃配墨綠', sw: '#f2cf4e' }, { n: '黑配磚紅', sw: '#b8482a' }] },
-    su7: { name: '開領花襯衫配西裝長褲', cat: '去海邊', tier: '高級', summer: 1, note: '跟公司說我在出差，襯衫說不是', shape: 'suit', colors: [{ n: '黑底橘花', sw: '#474b58' }, { n: '米白底黑花', sw: '#f1e6cf' }, { n: '酒紅底金花', sw: '#8a3444' }] },
-    su8: { name: '無袖針織配寬褲', cat: '平常出門', tier: '高級', summer: 1, note: '褲管蓋到鞋子，左右腳穿錯也沒人知道', shape: 'suit', colors: [{ n: '米白配黑', sw: '#f3f0e8' }, { n: '深藍配淺灰', sw: '#3f5284' }, { n: '磚橘配卡其', sw: '#c2623c' }] },
-    su9: { name: '薄紗襯衫配長褲', cat: '平常出門', tier: '高級', summer: 1, note: '灰塵都黏在上面，拍照的時候說是亮粉', shape: 'suit', colors: [{ n: '墨綠紗配淺灰', sw: '#3f7a68' }, { n: '黑紗配灰', sw: '#5a5f74' }, { n: '深藍紗配黑', sw: '#4a68a8' }] },
-    su10: { name: '皮背心配工裝褲', cat: '上台、上鏡頭', tier: '豪華', summer: 1, note: '皮還很硬，坐下來會發出開門的聲音', shape: 'suit', colors: [{ n: '黑皮配灰褲', sw: '#474b58' }, { n: '棕皮配沙色褲', sw: '#7a4a30' }, { n: '酒紅皮配黑褲', sw: '#7a3038' }] },
+    su6: { name: '亞麻短上衣配沙龍裙', cat: '去海邊', tier: '高級', summer: 1, note: '看影片學綁的。影片裡是裙子，我綁的比較像窗簾', shape: 'dress', colors: [{ n: '白配靛藍', sw: '#2f5fa8' }, { n: '黃配墨綠', sw: '#f2cf4e' }, { n: '黑配紅底奶油點', sw: '#c03a3e' }] },
+    su7: { name: '開領花襯衫配九分褲', cat: '去海邊', tier: '高級', summer: 1, note: '跟公司說我在出差，襯衫說不是', shape: 'suit', colors: [{ n: '黑底橘花', sw: '#474b58' }, { n: '米白底黑花', sw: '#f1e6cf' }, { n: '酒紅底金花', sw: '#8a3444' }] },
+    su8: { name: '無袖針織配寬褲', cat: '平常出門', tier: '高級', summer: 1, note: '出門的時候很涼，回家數了一下，五個蚊子包', shape: 'suit', colors: [{ n: '米白配黑', sw: '#f3f0e8' }, { n: '深藍配淺灰', sw: '#3f5284' }, { n: '磚橘配卡其', sw: '#c2623c' }] },
+    su9: { name: '網紗長袖配高腰褲', cat: '平常出門', tier: '高級', summer: 1, note: '洞很多，穿的時候手指會走錯路', shape: 'suit', colors: [{ n: '黑網紗配銀灰', sw: '#474b58' }, { n: '酒紅網紗配黑', sw: '#a83250' }, { n: '寶藍網紗配米白', sw: '#3f62c0' }] },
+    su10: { name: '皮背心配工裝褲', cat: '上台、上鏡頭', tier: '豪華', summer: 1, note: '皮還很硬，坐下來會發出開門的聲音', shape: 'suit', colors: [{ n: '黑皮配軍綠褲', sw: '#474b58' }, { n: '棕皮配沙色褲', sw: '#6e3d26' }, { n: '酒紅皮配黑褲', sw: '#8a2f3c' }] },
     ny1: { name: '尾牙主持人西裝', cat: '逢年過節', tier: '豪華', note: '講了三個小時，自己一個獎都沒抽到', shape: 'suit', colors: [{ n: '朱紅', sw: '#a8323a' }, { n: '墨綠', sw: '#2f6a58' }, { n: '寶藍', sw: '#3f55a0' }] },
     ny2: { name: '織金馬面裙', cat: '逢年過節', tier: '豪華', note: '裙子很大，旁邊那個位子也算我的', shape: 'dress', colors: [{ n: '米白配朱紅', sw: '#b8362a' }, { n: '杏色配墨綠', sw: '#2f6a58' }, { n: '酒紅配黑', sw: '#a03a48' }] },
     ny3: { name: '捲毛羊外套', cat: '逢年過節', tier: '高級', note: '穿去朋友家坐一下，大家數著數著就睡著了', shape: 'suit', colors: [{ n: '白羊', sw: '#f1e7d3' }, { n: '黑羊', sw: '#565563' }, { n: '焦糖羊', sw: '#d2b08c' }] },
@@ -2200,7 +2235,7 @@ var XIAODAO_RULES_VER = '6652b90c08';
     d.e.push([m, 'nobed']); if (d.e.length > DIARY_MAX) d.e.splice(0, d.e.length - DIARY_MAX); return true;
   }
 
-  const R = { shutSeason, STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, MIRROR_KEYS, LOOK, partOf, meOf, looksOf, hasCloth, wearOwn, wearCheck, drawOf, lookName, ACC, ACC_KEYS, ACC_SLOTS, SX, sxOf, MIRROR_PRICE, accsOf, hasAcc, accOwn, accSell, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, tabOrder, wingsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, sleepMax, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
+  const R = { CARD_DAYS, cardOpen, shutSeason, STRAIT, LAKE, ISLET, BRIDGES, lotOf, lotCenter, CLOTH, CLOTH_KEYS, CLOTH_MAX, clothInfo, MIRROR_KEYS, LOOK, partOf, meOf, looksOf, hasCloth, wearOwn, wearCheck, drawOf, lookName, ACC, ACC_KEYS, ACC_SLOTS, SX, sxOf, MIRROR_PRICE, accsOf, hasAcc, accOwn, accSell, PETS, PET_KEYS, PET, petName, petsOf, petsIn, petCalled, COLL, COLL_KEYS, GACHA, RARE, HOLD, holders, wrStacks, caseItems, clothCount, collCount, clothSell, rollGacha, FURN, FURN_KEYS, FURN_MAX, STAFF_ROOM_MAX, FURN_LUX_HOUSE, FLOORS, PAPERS, STAIRS, hasStair, stairOf, stairHouse, LIFTS, LIFT_BASE, setHouseMax, hasLift, liftOf, liftHouse, liftGiftLeft, BLOCK_NAME, blockAt, TATAMI, TATAMI_TEA, cellsOf, covers, strJoin, doorMid, STYLE0, ROOMS, floorsOf, tabOrder, wingsOf, roomOf, fpOf, layerOf, doorCells, placedIn, picWest, picAt, roomIdx, wallRots, canPlace, groupCheck, furnCount, deco, styleOf, SEASONS, seasonOpen, cnyYear, lunarYear, ZODIAC, zodiacOf, setNow: t => { NOW = t; }, LAYOUT_N, LAYOUT_NAME, layoutsOf, SHOW, laybackOf, showName, showWorth, showFee, showCut, showClean, showMake, showSame, showPlan, showIsle, styleDefault, floorName, paperName, hasFloor, hasPaper, furnInfo, furnSell, VEH, VEH_KEYS, CLS_NAME, vehOf, vehicles, slotsOf, fitWhy, vehInfo, freeSlot, sellPrice, C, GW, GH, COAST, SEA, FAC, FAC_KEYS, TIERS, START, hash, vnoise, inSea, world, rect, boxesOf, needPlots, plotPrice, fresh, clean, island, level, tierOf, nextTier, plotInfo, facInfo, apply, worth, worthParts, RENT, RENT_NAME, RENT_VEH, RENT_CAP_H, RENT_TAG_H, rentRate, rentHourly, rentSettle, trust, isTidy, rentMul, marketOpen, rentView, rentCollect, DIARY_MAX, DIARY_CODES, diaryGuest, diaryThief, SLEEP_MAX, sleepMax, SLEEP_ROOMS, sleepBed, sleepWho, sleepCut, sleepGuests, sleepersOf, diarySleep, diaryNoBed, WALL_MAX, stampWall, diaryWall, diary: s => ((s.items.find(t => t.key === 'diary') || {}).e || []) };
   root.XiaodaoRules = R;
   if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);   // 後端（Apps Script）用 globalThis

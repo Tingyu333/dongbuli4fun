@@ -1,0 +1,15 @@
+// 跟小人、貓會理人一起：node life.js [分鐘]。看小人摸不摸得到窩裡的貓、有沒有踩在一起；曬太陽的墊子是不是最先去；減少動態；重畫接著做
+const L=require('./lib.js');(async()=>{const o=await L.open();await o.p.addScriptTag({url:o.base+'/assets/xiaodao-mood.js'});const R=await o.p.evaluate(min=>{const X=XiaodaoRules,PT=XiaodaoPets,U=XiaodaoPetuse,out=[],G=(n,x,y,r=0,c=0)=>['pg'+n,x,y,r,c];let s=11;Math.random=()=>(s=(s*16807)%2147483647)/2147483647;
+let now=Date.parse('2027-01-10T06:00:00Z');const F=[G(6,0,0,0,2),G(5,2,0,0,0),G(3,0,2,3,1),G(1,3,3,0,1),G(7,5,2,0,0),G(13,6,5,0,0),G(10,1,6,0,0),G(2,2,8,0,2),['sofa2',5,8,0,0],['table4',8,3,0,0]];
+const look={hs:'bob',hair:'#5a4032',skin:'#f0cdb0',iris:'brown'},me=()=>({who:Object.assign({eye:'long',face:'f',acc:{}},look),wear:{},items:[],mirrorAt:0,calm:false,now:()=>now});
+const mkA=(ps,opt={})=>{const S=mk(opt.F||F,5,'main'),A=XiaodaoIso.render(S,0,'main',Object.assign({canvas:document.createElement('canvas'),z:1,night:false,staff:'anim',pets:ps.map((k,i)=>({id:'q'+i,key:k,room:'main'}))},opt.o||{})).staffAnim;return A};
+try{const A=mkA(['pc1','pc2','pc3','ps1'],{o:{life:{now:()=>now,night:false,calm:false},me:me()}}),W=A.pets,M=A.me||[];let pets={},over=0,f=0,k0='';for(;f<min*600;f++){now+=100;W.forEach(w=>PT.tick(w,.1));M.forEach(m=>XiaodaoMe.tick(m,.1));const m=M[0];if(m&&m.act==='pet'&&k0!=='pet'){const q=W.map(w=>[w,Math.hypot(w.i-m.i,w.j-m.j)]).sort((a,b)=>a[1]-b[1])[0][0];const k=q.sp+':'+(q.spot?q.spot.use||q.spot.kind:'地上')+':'+(q.md&&q.md.k);pets[k]=(pets[k]||0)+1}k0=m&&m.act;
+ W.forEach(w=>{if(m&&!m.mv&&!m.path.length&&m.act!=='pet'&&!m.bed&&!w.path.length&&!w.move&&!(w.spot&&w.spot.box)&&Math.hypot(w.i-m.i,w.j-m.j)<.35)over++});if(f%200===0)A.frame(document.createElement('canvas').getContext('2d'),f)}
+out.push('小人 '+M.length+' 位，摸了 '+JSON.stringify(pets)+' 站在一起 '+over)}catch(e){out.push('錯 '+e.stack.slice(0,500))}
+// 太陽
+const E=mk([],5,'main');let hit=0,all=0,first={};for(const [x,y] of [[9,0],[2,0],[1,8]]){const A=mkA(['pc1','pc2','pc3','pc4'],{F:F.filter(q=>q[0]!=='pg13').concat([G(13,x,y,0,0)])}),q=A.pets[0].spots.find(q=>q.use==='mat');out.push('墊子在 '+x+','+y+' 曬得到 '+(q&&q.sun)+(q?' 權重 '+U.weigh(A.pets[0],A.pets[0].spots).map((v,i)=>A.pets[0].spots[i].use+v.toFixed(1)).join(' '):''))}
+// 重畫接著做
+{const A=mkA(['pc1','pc2','pc3','ps1']);let same=0,n=0;for(let f=0;f<3000;f++){A.pets.forEach(w=>PT.tick(w,.1));if(f%150===149){const keep=new Map(A.pets.map(w=>[w.t.id,w])),was=A.pets.map(w=>[w.i,w.j,w.act,w.spot&&w.spot.id].join());const B=XiaodaoIso.render(mk(F,5,'main'),0,'main',{canvas:document.createElement('canvas'),z:1,staff:'anim',staffKeep:keep,pets:A.pets.map(w=>({id:w.t.id,key:w.key,room:'main'}))}).staffAnim;B.pets.forEach((w,i)=>{n++;if([w.i,w.j,w.act,w.spot&&w.spot.id].join()===was[i])same++;else out.push('重畫後不一樣 '+was[i]+' → '+[w.i,w.j,w.act,w.spot&&w.spot.id].join())});A.pets.splice(0,9,...B.pets)}}out.push('重畫接著做 '+same+'/'+n)}
+// 減少動態
+window.matchMedia=()=>({matches:true});{const A=mkA(['pc1','ps1','pc2']);out.push('減少動態的位子 '+[...new Set(A.pets.flatMap(w=>w.spots.map(q=>q.use)))].join())}
+return out},+process.argv[2]||60);console.log(R.join('\n'),'錯誤',o.errs.length);await o.close()})()

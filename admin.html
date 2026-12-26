@@ -17,7 +17,7 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
     <script src="assets/xiaodao-door.js?v=20261226a" defer></script>
-    <script src="assets/xiaodao-card.js?v=20261205b" defer></script>
+    <script src="assets/xiaodao-card.js?v=20261227b" defer></script>
     <style>
         body { -webkit-tap-highlight-color: transparent; }
         .sans { font-family: 'Noto Sans TC', sans-serif; }
@@ -878,7 +878,7 @@
             $('bonusList').innerHTML = bonuses.map(bonusCard).join('');
         }
         // ===== 後端・況（2026-12-01 從預約後台搬來） =====
-        const BACKEND_EXPECT = '2026-12-25a';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
+        const BACKEND_EXPECT = '2026-12-26a';   // 跟 Code.gs 的 BACKEND_VERSION 一起換
         const CRON_NAME = { cronNews: '20:58 晚報', cronSport: '00:00 運動派彩', cronBackup: '03:00 備份', cronMonthly: '每月 1 號 04:00 清舊注單、舊登入' };
         async function loadHealth() {
             const box = $('health');
@@ -1142,7 +1142,8 @@
         }
         // ===== 訪客簿（2026-12-05；後端 gaVisitList／gaVisitErase）、明信片（第三階段；gaCardList／gaCardToss）=====
         let vArm = null, vtab = 'book', cards = null, cArm = null;
-        const CARD_NAMES = { night27: '二十七樓的夜', sunrise: '海上的日出', boat: '碼頭的小船', temple: '山上的廟', julie: '茱莉鴨的午覺', fireworks: '島上的煙火' };   // 跟 assets/xiaodao-card.js 一樣（那支沒載到時用）
+        const CARD_NAMES = { night27: '二十七樓的夜', sunrise: '海上的日出', boat: '碼頭的小船', temple: '山上的廟', julie: '茱莉鴨的午覺', fireworks: '島上的煙火',
+            cny: '門口都是鞋子', yuanxiao: '湯圓多一顆', solo: '旁邊放包包', sakura: '船長撈花瓣', dragon: '有一個划反了', typhoon: '風比假晚到', moon: '月亮被煙擋住', xmas: '煙囪蓋太小了', nye: '零點在十四樓', birthday: '蛋糕後面有人' };   // 跟 assets/xiaodao-card.js 一樣（那支沒載到時用）
         const cardThumb = k => { try { return window.XiaodaoCard ? XiaodaoCard.url(k) : ''; } catch (e) { return ''; } };
         const VISIT_DESC = { book: $('visitDesc').textContent, card: '拜訪小島的明信片：客人寄到別人島上信箱的明信片（正面圖＋背面一句話），全站最新 100 張。只有島主自己看得到；亂寫的按「丟掉」（按兩下），整張從島主的信箱拿掉。像網址的話後端已經換成「（這句被海風吹走了）」。',
             steal: '前夫的備份鑰匙：有鑰匙的人去別人島上作客時，可以從島主還沒收的租金摸走 $2,000～$5,000（鑰匙不會用掉，同一座島一天一次，一座島一天最多被偷 3 次）。島主那邊只看得到「前夫」，真的是誰只有這裡看得到。鑰匙在「道具」分頁發、收回。' };   // 最上面的說明跟著子分頁換

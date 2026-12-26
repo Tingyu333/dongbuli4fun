@@ -1,0 +1,3 @@
+// 每件衣服 × 髮型 × 海邊動作有沒有壞色。node tools/xiaodao/beach/check.js
+global.window=globalThis;['rules','pets','avatar','beach'].forEach(f=>require(process.cwd()+'/assets/xiaodao-'+f+'.js'));const A=XiaodaoAvatar,wears=[...A.CLOTHES.map(k=>({set:[k,0]})),...A.UP.map(k=>({up:[k,0],low:['bottom1',0]})),...A.LOW.map(k=>({up:['top1',0],low:[k,0]}))];let n=0,bad=0,sunk=0;
+wears.forEach((w,i)=>Object.keys(XiaodaoBeach.ACT).forEach(act=>[0,1,2].forEach(f=>[0,1,2,3].forEach(dir=>{const px=A.pixels({hs:A.HS[(i+dir)%A.HS.length],hair:'#4f4a55',skin:'#f2cfae',iris:'brown',face:i%2?'m':'f'},w,{dir,act,f,step:act==='brolly'?f:0});n++;if(px.some(q=>!/^#[0-9a-f]{6}/i.test(q[2])||!isFinite(q[0]+q[1])))bad++;if(Math.max(...px.map(q=>q[1]))>1)sunk++}))));console.log('查',n,'張，顏色壞',bad,'沉到地下',sunk)

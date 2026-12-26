@@ -1,5 +1,5 @@
 // 自動產生的，不要直接改：改 apps-script/Code.gs，再到 worker/ 跑 node tools/gen_rules.mjs。
-// 來源：Code.gs 2026-12-25a，606 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
+// 來源：Code.gs 2026-12-26a，608 段。函式跟 Code.gs 一字不差，只拿掉了讀寫量的埋點。
 // makeRules(host)：host 給 Google 服務的替身和讀資料的函式（src/d1/host.js）。
 /* eslint-disable */
 export const HOST = ["sessionUser","loadBoardState","boardScan","saveBoardState","boardCacheGet","boardCachePut","stockRows","stockReadNews","coinChunk","withLock","verifyLineToken","dropSession","logGate","stockNow","sportNow","stockEnsure","sportSync","sendOwnerMail","sendGuestMail","visitIndex","visitCacheGet","visitCachePut","saveSplit","saveJoin","gaInvest","ginnaBook"];
@@ -27,7 +27,7 @@ var BONUS_TRIES_PER_HOUR = 120;  // 全站每小時最多試幾次紅包碼，�
 var LINE_LOGIN_CHANNEL_ID = '2012419790'; // LINE Login channel ID（公開的，不是密碼；channel secret 用不到，不要放進來）
 var LINE_LOGINS_PER_HOUR = 300;  // 全站每小時最多驗證幾次 LINE 登入（每次都要打 LINE 的 API）
 var WALLET_SYNCS_PER_HOUR = 1200; // 一個玩家每小時最多同步幾次錢包
-var WALLET_MAX = 1000000000000;  // 錢包上限一兆（小遊戲的錢，不是真的錢）
+var WALLET_MAX = 100000000000000;  // 錢包上限一百兆（小遊戲的錢，不是真的錢）。2026-12-26 有人存到一兆，從一兆調高。不要超過 999 兆：試算表備份的數字只準到 15 位
 var WALLET_START = 1000;         // 第一次來的錢
 var GONGDE_LOGS_PER_HOUR = 60;   // 一支手機每小時最多送幾次功德紀錄
 var GONGDE_ROWS_PER_HOUR = 1000; // 全站每小時最多記幾筆功德
@@ -51,7 +51,7 @@ var FISH_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次魚缸�
 var FISH_ROWS_PER_HOUR = 2000;
 var SHIP_LOGS_PER_HOUR = 60;     // 一支手機每小時最多送幾次貨運紀錄
 var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
-var BACKEND_VERSION = '2026-12-25a';
+var BACKEND_VERSION = '2026-12-26a';
 function movedAt() {
   var cache = CacheService.getScriptCache(), hit = cache.get('moved');
   if (hit !== null) return Number(hit) || 0;
@@ -3591,7 +3591,7 @@ function gaEcon() {
   var top = ps.slice().sort(function (a, b) { return b.money - a.money; }).slice(0, 5).map(function (p) { return { name: p.name, money: p.money, earned: p.earned, spent: p.spent }; });
   var flags = [];
   ps.forEach(function (p) {
-    if (p.money >= WALLET_MAX * 0.9) flags.push({ name: p.name, why: '錢包快到上限（一兆）' });
+    if (p.money >= WALLET_MAX * 0.9) flags.push({ name: p.name, why: '錢包快到上限（一百兆）' });
     else if (med > 0 && p.money > med * 10 && p.money > 100000) flags.push({ name: p.name, why: '錢是全站中位數的 ' + Math.round(p.money / med) + ' 倍' });
     Object.keys(p.sources).forEach(function (k) {
       var b = p.sources[k].best, mb = econMedian(sources[k].bests);
@@ -3979,7 +3979,7 @@ function islandAct(input) {
     { var stShut = !staffAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].staff || R.FURN[k].staffGear) R.FURN[k].closed = stShut; }); }
     R.shutSeason('weiya', !weiyaAllowed(g.lineId));   // 尾牙還沒開放
     R.shutSeason('valentine', !valentineAllowed(g.lineId));   // 情人節還沒開放：買不到（檔期另外看 seasonOpen）
-    R.PET.closed = petsAllowed(g.lineId) ? 0 : 1;
+    { var ptShut = petsAllowed(g.lineId) ? 0 : 1; R.PET.closed = ptShut; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].petgear) R.FURN[k].closed = ptShut; }); }   // 寵物、寵物用品（2026-12-26）同一個開關
     { var c2Shut = !cloth2Allowed(g.lineId); R.CLOTH_KEYS.forEach(function (k) { if (R.CLOTH[k].cloth2) R.CLOTH[k].closed = c2Shut; }); }
     { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; var suShut = mirShut || !summerAllowed(g.lineId) ? 1 : 0; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = R.CLOTH[k].summer ? suShut : mirShut; }); }   // 春夏衣服：照鏡子開了、SUMMER_OPEN 也開了才買得到
     { var s3Shut = visitTesters().indexOf(playerKey(g.lineId)) < 0; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].set3) R.FURN[k].closed = s3Shut; R.FURN[k].colors.forEach(function (cc) { if (cc.set3) cc.closed = s3Shut; }); }); }   // 還沒上線的成套家具（rules 裡還有 set3: 1 的）：只有試玩名單買得到（2026-12-15）；上線的那件把 set3 拿掉   // 雇員還沒開放：規則的 furnInfo 回「還沒開賣」（已經買的照常擺、賣）   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
@@ -4349,6 +4349,8 @@ function gaVisitErase(input) {
 }
 var CARD_HEADERS = ['timestamp', 'id', 'day', 'host', 'sender', 'name', 'avatar', 'picture', 'design', 'msg', 'tossed'];
 var CARD_DESIGNS = ['night27', 'sunrise', 'boat', 'temple', 'julie', 'fireworks'];
+var CARDS2_OPEN = false;
+var CARDS2_DESIGNS = ['cny', 'yuanxiao', 'solo', 'sakura', 'dragon', 'typhoon', 'moon', 'xmas', 'nye', 'birthday'];
 var CARD_MSG_MAX = 60, CARD_PER_DAY = 10, CARD_BOX_MAX = 60, CARD_ADMIN_LIST = 100;
 function cardsSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Postcards');
@@ -4381,7 +4383,10 @@ function cardOut(host, extra) {
 function cardSend(input) {
   var g = visitGate(input, true); if (g.error) return g.error.own ? { result: 'error', error: '自己的島不用寄明信片啦', own: true } : g.error;
   var design = String(input.design || '');
-  if (CARD_DESIGNS.indexOf(design) < 0) return { result: 'error', error: '沒有這款明信片' };
+  if (CARD_DESIGNS.indexOf(design) < 0) {
+    if (!CARDS2_OPEN || CARDS2_DESIGNS.indexOf(design) < 0) return { result: 'error', error: '沒有這款明信片' };
+    if (!XiaodaoRules.cardOpen(design, Date.now())) return { result: 'error', error: '這款明信片只有' + XiaodaoRules.CARD_DAYS[design].when + '寄得出去，換一款吧' };
+  }
   var m = visitMsg(input.msg, CARD_MSG_MAX); if (m.error) return { result: 'error', error: m.error };
   return withLock(function () {
     var today = wishDay(), rows = cardRows();

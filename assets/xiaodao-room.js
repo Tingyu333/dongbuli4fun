@@ -435,6 +435,7 @@
   // 人工草皮從正上方看（跟斜看同一套顏色）：大片深淺、一根根草葉左上亮、右下一顆影子；ox、oy 是在畫布上的位置（顏色照畫布座標，才接得起來）
   function turfFlat(R, w, h, ox = 0, oy = 0) { for (let y = 0; y < h; y++) for (let x2 = 0; x2 < w; x2++) { const px = x2 + ox, py = y + oy, base = hash(Math.floor(px / 7) + 311, Math.floor(py / 7) + 97) > .62 ? '#667f3f' : '#6e8a46', hh = hash(px, py);
     R(x2, y, 1, 1, hh > .88 || hash(px, py + 1) > .96 ? shade(base, .16) : hash(px - 1, py - 1) > .88 ? shade(base, -.14) : hh < .03 ? shade(base, -.1) : base); } }
+  if (root.XiaodaoPetgear) Object.assign(FLAT6, root.XiaodaoPetgear.flat(shade));   // 寵物用品（2026-12-26）
   function shade(c, f) { const a = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), b = f > 0 ? a.map(v => v + (255 - v) * f) : a.map(v => v * (1 + f)); return '#' + b.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
   const FLAT_ROT = { sofa5: 2 };
   function tile(k, c, rot, night, j) {   // j：木樁燈串跟旁邊那組接起來（X.strJoin），電線拉到邊上接成一條

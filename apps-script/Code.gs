@@ -43,7 +43,7 @@ var BONUS_TRIES_PER_HOUR = 120;  // 全站每小時最多試幾次紅包碼，�
 var LINE_LOGIN_CHANNEL_ID = '2012419790'; // LINE Login channel ID（公開的，不是密碼；channel secret 用不到，不要放進來）
 var LINE_LOGINS_PER_HOUR = 300;  // 全站每小時最多驗證幾次 LINE 登入（每次都要打 LINE 的 API）
 var WALLET_SYNCS_PER_HOUR = 1200; // 一個玩家每小時最多同步幾次錢包
-var WALLET_MAX = 1000000000000;  // 錢包上限一兆（小遊戲的錢，不是真的錢）
+var WALLET_MAX = 100000000000000;  // 錢包上限一百兆（小遊戲的錢，不是真的錢）。2026-12-26 有人存到一兆，從一兆調高。不要超過 999 兆：試算表備份的數字只準到 15 位
 var WALLET_START = 1000;         // 第一次來的錢
 var GONGDE_LOGS_PER_HOUR = 60;   // 一支手機每小時最多送幾次功德紀錄
 var GONGDE_ROWS_PER_HOUR = 1000; // 全站每小時最多記幾筆功德
@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-25a';
+var BACKEND_VERSION = '2026-12-26a';
 
 var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5495,7 +5495,7 @@ function gaEcon() {
   var top = ps.slice().sort(function (a, b) { return b.money - a.money; }).slice(0, 5).map(function (p) { return { name: p.name, money: p.money, earned: p.earned, spent: p.spent }; });
   var flags = [];
   ps.forEach(function (p) {
-    if (p.money >= WALLET_MAX * 0.9) flags.push({ name: p.name, why: '錢包快到上限（一兆）' });
+    if (p.money >= WALLET_MAX * 0.9) flags.push({ name: p.name, why: '錢包快到上限（一百兆）' });
     else if (med > 0 && p.money > med * 10 && p.money > 100000) flags.push({ name: p.name, why: '錢是全站中位數的 ' + Math.round(p.money / med) + ' 倍' });
     Object.keys(p.sources).forEach(function (k) {
       var b = p.sources[k].best, mb = econMedian(sources[k].bests);
@@ -5997,7 +5997,7 @@ function islandAct(input) {
     { var stShut = !staffAllowed(g.lineId); R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].staff || R.FURN[k].staffGear) R.FURN[k].closed = stShut; }); }
     R.shutSeason('weiya', !weiyaAllowed(g.lineId));   // 尾牙還沒開放
     R.shutSeason('valentine', !valentineAllowed(g.lineId));   // 情人節還沒開放：買不到（檔期另外看 seasonOpen）
-    R.PET.closed = petsAllowed(g.lineId) ? 0 : 1;
+    { var ptShut = petsAllowed(g.lineId) ? 0 : 1; R.PET.closed = ptShut; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].petgear) R.FURN[k].closed = ptShut; }); }   // 寵物、寵物用品（2026-12-26）同一個開關
     { var c2Shut = !cloth2Allowed(g.lineId); R.CLOTH_KEYS.forEach(function (k) { if (R.CLOTH[k].cloth2) R.CLOTH[k].closed = c2Shut; }); }
     { var mirShut = mirrorAllowed(g.lineId) ? 0 : 1; R.LOOK.closed = mirShut; var suShut = mirShut || !summerAllowed(g.lineId) ? 1 : 0; R.MIRROR_KEYS.forEach(function (k) { R.CLOTH[k].closed = R.CLOTH[k].summer ? suShut : mirShut; }); }   // 春夏衣服：照鏡子開了、SUMMER_OPEN 也開了才買得到
     { var s3Shut = visitTesters().indexOf(playerKey(g.lineId)) < 0; R.FURN_KEYS.forEach(function (k) { if (R.FURN[k].set3) R.FURN[k].closed = s3Shut; R.FURN[k].colors.forEach(function (cc) { if (cc.set3) cc.closed = s3Shut; }); }); }   // 還沒上線的成套家具（rules 裡還有 set3: 1 的）：只有試玩名單買得到（2026-12-15）；上線的那件把 set3 拿掉   // 雇員還沒開放：規則的 furnInfo 回「還沒開賣」（已經買的照常擺、賣）   // 屏風還沒開賣：規則的 furnInfo 回「還沒開賣」   // 度假村沒開放、不在試玩名單：規則當它不存在（不能蓋、小日記不寫「可以插陽傘了」）；已經蓋了的照常
@@ -6444,13 +6444,17 @@ function gaVisitErase(input) {
 }
 
 // ===== 拜訪小島・第三階段：明信片（2026-12-05）=====
-// 作客的人在家門口的信箱寄一張明信片給島主：從固定的 6 款圖案挑（CARD_DESIGNS，網頁 assets/xiaodao-card.js 畫，兩邊要一樣），背面一句話（選填，最多 60 字，規則跟訪客簿一樣）。
+// 作客的人在家門口的信箱寄一張明信片給島主：從固定的 6 款圖案挑（CARD_DESIGNS，網頁 assets/xiaodao-card.js 畫，兩邊要一樣；節慶款是 CARDS2_DESIGNS，2026-12-26），背面一句話（選填，最多 60 字，規則跟訪客簿一樣）。
 // 每人每天對同一座島 1 張、一天全部最多 10 張；一座島信箱最多 60 張，滿了最舊的自動丟掉（tossed 記 full）。不給獎勵、不碰錢包、不寄 email。
 // 只有島主看得到自己信箱裡的明信片（cardList），別人看不到。開關跟拜訪小島一樣（VISIT_OPEN、VISIT_TESTERS）。
 // Sheet Postcards（自動建）：A timestamp、B id（c＋12 碼）、C day、D host（島主的玩家代號）、E sender（寄件人的玩家代號）、F name、G avatar、H picture（寄的當下，暱稱優先）、
 //   I design、J msg、K tossed（host／admin／full＋時間）。只存玩家代號，不存 LINE 代號；回應不回寄件人的代號（只回 vk：寄件人有島才給，回訪用，理由見訪客簿）。
 var CARD_HEADERS = ['timestamp', 'id', 'day', 'host', 'sender', 'name', 'avatar', 'picture', 'design', 'msg', 'tossed'];
 var CARD_DESIGNS = ['night27', 'sunrise', 'boat', 'temple', 'julie', 'fireworks'];
+// 節慶款 10 張（2026-12-26，網頁 assets/xiaodao-card.js 的 MORE，代號兩邊要一樣）：還沒開放，關著的時候一律不收。使用者說「上線」改 true（先部署後端），網頁 xiaodao.html 的 CARDS2_ON 再改。
+// 只有那個節日前後可以寄（規則檔 XiaodaoRules.gs 的 CARD_DAYS，生日一直都可以）；收到的不受影響
+var CARDS2_OPEN = false;
+var CARDS2_DESIGNS = ['cny', 'yuanxiao', 'solo', 'sakura', 'dragon', 'typhoon', 'moon', 'xmas', 'nye', 'birthday'];
 var CARD_MSG_MAX = 60, CARD_PER_DAY = 10, CARD_BOX_MAX = 60, CARD_ADMIN_LIST = 100;
 function cardsSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Postcards');
@@ -6486,7 +6490,10 @@ function cardOut(host, extra) {
 function cardSend(input) {
   var g = visitGate(input, true); if (g.error) return g.error.own ? { result: 'error', error: '自己的島不用寄明信片啦', own: true } : g.error;
   var design = String(input.design || '');
-  if (CARD_DESIGNS.indexOf(design) < 0) return { result: 'error', error: '沒有這款明信片' };
+  if (CARD_DESIGNS.indexOf(design) < 0) {
+    if (!CARDS2_OPEN || CARDS2_DESIGNS.indexOf(design) < 0) return { result: 'error', error: '沒有這款明信片' };
+    if (!XiaodaoRules.cardOpen(design, Date.now())) return { result: 'error', error: '這款明信片只有' + XiaodaoRules.CARD_DAYS[design].when + '寄得出去，換一款吧' };
+  }
   var m = visitMsg(input.msg, CARD_MSG_MAX); if (m.error) return { result: 'error', error: m.error };
   return withLock(function () {
     var today = wishDay(), rows = cardRows();
