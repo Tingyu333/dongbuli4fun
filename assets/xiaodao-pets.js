@@ -20,6 +20,7 @@
       sit: { cx: 5, y: 0, g: ['E...E.......', 'EE.EE.......', 'HHHHHH......', 'HHHHHHH.....', 'HkHHkHH.....', 'WWnWHHH.....', '.WWWHHB.....', '..CCCBBB....', '..CCCBBBB...', '..CCCBBBBB..', '..CCBBBBBBB.', '..PCBBBBBBB.', '..P.PBBBBBBT', '..P.PBBBBBTT', '.PP.PPTTTTT.'] },
       sitback: { cx: 5, y: 0, g: ['..E...E.....', '..EE.EE.....', '..HHHHH.....', '.HHHHHHH....', '.HHHHHHH....', '.HHHHHHH....', '..HHHHH.....', '..BBBBBBB...', '..BBBBBBB...', '.BBBBBBBBB..', '.BBBBBBBBB..', '.BBBBBBBBBB.', '.BBBBBBBBBTT', '.BBBBBBBBB.T', '..BBBBBBB.TT'] },
       sleep: { cx: 6, y: 0, g: ['......BBBBB..', '.E..EBBBBBBB.', 'EEHHEEBBBBBBB', 'HHHHHHBBBBBBB', 'HHHHHHBBBBBBB', 'eeHHeeBBBBTTB', 'WWnWWHTTTTTTB', '.WWWTTTTTTTB.'], breathe: '.....BBBBBBB.' },
+      wig: { cx: 6, y: 5, g: ['..E...E.......', '..EE.EEBBB....', '..HHHHHBBBBB..', '.HHHHHHHBBBBB.', '.eeHHHeeBBBBBB', '.HHWnWHHBBBBBB', '..WWWWWCBBBBBB', '...PPCPPBBBBTT', '............TT', '............T.', '...........TT.', '...........T..', '..........TT..'], breathe: '......BBBB....' },   // 蹲在假髮旁邊當第四頂（家庭美髮）
       stretch: { cx: 8, y: 0, g: ['..............TT.', '...............T.', '...........BB.TT.', '.........BBBBBT..', '.E..E...BBBBBBB..', '.EE.EE.BBBBBBBB..', '.HHHHHBBBBBBBBB..', '.eHHeHHBBBBBBBB..', '.WnWHHHBBBB.PBB..', '.WWWHHBBB...PP.P.', 'PPPBBBB.....PP.P.', 'PPPPP......PPPPP.'] },
       leap: { cx: 9, y: -3, g: ['....E...E..........', '....EE.EE........T.', '....HHHHHH......TT.', '....HHHHHHH....TT..', 'PP..HkHHkHHBBBBB...', 'PPP.WWnWHHBBBBBBB..', '.PPPCWWWCBBBBBBBBB.', '...CCCCCBBBBBBBBBBP', '....CCC.BB...BBBPPP'] },   // 跳上、跳下貓跳台：前腳往前上方伸、後腳往後蹬
       peek: { cx: 3, y: 0, g: ['E...E..', 'EE.EE..', 'HHHHHH.', 'HHHHHHH', 'HkHHkHH', 'WWnWHHH', '.WPP.PP'] },
@@ -130,7 +131,7 @@
     } else if (act === 'happy') { A = S.sit; cx = A.cx; tail(S.sitTails, f); stamp(A); }
     else { const nm = { sitback: S.sitback ? 'sitback' : 'sit', lick: 'sit' }[act] || act; A = S[nm] || S.sit; cx = A.cx;
       if (nm === 'sit' && K.sp === 'mutt') tail(S.sitTails, act === 'sit' ? 1 : f);
-      stamp(A); if (act === 'sleep' && f) breathe(A);
+      stamp(A); if ((act === 'sleep' || act === 'wig') && f) breathe(A);
       if (act === 'lick') { cells.forEach(c => { if (c.ch === 'k') c.ch = 'e'; }); const d = f % 2;   // 舔手：一隻前腳照樣撐著，另一隻舉到嘴邊；第二張頭往下點一顆、伸舌頭（第一版舉太高，像仰頭嚎叫）
         if (d) { const hs = [...cells.values()].filter(c => c.y <= -9); hs.forEach(c => cells.delete(c.x + ',' + c.y)); hs.forEach(c => put(c.x, c.y + 1, c.ch)); }
         [[-1, -8], [0, -8], [-1, -7], [0, -7], [0, -6], [1, -6], [1, -5], [2, -5]].forEach(([x, y]) => put(x, y, 'Q')); if (d) { put(0, -9, 'm'); put(0, -8, 'm'); } }
@@ -346,7 +347,7 @@
     if (w.sayT > 0) { if (w.act === 'sleep' || w.act === 'peek') return { act: w.act, f: 0, dir: w.dir }; return w.sp === 'cat' ? { act: 'sitback', f: 0, dir: w.dir } : w.sp === 'rabbit' ? { act: 'up', f: Math.floor(w.ph * 4) % 2, dir: w.dir } : { act: 'happy', f: Math.floor(w.ph * 6) % 4 === 3 ? 1 : Math.floor(w.ph * 6) % 4, dir: w.dir }; }
     if (w.path.length) { if (w.sp === 'rabbit') return w.hop > 0 && w.hop < .26 && !w.block ? { act: 'air', f: 0, dir: w.dir, up: Math.round(Math.sin(Math.PI * w.hop / .26) * 3) } : { act: 'stand', f: 0, dir: w.dir }; return { act: w.block ? 'stand' : 'walk', f: w.block ? 0 : phase(), dir: w.dir }; }
     if (w.act === 'spin') { const k = Math.floor(w.ph * 7); return { act: 'walk', f: (k * 2) % 8, dir: [0, 1, 2, 3][k % 4] }; }   // 追尾巴：原地轉圈
-    if (w.act === 'sleep') return { act: 'sleep', f: w.ph % 2.6 < 1.3 ? 0 : 1, dir: w.dir };
+    if (w.act === 'sleep') return { act: w.spot && w.spot.use === 'wig' && !w.move ? 'wig' : 'sleep', f: w.ph % 2.6 < 1.3 ? 0 : 1, dir: w.dir };
     if (w.act === 'sit') return { act: 'sit', f: blink, dir: w.dir }; if (w.act === 'lick') return { act: 'lick', f: Math.floor(w.ph * 3) % 2, dir: w.dir };
     if (w.act === 'happy') return { act: 'happy', f: [0, 1, 2, 1][Math.floor(w.ph * 7) % 4], dir: w.dir }; if (w.act === 'eat') return { act: 'eat', f: Math.floor(w.ph * 3) % 2, dir: w.dir };
     if (w.act === 'up') return { act: 'up', f: Math.floor(w.ph * 3) % 2, dir: w.dir }; if (w.act === 'duck') return { act: 'peek', f: 0, dir: w.dir, rise: w.ph < .1 ? 0 : w.ph < .22 ? 4 : 99 };   // rise：頭還有幾顆在下面（99 是還沒出來，只看到黑門洞）
