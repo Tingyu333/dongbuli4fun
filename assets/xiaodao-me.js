@@ -166,6 +166,7 @@
     // 家庭美髮（2026-12-26）：say 是點了講哪一組（SHOPS）；理髮椅從前面、兩邊都坐得上去
     hs2: { u: [.5], d: 2, own: 1, pop: 1, v: [1.25, .98], ent: [[.5, 2.5], [-.5, 1.5], [1.5, 1.5]] }, hs4: { u: [.5], d: 1, own: 1, say: 'hood', v: [.7, .56] }, hs6: { u: [.56, 1.5, 2.44], d: 1, own: 1, v: [.98, .6] },
     hs11: { u: [.9], d: 1, own: 1, stand: 1, say: 'salon', v: [.55, .55], ent: [[-.5, .5], [3.5, .5]] },
+    ah7: { desk: 1, u: [1], v: [1.32, 1.6], say: 'radio' },   // 雪山鐵皮屋：坐在無線電前面講話
     // 末班車（2026-12-26）：L 是一張椅子上朝不同方向的位子，每個 [[正面 u, 背面 u], v, 轉幾次]（面對面座位：左邊朝右、右邊朝左）；車頭坐駕駛座，朝鏡頭的時候隔著前窗看得到臉
     tr1: { u: [1.32], d: 3, own: 1, pop: 1, say: 'drive', dz: -4, v: [2.18, 1.72], ent: [[1.3, -.5], [2.7, -.5], [-.5, .5], [4.5, .5]] },
     tr2: { L: [[[1.02, .52], .52, 1], [[1.02, .52], 1.42, 1], [[1.98, 2.48], .52, 3], [[1.98, 2.48], 1.42, 3]], own: 1, pop: 1, say: 'ride', ent: [[1.5, 2.5], [.5, 2.5], [2.5, 2.5]] },
@@ -176,9 +177,9 @@
   const POT = ['大家都說要放鬆。|一放鬆就飛出去了', '剛剛還是圓的', '手拿開就會歪，|所以先不拿開', '衣服上的泥巴，|比轉盤上的多'], CUP = ['它一直往右邊倒。|放在桌子左邊就好', '本來在上面的，|全部跑到下面了', '中間有一個手印。|剛剛太緊張', '把手做太大了。|杯子像是送的', '說好是杯子。|放餅乾也可以', '有一個洞。|喝快一點就好'], POT_T = 20, POT_L = 15.5;
   const cupOf = now => Math.floor((now / HOUR + 8) / 24) % 6;
   const SHOP = ['五百塊喔。|有沒有小一點的？', '今天賣最多的是話梅。|都是我吃的', '先拿去沒關係，|我記在日曆後面'];
-  const SHOPS = { drive: ['下一站，|廚房', '門要關了。|貓先進來', '前面是沙發，|請抓好拉環'], ride: ['剛剛那家|還沒睡', '坐過頭了，|再坐回去就好', '有人的便當|是咖哩'], salon: ['三點那位|說在路上了。', '三點那位又打來，|說他在找鞋子', '四點沒人。|我自己的瀏海排四點'], hood: ['你說什麼？', '我聽不到。', '對，|我也這樣覺得。'] };   // 家庭美髮：站玻璃磚櫃台、坐在烘髮罩底下（聽不到別人講話）
+  const SHOPS = { radio: ['這裡是客廳，|聽到請回答', '收到。|湯快滾了', '聽不清楚，|你走過來講好了'], drive: ['下一站，|廚房', '門要關了。|貓先進來', '前面是沙發，|請抓好拉環'], ride: ['到站叫我一下。|你也睡著就算了', '坐過頭了，|再坐回去就好', '有人的便當|是咖哩'], salon: ['三點那位|說在路上了', '三點那位又打來，|說他在找鞋子', '四點沒人。|我自己的瀏海排四點'], hood: ['你說什麼？', '我聽不到', '對，|我也這樣覺得'] };   // 家庭美髮：站玻璃磚櫃台、坐在烘髮罩底下（聽不到別人講話）
   // 能睡的：頭在哪（u, v, z）、床面多高 bz；q：床上沒有被子的，自己帶一條薄被；l：床短的，身體畫短一點。上下舖、閣樓床、吊床、掛蚊帳的竹床不睡
-  const BEDS = { bed1: [.95, .85, 13], bed2: [2.05, .85, 13], nd1: [2.05, .85, 13], bf13: [2.05, .85, 13], bed3: [2.8, .85, 13], bed8: [2.8, .85, 13], bed9: [2.8, 1, 13], bed10: [2.6, 1.2, 13, 10.8, null, 27], bed11: [2.8, 1, 18, 16], bed5: [1, .7, 5.4], lj1: [1, .85, 12, 9, '#8fb0c4'] };
+  const BEDS = { ah1: [.5, .66, 13, 11.4, null, 24], bed1: [.95, .85, 13], bed2: [2.05, .85, 13], nd1: [2.05, .85, 13], bf13: [2.05, .85, 13], bed3: [2.8, .85, 13], bed8: [2.8, .85, 13], bed9: [2.8, 1, 13], bed10: [2.6, 1.2, 13, 10.8, null, 27], bed11: [2.8, 1, 18, 16], bed5: [1, .7, 5.4], lj1: [1, .85, 12, 9, '#8fb0c4'] };
   // 能澆的：low 矮的站在後面澆；高的站在前面，不然葉子會把水壺擋掉。2：兩格寬
   const PLANTS = { plant1: 'low', plant4: 'low', plant2: 1, plant8: 1, ot9: 1, ot10: 1, bf6: 1, zhongqiu9: 1, plant3: 2, plant5: 2, plant6: 2, plant10: 2 };
   const KT = () => root.XiaodaoKotatsu || null;   // 被爐（2026-12-26，xiaodao-kotatsu.js 有載才坐得進去）
@@ -190,6 +191,8 @@
   function pairOf(t) { if (t.key === 'kt1') return seatsOf(t).slice(0, 2).map((s, n) => Object.assign({}, s, { id: t.id + ':p' + n })); if (t.key === 'tr2') { const L = seatsOf(t); return [L[1], L[3]].map((s, n) => Object.assign({}, s, { id: t.id + ':p' + n })); }   // 面對面坐靠走道那兩個位子
     const P = PAIRS[t.key]; if (!P) return []; const L = seatsOf(t); if (!L.length) return []; const tf = tfOf(t), S = SEATS[t.key]; return P.map((q, n) => { const s = L[0], [u, v] = Array.isArray(q) ? q : [q, s.v], [i, j] = tf(u, v); return Object.assign({}, s, { id: t.id + ':p' + n, u, v, i, j, own: s.own || t.key === 'sofa5', foot: [[-.3, -.3], [.3, -.3], [-.3, .3], [.3, .3]].map(([a, b]) => cell([i + a, j + b])), ent: [cell(tf(u, S.d + .5))] }); }); }
   function bedOf(t) { const B = BEDS[t.key]; if (!B) return []; const tf = tfOf(t), f = X.FURN[t.key], [u0, v, z, bz = 10.8, q, l] = B, u = rotOf(t) === 2 ? f.w - u0 : u0, [i, j] = tf(u, v), ent = []; for (let n = 0; n < f.h; n++) ent.push(cell(tf(f.w + .5, n + .5)), cell(tf(-.5, n + .5))); for (let n = 0; n < f.w; n++) ent.push(cell(tf(n + .5, f.h + .5)));
+    // 鐵架大通鋪（2026-12-26）：小人睡左邊三個位子其中一個，最右邊留給貓；中間都有隔板，一個位子只睡一個
+    if (t.key === 'ah1') return [0, 1, 2].map(n => { const u1 = n + .5, [i1, j1] = tf(u1, v); return { id: t.id + ':b' + n, fid: t.id, key: t.key, kind: 'bed', u: u1, v, i: i1, j: j1, z, bz, q: ['#dd7238', '#4c6386', '#d9ab3f'][n], l, nw: .76, dir: ROT_DIR[rotOf(t)], own: true, ent: [cell(tf(u1, f.h + .5))].concat(ent) }; });
     return [{ id: t.id + ':b', fid: t.id, key: t.key, kind: 'bed', u, v, i, j, z, bz, q, l, dir: ROT_DIR[rotOf(t)], own: true, ent }]; }
   function plantOf(t) { const P = PLANTS[t.key]; if (!P) return []; const [x, y] = t.at, o = (dir, i, j, cells) => ({ id: t.id + ':w' + dir, pid: t.id, kind: 'plant', dir, i, j, cells, ent: [cells[0]] });
     if (P === 'low') return [o(0, x + .5, y - .55, [[x, y - 1]]), o(1, x - .55, y + .5, [[x - 1, y]])]; if (P === 2) return [o(2, x + 1, y + 2.2, [[x, y + 2], [x + 1, y + 2]]), o(3, x + 2.2, y + 1, [[x + 2, y], [x + 2, y + 1]])];
@@ -317,7 +320,7 @@
     const A = root.XiaodaoAvatar, tapped = w.sayT > 0 && w.mood !== 'quiet' && (!w.act || HI(w.act)), walking = !(w.sayT > 0 && !w.act) && !tapped && !w.block && w.path.length > 0, a = tapped ? w.hail || 'wave' : w.act, T = tapped ? 3 - w.sayT : w.T, o = { dir: w.dir, step: walking ? WALK[Math.floor(w.ph * (w.mood === 'quiet' ? 4 : 6)) % 4] : 0, sit: w.sit, h: w.h - (w.low || 0), look: w.glance > 0 && (a === 'tea' || a === 'phone') ? 1 : 0, wear: w.wear, zz: [] };
     if (tapped && o.dir > 1) o.dir = o.dir === 2 ? 1 : 0;
     if (a) { let f = A.actF(a, T, w.calm);  if (f != null) { o.act = a; o.f = f; } }   // 揮完、伸完手就放下
-    if (w.bed) { o.act = 'sleep'; o.f = A.actF('sleep', w.T, w.calm); o.q = w.bed.q; o.l = w.bed.l; o.wear = sleepWear(w.items, w.wear); }
+    if (w.bed) { o.act = 'sleep'; o.f = A.actF('sleep', w.T, w.calm); o.q = w.bed.q; o.l = w.bed.l; if (w.bed.nw) o.nw = w.bed.nw; o.wear = sleepWear(w.items, w.wear); }
     if (w.seat && w.seat.tuck && w.sit) { o.act = 'tuck'; o.f = !w.calm && w.T % 5 > 4.2 ? 1 : 0; o.sit = false; o.look = 0; o.h = 0; }   // 棉被堡壘：裡面太矮，不管在做什麼都縮著腳
     if (w.seat && w.seat.pot && w.sit) { if (w.potS !== w.seat) { w.potS = w.seat; w.potAt = w.ph; } const q = w.calm ? 9 : (w.ph - w.potAt) % POT_T; o.look = 0; o.h = 0; if (q < POT_L) { o.act = 'throw'; o.f = q < 12.6 ? Math.floor(q / 12.6 * 45) : q < 13 ? 45 : q < 13.3 ? 46 : 47; } else { o.act = 'lift'; o.f = Math.floor((q - POT_L) * 1.5) % 2; o.x = String(cupOf(w.now())); } o.top = [-22, -34, 22, -14]; }   // 拉坏機：泥和手不被機身擋住
     if (w.seat && w.seat.kt && w.sit) KT().frame(w, o); else if (w.ktY) w.ktY = 0;   // 被爐
