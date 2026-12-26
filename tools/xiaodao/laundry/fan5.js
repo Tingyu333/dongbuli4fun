@@ -1,0 +1,3 @@
+// 追星房放大看：node fan5.js 輸出（八款立牌正面、背面，小卡牆三色兩面牆）
+const L=require('./lib.js');(async()=>{const o=await L.open();const R=await o.p.evaluate(()=>[shot(mk([...Array(8)].map((_,c)=>['fan5',1+(c%4)*2,1+(c>>2)*2,0,c]),4,'main',[1,1])),shot(mk([...Array(8)].map((_,c)=>['fan5',1+(c%4)*2,1+(c>>2)*2,2+(c%2),c]),4,'main',[1,1])),shot(mk([['fan1',1,-1,0,0],['fan1',5,-1,0,1],['fan1',9,-1,0,2],['fan1',-1,5,3,2]],4,'main',[1,1]))]);
+await o.page(R.map((m,i)=>`<div style="width:1500px;height:${i>1?760:640}px;overflow:hidden;position:relative"><img src="${m[0]}" style="position:absolute;left:-${i>1?250:560}px;top:-${i>1?60:350}px;width:${m[1]*(i>1?6:7)}px;image-rendering:pixelated"></div>`).join(''),process.argv[2],1500);console.log('錯誤',o.errs.length);await o.close()})()
