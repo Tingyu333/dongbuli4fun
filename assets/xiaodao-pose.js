@@ -46,12 +46,13 @@
 
   // 蹲著抱貓：o.x 的 pet 是哪一隻；貓臉朝鏡頭、兩隻手圈住
   function hug(G) {
-    G.kneel(); const { C, K, skin, X, Y, glow, sh, plush, HANDC, flip } = G, key = JSON.parse(G.o.x || '{}').pet, P = root.XiaodaoPets; const sl = C.sleeve == null ? 1 : C.sleeve, ac = plush ? C.c : sl > .5 ? C.arm && C.arm(0, 5, { front: true, w: 2, h: 9, m: .5, right: false }) || C.c : skin, col = ac === G.SKINC || ac === G.NONE ? skin : ac;
+    G.kneel(); const { C, K, skin, X, Y, glow, sh, plush, HANDC, flip } = G, key = JSON.parse(G.o.x || '{}').pet, P = root.XiaodaoPets; const sl = C.sleeve == null ? 1 : C.sleeve, ac = plush ? C.c : sl > .78 ? C.arm && C.arm(0, 5, { front: true, w: 2, h: 9, m: .5, right: false }) || C.c : skin, col = ac === G.SKINC || ac === G.NONE ? skin : ac;
     one(G, G.far, v2('4,0,1,0 5,1,1,0 5,2,1,0 5,3,1,0 5,4,1,0 5,5,1,0 5,6,1,0 5,7,1,0'), [], [6, 7]); one(G, G.near, v2('4,0,1,0 5,1,1,0 5,2,1,0 5,3,1,0 5,4,1,0 5,5,1,0 5,6,1,0 5,7,1,0'), [], [6, 7]);
     if (key && P) { const c0 = P.KIND[key].c, dark = parseInt(c0.B.slice(1, 3), 16) < 100, rim = dark ? '#a3a9b8' : key === 'pc4' ? '#b5a698' : '#4a3a32', q = P.pixels(key, { act: 'sit', f: 0, dir: flip ? 1 : 0 }).filter(q => q[1] > -17 && q[1] < -5).map(([a, b, c, g]) => [flip ? -a : a, b + 14, c, g]), has = new Set(q.map(([a, b]) => a + ',' + b));   // 黑的貓外面描亮的、白的描淡的，臉和耳朵才看得出來
       for (let y = 11; y <= 16; y++) if (y < 15) for (let x = -3; x <= 3; x++) glow(x - 1, y, Math.abs(x) === 3 ? rim : Math.abs(x) < 2 ? c0.C || c0.B : c0.B); else [-3, -2, 0, 1].forEach(x => glow(x, y, y === 16 ? rim : c0.P || c0.B));   // 身體和兩隻後腳從手臂下面垂下來
       q.forEach(([a, b]) => [[1, 0], [-1, 0], [0, -1]].forEach(([u, v]) => { if (!has.has((a + u) + ',' + (b + v)) && b + v < 9 && b + v > -3) glow(a + u, b + v, rim); })); q.forEach(z => glow(...z)); }
-    const ink = sh(col, -.45); for (let u = -5; u <= 5; u++) { const y = 9 + (Math.abs(u) < 3 ? 1 : 0); glow(u, y - 1, ink); glow(u, y, sh(col, .1)); glow(u, y + 1, sh(col, -.14)); glow(u, y + 2, ink); } [[-1, 10], [0, 10], [-1, 11], [0, 11]].forEach(([a, b]) => glow(a, b, b > 10 ? sh(HANDC, -.12) : HANDC)); }
+    // 兩隻前臂各自從手肘往中間斜下來、手掌疊在一起：光手臂用膚色的描邊，長袖照衣服；兩隻手中間一條深的分開
+    const ho = plush || C.hand ? sh(HANDC, -.45) : K.o, ink = col === skin ? K.o : sh(col, -.45), hy = [9, 9, 10, 10, 10]; for (const m of [-1, 1]) for (let u = 5; u >= 1; u--) { const h = u < 3, y = hy[5 - u], c = h ? HANDC : col, k = h ? ho : ink; glow(u * m, y - 1, k); glow(u * m, y, h ? c : sh(c, .1)); glow(u * m, y + 1, h && c === skin ? K.k : sh(c, -.14)); glow(u * m, y + 2, k); if (u === 3 && col !== skin) { glow(u * m, y, sh(c, -.22)); glow(u * m, y + 1, sh(c, -.3)); } } for (let y = 9; y <= 12; y++) glow(0, y, ho); }
 
   const side = G => JSON.parse(G.o.x || '{}');
   const ACT = {

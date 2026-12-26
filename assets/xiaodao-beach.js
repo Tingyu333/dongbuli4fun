@@ -212,11 +212,11 @@
     bench: ['這張椅子面向大海，|不用找話聊', '椅子是乾的，|今天運氣用完了'],
     fish: ['魚不急，|我也不急', '剛剛動了一下。|是浪', '這不叫發呆，|這叫釣魚'],
     bite: ['動了！', '有東西！'],
-    early: ['還沒。|那是浪', '再等一下，|魚也在看我'],
-    done: '海說今天就這樣。|我再坐一下',
-    host: ['你坐，|這半邊的海算你的', '我常常來。|海都認得我了', '不用講話也可以。|海會講', '要釣魚的話棧橋在那邊，|釣到什麼都算你的'],   // 去朋友的海邊，島主坐在長椅上
-    pair: ['旁邊有人，|海看起來比較寬', '兩個人看海，|誰先說話誰去買喝的'],
-    dogTap: ['汪。（意思是：再丟一次）', '（尾巴把沙子掃出一個扇形）', '（在挖洞。沒有要埋什麼）'],
+    early: ['還沒。|手比魚急', '再等一下，|魚也在看我'],
+    done: '再釣下去，|拖鞋要湊成一雙了',
+    host: ['你坐，|這半邊的海算你的', '我常常來。|每次都說要帶飲料，每次都忘', '不用講話也可以。|我也在想晚餐', '要釣魚的話棧橋在那邊，|拖鞋記得放回去'],   // 去朋友的海邊，島主坐在長椅上
+    pair: ['旁邊坐了人，|打哈欠會傳染', '兩個人看海，|誰先說話誰去買喝的'],
+    dogTap: ['汪。（意思是：再丟一次）', '（尾巴把沙子掃出一個扇形）', '（剛剛喝了一口海水。很後悔）'],
     late: ['跑掉了。|牠也只是路過'],
     skip: ['跳了三下。|第三下是沉下去', '跳了五下，|旁邊沒有人看到', '一下。|石頭的問題'],   // 跟畫面上跳幾下對好：SKIPS
     shell: ['這個形狀很好，|放回去給下一個人', '貼在耳朵旁邊聽，|是隔壁在洗衣服', '撿起來看，|裡面有人住，不好意思'],
@@ -234,12 +234,12 @@
   const fits = (s, e) => { const sun = e.weather === 'sun'; return /椅子是乾的/.test(s) ? e.weather !== 'rain' && e.weather !== 'snow' : /太陽很大|腳底很燙/.test(s) ? sun && e.tod === 'day' : /太陽下班|橘色的|這個時間的海/.test(s) ? sun && e.tod === 'dusk' : /星星很多/.test(s) ? sun && e.tod === 'night' : /遠遠那盞是 27 樓/.test(s) ? e.weather !== 'fog' : true; };
   // ---------- 走進去：小人自己會動、點沙灘、釣魚、狗跟著跑 ----------
   // const b = XiaodaoBeach.open(canvas, { env, people: [{ who, wear }]（自己；朋友的海邊另外一位 host: true 是島主，坐在長椅上）, dog: { key }, cat 有養貓, ymd, count 今天釣到幾次, reduced,
-  //   onSay(字, 'me'|'host'|'dog'|'note'), onCatch({ key, name, say, letter }, 第幾次), onMove() 鏡頭或人動了 })
+  //   onSay(字, 'me'|'host'|'dog'|'note'), onCatch({ key, name, say, letter }, 第幾次), onMove() 鏡頭或人動了, onWalk() 玩家點了走過去或釣魚 })
   //   b.setEnv(env)、b.pause(布林)、b.resize()、b.stop()、b.anchor(誰) → { x, y } 頭頂的 CSS 座標、b.stand() → 拍合照要的 { cv, foot, person, move }
   // 每秒最多約 11 張（走路時 16 張）；看不見、切走分頁、pause 就整個停。reduced：海不動、小人不自己走，點了直接到
   const BENCH = [[164, 309], [137, 309]], SPOT = { cast: [246, 201], pier: [246, 286], bob: [192, 209] };
   function open(canvas, o) {
-    const ctx = canvas.getContext('2d'), still = !!o.reduced, onSay = (s, w) => { if (s) (o.onSay || (() => {}))(s, w); }, onMove = o.onMove || (() => {}), P0 = o.people || [], own = P0.find(p => !p.host) || null, host = P0.find(p => p.host) || null;
+    const ctx = canvas.getContext('2d'), still = !!o.reduced, onSay = (s, w) => { if (s) (o.onSay || (() => {}))(s, w); }, onMove = o.onMove || (() => {}), onWalk = o.onWalk || (() => {}), P0 = o.people || [], own = P0.find(p => !p.host) || null, host = P0.find(p => p.host) || null;
     const low = document.createElement('canvas'), lx = low.getContext('2d'); low.width = W; low.height = H;   // 先畫在一倍的小畫布，再一次放大
     let env = o.env, B = scene(env), sc = 4, cs = 2, vw = 188, vh = 300, vy = 80, sx = 0, dead = false, paused = false, seen = true, raf = 0, timer = 0, last = 0, t = 3, n = o.count | 0, k = 0, dirty = true, dragAt = -99, prints = [], stone = null, splash = null, fly = null, fish = null, wiped = 0, down = null;
     const seed = [...String(o.ymd || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7) + (o.seed != null ? o.seed : new Date().getMinutes()), rnd = () => hash(seed + ++k, k * 7 + 3), wet = () => env.weather === 'rain', idx = {};
@@ -308,7 +308,7 @@
     function talk() { const doing = me.sit ? (pal ? 'pair' : 'bench') : me.path.length ? 'walk' : { fish: 'fish', seat: 'seat' }[me.do], L = [doing, { rain: 'rain', snow: 'snow', fog: 'fog', cloud: 'cloud' }[env.weather], env.tod, env.season, dog ? 'dog' : o.cat ? 'cat' : null, 'walk'].filter(Boolean); me.say = me.say == null ? 0 : me.say + 1; for (let i = 0; i < L.length; i++) { const s = line(L[(me.say + i) % L.length]); if (s) { me.say += i; return say(s); } } }
     function tap(x, y) { dragAt = -99; dirty = true;
       if (near(dog, x, y, 18) && !near(me, x, y, 24)) { dog.pet = t + 2; return say(line('dogTap'), 'dog'); } if (near(pal, x, y, 38)) return say(line('host'), 'host'); if (y > 66 && y < HZ && x > 94 && x < 126) return say(env.weather === 'fog' ? SAY.fog[0] : '那棟是 27 樓。|從這裡看，房間很小', me ? 'me' : 'note'); if (!me) return say(SAY.empty, 'note');
-      if (fish && (near(me, x, y, 46) || y < 262)) { fish.mine = 1; return reel(); } if (near(me, x, y, 44)) return talk(); me.called = 1;
+      if (fish && (near(me, x, y, 46) || y < 262)) { fish.mine = 1; return reel(); } if (near(me, x, y, 44)) return talk(); me.called = 1; if (y > HZ) onWalk();
       if (y < 268 && y > PIER.top - 44 && Math.abs(x - PIER.cx) <= pierHalf(clamp(y, PIER.top, PIER.bot)) + 8) return walk(SPOT.cast, 'fish'); if (x > 116 && x < 186 && y > 292 && y < 328 && !wet()) return walk([BENCH[0][0] + 6, 303], 'bench');
       if (y > HZ && y < edgeX(clamp(Math.round(x), 0, W - 1)) + 2) return walk(land(...shoreAt(x)), wet() ? 'look' : 'skip'); if (y > HZ) return walk(land(x, y)); }
     canvas.addEventListener('pointerdown', onDown); canvas.addEventListener('pointermove', onMv); canvas.addEventListener('pointerup', onUp); canvas.addEventListener('pointercancel', onUp);
