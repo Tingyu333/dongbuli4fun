@@ -30,7 +30,7 @@ ok('畫的代號：學院風百褶裙、團服短褲、滑下來', J(X.drawOf(['
 
 const accArt = { ...A.BODY_ACC, ...A.ACC }, noArt = X.ACC_KEYS.filter(k => !accArt[k]);   // 配件：一樣，小人檔有了才比
 X.ACC_KEYS.filter(k => accArt[k]).forEach(k => ok(`配件 ${k} 位置、名字、說明、顏色一樣`, J([accArt[k].slot, accArt[k].name, accArt[k].note, accArt[k].colors.map(c => [c.n, c.sw])]) === J([X.ACC[k].slot, X.ACC[k].name, X.ACC[k].note, X.ACC[k].colors.map(c => [c.n, c.sw])])));
-ok('配件 25 樣，小人檔沒有多出來的', X.ACC_KEYS.length === 25 && Object.keys(accArt).every(k => X.ACC[k]) && X.ACC_SLOTS.length === 7 && X.ACC_KEYS.every(k => X.ACC_SLOTS.includes(X.ACC[k].slot)));
+ok('配件 25 樣、秋冬 6 樣，小人檔沒有多出來的', X.ACC_KEYS.length === 31 && Object.keys(accArt).every(k => X.ACC[k]) && X.ACC_SLOTS.length === 7 && X.ACC_KEYS.every(k => X.ACC_SLOTS.includes(X.ACC[k].slot)));
 const tierOf = p => p >= 60000 ? '特別款' : p >= 20000 ? '豪華' : p >= 2000 ? '高級' : '平價';
 ok('價錢都在 MIRROR_PRICE，一個不多一個不少，等級跟價錢對得上', J(Object.keys(X.MIRROR_PRICE).sort()) === J(X.MIRROR_KEYS.concat(X.ACC_KEYS).sort()) && X.MIRROR_KEYS.every(k => X.CLOTH[k].price === X.MIRROR_PRICE[k] && X.CLOTH[k].tier === tierOf(X.CLOTH[k].price)) && X.ACC_KEYS.every(k => X.ACC[k].price === X.MIRROR_PRICE[k] && X.ACC[k].tier === tierOf(X.ACC[k].price)));
 ok('配件的代號沒有跟別的撞到', X.ACC_KEYS.concat('accs').every(k => !X.CLOTH[k] && !X.FURN[k] && !X.COLL[k] && !X.VEH[k] && !X.FAC[k]));

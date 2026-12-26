@@ -694,7 +694,9 @@
     sc3: [['#cc4a3c', '#ecc060', '#4f8a7a', '#f0e6d2'], ['#4a6aa0', '#e6dcc8', '#8a5a86', '#7fb0c8'], ['#6b4a3a', '#d98a4a', '#5f86a8', '#8f9a5a']],
     bg1: ['#8a5636', '#3f434f', '#a8323a'], bg2: [['#ece2cc', '#8a5636'], ['#4a5a80', '#e6dcc8'], ['#5f7a5a', '#ece2cc']], bg3: ['#3f434f', '#666b79', '#694734'],
     bg4: ['#d8433a', '#3f78c0', '#3f9a66'], um1: ['#3f5a8a', '#a9bcc8', '#c8a23c'], bg5: ['#cf4a3c', '#3f62b0', '#e0a83c'],
+    sc4: ['#f4efe4', '#8a2f3c', '#b7c6de'], bg6: ['#f4efe4', '#c23a34', '#3f7a68'], gv1: ['#c23a34', '#3f7a68', '#e0a03c'], yam1: ['#b98a55', '#e9e2d0', '#8f96a4'],   // 秋冬（2026-12-26）
   };
+  const clumpAt = (x, v, p) => { const k = (((x * 3 + v * 5) % 7) + 7) % 7; return k < 2 ? sh(p, .32) : k === 4 ? sh(p, -.22) : p; };
   const BODY_ACC = {
     sc1: c => { const p = APAL.sc1[c], lt = lum(p) > 200, d = sh(p, lt ? -.16 : -.24), h = sh(p, lt ? .4 : .24), k = (x, v) => (x + v + 20) % 3 === 0 ? d : (x + v + 20) % 3 === 1 ? h : p; return { slot: 'neck', chest: (u, a, y) => { const r = ((u) / 15) ** 2 + ((y - 51.5) / 6.2) ** 2; if (r < 1) return (Math.floor(u + 40) + (y >> 1) * 2) % 5 < 2 ? r > .72 && y > 52 ? sh(d, -.12) : d : (Math.floor(u + 40) + (y >> 1) * 2) % 5 === 2 ? h : p; return u > 3 && u < 11 && y > 54 ? u > 9.6 || u < 4 ? d : (y % 3 === 0 ? d : Math.floor(u) % 2 ? h : p) : null; },
       draw: t => { for (let x = -2; x <= 2; x++) t.b(x, -1, k(x, 1)); for (let x = -3; x <= 3; x++) t.b(x, 0, k(x, 0)); for (let x = -3; x <= 3; x++) t.b(x, 1, Math.abs(x) === 3 ? d : k(x, 1)); if (t.front) for (let v = 2; v < 7; v++) for (let x = 1; x < 3; x++) if (v < 6 || x === 1) t.b(x + t.sway(v, 5), v, v === 6 ? d : x === 2 ? d : k(x, v)); } }; },
@@ -716,6 +718,13 @@
       draw: t => { if (t.sit) { B((x, y, q) => t.L(x - 3, y - 5, q), 6); t.L(-3, -6, p); t.L(0, -6, p); [[1, -6, '#eef0dc'], [2, -6, '#eef0dc'], [1, -7, gl], [2, -7, gr], [1, -8, gr], [2, -9, gl], [2, -8, gl]].forEach(q => t.L(...q)); return; } t.h(-2, 0, p); t.h(-2, 1, p); t.h(1, 0, p); t.h(1, 1, p); t.h(-1, 1, NONE); B((x, y, q) => t.h(x - 2, y + 2, q), 7); [[2, 1, '#eef0dc'], [3, 1, '#eef0dc'], [2, 0, '#eef0dc'], [3, 0, gl], [3, -1, gr], [2, -1, gl], [3, -2, gl], [3, -3, gr], [2, -2, gr], [4, -4, gr]].forEach(q => t.h(...q)); } }; },
     bg5: c => { const p = APAL.bg5[c], B = '#6b7082'; return { slot: 'bag', draw: t => { for (let x = -3; x <= 3; x++) t.b(x, 7, B); if (!t.front) { t.b(0, 7, '#dfe3ea'); return; } for (let v = 6; v < 9; v++) for (let x = -2; x < 3; x++) t.b(x, v, v === 6 ? sh(p, .18) : v === 7 ? x === 1 ? '#dfe3ea' : sh(p, -.5) : sh(p, -.1)); } }; },   // 扁扁的長方形，中間一條深色拉鍊加小拉鍊頭，左右露出帶子
     um1: c => { const p = APAL.um1[c], d = sh(p, -.24), h = sh(p, .28); return { slot: 'hand', draw: t => { const put = t.sit ? (x, y, q) => t.K(x, y, q) : (x, y, q) => t.h(x + 1, y, q); const n = t.sit ? 13 : t.drop, g = t.sit ? 0 : 2; put(0, 0, '#8a5636'); for (let y = 1; y < 3 + g; y++) put(0, -y, '#a8743f'); put(1, -3 - g, '#c08a50'); put(2, -3 - g, '#c08a50'); put(3, -2 - g, '#a8743f'); for (let y = 1; y < n; y++) { if (y === n - 1) { put(0, y, '#c5c8d0'); continue; } put(0, y, y % 4 === 2 ? h : p); if (y > 1 && y < n - 3) put(1, y, y === 5 ? h : d); } } }; },
+    // 秋冬（2026-12-26）。clumpAt 是房間裡的長毛（一撮一撮亮暗），大頭照用 fluff
+    sc4: c => { const p = APAL.sc4[c]; return { slot: 'neck', chest: (u, a, y) => { const r = (u / 17) ** 2 + ((y - 52) / 7.4) ** 2, j = (Math.floor(u + 40) % 3 ? 0 : .1) + (y % 3 ? 0 : .06); return a < 1.6 && y > 55 && y < 59 ? y === 56 && u < 0 ? '#fff0b4' : '#d8ac4a' : r + j < 1.06 ? r > .84 && y > 53 ? sh(p, lum(p) > 170 ? -.2 : -.3) : fluff(u, y, p) : null; },
+      draw: t => { for (let v = -1; v < 3; v++) { const w = [3, 4, 4, 3][v + 1]; for (let x = -w; x <= w; x++) t.b(x, v, clumpAt(x, v, p)); } if (t.front) t.b(0, 2, '#e8c35a'); } }; },   // 沒有尾巴，走路不會飄
+    bg6: c => { const p = APAL.bg6[c], G = '#d8ac4a', M = ['.###.', '#####', '#####', '#####', '.###.'], ball = put => M.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') put(x, y, clumpAt(x, y, p)); })); return { slot: 'bag', chest: (u, a, y) => u > 16 && u < 18.4 && y > 52 ? (Math.floor(u) + y) % 3 ? G : '#8f6a24' : null,
+      draw: t => { if (t.sit) { ball((x, y, q) => t.L(x - 3, y - 4, q)); [[-3, -5], [-2, -6], [-1, -6], [0, -6], [1, -5]].forEach(([x, y]) => t.L(x, y, G)); return; } t.b(3, 0, G); for (let v = 1; v < 6; v++) t.b(v < 3 ? 3 : 4, v, G); ball((x, y, q) => t.b(x + 3, y + 6, q)); } }; },   // 圓圓一顆，直直垂在旁邊；坐著抱在腿上
+    gv1: c => { const p = APAL.gv1[c]; return { slot: 'hand', draw: t => t.mitt(p, sh(p, -.22), '#f4efe4') }; },   // 手的顏色在 pixels() 換（C.hand），所以做動作、拍照也戴著；這裡只加白毛袖口、把手畫胖一顆
+    yam1: c => { const p = APAL.yam1[c], d = sh(p, -.2), k = '#7a3448', k2 = '#8a4056', y1 = '#f2b23c'; return { slot: 'hand', draw: t => { const P = t.sit ? (x, y, q) => t.L(x - 1, y - 5, q) : (x, y, q) => t.h(x - 2, y, q); for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) P(x, y, y === 0 ? x % 2 ? sh(p, .3) : p : x === 4 || y === 5 ? d : c === 2 && y % 2 && x < 3 ? sh(p, .4) : p); [[0, -1, k], [1, -1, k], [2, -1, k], [3, -1, k2], [0, -2, k], [1, -2, y1], [2, -2, y1], [3, -2, k2], [1, -3, y1], [2, -3, '#ffe08a']].forEach(a => P(...a)); } }; },   // 紙袋口露出一條剝開的地瓜
   };
   const bodyAcc = who => ['neck', 'bag', 'hand'].map(s => (who.acc || {})[s]).filter(q => q && BODY_ACC[q[0]]).map(q => ({ k: q[0], ...BODY_ACC[q[0]](APAL[q[0]][q[1] | 0] ? q[1] | 0 : 0) }));
   // 衣服自己就有圍巾、包、毛巾的（C.plain = { neck: {…}, bag: {…} }）：另外戴了同一個位置的，就換成沒有的那個樣子；大頭照用代號加 p 的那一份
@@ -732,6 +741,11 @@
     bg5: { slot: 'bag', name: '霹靂腰包', note: '以前是阿伯在用，現在叫復古', price: 500, colors: [{ n: '紅', sw: [APAL.bg5[0]].flat()[0] }, { n: '寶藍', sw: [APAL.bg5[1]].flat()[0] }, { n: '芥末黃', sw: [APAL.bg5[2]].flat()[0] }] },
     bg4: { slot: 'hand', name: '市場塑膠袋', note: '老闆送的。蔥也是老闆送的', price: 300, colors: [{ n: '紅白', sw: [APAL.bg4[0]].flat()[0] }, { n: '藍白', sw: [APAL.bg4[1]].flat()[0] }, { n: '綠白', sw: [APAL.bg4[2]].flat()[0] }] },
     um1: { slot: 'hand', name: '長柄雨傘', note: '有帶就不下雨，沒帶那天剛好颱風', price: 450, colors: [{ n: '藏青', sw: [APAL.um1[0]].flat()[0] }, { n: '透明', sw: [APAL.um1[1]].flat()[0] }, { n: '芥末黃', sw: [APAL.um1[2]].flat()[0] }] },
+    // 秋冬（2026-12-26）
+    sc4: { slot: 'neck', name: '毛領圍脖', note: '靠近一點講話，會吃到毛', price: 3200, colors: [{ n: '奶白', sw: APAL.sc4[0] }, { n: '酒紅', sw: APAL.sc4[1] }, { n: '霧藍', sw: APAL.sc4[2] }] },
+    bg6: { slot: 'bag', name: '毛毛球包', note: '裝得下鑰匙。摸的人比裝的東西多', price: 4200, colors: [{ n: '奶白', sw: APAL.bg6[0] }, { n: '朱紅', sw: APAL.bg6[1] }, { n: '松綠', sw: APAL.bg6[2] }] },
+    gv1: { slot: 'hand', name: '連指手套', note: '戴上去就不能滑手機，所以只戴了五分鐘', price: 500, colors: [{ n: '朱紅', sw: APAL.gv1[0] }, { n: '松綠', sw: APAL.gv1[1] }, { n: '芥末黃', sw: APAL.gv1[2] }] },
+    yam1: { slot: 'hand', name: '一袋烤地瓜', note: '買兩條送一條。回到家剩一條', price: 300, colors: [{ n: '牛皮紙袋', sw: APAL.yam1[0] }, { n: '白紙袋', sw: APAL.yam1[1] }, { n: '報紙袋', sw: APAL.yam1[2] }] },
   };
 
   // ---------- 頭上的配件（髮型師 2026-12-24）：帽子、髮飾、眼鏡、耳環。who.acc = { hat: [代號, 第幾色], pin: [...], glass: [...], ear: [...] }，沒戴就不寫 ----------
@@ -751,23 +765,29 @@
     hat4: { slot: 'hat', name: '報童帽', tier: '高級', price: 3400, note: '號外：這個月又沒存到錢', colors: [{ n: '灰格', sw: '#8b8f9a' }, { n: '棕格', sw: '#96714c' }, { n: '深咖啡格', sw: '#634836' }] },
     hat5: { slot: 'hat', name: '鴨舌帽', tier: '平價', price: 600, note: '帽簷壓低，開會打瞌睡沒人發現', colors: [{ n: '深灰', sw: '#474b58' }, { n: '米白', sw: '#f0ede8' }, { n: '深咖啡', sw: '#6b4d3a' }] },
     hat6: { slot: 'hat', name: '草帽', tier: '平價', price: 800, note: '太陽擋得住，帳單擋不住', colors: [{ n: '白帶子', sw: '#fdf6ea' }, { n: '黑帶子', sw: '#474b58' }, { n: '海藍帶子', sw: '#3f7fb5' }] },
+    hat7: { slot: 'hat', name: '毛球耳罩', tier: '平價', price: 700, note: '別人叫我都聽不到，很好', colors: [{ n: '奶白', sw: '#f4efe4' }, { n: '莓紅', sw: '#c23a4a' }, { n: '霧藍', sw: '#7f9ab8' }] },
+    hat8: { slot: 'hat', name: '護耳毛帽', tier: '高級', price: 2800, note: '兩邊放下來，會議內容就小聲一點', colors: [{ n: '棕', sw: '#6a3f2a' }, { n: '炭灰', sw: '#474b58' }, { n: '酒紅', sw: '#7e2c3a' }] },
     pin1: { slot: 'pin', name: '寬髮帶', tier: '平價', price: 500, note: '洗完臉忘記拿下來，就當造型', colors: [{ n: '米白', sw: '#efe6d4' }, { n: '駝', sw: '#c09a6c' }, { n: '霧藍', sw: '#7f9ab8' }] },
     pin2: { slot: 'pin', name: '一字夾', tier: '平價', price: 300, note: '買了十支，剩兩支，其他在沙發縫裡', bustOnly: 1, colors: [{ n: '金', sw: '#e8bc50' }, { n: '銀', sw: '#dfe4ec' }, { n: '黑', sw: '#30353a' }] },
   };
   const accOf = (who, slot) => { const q = (who.acc || {})[slot], a = q && ACC[q[0]]; return a ? { k: q[0], i: q[1] | 0, c: (a.colors[q[1] | 0] || a.colors[0]).sw } : null; };
   // 換上另外買的帽子：衣服附的那頂先拿掉；戴帽子的時候丸子頭放低、盤到後頸（丸子會把帽子頂起來）
-  const underHat = (C, who) => { const h = (who.acc || {}).hat, own = C.cap || C.straw || C.headTie; if (h && own) { C.acc = null; C.cap = C.straw = C.headTie = null; } if (!C.plush && (C.cap || C.straw || accOf(who, 'hat')) && who.hs === 'bun') return { ...who, hs: 'lowbun' }; return who; };
+  // 毛球耳罩不蓋頭髮（丸子頭不用放低）；耳罩、護耳毛帽會蓋住耳朵，耳環不畫
+  const muff = who => ((who.acc || {}).hat || [])[0] === 'hat7', earsHid = who => /^hat[78]$/.test(((who.acc || {}).hat || [])[0] || '');
+  const underHat = (C, who) => { const h = (who.acc || {}).hat, own = C.cap || C.straw || C.headTie; if (h && own) { C.acc = null; C.cap = C.straw = C.headTie = null; } if (!C.plush && (C.cap || C.straw || accOf(who, 'hat') && !muff(who)) && who.hs === 'bun') return { ...who, hs: 'lowbun' }; return who; };
   // 耳環看得到幾邊：0 被頭髮蓋住、1 只有一邊、2 兩邊
   const earsOf = hs => { const e = (FHAIR[hs] || {}).ear; return !e ? 0 : e === 1 ? 2 : 1; };
   // 買之前、戴上去的時候畫面上要講的那一句（沒事就是空字串）
-  const accHint = (who, key, wear) => { const a = ACC[key], C = wearOf(wear).C, hat = (who.acc || {}).hat; if (!a) return ''; const hs = accOf(who, 'hat') && who.hs === 'bun' ? 'lowbun' : who.hs;
+  const accHint = (who, key, wear) => { const a = ACC[key], C = wearOf(wear).C, hat = (who.acc || {}).hat; if (!a) return ''; const hs = accOf(who, 'hat') && !muff(who) && who.hs === 'bun' ? 'lowbun' : who.hs;
     if (C.plush && a.slot !== 'glass') return '布偶裝把頭整個包住了，戴了也看不到';
     const mirror = '照鏡子才看得到，在房間裡看不出來。買來自己開心的';
+    if (a.slot === 'ear' && earsHid(who)) return muff(who) ? '耳罩把耳朵蓋住了，耳環看不到。耳罩先拿下來' : '帽子把耳朵蓋住了，耳環看不到。帽子先拿下來';
+    if (a.slot === 'pin' && muff(who)) return '戴著耳罩，髮飾看不到。耳罩先拿下來';
     if (a.slot === 'ear') return earsOf(hs) === 0 ? '現在的頭髮蓋住耳朵，戴了看不到。換髮型免費，先換再買' : [earsOf(hs) === 1 && '這個髮型只看得到一邊。另一邊也有戴', a.bustOnly && mirror].filter(Boolean).join('。');
     if (key === 'pin2' && hs === 'fade') return '頭髮太短，夾不住';
     if (a.slot === 'pin' && C.headTie && !hat) return '頭上綁著毛巾，髮飾看不到。毛巾先拿下來';
     if (a.slot === 'pin' && (accOf(who, 'hat') || (C.cap || C.straw) && !hat)) return '戴著帽子，髮飾看不到';
-    if (a.slot === 'hat' && who.hs === 'bun') return '戴帽子的時候，丸子會放低盤到後面';
+    if (a.slot === 'hat' && who.hs === 'bun' && key !== 'hat7') return '戴帽子的時候，丸子會放低盤到後面';
     if (a.slot === 'hat' && (C.cap || C.straw)) return '這件衣服本來就附一頂帽子，會換成你選的這頂';
     if (a.slot === 'hat' && C.headTie) return '這件衣服本來就綁一條毛巾，會換成你選的這頂';
     return a.bustOnly ? mirror : ''; };
@@ -778,20 +798,23 @@
     hat3: { f: { y: -2, r: ['....llaaaaas.....', '....llaaaaas.....', '....sssssssd.....', '..lsasasasasss...'] }, b: { y: -2, r: ['....llaaaaas.....', '....llaaaaas.....', '....sssssssd.....', '..lsasasasasss...'] } },
     hat4: { f: { y: -1, r: ['.....lawaaa......', '....lawaawaas....', '....aawaawss.....'], tip: 2 }, b: { y: -1, r: ['.....lawaaa......', '...lawaawaas.....', '....aawaawss.....'] } },
     hat5: { f: { y: -1, r: ['......aaaa.......', '....llaaaaaa.....', '....ssssssss.....'], tip: 3 }, b: { y: -1, r: ['......aaaa.......', '....llaaaaaa.....', '....ssssssss.....'] } },
-    hat6: { straw: 1, f: { y: -2, r: ['......llaa.......', '....llaaaaaa.....', '....wwwwwwww.....', '.llllllllllaaa...'] }, b: { y: -2, r: ['......llaa.......', '....llaaaaaa.....', '....wwwwwwww.....', '.llllllllllaaa...'] } } };
-  const hatInk = (k, c) => { const b = k === 'hat6' ? '#e6c982' : c, w = lum(b) > 200; return { a: b, l: sh(b, w ? .5 : .24), s: sh(b, w ? -.12 : -.2), d: sh(b, w ? -.24 : -.36), w: k === 'hat6' ? c : k === 'hat2' ? sh(b, -.14) : sh(b, -.24) }; };
+    hat6: { straw: 1, f: { y: -2, r: ['......llaa.......', '....llaaaaaa.....', '....wwwwwwww.....', '.llllllllllaaa...'] }, b: { y: -2, r: ['......llaa.......', '....llaaaaaa.....', '....wwwwwwww.....', '.llllllllllaaa...'] } },
+    // 秋冬（2026-12-26）：keep 是不清頭髮，頭箍（rim）沿著頭髮最外面一圈染，每種髮型都貼著。耳罩的頭箍跟毛球同色（深灰看起來像耳機）
+    hat7: { keep: 1, f: { y: 3, r: ['...ll......la....', '..laa......aas...', '..aas......sas...', '...as......ss....'] }, b: { y: 3, r: ['...ll......la....', '..laa......aas...', '..aas......sas...', '...as......ss....'] } },
+    hat8: { f: { y: -3, r: ['.....laaaas......', '....llaaaaas.....', '....wwwwwwww.....', '...wwwwwwwwww....', '...aw......wa....', '...aw......wa....', '...ww......ww....', '....w......w.....'] }, b: { y: -3, r: ['.....laaaas......', '....llaaaaas.....', '....laaaaaas.....', '...laaaaaaaas....', '...aaaaaaaaaa....', '...aw......wa....', '...ww......ww....'] } } };
+  const hatInk = (k, c) => { const b = k === 'hat6' ? '#e6c982' : c, w = lum(b) > 200; return { a: b, l: sh(b, w ? .5 : .24), s: sh(b, w ? -.12 : -.2), d: sh(b, w ? -.24 : -.36), w: k === 'hat6' ? c : k === 'hat8' ? '#f1ebde' : k === 'hat7' ? sh(c, -.14) : k === 'hat2' ? sh(b, -.14) : sh(b, -.24) }; };
   // 像素墨鏡：鏡片三階、鏡架
   const pixInk = c => lum(c) > 200 ? ['#a9b0be', '#5f6678', '#828a9c', c] : lum(c) < 80 ? ['#6f7488', '#30353a', c, '#23262e'] : [sh(c, .3), sh(c, -.45), sh(c, -.12), sh(c, -.28)];
   // 房間裡：px(欄差, 排, 顏色, 描邊色) 畫一顆（已經翻好面）、bare(排) 把這排以上的頭髮清掉、tint 把一顆頭髮換色
-  function dressRoom(who, front, flip, plush, own, { px, bare, tint }) {
+  function dressRoom(who, front, flip, plush, own, { px, bare, tint, rim }) {
     const gl = accOf(who, 'glass'), ht = accOf(who, 'hat'), pn = accOf(who, 'pin'), fx = x => flip ? -x : x, col = c => fx((flip ? 15 - c : c) - 8);
     if (front && gl && !ACC[gl.k].bustOnly) { const F = (c, y, q) => px(fx(c - 8), y, q, sh(q, -.4));
       if (gl.k === 'glass2') { const g2 = sh(gl.c, gl.i ? .1 : .22); [7, 8].forEach(c => F(c, 5, g2)); [4, 11].forEach(c => { tint(fx(c - 8), 5, g2); F(c, 6, g2); }); [5, 6, 9, 10].forEach(c => F(c, 7, g2)); }
       if (gl.k === 'glass3') [5, 6, 7, 8, 9, 10].forEach(c => { F(c, 5, c === 5 || c === 9 ? sh(gl.c, .4) : gl.c); if (c !== 7 && c !== 8) F(c, 6, sh(gl.c, -.15)); });
       if (gl.k === 'glass4') { const Z = pixInk(gl.c); if (gl.i === 1) Z[0] = Z[3]; [[5, 0], [6, 1], [9, 0], [10, 1]].forEach(([c, e]) => { F(c, 5, Z[e]); F(c, 6, Z[1 - e]); }); [7, 8].forEach(c => F(c, 5, Z[3])); [4, 11].forEach(c => tint(fx(c - 8), 5, Z[3])); } }
     if (plush) return;
-    const e4 = accOf(who, 'ear'); if (front && e4 && e4.k === 'ear4') { const n = earsOf(who.hs), L = FHAIR[who.hs].ear === 'l'; if (n) (n === 2 ? [4, 11] : [L ? 4 : 11]).forEach(c => px(col(c), 7, e4.i ? '#fff0a0' : '#ffffff', e4.i ? '#b08a30' : '#7f9fc0')); }   // 鑽石：房間裡耳朵下面亮一顆
-    if (ht) { const H = HATS[ht.k], a = front ? H.f : H.b, Q = hatInk(ht.k, ht.c), o = sh(Q.a, lum(Q.a) > 200 ? -.42 : -.5); bare(1); a.r.forEach((r, v) => [...r].forEach((ch, c) => { if (ch !== '.') px(col(c), a.y + v, Q[ch], o); })); if (a.tip) for (let c = 4 - a.tip; c <= 7; c++) px(fx(c - 8), 2, Q.d, o); }
+    const e4 = accOf(who, 'ear'); if (front && !earsHid(who) && e4 && e4.k === 'ear4') { const n = earsOf(who.hs), L = FHAIR[who.hs].ear === 'l'; if (n) (n === 2 ? [4, 11] : [L ? 4 : 11]).forEach(c => px(col(c), 7, e4.i ? '#fff0a0' : '#ffffff', e4.i ? '#b08a30' : '#7f9fc0')); }   // 鑽石：房間裡耳朵下面亮一顆
+    if (ht) { const H = HATS[ht.k], a = front ? H.f : H.b, Q = hatInk(ht.k, ht.c), o = sh(Q.a, lum(Q.a) > 200 ? -.42 : -.5); if (H.keep) rim(who.hs === 'bun' ? 0 : -9, 3, Q.w, o); else bare(1); a.r.forEach((r, v) => [...r].forEach((ch, c) => { if (ch !== '.') px(col(c), a.y + v, Q[ch], o); })); if (a.tip) for (let c = 4 - a.tip; c <= 7; c++) px(fx(c - 8), 2, Q.d, o); }
     else if (!own && pn && pn.k === 'pin1') for (let c = 3; c <= 13; c++) { const x = col(c), e = c < 5 || c > 10 ? 1 : 0; tint(x, e + 1, c < 7 ? sh(pn.c, .16) : c > 9 ? sh(pn.c, -.18) : pn.c, sh(pn.c, -.5)); }
   }
   // 大頭照：g 是整張的格子；T 是 { at, id, K, HC, hs, mood }
@@ -804,7 +827,7 @@
       if (gl.k === 'glass3') { for (let y = 26; y <= 36; y++) for (let x = 18; x <= 30; x++) { if ((y === 26 || y === 36) && (x < 20 || x > 28) || y === 35 && (x < 19 || x > 29) || y > 32 && x > 29) continue; both(x, y, y < 28 || x < 19 ? sh(c, -.3) : mix(c, '#c9a28c', (y - 28) / 40)); } both(31, 28, sh(c, -.3)); both(31, 29, sh(c, -.3)); both(17, 28, sh(c, -.3)); both(16, 28, sh(c, -.3)); [21, 37].forEach(x => { for (let k = 0; k < 4; k++) for (const e of [0, 1]) { const p = at(x + 4 - k + e, 28 + k); if (p) p.c = sh(c, .4); } }); }
       if (gl.k === 'glass4') { const Z = pixInk(c), o = sh(Z[3], lum(Z[3]) > 200 ? -.42 : -.4), M = ['.FFFF.', 'FabcaF', 'FbcabF', 'FcabcF', 'FabcaF', '.FFFF.']; M.forEach((r, v) => [...r].forEach((ch, u) => { if (ch === '.') return; const q = Z['abcF'.indexOf(ch)]; for (let e = 0; e < 4; e++) { const y = 26 + v * 2 + (e >> 1); dot(19 + u * 2 + (e & 1), y, q, o); dot(33 + u * 2 + (e & 1), y, q, o); } })); [31, 32].forEach(x => [29, 30].forEach(y => dot(x, y, Z[3], o))); [15, 16, 17, 18, 45, 46, 47, 48].forEach(x => { const p = at(x, 29); if (p && (p.part === 'ear' || p.part === 'hair' && p.n < 20 || p.part === 'face')) p.c = Z[3]; }); } }
     if (plush) return;
-    if (er) [0, 1].forEach(k => { let L = null; g.forEach(c => { if (c.part === 'ear' && (k ? c.x > 40 : c.x < 24) && (!L || c.y > L.y || c.y === L.y && (k ? c.x > L.x : c.x < L.x))) L = c; }); if (!L || earsOf(hs) === 0) return; const x = L.x, y = L.y + 1, c = er.c, X = u => x + (k ? u : -u), lo = sh(c, -.28), up = sh(c, .55);   // 掛在耳垂最下面、靠外側那顆
+    if (er && !earsHid(who)) [0, 1].forEach(k => { let L = null; g.forEach(c => { if (c.part === 'ear' && (k ? c.x > 40 : c.x < 24) && (!L || c.y > L.y || c.y === L.y && (k ? c.x > L.x : c.x < L.x))) L = c; }); if (!L || earsOf(hs) === 0) return; const x = L.x, y = L.y + 1, c = er.c, X = u => x + (k ? u : -u), lo = sh(c, -.28), up = sh(c, .55);   // 掛在耳垂最下面、靠外側那顆
       const P = L => L.forEach(([u, v, q]) => { dot(X(u), y + v, q); at(X(u), y + v).bare = 1; });   // 耳環自己不描邊，不然一小顆會糊成一坨
       if (er.k === 'ear1') P([[0, -1, up], [-1, 0, c], [-2, 1, c], [-2, 2, lo], [-1, 3, lo], [0, 3, lo], [1, 0, up], [2, 1, c], [2, 2, c], [1, 3, lo]]);
       if (er.k === 'ear2') P([[0, -1, sh(c, .2)], [1, -1, c], [-1, 0, c], [0, 0, '#ffffff'], [1, 0, c], [2, 0, lo], [-1, 1, c], [0, 1, c], [1, 1, c], [2, 1, lo], [0, 2, lo], [1, 2, lo]]);
@@ -814,11 +837,20 @@
       if (pn.k === 'pin1') g.forEach(p => { if (p.part !== 'hair' || p.n >= 20 && hs !== 'fade') return; const u = p.x + .5 - 32, m = (hs === 'bun' ? 11.2 : hs === 'fade' ? 9.4 : 7.4) + (u / 17) ** 2 * 9, d = p.y + .5 - m; if (d < -2.2 || d > 2.2 || p.y > 26) return; p.c = d < -1.2 ? sh(pn.c, .28) : d > 1.2 ? sh(pn.c, -.3) : u > 10 ? sh(pn.c, -.16) : pn.c; p.o = sh(pn.c, -.5); });
       if (pn.k === 'pin2' && hs !== 'fade') { const s = hs === 'pixie' ? -1 : 1; [0, 1].forEach(r => { for (let t = 0; t < 6; t++) { const X = 41 + t, y = 14 + r * 3 + Math.round(t * .8), x = s > 0 ? X : 63 - X; [0, 1].forEach(e => { const p = at(x, y + e); if (p && p.part === 'hair') p.c = e ? sh(pn.c, -.4) : t === 1 ? sh(pn.c, .6) : pn.c; }); } }); } }
     if (!ht || ht.k === 'hat5' || ht.k === 'hat6') return;   // 鴨舌帽、草帽用原本畫好的那兩頂
+    if (ht.k === 'hat7') {   // 毛球耳罩：頭箍貼著頭髮外緣走一圈（每種髮型的頭不一樣大），兩顆毛球蓋住耳朵
+      const c = ht.c, lt = lum(c) > 170, o = sh(c, lt ? -.45 : -.5), cy = 25, R = []; for (let i = 0; i <= 60; i++) { const a = Math.PI * (1 + i / 60); let r = 30; for (; r > 12; r -= .5) { const p = at(Math.floor(32 + Math.cos(a) * r), Math.floor(cy + Math.sin(a) * r)); if (p && (p.part === 'hair' && p.n < 20 || p.part === 'face')) break; } R.push(Math.max(16, Math.min(24.6, r))); }
+      const S = R.map((_, i) => { let t = 0, n = 0; for (let j = -7; j <= 7; j++) if (R[i + j]) { t += R[i + j]; n++; } return t / n; });
+      for (let y = 0; y < 27; y++) for (let x = 6; x < 58; x++) { const dx = x + .5 - 32, dy = y + .5 - cy, d = Math.hypot(dx, dy); if (dy > 2) continue; const i = Math.max(0, Math.min(60, Math.round((Math.atan2(-Math.min(dy, 0), -dx) / Math.PI) * 60))), e = d - S[i]; if (e >= .9 && dy < -4) { const p = at(x, y); if (p && p.part === 'hair' && (p.n < 20 || hs !== 'bun')) g.delete(id(x, y)); } if (e > -1.3 && e < .9) dot(x, y, e > -.1 ? sh(c, x > 44 ? -.1 : lt ? .3 : .2) : sh(c, x > 44 ? -.28 : -.18), o); }
+      [[14.6, 30], [49.4, 30]].forEach(([mx, my], k) => { for (let y = 20; y < 41; y++) for (let x = 5; x < 60; x++) { const u = x + .5 - mx, v = y + .5 - my, a = Math.atan2(v, u), r = 6.3 + Math.sin(a * 9 + k) * .55, d = Math.hypot(u, v); if (d < r) dot(x, y, d > r - 1.1 && (u > 1 || v > 2) ? sh(c, lt ? -.2 : -.28) : fluff(u + 20, y, c), o); } });
+      return; }
     const Q = hatInk(ht.k, ht.c), c = ht.c, o = sh(c, lum(c) > 200 ? -.46 : -.5), low = x => { const a = (x + .5 - 32) / 18; return ht.k === 'hat3' ? 13 : 14 + a * a * 2.4; };
     g.forEach((p, k) => { if ((p.part === 'hair' || p.part === 'tie') && p.y < low(p.x)) g.delete(k); });
     const shade = pts => { const P = curve(pts); g.forEach(p => { if ((p.part === 'face' || p.part === 'hair') && inside(P, p.x + .5, p.y + .5)) p.c = sh(p.c, -.16); }); };
     if (ht.k === 'hat1') { shade([[14, 16], [32, 14, 50, 17], [50, 20], [32, 17, 14, 19]]); fill([[13.4, 16.4], [10.4, 7, 23, 3], [37, -.6, 49, 3.6], [57.6, 7, 56, 13], [54.6, 17.4, 49, 17.4], [32, 13, 13.4, 16.4]], (x, y) => x > 48 || y > 13.4 && x > 40 ? Q.s : y < 6 && x > 18 && x < 32 ? Q.l : Math.abs(y - 4 - (x - 30) ** 2 / 46) < .6 && x > 34 ? Q.s : c, o); fill([[13.6, 14.6], [32, 11, 49.4, 15.4], [49.4, 18.2], [32, 14.2, 13.8, 17.6]], () => Q.d, o); fill([[33, .4], [36, .4], [36.4, 3], [33, 3]], () => Q.d, o); }
     if (ht.k === 'hat2') { shade([[13, 17], [32, 15, 51, 17], [51, 22], [32, 19.4, 13, 22]]); fill([[14.4, 15], [12.6, 1.2, 32, 1], [51.4, 1.2, 49.6, 15]], (x, y) => { const r = (x - 32) / (6 + y * .8), k = Math.abs(r * 6 % 1.5); return x > 45 ? Q.s : k < .42 ? Q.s : x < 27 && y > 3 && y < 11 ? Q.l : c; }, o); fill([[13.2, 12.6], [32, 9.4, 50.8, 12.6], [51, 20], [32, 16.8, 13, 20]], (x, y) => (x | 0) % 3 === 0 ? Q.d : x > 46 ? Q.s : (x | 0) % 3 === 1 ? Q.l : c, o); }
+    if (ht.k === 'hat8') { const F = '#f1ebde', fo = sh(F, -.46), fur = (x, y) => fluff(x, Math.floor(y), F); shade([[13, 17], [32, 15, 51, 17], [51, 22.4], [32, 19.4, 13, 22.4]]);
+      [[1, 0], [-1, 63]].forEach(([m, z]) => { const M = L => L.map(q => q.map((n, i) => i % 2 ? n : m > 0 ? n : 64 - n)), P = M([[17.6, 15], [18.6, 27, 18.4, 36], [18.6, 43, 15.4, 45.4], [11.6, 45, 11, 39], [10.2, 27, 12.6, 15]]), I = curve(P); for (let y = 12; y < 47; y++) for (let x = 6; x < 58; x++) if (inside(I, x + .5, y + .5)) { const X = m > 0 ? x + .5 : 63.5 - x, w = X > 15.6 || y > 41; dot(x, y, w ? fur(x, y) : m < 0 ? Q.s : X < 12.6 ? Q.l : c, w ? fo : o); } });   // 兩片護耳蓋住耳朵，垂到下巴；裡面那邊是毛
+      fill([[14.4, 15], [12.6, 1.2, 32, 1], [51.4, 1.2, 49.6, 15]], (x, y) => x > 45 ? Q.s : Math.abs(Math.abs(x - 32) - 7 - y * .25) < .6 ? Q.s : x < 26 && y > 3 && y < 9 ? Q.l : c, o); fill([[12.4, 10.6], [32, 6.6, 51.6, 10.6], [52, 20], [32, 16.8, 12, 20]], fur, fo); }
     if (ht.k === 'hat3') { shade([[10, 19], [32, 14.4, 54, 19], [52, 22], [32, 18.8, 12, 22]]); fill([[17, 13], [18.4, 3.4, 24, 3], [40, 3], [45.6, 3.4, 47, 13]], (x, y) => x > 43 ? Q.s : y < 4 ? Q.l : x > 20 && x < 24 && y < 11 ? Q.l : c, o); fill([[15.4, 11.4], [32, 8.6, 48.6, 11.4], [53, 15, 55, 20.6], [55, 22.6], [52.6, 23.6], [46, 17.8, 32, 17.4], [18, 17.8, 11.4, 23.6], [9, 22.6], [9, 20.6], [11, 15, 15.4, 11.4]], (x, y) => { const a = (x - 32) / 22, t = y - (9.8 + a * a * 5.4); return t < 1 ? Q.d : Math.abs(t - 2.6) < .5 || Math.abs(t - 4.8) < .5 ? ((x | 0) % 3 ? Q.s : c) : x > 46 ? Q.s : t < 2.2 && x < 34 ? Q.l : c; }, o); if (hs === 'wolf') dot(13, 23, Q.s, o); }   // 狼尾：帽簷和翹起來的髮尾中間那一顆補起來
     if (ht.k === 'hat4') { shade([[12, 17], [32, 14.6, 42, 17], [40, 21], [24, 18.4, 12, 22]]); const plaid = (x, y) => { const a = (x + y * .3 | 0) % 6 === 0, b = (y | 0) % 5 === 1; return a && b ? Q.d : a || b ? Q.w : x > 47 ? Q.s : y < 6 && x < 30 ? Q.l : c; }; fill([[12.6, 15.6], [8.6, 7, 20, 3.6], [34, -.4, 48, 3.4], [56.6, 7, 53.4, 15], [51, 17.4, 49, 17], [32, 13, 12.6, 15.6]], plaid, o); fill([[29.6, .8], [33.8, .8], [33.8, 2.6], [29.6, 2.6]], () => Q.d, o); fill([[12, 15], [26, 11.6, 41, 14.4], [42.6, 16, 40, 17.4], [24, 15.4, 9.6, 21], [6.8, 19.4, 12, 15]], (x, y) => y < 15 - (x - 12) * .02 && x < 34 ? Q.l : y > 18 || x > 36 ? Q.d : Q.s, o); }
   }
@@ -983,9 +1015,11 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
   }
 
   function pixels(who, wear, o = {}) {
+    const gv = o.act !== 'sleep' && who.acc && who.acc.hand && who.acc.hand[0] === 'gv1' ? who.acc.hand[1] | 0 : -1;   // 連指手套：手直接換顏色，做動作的時候也戴著
     if (o.act && who.acc) who = actAcc(who, o.act);
-    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.socks ? 'sk' : '', o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.low ? 1 : 0, o.look ? 1 : 0, o.x || ''].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
+    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [gv < 0 ? '' : 'g' + gv, o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.socks ? 'sk' : '', o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.low ? 1 : 0, o.look ? 1 : 0, o.x || ''].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
     const C = (c => o.socks && !c.plush ? { ...c, boot: 0, bootc: null, shoe: { col: '#efe8da', sole: '#d3c8b6' } } : c)(noDup(W.C, who)), wh = who; who = underHat(C, who); const AC = C.plush ? [] : bodyAcc(who), front = dir < 2 || !!(C.plush && o.act === 'sleep'), flip = dir === 1 || dir === 2, cells = new Map(), key = (x, y) => y * 64 + x + 1000, skin = who.skin, K = skinOf(skin), plush = C.plush;
+    if (gv >= 0 && !plush) { C.hand = APAL.gv1[gv] || APAL.gv1[0]; C.mitt = 1; }
     const put = (x, y, part, c0, fx, ol) => { if (c0 === NONE) return; const c = c0 === SKINC ? skin : c0 === SKIND ? K.k : c0[0] === '~' ? veil(c0, skin) : c0; return cells.set(key(x + XO, y), { x: x + XO, y, part, c, fx: !!fx, ol }); }, get = (x, y) => cells.get(key(x + XO, y)), fd = v => flip ? -v : v;   // 身體用畫面座標；只有「朝哪邊」的東西（頭、腳尖、跨步）先翻
     let XO = 0;   // 坐著的時候：上半身往後（坐在椅面上）、小腿往前，中間大腿斜斜接起來
     const drop = sit ? LN - TH - SN - 1 : step % 2 ? 1 : 0, ty = y => y + drop, DUP = sit ? C.dup == null ? 2 : C.dup : 99, tv = v => v > DUP ? v - 1 : v, near = flip ? 0 : 1;   // drop：上半身往下幾顆；near：靠鏡頭的那隻腳
@@ -1029,11 +1063,13 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       drape(C.wrap);
       const own = () => { if (C.acc) C.acc({ front, sit, px: (x, y, c) => put(CX + x, ty(T0 + y) + (y > DUP ? 1 : 0), 'acc', c, 1), back: (x, y, c) => put(CX + fd(x + .5) - .5, ty(T0 + y) + (y > DUP ? 1 : 0), 'acc', c, 1), head: (x, y, c) => put(CX + fd(x), ty(y), 'acc', c, 1), cells, band: (L, f, ol) => L.forEach(c => { const y = c.y - ty(0), x = c.x - CX - XO; if ((c.part === 'hair' || c.part === 'face') && (y === 2 || y === 3) && Math.abs(x) < 6) { c.c = f(fd(x), y); c.ol = ol; } }), bare: y => cells.forEach((c, k) => { if (c.part === 'hair' && c.y < ty(y)) cells.delete(k); }) }); };   // 衣服自己帶的東西：px、back 從肩膀那排算起（back 會跟著朝向翻面），head 從頭頂算起
       // 身上的配件：正面畫在頭髮下面（下巴自然埋進圍巾），背面畫在頭髮上面（圍巾圍住頭髮、背包壓住頭髮）
-      const drawAcc = () => { const m = front ? 1 : -1, row = v => ty(T0) + v + (v > DUP ? 1 : 0), on = c => AC.some(a => a.k === c), k = front !== (on('bg2') || on('bg3')) ? 1 : 0, sw = step % 2 && (k !== near) === (step === 1) ? fd(-1) : 0, tot = Math.max(AN, Math.round(AN * (C.sleeve == null ? 1 : C.sleeve))), hx = CX + (k ? HW + 2 : -HW - 2) + sw, hy = ty(T0) + tot + 1, y0 = H - SN - TH;
+      const drawAcc = () => { const m = front ? 1 : -1, row = v => ty(T0) + v + (v > DUP ? 1 : 0), on = c => AC.some(a => a.k === c), k = front !== (on('bg2') || on('bg3') || on('bg6')) ? 1 : 0, sw = step % 2 && (k !== near) === (step === 1) ? fd(-1) : 0, tot = Math.max(AN, Math.round(AN * (C.sleeve == null ? 1 : C.sleeve))), hx = CX + (k ? HW + 2 : -HW - 2) + sw, hy = ty(T0) + tot + 1, y0 = H - SN - TH;
         const t = { front, sit, step, drop: H - hy, sway: (v, a) => step % 2 && v >= a ? m * fd(1) : 0,
           b: (x, v, c) => put(CX + m * x, row(v), 'acc', c), h: (x, y, c) => put(hx + (k ? x : -x), hy + y, 'acc', c), L: (x, y, c) => put(CX + fd(-2) + x, y0 + 1 + y, 'acc', c), K: (x, y, c) => put(CX + fd(-KN - 5) + x, H - 13 + y, 'acc', c),
           leg: (f, o = 0) => { for (let i = 0; i < TH + SN; i++) for (let x = 0; x < 2; x++) { const d = Math.round(fd(KN) * -Math.min(i, TH) / TH), c = f(i, x); put(CX + 1 + o + x + d, y0 - 1 + i + (near ? 1 : 0), 'acc', c); } } };   // 背托特包的時候，手上的東西換另一隻手拿
-        if (sit && on('bg4')) t.L2 = (x, y, c) => { const X = CX + fd(o.bagLow ? 5 : 8) + x, Y = (o.bagLow ? H - 1 : y0 + 1) + y; if (!get(X, Y)) put(X, Y, 'acc', c); };   // 坐著又拿塑膠袋：塑膠袋抱腿上，包包放身旁，從身體後面露出來；bagLow 改放腳邊的地上
+        t.mitt = (c, d, w) => [0, 1].forEach(q => { const L = [...cells.values()].filter(e => e.part === 'hand' + q), A = L.length ? L : sit ? [] : [...cells.values()].filter(e => e.part === 'arm' + q); if (!A.length) return; const X = A.map(e => e.x - XO), Y = A.map(e => e.y), out = q ? 1 : -1, y0 = L.length ? Math.min(...Y) : Math.max(...Y) + 1, y1 = L.length ? Math.max(...Y) : y0 + 1, low = L.length ? X : A.filter(e => e.y === y0 - 1).map(e => e.x - XO), a = Math.min(...low), b = Math.max(...low);
+          for (let y = y0 - 1; y <= y1 + (sit ? 0 : 1); y++) for (let x = a - (q ? 0 : 1); x <= b + (q ? 1 : 0); x++) { if (y > y1 && x === (q ? b + 1 : a - 1)) continue; if (sit && y < y0 && !get(x, y)) continue; put(x, y, 'acc', y < y0 ? w : y > y1 || y === y1 && sit ? d : c); } });   // 連指手套：跟著真的手的位置，走路會跟著擺
+        if (sit && (on('bg4') || on('yam1'))) t.L2 = (x, y, c) => { const X = CX + fd(o.bagLow ? 5 : 8) + x, Y = (o.bagLow ? H - 1 : y0 + 1) + y; if (!get(X, Y)) put(X, Y, 'acc', c); };   // 坐著又拿塑膠袋：塑膠袋抱腿上，包包放身旁，從身體後面露出來；bagLow 改放腳邊的地上
         (front ? ['bag', 'neck', 'hand'] : ['neck', 'bag', 'hand']).forEach(s => AC.filter(a => a.slot === s).forEach(a => a.draw(a.slot === 'bag' && t.L2 ? { ...t, L: t.L2 } : t))); };
       const low = C.accLow && AC.length;   // 腰上的結、背後的蝴蝶結：戴了配件就先畫，配件蓋在上面
       if (front) { if (low) own(); drawAcc(); }
@@ -1061,7 +1097,8 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       if (C.deco) C.deco(deck);
     }
 
-    if (wh.acc) dressRoom(who, front, flip, plush, C.cap || C.straw || C.headTie, { px: (x, y, c, ol) => put(CX + x, ty(y), 'acc', c, 1, ol), tint: (x, y, c, ol) => { const q = get(CX + x, ty(y)); if (q && q.part === 'hair') { q.c = c; if (ol) q.ol = ol; } }, bare: y => cells.forEach((c, k) => { if (c.part === 'hair' && c.y < ty(y)) cells.delete(k); }) });   // 頭上的配件
+    if (wh.acc) dressRoom(who, front, flip, plush, C.cap || C.straw || C.headTie, { px: (x, y, c, ol) => put(CX + x, ty(y), 'acc', c, 1, ol), tint: (x, y, c, ol) => { const q = get(CX + x, ty(y)); if (q && q.part === 'hair') { q.c = c; if (ol) q.ol = ol; } }, bare: y => cells.forEach((c, k) => { if (c.part === 'hair' && c.y < ty(y)) cells.delete(k); }),
+      rim: (a, b, c, ol) => { const has = (x, y) => { const q = cells.get(key(x, y)); return q && y >= ty(a) && (q.part === 'hair' || q.part === 'face'); }, L = [...cells.values()].filter(q => q.part === 'hair' && q.y >= ty(a) && q.y < ty(b) && (!has(q.x, q.y - 1) || !has(q.x - 1, q.y) || !has(q.x + 1, q.y))); L.forEach(q => { q.c = c; q.ol = ol; }); } });   // 頭上的配件
 
     // ---- 打光：每一塊的左邊、上緣亮一階，右邊、下緣暗一階（光從左上來）；描邊用旁邊那顆的深色 ----
     XO = 0;

@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：0174552d6a（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '0174552d6a';
+// 版本：3a086cddaf（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = '3a086cddaf';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -998,6 +998,7 @@ var XIAODAO_RULES_VER = '0174552d6a';
     su1: 9000, su2: 7000, su3: 22000, su4: 9000, su5: 20000, su6: 8000, su7: 8000, su8: 7000, su9: 9000, su10: 22000,
     // 秋冬（2026-12-26，另外一個開關 WINTER_OPEN）
     aw1: 24000, aw2: 8000, aw3: 21000, aw7: 23000, aw9: 8000, aw10: 25000, aw4: 26000, aw5: 9000, aw6: 9000, aw8: 28000, aw11: 7000, aw12: 9000,
+    sc4: 3200, bg6: 4200, gv1: 500, yam1: 300, hat7: 700, hat8: 2800,   // 秋冬配件
     // 新年 4 套
     ny1: 38000, ny2: 26800, ny3: 9800, ny4: 4800,
     // 配件 25 樣：脖子、包包、手上／帽子、髮飾、眼鏡、耳環（頭上 16 樣使用者 2026-12-24 定案，其他是建議價）
@@ -1105,6 +1106,13 @@ var XIAODAO_RULES_VER = '0174552d6a';
     ear2: { slot: 'ear', name: '珍珠耳環', tier: '高級', note: '長輩看到會點頭', colors: [{ n: '白', sw: '#f6efe4' }, { n: '粉', sw: '#efc3c4' }, { n: '黑珍珠', sw: '#5f6276' }] },
     ear3: { slot: 'ear', name: '垂墜耳環', tier: '高級', note: '晃得比心情還厲害', colors: [{ n: '金配綠', sw: '#3f8a6a' }, { n: '銀配藍', sw: '#4a78c0' }, { n: '金配酒紅', sw: '#a83a4c' }] },
     ear4: { slot: 'ear', name: '鑽石耳釘', tier: '豪華', note: '鑽石看得到，存款看不到了', colors: [{ n: '白鑽', sw: '#dff0fa' }, { n: '黃鑽', sw: '#f6dc7a' }] },
+    // 秋冬（2026-12-26，先存著）：winter 還沒開放，跟秋冬衣服同一個開關（WINTER_ON、WINTER_OPEN）
+    sc4: { slot: 'neck', name: '毛領圍脖', tier: '高級', winter: 1, note: '靠近一點講話，會吃到毛', colors: [{ n: '奶白', sw: '#f4efe4' }, { n: '酒紅', sw: '#8a2f3c' }, { n: '霧藍', sw: '#b7c6de' }] },
+    bg6: { slot: 'bag', name: '毛毛球包', tier: '高級', winter: 1, note: '裝得下鑰匙。摸的人比裝的東西多', colors: [{ n: '奶白', sw: '#f4efe4' }, { n: '朱紅', sw: '#c23a34' }, { n: '松綠', sw: '#3f7a68' }] },
+    gv1: { slot: 'hand', name: '連指手套', tier: '平價', winter: 1, note: '戴上去就不能滑手機，所以只戴了五分鐘', colors: [{ n: '朱紅', sw: '#c23a34' }, { n: '松綠', sw: '#3f7a68' }, { n: '芥末黃', sw: '#e0a03c' }] },
+    yam1: { slot: 'hand', name: '一袋烤地瓜', tier: '平價', winter: 1, note: '買兩條送一條。回到家剩一條', colors: [{ n: '牛皮紙袋', sw: '#b98a55' }, { n: '白紙袋', sw: '#e9e2d0' }, { n: '報紙袋', sw: '#8f96a4' }] },
+    hat7: { slot: 'hat', name: '毛球耳罩', tier: '平價', winter: 1, note: '別人叫我都聽不到，很好', colors: [{ n: '奶白', sw: '#f4efe4' }, { n: '莓紅', sw: '#c23a4a' }, { n: '霧藍', sw: '#7f9ab8' }] },
+    hat8: { slot: 'hat', name: '護耳毛帽', tier: '高級', winter: 1, note: '兩邊放下來，會議內容就小聲一點', colors: [{ n: '棕', sw: '#6a3f2a' }, { n: '炭灰', sw: '#474b58' }, { n: '酒紅', sw: '#7e2c3a' }] },
   };
   const ACC_KEYS = Object.keys(ACC); ACC_KEYS.forEach(k => { ACC[k].price = MIRROR_PRICE[k]; if (ACC[k].winter) ACC[k].closed = 1; });   // 秋冬的（winter: 1）一開始是關的，網頁 WINTER_ON、後端 winterAllowed 才打開；買過的照常戴、照常賣
   // 每件衣服穿在哪裡：上身、下身、整套（沒寫到的都是上身）

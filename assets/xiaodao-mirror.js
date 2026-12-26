@@ -77,7 +77,7 @@
   const cell = (cls, on, im, t, sub, at) => `<button type="button" class="cell ${cls}${on ? ' on' : ''}" aria-pressed="${!!on}" ${at}><div class="im">${im}</div><span>${t}</span>${sub || ''}</button>`;
   // 折行（文組妹妹 2026-12-24）：句子放不下時只在逗號、句號、頓號後面換行，字裡的 | 是「放不下就先從這裡換」；衣服名字的斷點寫在 CUT（有「配」的從「配」前面斷），切開還是放不下就照原本的
   const box1 = t => `<span class="sg">${t}</span>`, seg = t => '<span>' + t.split('|').map(q => box1((q.match(/[^，。、]+[，。、]*/g) || [q]).map(box1).join(''))).join('') + '</span>';
-  const CUT = new Map(['工作服|綁在腰上', '二十七號|球衣', '麋鹿|連身睡衣', '阿嬤牌|衛生衣', '茱莉鴨|布偶裝', '浣熊大王|布偶裝', '青江菜船長|布偶裝', '坐洗部的狗|布偶裝', '練習生|大學 T', '寬到飛起來的|牛仔外套', '機場|毛衣開衫', '機場毛衣開衫・|牛仔褲版', '皮衣|短褲長靴', '音樂祭|牛仔裝', '緞面襯衫|開三顆釦', '樓頂練習室|團服', '單袖|亮片短裙', '流蘇|亮片短洋裝', '露背|掛脖洋裝', '衝浪短褲|披毛巾', '尾牙主持人|西裝', '絲絨|晚宴外套', '阿嬤的|超長圍巾', '一字領|荷葉邊洋裝', '交叉領|開衩長洋裝'].map(t => [t.replace('|', ''), t.indexOf('|')]));
+  const CUT = new Map(['工作服|綁在腰上', '二十七號|球衣', '麋鹿|連身睡衣', '阿嬤牌|衛生衣', '茱莉鴨|布偶裝', '浣熊大王|布偶裝', '青江菜船長|布偶裝', '坐洗部的狗|布偶裝', '練習生|大學 T', '寬到飛起來的|牛仔外套', '機場|毛衣開衫', '機場毛衣開衫・|牛仔褲版', '皮衣|短褲長靴', '音樂祭|牛仔裝', '緞面襯衫|開三顆釦', '樓頂練習室|團服', '單袖|亮片短裙', '流蘇|亮片短洋裝', '露背|掛脖洋裝', '衝浪短褲|披毛巾', '尾牙主持人|西裝', '絲絨|晚宴外套', '阿嬤的|超長圍巾', '一字領|荷葉邊洋裝', '交叉領|開衩長洋裝', '大毛領|飛行外套', '毛滾邊麂皮|外套配喇叭褲', '露背羅紋|針織洋裝', '西裝外套|當洋裝穿', '絲絨深 V |連身褲'].map(t => [t.replace('|', ''), t.indexOf('|')]));
   const brk = n => { const i = CUT.get(n) || n.indexOf('配'), w = Math.floor((Math.min(innerWidth, 560) - 42) / 48), a = n.slice(0, i).replace(/・$/, ''); return i > 0 && n.length > w && a.length <= w && n.length - i <= w ? `<i>${a}</i><i>${n.slice(i)}</i>` : n; };
   const tile = (k, c, sub, on, slot, cls = '') => cell(cls, on, (on ? `<i class="wear">${!k || own([k, c]) ? '穿著' : '試穿'}</i>` : '') + C(fig(dressed(), k ? put(cur(), k, c) : half()), 2, slot), k ? brk(name(k)) : '家裡那套', sub ? `<small>${sub}</small>` : '', `data-k="${k}" data-kc="${c}"`);
   function mine() { const L = S().items.filter(t => X.CLOTH[t.key] && t.qty > 0 && drawn(t.key)), had = new Set(), out = []; L.forEach(t => { const id = t.key + '.' + t.c; if (!had.has(id)) { had.add(id); out.push([t.key, t.c]); } });   // 衣櫃、倉庫都算；一模一樣的只列一次
@@ -101,11 +101,13 @@
   const OWNCAP = ['fit5', 'fit9'], OWNTIE = ['man5'], setK = () => (cur().set || [])[0], ownCap = () => OWNCAP.includes(setK()), ownTie = () => OWNTIE.includes(setK()), ownHat = () => ownCap() || ownTie(), wrapped = () => { const s = cur().set; return !!s && (/^plush/.test(s[0]) || s[0] === 'xmasc3'); };   // 衣服自己附帽子的、附毛巾的（毛巾也能拿下來，但丸子頭不用放低）；整個人包住的（布偶裝、麋鹿睡衣）
   const accArt = k => (A.ACC || {})[k] || (A.BODY_ACC || {})[k], accOn = () => X.ACC_KEYS.some(accArt), accCol = k => { const v = curA()[X.ACC[k].slot]; if (v && v[0] === k) return v[1]; return Math.max(0, X.ACC[k].colors.findIndex((q, i) => X.hasAcc(S(), k, i))); };
   function accTip(k) {   // 買之前先講：回 [字, 要不要「換頭髮」]
-    const p = X.ACC[k].slot, m = me(), hat = curA().hat, cap = hat && hat[0] !== 'off', bust = (accArt(k) || {}).bustOnly, hs = (cap || !hat && ownCap()) && m.hs === 'bun' ? 'lowbun' : m.hs, ears = A.earsOf ? A.earsOf(hs) : 2;
+    const p = X.ACC[k].slot, m = me(), hat = curA().hat, cap = hat && hat[0] !== 'off', bust = (accArt(k) || {}).bustOnly, muff = cap && hat[0] === 'hat7', hid = cap && /^hat[78]$/.test(hat[0]), hs = (cap && !muff || !hat && ownCap()) && m.hs === 'bun' ? 'lowbun' : m.hs, ears = A.earsOf ? A.earsOf(hs) : 2;
     if (wrapped() && p !== 'glass') return ['這件把整個人包住了，戴了也看不到'];
+    if (p === 'ear' && hid) return [muff ? '耳罩把耳朵蓋住了，耳環看不到。|耳罩先拿下來' : '帽子把耳朵蓋住了，耳環看不到。|帽子先拿下來']; if (p === 'pin' && muff) return ['戴著耳罩，髮飾看不到。|耳罩先拿下來'];   // 秋冬（2026-12-26）
     if (p === 'ear' && !ears) return ['現在的頭髮蓋住耳朵，戴了看不到。|換髮型免費，先換再買', 1]; if (p === 'ear' && ears === 1) return [bust ? '這個髮型只看得到一邊，還要照鏡子才看得到。|買來自己開心的' : '這個髮型只看得到一邊。另一邊也有戴'];
     if (k === 'pin2' && hs === 'fade') return ['頭髮太短，夾不住']; if (p === 'pin' && !hat && ownTie()) return ['頭上綁著毛巾，髮飾看不到。毛巾先拿下來']; if (p === 'pin' && (cap || !hat && ownCap())) return ['戴著帽子，髮飾看不到。帽子先拿下來'];
-    if (p === 'hat' && m.hs === 'bun') return ['戴帽子的時候，丸子會放低盤到後面']; if (p === 'hat' && ownTie()) return ['這件衣服本來就綁一條毛巾，會換成你選的這頂']; if (p === 'hat' && ownCap()) return ['這件衣服本來就附一頂帽子，會換成你選的這頂'];
+    if (p === 'hat' && m.hs === 'bun' && k !== 'hat7') return ['戴帽子的時候，丸子會放低盤到後面']; if (p === 'hat' && ownTie()) return ['這件衣服本來就綁一條毛巾，會換成你選的這頂']; if (p === 'hat' && ownCap()) return ['這件衣服本來就附一頂帽子，會換成你選的這頂'];
+    if (/^hat[78]$/.test(k) && curA().ear && ears) return ['耳朵會被蓋住，耳環就看不到了'];
     return [bust ? '照鏡子才看得到，在房間裡看不出來。|買來自己開心的' : ''];
   }
   function drawAcc() {

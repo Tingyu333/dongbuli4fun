@@ -58,7 +58,7 @@
   const ACT = {
     // 比 YA：靠鏡頭的手舉到臉旁邊、兩根手指
     ya: G => { one(G, G.near, v2('4,1,0,1 5,2,0,1 6,2,0,1 7,1,1,0 7,0,1,0 7,-1,1,0 7,-2,1,0'), G.plush ? v2('7,-4') : [], [9, -3]); if (G.plush) return; const o = G.K.o;   // 兩根手指中間要空得出來，描邊自己畫
-      ['ok.ko', 'ok.ko', 'oksko', 'ossso', '.osk.', '..ok.'].forEach((t, v) => [...t].forEach((c, u) => { if (c !== '.') G.glow(u + 5, v - 8, c === 'o' ? o : c === 'k' ? G.K.k : G.C.hand || G.K.b); })); },
+      ['ok.ko', 'ok.ko', 'oksko', 'ossso', '.osk.', '..ok.'].forEach((t, v) => [...t].forEach((c, u) => { if (c !== '.') G.glow(u + 5, v - 8, c === 'o' ? o : c === 'k' ? G.C.mitt ? G.sh(G.HANDC, -.16) : G.K.k : G.C.hand || G.K.b); })); },
     // 放輕鬆：褲子手插口袋；裙子、洋裝沒有口袋，手放背後
     pocket: G => { if (G.C.skirt && !G.C.coat && !G.plush) { both(G, BEHIND, []); return; } both(G, POCKET, [], [6, 8]); if (!G.plush) [-1, 1].forEach(m => [2, 3].forEach(d => { const e = G.at(G.X(d * m), G.Y(8)); if (e && !/^(arm|hand)/.test(e.part)) e.c = G.sh(e.c, -.3); })); },
     // 雙手舉過頭，圍成一顆大愛心（手放在胸口縮小像衣服敞開，所以舉高）

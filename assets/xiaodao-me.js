@@ -125,7 +125,7 @@
   const RICH = 20000, HAT = ['fit5', 'fit9', 'xmasc3'];   // 自己帶帽子的衣服：鴨舌帽、草帽、麋鹿連身睡衣
   const wearKeys = wear => { const w = Array.isArray(wear) ? { set: wear } : wear || {}; return ['set', 'up', 'low'].map(k => w[k] && w[k][0]).filter(Boolean); };
   const rich = wear => wearKeys(wear).some(k => { const C = X.CLOTH || {}, f = C[k] || C[k.replace(/[bf]$/, '')]; return f && f.price >= RICH; });
-  const hatted = (who, wear) => { const h = who && who.acc && who.acc.hat, off = h && h[0] === 'off'; return !!(h && !off) || wearKeys(wear).some(k => (!off && HAT.includes(k)) || /^plush/.test(k)); };   // ['off']＝把衣服附的帽子拿下來了
+  const hatted = (who, wear) => { const h = who && who.acc && who.acc.hat, off = h && h[0] === 'off'; return !!(h && !off && h[0] !== 'hat7') || wearKeys(wear).some(k => (!off && HAT.includes(k)) || /^plush/.test(k)); };   // ['off']＝把衣服附的帽子拿下來了
   const linesOf = (k, env = {}) => { const p = cnyOf(env.cny), L = lines0(k, env), C = p && (env.guest ? CNY[k] : k === 'wave' || k === 'guest' ? CNY.own : null); return C ? C[p].filter(t => env.cny !== 4 || !t.startsWith('過年不能掃地')).concat(L) : L; };   // 過年檔期：應景的先講，再輪平常的
   const lines0 = (k, env = {}) => env.guest ? GUEST[k] : k !== 'wave' ? SAY[k] : SAY.wave.filter((_, i) => !(i === 1 && hatted(env.who, env.wear)) && !(i === 4 && !rich(env.wear)));
   // 講哪一句：照順序輪流，不會連講兩次一樣的
