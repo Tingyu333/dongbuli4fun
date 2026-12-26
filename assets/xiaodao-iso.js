@@ -1728,8 +1728,8 @@
   }
   const hmMemo = new Map();
   function hmScene(k, c, P, fr = 0) {   // 整件畫成一張表：'x,y' → [x, y, 顏色, 晚上亮嗎, 細線不描外框嗎]，座標是跟 P(0, 0, 0) 的差
-    const O = P(0, 0, 0), U = P(1, 0, 0), V = P(0, 1, 0), su = U[1] > O[1], sv = V[1] > O[1], id = [k, c, fr, U[0] > O[0] ? 1 : 0, su ? 1 : 0, O[0] % 1, O[1] % 1].join(); let m = hmMemo.get(id); if (m) return m;
-    m = new Map(); const ox = Math.floor(O[0]), oy = Math.floor(O[1]), Q = (u, v, z = 0) => { const p = P(u, v, z); return [p[0] - ox, p[1] - oy]; }, put = (x, y, col, lit, thin) => m.set(x + ',' + y, [x, y, col, lit, thin]), list = HM[k](X.FURN[k].colors[c].sw, c, fr, { su, sv }), e = 1e-6;
+    const O = P(0, 0, 0), U = P(1, 0, 0), V = P(0, 1, 0), su = U[1] > O[1], sv = V[1] > O[1], id = [k, c, fr, U[0] > O[0] ? 1 : 0, su ? 1 : 0, O[0] % 1, O[1] % 1].join() + (POWER_OFF ? '-' : ''); let m = hmMemo.get(id); if (m) return m;
+    m = new Map(); const ox = Math.floor(O[0]), oy = Math.floor(O[1]), Q = (u, v, z = 0) => { const p = P(u, v, z); return [p[0] - ox, p[1] - oy]; }, put = (x, y, col, lit, thin) => m.set(x + ',' + y, [x, y, POWER_OFF && lit ? lit === 2 ? '#262c3a' : lerpC(col, '#4a4f56', .65) : col, lit, thin]), list = HM[k](X.FURN[k].colors[c].sw, c, fr, { su, sv }), e = 1e-6;
     const behind = (a, b) => { const A = a.bb, B = b.bb; if (A[5] <= B[4] + e) return true; if (B[5] <= A[4] + e) return false; if (A[2] <= B[0] + e) return su; if (B[2] <= A[0] + e) return !su; if (A[3] <= B[1] + e) return sv; if (B[3] <= A[1] + e) return !sv; return false; };   // a 先畫（在 b 下面或後面）；先看高度，才不會一圈互相等
     while (list.length) { let i = list.findIndex((a, n) => list.every((b, q) => q === n || !behind(b, a) || behind(a, b))); if (i < 0) i = 0; const s = list.splice(i, 1)[0]; if (s.dr) s.dr(put, Q, sv, su); else hmBox(put, Q, s.bb, s.cl, s.dk); }
     hmMemo.set(id, m); if (hmMemo.size > 600) hmMemo.delete(hmMemo.keys().next().value); return m;
@@ -1980,7 +1980,7 @@
       { bb: [.08, .14, 1.32, .88, 2, 16], cl: hmShell(sw, 15, 14, (f, a, j) => { if (f === '+v' && a > 0 && a < 14) { if (j > 7 && j < 12) return j === 9 && a % 3 === 2 ? '#e8ecec' : j === 11 && a % 2 && a < 7 ? '*#49c98a' : '#3f444a'; if (j > 1 && j < 7) return a > 8 ? (j % 2 && a % 2 ? '#e8ecec' : '#3f444a') : a > 1 && a < 7 && j === 4 ? '*#ff6a5a' : '#4d545b'; } if (f === '-v' && j > 3 && j < 11 && a > 2 && a < 12 && j % 2) return dk; }) },
       ...[[.14, .2], [1.18, .2], [.14, .76], [1.18, .76]].map(([u, v]) => ({ bb: [u, v, u + .1, v + .1, 0, 2], cl: () => '#3f4448' })),
       { bb: [.6, .4, .8, .5, 16, 18], cl: () => '#3f4448' },
-      { bb: [.12, .36, 1.28, .5, 18, 33], cl: (f, a, j) => { const n = 14; if (f !== '+v') return f === 't' ? '#6d747a' : '#4a5056'; if (a === 0 || a === n - 1 || j === 0 || j === 14) return '#4a5056'; if (j === 4 || j === 2) { const ln = j === 4 ? 0 : 10, w = a > 1 && a < n - 2 && (a + (j >> 1)) % 4 !== 0; if (w) return (a - 2) + ln < fr * 3 ? '*#ffd94a' : '*#ffffff'; } if (j > 5) { const e = Math.hypot(a - 9.5, j - 11); return e < 1.7 ? '#ffe9b0' : j < 8 ? '#3f6ea8' : j < 9 + Math.sin(a * .8) ? '#5a7fb8' : '#e08a9a'; } return '#34598c'; } },
+      { bb: [.12, .36, 1.28, .5, 18, 33], cl: (f, a, j) => { const n = 14; if (f !== '+v') return f === 't' ? '#6d747a' : '#4a5056'; if (a === 0 || a === n - 1 || j === 0 || j === 14) return '#4a5056'; if (POWER_OFF) return a - j > -4 && a - j < -1 ? '#38445a' : '#262c3a'; if (j === 4 || j === 2) { const ln = j === 4 ? 0 : 10, w = a > 1 && a < n - 2 && (a + (j >> 1)) % 4 !== 0; if (w) return (a - 2) + ln < fr * 3 ? '*#ffd94a' : '*#ffffff'; } if (j > 5) { const e = Math.hypot(a - 9.5, j - 11); return e < 1.7 ? '#ffe9b0' : j < 8 ? '#3f6ea8' : j < 9 + Math.sin(a * .8) ? '#5a7fb8' : '#e08a9a'; } return '#34598c'; } },
       { bb: [.2, .62, .5, .8, 16, 18], dr: (put, P) => { const [x, y] = P(.4, .7, 16).map(Math.round); for (const [o, q] of [[0, '#c3c8c9'], [4, '#d8b05c']]) { [[-3, 0], [-2, 0], [-1, -1], [0, -1]].forEach(([a, b]) => put(x + a + o, y + b + (o >> 1), '#3f4448')); [[1, -2], [2, -2], [1, -3], [2, -3], [1, -1]].forEach(([a, b]) => put(x + a + o, y + b + (o >> 1), q)); } } },
       { bb: [1.42, .2, 1.94, .82, 0, 21], cl: hmShell(sw, 6, 21, (f, a, j) => { if (f !== '+v') return; const e = z => Math.hypot(a - 2.5, j - z); if (e(6) < 2.8) return e(6) < 1.1 ? '#c3c8c9' : '#3f4448'; if (e(14) < 1.9) return e(14) < .9 ? '#c3c8c9' : '#3f4448'; if (j === 18 && a === 2) return lt; }) },
       { bb: [1.4, .22, 1.96, .8, 21, 24], cl: (f, a, j) => f === 't' ? (j === 3 ? '#b9ab95' : a === 0 || a === 6 ? '#e6dcc6' : j % 2 ? '#fffaf0' : '#cfc3ae') : j % 2 ? '#fffaf0' : '#d3c7b2' }]; },
@@ -4626,8 +4626,8 @@
         const cone = (x, a, top, al) => { x.save(); x.fillStyle = '#9cd8ff'; for (let k = 0; k < 30; k++) { const hw = 11 + k * .3; x.globalAlpha = al * (1 - k / 32); x.fillRect(Math.round(a - hw), top - k, Math.round(hw * 2) + 1, 1); } x.restore(); };   // 光錐（第三版）：下窄上寬、越往上越淡
         parts.push({ t: 'fn', u0: .05, v0: .05, u1: 1.95, v1: 1.95, z0: 0, z1: 40, u: 1, v: 1, z: 0, hit: hitR(.05, .05, 1.95, 1.95, 38), draw: (x, a, b2) => { at = [a, b2]; const by = b2 - 1;
           tube(x, a, by, 19, 9.5, 2, pal); fe(x, a, by - 2, 19, 9.5, pal[0]); tube(x, a, by - 2, 17, 8.5, 7, pal); band(x, a, by - 2, 17, 8.5, 6, 1, [sh(pal[0], .1), pal[0], pal[1]]); fe(x, a, by - 9, 17, 8.5, pal[0]);
-          fe(x, a, by - 9, 12, 6, '#4a9ad8'); fe(x, a, by - 9, 11, 5.2, C.a === '霧黑' ? '#262a30' : '#3a4048'); fe(x, a, by - 9.6, 7, 2.6, C.a === '霧黑' ? '#30353a' : '#4a525a');
-          cone(x, a, by - 9, .2); holoDuck(x, a, by - 13, false); },
+          fe(x, a, by - 9, 12, 6, POWER_OFF ? '#5a6a78' : '#4a9ad8'); fe(x, a, by - 9, 11, 5.2, C.a === '霧黑' ? '#262a30' : '#3a4048'); fe(x, a, by - 9.6, 7, 2.6, C.a === '霧黑' ? '#30353a' : '#4a525a');
+          if (!POWER_OFF) { cone(x, a, by - 9, .2); holoDuck(x, a, by - 13, false); } },
           glow: x => { if (!at) return; const [a, b2] = at, by = b2 - 1; hwGlow(x, a, by - 9, 12, '90,170,255', .45); fe(x, a, by - 9, 12, 6, '#7fd0ff'); fe(x, a, by - 9, 11, 5.2, '#262a30'); cone(x, a, by - 9, .28); holoDuck(x, a, by - 13, true); } });
         L(1, 1, 10, 'screen'); break;
       }
@@ -7190,6 +7190,7 @@
   // 茶室的榻榻米：八疊、祝儀敷き（四個角不會碰在同一點），每疊 2 × 4 格，長邊有布邊（疊緣）
   const TATAMI = X.TATAMI_TEA || X.TATAMI;   // 鋪法在規則裡（2026-12-18 茶室放大成 12×10，十四疊（床之間底下那一疊是床之間和「床前的板」，2026-12-18 審稿）：點前畳 [10, 2, 2, 4]、炉畳 [8, 4, 2, 4]），平面圖也用同一份
   // 捌・影音室的布幕：跟著階梯座位，正對座位、寬到座位兩邊各縮半格（座位 9 格 → 布幕 8 格，北牆一半），高 3～43
+  let POWER_OFF = false;   // 停電的晚上（2026-12-26）：電梯的樓層數字、螢幕、全息投影不亮（render 的 opt.out）
   let FAN_OFF = false;   // 竹床有人睡：不畫扇子（2026-12-24）
   let SLEEPERS = null;   // 這次畫的房間裡，床上睡著誰（render 的 opt.sleepers）
   const cinemaScreen = r => { const b = (r.block || []).find(q => q[4] === 'seats') || [3, 6, 4, 5]; return { a0: b[0] + .5, a1: b[0] + b[2] - .5, z0: 3, z1: 43 }; };
@@ -7333,7 +7334,7 @@
         const DL = bx + .35, DM = bx + bw / 2, DR = I1 - .5, F = (a0, a1, z0, z1, c) => rect(onY(J1), a0, a1, z0, z1, c), dot = (a, z, c, w = 1, h = 1) => { const [u, v] = onY(J1)(a, z); PQ(u, v, c, w, h); };
         const LT = { F, dot, DL, DM, DR, bx, by, bw, I1, J1, H, x, iso, onY, P: PQ, night, box, fl, poly: (pts, c) => q(pts.map(([a, z]) => onY(J1)(a, z)), c),
           ring: (a, z, r0, r1, c0, c1) => { const [u, v] = onY(J1)(a, z); for (let dy = -Math.ceil(r0); dy <= r0; dy++) for (let dx = -Math.ceil(r0); dx <= r0; dx++) { const d = Math.hypot(dx, dy); if (d > r0) continue; if (d <= r1) { if (c1) PQ(u + dx, v + dy, c1); } else PQ(u + dx, v + dy, c0); } },
-          glyph: (a, z, col) => { const [u, v] = onY(J1)(a, z), G = GLYPH[fl] || GLYPH[1]; G.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch === '#') PQ(u - 1 + xx, v - 2 + yy, col); })); },
+          glyph: (a, z, col) => { if (POWER_OFF && lum(col) > 100) col = '#4b4f52'; const [u, v] = onY(J1)(a, z), G = GLYPH[fl] || GLYPH[1]; G.forEach((row, yy) => [...row].forEach((ch, xx) => { if (ch === '#') PQ(u - 1 + xx, v - 2 + yy, col); })); },
           txt: lit => { const [u, v] = onY(J1)(DM - .05, 38.2), g = LT.x; g.save(); g.fillStyle = lit ? '#5a3a1a' : '#3a2a1c'; g.font = '600 6px "Noto Serif TC", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(SX.kanji[fl] || fl, u, v); g.restore(); },
           dial: lit => { const [u, v] = onY(J1)(DM - .05, 36), R0 = 5.5; for (let dy = -R0; dy <= 0; dy++) for (let dx = -R0; dx <= R0; dx++) { const d = Math.hypot(dx, dy); if (d > R0) continue; PQ(u + dx, v + dy, d > R0 - 1.2 ? '#6b6457' : lit ? '#fff4d6' : '#efe6cf'); }
             PQ(u - R0, v + 1, '#6b6457', R0 * 2 + 1, 1); const k = { 1: 0, 2: 1, 3: 2, R: 3 }[fl] || 0, an = Math.PI * (1 - (k + .5) / 4); for (let t = 0; t < 4; t++) PQ(u + Math.cos(Math.PI * (1 - (t + .5) / 4)) * (R0 - 1.6), v - Math.sin(Math.PI * (1 - (t + .5) / 4)) * (R0 - 1.6), '#8a7a5a');
@@ -7900,7 +7901,7 @@
   let TANK_MODE = null;
   function render(s, fi, rid, opt = {}) {
     SLEEPERS = opt.sleepers || null; STAMP_LIST = opt.stamps || null;
-    if (!opt._tm) { const prev = TANK_MODE; TANK_MODE = opt.koi === 'mask' ? 'mask' : opt.koi === 'anim' ? 'empty' : null; try { return render(s, fi, rid, Object.assign({}, opt, { _tm: 1 })); } finally { TANK_MODE = prev; } }
+    if (!opt._tm) { const prev = TANK_MODE; TANK_MODE = opt.koi === 'mask' ? 'mask' : opt.koi === 'anim' ? 'empty' : null; POWER_OFF = !!opt.out; try { return render(s, fi, rid, Object.assign({}, opt, { _tm: 1 })); } finally { TANK_MODE = prev; POWER_OFF = false; } }
     const R = roomInfo(s, fi, rid); if (!R) return null;
     MX.lit.length = 0;
     const { r, OX, OY, W, H } = R, OFF = !!opt.out, /* 停電的晚上（2026-12-26）：燈全關、窗簾拉上，暗的部分由 xiaodao-blackout.js 調 */ night = OFF ? false : r.b1 ? !!r.cinema : !!opt.night, /* 捌：地下室不分白天晚上（一直開著燈），影音室一直是放映中的暗燈 */
