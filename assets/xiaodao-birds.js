@@ -1,5 +1,5 @@
 // 我的小島：迷路的候鳥（2026-12-26，開關 BIRDS_ON）。每年 10/25～11/28，五週，大家同一天看到同一集。家門口的院子，用到才載
-//   鳥是自己設計的：圓圓一顆、奶油色肚子、尾巴翹高高，頭上一撮毛捲成問號。純畫面：不進存檔、不送後端、不碰錢
+//   鳥是自己設計的：圓圓一顆、奶油色肚子、尾巴翹高高，頭上兩三根往後翹的呆毛。純畫面：不進存檔、不送後端、不碰錢
 (function (root) {
   'use strict';
   const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), memoM = new Map(), mix = (a, b, t) => { const id = a + b + t; let v = memoM.get(id); if (!v) { const p = hex(a), q = hex(b); memoM.set(id, v = '#' + p.map((w, i) => Math.round(w + (q[i] - w) * t).toString(16).padStart(2, '0')).join('')); } return v; }, sh = (c, d) => mix(c, d > 0 ? '#ffffff' : '#241a2c', Math.abs(d));
@@ -16,33 +16,36 @@
     return { P, R, ell, line, ink, on, has, list: () => [...m.values()] }; }
 
   // ---------- 鳥 ----------
-  const COL = [{ b: '#e98a4b', n: '柿子' }, { b: '#8bb05a', n: '毛豆' }, { b: '#6a9cc6', n: '牛仔褲' }, { b: '#b07cb4', n: '芋頭' }], CREAM = '#fdf3dc', BEAK = '#f7c948', LEG = '#d9785a', INK = '#3a2a30';
-  const legs = (q, a = 0, b = 0) => { [[-4, a], [2, b]].forEach(([x, u]) => { q.R(x, -4, 1, 4 - u, LEG); q.R(x - 1, -u, 3, 1, LEG); }); };
-  const curl = (q, x, y, c) => [[-2, -4], [-1, -5], [0, -5], [1, -4], [1, -3], [0, -2], [0, -1], [0, 0]].forEach(([a, b]) => { q.P(x + a, y + b, c); });   // 頭上那撮毛：一個問號
+  const COL = [{ b: '#e98a4b', n: '柿子' }, { b: '#8bb05a', n: '毛豆' }, { b: '#6a9cc6', n: '牛仔褲' }, { b: '#b07cb4', n: '芋頭' }, { b: '#e58aa2', n: '草莓', w: '#fde4e4' }], CREAM = '#fdf3dc', BEAK = '#f7c948', LEG = '#d9785a', INK = '#3a2a30';
+  const legs = (q, a = 0, b = 0, sk) => { [[-4, a], [2, b]].forEach(([x, u]) => { q.R(x, -4, 1, 4 - u, LEG); q.R(x - 1, -u, 3, 1, LEG); if (sk && x > 0) { q.R(x - 1, -4 - u, 3, 4, '#d95b4a'); q.R(x - 1, -4 - u, 3, 1, '#fffaf0'); q.R(x - 1, -2 - u, 3, 1, '#fbd6cc'); q.R(x - 3, -u, 5, 1, '#d95b4a'); } }); };
+  const tuft = (q, x, y, c) => { q.line(x, y + 1, x + 4, y - 3, c); q.line(x + 1, y + 1, x + 5, y - 3, c); q.line(x - 2, y + 1, x, y - 3, c); q.line(x - 1, y + 1, x + 1, y - 3, c); q.R(x + 4, y, 3, 1, c); };   // 頭上的呆毛：短短三根，往後翹
   const eye = (q, x, y, bl) => { if (bl) { q.P(x - 1, y + 1, INK); q.R(x, y + 2, 2, 1, INK); q.P(x + 2, y + 1, INK); return; } q.R(x, y, 2, 3, INK); q.P(x, y, '#ffffff'); };
   const pumpkin = (q, x, y) => { q.on(p => { p.ell(-3, 0, 3, 3.2, '#e07a2a'); p.ell(3, 0, 3, 3.2, '#c9641e'); p.ell(0, 0, 3, 3.6, '#f0913a'); p.R(0, -5, 1, 2, '#5f7a3a'); p.P(1, -6, '#5f7a3a'); p.P(-2, 0, '#5a2a14'); p.P(2, 0, '#5a2a14'); }, x, y, '#6b3010'); };
   const leaf = (q, x, y) => { q.on(p => { p.ell(0, 0, 12, 4, '#5f9a4e', { cut: (a, b) => b > 1 }); p.line(-9, 0, 9, 0, '#7fba68'); p.R(0, -5, 1, 2, '#4a7a3c'); [-6, 0, 6].forEach(a => p.line(a, -3, a, 0, '#4a8040')); }, x, y, '#2c4a28'); };
-  // o：pose、f（第幾格）、blink、boss（隊長：紅領巾）、hat（南瓜帽）、leaf（下雨頂葉子）、mail（叼著信）、back（背在背上的行李）
+  // 每隻的記號：郵差的綠帽子、數數的圓眼鏡
+  const cap = (q, x, y) => q.on(p => { p.ell(1, -1, 7, 3.4, '#4c8a5c', { cut: (a, b) => b > 0 }); p.R(-7, 1, 9, 1, '#2f5f3e'); p.R(-6, 0, 14, 1, '#3d7550'); p.R(-2, -2, 3, 2, '#f7c948'); }, x, y, '#1f3a28');
+  const specs = (q, x, y) => { [[x - 1, y], [x + 7, y]].forEach(([a, b]) => { q.R(a, b - 1, 4, 1, '#4a3a30'); q.R(a, b + 3, 4, 1, '#4a3a30'); q.R(a - 1, b, 1, 3, '#4a3a30'); q.R(a + 4, b, 1, 3, '#4a3a30'); }); q.R(x + 4, y + 1, 1, 1, '#4a3a30'); };
+  // o：pose、mark（cap、specs、sock、loud）、f（第幾格）、blink、boss（隊長：紅領巾）、hat（南瓜帽）、leaf（下雨頂葉子）、mail（叼著信）、back（背在背上的行李）
   function bird(Q, c, o = {}) {
-    const B = COL[c].b, D = sh(B, -.24), f = o.f | 0, p = o.pose || 'stand', bl = o.blink || p === 'sleep', top = (x, y) => { if (o.hat) pumpkin(Q, x, y); else if (o.leaf) leaf(Q, x, y - 1); };
+    const B = COL[c].b, D = sh(B, -.24), CREAM = COL[c].w || '#fdf3dc', mk = o.mark || '', f = o.f | 0, p = o.pose || 'stand', bl = o.blink || p === 'sleep', top = (x, y) => { if (o.hat) pumpkin(Q, x, y); else if (o.leaf) leaf(Q, x, y - 1); else if (mk === 'cap') cap(Q, x, y + 1); }, bare = !o.hat && !o.leaf && mk !== 'cap';
     if (p === 'fly') {   // 側面往左飛，翅膀上下拍，行李掛在腳上
       if (o.back != null) { Q.line(3, 4, 3, 7, '#6b5a4a'); bag(Q, o.back, 3, 17, 1); }
-      Q.on(q => { q.line(7, -2, 14, -6, D, 3); q.ell(0, 0, 9, 6.6, B); q.ell(-2, 3, 6.4, 3.6, CREAM); q.ell(-7, -4, 5, 4.6, B); q.ell(-9, -2, 2.8, 2.4, CREAM, { flat: 1 }); q.R(3, 5, 3, 1, LEG); q.R(-14, -3, 2, 1, BEAK); q.R(-15, -3, 1, 1, BEAK); q.R(-13, -4, 1, 2, BEAK); }, 0, 0, INK); eye(Q, -9, -6, bl); curl(Q, -6, -10, INK);
+      Q.on(q => { q.line(7, -2, 14, -6, D, 3); q.ell(0, 0, 9, 6.6, B); q.ell(-2, 3, 6.4, 3.6, CREAM); if (mk !== 'cap') tuft(q, -7, -8, B); q.ell(-7, -4, 5, 4.6, B); q.ell(-9, -2, 2.8, 2.4, CREAM, { flat: 1 }); q.R(3, 5, 3, 1, LEG); q.R(-14, -3, 2, 1, BEAK); q.R(-15, -3, 1, 1, BEAK); q.R(-13, -4, 1, 2, BEAK); }, 0, 0, INK); eye(Q, -9, -6, bl); if (mk === 'cap') cap(Q, -7, -8);
       Q.on(q => { if (f % 2) { q.ell(3, 5, 4, 6.4, D); q.R(2, 10, 3, 2, sh(D, -.15)); } else { q.ell(3, -8, 4, 7, D); q.R(3, -15, 3, 3, sh(D, -.15)); } }, 0, 0, INK); if (o.boss) { Q.R(-7, 1, 6, 2, '#c8382e'); } return; }
     const dy = p === 'sleep' ? 3 : p === 'walk' && f % 2 ? -1 : 0, lean = p === 'walk' ? -1 : 0, up = p === 'hang' ? -1 : 0;
-    if (o.back != null && p !== 'sleep' && p !== 'hang') bag(Q, o.back, 9, -4 + dy, 1);
-    Q.on(q => { if (p === 'walk') legs(q, f % 2 ? 2 : 0, f % 2 ? 0 : 2); else if (p !== 'sleep') legs(q); }, 0, 0, INK);
-    Q.on(q => { if (p === 'sleep') { q.line(9, -7, 14, -9, D, 3); q.ell(0, -7, 11, 7.4, B); q.ell(-2, -5, 8, 5, CREAM); q.ell(-3, -10, 6, 3, CREAM, { flat: 1 }); }
+    Q.on(q => { if (p === 'walk') legs(q, f % 2 ? 2 : 0, f % 2 ? 0 : 2, mk === 'sock'); else if (p !== 'sleep') legs(q, 0, 0, mk === 'sock'); }, 0, 0, INK);
+    Q.on(q => { if (bare) { if (p === 'sleep') tuft(q, -3, -14, B); else tuft(q, -1, -19, B); } if (p === 'sleep') { q.line(9, -7, 14, -9, D, 3); q.ell(0, -7, 11, 7.4, B); q.ell(-2, -5, 8, 5, CREAM); q.ell(-3, -10, 6, 3, CREAM, { flat: 1 }); }
       else { q.line(7, -11, 12, -19, D, 3); q.R(12, -20, 3, 2, CREAM); q.ell(0, -11, 9, 8.6, B); q.ell(-2, -8, 6.6, 5.4, CREAM); q.ell(-3, -14, 6, 3.6, CREAM, { flat: 1 }); } }, lean, dy + up, INK);
-    const X = lean, Y = dy + up; if (p === 'sleep') { eye(Q, -8, -11, 1); eye(Q, 0, -11, 1); Q.R(-4, -8, 2, 1, BEAK); Q.R(-9, -7, 2, 1, '#f3a58c'); Q.R(2, -7, 2, 1, '#f3a58c'); } else { const ey = p === 'hang' ? -18 : -17; eye(Q, X - 7, Y + ey, bl); eye(Q, X + 1, Y + ey, bl); Q.on(q => { q.R(-1, 0, 3, 1, BEAK); q.R(0, 1, 1, 1, sh(BEAK, -.2)); if (o.talk) { q.R(-1, 1, 3, 1, '#a8433a'); q.R(0, 2, 1, 1, sh(BEAK, -.2)); } }, X - 3, Y + ey + 3); [[-8, 4], [3, 4]].forEach(([a, b]) => Q.R(X + a, Y + ey + b - 1, 2, 1, '#f3a58c')); }
+    const X = lean, Y = dy + up; if (p === 'sleep') { eye(Q, -8, -8, 1); eye(Q, 0, -8, 1); Q.R(-4, -5, 3, 1, BEAK); Q.R(-9, -4, 2, 1, '#f3a58c'); Q.R(2, -4, 2, 1, '#f3a58c'); } else { const ey = p === 'hang' ? -18 : -17; eye(Q, X - 7, Y + ey, bl); eye(Q, X + 1, Y + ey, bl); Q.on(q => { q.R(-1, 0, 3, 1, BEAK); q.R(0, 1, 1, 1, sh(BEAK, -.2)); if (o.talk || mk === 'loud') { const h = mk === 'loud' ? o.talk ? 3 : 2 : 1; q.R(-1, 1, 3, h, '#a8433a'); q.R(-1, 1 + h, 3, 1, sh(BEAK, -.2)); } }, X - 3, Y + ey + 3); [[-8, 4], [3, 4]].forEach(([a, b]) => Q.R(X + a, Y + ey + b - 1, 2, 1, '#f3a58c')); if (mk === 'specs') specs(Q, X - 7, Y + ey); }
     if (o.boss) { const y = p === 'sleep' ? -5 : -10 + Y; Q.R(X - 7, y, 12, 1, '#e2574a'); Q.R(X - 6, y + 1, 10, 1, '#c8382e'); Q.R(X - 3, y + 2, 4, 2, '#c8382e'); Q.R(X - 2, y + 4, 2, 1, '#a42a22'); }
     // 翅膀
     const wing = (x, y, rx, ry) => Q.on(q => q.ell(0, 0, rx, ry, D), x, y, INK);
     if (p === 'map') { const w = f % 2; Q.on(q => { q.R(-10, 0, 20, 12, '#f6ecd0'); q.R(-10, 0, 20, 1, '#fffaf0'); [-4, 3].forEach(a => q.R(a, 0, 1, 12, '#dccfa8')); q.R(-9, 7, 5, 3, '#9ccbe0'); q.R(4, 2, 5, 4, '#a9c98a'); [[-7, 3], [-5, 4], [-3, 6], [-1, 6], [1, 4], [2, 3]].forEach(([a, b]) => q.P(a, b, '#c8382e')); [[6, 7], [7, 7], [8, 7], [7, 8], [7, 9], [6, 8], [8, 8]].forEach(([a, b]) => q.P(a, b, '#c8382e')); q.R(-3, 9, 6, 1, '#6a5a4a'); q.R(-2, 10, 4, 1, '#6a5a4a'); }, -2, -11 + w, '#6a5638'); wing(-12, -6 + w, 2, 3); wing(8, -6 + w, 2, 3); }   // 標題在最下面、指北針朝下：拿反了
     else if (p === 'hang') { wing(-10, -17 - f % 2, 2, 4.4); wing(9, -17 - f % 2, 2, 4.4); }
     else if (p === 'sleep') wing(5, -5, 4, 3.4); else wing(X + 7, Y - 9, 2.6, 4.4);
+    if (o.back != null && p !== 'hang' && p !== 'map') { if (p === 'sleep') bag(Q, o.back, 13, 1, 1); else { Q.line(X - 7, Y - 11, X + 5, Y - 5, '#6b4a2c', 2); bag(Q, o.back, X + 11, Y - 1, 1); } }   // 行李斜背：胸前一條背帶，包包在身體旁邊
     if (o.mail) Q.on(q => { q.R(0, 0, 9, 6, '#fffaf0'); q.line(0, 0, 4, 3, '#cdbfa0'); q.line(8, 0, 4, 3, '#cdbfa0'); q.R(3, 3, 2, 1, '#c8382e'); }, X - 9, Y - 13, '#7a6a52');
-    if (p === 'sleep') { top(-2, -16); if (!o.hat && !o.leaf) curl(Q, -2, -14, INK); } else { top(X - 1, Y - 22); if (!o.hat && !o.leaf) curl(Q, X - 1, Y - 20, INK); } }
+    if (p === 'sleep') { top(-2, -16); } else { top(X - 1, Y - 22); } }
 
   // ---------- 行李五種：0 包袱、1 小皮箱、2 登機箱、3 睡袋、4 水壺。small 背在背上 ----------
   function bag(Q, k, x, y, small) { const S = small ? 0 : 1; Q.on(q => { [() => { q.ell(0, -5, 5.4 + S, 4.8 + S, '#d95b4a'); for (let b = -10; b < 0; b++) for (let a = -6; a <= 6; a++) if (q.has(a, b) && (a + 20) % 4 === 0 && (b + 20) % 3 === 0) q.R(a, b, 2, 1, '#fbe6d0'); q.R(-1, -11 - S, 2, 2, '#b5402f'); q.P(-3, -12 - S, '#d95b4a'); q.P(-2, -11 - S, '#d95b4a'); q.P(2, -11 - S, '#d95b4a'); q.P(3, -12 - S, '#d95b4a'); },
@@ -53,7 +56,8 @@
 
   const SOCK = ['#d95b4a', '#5f97b8', '#f0b83a', '#7fa862', '#b07cb4', '#f3a58c'];
   const sock = (q, x, y, c, w) => { q.R(x + w, y, 3, 5, c); q.R(x - 1 + w, y + 4, 4, 2, c); q.R(x + w, y, 3, 1, '#fffaf0'); q.R(x + w, y + 2, 3, 1, sh(c, .35)); };
-  const line = (Q, n, W, f) => { Q.on(q => { q.R(-W, -26, 2, 26, '#9a6f48'); q.R(W - 2, -26, 2, 26, '#9a6f48'); }, 0, 0, '#553a24'); for (let x = -W + 1; x < W; x++) Q.P(x, -25 + Math.round((1 - (x / W) ** 2) * 2), '#efe6d2'); const gap = (W * 2 - 8) / Math.max(1, n); Q.on(q => { for (let i = 0; i < n; i++) { const x = Math.round(-W + 4 + gap * (i + .3)); sock(q, x, -24 + Math.round((1 - (x / W) ** 2) * 2), SOCK[i % 6], (f + i) % 4 === 0 ? 1 : 0); } }, 0, 0, INK); };
+  const line = (Q, n, W, f) => { const rows = n > 6 ? [[Math.ceil(n / 2), -36], [Math.floor(n / 2), -21]] : [[n, -30]], H = -rows[0][1] + 1; Q.on(q => { q.R(-W, -H, 2, H, '#9a6f48'); q.R(W - 2, -H, 2, H, '#9a6f48'); }, 0, 0, '#553a24'); let k = 0; rows.forEach(([m, y]) => { for (let x = -W + 1; x < W; x++) Q.P(x, y + 2, '#efe6d2'); const gap = (W * 2 - 6) / Math.max(1, m); Q.on(q => { for (let i = 0; i < m; i++, k++) sock(q, Math.round(-W + 3 + gap * (i + .5)) - 1, y + 3, SOCK[(k * 5 + (k >> 2)) % 6], (f + k) % 5 === 0 ? 1 : 0); }, 0, 0, INK); }); };
+  const bed = Q => { Q.on(q => { q.R(-17, -9, 34, 10, '#4f7fb0'); q.R(-15, 1, 30, 2, '#3c648e'); q.R(-17, -9, 34, 1, '#8fb8dc'); for (let x = -8; x < 16; x += 6) q.line(x, -8, x, 0, '#3c648e'); q.R(-17, -8, 8, 8, '#fbf1da'); q.R(8, -8, 9, 9, '#6f9fce'); q.R(8, -8, 1, 9, '#f0c84a'); }, 0, 0, '#22364e'); [[20, 2], [25, 3]].forEach(([x, y]) => Q.on(q => { q.R(0, -3, 3, 4, '#e58aa2'); q.R(0, -3, 3, 2, '#fbd0d8'); }, x, y, '#7a3a4a')); };   // 攤開的睡袋、一雙小拖鞋（跟鳥一樣大小）
 
   // 值日表：一塊小木牌，九個格子；信封：住宿心得；遠遠的小鳥：天上排箭頭用
   const sign = Q => Q.on(q => { q.R(-6, -8, 2, 8, '#8a6242'); q.R(5, -8, 2, 8, '#8a6242'); q.R(-10, -22, 21, 15, '#b98a5c'); q.R(-9, -21, 19, 13, '#fbf4e2'); q.R(-7, -20, 15, 2, '#b33a2f'); for (let i = 0; i < 9; i++) q.R(-7 + (i % 3) * 6, -16 + Math.floor(i / 3) * 3, 3, 2, i === 8 ? '#d9d0bc' : COL[i % 4].b); q.R(3, -10, 3, 1, '#b33a2f'); }, 0, 0, '#4f3320');
@@ -61,20 +65,20 @@
   const far = (Q, c, f, dir) => Q.on(q => { const B = COL[c].b, D = sh(B, -.28); q.R(-4, -2, 8, 5, B); q.R(-3, 3, 6, 1, CREAM); q.R(-2, 1, 6, 2, CREAM); q.R(-7, -2, 3, 2, D); q.R(4, -2, 3, 4, B); q.R(5, 1, 2, 1, CREAM); q.R(7, 0, 2, 1, BEAK); q.R(5, -1, 1, 1, INK); if (f % 2) { q.R(-2, 1, 4, 3, D); q.R(-1, 4, 3, 2, D); } else { q.R(-2, -5, 4, 4, D); q.R(-3, -8, 3, 3, D); } }, 0, 0, INK, dir < 0);
 
   // ---------- 九隻：顏色、行李 ----------
-  const CREW = [['隊長', 0, 1], ['小左', 1, 0], ['小右', 2, 2], ['睡睡', 3, 3], ['襪襪', 1, 4], ['郵差', 2, 0], ['大聲', 0, 3], ['數數', 3, 1], ['隔壁隊的', 2, 4]].map(([n, c, b], id) => ({ id, n, c, b }));
+  const CREW = [['隊長', 0, 1], ['小左', 1, 0], ['小右', 2, 2], ['睡睡', 3, 3], ['襪襪', 1, 4, 'sock'], ['郵差', 2, 0, 'cap'], ['大聲', 0, 3, 'loud'], ['數數', 3, 1, 'specs'], ['隔壁隊的', 4, 4]].map(([n, c, b, mark], id) => ({ id, n, c, b, mark }));
 
   // ---------- 位子（家門口的座標，腳下）：tools/xiaodao/birds/find.js 量草地挑的，spots.js 檢查 ----------
   const AT = {
-    1: { mail: [133, 112], line: [86, 78], sit: [[151, 101], [57, 85], [113, 70], [169, 101], [27, 101], [187, 112], [107, 33], [205, 104]], sign: [100, 139], pile: [40, 85], note: [134, 140] },
-    2: { mail: [49, 130], line: [68, 109], sit: [[193, 137], [203, 120], [221, 127], [172, 161], [142, 178], [188, 153], [44, 114], [210, 143]], sign: [108, 167], pile: [32, 133], note: [126, 179] },
-    3: { mail: [57, 149], line: [200, 168], sit: [[227, 160], [73, 122], [55, 132], [245, 156], [37, 136], [263, 150], [178, 149], [100, 177]], sign: [90, 157], pile: [122, 183], note: [188, 178] },
-    4: { mail: [99, 192], line: [108, 175], sit: [[185, 193], [109, 156], [91, 154], [241, 189], [97, 137], [73, 159], [55, 176], [259, 181]], sign: [166, 232], pile: [200, 214], note: [170, 209] },
-    5: { mail: [151, 216], line: [244, 187], sit: [[205, 218], [107, 129], [89, 137], [277, 177], [277, 157], [71, 145], [295, 169], [53, 153]], sign: [120, 197], pile: [64, 171], note: [248, 197] },
-    6: { mail: [185, 270], line: [84, 175], sit: [[119, 239], [101, 230], [107, 156], [231, 230], [67, 213], [209, 253], [59, 192], [249, 230]], sign: [214, 220], pile: [234, 242], note: [156, 195] },
-    7: { mail: [245, 300], line: [144, 207], sit: [[291, 261], [167, 178], [269, 283], [117, 221], [309, 261], [107, 204], [327, 252], [99, 223]], sign: [178, 266], pile: [294, 272], note: [216, 225] },
-    8: { mail: [305, 300], line: [204, 205], sit: [[351, 261], [227, 178], [329, 283], [179, 222], [369, 261], [171, 205], [161, 222], [387, 252]], sign: [240, 267], pile: [354, 272], note: [276, 225] },
-    9: { mail: [387, 205], line: [264, 121], sit: [[299, 185], [281, 176], [247, 159], [239, 138], [421, 182], [221, 140], [469, 145], [269, 61]], sign: [288, 93], pile: [444, 171], note: [334, 202] },
-    10: { mail: [91, 181], line: [38, 150], sit: [[76, 175], [212, 101], [196, 92], [228, 108], [244, 117], [290, 72], [278, 56], [308, 70]], sign: [174, 81], pile: [304, 86], note: [142, 190] },
+    1: { boss: [91, 81], mail: [133, 112], bed: [116, 66], line: [159, 101], sit: [[73, 78], [55, 85], [37, 91], [197, 107], [19, 98], [104, 143], [154, 130]], sign: [66, 124], pile: [188, 124], note: [134, 139] },
+    2: { boss: [49, 129], mail: [73, 109], bed: [200, 128], line: [193, 112], sit: [[55, 109], [31, 120], [231, 131], [141, 174], [173, 160], [214, 146], [193, 151]], sign: [108, 167], pile: [159, 140], note: [124, 178] },
+    3: { boss: [105, 181], mail: [57, 148], bed: [198, 167], line: [221, 151], sit: [[73, 122], [55, 128], [37, 136], [259, 152], [123, 189], [177, 151], [155, 206]], sign: [90, 157], pile: [193, 182], note: [174, 160] },
+    4: { boss: [117, 180], mail: [97, 191], bed: [104, 160], line: [89, 144], sit: [[185, 192], [173, 232], [241, 192], [63, 159], [265, 191], [45, 171], [283, 184]], sign: [224, 208], pile: [61, 139], note: [170, 208] },
+    5: { boss: [113, 195], mail: [151, 214], bed: [242, 187], line: [265, 158], sit: [[107, 129], [89, 136], [279, 178], [67, 172], [71, 144], [53, 152], [303, 169]], sign: [204, 216], pile: [93, 188], note: [218, 210] },
+    6: { boss: [97, 226], mail: [207, 257], bed: [80, 174], line: [239, 228], sit: [[119, 237], [107, 157], [65, 212], [55, 191], [37, 195], [277, 217], [295, 207]], sign: [214, 220], pile: [233, 243], note: [156, 195] },
+    7: { boss: [157, 257], mail: [267, 287], bed: [140, 206], line: [299, 259], sit: [[167, 178], [127, 242], [115, 219], [97, 221], [151, 156], [337, 246], [97, 201]], sign: [178, 266], pile: [293, 274], note: [216, 225] },
+    8: { boss: [181, 239], mail: [327, 287], bed: [200, 206], line: [359, 259], sit: [[227, 178], [175, 219], [157, 219], [397, 246], [211, 155], [159, 199], [193, 155]], sign: [240, 267], pile: [221, 258], note: [276, 225] },
+    9: { boss: [277, 172], mail: [387, 203], bed: [260, 121], line: [419, 175], sit: [[299, 183], [247, 158], [285, 91], [235, 137], [211, 123], [489, 157], [269, 61]], sign: [218, 139], pile: [459, 165], note: [332, 201] },
+    10: { boss: [31, 142], mail: [92, 183], bed: [191, 93], line: [233, 120], sit: [[311, 67], [311, 88], [293, 71], [48, 159], [172, 77], [14, 144], [195, 114]], sign: [76, 174], pile: [144, 194], note: [114, 189] },
   };
 
   // ---------- 今天第幾天、在演什麼 ----------
@@ -86,39 +90,42 @@
   // 院子裡有什麼：[{ kind, x, y, … }]，照前後排好
   function scene(lv, I, o = {}) {
     const A = AT[lv] || AT[3], L = [], add = (kind, p, q = {}) => { if (p) L.push(Object.assign({ kind, x: p[0], y: p[1] }, q)); }, w = I.week, home = !I.fly, wet = o.weather === 'rain', night = !!o.night, last = I.day === 35, pack = I.day >= 33;
-    if (I.fly !== 'gone') { if (w >= 2 && I.day < 34) { const n = wet ? 0 : I.day < 9 ? 2 : I.day < 12 ? 4 : w === 2 ? 6 : I.day < 31 ? 8 : 4; add('line', A.line, { n }); } else if (I.day >= 34) add('line', A.line, { n: 1 }); if (w >= 4) add('sign', A.sign); if (w >= 2 && I.day < 33) add('pile', A.pile, { full: w > 2 }); }
+    if (I.fly !== 'gone') { if (w >= 2 && I.day < 34) { const n = wet ? 0 : I.day < 10 ? 2 : w === 2 ? 5 : I.day < 31 ? 17 : 5; add('line', A.line, { n }); } else if (I.day >= 34) add('line', A.line, { n: 1 }); if (w >= 4) add('sign', A.sign); if (w >= 2 && I.day < 33) add('pile', A.pile, { full: w > 2 }); if (w === 2 && home) add('bed', A.bed); }
     if (I.day >= 34) add('note', A.note); if (I.fly === 'gone') add('line', A.line, { n: 1 });
-    if (home) { const seat = [0, 1, 2, 3, null, null, 4, 5, 6]; ORDER.slice(0, countOf(I.day)).forEach(k => { const c = CREW[k], hang = k === 4 && w >= 2 && I.day < 33 && !wet && !night, mail = k === 5 && w >= 3 && !night, free = A.sit[seat[k] == null ? (k === 4 ? 7 : 6) : seat[k]];
-        let p = k === 4 ? hang ? [A.line[0] + 5, A.line[1] + 1] : A.sit[7] : k === 5 ? A.mail : free, pose = 'stand'; if (hang) pose = 'hang'; else if (k === 0) pose = 'map'; else if (night || k === 3) pose = 'sleep'; else if (k === 1 || k === 8 && w > 1) pose = 'walk';
-        add('bird', p, { who: k, pose, hat: I.day === 7, leaf: wet && I.day !== 7, mail: mail && (w < 5 || !pack) ? 1 : 0, back: pose !== 'map' && (w === 1 || pack) ? c.b : null, flip: (k * 7 + w) % 3 === 0 && k !== 0, lamp: k === 0 && (night || o.weather === 'fog') }); }); }
-    return L.sort((a, b) => a.y - b.y || (a.kind === 'bird' ? 1 : -1)); }
+    if (home) { const seat = [null, 0, 1, 2, 6, null, 3, 4, 5], bedded = w === 2; ORDER.slice(0, countOf(I.day)).forEach(k => { const c = CREW[k], hang = k === 4 && w >= 2 && I.day < 33 && !wet && !night, mail = k === 5 && w >= 3 && !night, free = k ? A.sit[seat[k]] : A.boss;
+        let p = k === 3 && bedded ? [A.bed[0] - 3, A.bed[1] - 1.5] : k === 4 ? hang ? [A.line[0] + 21, A.line[1] + 1] : A.sit[6] : k === 5 ? A.mail : free, pose = 'stand'; if (hang) pose = 'hang'; else if (k === 0) pose = 'map'; else if (night || k === 3) pose = 'sleep'; else if (k === 1 || k === 8 && w > 1) pose = 'walk';
+        add('bird', p, { who: k, pose, hat: I.day === 7, leaf: wet && I.day !== 7, mail: mail && (w < 5 || !pack) ? 1 : 0, back: pose !== 'map' && (w === 1 || pack) && !(k === 3 && bedded) ? c.b : null, flip: (k * 7 + w) % 3 === 0 && k !== 0, lamp: k === 0 && (night || o.weather === 'fog') }); }); }
+    return L.sort((a, b) => (a.kind === 'bed' ? a.y - 4 : a.y) - (b.kind === 'bed' ? b.y - 4 : b.y)); }
+  const LAND = L => L.filter(e => e.kind !== 'bird' && e.kind !== 'bed'), BIRD = L => L.filter(e => e.kind === 'bird' || e.kind === 'bed'), KP = 2, KB = 4 / 3;   // 東西一格兩顆；鳥一格一又三分之一顆，也就是放大一倍半
 
   // 這一刻每一樣長什麼樣子：id 一樣就不用重畫
   const hash = (a, b) => { const v = sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
   function look(e, t, calm) {
-    if (e.kind === 'line') return { id: 'line' + e.n + (calm ? 0 : Math.floor(t * 1.6) % 4), dx: 0, dy: 0 }; if (e.kind !== 'bird') return { id: e.kind + (e.full ? 1 : 0), dx: 0, dy: 0 };
-    const k = e.who, u = t + k * 1.7, blink = !calm && u % (3.4 + k * .23) < .24; let f = 0, dx = 0, dy = 0, flip = e.flip, pose = e.pose; if (calm) return { id: '', dx, dy, f, flip, pose, blink: false };
-    if (pose === 'walk') { const T = u % 9, s = T < 2 ? T / 2 : T < 4.5 ? 1 : T < 6.5 ? 1 - (T - 4.5) / 2 : 0, mv = T < 2 || T >= 4.5 && T < 6.5; dx = Math.round((s * 2 - 1) * 5 * (k % 2 ? 1 : -1)); if (mv) { f = Math.floor(u * 4) % 2; flip = (T < 2) === (k % 2 === 1); } else pose = 'stand'; }
-    else if (pose === 'map') f = Math.floor(u / 1.6) % 2; else if (pose === 'hang') f = Math.floor(u * 2) % 2; else if (pose === 'sleep') f = Math.floor(u / 1.1) % 2; else if (u % 7 < .24) dy = -5; else if (u % 7 > 4) flip = !flip;
+    if (e.kind === 'line') return { id: 'line' + e.n + (calm ? 0 : Math.floor(t * .4) % 5), dx: 0, dy: 0 }; if (e.kind !== 'bird') return { id: e.kind + (e.full ? 1 : 0), dx: 0, dy: 0 };
+    const k = e.who, u = t + k * 1.7, blink = !calm && u % (3.4 + k * .23) < .33; let f = 0, dx = 0, dy = 0, flip = e.flip, pose = e.pose; if (calm) return { id: '', dx, dy, f, flip, pose, blink: false };
+    if (pose === 'walk') { const T = u % 12, s = T < 2 ? T / 2 : T < 6 ? 1 : T < 8 ? 1 - (T - 6) / 2 : 0, mv = T < 2 || T >= 6 && T < 8; dx = Math.round((s * 2 - 1) * 4 * (k % 2 ? 1 : -1)); if (mv) { f = Math.floor(u * 3) % 2; flip = (T < 2) === (k % 2 === 1); } else pose = 'stand'; }
+    else if (pose === 'map') f = Math.floor(u / 1.6) % 2; else if (pose === 'hang') f = Math.floor(u * 2) % 2; else if (pose === 'sleep') f = Math.floor(u / 1.1) % 2; else if (u % 7 < .33) dy = -4; else if (u % 7 > 4) flip = !flip;
     return { id: '', dx, dy, f, flip, pose, blink }; }
   const cvs = new Map(), Z0 = 40;
   function sprite(e, v, night) {
     const id = e.kind === 'bird' ? ['b', e.who, v.pose, v.f, v.blink ? 1 : 0, v.flip ? 1 : 0, e.hat ? 1 : 0, e.leaf ? 1 : 0, e.mail, e.back, v.talk ? 1 : 0, night ? 1 : 0].join() : v.id + (night ? 'n' : ''); let c = cvs.get(id); if (c) return c; const Q = pad();
-    if (e.kind === 'line') line(Q, e.n, 28, Math.max(0, +v.id.slice(-1))); else if (e.kind === 'sign') sign(Q); else if (e.kind === 'note') note(Q); else if (e.kind === 'pile') { bag(Q, 1, -8, 0); bag(Q, 3, 7, 1); if (e.full) { bag(Q, 0, -6, -10); bag(Q, 4, 8, -8); } }
-    else bird(Q, CREW[e.who].c, { pose: v.pose, f: v.f, blink: v.blink, boss: e.who === 0, hat: e.hat, leaf: e.leaf, mail: e.mail, back: e.back, talk: v.talk });
+    if (e.kind === 'line') line(Q, e.n, 28, Math.max(0, +v.id.slice(-1))); else if (e.kind === 'bed') bed(Q); else if (e.kind === 'sign') sign(Q); else if (e.kind === 'note') note(Q); else if (e.kind === 'pile') { bag(Q, 1, -8, 0); bag(Q, 3, 7, 1); if (e.full) { bag(Q, 0, -6, -10); bag(Q, 4, 8, -8); } }
+    else bird(Q, CREW[e.who].c, { pose: v.pose, f: v.f, blink: v.blink, mark: CREW[e.who].mark, boss: e.who === 0, hat: e.hat, leaf: e.leaf, mail: e.mail, back: e.back, talk: v.talk });
     if (e.kind === 'bird' && v.pose === 'sleep' && v.f) { [[0, 0], [1, 0], [2, 0], [2, 1], [1, 2], [0, 3], [1, 3], [2, 3]].forEach(([a, b]) => Q.P(8 + a, -22 + b, night ? '#c9d2ee' : '#ffffff')); }
     const L = Q.list(); c = root.document.createElement('canvas'); c.width = 72; c.height = 56; const g = c.getContext('2d'), dim = night && !(e.kind === 'bird' && e.lamp); L.forEach(([x, y, q]) => { g.fillStyle = dim ? mix(q, '#20284a', .5) : night ? mix(q, '#20284a', .16) : q; g.fillRect(36 + (v.flip ? -x : x), Z0 + y, 1, 1); }); if (cvs.size > 300) cvs.clear(); cvs.set(id, c); return c; }
 
   // 畫在一張跟家門口一樣大的紙上（兩倍細）。box 是要畫的範圍（家門口座標）
-  const reach = (e, v) => e.kind === 'line' ? [-31, -29, 62, 32] : e.kind === 'pile' ? [-20, -25, 40, 29] : [v.dx - 18 - (e.lamp ? 28 : 0), v.dy - 38, 40 + (e.lamp ? 28 : 0), 42 - v.dy];   // 這一樣佔到哪裡（兩倍座標，從腳下算）
-  function paint(g, L, t, o, box) {
-    const V = L.map(e => { const v = look(e, t, o.calm); if (o.talk === e.who && e.kind === 'bird' && t < o.till) v.talk = Math.floor(t * 4) % 2; v.sig = [v.id, v.dx, v.dy, v.f, v.flip ? 1 : 0, v.pose, v.blink ? 1 : 0, v.talk ? 1 : 0].join(); return v; }), at = e => [Math.round((e.x - box[0]) * 2), Math.round((e.y - box[1]) * 2)];
+  const reach = (e, v) => e.kind === 'line' ? [-31, -40, 62, 43] : e.kind === 'bed' ? [-20, -13, 54, 20] : e.kind === 'pile' ? [-20, -25, 40, 29] : [v.dx - 20 - (e.lamp ? 28 : 0), v.dy - 38, 44 + (e.lamp ? 28 : 0), 42 - v.dy];   // 這一樣佔到哪裡（兩倍座標，從腳下算）
+  function paint(g, L, t, o, box, K) {
+    const V = L.map(e => { const v = look(e, t, o.calm); if (o.talk === e.who && e.kind === 'bird' && t < o.till) v.talk = Math.floor(t * 3) % 2; v.sig = [v.id, v.dx, v.dy, v.f, v.flip ? 1 : 0, v.pose, v.blink ? 1 : 0, v.talk ? 1 : 0].join(); return v; }), at = e => [Math.round((e.x - box[0]) * K), Math.round((e.y - box[1]) * K)];
     const old = o.was, rs = L.map((e, i) => { const [x, y] = at(e), q = reach(e, V[i]); return [x + q[0], y + q[1], q[2], q[3]]; }), hit = (a, b) => a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1]; let dirty = null;
     if (old && old.L === L) { dirty = []; V.forEach((v, i) => { if (v.sig !== old.sig[i]) dirty.push(old.rs[i], rs[i]); }); if (!dirty.length) return false; }
     o.was = { L, sig: V.map(v => v.sig), rs }; g.save(); if (dirty) { g.beginPath(); dirty.forEach(q => g.rect(...q)); g.clip(); dirty.forEach(q => g.clearRect(...q)); } else g.clearRect(0, 0, g.canvas.width, g.canvas.height);
-    L.forEach((e, i) => { if (dirty && !dirty.some(q => hit(q, rs[i]))) return; const v = V[i], [x, y] = at(e), W = e.kind === 'pile' ? 17 : e.kind === 'line' ? 0 : e.kind === 'sign' ? 9 : 10; g.fillStyle = o.night ? 'rgba(10,14,30,.32)' : 'rgba(40,28,18,.24)'; for (let j = -2; j <= 2; j++) { const r = Math.round(W * Math.sqrt(1 - (j / 2.6) ** 2)); if (W) g.fillRect(x + v.dx - r, y + j, r * 2, 1); }
+    L.forEach((e, i) => { if (dirty && !dirty.some(q => hit(q, rs[i]))) return; const v = V[i], [x, y] = at(e), W = e.kind === 'pile' ? 17 : e.kind === 'line' || e.kind === 'bed' ? 0 : e.kind === 'sign' ? 9 : 10; g.fillStyle = o.night ? 'rgba(10,14,30,.32)' : 'rgba(40,28,18,.24)'; for (let j = -2; j <= 2; j++) { const r = Math.round(W * Math.sqrt(1 - (j / 2.6) ** 2)); if (W) g.fillRect(x + v.dx - r, y + j, r * 2, 1); }
       if (e.lamp && e.pose === 'map') { const q = g.createRadialGradient(x - 14, y - 4, 1, x - 14, y - 4, 30); q.addColorStop(0, 'rgba(255,220,140,.6)'); q.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = q; g.fillRect(x - 46, y - 36, 64, 40); g.fillStyle = '#3a2a30'; g.fillRect(x - 17, y - 10, 6, 10); g.fillStyle = '#ffe9a0'; g.fillRect(x - 16, y - 8, 4, 6); }
       g.drawImage(sprite(e, v, o.night), x + v.dx - 36, y + v.dy - Z0); }); g.restore(); return true; }
+  // 出圖、量位子用：一次畫到一張 z 倍的紙上
+  function draw(g, z, L, t, o, W, H) { [[LAND(L), KP], [BIRD(L), KB]].forEach(([Q, K]) => { const c = root.document.createElement('canvas'); c.width = Math.ceil(W * K); c.height = Math.ceil(H * K); paint(c.getContext('2d'), Q, t, Object.assign({}, o), [0, 0], K); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, c.width / K * z, c.height / K * z); g.restore(); }); }
 
   // ---------- 天上的箭頭：九隻排一個「←」，隊伍卻往右邊飛；最後一次才指對 ----------
   const ARROW = [[0, 0], [9, -9], [18, -17], [9, 9], [18, 17], [13, 0], [25, 0], [37, 0], [49, 0]], AW = 64, AH = 48, skyY = lv => lv === 10 ? 26 : lv === 9 ? 26 : 28;
@@ -127,27 +134,27 @@
 
   // ---------- 字（| 是先從這裡換行；畫的人先寫，還沒給文組妹妹看）：[誰, 句子]，誰 -1 是大家都可以講 ----------
   const SAY = {
-    1: [[0, '休息一下就走。|請問這裡是南邊嗎'], [0, '地圖上有這座島。|名字比較長，好像是別座'], [1, '隊長說左轉。|轉了四次，又看到你家'], [2, '我叫小右。|往右邊走掉的那隻是小左'], [3, '（睡著了，行李還背在背上）'], [4, '行李先不用拆。|……襪子拿一雙出來就好'], [6, '這裡有草！|有草耶！大家快來！']],
+    1: [[0, '休息一下就走。|請問這裡是南邊嗎'], [1, '隊長說左轉。|轉了四次，又看到你家'], [2, '我叫小右。|往右邊走掉的那隻是小左'], [3, '（睡著了，行李還背在背上）'], [4, '行李先不用拆。|……襪子拿一雙出來就好'], [6, '到了！到了！|……隊長說還沒到！']],
     2: [[0, '天氣還不夠冷，|太早到南邊要排隊'], [1, '隊長叫我站左邊。|站好了，牠說是牠的左邊'], [3, '（睡著了，睡袋是別人的）'], [4, '飛的時候不穿襪子，|落地才穿，才會洗這麼多'], [5, '你的信箱好高。|我先練跳'], [7, '一二三四五六七八。|少一隻，我再數一次'], [8, '我是隔壁隊的。|跟錯隊，已經兩個禮拜了']],
     3: [[0, '開會決定下禮拜走。|上禮拜也是這樣決定的'], [4, '九隻鳥，十八隻襪子。|曬出來十七隻，先不要問'], [3, '（睡著了，有人把襪子掛在牠身上曬）'], [5, '你的信我先看過了。|我不識字，放心'], [6, '你家晚餐好香！|隊長叫我不要講！'], [7, '今天數到九隻！|……有一隻是你家信箱'], [8, '隔壁隊寫信問我在哪。|我也想知道']],
     4: [[0, '值日表排好了。|倒垃圾那格是你'], [0, '有人說地圖拿反了。|我看了一下，是島放反了'], [1, '昨天有人來問路，|我請他先休息一下'], [3, '（睡著了，旁邊多了一個枕頭）'], [5, '信我照顏色排好了。|帳單是白的，放最下面'], [6, '我今天很小聲！|這樣有沒有比較小聲！'], [7, '數了九次都是八隻，|乾脆改叫八隻隊'], [8, '隔壁隊到南邊了，寄照片來。|我的位子放了一顆椰子']],
-    5: [[0, '這次真的要走。|昨天問了路，對方也迷路'], [1, '排隊的時候我站右邊。|對，我是小左'], [3, '（睡著了，已經自己排好隊）'], [4, '襪子收好了。|有一隻找不到，先送你'], [5, '以後的信要自己收了。|信箱有點高，你加油'], [6, '不要送我們！|……好，可以送到那棵樹'], [7, '九隻！|少的那隻原來是我！'], [8, '我決定跟這隊走。|反正兩隊都不知道路']],
-    hat: ['帽子是路上撿的，|剛好一隻一頂', '有鬼來的話叫我們一下，|我們想問路'], back: ['剛剛那個箭頭有沒有很整齊？|方向等一下再改'], rain: ['葉子是跟你院子借的，|雨停就放回去', '地圖淋濕糊掉了。|糊了反而看得懂'], fog: ['今天什麼都看不到，|跟平常差不多'], night: ['（睡著了，在說夢話：左邊，左邊）'], star: ['我在看星星找方向。|剛剛那顆是路燈'], visit: ['你家也有一隊嗎？|那隊應該也是我們', '找主人嗎？門在那邊。|這個方向我們很確定'],
-    line: ['（十七隻襪子，每一隻都不一樣）'], sock: ['（剩一隻襪子。留了夾子給你）'], pile: ['（行李拆開了，看起來會住很久）'], sign: ['（值日表：倒垃圾那格寫著你的名字）'], wrong: ['（箭頭指左邊，隊伍往右邊飛）'], right: ['（這次指對了。有一隻飛回來拿襪子，又追上去）'], note: ['（一封給主人的信，先幫他放著）'] };
-  function lineFor(e, I, o) { const S = SAY, any = (id, L) => ['', nextOf(id, L)]; if (e.kind === 'sky') return any(I.fly, S[I.fly]); if (e.kind === 'line') return any(I.day >= 34 ? 'sock' : 'line', S[I.day >= 34 ? 'sock' : 'line']); if (e.kind !== 'bird') return any(e.kind, S[e.kind]);
+    5: [[0, '這次真的要走。|昨天問了路，對方也迷路'], [1, '排隊的時候我站右邊。|對，我是小左'], [3, '（睡著了，已經自己排好隊）'], [4, '第十八隻找到了。|一直穿在我腳上'], [5, '以後的信要自己收了。|信箱有點高，你加油'], [6, '不要送我們！|……好，可以送到那棵樹'], [7, '九隻！|少的那隻原來是我！'], [8, '我決定跟這隊走。|那顆椰子應該坐得很舒服']],
+    hat: ['等一下有鬼經過的話，|幫我們問一下路'], back: ['剛剛那個箭頭有沒有很整齊？|方向等一下再改'], rain: ['地圖淋濕了。|現在整張都是海'], night: ['（睡著了，在說夢話：左邊，左邊）'], star: ['我在看星星找方向。|剛剛那顆是路燈'], visit: ['你家也有一隊嗎？|那隊應該也是我們'],
+    sock: ['（剩一隻襪子。留了夾子給你）'], wrong: ['（箭頭指左邊，隊伍往右邊飛）'], right: ['（這次指對了。大聲還在叫，聽得很清楚）'], note: ['（一封給主人的信，先幫他放著）'] };
+  function lineFor(e, I, o) { const S = SAY, any = (id, L) => ['', nextOf(id, L)]; if (e.kind === 'sky') return any(I.fly, S[I.fly]); if (e.kind === 'line') return any('sock', S.sock); if (e.kind !== 'bird') return any(e.kind, S[e.kind]);
     const k = e.who, n = CREW[k].n, W = S[I.week]; let L = null; if (o.night) L = k === 0 ? S.star : S.night; else if (I.day === 35) L = k === 3 ? null : S.back; else if (I.day === 7 && k !== 3) L = S.hat;
-    if (!L) { const own = W.filter(q => q[0] === k).map(q => q[1]); L = own.length ? own.slice() : W.filter(q => q[0] < 0).map(q => q[1]).concat(S.common); if (k !== 3) { if (o.weather === 'rain') L.push(...S.rain); if (o.weather === 'fog') L.push(...S.fog); if (o.visit) L.unshift(S.visit[k % 2]); } }
+    if (!L) { const own = W.filter(q => q[0] === k).map(q => q[1]); L = own.length ? own.slice() : W.filter(q => q[0] < 0).map(q => q[1]).concat(S.common); if (k !== 3) { if (o.weather === 'rain') L.push(...S.rain); if (o.visit) L.unshift(S.visit[0]); } }
     const t = nextOf(k + ':' + I.day, L); return [/^（/.test(t) ? '' : n, t]; }
-  SAY.common = ['隊長說再五分鐘。|這句話上禮拜講的', '我負責看隊長。|隊長負責看地圖'];
+  SAY.common = ['我們有一隻一直沒起床，|不是我', '我負責看隊長。|隊長負責看地圖'];
 
   // ---------- 住宿心得：一張可以存的紙 ----------
-  const NOTE = { title: '住宿心得', body: ['原本說休息一下，住了三十五天', '草很軟，風很會曬襪子', '信箱有點高，晚餐很香', '沒有附早餐，隊長說下次先問', '缺點是離南邊有點遠'], star: '五顆星', tail: '明年十月底，應該還會再迷路一次', sign: '九隻　敬上（數過了）' };
+  const NOTE = { title: '住宿心得', body: ['原本說休息一下，住了三十五天', '草很軟，襪子一天就乾', '信箱有點高，晚餐聞起來很好吃', '沒有附早餐，隊長說下次先問', '缺點是離南邊有點遠'], star: '五顆星', tail: '明年十月底，隊長說會走別條路', sign: '九隻　敬上（數過了）' };
   function notePaint(g, o = {}) {
     const W = 1080, H = 1392, SE = "'Noto Serif TC',serif", SA = "'Noto Sans TC',sans-serif"; g.fillStyle = '#fbf5e6'; g.fillRect(0, 0, W, H); g.strokeStyle = '#d9c9a4'; g.lineWidth = 3; g.strokeRect(44, 44, W - 88, H - 88); g.lineWidth = 1; g.strokeRect(56, 56, W - 112, H - 112);
     g.textBaseline = 'alphabetic'; g.textAlign = 'center'; g.fillStyle = '#2c2c2c'; g.font = `700 78px ${SE}`; g.fillText(NOTE.title, W / 2, 178); g.fillStyle = '#8e8070'; g.font = `400 30px ${SA}`; g.fillText(`${o.place || '我的小島'}・${o.date || ''}`, W / 2, 236);
     g.textAlign = 'left'; g.font = `500 44px ${SE}`; NOTE.body.forEach((t, i) => { const y = 338 + i * 84; g.fillStyle = '#3e3a36'; g.fillText(t, 132, y); g.fillStyle = 'rgba(142,128,112,.35)'; g.fillRect(120, y + 22, W - 240, 2); });
     const put = (Q, x, y, k) => Q.list().forEach(([a, b, c]) => { g.fillStyle = c; g.fillRect(x + a * k, y + b * k, k, k); }); g.fillStyle = '#3e3a36'; g.fillText(NOTE.star, 132, 790); for (let i = 0; i < 5; i++) { const Q = pad(); Q.on(q => { ['....#....', '....#....', '...###...', '#########', '.#######.', '..#####..', '..##.##..', '.##...##.'].forEach((r, v) => [...r].forEach((c, u) => c === '#' && q.P(u, v, v < 3 ? '#fbd66a' : '#f0b83a'))); }, 0, 0, '#a8701c'); put(Q, 310 + i * 66, 752, 5); }
-    CREW.forEach((c, i) => { const Q = pad(); bird(Q, c.c, { pose: i === 3 ? 'sleep' : i === 0 ? 'map' : 'stand', boss: i === 0, back: i === 0 ? null : c.b, blink: i === 6 }); put(Q, i < 4 ? 185 + i * 220 : 140 + (i - 4) * 192, i < 4 ? 985 : 1165, 5); });
+    CREW.forEach((c, i) => { const Q = pad(); bird(Q, c.c, { pose: i === 3 ? 'sleep' : i === 0 ? 'map' : 'stand', mark: c.mark, boss: i === 0, back: i === 0 ? null : c.b }); put(Q, i < 4 ? 185 + i * 220 : 140 + (i - 4) * 192, i < 4 ? 985 : 1165, 5); });
     g.textAlign = 'center'; g.fillStyle = '#6f665c'; g.font = `500 34px ${SE}`; g.fillText(NOTE.tail, W / 2, 1244); g.textAlign = 'left'; g.fillStyle = '#2c2c2c'; g.font = `500 36px ${SE}`; g.fillText(NOTE.sign, 132, 1306); g.textAlign = 'right'; g.fillStyle = '#b33a2f'; g.font = `500 28px ${SE}`; g.fillText('丼步喱', W - 100, 1306); }
   let open1 = null; function openNote(o) {
     if (open1) return; css(); const box = document.createElement('div'), S9 = root.SaveImg, back = document.activeElement, d = new Date(o.now() + 288e5), date = `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}`; box.id = 'bdnote'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', NOTE.title); box.innerHTML = `<canvas width="1080" height="1392" role="img" aria-label="${NOTE.title}：${NOTE.body.join('，')}，${NOTE.sign}"></canvas><div><button type="button" data-x>收起來</button><button type="button" class="m" data-s>${!S9 || S9.inApp ? '存這張' : navigator.canShare ? '分享這張' : '下載這張'}</button></div>`; document.body.appendChild(box); const cv = box.querySelector('canvas'), draw = () => notePaint(cv.getContext('2d'), { place: o.place, date }); draw(); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("700 78px 'Noto Serif TC'", NOTE.title), document.fonts.load("500 44px 'Noto Serif TC'", NOTE.body.join('') + NOTE.star + NOTE.tail + NOTE.sign + '丼步喱'), document.fonts.load("400 30px 'Noto Sans TC'", o.place + date)]).then(() => open1 && draw(), () => { });
@@ -163,21 +170,22 @@
   let N0 = {}; const nextOf = (id, L) => { const n = N0[id] = N0[id] == null ? 0 : N0[id] + 1; return L[n % L.length]; };
   function mount(o) {
     css(); const { stage, canvas, pic, lv, info: I } = o, L = scene(lv, I, o), z = o.scale, a = canvas.getBoundingClientRect(), b = stage.getBoundingClientRect(), X0 = a.left - b.left, Y0 = a.top - b.top, els = []; let T = 0, bub = null, bt = 0, dead = false;
-    const st = { night: o.night, calm: o.calm, was: null, talk: -1, till: 0 }, now = () => performance.now() / 1000; let lay = null, box = null, sky = null;
-    if (L.length) { const x0 = Math.max(0, Math.min(...L.map(e => e.x)) - 20), x1 = Math.min(pic.W, Math.max(...L.map(e => e.x)) + 20), y0 = Math.max(0, Math.min(...L.map(e => e.y)) - 21), y1 = Math.min(pic.H, Math.max(...L.map(e => e.y)) + 5); box = [Math.floor(x0), Math.floor(y0), Math.ceil(x1 - Math.floor(x0)), Math.ceil(y1 - Math.floor(y0))]; lay = document.createElement('canvas'); lay.width = box[2] * 2; lay.height = box[3] * 2; lay.className = 'bdlay'; lay.setAttribute('aria-hidden', 'true'); lay.style.cssText = `left:${X0 + box[0] * z}px;top:${Y0 + box[1] * z}px;width:${box[2] * z}px;height:${box[3] * z}px`; canvas.insertAdjacentElement('afterend', lay); els.push(lay); paint(lay.getContext('2d'), L, o.calm ? 0 : now(), st, box); }
+    const st = { night: o.night, calm: o.calm, talk: -1, till: 0 }, now = () => performance.now() / 1000; let sky = null;
+    const lays = [[LAND(L), KP], [BIRD(L), KB]].filter(q => q[0].length).map(([Q, K]) => { const m = K === KB ? 26 : 20, x0 = Math.max(0, Math.floor(Math.min(...Q.map(e => e.x)) - m)), x1 = Math.min(pic.W, Math.ceil(Math.max(...Q.map(e => e.x)) + m)), y0 = Math.max(0, Math.floor(Math.min(...Q.map(e => e.y)) - 30)), y1 = Math.min(pic.H, Math.ceil(Math.max(...Q.map(e => e.y)) + 5)), c = document.createElement('canvas'), bx = [x0, y0]; c.width = Math.ceil((x1 - x0) * K); c.height = Math.ceil((y1 - y0) * K); c.className = 'bdlay'; c.setAttribute('aria-hidden', 'true'); c.style.cssText = `left:${X0 + x0 * z}px;top:${Y0 + y0 * z}px;width:${c.width / K * z}px;height:${c.height / K * z}px`; return { c, Q, K, bx, st: Object.create(st, { was: { value: null, writable: true } }) }; });
+    const drawAll = t => lays.forEach(q => paint(q.c.getContext('2d'), q.Q, t, q.st, q.bx, q.K)); lays.slice().reverse().forEach(q => { canvas.insertAdjacentElement('afterend', q.c); els.push(q.c); }); drawAll(o.calm ? 0 : now());
     let ans = [];
     if (I.fly === 'wrong' || I.fly === 'right') {   // 飛過去，過一會兒又從同一邊飛出來（牠們在繞圈）。位移、拍翅膀都是瀏覽器自己的動畫，不佔手機
       const w = document.createElement('div'); w.className = 'bdlay'; w.setAttribute('aria-hidden', 'true'); w.style.cssText = `left:${X0}px;top:${Y0}px;width:${a.width}px;height:${a.height}px;overflow:hidden`; sky = document.createElement('div'); sky.className = 'bdlay bdsky'; sky.style.cssText = `left:0;top:${(skyY(lv) - AH / 2) * z}px;width:${AW * z}px;height:${AH * z}px`;
       const F = [0, 1].map(n => { const c = document.createElement('canvas'); c.width = AW * 2; c.height = AH * 2; c.className = 'bdlay'; c.style.cssText = 'left:0;top:0;width:100%;height:100%;opacity:' + (n ? 0 : 1); arrow(c.getContext('2d'), n, I.fly === 'right', o.night); sky.appendChild(c); return c; }); w.appendChild(sky); canvas.insertAdjacentElement('afterend', w); els.push(w); const go = q => `translate3d(${Math.round(q * z)}px,0,0)`; sky.style.transform = go(pic.W / 2 - AW / 2);
       if (!o.calm && sky.animate) { ans = [sky.animate([{ transform: go(-AW), offset: 0 }, { transform: go(pic.W), offset: .9 }, { transform: go(pic.W), offset: 1 }], { duration: 30000, iterations: Infinity }), ...F.map((c, n) => c.animate([{ opacity: n ? 0 : 1, easing: 'step-end' }, { opacity: n ? 1 : 0, offset: .5, easing: 'step-end' }, { opacity: n ? 1 : 0 }], { duration: 560, iterations: Infinity }))]; ans[0].currentTime = Date.now() % 30000; } }
     const skyX = () => sky ? (sky.getBoundingClientRect().left - canvas.getBoundingClientRect().left) / z : 0;
-    let run = true; const tick = () => { T = 0; if (dead) return; const rest = !!(o.pause && o.pause()); if (rest === run) { run = !rest; ans.forEach(q => run ? q.play() : q.pause()); } if (!rest && lay) paint(lay.getContext('2d'), L, now(), st, box); T = setTimeout(tick, rest ? 500 : 240); }; if (!o.calm) T = setTimeout(tick, 240);   // 一秒約四張：像素小鳥夠了，手機才不會熱
+    let run = true; const tick = () => { T = 0; if (dead) return; const rest = !!(o.pause && o.pause()); if (rest === run) { run = !rest; ans.forEach(q => run ? q.play() : q.pause()); } if (!rest) drawAll(now()); T = setTimeout(tick, rest ? 500 : 330); }; if (!o.calm) T = setTimeout(tick, 330);   // 一秒三張：像素小鳥夠了，手機才不會熱
     const hide = () => { clearTimeout(bt); if (bub) bub.hidden = true; };
     const say = (x, y, top, name, line) => { hide(); if (!bub) { bub = document.createElement('div'); bub.className = 'bdbub'; bub.setAttribute('role', 'status'); stage.appendChild(bub); els.push(bub); } bub.innerHTML = (name ? `<b>${name}</b>` : '') + line.split('|').map(q => `<span>${q}</span>`).join(''); bub.hidden = false; bub.style.left = '8px'; const w = bub.offsetWidth, h = bub.offsetHeight, cx = X0 + x * z, l = clamp(cx - w / 2, 8, Math.max(8, b.width - w - 8)), up = Y0 + top * z - h - 9, dn = up < 6; bub.classList.toggle('dn', dn); bub.style.left = l + 'px'; bub.style.top = (dn ? Y0 + y * z + 12 : up) + 'px'; bub.style.setProperty('--tx', clamp(cx - l, 14, w - 14) + 'px'); bt = setTimeout(hide, 4600); };
-    const boxOf = e => e.kind === 'line' ? [e.x - 15, e.y - 14, 30, 14] : e.kind === 'pile' ? [e.x - 9, e.y - 12, 18, 13] : e.kind === 'sign' ? [e.x - 6, e.y - 12, 12, 13] : e.kind === 'note' ? [e.x - 5, e.y - 6, 10, 7] : [e.x - 7, e.y - 13, 14, 14];
+    const boxOf = e => e.kind === 'line' ? [e.x - 15, e.y - 19, 30, 19] : e.kind === 'pile' ? [e.x - 9, e.y - 12, 18, 13] : e.kind === 'sign' ? [e.x - 6, e.y - 12, 12, 13] : e.kind === 'note' ? [e.x - 5, e.y - 6, 10, 7] : e.kind === 'bed' ? [e.x - 13, e.y - 8, 35, 11] : [e.x - 8, e.y - 18, 17, 19];
     const find = (px, py, loose) => { let r = null, n = 99; const sx = skyX(); L.concat(sky ? [{ kind: 'sky', x: sx + AW / 2, y: skyY(lv) + AH / 2 }] : []).forEach(e => { const q = e.kind === 'sky' ? [sx, skyY(lv) - AH / 2, AW, AH] : boxOf(e), mx = loose ? Math.max(2, (44 / z - q[2]) / 2) : 1, my = loose ? Math.max(2, (44 / z - q[3]) / 2) : 1; if (px < q[0] - mx || px > q[0] + q[2] + mx || py < q[1] - my || py > q[1] + q[3] + my) return; const d = Math.hypot(px - q[0] - q[2] / 2, py - q[1] - q[3] / 2) - (e.kind === 'bird' ? 6 : 0); if (d < n) { n = d; r = e; } }); return r; };
-    const tap = (px, py, loose) => { const e = find(px, py, loose); if (!e) { hide(); return false; } if (e.kind === 'note' && !o.visit) { hide(); openNote(o); return true; } const [who, line] = lineFor(e, I, o), q = e.kind === 'sky' ? [0, skyY(lv) - AH / 2] : boxOf(e); if (e.kind === 'bird') { st.talk = e.who; st.till = now() + 1.6; } say(e.x, e.kind === 'sky' ? skyY(lv) + 22 : e.y, q[1], who, line); return true; };
-    return { L, tap, hide, find, state: () => ({ sx: skyX(), st, box, I }), off() { dead = true; clearTimeout(T); clearTimeout(bt); ans.forEach(q => q.cancel()); els.forEach(e => e.remove()); } }; }
+    const tap = (px, py, loose) => { let e = find(px, py, loose); if (!e) { hide(); return false; } if (['line', 'pile', 'sign', 'bed'].includes(e.kind) && !(e.kind === 'line' && I.day >= 34)) { const near = L.filter(q => q.kind === 'bird').sort((p, q) => Math.hypot(p.x - e.x, p.y - e.y) - Math.hypot(q.x - e.x, q.y - e.y))[0]; if (!near) { hide(); return false; } e = near; }   /* 曬衣繩、行李、值日表：旁邊那隻鳥講話 */ if (e.kind === 'note' && !o.visit) { hide(); openNote(o); return true; } const [who, line] = lineFor(e, I, o), q = e.kind === 'sky' ? [0, skyY(lv) - AH / 2] : boxOf(e); if (e.kind === 'bird') { st.talk = e.who; st.till = now() + 1.6; } say(e.x, e.kind === 'sky' ? skyY(lv) + 22 : e.y, q[1], who, line); return true; };
+    return { L, tap, hide, find, state: () => ({ sx: skyX(), st, I }), off() { dead = true; clearTimeout(T); clearTimeout(bt); ans.forEach(q => q.cancel()); els.forEach(e => e.remove()); } }; }
 
-  root.XiaodaoBirds = { COL, CREW, AT, SAY, NOTE, info, scene, look, paint, sprite, arrow, countOf, lineFor, mount, openNote, notePaint, bird, bag, line, sock, pad, pumpkin, leaf };
+  root.XiaodaoBirds = { COL, CREW, AT, SAY, NOTE, info, scene, look, paint, draw, LAND, BIRD, KP, KB, bed, sprite, arrow, countOf, lineFor, mount, openNote, notePaint, bird, bag, line, sock, pad, pumpkin, leaf };
 })(typeof window !== 'undefined' ? window : globalThis);
