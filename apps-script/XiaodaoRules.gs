@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：6fed133b69（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '6fed133b69';
+// 版本：cb234e42b8（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'cb234e42b8';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -737,7 +737,7 @@ var XIAODAO_RULES_VER = '6fed133b69';
     solo: { from: '02-10', to: '02-16', when: '2 月 10 日到 16 日' },
     sakura: { from: '04-05', to: '04-25', when: '4 月 5 日到 25 日' },
     dragon: { lunar: DUANWU, before: 7, after: 3, when: '端午前後' },
-    typhoon: { from: '07-01', to: '08-31', when: '7 月、8 月' },
+    rain: { from: '06-01', to: '08-31', when: '6 月到 8 月' },
     moon: { lunar: ZHONGQIU, before: 7, after: 3, when: '中秋前後' },
     xmas: { from: '12-15', to: '12-26', when: '12 月 15 日到 26 日' },
     nye: { from: '12-27', to: '01-05', when: '12 月 27 日到 1 月 5 日' },

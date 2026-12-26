@@ -6447,7 +6447,7 @@ var CARD_DESIGNS = ['night27', 'sunrise', 'boat', 'temple', 'julie', 'fireworks'
 // 節慶款 10 張（2026-12-26，網頁 assets/xiaodao-card.js 的 MORE，代號兩邊要一樣）：還沒開放，關著的時候一律不收。使用者說「上線」改 true（先部署後端），網頁 xiaodao.html 的 CARDS2_ON 再改。
 // 只有那個節日前後可以寄（規則檔 XiaodaoRules.gs 的 CARD_DAYS，生日一直都可以）；收到的不受影響
 var CARDS2_OPEN = false;
-var CARDS2_DESIGNS = ['cny', 'yuanxiao', 'solo', 'sakura', 'dragon', 'typhoon', 'moon', 'xmas', 'nye', 'birthday'];
+var CARDS2_DESIGNS = ['cny', 'yuanxiao', 'solo', 'sakura', 'dragon', 'rain', 'moon', 'xmas', 'nye', 'birthday'];
 var CARD_MSG_MAX = 60, CARD_PER_DAY = 10, CARD_BOX_MAX = 60, CARD_ADMIN_LIST = 100;
 function cardsSheet() {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), sheet = ss.getSheetByName('Postcards');

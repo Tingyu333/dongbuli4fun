@@ -733,7 +733,7 @@
     solo: { from: '02-10', to: '02-16', when: '2 月 10 日到 16 日' },
     sakura: { from: '04-05', to: '04-25', when: '4 月 5 日到 25 日' },
     dragon: { lunar: DUANWU, before: 7, after: 3, when: '端午前後' },
-    typhoon: { from: '07-01', to: '08-31', when: '7 月、8 月' },
+    rain: { from: '06-01', to: '08-31', when: '6 月到 8 月' },
     moon: { lunar: ZHONGQIU, before: 7, after: 3, when: '中秋前後' },
     xmas: { from: '12-15', to: '12-26', when: '12 月 15 日到 26 日' },
     nye: { from: '12-27', to: '01-05', when: '12 月 27 日到 1 月 5 日' },
