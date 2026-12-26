@@ -168,7 +168,7 @@
     man6: [{ p: '#3f62b0', k: '#b4b9c4', q: '#565b69', z: '#f3f0e8' }, { p: '#474b58', k: '#ebe3d2', q: '#747988', z: '#dfe3ea' }, { p: '#3f6a58', k: '#dcc9a4', q: '#5f5148', z: '#f0d08a' }],
     fit2: [{ p: '#4c5160', z: '#e8ecf2', t: '#f6f3ec', s: '#3f434f', b: '#474b58' }, { p: '#8a3a44', z: '#e8ecf2', t: '#f6f3ec', s: '#3f434f', b: '#474b58' }, { p: '#ebe6dc', z: '#c39a4c', t: '#4c5160', s: '#5a5e6b', b: '#ebe6dc' }],
     fit3: [{ p: '#3f6f5c', s: '#d9b45a' }, { p: '#c23a48', s: '#4a4048' }, { p: '#3a4a78', s: '#f0ede8', dot: '#f3f1ec' }],
-    fit4: [{ p: '#959fb8', e: '#f4f6fa', b: '#eef0f5' }, { p: '#3f5fb0', e: '#e8edf6', b: '#cfd5e2' }, { p: '#d2486e', e: '#f7c9d4', b: '#474b58', k: '#474b58' }],
+    fit4: [{ p: '#959fb8', e: '#f4f6fa', b: '#a7aec0' }, { p: '#3f5fb0', e: '#e8edf6', b: '#a7aec0' }, { p: '#d2486e', e: '#f7c9d4', b: '#474b58', k: '#474b58' }],
     fit5: [{ p: '#474b58', j: '#d8dc52', q: '#5a5e6b', cap: '#474b58' }, { p: '#f3f0e8', j: '#cc4242', q: '#474d63', cap: '#cc4242' }, { p: '#9a9fac', j: '#6aa3d8', q: '#4a5a80', cap: '#f0ede8' }],
     cool1: [{ p: '#474b58', q: '#747988', b: '#5a4238', s: '#5a4238' }, { p: '#f3f0e8', q: '#474b58', b: '#7a5a42', s: '#474b58' }, { p: '#8a3a44', q: '#46557c', b: '#5a4238', s: '#5a4238' }],
     cool2: [{ p: '#41578a' }, { p: '#c4952f', L: '#f2cb4e', M: '#dcae38' }, { p: '#73794c' }],
@@ -766,7 +766,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       if (lv) prop(['....hhh.', 'r..h...h', 'rcc.cccc', '..cccccc', '...ccccc', '...ccccc'], -14, 2 + bk, pal, '#2c4658'); else prop(['...hh...', '..h..hcc', '..h.cccc', '..cccccc', '.cccccc.', 'rcccc...', 'rr......'], -14, 1 + bk, pal, '#2c4658');
       hand2(-10, (lv ? 2 : 1) + bk); if (!lv) { const L = front ? 9 : 7; for (let v = 0; v < L; v++) [[-15, 0], [-13, 1], [-14, 2]].forEach(([a, s]) => { if ((v + s * 2 + (f === 2 ? 1 : 0)) % 3 === 0) { glow(a, 8 + v + bk, v % 2 ? '#d6f0fa' : '#8fcbec'); } }); } }
     if (act === 'pet') kneel();
-    { const P = root.XiaodaoPose; if (P && P.ACT[act]) P.ACT[act]({ o, f, X, Y, at, set, arm, prop, shut, nod, kneel, glow, drop, HANDC, HEAD, front, flip, near, far, plush, cells, key, ty, late, C, K, skin, who, info, sit, sh, mix, lum, SKINC, SKIND, SLP, SOCK, NONE, CX, H, T0, T1, L0, LN, PW, SW, HW, setD: v => { D = v; } }); }   // 合照的姿勢（assets/xiaodao-pose.js，拍照才載）
+    { const P = root.XiaodaoPose; if (P && P.ACT[act]) P.ACT[act]({ o, f, X, Y, at, set, arm, prop, shut, nod, kneel, glow, drop, HANDC, HEAD, front, flip, near, far, plush, cells, key, ty, late, C, K, skin, who, info, sit, sh, mix, lum, SKINC, SKIND, hairOf, SLP, SOCK, NONE, CX, H, T0, T1, L0, LN, PW, SW, HW, setD: v => { D = v; } }); }   // 合照的姿勢（assets/xiaodao-pose.js，拍照才載）
     if (act === 'sleep') lie();
 
     // 單膝蹲下：上半身整塊往下七顆；遠的那隻腳踩在前面、膝蓋立起來，近的那隻膝蓋著地、小腿往後。裙子整片蓋過大腿
