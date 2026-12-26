@@ -92,7 +92,7 @@
         .pin { position: absolute; transform: translate(-50%, -100%); padding: 2px 8px; background: #b33a2f; color: #fff; font-family: 'Noto Sans TC', sans-serif; font-size: 11px; letter-spacing: .15em; border-radius: 2px; pointer-events: none; white-space: nowrap; }
         .pin::after { content: ''; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: #b33a2f; }
         /* 下面滑出來的卡片 */
-        .card { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 16px 16px 14px; background: rgb(var(--wabi-bg)); border-radius: 10px 10px 6px 6px; box-shadow: 0 -6px 24px rgba(0, 0, 0, .22); transform: translateY(calc(100% + 40px)); visibility: hidden; transition: transform .2s ease-out, visibility 0s .2s; }
+        .card { position: absolute; z-index: 3; left: 10px; right: 10px; bottom: 10px; padding: 16px 16px 14px; background: rgb(var(--wabi-bg)); border-radius: 10px 10px 6px 6px; box-shadow: 0 -6px 24px rgba(0, 0, 0, .22); transform: translateY(calc(100% + 40px)); visibility: hidden; transition: transform .2s ease-out, visibility 0s .2s; }
         .card.on { transform: none; visibility: visible; transition: transform .2s ease-out; }
         .card h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-family: 'Noto Serif TC', serif; font-weight: 500; font-size: 18px; letter-spacing: .2em; color: rgb(var(--wabi-dark)); }
         .card .lvseal { font-size: 11px; padding: 0 4px 0 6px; }
@@ -1080,6 +1080,8 @@
         let balloonOn = false;   // 正在坐熱氣球
         const BOARD_ON = PREVIEW, BOARD_TRY = PREVIEW ? { go: /[?&]board\b/.test(location.search), week: +(/[?&]board=(\d+)/.exec(location.search) || [])[1] || 0, day: +(/[?&]boardday=(\d)/.exec(location.search) || [])[1] || 0 } : {};   // 主委的公告欄（assets/xiaodao-board.js）：純畫面，不進存檔、不改後端。要開放改成 `true`；試玩加 &board 直接打開，&board=1～12 第幾張、&boardday=1～7 禮拜幾
         let boardOn = false;   // 正在看公告欄
+        const AWARD_ON = PREVIEW, AWARD_TRY = PREVIEW ? (/[?&]award(?:=([\w,]+))?(?:&|$)/.exec(location.search) || []) : [];   // 亂發獎狀（assets/xiaodao-award.js）：只讀這支手機的錢包，不進存檔、不改後端、不給錢。要開放改成 `true`；試玩加 &award 直接打開，&award=all 全部都有，&award=wash,mine 指定哪幾張
+        let awardOn = false;   // 正在看獎狀牆
         const CARRY_ON = PREVIEW, CARRY_TRY = PREVIEW ? (/[?&]carry(?:=([\w,]+))?(?:&|$)/.exec(location.search) || []) : [];   // 下班帶回家（assets/xiaodao-carry.js）：玩過別的小遊戲，家門口多一樣東西。只讀這支手機的錢包，不進存檔、不改後端、不給錢。要開放改成 `true`；試玩加 &carry=wash（key radish cord bag crate cake book mine fish news charm，用逗號最多三樣）
         const UNIFORM_ON = PREVIEW;   // 打工制服 10 套、帽子 3 頂（2026-12-26，rules 裡 uniform: 1）：還沒上線，只有試玩看得到。要照鏡子也開著才看得到；使用者說「上線」改 true，後端 Code.gs 的 UNIFORM_OPEN 先開
         const TOUR_ON = PREVIEW, TOUR_GO = PREVIEW && /[?&]tour\b/.test(location.search);   // 浣熊大王導覽（2026-12-26，assets/xiaodao-tour.js）：還沒上線，只有試玩看得到。純畫面，不進存檔、不改後端、不給錢。要開放改成 `true`；試玩加 &tour 直接開始
@@ -1785,7 +1787,7 @@
             //   雪花畫布最多 2 倍解析度（量過：3 倍的話家門口的主執行緒忙一倍，看起來沒差）
             const snowL = {}, snowVis = { view: true, dStage: true }; let dsT = 0, dsR = 0, dsN = 0, snowIO = null;
             const snowing = () => { const N = nature(); return !!N && N.weather === 'snow' && !calm; };
-            const covered = () => !!document.querySelector('.sheet.on, .rdim, .up:not([hidden]), .vmodal:not([hidden]), .gfx:not([hidden]), .stealfx:not([hidden]), #mirror, #photo, #blk') || beachOn || tourOn || hanamiOn || balloonOn || boardOn;
+            const covered = () => !!document.querySelector('.sheet.on, .rdim, .up:not([hidden]), .vmodal:not([hidden]), .gfx:not([hidden]), .stealfx:not([hidden]), #mirror, #photo, #blk') || beachOn || tourOn || hanamiOn || balloonOn || boardOn || awardOn;
             function snowLayer(k, under) {   // k：'isle' 島、'door' 家門口；under：蓋在哪張畫布上面
                 if (!snowing()) { if (snowL[k]) { if (snowL[k].fx.off) snowL[k].fx.off(); snowL[k].el.remove(); snowL[k] = null; } return null; }
                 if (!snowL[k]) {
@@ -2056,7 +2058,7 @@
             let fx = null, loopOn = false, nextAmb = performance.now() + 5000;
             const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
             const isNight = () => document.documentElement.classList.contains('night');
-            const islandVisible = () => world && !mirOn && !tourOn && !hanamiOn && !balloonOn && !boardOn && !$('app').hidden && !$('view').hidden && document.visibilityState === 'visible';
+            const islandVisible = () => world && !mirOn && !tourOn && !hanamiOn && !balloonOn && !boardOn && !awardOn && !$('app').hidden && !$('view').hidden && document.visibilityState === 'visible';
             function tick() {
                 loopOn = false; if (!islandVisible()) return;
                 const NT = nyeT(); if (!NT !== !nyeIsle) { rebuild(true); return; }   // 跨年：六點換上、早上八點收掉
@@ -2219,7 +2221,7 @@
                     <p class="line">${f.name}・${facLine(k)}</p>
                     ${note ? `<p class="note">${note}</p>` : ''}${ck}
                     <div class="rbox" data-k="${k}">${rentLines(k, i)}</div>
-                    ${k === 'house' && lv ? `<button type="button" class="btn" data-a="in" style="width:100%;margin-top:12px">回家・${X.floorsOf(S).reduce((n, f) => n + f.rooms.length, 0)} 間・擺了 ${S.items.filter(t => X.FURN[t.key] && t.in !== 'depot').length} 件家具</button>` : ''}${lv ? tourBtn(k) + balloonBtn(k) + boardBtn(k) : ''}
+                    ${k === 'house' && lv ? `<button type="button" class="btn" data-a="in" style="width:100%;margin-top:12px">回家・${X.floorsOf(S).reduce((n, f) => n + f.rooms.length, 0)} 間・擺了 ${S.items.filter(t => X.FURN[t.key] && t.in !== 'depot').length} 件家具</button>` : ''}${lv ? tourBtn(k) + balloonBtn(k) + awardRow(k) : ''}
                     ${k === 'yeshi' && lv ? `<button type="button" class="btn" data-a="walk" style="width:100%;margin-top:12px">${X.marketOpen(mktMs()) ? '逛夜市・開市中' : '逛夜市・收攤了'}</button>` : ''}
                     ${sl && TRIP[k] && fx && fx.can(k) ? `<button type="button" class="btn" data-a="trip" style="width:100%;margin-top:12px">${TRIP[k]}</button>` : ''}
                     ${sl ? `<button type="button" class="btn" data-a="park" style="width:100%;margin-top:12px">${KIND[k].park}・${k === 'launchpad' ? (sl[0].v ? `立著「${X.VEH[sl[0].v].name}」` : '還沒有火箭') : `停了 ${sl.filter(q => q.v).length}／${sl.length}`}</button>` : ''}
@@ -2231,7 +2233,7 @@
                 card.classList.add('on'); bindNy(k);
                 card.querySelector('[data-a=no]').onclick = closeCard;
                 const pb = card.querySelector('[data-a=park]'); if (pb) pb.onclick = () => enterPark(k);
-                const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor(); bindTour(); bindBalloon(); bindBoard();
+                const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor(); bindTour(); bindBalloon(); bindBoard(); bindAward();
                 const wb = card.querySelector('[data-a=walk]'); if (wb) wb.onclick = () => openYeshi();
                 bindRent(k);
                 const tb = card.querySelector('[data-a=trip]'); if (tb) tb.onclick = () => goTrip(k);
@@ -2276,12 +2278,12 @@
                 vcardOpen(`<h2>${f.levels[lv - 1]}<span class="seal lvseal">${NUM[lv]}</span></h2>
                     <p class="line">${f.name}・${facLine(k)}</p>
                     ${note ? `<p class="note">${note}</p>` : ''}
-                    ${k === 'house' ? `<button type="button" class="btn main" data-a="in" style="width:100%;margin-top:12px">去家門口看看</button>` : ''}${tourBtn(k) + balloonBtn(k) + boardBtn(k)}
+                    ${k === 'house' ? `<button type="button" class="btn main" data-a="in" style="width:100%;margin-top:12px">去家門口看看</button>` : ''}${tourBtn(k) + balloonBtn(k) + awardRow(k)}
                     ${k === 'yeshi' ? `<button type="button" class="btn main" data-a="walk" style="width:100%;margin-top:12px">逛夜市</button>` : ''}
                     ${trip ? `<button type="button" class="btn main" data-a="trip" style="width:100%;margin-top:12px">${TRIP_V[k]}</button>` : ''}
                     ${facNy(k) ? `<button type="button" class="btn" data-a="ny" style="width:100%;margin-top:12px">看春聯</button>` : ''}`);
                 bindNy(k);
-                const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor(); bindTour(); bindBalloon(); bindBoard();
+                const ib = card.querySelector('[data-a=in]'); if (ib) ib.onclick = () => openDoor(); bindTour(); bindBalloon(); bindBoard(); bindAward();
                 const wb = card.querySelector('[data-a=walk]'); if (wb) wb.onclick = () => openYeshi();
                 const tb = card.querySelector('[data-a=trip]'); if (tb) tb.onclick = () => goTrip(k);
             }
@@ -2951,6 +2953,17 @@
             }
             if (BOARD_ON) addEventListener('popstate', e => { if (boardOn && window.XiaodaoBoard) XiaodaoBoard.back(e); });
             if (BOARD_TRY.go) setTimeout(function go(n) { if (islandVisible() && !covered()) openBoard(); else if ((n | 0) < 20) setTimeout(() => go((n | 0) + 1), 500); }, 900);
+            // ----- 亂發獎狀（2026-12-26，開關 AWARD_ON）：「家」的卡片裡一顆「獎狀牆」（沒有圓環的島跟「看公告欄」排同一排，卡片不會變高）；獎、門檻、畫法都在 assets/xiaodao-award.js。作客沒有 -----
+            const AWARD_KEY = 'dongbuli-isle-award' + (PREVIEW ? '-trial' : ''), awardBook = () => XiaodaoAward.book({ key: AWARD_KEY, who: whoAmI, day: ntDay, force: AWARD_TRY[1] ? AWARD_TRY[1].split(',') : [] });
+            const awardRow = k => { const a = AWARD_ON && !VISIT && k === 'house' ? '<button type="button" class="btn" data-a="award" style="width:100%;margin-top:12px">獎狀牆</button>' : '', b = boardBtn(k), half = q => q.replace('width:100%;margin-top:12px', 'flex:1;min-width:0;padding-left:4px;padding-right:4px'); return a && b ? `<div style="display:flex;gap:10px;margin-top:12px">${half(b)}${half(a)}</div>` : b + a; };
+            function bindAward() { const b = card.querySelector('[data-a=award]'); if (!b) return; b.onclick = openAward; const dot = () => { if (b.isConnected && awardBook().fresh.length) b.insertAdjacentHTML('beforeend', '<i class="nbdot"></i>'); }; if (window.XiaodaoAward) dot(); else mirJs('xiaodao-award').then(dot, () => { }); }   // 有新的還沒頒：小紅點
+            async function openAward() {
+                if (!AWARD_ON || VISIT || awardOn || boardOn || balloonOn || hanamiOn || tourOn || mirOn || photoOn || doorOn || roomOn || beachOn) return; awardOn = true; hideToasts(); closeCard(); closeSheet(); if (park) exitPark(); const slow = setTimeout(() => showToast('獎狀還在晾乾…'), 350), m = MIRROR_ON ? X.meOf(S) : null;
+                try { if (m && !window.XiaodaoAvatar) await mirJs('xiaodao-avatar'); if (!window.XiaodaoCarry) await mirJs('xiaodao-carry'); if (!window.XiaodaoAward) await mirJs('xiaodao-award'); } catch (e) { clearTimeout(slow); awardOn = false; nextFrame(); showToast('掛獎狀的釘子掉了・等一下再看'); return; } clearTimeout(slow); hideToasts();
+                try { const l = m && meLook(m, [], XiaodaoAvatar); XiaodaoAward.open({ book: awardBook(), name: (window.Line && Line.profile && Line.profile.name) || '', me: l && { who: l.who, wear: l.wear }, day: ntDay(), calm: matchMedia('(prefers-reduced-motion: reduce)').matches, toast: showToast, closed: () => { awardOn = false; draw(); nextFrame(); } }); } catch (e) { awardOn = false; nextFrame(); throw e; }
+            }
+            if (AWARD_ON) addEventListener('popstate', e => { if (awardOn && window.XiaodaoAward) XiaodaoAward.back(e); });
+            if (AWARD_TRY.length) setTimeout(function go(n) { if (islandVisible() && !covered()) openAward(); else if ((n | 0) < 20) setTimeout(() => go((n | 0) + 1), 500); }, 900);
             // ----- 海邊（2026-12-26，開關 BEACH_ON）：木牌在離家最近的沙灘上，點了走進去。畫和動作都在 assets/xiaodao-beach.js；釣到什麼只記在這支手機，不碰錢、不送後端 -----
             let bst = null, bTick = 0, bSayT = 0, bWho = null, bHintT = 0, bSignEl = null, bSpot = null, beachHush = 0, bGoing = 0; const BEACH_KEY = 'dongbuli-beach' + (PREVIEW ? '-trial' : '');
             // 木牌插哪裡：沙灘上、南邊有水，離家越近越好（在家的北邊多算一點），木牌不壓到設施、工地、功德・山。k 是全島大小時木牌佔的範圍，縮放不換位置
@@ -3162,7 +3175,7 @@
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20270115a', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20270115b', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {
