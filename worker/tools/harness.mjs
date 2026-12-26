@@ -59,7 +59,7 @@ const cacheApi = { get: live, put: (k, v, sec = 600) => { cache.set(k, v); until
 // 假的 TPVL 官網：web.tpvl 放一個回 { status, html } 的函式，兩邊爬到的一樣
 export const web = { tpvl: () => ({ status: 503, html: '' }), gas: null };   // web.gas：test_cron 才接，其他測試連到舊後端就是錯的
 const TPVL = 'https://tpvl.tw/matches';
-const coinFile = url => { const m = String(url).match(/assets\/coin\/([\w/]+\.json)$/); if (!m) throw new Error('比對時不連網：' + url); return fs.readFileSync(at('../../assets/coin/' + m[1]), 'utf8'); };
+const coinFile = url => { const m = String(url).match(/assets\/coin2\/([\w/]+\.json)$/); if (!m) throw new Error('比對時不連網：' + url); return fs.readFileSync(at('../../assets/coin2/' + m[1]), 'utf8'); };
 // 假的 LINE：token 是 JSON 字串 { sub, name, picture }，不是 JSON 就當作驗證不過
 const VERIFY = 'https://api.line.me/oauth2/v2.1/verify';
 const lineUser = token => { try { return { aud: '2012419790', ...JSON.parse(token) }; } catch { return null; } };

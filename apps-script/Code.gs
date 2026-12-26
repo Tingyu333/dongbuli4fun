@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-26a';
+var BACKEND_VERSION = '2026-12-26b';
 
 var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -4808,13 +4808,13 @@ function adminWishSet(input) {
 // 五檔「二十七樓紀念幣」，價格是真實的歷史走勢（Binance K 線，每檔挑一段 3 年、縮放過、沒有日期），照真實時間播：**每分鐘跳一次**（2026-11-27 從 15 分鐘改的）、24 小時不收盤。
 // 兩份檔：每分鐘 <key>/m<k>.json（每 2880 根＝2 天一個檔，下單、收回、行情用）和每 15 分鐘 <key>/<k>.json（每 2976 根一個檔，檢查爆倉時整段 15 分鐘用它，少抓很多檔）。
 // 兩份同一個縮放、時間對齊：第 j 根 15 分鐘＝第 15j～15j＋14 根 1 分鐘（最高最低、最後收盤都一樣）。
-// 資料在 repo 的 assets/coin/（GitHub Actions coin-data 產的，見 tools/coin/），後端從 GitHub Pages 抓（COIN_DATA_URL），存快取 6 小時。
+// 資料在 repo 的 assets/coin2/（GitHub Actions coin-data 產的，見 tools/coin/），後端從 GitHub Pages 抓（COIN_DATA_URL），存快取 6 小時。
 // 檔案格式：每檔每 2976 根一個檔 <key>/<k>.json：{ c: 收盤（第一個是整數價，後面是差）, h: 最高−收盤, l: 收盤−最低 }，價格＝整數 ÷ 10^digits。
 // 時間 t 的格子 g＝floor((t−launch)/15 分)，看得到的是第 pre＋g−1 根（剛收完那根）。
 // 玩法：現貨（用錢買、0.5% 手續費）、合約（看漲／看跌、2～100 倍、開倉收倉位 0.1%，價格反方向走 1/倍數 就爆倉，用 15 分鐘內最高最低算，插針也會爆）。
 // 持有、倉位、損益存 Players 的 O 欄 coin（JSON）。手續費、損益都不算 spent、不算 earned（跟股市一樣）。
-var COIN_DATA_URL = 'https://tingyu333.github.io/dongbuli4fun/assets/coin/';
-var COIN_META = { launch: 1795708800000, q: 900000, chunk: 2976, q1: 60000, chunk1: 2880 };   // 跟 assets/coin/meta.json 一樣（2026-11-27 00:00 台灣開市）
+var COIN_DATA_URL = 'https://tingyu333.github.io/dongbuli4fun/assets/coin2/';   // 2026-12-26 從 assets/coin/ 換過來：雞塊幣 18:30 以後換成更細的價格
+var COIN_META = { launch: 1795708800000, q: 900000, chunk: 2976, q1: 60000, chunk1: 2880 };   // 跟 assets/coin2/meta.json 一樣（2026-11-27 00:00 台灣開市）
 // pre／n 是 15 分鐘的根數，pre1／n1 是 1 分鐘的（pre1 ＝ pre × 15）
 var COINS = [
   { key: 'c1', name: '丼幣', tk: 'DON', digits: 1, pre: 2880, n: 108096, pre1: 43200, n1: 1621440 },
