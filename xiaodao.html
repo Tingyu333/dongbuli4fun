@@ -30,20 +30,20 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20270110a"></script>
+    <script src="assets/xiaodao-rules.js?v=20270110b"></script>
     <script src="assets/xiaodao-nature.js?v=20261225e"></script>
     <script src="assets/xiaodao-draw.js?v=20261225b"></script>
     <script src="assets/xiaodao-fx.js?v=20261225b"></script>
     <!-- 寵物用品兩支檔（2026-12-26，還沒開放）：只有試玩才載，正式網址不多載；寵物上線（PETS_ON 改 true）時把這兩段換回一般的 <script src>，順序不能動 -->
-    <script>if (/[?&](preview|beta)\b/.test(location.search)) document.write('<script src="assets/xiaodao-petgear.js?v=20270110a"><\/script>');</script>
-    <script src="assets/xiaodao-room.js?v=20270110a"></script>
-    <script src="assets/xiaodao-staff.js?v=20270110a"></script>
-    <script src="assets/xiaodao-pets.js?v=20270110a"></script>
-    <script>if (/[?&](preview|beta)\b/.test(location.search)) document.write('<script src="assets/xiaodao-petuse.js?v=20270110a"><\/script>');</script>
-    <script src="assets/xiaodao-iso.js?v=20270110a"></script>
+    <script>if (/[?&](preview|beta)\b/.test(location.search)) document.write('<script src="assets/xiaodao-petgear.js?v=20270110b"><\/script>');</script>
+    <script src="assets/xiaodao-room.js?v=20270110b"></script>
+    <script src="assets/xiaodao-staff.js?v=20270110b"></script>
+    <script src="assets/xiaodao-pets.js?v=20270110b"></script>
+    <script>if (/[?&](preview|beta)\b/.test(location.search)) document.write('<script src="assets/xiaodao-petuse.js?v=20270110b"><\/script>');</script>
+    <script src="assets/xiaodao-iso.js?v=20270110b"></script>
     <script src="assets/xiaodao-share.js?v=20261222f"></script>
     <script src="assets/xiaodao-door.js?v=20261226b"></script>
-    <script src="assets/xiaodao-card.js?v=20270110a"></script>
+    <script src="assets/xiaodao-card.js?v=20270110b"></script>
     <script src="assets/saveimg.js?v=20261116d"></script>
     <script src="assets/gongdeyu-draw.js?v=20261203b"></script>
     <script src="assets/avatar.js?v=20261207a"></script>
@@ -131,7 +131,8 @@
         /* 合照的小相機：鏡子下面；朋友家沒有鏡子，放在鏡子的位置 */
         .cambtn, .blkbtn { position: absolute; left: 12px; top: 92px; z-index: 2; width: 52px; padding: 5px 0 3px; border: 1px solid rgba(239, 228, 207, .38); border-radius: 8px; background: rgba(44, 36, 30, .82); color: #efe4cf; font: 11px/16px 'Noto Sans TC', sans-serif; text-align: center; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
         .cambtn svg, .blkbtn svg { display: block; width: 30px; height: 24px; margin: 0 auto 2px; } .blkbtn { top: 158px; } .cambtn.top { top: 8px; } .cambtn[hidden], .blkbtn[hidden] { display: none; }
-        .offbtn { position: absolute; right: 10px; bottom: 34px; z-index: 3; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 17px 0 13px; border: 2px solid #b33a2f; border-radius: 6px; background: #fbf5e6; color: #b33a2f; font: 500 16px 'Noto Serif TC', serif; letter-spacing: .16em; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; } .offbtn i { width: 11px; height: 11px; border-radius: 50%; background: #b33a2f; } .offbtn[hidden] { display: none; }   /* 雇員被抓包：演的時候才有 */
+        .offbtn { position: absolute; right: 10px; bottom: 34px; z-index: 3; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 17px 0 13px; border: 2px solid #b33a2f; border-radius: 6px; background: #fbf5e6; color: #b33a2f; font: 500 16px 'Noto Serif TC', serif; letter-spacing: .16em; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; } .offbtn i { width: 11px; height: 11px; border-radius: 50%; background: #b33a2f; } .offbtn[hidden], .offtip[hidden] { display: none; } .offtip { position: absolute; right: 138px; bottom: 34px; z-index: 3; margin: 0; min-height: 44px; display: flex; align-items: center; padding: 4px 12px; border-radius: 5px; background: #fbf5e6; color: #3e3a36; font: 14px/1.5 'Noto Serif TC', serif; box-shadow: 0 3px 10px rgba(0, 0, 0, .35); pointer-events: none; } .offtip::after { content: ''; position: absolute; right: -7px; top: 50%; margin-top: -7px; border: 7px solid transparent; border-right: 0; border-left-color: #fbf5e6; }   /* 雇員被抓包：演的時候才有 */
+        .offspot { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; } .offspot[hidden] { display: none; } .offspot i { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 1200px rgba(26, 18, 14, .55); opacity: 0; transition: opacity .4s; } .offspot.dim i { opacity: 1; } .offspot b { position: absolute; width: 12px; height: 40px; transform: translate(-50%, -100%); display: none; } .offspot b::before, .offspot b::after { content: ''; position: absolute; left: 0; width: 12px; background: #d23a30; box-shadow: 0 0 0 3px #fff, 0 3px 8px 3px rgba(0, 0, 0, .3); } .offspot b::before { top: 0; height: 25px; } .offspot b::after { top: 31px; height: 9px; } .offspot.hey b { display: block; animation: offhey .3s ease-out; } @keyframes offhey { 0% { transform: translate(-50%, -70%) scale(.5); } 60% { transform: translate(-50%, -112%) scale(1.15); } 100% { transform: translate(-50%, -100%); } } @media (prefers-reduced-motion: reduce) { .offspot i { transition: none; } .offspot.hey b { animation: none; } }   /* 雇員被抓包：一進門先把旁邊調暗、只亮他那一圈；被發現的時候一個大驚嘆號（手機上人很小，這兩個是固定大小） */
         .cctvbtn { left: auto; right: 8px; top: 156px; } #rStage .cctvbtn b { display: block; font-weight: 400; }   /* 左邊是照鏡子、合照、停電，監視器放右邊那排下面 */
         .menote { position: absolute; left: 80px; top: 16px; z-index: 2; margin: 0; max-width: calc(100% - 134px); padding: 8px 13px; background: rgb(var(--wabi-card)); color: rgb(var(--wabi-dark)); border: 1px solid rgb(var(--wabi-sub)); font: 13.5px/1.7 'Noto Serif TC', serif; letter-spacing: .04em; transform: rotate(-1.5deg); pointer-events: none; } .menote span { display: inline-block; }
         .catplq { position: absolute; right: 10px; top: 8px; z-index: 3; display: flex; align-items: center; gap: 7px; padding: 5px 11px 5px 7px; background: #f3e6c8; border: 2px solid #7a5538; border-radius: 4px; box-shadow: 0 2px 6px rgba(0, 0, 0, .3); color: #4a3628; pointer-events: none; font-family: 'Noto Sans TC', sans-serif; } .catplq img { height: 30px; image-rendering: pixelated; } .catplq small { display: block; font-size: 10px; letter-spacing: .08em; color: #8a6a4a; } .catplq b { display: block; font: 600 14px 'Noto Serif TC', serif; letter-spacing: .08em; max-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #rStage .catplq { right: 58px; }   /* 貓當家的小牌子：點得穿，不擋按鈕 */
@@ -1041,7 +1042,7 @@
         const NEWYEAR_ON = PREVIEW && /[?&]newyear\b/.test(location.search), NEWYEAR_VER = '20261225e';
         // 跨年夜（2026-12-26，還沒上線）：12/31 18:00 到 1/1 8:00 的倒數牌、27 樓、煙火、元旦日出，夜市街的燈串和台詞；畫法、時間、字都在 assets/xiaodao-nye.js，只有這段時間才載。不改規則、不改後端、不送東西
         //   要看：?preview&nye（晚上八點）、&nye=23:59:40（12/31）、&nye=06:30（1/1）、&nyex=60 時間快 60 倍；使用者說「上線」改成 const NYE_ON = true，只有這一個開關，過了 1/1 改回 false
-        const NYE_ON = PREVIEW && /[?&]nye\b/.test(location.search), NYE_VER = '20270110a';
+        const NYE_ON = PREVIEW && /[?&]nye\b/.test(location.search), NYE_VER = '20270110b';
         const NYE_T0 = (() => { if (!NYE_ON || !PREVIEW) return null; const m = /[?&]nye=(\d{1,2}):(\d\d)(?::(\d\d))?/.exec(location.search), d = new Date(Date.now() + 288e5), y = d.getUTCFullYear() - (d.getUTCMonth() === 0 && d.getUTCDate() === 1 ? 1 : 0), h = m ? +m[1] : 20; return Date.UTC(y, 11, 31 + (h < 12 ? 1 : 0), h, m ? +m[2] : 0, m && m[3] ? +m[3] : 0) - 288e5; })(), NYE_X = Math.max(1, Math.min(600, +(/[?&]nyex=(\d+)/.exec(location.search) || [])[1] || 1)), NYE_P0 = Date.now();   // 試玩指定的時間
         let NAT_AT = null;   // 試玩假裝是哪一天（&season= 節慶、&day=），平常 null＝今天
         const CLOTH2_ON = PREVIEW || BETA;   // 第二批衣服 20 款（2026-12-23 接進來，rules 裡 cloth2: 1）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 CLOTH2_OPEN 一起改
@@ -1099,7 +1100,7 @@
         if (!RESORT_ON && X.FAC.resort) X.FAC.resort.closed = true;
         // 夜市（2026-12-22，第七個設施，企劃 docs/plans/jiayuan/eastland/yeshi.md）：還沒開放；要開放跟後端 Code.gs 的 YESHI_OPEN 一起改 true（度假村要先開或一起開，條件是度假村第三階）。
         //   ?preview、?beta 看得到。走進去逛的街是 assets/xiaodao-yeshi.js，點「逛夜市」才載
-        const YESHI_OPEN = false, YESHI_VER = '20270110a';
+        const YESHI_OPEN = false, YESHI_VER = '20270110b';
         const YESHI_ON = YESHI_OPEN || PREVIEW || BETA;
         if (!YESHI_ON && X.FAC.yeshi) X.FAC.yeshi.closed = true;
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
@@ -1213,9 +1214,9 @@
                 start({ visit: { key: r.key, name: r.name || '旅人', avatar: r.avatar || '', picture: r.picture || '', worth: r.worth || 0, demoBook: r.book, rv, rb, rm, exkey: PREVIEW ? !/[?&]nokey\b/.test(STEAL_Q) : !!r.exkey, steal: PREVIEW ? (/[?&]stealbusy\b/.test(STEAL_Q) ? 'busy' : 'ok') : r.steal || 'ok' }, save: r.save, isle: r.isle, now: r.now }); };
             if (PREVIEW) {   // 試玩：假資料（兩座範例島），不碰後端
                 const demo = q.get('visitdemo');
-                if (demo === 'gate') { let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20270110a')).json(); } catch (e) { } const h = d && d.islands && d.islands.find(x => x.key === VISIT_Q); return visitGate(VISIT_GATE(random, h && h.name), true); }
+                if (demo === 'gate') { let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20270110b')).json(); } catch (e) { } const h = d && d.islands && d.islands.find(x => x.key === VISIT_Q); return visitGate(VISIT_GATE(random, h && h.name), true); }
                 if (demo === 'closed') return stop({ closed: true });
-                let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20270110a')).json(); } catch (e) { }
+                let d = null; try { d = await (await fetch('assets/xiaodao/visit-demo.json?v=20270110b')).json(); } catch (e) { }
                 if (!d || !d.islands) return gate('讀不到試玩的範例島。', false);
                 let isl = !random && d.islands.find(x => x.key === VISIT_Q);
                 if (!isl) { const pool = d.islands.filter(x => x.key !== not); isl = pool[Math.floor(Math.random() * pool.length)] || d.islands[0]; }
@@ -3044,7 +3045,7 @@
             function koiStop() { clearTimeout(koiT); cancelAnimationFrame(koiR); koiT = koiR = 0; }
             function koiNext() { koiT = setTimeout(() => { koiT = 0; koiR = requestAnimationFrame(koiFrame); }, roomStaff && roomOn ? 90 : 120); }
             function koiFrame(now) { koiR = 0; if (document.hidden || mirOn || photoOn || blkOn) return; let any = false;
-                if (roomStaff && roomOn && koiVis.rcv) { const cx = rcv.getContext('2d'); if (roomKoi || offW || !lodW || !lodW.idle(roomStaff, now / 1000)) roomStaff.frame(cx, now / 1000, roomKoi ? () => RI.koiFrame(roomKoi, cx, now / 1000) : null); any = true; if (offW && offW.over) offEnd(true);
+                if (roomStaff && roomOn && koiVis.rcv) { const cx = rcv.getContext('2d'); if (roomKoi || offW || !lodW || !lodW.idle(roomStaff, now / 1000)) roomStaff.frame(cx, now / 1000, roomKoi ? () => RI.koiFrame(roomKoi, cx, now / 1000) : null); any = true; if (offW) offSpot(); if (offW && offW.over) offEnd(true);
                     const hi = !offW && (roomStaff.pets || []).find(w => w.bubble && !w.said); if (hi) { hi.said = true; petBubble(hi, VISIT ? '你是誰！沒關係！歡迎！' : hi.bubble); }   // 黃狗跑到門口打招呼
                     const mw = !offW && (roomStaff.me || []).find(w => !w.said); if (mw && !bubW) { mw.said = true; staffBubble(mw, meName(mw), XiaodaoMe.wrap(mw.bubble)); } }   // 朋友來作客：島主的小人揮手的時候講一句
                 else if (roomKoi && roomOn && koiVis.rcv) { RI.koiFrame(roomKoi, rcv.getContext('2d'), now / 1000); any = true; }
@@ -3124,7 +3125,7 @@
                 else if (k === 'mail' && VISIT_ON) { if (VISIT) openPost(); else openMailbox(); }   // 信箱：作客的寄明信片、島主看信箱（第三階段）
             }
             // ----- 小人「照鏡子」（2026-12-24，開關 MIRROR_ON）：入口在這裡，鏡子本身是 assets/xiaodao-mirror.js；開鏡子才載（連畫小人的 xiaodao-avatar.js）-----
-            const MIR_VER = '20270110a', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
+            const MIR_VER = '20270110b', MIR_FACE = 'dongbuli-mirror-face' + (PREVIEW ? '-trial' : ''), MIR_HINT = 'dongbuli-mirror-hint' + (PREVIEW ? '-trial' : '');
             const mirNet = ok => { mirBad = !ok; if (mirOn) XiaodaoMirror.net(ok); };
             const mirJs = f => new Promise((ok, no) => { const el = document.createElement('script'); el.src = `assets/${f}.js?v=${MIR_VER}`; el.onload = ok; el.onerror = () => { el.remove(); no(new Error(f)); }; document.head.appendChild(el); });
             function mirLoad() { return mirP || (mirP = (async () => {
@@ -3176,10 +3177,17 @@
                 if (!window.XiaodaoOffduty) { if (!offP && !offBad) offP = mirJs('xiaodao-offduty').then(() => { offP = null; if (roomOn && rmode === 'view' && !photoOn) { const q = X.floorsOf(S)[rfl].rooms[rri]; offJoin(q && q.id); } }, () => { offP = null; offBad = true; }); return; }
                 const O = XiaodaoOffduty, slot = O.slotOf(natNow()), m = offMem(); if (!keep && !OFF_TRY && m.slot === slot && (m.rooms || []).includes(offId(rid))) { offDone = rid; return; }
                 offW = O.attach(roomStaff, { S, r, fi: rfl, now: natNow(), force: O.ACTS[OFF_TRY] ? OFF_TRY : 0, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, keep: keep && keep.q && keep.rid === rid ? keep : null }); if (offW) offW.rid = rid; else offDone = rid; offBtn(!!offW && !VISIT); }
-            function offEnd(talk) { const w = offW; if (!w) return; offW = null; offDone = w.rid; offBtn(false); const m = offMem(), rooms = m.slot === w.slot ? m.rooms || [] : [], end = XiaodaoOffduty.finish(w, !!VISIT, m.n | 0); if (talk || w.e >= XiaodaoOffduty.TACT) try { localStorage.setItem(OFF_KEY, JSON.stringify({ slot: w.slot, rooms: rooms.concat(offId(w.rid)).slice(-60), n: (m.n | 0) + 1 })); } catch (e) { }
+            function offEnd(talk) { const w = offW; if (!w) return; offW = null; offDone = w.rid; offSeen = talk || w.e >= XiaodaoOffduty.TACT; offBtn(false); const m = offMem(), rooms = m.slot === w.slot ? m.rooms || [] : [], end = XiaodaoOffduty.finish(w, !!VISIT, m.n | 0); if (talk || w.e >= XiaodaoOffduty.TACT) try { localStorage.setItem(OFF_KEY, JSON.stringify({ slot: w.slot, rooms: rooms.concat(offId(w.rid)).slice(-60), n: (m.n | 0) + 1 })); } catch (e) { }
                 if (talk && end && roomStaff === w.A && !photoOn) { roomStaff.frame(rcv.getContext('2d'), roomStaff.last, null); staffBubble(end.w, X.FURN[end.w.key].name, catWrap(end.line)); } }
-            function offBtn(on) { let b = $('offBtn'); if (!b) { if (!on) return; b = document.createElement('button'); b.type = 'button'; b.id = 'offBtn'; b.className = 'offbtn'; b.innerHTML = '<i></i>存證'; b.setAttribute('aria-label', '存證：把這一幕拍下來'); b.onclick = offShot; $('rStage').appendChild(b); } b.hidden = !on; }
-            function offShot() { if (!offW || photoOn || mirOn || blkOn || VISIT) return; photoOn = true; koiStop(); hideToasts(); staffBubble(); if (LODGER_ON) lodHush(); const mine = (window.Line && Line.profile && Line.profile.name) || ''; try { XiaodaoOffduty.open(offW, { canvas: rcv, z: RZ, night: isNight(), place: mine && !PREVIEW ? `${mine}的小島` : '我的小島', now: natNow, toast: showToast, closed: () => { photoOn = false; if (roomOn) koiStart(); } }); } catch (e) { photoOn = false; koiStart(); throw e; } }
+            function offBtn(on) { let b = $('offBtn'); if (!b) { if (!on) return; b = document.createElement('button'); b.type = 'button'; b.id = 'offBtn'; b.className = 'offbtn'; b.innerHTML = '<i></i>存證'; b.setAttribute('aria-label', '存證：把這一幕拍下來'); b.onclick = offShot; $('rStage').appendChild(b); } b.hidden = !on; if (!on) offSpot(); offTip(on); }
+            const OFF_TIP = 'dongbuli-isle-offtip'; let offTipOn = false;   // 第一次出現「存證」：旁邊多一句（看過一次就不再出現）
+            function offTip(on) { let e = $('offTip'); if (on) { let seen = 1; try { seen = localStorage.getItem(OFF_TIP); } catch (x) { } if (seen) return; if (!e) { e = document.createElement('p'); e.id = 'offTip'; e.className = 'offtip'; e.setAttribute('role', 'status'); $('rStage').appendChild(e); } e.innerHTML = '<span>被你看到了，<br>按一下存證</span>'; e.hidden = false; offTipOn = true; } else if (e && !e.hidden) { e.hidden = true; if (offTipOn && offSeen) try { localStorage.setItem(OFF_TIP, '1'); } catch (x) { } offTipOn = false; } }
+            let offSeen = false;
+            function offSpot() {   // 進門 1.7 秒：旁邊調暗、圈出他；被發現：大驚嘆號。跟著每一張畫
+                let e = $('offSpot'); const w = offW, O = window.XiaodaoOffduty, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, dim = !!w && !calm && w.e < 1.7, hey = !!w && !calm && w.e >= O.TACT && w.e < O.TACT + O.TBANG + .25; if (!dim && !hey || photoOn) { if (e) { e.classList.remove('dim', 'hey'); } return; }
+                if (!e) { e = document.createElement('div'); e.id = 'offSpot'; e.className = 'offspot'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = '<i></i><b></b>'; $('rStage').appendChild(e); void e.offsetWidth; }
+                const c = rcv.getBoundingClientRect(), s = $('rStage').getBoundingClientRect(), [a, b] = w.A.iso(w.i, w.j, 0), k = c.width / w.A.W, two = w.W.length > 1, x = c.left - s.left + a * k, y = c.top - s.top + b * k, r = Math.max(52, 40 * k * (two ? 1.15 : 1)); const [i, m] = e.children; i.style.cssText = `left:${x}px;top:${y - 22 * k}px;width:${r * 2}px;height:${r * 2}px`; m.style.left = x + 'px'; m.style.top = Math.max(48, y - 46 * k) + 'px'; e.classList.toggle('dim', dim); e.classList.toggle('hey', hey); }
+            function offShot() { if (!offW || photoOn || mirOn || blkOn || VISIT) return; photoOn = true; koiStop(); hideToasts(); staffBubble(); offSeen = true; offTip(false); offSpot(); if (LODGER_ON) lodHush(); const mine = (window.Line && Line.profile && Line.profile.name) || ''; try { XiaodaoOffduty.open(offW, { canvas: rcv, z: RZ, night: isNight(), place: mine && !PREVIEW ? `${mine}的小島` : '我的小島', now: natNow, toast: showToast, closed: () => { photoOn = false; if (roomOn) koiStart(); } }); } catch (e) { photoOn = false; koiStart(); throw e; } }
             // ----- 有人來借住（2026-12-26，開關 LODGER_ON）：每週一位住在客廳一個定點；只在斜看、沒在擺放的時候出現。「這週不方便」記在這支手機 -----
             const LOD_KEY = 'dongbuli-isle-lodger', lodMem = () => { try { return JSON.parse(localStorage.getItem(LOD_KEY) || '{}') || {}; } catch (e) { return {}; } }, lodSave = o => { try { localStorage.setItem(LOD_KEY, JSON.stringify(Object.assign(lodMem(), o))); } catch (e) { } };
             let lodP = null, lodW = null, lodBad = false, lodB = null, lodBT = 0, lodNT = 0;
@@ -4369,7 +4377,7 @@
                 const hq = new URLSearchParams(location.search), home = hq.get('home');   // 回訪完按「搭船回家」：回到家門口、打開訪客簿（book）或信箱停在剛才那張（mail）
                 if (home === 'book' || home === 'mail') { justVk = hq.get('just') || ''; const card = hq.get('card') || ''; try { history.replaceState(null, '', selfUrl()); } catch (e) { } notified = true; setTimeout(async () => { if (demoWait) await demoWait; openDoor(); if (home === 'mail') openMailbox({ card }); else openVbook(); }, 500); }
                 if (PREVIEW && /[?&]bookdemo\b/.test(location.search)) {   // 試玩：假的訪客簿＋小日記多幾行訪客（?preview&bookdemo）
-                    demoWait = fetch('assets/xiaodao/visit-demo.json?v=20270110a').then(r => r.json()).then(d => {
+                    demoWait = fetch('assets/xiaodao/visit-demo.json?v=20270110b').then(r => r.json()).then(d => {
                         const h = d.hostBook || {}; demo = { entries: (h.entries || []).map(x => Object.assign({}, x)), likes: h.likes || 0, me: {}, cards: (d.hostCards || []).map(x => Object.assign({}, x)) };
                         const t0 = Date.now() - 5 * 3600e3; (h.entries || []).slice().reverse().forEach((e, i) => X.diaryGuest(S, Math.max(e.at || 0, t0 + i * 600000), e.name, i));
                         const ft = X.FAC_KEYS.filter(k => X.level(S, k)), fk = ft.includes('garage') ? 'garage' : ft[0] || 'house', st0 = Date.now() - 2.5 * 3600e3;   // 前夫的備份鑰匙（2026-12-07）：試玩的「前夫來過」
