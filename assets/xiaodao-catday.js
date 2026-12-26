@@ -16,37 +16,39 @@
   // ---------- 講的話（文字先放著，等文組妹妹看）| 是先從這裡換行 ----------
   const SAY = {
     boss: ['今天我當家。|你先坐地上', '飯晚了三分鐘。|我有在看時鐘', '沙發今天不外借', '帳單放那邊，|我會坐在上面', '明天還你。|毛就留給你'],
-    shop: ['我來代班的，|薪水算罐頭', '島主說坐著就好。|這個我會', '這間沒有貓，|所以派我來', '沙發我試過了，|可以上班', '今天有事找我，|明天有事找他'],
-    nest: ['今天不用當主人，|我先躺', '牠說這裡|我可以躺到晚上', '原來牠每天|都看這個角度', '開飯再叫我', '這個窩比我的床|還會包'],
-    box: ['紙箱坐進來，|就不太想出去', '我只是進來看看，|看了半小時', '這裡剛剛好，|不要幫我換大的', '寄給明天的我'],
-    mat: ['家裡沒有貓窩，|我睡這塊墊子就好', '地板今天是我的', '墊子是臨時的，|我睡得很正式', '鋪好的時候，|牠先踩了兩下'],
+    shop: ['我來代班的，|薪水算罐頭', '島主說坐著就好。|這個我會', '這間沒有貓，|所以派我來', '沙發我試過了，|可以上班', '今天有事找我，|明天有事找島主'],
+    nest: ['今天不用當島主，|我先躺', '牠說這裡|我可以躺到晚上', '原來牠每天|都看這個角度', '開飯再叫我', '這個窩比我的床|還會包'],
+    box: ['紙箱坐進來，|就不太想出去', '我只是進來看看，|看了半小時', '這裡剛剛好，|不要幫我換大的', '先不要封箱，|我還在裡面'],
+    mat: ['家裡沒有貓窩，|我睡這塊墊子就好', '地板今天是我的', '墊子有點短，|腳先借放地板', '鋪好的時候，|牠先踩了兩下'],
     up: ['我的沙發|今天有人坐了', '剛剛在躺，|換一個地方躺', '我在等開飯。|不知道有沒有我的', '今天的家事|是曬太陽'],
     woke: ['好，我起來了', '你坐回去，|我換一個地方', '再五分鐘。|好，沒有五分鐘'],
-    serve: ['魚挑過刺了，|請慢用', '牠看我一眼，|應該是說謝謝', '今天的主人|不用收盤子，我收', '長約上沒有寫到貓，|我先端過來'],
+    serve: ['魚挑過刺了，|請慢用', '牠看我一眼，|應該是說謝謝', '魚是牠的。|我只是拿著', '長約上沒有寫到貓，|我先端過來'],
     fan: ['風這樣可以嗎。|牠沒有說不可以', '牠的毛往左邊倒，|表示風有到', '搧左邊，牠看左邊。|搧右邊，牠看我', '應徵的時候，|沒有問會不會搧風'],
-    idle: ['今天的班表|是貓排的', '主人在窩裡，|有事可以小聲一點', '牠沒有叫我，|我先站著', '今天的小費|是一根貓毛'],
+    idle: ['今天的班表|是貓排的', '島主在睡覺。|對，睡在那裡面', '牠一直看我。|應該是在看魚', '黑色的褲子，|今天不適合穿'],
   };
-  const PHOTO = ['今天的主人坐中間', '貓當家，全島都聽牠的', '只有牠在看鏡頭'];
-  // 沒坐沙發就不講沙發；小人不在窩裡就不講他在窩裡
-  const line = (w, k) => { const D = w.day || {}, L = SAY[k].filter(t => (D.sofa || !/沙發/.test(t)) && (D.me && D.me.nest || !/在窩裡/.test(t))), n = w.dayN = w.dayN || {}; n[k] = n[k] == null ? 0 : n[k] + 1; return L[n[k] % L.length]; };
+  const PHOTO = ['今天的島主坐中間', '貓當家，全島都聽牠的', '只有牠沒在看鏡頭'];
+  // 沒坐沙發就不講沙發；小人不在窩裡就不講他睡在裡面
+  const line = (w, k) => { const D = w.day || {}, L = SAY[k].filter(t => (D.sofa || !/沙發/.test(t)) && (D.me && D.me.nest || !/睡在那裡面/.test(t))), n = w.dayN = w.dayN || {}; n[k] = n[k] == null ? 0 : n[k] + 1; return L[n[k] % L.length]; };
 
-  // ---------- 小人縮成一團睡（掛在 xiaodao-pose.js 上，跟合照的姿勢同一套座標）----------
+  // ---------- 小人側躺縮成一團（掛在 xiaodao-pose.js 上）----------
+  // 頭在後面那一端枕著、膝蓋收到前面，身上一條小毯子；毯子和窩都太小，腳從前面那一端伸出來
+  // p：順著身體（頭 0 → 腳 28）、q：往鏡頭這邊是正的；兩個都是地板上的方向（跟格子一樣斜），h 是離地幾顆
+  const RUG = { c: '#d4705f', s: '#f2e4c8', f: '#f7ecd6' };
   function curl(G) {
-    const { C, set, cells, key, plush, sh, CX, H, T0, HEAD, skin, NONE, SKINC, LN, info } = G, all = [...cells.values()]; G.shut();
-    const hd = all.filter(c => HEAD[c.part] || plush && (c.part === 'plush' || c.part === 'deck') && c.y < 13 || c.part === 'acc' && c.y < T0 - 1); cells.clear();
-    const m = G.flip ? -1 : 1, tone = c => c === SKINC ? skin : c === NONE || c == null ? null : c, towel = !!JSON.parse(G.o.x || '{}').towel, skirt = plush || C.coat ? 0 : C.skirt || 0, sho = plush ? { col: C.foot || C.c } : C.shoe || G.SLP;
-    const top = (u, v) => plush ? C.c : C.top && tone(C.top(Math.max(0, Math.min(6, u)), Math.max(0, Math.min(8, v)), { ...info(7, 9, CX), front: false })) || C.c, low = (u, v) => plush ? C.c : skirt ? tone(C.leg(Math.max(0, Math.min(6, u)), Math.min(6, v), { ...info(7, LN, CX), front: false })) || C.sc || C.c : C.pants > .3 ? C.leg && tone(C.leg(u % 3, Math.min(6, v), info(3, 13, CX))) || C.pc || C.c : C.pc && C.pants ? C.pc : skin;
-    const long = plush ? 1 : skirt || C.pants || 0, bare = v => tone(C.bare ? C.bare(1, v, G.K) : skin) || skin, sleeve = C.sleeve == null ? 1 : C.sleeve;
-    // T 上衣、D 交界的暗線、A 手臂、H 手、P 大腿、d 大腿的暗面、L 小腿、S 鞋：側躺，膝蓋收到手旁邊，腳在右下
-    CURL.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '.') return; const up = (CURL[y - 1] || '')[x], lt = row[x - 1], hi = !up || up === '.' ? .14 : 0, u = Math.round((x - 6) / 2.6), v = Math.min(8, Math.max(0, Math.round((x + y) / 3) - 2)); let part = 'tor', c;
-      if (ch === 'T' || ch === 'D') c = sh(top(u, v), ch === 'D' ? -.3 : hi || (x > 15 ? -.06 : 0)); else if (ch === 'A') { part = 'arm1'; c = sh(plush ? C.c : sleeve > (y > 8 ? .7 : .2) ? tone(C.arm && C.arm(0, 3, { front: true, w: 2, h: 9, m: .5, right: false })) || C.c : skin, 'TD'.includes(lt) ? .12 : 0); } else if (ch === 'H') { part = 'hand1'; c = plush ? C.paw || C.c : C.hand || skin; }
-      else if (ch === 'S') { part = 'shoe1'; c = y === 13 ? sho.sole || sho.col : sho.slip && !plush && x < 23 ? skin : sho.col; }
-      else if (towel) { part = 'towel'; c = sh((x + y) % 7 === 5 ? '#7fa3b8' : '#f3eee2', ch === 'd' ? -.16 : hi); }
-      else if (ch === 'L') { part = 'shin1'; c = sh(long > .7 ? low(1, 6) : C.boot ? sho.col : C.sock ? G.SOCK : bare(8), y === 13 ? -.1 : 0); } else { part = 'leg1'; c = sh(plush || skirt || long > .25 ? low(1 + (x >> 2) % 3, 2) : bare(1), ch === 'd' ? -.24 : hi); }
-      set(CX + (x - 14) * m, H - 14 + y, part, c); }));
-    hd.forEach(c => { const y = c.y + H - 14; if (y > H - 1) return; const x = c.x - 8 * m; cells.set(key(x, y), { ...c, x, y }); });
+    const { C, set, cells, plush, sh, CX, H, HEAD, skin, K, NONE, SKINC, ty, LN, info } = G, m = G.flip ? -1 : 1; G.shut(); const all = [...cells.values()]; cells.clear();
+    const tone = c => c === SKINC ? skin : c === NONE || c == null ? null : c, sho = plush ? { col: C.foot || C.c } : C.shoe || G.SLP, put = (a, b, part, c, fx, ol) => set(CX + a * m, H - 1 + b, part, c, fx, ol);
+    const cloth = (u, v) => plush ? C.c : C.top && tone(C.top(Math.max(0, Math.min(6, u)), Math.max(0, Math.min(8, v)), { ...info(7, 9, CX), front: false })) || C.c, long = plush ? 1 : C.skirt && !C.coat ? C.skirt : C.pants || 0, shin = plush ? C.c : long > .7 ? !C.skirt && C.leg && tone(C.leg(1, 8, info(3, 13, CX))) || C.pc || C.sc || C.c : C.boot ? sho.col : C.sock ? G.SOCK : tone(C.bare ? C.bare(1, 8, K) : skin) || skin;
+    const hump = (p, q, p0, q0, rp, rq, h) => { const d = 1 - ((p - p0) / rp) ** 2 - ((q - q0) / rq) ** 2; return d > 0 ? h * Math.sqrt(d) : 0; };
+    const PARTS = [
+      ['tor', (p, q) => p > 5 ? hump(p, q, 9, 0, 5, 5.2, 6.4) : 0, (p, q) => cloth(3 + Math.round(q / 2), Math.round(p - 6))],   // 肩膀、背
+      ['shin1', (p, q) => p > 20 ? hump(p, q, 22.5, 3.4, 4, 1.7, 3) : 0, () => shin], ['shin0', (p, q) => p > 20 ? hump(p, q, 21.5, .2, 4, 1.7, 3) : 0, () => sh(shin, -.12)],   // 小腿從毯子底下伸出來
+      ['shoe1', (p, q) => hump(p, q, 27, 3.6, 2.6, 1.9, 4), (p, q) => sho.slip && !plush && p < 26.4 ? skin : p > 28.4 && sho.sole || sho.col], ['shoe0', (p, q) => hump(p, q, 26, .2, 2.6, 1.9, 4), (p, q) => sh(sho.slip && !plush && p < 25.4 ? skin : sho.col, -.1)],
+      ['towel', (p, q) => p < 8.6 || p > 22 ? 0 : Math.max(hump(p, q, 14.5, .4, 8.4, 6.4, 7.2), hump(p, q, 13, 5.6, 5.4, 4.2, 5)) || 0, (p, q) => p < 9.8 ? RUG.f : (Math.round(p) + 40) % 6 < 2 ? RUG.s : (Math.round(q) + 41) % 7 === 0 ? '#dd8a78' : RUG.c]];   // 毯子：背一團、膝蓋一團
+    const buf = new Map(); PARTS.forEach(([part, fh, fc]) => { for (let p = 0; p <= 30; p += .5) for (let q = -8; q <= 11; q += .5) { const h = fh(p, q); if (!h) continue; const a = Math.round((p - 13) - (q - 1.5)), y0 = (p - 13 + q - 1.5) / 2, b = Math.round(y0 - h), k = a + ',' + b, d = y0 + h * .3, v = buf.get(k); if (v && v.d > d) continue; const nx = (fh(p + 1, q) || 0) - (fh(p - 1, q) || 0), ny = (fh(p, q + 1) || 0) - (fh(p, q - 1) || 0), l = m > 0 ? nx * .5 - ny * .12 : ny * .5 + nx * -.12; buf.set(k, { a, b, d, part, c: sh(fc(p, q), l > .75 ? .16 : l < -.95 ? -.24 : l < -.35 ? -.12 : 0) }); } });
+    buf.forEach(({ a, b, part, c }) => put(a, b, part, c));
+    // 頭：轉九十度枕在地上（跟躺在床上同一個算法），臉朝鏡頭
+    const cy = 6, OX = -12, OY = -9; all.filter(c => HEAD[c.part] || plush && (c.part === 'plush' || c.part === 'deck') && c.y < ty(13) || c.part === 'acc' && c.y < ty(11)).forEach(c => { const x = (c.x - CX) * m, y = c.y - ty(0); if (y > 12) return; const a = -(cy - y), b = x + Math.round((y - cy) * .2); put(a + OX, b + OY, c.part, c.c, 1, c.ol); });
   }
-  const CURL = ['..............TTTTT............', '...........TTTTTTTTT...........', '.........TTTTTTTTTTTTPP........', '........TTTTTTTTTTTTDPPPPP.....', '.......TTTTTTTTTTTTDPPPPPPPP...', '.......TTTAAATTTTTTDPPPPPPPPP..', '......TTTAAAATTTTTDPPPPPPPPPP..', '......TTTAAAAATTTDPPPPPPPPPPP..', '.......DAAAAATTDdPPPPPPPPPPPP..', '......AAAAADDDPPPPPPPPPPPPPP...', '.....HHAAAD.PPPPPPPPPddddddPP..', '.....HH....PPPPPPPddLLLLLLLLd..', '...........PPPPPdLLLLLLLLSSS...', '............PPPLLLLLLLLSSSSS...'];
   const Pose = root.XiaodaoPose; if (Pose) Pose.ACT.curl = curl;
 
   // ---------- 東西：魚盤、扇子、地上的坐墊和小墊子 ----------
@@ -69,8 +71,8 @@
     // 主位：貴的、大的椅子優先，坐中間那格；看得到貓才算
     const naps = root.XiaodaoMood ? root.XiaodaoMood.naps(o.placed, free).filter(q => q.ent.some(c => reach.has(ck(...c)))) : [], F = q => X.FURN[(o.placed.find(t => t.id === q.fid) || {}).key] || { w: 1, price: 0 }, val = q => { const f = F(q), S = naps.filter(e => e.fid === q.fid), n = S.indexOf(q); return (f.w > 1 ? 1e6 : 0) + (f.price || 0) - Math.abs(n - (S.length - 1) / 2) * 10; };
     const old = o.keep && o.keep.get(b.t.id), was = old && old.boss ? old : null; let seat = naps.filter(q => o.vis(q.i, q.j, [[0, 0]]) >= 0).sort((p, q) => val(q) - val(p))[0] || null, cush = null;
-    const open = big.filter(c => inside(c) && ring(c) > 3), midd = c => Math.hypot(c[0] + .5 - R.w * .42, c[1] + .5 - R.h * .42);
-    if (!seat) { const c = open.concat(big).filter(c => hid(c[0] + .5, c[1] + .5, box(8, 16)) < .1).sort((p, q) => midd(p) - midd(q))[0] || big[0]; if (!c) return null; cush = { floor: 1, i: c[0] + .5, j: c[1] + .5, z: 3, ent: [c] }; o.paint(cush.i, cush.j, CUSHION); }
+    const open = big.filter(c => inside(c) && ring(c) > 3), midd = c => Math.hypot(c[0] + .5 - R.w * .42, c[1] + .5 - R.h * .42), lap = (i, j, p, q) => { const x = Math.abs((i - j) - (p - q)), y = Math.abs((i + j) - (p + q)); return x < 2.1 && y < 6 ? (2.1 - x) * 3 + (6 - y) * .4 : 0; }, beds = o.placed.filter(t => /^pg[127]$/.test(t.key)).map(t => { const f = X.FURN[t.key], s = (t.rot | 0) & 1; return [t.at[0] + (s ? f.h : f.w) / 2, t.at[1] + (s ? f.w : f.h) / 2]; }), clash = c => beds.reduce((a, [p, q]) => a + lap(c[0] + .5, c[1] + .5, p, q), 0);   // lap：畫面上會不會疊在一起（人比較高，前後要留遠一點）
+    if (!seat) { const c = open.concat(big).filter(c => hid(c[0] + .5, c[1] + .5, box(8, 16)) < .1).sort((p, q) => midd(p) + clash(p) - midd(q) - clash(q))[0] || big[0]; if (!c) return null; cush = { floor: 1, i: c[0] + .5, j: c[1] + .5, z: 3, ent: [c] }; o.paint(cush.i, cush.j, CUSHION); }
     if (seat) { const t = o.placed.find(q => q.id === seat.fid), f = X.FURN[t.key], rot = (t.rot | 0) & 3; if (f.w > 1 && f.h > 1) seat = Object.assign({}, seat, rot === 0 ? { id: seat.id + ':mid', i: t.at[0] + f.w / 2 } : rot === 3 ? { id: seat.id + ':mid', j: t.at[1] + f.w / 2 } : {}); }   // 坐正中間（換一個代號：不用原本那個位子的扶手遮擋表）
     D.sofa = !!seat && /沙發/.test((X.FURN[(o.placed.find(q => q.id === seat.fid) || {}).key] || {}).name || '');
     const T = D.throne = seat || cush, tc = [T.i, T.j], dT = c => Math.hypot(c[0] + .5 - T.i, c[1] + .5 - T.j);
@@ -80,9 +82,9 @@
     // 小人的窩
     const me = !o.guest && (A.me || [])[0] || null, nests = [];
     o.placed.forEach(t => { const f = X.FURN[t.key], rot = (t.rot | 0) & 3, [x0, y0] = t.at, w2 = rot & 1 ? f.h : f.w, h2 = rot & 1 ? f.w : f.h, ent = []; if (!/^pg[127]$/.test(t.key)) return; for (let k = 0; k < w2; k++) ent.push([x0 + k, y0 + h2]); for (let k = 0; k < h2; k++) ent.push([x0 + w2, y0 + k]); for (let k = 0; k < w2; k++) ent.push([x0 + k, y0 - 1]); for (let k = 0; k < h2; k++) ent.push([x0 - 1, y0 + k]);
-      const e = ent.filter(c => reach.has(ck(...c))); if (e.length) nests.push({ id: 'n' + t.id, kind: 'nest', use: t.key === 'pg7' ? 'box' : 'nest', fid: t.id, i: x0 + w2 / 2, j: y0 + h2 / 2, z: t.key === 'pg7' ? 1 : 3, dir: t.key === 'pg2' ? (rot & 1 ? 0 : 1) : (rot & 1), ent: e }); });
+      const e = ent.filter(c => reach.has(ck(...c))); if (e.length) nests.push({ id: 'n' + t.id, kind: 'nest', use: t.key === 'pg7' ? 'box' : 'nest', fid: t.id, i: x0 + w2 / 2, j: y0 + h2 / 2, z: t.key === 'pg7' ? 1 : 3, dir: rot & 1, ent: e }); });
     nests.forEach(n => { n.hid = hid(n.i, n.j, box(11, 14).map(([x, y]) => [x, y - 6])); }); nests.sort((p, q) => (p.hid > .3) - (q.hid > .3)); if (nests.length && nests[0].hid <= .3) while (nests[nests.length - 1].hid > .3) nests.pop();   // 被樓梯擋住的窩不去
-    if (me && !nests.length) { const Q = box(13, 12), c = open.concat(big).filter(c => !(cush && dT(c) < 1.9) && !(D.slots[0].concat(D.slots[1]).slice(0, 5).some(s => ck(...s) === ck(...c))) && !(seat && dT(c) < 1.6)).map(c => [hid(c[0] + .5, c[1] + .5, Q) * 9 + Math.abs(dT(c) - 2.8) * .5 + midd(c) * .15, c]).sort((p, q) => p[0] - q[0])[0]; if (c) { const [x, y] = c[1]; nests.push({ id: 'mat', kind: 'nest', use: 'mat', floor: 1, i: x + .5, j: y + .5, z: 2, dir: x + .5 - y - .5 > T.i - T.j ? 0 : 1, ent: [[x, y]] }); o.paint(x + .5, y + .5, MAT); } }
+    if (me && !nests.length) { const Q = box(13, 12), c = open.concat(big).filter(c => !(cush && dT(c) < 1.9) && !(D.slots[0].concat(D.slots[1]).slice(0, 5).some(s => ck(...s) === ck(...c))) && !(seat && dT(c) < 1.6)).map(c => [hid(c[0] + .5, c[1] + .5, Q) * 9 + Math.abs(dT(c) - 2.8) * .5 + midd(c) * .15 + lap(c[0] + .5, c[1] + .5, T.i, T.j) * .6, c]).sort((p, q) => p[0] - q[0])[0]; if (c) { const [x, y] = c[1]; nests.push({ id: 'mat', kind: 'nest', use: 'mat', floor: 1, i: x + .5, j: y + .5, z: 2, dir: x + .5 - y - .5 > T.i - T.j ? 0 : 1, ent: [[x, y]] }); o.paint(x + .5, y + .5, MAT); } }
     D.nests = nests; D.reach = reach; D.open = open;
 
     // --- 貓上座 ---
@@ -139,8 +141,8 @@
     w.act = ''; w.T = 0; if (w.idle > 0) { w.idle--; const L = D.open.filter(c => R.has(ck(...c)) && Math.hypot(c[0] + .5 - w.i, c[1] + .5 - w.j) < 4 && !D.slots.some(s => s[0] && ck(...s[0]) === ck(...c))); if (L.length) { w.path = R.get(ck(...L[Math.floor(rnd() * L.length)])).slice(); w.secs = 3; return; } }
     const L = D.nests.filter(n => D.nests.length < 2 || n.id !== w.last).sort(() => rnd() - .5); for (const s of L) { const e = near(s.ent), g = s.fid && w.group.get(s.fid + ':gear'); if (!e || g && g !== w) continue; w.todo = { act: 'nest', spot: s, end: e[1] }; w.path = e[0].slice(); w.secs = 1; if (!w.path.length) lay(w, s); return; } w.secs = 2; }
   function walkable(w) { const from = w.base, D = w.day, back = new Map([[ck(...from), []]]), q = [from]; for (let k = 0; k < q.length; k++) for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c = [q[k][0] + u, q[k][1] + v], kk = ck(...c), o = w.group.get(kk); if (back.has(kk) || !D.reach.has(kk) || o && o !== w) continue; back.set(kk, back.get(ck(...q[k])).concat([[c[0] + .5, c[1] + .5]])); q.push(c); } return back; }
-  function meFrame(w) { if (!w.nest) return null; const u = w.nest.use, up = w.mph === 'woke' || w.sayT > 0 && u !== 'box', k = u === 'box' || up ? 'floor' : 'curl', wear = w.wear, Q = root.XiaodaoPose, f = { act: k, f: 0, dir: w.nest.dir, step: 0, wear, zz: [], x: JSON.stringify(Q && (k === 'floor' ? Q.brief : Q.light)(wear) ? { towel: 1 } : {}) };
-    if (w.nest.fid) { f.fk = f.fid = w.nest.fid; } if (k === 'curl' && !w.calm) { const s = w.nest.dir ? 1 : -1; [0, 1.2].forEach((d, n) => { const c = (w.ph + d) % 2.6; if (c < 2) f.zz.push([s * 9 + n * 2 - 2, -20 - Math.floor(c * 5)]); }); } return f; }
+  function meFrame(w) { if (!w.nest) return null; const u = w.nest.use, up = w.mph === 'woke' || w.sayT > 0 && u !== 'box', k = u === 'box' || up ? 'floor' : 'curl', wear = w.wear, Q = root.XiaodaoPose, f = { act: k, f: 0, dir: w.nest.dir, step: 0, wear, zz: [], zb: 1, x: JSON.stringify(Q && (k === 'floor' ? Q.brief : Q.light)(wear) ? { towel: 1 } : {}) };
+    if (w.nest.fid) { f.fk = f.fid = w.nest.fid; } if (k === 'curl' && !w.calm) { const s = w.nest.dir ? 1 : -1; [0, 1.2].forEach((d, n) => { const c = (w.ph + d) % 2.6; if (c < 2) f.zz.push([s * (9 + Math.floor(c * 2)) + (n ? 2 : -3), -22 - Math.floor(c * 6)]); }); } return f; }
 
   // ---------- 雇員 ----------
   const S = () => root.XiaodaoStaff;

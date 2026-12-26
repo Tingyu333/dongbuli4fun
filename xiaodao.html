@@ -3454,6 +3454,7 @@
                     const mw = byZoom ? Math.max(150, Math.min(270, right - 36)) + 'px' : ''; if (el.style.maxWidth !== mw) el.style.maxWidth = mw;   // 2026-12-18 審稿：泡泡跟右邊「＋／−」同高的時候，寬度縮到按鈕左邊為止，不壓到按鈕
                     let left = Math.max(8, Math.min(cx - bw / 2, (zr && top < zr.bottom ? right : innerWidth - 8) - bw));
                     let up = top; if (VISITME_ON && w.duo) (roomStaff.shown || []).forEach(q => { if (!q.w.me) return; const hx = bb.left + q.a * rscale, hy = bb.top + (q.b - (q.w.bed ? 16 : 43)) * rscale; if (hx > left - 8 * rscale && hx < left + bw + 8 * rscale && hy < up + bh && hy + 60 * rscale > up) up = Math.min(up, hy - bh - 3); });   // 兩個人靠得近：泡泡往上移，兩顆頭都露出來
+                    const pq = CATDAY_ON && $('rStage').querySelector('.catplq'); if (pq) { const q = pq.getBoundingClientRect(); if (left < q.right && left + bw > q.left && up < q.bottom + 4 && up + bh > q.top) up = q.bottom + 4; }   // 貓當家：泡泡不要壓到「今日島主」的牌子
                     el.style.left = left + 'px'; el.style.top = Math.max(8, up) + 'px'; bubW.raf = requestAnimationFrame(place); };
                 place(); bubT = setTimeout(() => staffBubble(), pt ? 4600 : 3600);
             }
