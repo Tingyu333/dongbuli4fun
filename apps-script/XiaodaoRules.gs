@@ -1,7 +1,7 @@
 // 自動產生的，不要直接改：改 assets/xiaodao-rules.js，再跑 sh tools/xiaodao/rules_to_gas.sh。
 // 在 Apps Script 編輯器：檔案旁邊的「＋」→ 指令碼，取名 XiaodaoRules，整份貼進去（跟 Code.gs 放在同一個專案）。
-// 版本：5e0ba543c7（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
-var XIAODAO_RULES_VER = '5e0ba543c7';
+// 版本：e50596055a（後端 islandLoad 會回這個，網頁拿來比對規則是不是同一份）
+var XIAODAO_RULES_VER = 'e50596055a';
 // 我的小島：規則（純計算，不碰畫面）。網頁和後端用同一份，後端 Code.gs 之後貼一份一模一樣的進去。
 // - 世界是固定的：一格 20 顆像素，44 × 38 格；地塊是不規則的一片（在格子上撒點，每一格歸最近的點），大家的地塊切法都一樣。
 // - 設施的位置固定（每種設施一個「工地」），等級越高越大；蓋某一級要先擁有那一級占到的地塊。
@@ -716,9 +716,9 @@ var XIAODAO_RULES_VER = '5e0ba543c7';
     hm14: { name: '循環扇', cat: '洗衣・家電', set3: 1, tier: '平價', note: '會一直轉。對著它講話，聲音會變成外星人，每個人都試過', w: 1, h: 1, kind: 'four', price: 1300, colors: [{ n: '白', sw: '#f1efea' },{ n: '黑', sw: '#555b62' },{ n: '薄荷', sw: '#a5cbb8' }] },
     hm15: { name: '電熱水瓶小櫃', cat: '洗衣・家電', set3: 1, tier: '平價', note: '九十八度保溫，旁邊一杯泡麵正在等三分鐘。通常兩分鐘就打開了', w: 1, h: 1, kind: 'four', price: 1500, colors: [{ n: '原木', sw: '#c0905c' },{ n: '白', sw: '#f1efea' },{ n: '墨綠', sw: '#5f8068' }] },
     hm16: { name: '飲水機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '水桶很重，要兩個人才換得動。所以剩最後一杯的時候，大家都說不渴', w: 1, h: 1, kind: 'four', price: 2400, colors: [{ n: '白', sw: '#f1efea' },{ n: '霧灰', sw: '#aeb4b8' },{ n: '奶油黃', sw: '#ecd9a0' }] },
-    hm17: { name: '阿嬤的雙槽洗衣機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '左邊洗、右邊脫水，中間那一趟要自己搬。用了三十年，壞掉的只有說明書', w: 2, h: 1, kind: 'four', price: 1800, colors: [{ n: '白', sw: '#f1efea' },{ n: '淺綠', sw: '#b5d2b4' },{ n: '淡藍', sw: '#abc9dc' }] },
+    hm17: { name: '阿嬤的雙槽洗衣機', cat: '洗衣・家電', set3: 1, tier: '平價', note: '左邊洗、右邊脫水，中間那一趟要自己搬。用了三十年，先不見的是說明書', w: 2, h: 1, kind: 'four', price: 1800, colors: [{ n: '白', sw: '#f1efea' },{ n: '淺綠', sw: '#b5d2b4' },{ n: '淡藍', sw: '#abc9dc' }] },
     hm18: { name: '天花板曬衣桿', cat: '洗衣・家電', set3: 1, ceil: 1, tier: '平價', note: '掛天花板・不佔地方。走過去會被褲管打到頭', w: 3, h: 1, kind: 'two', price: 1100, colors: [{ n: '不鏽鋼', sw: '#c3c8c9' },{ n: '竹竿', sw: '#cfae62' }] },
-    hm19: { name: '瓦斯熱水器', cat: '洗衣・家電', set3: 1, tier: '平價', note: '靠牆・要裝在通風的地方，不要裝浴室。滿頭泡泡的時候變冷水，就是瓦斯沒了', w: 1, h: 1, kind: 'wall', price: 2100, colors: [{ n: '白', sw: '#f1efea' },{ n: '淺灰', sw: '#b9bec1' }] },
+    hm19: { name: '瓦斯熱水器', cat: '洗衣・家電', set3: 1, tier: '平價', note: '靠牆・要裝在通風的地方，不要裝在浴室裡。滿頭泡泡的時候變冷水，就是瓦斯沒了', w: 1, h: 1, kind: 'wall', price: 2100, colors: [{ n: '白', sw: '#f1efea' },{ n: '淺灰', sw: '#b9bec1' }] },
   };
   const FURN_KEYS = Object.keys(FURN), FURN_LUX_HOUSE = 4, FURN_MAX = 1000, STAFF_ROOM_MAX = 12;   // STAFF_ROOM_MAX：一間最多幾位雇員（2026-12-11）   // 2026-12-08 使用者：從 300 開到 600（所有人一樣）；2026-12-18 23:30 使用者：600 改 1000；存檔變大，後端拆格存（Code.gs 的 ISLAND_SAVE_COLS）
   // 季節限定（2026-12-03）：只有那個月（台灣日期）買得到；買到的永遠留著，地板壁紙買過了隨時能用
