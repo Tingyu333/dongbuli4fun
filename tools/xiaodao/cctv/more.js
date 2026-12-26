@@ -1,0 +1,5 @@
+// 補看：node more.js 輸出。伏地挺身撐起、趴下，兔子和拖鞋，黑色長直髮起來喝水，放大
+const L=require('./lib.js');(async()=>{const o=await L.open();const R=await o.p.evaluate(()=>{const F=[['sofa3',2,1,0,0],['table1',3,4,0,0]],q=document.createElement('canvas');q.width=960;q.height=720;const g=q.getContext('2d'),out=[],snap=(n,F,opt,t)=>{const T=XiaodaoCctv.film(host(F,opt));for(let k=0;k<t*10;k++)T.step();T.draw(g);out.push([n+'　'+T.E.cap,q.toDataURL('image/jpeg',.92)])};
+snap('撐起來',[...F,['st1',7,3,0,0]],{force:3},2.2);snap('趴下去',[...F,['st1',7,3,0,0]],{force:3},2.6);snap('別的雇員（救生員）',[...F,['st3',7,3,0,0]],{force:3},2.2);snap('兔子排拖鞋',F,{pets:['pr1'],force:7},4);snap('排好了',F,{pets:['pr1'],force:7},9.5);
+WHO.long={hs:'long',hair:'#1c1a20',skin:'#f0cdb0',iris:'brown',eye:'long',face:'f',acc:{}};for(const [n,t] of [['黑色長直髮：喝水',.9],['黑色長直髮：撞到',4.6],['黑色長直髮：最後',9]])snap(n,F,{me:'long',force:4},t);return {out}});
+await o.page(`<div style="padding:20px;font-size:20px;display:grid;grid-template-columns:repeat(3,600px);gap:14px">${R.out.map(([n,u])=>`<div><img src="${u}" style="width:600px;display:block">${n}</div>`).join('')}</div>`,process.argv[2],1868);console.log('錯誤',o.errs);await o.close()})()

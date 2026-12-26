@@ -1,0 +1,4 @@
+// 監視器出圖：film(第幾段, 家具, { lv, pets, staff, me }) 回 XiaodaoCctv.film
+const L=require('../petgear/lib.js');exports.open=async()=>{const o=await L.open(require('path').join(__dirname,'../../..'));for(const f of ['pose','cctv'])await o.p.addScriptTag({url:o.base+'/assets/xiaodao-'+f+'.js'});
+await o.p.evaluate(()=>{window.WHO={f:{hs:'bob',hair:'#5a4032',skin:'#f0cdb0',iris:'brown',eye:'long',face:'f',acc:{}},m:{hs:'short',hair:'#3a2a20',skin:'#e8b890',iris:'brown',eye:'long',face:'m',acc:{}}};
+window.host=(F,q={})=>{const S=mk(F,q.lv||3,'main');(q.kitchen||[]).forEach(([k,x,y,rot=0,c=0],n)=>S.items.push({id:'k'+n,key:k,c,in:'room:kitchen',at:[x,y],rot}));(q.pets||[]).forEach((k,i)=>S.items.push({id:'p'+i,key:'pet',k,in:'room:main',nm:''}));return {S,me:q.me===null?null:{who:WHO[q.me||'f'],wear:q.wear||{}},calm:!!q.calm,now:()=>(q.now||Date.parse('2027-01-10T06:00:00Z')),place:'我的小島',force:q.force,toast(){},closed(){}}}});return o};
