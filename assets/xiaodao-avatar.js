@@ -168,7 +168,7 @@
     man6: [{ p: '#3f62b0', k: '#b4b9c4', q: '#565b69', z: '#f3f0e8' }, { p: '#474b58', k: '#ebe3d2', q: '#747988', z: '#dfe3ea' }, { p: '#3f6a58', k: '#dcc9a4', q: '#5f5148', z: '#f0d08a' }],
     fit2: [{ p: '#4c5160', z: '#e8ecf2', t: '#f6f3ec', s: '#3f434f', b: '#474b58' }, { p: '#8a3a44', z: '#e8ecf2', t: '#f6f3ec', s: '#3f434f', b: '#474b58' }, { p: '#ebe6dc', z: '#c39a4c', t: '#4c5160', s: '#5a5e6b', b: '#ebe6dc' }],
     fit3: [{ p: '#3f6f5c', s: '#d9b45a' }, { p: '#c23a48', s: '#4a4048' }, { p: '#3a4a78', s: '#f0ede8', dot: '#f3f1ec' }],
-    fit4: [{ p: '#959fb8', e: '#f4f6fa', b: '#eef0f5' }, { p: '#3f5fb0', e: '#e8edf6', b: '#cfd5e2' }, { p: '#d2486e', e: '#f7c9d4', b: '#474b58', k: '#474b58' }],
+    fit4: [{ p: '#959fb8', e: '#f4f6fa', b: '#a7aec0' }, { p: '#3f5fb0', e: '#e8edf6', b: '#a7aec0' }, { p: '#d2486e', e: '#f7c9d4', b: '#474b58', k: '#474b58' }],
     fit5: [{ p: '#474b58', j: '#d8dc52', q: '#5a5e6b', cap: '#474b58' }, { p: '#f3f0e8', j: '#cc4242', q: '#474d63', cap: '#cc4242' }, { p: '#9a9fac', j: '#6aa3d8', q: '#4a5a80', cap: '#f0ede8' }],
     cool1: [{ p: '#474b58', q: '#747988', b: '#5a4238', s: '#5a4238' }, { p: '#f3f0e8', q: '#474b58', b: '#7a5a42', s: '#474b58' }, { p: '#8a3a44', q: '#46557c', b: '#5a4238', s: '#5a4238' }],
     cool2: [{ p: '#41578a' }, { p: '#c4952f', L: '#f2cb4e', M: '#dcae38' }, { p: '#73794c' }],
@@ -766,6 +766,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
       if (lv) prop(['....hhh.', 'r..h...h', 'rcc.cccc', '..cccccc', '...ccccc', '...ccccc'], -14, 2 + bk, pal, '#2c4658'); else prop(['...hh...', '..h..hcc', '..h.cccc', '..cccccc', '.cccccc.', 'rcccc...', 'rr......'], -14, 1 + bk, pal, '#2c4658');
       hand2(-10, (lv ? 2 : 1) + bk); if (!lv) { const L = front ? 9 : 7; for (let v = 0; v < L; v++) [[-15, 0], [-13, 1], [-14, 2]].forEach(([a, s]) => { if ((v + s * 2 + (f === 2 ? 1 : 0)) % 3 === 0) { glow(a, 8 + v + bk, v % 2 ? '#d6f0fa' : '#8fcbec'); } }); } }
     if (act === 'pet') kneel();
+    { const P = root.XiaodaoPose; if (P && P.ACT[act]) P.ACT[act]({ o, f, X, Y, at, set, arm, prop, shut, nod, kneel, glow, drop, HANDC, HEAD, front, flip, near, far, plush, cells, key, ty, late, C, K, skin, who, info, sit, sh, mix, lum, SKINC, SKIND, hairOf, SLP, SOCK, NONE, CX, H, T0, T1, L0, LN, PW, SW, HW, setD: v => { D = v; } }); }   // 合照的姿勢（assets/xiaodao-pose.js，拍照才載）
     if (act === 'sleep') lie();
 
     // 單膝蹲下：上半身整塊往下七顆；遠的那隻腳踩在前面、膝蓋立起來，近的那隻膝蓋著地、小腿往後。裙子整片蓋過大腿
@@ -819,7 +820,7 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
 
   function pixels(who, wear, o = {}) {
     if (o.act && who.acc) who = actAcc(who, o.act);
-    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.low ? 1 : 0, o.look ? 1 : 0].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
+    const W = wearOf(wear), dir = o.dir | 0, step = o.step | 0, sit = !!o.sit, id = [o.bagLow ? 1 : 0, JSON.stringify(who.acc || 0), who.face, who.iris, who.hs, who.hair, who.skin, W.id, dir, step, sit, o.act || '', o.act ? [o.f | 0, o.h | 0, o.q || '', o.l || 0, o.low ? 1 : 0, o.look ? 1 : 0, o.x || ''].join() : ''].join('|'); if (cache.has(id)) return cache.get(id);
     const C = noDup(W.C, who), wh = who; who = underHat(C, who); const AC = C.plush ? [] : bodyAcc(who), front = dir < 2 || !!(C.plush && o.act === 'sleep'), flip = dir === 1 || dir === 2, cells = new Map(), key = (x, y) => y * 64 + x + 1000, skin = who.skin, K = skinOf(skin), plush = C.plush;
     const put = (x, y, part, c0, fx, ol) => { if (c0 === NONE) return; const c = c0 === SKINC ? skin : c0 === SKIND ? K.k : c0; return cells.set(key(x + XO, y), { x: x + XO, y, part, c, fx: !!fx, ol }); }, get = (x, y) => cells.get(key(x + XO, y)), fd = v => flip ? -v : v;   // 身體用畫面座標；只有「朝哪邊」的東西（頭、腳尖、跨步）先翻
     let XO = 0;   // 坐著的時候：上半身往後（坐在椅面上）、小腿往前，中間大腿斜斜接起來
@@ -1151,5 +1152,5 @@ if (plush) { const m = k === near ? 1 : -1, t = to || [hand.reduce((a, q) => a +
   const mouth = (both, K, flat, open, lip) => { const li = flat ? mix(K.m, '#b8404e', .45) : mix(K.m, '#c8344c', .6), m = lip ? li : flat ? mix(K.m, K.o, .3) : K.m, d = lip ? mix(li, '#5e2426', .34) : mix(K.m, '#5e2426', .5), p = (u, y, c) => both(31 - u, y, c);
     if (open) { for (let u = 0; u < 3; u++) p(u, 39, lip ? li : d); p(3, 39, mix(m, K.b, .5)); p(3, 38, mix(m, K.b, .86)); p(0, 40, mix(d, '#c85a62', .55)); p(1, 40, mix(d, '#c85a62', .55)); p(2, 40, mix(d, K.b, .4)); p(0, 41, lip ? li : mix(d, K.b, .3)); p(1, 41, mix(lip ? li : d, K.b, .5)); return; }
     p(0, 40, m); p(1, 40, m); p(2, 40, mix(m, K.b, .5)); p(2, 39, mix(m, K.b, .86)); if (lip) p(0, 41, mix(li, K.b, .45)); p(0, 42, K.k); };
-  root.XiaodaoAvatar = { ACT, actF, actLen, pixels, portrait, HS, HAIRS, IRIS: Object.keys(IRIS), EYES: ['lash', 'flat'], SKINS: Object.keys(SKIN), IDOL, FIT, CLOTHES: Object.keys(CLOTHES), UP: Object.keys(UP), LOW: Object.keys(LOW), BODY_ACC: ACC_SHOP, ACC, earsOf, accHint };   // CLOTHES 整套、UP 上身、LOW 下身的代號；BODY_ACC 身上配件的名字、位置、價錢、顏色
+  root.XiaodaoAvatar = { cutOf: w => { const { C } = wearOf(w); return { skirt: C.plush || C.coat ? 0 : C.skirt || 0, pants: C.pants || 0, plush: !!C.plush }; }, ACT, actF, actLen, pixels, portrait, HS, HAIRS, IRIS: Object.keys(IRIS), EYES: ['lash', 'flat'], SKINS: Object.keys(SKIN), IDOL, FIT, CLOTHES: Object.keys(CLOTHES), UP: Object.keys(UP), LOW: Object.keys(LOW), BODY_ACC: ACC_SHOP, ACC, earsOf, accHint };   // CLOTHES 整套、UP 上身、LOW 下身的代號；BODY_ACC 身上配件的名字、位置、價錢、顏色
 })(typeof window !== 'undefined' ? window : globalThis);
