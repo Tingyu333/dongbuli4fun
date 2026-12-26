@@ -8522,7 +8522,7 @@
     (A.fans || []).forEach(f => { const off = me.some(w => w.bed && w.bed.fid === f.fid); if (off === f.off) return; f.off = off; A.base.getContext('2d').drawImage(off ? f.none : f.has, f.r[0] * z, f.r[1] * z); A.prev.push(f.r); });   // 躺上竹床、起床：換掉那一塊底圖
     A.prev.forEach(([x0, y0, ww, hh]) => { for (let yy = y0; yy < y0 + hh; yy++) buf.fill(0, yy * W + x0, yy * W + x0 + ww); });
     list.forEach(({ w, a, b }) => {
-      if (w.prop) { const sb = { x0: w.i - .3, x1: w.i + .3, y0: w.j - .3, y1: w.j + .3, z0: 0, z1: 30 }; w.px().forEach(([u, v, col]) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1, id = ids[n], bx = id && boxes[id]; if (!bx || bx !== 'front' && !behind(sb, bx)) buf[n] = pack(A.night ? nightC(col) : col); }); return; }   // 監視器（xiaodao-cctv.js，2026-12-26）：掃地機、拖鞋這些會動的東西
+      if (w.prop) { const sb = { x0: w.i - .3, x1: w.i + .3, y0: w.j - .3, y1: w.j + .3, z0: 0, z1: 30 }; w.px().forEach(([u, v, col]) => { const X1 = a + u, Y1 = b + v; if (X1 < 0 || Y1 < 0 || X1 >= W || Y1 >= H) return; const n = Y1 * W + X1, id = ids[n], bx = id && boxes[id]; if (!bx || bx !== 'front' && !behind(sb, bx)) buf[n] = typeof col === 'number' ? col : pack(A.night ? nightC(col) : col); }); return; }   // 監視器（xiaodao-cctv.js，2026-12-26）：掃地機、拖鞋這些會動的東西
       if (w.me) { mePaint(A, w, a, b); return; }
       if (w.pet || w.still) { petPaint(A, PT, w, a, b); return; }
       const zs = w.seat ? S.SEAT_Z : 0, sb = { x0: w.i - .3, x1: w.i + .3, y0: w.j - .3, y1: w.j + .3, z0: zs, z1: zs + 30 }, memo = new Map();
