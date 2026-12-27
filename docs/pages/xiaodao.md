@@ -1381,7 +1381,8 @@ Evan 要的：跟一般家具一樣全年都賣（不是季節限定），商店
 - **一件一件上線**：把那件的 `set3: 1` 拿掉，跑 `sh tools/xiaodao/rules_to_gas.sh`、`cd worker && node tools/gen_rules.mjs`，連產生的檔一起推上去（GitHub 自動部署 Worker）。
 - **2026-12-15 17:02 上線 25 件**（使用者選的）：浣熊大王 `rk1`～`rk6`（王座、皇冠立燈、床頭櫃、金幣寶箱、腳印紅毯、衣櫃）、雲朵 `cd1`～`cd6`、北歐 `nd1`～`nd7`、中式 `zs1`、`zs2`、`zs3`、`zs4`、`zs6`、`zs7`（字畫橫幅 `zs5` 等使用者決定要不要改成四個字、4 格寬）。三種衣櫃先只能擺，不能放衣服。
 - **2026-12-23 上線 10 件**（使用者問第七階的家具齊不齊，查出主浴、臥室、餐廳、書房缺東西）：浴室 `bt1`～`bt5`、梳妝凳 `table16`、雲朵餐桌椅 `cd7`、雲朵書桌椅 `cd8`、北歐書桌椅 `nd8`、浣熊大王的書桌 `rk7`（豪華，要先有兩層洋房）。後端 `2026-12-23c`。
-- 還沒上線：老家 `lj1`～`lj5`、零散 `pet4`、`tv8`、`tv9`、`music4`、`music5`、豪華 `store12`、`rug5`、`pic8`、`plant10`、`table14`、`table15`、字畫 `zs5`，還有之後補的（補缺、船長、暴富……），規則裡帶 `set3: 1` 的都是。**2026-12-17 跟雇員一起上線 11 件**：和室 `ws1`～`ws4`、頂樓 `ot13`、`ot14`、`ot16`、救生員高腳椅 `ot15`（`staffGear`、只能擺露天 `sky`）、掛天花板 `lamp8`、`plant9`、女將 `st9`。
+- **2026-12-27 跟家的捌一起上線 11 件**（豪華）：`store12`～`store15`、`rug5`、`pic8`、`plant10`、`table14`、`table15`、`sofa10`、`sofa11`。床的被子修正（`XIAODAO_BEDFIX`）、魚缸櫻花金招財貓的動畫（`XIAODAO_ANIMFIX`）同一天改 `true`。
+- 還沒上線：老家 `lj1`～`lj5`、零散 `pet4`、`tv8`、`tv9`、`music4`、`music5`、字畫 `zs5`，還有之後補的（補缺、船長、暴富……），規則裡帶 `set3: 1` 的都是。**2026-12-17 跟雇員一起上線 11 件**：和室 `ws1`～`ws4`、頂樓 `ot13`、`ot14`、`ot16`、救生員高腳椅 `ot15`（`staffGear`、只能擺露天 `sky`）、掛天花板 `lamp8`、`plant9`、女將 `st9`。
 - 新的擺法：掛天花板 `ceil`（跟地上的家具可以重疊、兩件掛天花板的不能疊、不能擺門口和露天）、只能擺露天 `sky`（`canPlace`、`furnInfo` 都會擋，沒有露天房間買的按鈕寫「要先有露台」）。雇員關起來的時候，後端連 `staffGear` 一起擋（2026-12-17 雇員開了）。
 - **2026-12-17 補缺・第一批**（使用者：「有缺都畫」；都標 `set3: 1`，還沒上線，等三位審稿）：
   - 浣熊大王 `rk7` 浣熊大王的書桌（3×1，豪華 $48,000，紅絨／紫絨；配王座 `rk1`，王座放在書桌後面；審稿從「國王的書桌」改名）。
@@ -1436,11 +1437,11 @@ Evan 要的：跟一般家具一樣全年都賣（不是季節限定），商店
   - 審稿第二輪（2026-12-17）：小圖裡不到一顆寬的金線、縫、把手會變成一排雜點，金框、抽屜縫、把手都畫一顆寬以上（浣熊大王的書桌、北歐書桌椅的抽屜櫃）；雲朵椅米白款的雲外緣描暖灰。
   - 測試：`/home/claude/work/sets/tools/test_set17.js`（140 項，含暴富系列，含船長系列和扶手椅）；船長系列截圖 `/home/claude/work/sets/captain/`；截圖 `/home/claude/work/sets/set17/`（`r3-` 是第二輪）。
 
-## 家的捌「客滿莊園」（2026-12-16 接進遊戲，**還沒開放**：`HOUSE_OPEN_MAX` 前後端現在是 7，使用者說「上線」才改 8；2026-12-23 別館加蓋二樓、玄關重做、分頁兩排）
+## 家的捌「客滿莊園」（2026-12-16 接進遊戲，**2026-12-27 開放**：`HOUSE_OPEN_MAX` 前後端改 8、後端 `2026-12-27a`；2026-12-23 別館加蓋二樓、玄關重做、分頁兩排）
 
 企劃（定案）在 `docs/plans/jiayuan/mansion/lv8.md`，細節以那份為準。原本叫「莊園・別館」，2026-12-16 使用者改名「客滿莊園」；庭園南邊那棟建築照舊叫「別館」。
 
-- **開關**：`HOUSE_OPEN_MAX`（`xiaodao.html`、`Code.gs` 兩個一樣，2026-12-18 起是 7）。網頁 `X.setHouseMax(PREVIEW || BETA ? 8 : HOUSE_OPEN_MAX)`：`?preview`、`?beta` 看得到捌；後端 `houseMaxFor()` 給 `VISIT_TESTERS` 名單 8。`setHouseMax` 收 5～8，小於 8 時 `m8` 的家具、地板 `closed`（一般人看不到、買不到）。
+- **開關**：`HOUSE_OPEN_MAX`（`xiaodao.html`、`Code.gs` 兩個一樣，2026-12-27 起是 8；要下架兩個一起改回 7，已經蓋好的人照常住）。網頁 `X.setHouseMax(PREVIEW || BETA ? 8 : HOUSE_OPEN_MAX)`：`?preview`、`?beta` 看得到捌；後端 `houseMaxFor()` 給 `VISIT_TESTERS` 名單 8。`setHouseMax` 收 5～8，小於 8 時 `m8` 的家具、地板 `closed`（一般人看不到、買不到）。
 - **規則**（`assets/xiaodao-rules.js`）：
   - `FAC.house` 第捌階「客滿莊園」$4,000,000，圖 `assets/xiaodao/house8.png`（290 × 153）；房租每小時 $21,000；島的等級伍 `cap.house = 8`。
   - **不用多買地**：`needPlots()` 不算「世界邊邊留給海」的地塊（捌的圖蓋到地塊 53 那幾格）。圖只能高到 153，再高就碰到買得到的地塊 54。
@@ -1479,7 +1480,7 @@ Evan 要的：跟一般家具一樣全年都賣（不是季節限定），商店
 
 企劃在 `docs/plans/jiayuan/mansion/lv9-10.md`（定案）。
 
-- **開關**：跟捌同一個 `HOUSE_OPEN_MAX`，前後端現在是 7（一般玩家蓋不了）；後端試玩名單（`VISIT_TESTERS`，`houseMaxFor()`）開到 10。要上線就前後端一起改 10（或先 9）。網頁 `X.setHouseMax(PREVIEW || BETA ? 10 : HOUSE_OPEN_MAX)`：`?preview`、`?beta` 看得到捌、玖、拾。`setHouseMax(n)` 現在收 5～10：`closedFrom`、家具和地板壁紙的 `m9`、`m10`，開到 9 以上才多一級島「陸」（`TIER6`，30 塊地，`cap.house = 10`）。
+- **開關**：跟捌同一個 `HOUSE_OPEN_MAX`，前後端 2026-12-27 起是 8（玖、拾一般玩家蓋不了）；後端試玩名單（`VISIT_TESTERS`，`houseMaxFor()`）開到 10。要上線就前後端一起改 10（或先 9）。網頁 `X.setHouseMax(PREVIEW || BETA ? 10 : HOUSE_OPEN_MAX)`：`?preview`、`?beta` 看得到捌、玖、拾。`setHouseMax(n)` 現在收 5～10：`closedFrom`、家具和地板壁紙的 `m9`、`m10`，開到 9 以上才多一級島「陸」（`TIER6`，30 塊地，`cap.house = 10`）。
 - **規則**（`assets/xiaodao-rules.js`）：
   - `FAC.house` 第玖階「望樓宅邸」$7,000,000（圖 `house9.png` 290 × 233），第拾階「絆・大宅」$12,000,000（`house10.png` 320 × 338）；晚上那層 `house9n.png`、`house10n.png`；房租 B 案每小時 $30,000、$42,000。圖的頂端（y 377，功德・山在上面）和右邊（x 380）跟捌對齊，**島上的位置不變大**。
   - **要買的地照名單**（`FAC.house.land`）：玖＝捌的地＋54；拾＝再加 59、60。照方框算會把度假村的 61、62 和一堆世界邊邊的地算進來。`lotMax: 8`：自動併地塊（`makeLots`）只看到捌，59、60 不會被併成一塊新的地。
