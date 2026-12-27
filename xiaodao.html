@@ -30,7 +30,7 @@
     <script src="assets/api.js?v=20261214b"></script>
     <script src="assets/line.js?v=20261216a"></script>
     <script src="assets/wallet.js?v=20261120c"></script>
-    <script src="assets/xiaodao-rules.js?v=20261225x"></script>
+    <script src="assets/xiaodao-rules.js?v=20261227a"></script>
     <script src="assets/xiaodao-nature.js?v=20261225e"></script>
     <script src="assets/xiaodao-draw.js?v=20261225b"></script>
     <script src="assets/xiaodao-fx.js?v=20261225b"></script>
@@ -994,8 +994,8 @@
         const CLOTH2_ON = PREVIEW || BETA;   // 第二批衣服 20 款（2026-12-23 接進來，rules 裡 cloth2: 1）：還沒上線，只有試玩看得到。使用者說「上線」改 true，後端 Code.gs 的 CLOTH2_OPEN 一起改
         if (!CLOTH2_ON) X.CLOTH_KEYS.forEach(k => { if (X.CLOTH[k].cloth2) X.CLOTH[k].closed = 1; });
         const clothShow = f => (CLOTH2_ON || !f.cloth2) && seasonShow(f.season, f);   // 商店看得到哪些衣服（季節限定只有檔期出現）
-        window.XIAODAO_ANIMFIX = PREVIEW || BETA;   // 魚缸的魚、櫻花、金招財貓又會動（2026-12-25）：還沒上線，使用者說「上線」改 true
-        window.XIAODAO_BEDFIX = PREVIEW || BETA;   // 床頭靠鏡頭時被子不會被白床墊蓋住（2026-12-24，六種床）：還沒上線，使用者說「上線」改 true
+        window.XIAODAO_ANIMFIX = true;   // 魚缸的魚、櫻花、金招財貓又會動（2026-12-25）：2026-12-27 使用者說「一起上線」
+        window.XIAODAO_BEDFIX = true;   // 床頭靠鏡頭時被子不會被白床墊蓋住（2026-12-24，六種床）：2026-12-27 使用者說「一起上線」
         const MIRROR_ON = (PREVIEW || BETA) && !!X.LOOK;   // 小人「照鏡子」（2026-12-24，規則 LOOK、MIRROR_KEYS，畫面 assets/xiaodao-mirror.js）：還沒上線，只有試玩看得到。後端 Code.gs 的 MIRROR_OPEN 要先開、確定部署好了，這裡再改 `!!X.LOOK`
         let mirOn = false, mirQuiet = false, mirDirty = false, mirT = 0, mirBad = false, mirP = null;   // 鏡子開著沒、鏡子裡按的（不跳原本的紙條、不重畫房間）、關掉以後要不要重畫、換樣子停手 0.8 秒才送、連不到後端
         if (X.LOOK) { X.LOOK.closed = MIRROR_ON ? 0 : 1; X.MIRROR_KEYS.forEach(k => { X.CLOTH[k].closed = MIRROR_ON ? 0 : 1; }); }
@@ -1022,9 +1022,9 @@
         const YESHI_ON = YESHI_OPEN || PREVIEW || BETA;
         if (!YESHI_ON && X.FAC.yeshi) X.FAC.yeshi.closed = true;
         // 家的陸「三層豪宅」、柒「山海莊園」（2026-12-08，企劃 docs/plans/jiayuan/mansion/mansion.md）：HOUSE_OPEN_MAX 是所有人最高能蓋到家的第幾階（2026-12-09 使用者：柒先緩緩，先準備陸）
-        //   5：陸、柒都關；6：陸開、柒關；7：柒也開；8：捌「客滿莊園」也開（2026-12-16 做好、還沒開放）；9、10：玖「望樓宅邸」、拾「絆・大宅」（2026-12-18 接進遊戲、還沒開放，9 起島多一級「陸」）。後端 Code.gs 的 HOUSE_OPEN_MAX 要一樣。?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人蓋）一路到 8。
+        //   5：陸、柒都關；6：陸開、柒關；7：柒也開；8：捌「客滿莊園」也開（2026-12-16 做好、2026-12-27 開放）；9、10：玖「望樓宅邸」、拾「絆・大宅」（2026-12-18 接進遊戲、還沒開放，9 起島多一級「陸」）。後端 Code.gs 的 HOUSE_OPEN_MAX 要一樣。?preview（試玩錢包）、?beta（後端只讓 VISIT_TESTERS 名單的人蓋）一路到 8。
         //   跟著陸開的：電梯外觀後面十款、陸的家具和地板壁紙；跟著柒開的：苔庭等。規則 setHouseMax() 設好 closedFrom、closed（已經蓋到、買到的照常）
-        const HOUSE_OPEN_MAX = 7;   // 2026-12-10 18:06 陸開；2026-12-18 19:49 使用者說「上線」：柒也開
+        const HOUSE_OPEN_MAX = 8;   // 2026-12-10 18:06 陸開；2026-12-18 19:49 使用者說「上線」：柒也開；2026-12-27 使用者說「一起上線」：捌也開
         const HOUSE_MAX = X.setHouseMax(PREVIEW || BETA ? 10 : HOUSE_OPEN_MAX);   // 2026-12-18：試玩看得到玖、拾（還沒開放，HOUSE_OPEN_MAX 照舊）
         const VISIT_Q = VISIT_ON ? new URLSearchParams(location.search).get('visit') : null;   // 網址 ?visit=玩家代號（random 或空的＝搭船隨便逛）
         // 這一頁的網址（帶著試玩、beta、試玩的季節）：visit 給了就是去那座島，not 是換一座時不要又抽到的那座
