@@ -75,7 +75,7 @@ var SHIP_ROWS_PER_HOUR = 2000;   // 全站每小時最多存幾趟
 // 洗頭紀錄、留言用 appendRow（Google 自己保證不會蓋到別人那列），讀資料的完全不排隊。
 // 後端版本：每次改 Code.gs 要部署的時候換新（日期＋字母），admin_dashboard.html 的 BACKEND_EXPECT 一起換。
 // 後台會比對，看得出部署的是不是新版（2026-11-18 加的）
-var BACKEND_VERSION = '2026-12-27a';
+var BACKEND_VERSION = '2026-12-27b';
 
 var LOCKED_TYPES = { hbSend: 1, hbGrab: 1, hbMine: 1, jubaoDraw: 1, gaJubaoGift: 1, booking: 1, cancel: 1, claim: 1, unclaim: 1, bonusClaim: 1, updateStatus: 1, bonusCreate: 1, bonusClose: 1, policyBuy: 1, policyClaim: 1, policyCancel: 1, stockTrade: 1, stockCancel: 1, sportBet: 1, wishAdd: 1, wishVote: 1, adminWishSet: 1, gaPerkGrant: 1, gaPerkRevoke: 1, gaLibSave: 1, gaLibRetire: 1, gaBonusCreate: 1, gaBonusClose: 1, gaFundStart: 1, gaFundEnd: 1, coinTrade: 1, coinOpen: 1, coinClose: 1, coinAdd: 1, coinSetTp: 1 };
 
@@ -5891,8 +5891,8 @@ function petsAllowed(lineId) { return PETS_OPEN || visitTesters().indexOf(player
 // 第二批衣服 20 款（2026-12-23，規則 CLOTH 裡帶 cloth2: 1）：還沒開放，只有 VISIT_TESTERS 名單的人買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 CLOTH2_ON 一起改
 var CLOTH2_OPEN = false;
 function cloth2Allowed(lineId) { return CLOTH2_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
-// 小人「照鏡子」（2026-12-24，規則 LOOK、MIRROR_KEYS：動作 me、looksave、lookname、lookdel，42 款新衣服，25 樣配件 buya、sella）：還沒開放，只有 VISIT_TESTERS 名單的人能用、買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 MIRROR_ON 晚一點再改（後端先上）
-var MIRROR_OPEN = false;
+// 小人「照鏡子」（2026-12-24，規則 LOOK、MIRROR_KEYS：動作 me、looksave、lookname、lookdel，42 款新衣服，25 樣配件 buya、sella）：2026-12-27 後端先開（使用者說「這兩個也準備上線」），網頁 xiaodao.html 的 MIRROR_ON 12/30 開；要下架先關網頁再改回 false
+var MIRROR_OPEN = true;
 function mirrorAllowed(lineId) { return MIRROR_OPEN || visitTesters().indexOf(playerKey(lineId)) >= 0; }
 // 情人節系列（2026-12-25，規則裡 season: 'valentine' 的 21 件家具、2 款地板、2 款壁紙，每年 2/1～2/20）：還沒開放，只有 VISIT_TESTERS 名單的人在檔期內買得到；使用者說「上線」改 true，網頁 xiaodao.html 的 VALENTINE_ON 一起改。已經買了的照常擺
 var VALENTINE_OPEN = false;
