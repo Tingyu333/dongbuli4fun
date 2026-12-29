@@ -218,12 +218,13 @@ const propSql = (db, was, now) => Object.keys(now).filter(k => now[k] !== (was[k
 // load()：撈資料，回 { revs, sheets, props, sets, over, cache, more }（sets：可以改的屬性名字；more()：要多寫的 SQL）；work(R)：跑原本的函式，回要給網頁的內容；over：換掉的函式
 export async function run(env, load, over, work) {
   return attempt(env, async () => {
-    const { revs, sheets, props = {}, sets, over: swap, cache, more } = await load();
+    const loaded = await load();
+    const { revs, sheets, props = {}, sets, over: swap, cache, more } = loaded;
     let out, set;
     for (let i = 0; ; i++) {
       const now = { ...props }, setProp = sets && ((k, v) => { if (!sets.includes(k)) throw new Error('新後端沒有準備改屬性 ' + k); set[k] = now[k] = v === null ? null : String(v); });
       set = {};
-      try { out = work(rulesWith({ sheets, props: now, setProp, cache, over: { withLock: fn => fn(), ...over, ...swap } })); break; } catch (e) {
+      try { out = work(rulesWith({ sheets, props: now, setProp, cache, over: { withLock: fn => fn(), ...over, ...swap } }), loaded); break; } catch (e) {
         if (!(e instanceof NeedFile) || i >= 30) throw e;
         await e.fetchIt();
         Object.values(sheets).forEach(s => { if (s instanceof Sheet) s.reset(); });

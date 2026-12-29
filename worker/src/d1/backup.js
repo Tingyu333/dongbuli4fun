@@ -3,7 +3,7 @@
 import { all } from './read.js';
 
 const SKIP = new Set(['sessions', 'mails', 'limits', 'wallet_syncs', 'board_cache']), FULL = new Set(['sessions', 'wallet_syncs']);   // full：退回舊後端時才連這兩張一起給，而且要正式的、暫停中的
-const PAGE = { saves: 15, players: 100, news_lines: 1000 }, ROWS = 400;   // 一頁幾列：存檔一份可能好幾萬字
+const PAGE = { saves: 15, players: 100, news_lines: 1000, island_depot: 50, island_rooms: 60, island_layouts: 40 }, ROWS = 400;   // 一頁幾列：存檔一份可能好幾萬字
 
 export const keyOk = (env, input) => typeof env.WORKER_KEY === 'string' && env.WORKER_KEY.length >= 32 && input.key === env.WORKER_KEY;
 

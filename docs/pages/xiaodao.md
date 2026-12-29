@@ -1745,3 +1745,21 @@ Evan 要的：跟一般家具一樣全年都賣（不是季節限定），商店
 - **小人的座位**（`xiaodao-me.js` 的 `SEATS`）：沙發三個、卡座兩個、雙人套餐一個（空的那張椅子）、長椅兩個、高背椅一個（背對鏡頭時不坐）。卡座、雙人套餐走到旁邊直接坐下（`pop`），用滑的會穿過桌子。
 - **門口裝飾沒有做**。
 - **測試**：`node tools/xiaodao/valentine_test.mjs`（關著、打開、檔期頭尾、買擺收賣、過季、又關起來）。改了情人節的家具、檔期、`shutSeason` 都要跑。
+
+## 家具存檔拆成獨立資料表與局部同步（2026-12-29）
+
+家具累積到 448 款、上限 1,400 件、房子開到捌（21 間，之後玖 26 間、拾 33 間），原本全部塞在 `saves` 同一欄會越滾越大、不好管理，也拖慢免費版 `Worker` 的運算。使用者決定全拆、倉庫每人一列、免停機熱更新：
+
+- **三張新資料表**（`worker/migrations/0016_island_furn.sql`，都不加 `WITHOUT ROWID` 讓 `backup.js` 照 `rowid` 分頁備份）：
+  - `island_depot`（主鍵 `line_id`）：每人 1 列，放倉庫疊加家具 `items`、`furn_count`、`furn_worth`。
+  - `island_rooms`（主鍵 `(line_id, room)`）：每間房 1 列，放自訂地板壁紙 `floor`/`paper`、擺著的家具 `items`，以及 `furn_count`、`furn_worth`、`max_uid`（局部載入防撞 `uN` 編號）、`has_holder`（有無衣櫃或展示櫃）、`has_bed`（有無可睡朋友的床）。
+  - `island_layouts`（主鍵 `(line_id, room, slot)`）：每套 1 列，`slot` `0`～`4` 為五格佈置、`-1` 為樣品屋「上一套」（`layback`）。
+- **`saves` 主表瘦身**：`data` 只留地塊、設施、載具、衣服、藏品、寵物、小人、已買樣式 `deco`、扭蛋數與小日記；`meta.split = 1` 標記已拆表；`saves.ver` 繼續當整座島的交易版本鎖，同一筆 `D1` `batch()` 寫入主表與新表。
+- **免停機熱更新**（`worker/src/d1/island_store.js`、`worker/src/d1/island.js`）：
+  - 舊存檔（`meta.split` 不是 1）在玩家開島（`islandLoad`）、做事（`islandAct`）、被蓋章（`visitStamp`）或被前夫偷租（`islandSteal`）時，於同一筆交易自動拆寫進三張表。
+  - 潛水老帳號可用 `cd worker && node tools/island_split_backfill.mjs --remote` 批次補搬（帶 `ver` 版本鎖，撞到上線玩家自動跳過）。
+- **第二階段局部同步**（`xiaodao.html`）：
+  - `islandAct` 送 `slim: 1`，移動／收回家具（`move`、`stow`）順手附來源房間 `from`（舊後端會忽略）。
+  - 動作全部成功時後端只讀寫動到的 1～2 列，並只回傳 `patch`（`core`＋有變動的 `depot`/`rooms`/`layouts`），網頁用 `applyPatch()` 就地合併，不再整包回傳或重跑整座島 `X.clean()`；衝突或中途失敗照舊回完整 `save` 重設。沒重整的舊網頁沒帶 `slim: 1`，後端照舊回完整 `save`，可無縫熱更新。
+  - 拜訪小島（`islandVisit`）只讀對方的 `saves` 與 `island_rooms`，完全不讀倉庫與佈置存檔。
+- **測試**：`cd worker && node tools/test_island_split.mjs data/匯出檔.json data/import.sql`（熱搬遷、8 支手機同時開舊島、`D1` 讀寫量審計、衣櫃／展示櫃／`max_uid`／1,400 件上限／超過 54 萬字大存檔、連續 500 步 `slim: 1` 與資料庫完整重組一字不差）；`compare_island.mjs`（3,000 步新舊比對＋並發）與 `test_cron.mjs`（含備份）同步通過。

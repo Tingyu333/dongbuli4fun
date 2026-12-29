@@ -1501,7 +1501,7 @@
                 if (!LIVE || sending || !queue.length || rsnap || !synced) return;
                 const batch = queue.splice(0, S.items.length > 300 ? 10 : 40); sending = true;   // 東西多的島一次最多 10 件（2026-12-22：新後端一次只有 10 毫秒），沒送完的下面接著送
                 let r = null;
-                try { await Wallet.settle(); r = await Line.call({ type: 'islandAct', acts: batch.map(b => b.a), rev }); } catch (e) { }
+                try { await Wallet.settle(); r = await Line.call({ type: 'islandAct', acts: batch.map(b => b.a), rev, slim: 1 }); } catch (e) { }
                 sending = false;
                 if (!r) { if (batch[batch.length - 1].a.t === 'me' && queue[0] && queue[0].a.t === 'me') batch.pop(); queue.unshift(...batch); mirNet(false); if (!mirOn) showToast('連不到後端・等一下自動再送'); clearTimeout(retryT); retryT = setTimeout(flush, 5000); return; }
                 if (r.result === 'unauthorized') { gate('登入過期了，再登入一次。', true); return; }
@@ -1509,20 +1509,52 @@
                     showToast(/不認得的請求/.test(r.error || '') ? '後端還是舊版，要重新部署' : (r.error || '後端沒回應'));
                     queue.length = 0; gachaAbort(''); return resync(true);
                 }
-                rev = r.rev; clockOff = r.now - Date.now(); mirrorLedger(r); cacheWrite(r); mirNet(true);
+                rev = r.rev; clockOff = r.now - Date.now(); mirrorLedger(r); mirNet(true);
                 const bad = r.result === 'conflict' || r.stop >= 0;
                 if (bad) queue.length = 0;
                 if (r.rent) adoptRent(r.rent);
                 if (r.wallet) Wallet.adopt(r.wallet);
                 if (bad || !queue.length) {
                     money = r.wallet.money - pendingCost();
-                    const sv = X.clean(r.save);
-                    if (JSON.stringify(sv) !== JSON.stringify(S)) { if (!bad && visKey(sv) === visKey(S)) S = sv; else adoptSave(r.save); }   // 島上看得到的沒變（例如扭蛋只多了藏品）就不用整座島重畫
-                } else money = r.wallet.money - pendingCost();
+                    if (r.save) {
+                        const sv = X.clean(r.save);
+                        if (JSON.stringify(sv) !== JSON.stringify(S)) { if (!bad && visKey(sv) === visKey(S)) S = sv; else adoptSave(r.save); }   // 島上看得到的沒變（例如扭蛋只多了藏品）就不用整座島重畫
+                        cacheWrite(r);
+                    } else if (r.patch) {
+                        const sv = applyPatch(S, r.patch), visChanged = visKey(sv) !== visKey(S);
+                        S = sv;
+                        if (visChanged) { rebuild(false); if (roomOn) renderRoom(); }
+                        cacheWrite(Object.assign({}, r, { save: S }));
+                    }
+                } else {
+                    money = r.wallet.money - pendingCost();
+                    if (r.save) cacheWrite(r);
+                    else if (r.trace) setTimeout(() => adoptTrace(r.trace), 0);
+                }
                 renderTop(); refreshUI(); refreshTags();
                 batch.forEach((b, i) => { if (b.done) b.done(r.results && r.results[i]); });
                 if (bad) { gachaAbort(''); showToast(r.result === 'conflict' ? '另一支手機動過小島・換成最新的' : `${r.err}・換回後端的島`); }
                 if (queue.length) flush();
+            }
+            // 後端拆表（2026-12-29）：slim: 1 成功時只回傳有變動的區塊（core＋動到的倉庫／房間／佈置），就地合併，不用整座島重算
+            function applyPatch(cur, p) {
+                const hasDepot = Object.prototype.hasOwnProperty.call(p, 'depot');
+                const rooms = p.rooms || null, lays = p.layouts || null;
+                const keep = cur.items.filter(t => {
+                    if (X.FURN[t.key]) {
+                        if (t.in === 'depot') return !hasDepot;
+                        if (typeof t.in === 'string' && t.in.indexOf('room:') === 0) return !(rooms && Object.prototype.hasOwnProperty.call(rooms, t.in.slice(5)));
+                    }
+                    if (t.key === 'style') return !(rooms && Object.prototype.hasOwnProperty.call(rooms, t.room));
+                    if (t.key === 'layout') return !(lays && Object.prototype.hasOwnProperty.call(lays, t.room + ':' + t.slot));
+                    if (t.key === 'layback') return !(lays && Object.prototype.hasOwnProperty.call(lays, t.room + ':-1'));
+                    return false;
+                });
+                const add = (p.core || []).slice();
+                if (hasDepot) (p.depot || []).forEach(t => add.push(t));
+                if (rooms) Object.keys(rooms).forEach(rid => { (rooms[rid] || []).forEach(t => add.push(t)); });
+                if (lays) Object.keys(lays).forEach(k => { if (lays[k]) add.push(lays[k]); });
+                return X.trust({ v: 1, items: add.concat(keep) });
             }
             const visKey = st => JSON.stringify([X.island(st).plots, X.FAC_KEYS.map(k => X.level(st, k)), X.vehicles(st).map(v => [v.key, v.in, v.slot])]);
             // 換成後端那份（另一支手機動過、或手機算的跟後端不一樣）
@@ -1551,7 +1583,7 @@
                 Line.on(type => { if (type === 'logout') location.reload(); });
                 // 關掉頁面時還有排著沒送的：用 keepalive 送出去（收不到回覆也沒關係，下次打開會讀後端那份）
                 //   關頁面只有這一次機會，一次送 40 件；前一批還在路上就先猜它會成功（版本號加一），猜錯後端只會不收、不會弄壞
-                window.addEventListener('pagehide', () => { if (queue.length && !rsnap) { const batch = queue.splice(0, 40); Line.call({ type: 'islandAct', acts: batch.map(b => b.a), rev: rev + (sending ? 1 : 0) }, true).catch(() => { }); } });
+                window.addEventListener('pagehide', () => { if (queue.length && !rsnap) { const batch = queue.splice(0, 40); Line.call({ type: 'islandAct', acts: batch.map(b => b.a), rev: rev + (sending ? 1 : 0), slim: 1 }, true).catch(() => { }); } });
                 window.addEventListener('pageshow', e => { if (e.persisted) setTimeout(() => resync(true), 800); });   // 從上一頁回來（頁面沒重開）：換成後端那份
             }
 
@@ -2425,6 +2457,10 @@
                 if (VISIT) return null;   // 作客：什麼都不能做
                 if (LIVE && gachaWait) { showToast('扭蛋機還在轉'); return; }
                 if (LIVE && a.t === 'gacha') return liveGacha(a);
+                if ((a.t === 'stow' || a.t === 'move') && !a.from && a.id) {   // 順手附來源房間給新後端，少掃其他房間
+                    const cur = S.items.find(t => t.id === a.id && X.FURN[t.key] && typeof t.in === 'string' && t.in.indexOf('room:') === 0);
+                    if (cur) a = Object.assign({ from: cur.in.slice(5) }, a);
+                }
                 const before = X.vehicles(S).filter(v => v.in !== 'depot').length;
                 rent = X.rentSettle(rent, S, nowMs());   // 收租：先照動作前的設施、停的車結算（跟後端一樣）
                 const r = X.apply(S, a, money);

@@ -6,6 +6,22 @@ import { createRequire } from 'node:module';
 import { T0, clock, cache, db, bag, sheetsData, askOld, askNew, diff, playersDiff } from './harness.mjs';
 import { Utilities } from '../src/d1/host.js';
 import { XiaodaoRules as FAST } from '../src/xiaodao.gen.js';
+import { assembleSave } from '../src/d1/island_store.js';
+
+// 家具拆成獨立表以後，save.items 裡物件的先後順序可能跟舊版不同（內容必須完全一樣）；比對前照 id 排序
+const normSave = s => (s && Array.isArray(s.items) ? { ...s, items: s.items.slice().sort((a, b) => String(a?.id ?? '').localeCompare(String(b?.id ?? ''))) } : s);
+const normOut = o => (o && o.save ? { ...o, save: normSave(o.save) } : o);
+// 從 D1 的四張小島表組回完整存檔，方便跟舊試算表逐欄比對
+function fullFromDb(row) {
+  if (row.game !== 'xiaodao') return row.data;
+  const m = JSON.parse(row.meta || '{}');
+  if (Number(m.split) !== 1) return row.data;
+  const dep = db.prepare('SELECT items, furn_count, furn_worth FROM island_depot WHERE line_id = ?').get(row.line_id) || null;
+  const rms = db.prepare('SELECT * FROM island_rooms WHERE line_id = ? ORDER BY room').all(row.line_id);
+  const lays = db.prepare('SELECT * FROM island_layouts WHERE line_id = ? ORDER BY room, slot').all(row.line_id);
+  return JSON.stringify(normSave(assembleSave({ core: JSON.parse(row.data), depotRow: dep, roomRows: rms, layoutRows: lays })));
+}
+const stripMeta = s => { const m = JSON.parse(s || '{}'); delete m.split; delete m.tidy; return JSON.stringify(m); };
 
 const R = createRequire(import.meta.url)('../../assets/xiaodao-rules.js'); R.setHouseMax(7);
 const gen = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -110,7 +126,7 @@ for (let i = 0; i < N; i++) {
   a.session = session;
   cache.forEach((_, k) => { if (/^(board|visit:|vbook:)/.test(k)) cache.delete(k); });   // 舊後端有 1～10 分鐘的快取，新的每次現讀
   dice(i + 1); const o = askOld(copy(a)); dice(i + 1); const n = await askNew(copy(a)); Math.random = realRandom;
-  const d = diff(o, n), s = (tally[a.type] ||= { yes: 0, no: 0, bad: 0 });
+  const d = diff(normOut(o), normOut(n)), s = (tally[a.type] ||= { yes: 0, no: 0, bad: 0 });
   if (o.result === 'success') s.yes++; else { s.no++; const e = `${a.type}：${(o.error || o.result).replace(/\d[\d,]*/g, '#')}`; why[e] = (why[e] || 0) + 1; }
   if (d.length && ++s.bad <= 2) { console.log(`✗ 第 ${i} 次 ${JSON.stringify(a).slice(0, 300)}`); d.slice(0, 6).forEach(t => console.log('    ' + t)); }
   (o.results || []).forEach(r => { acts[r.t] = (acts[r.t] || 0) + 1; }); if (o.err) why[`動作：${o.err.replace(/\d[\d,]*/g, '#')}`] = (why[`動作：${o.err.replace(/\d[\d,]*/g, '#')}`] || 0) + 1;
@@ -123,13 +139,16 @@ const { differ, list } = playersDiff();
 ok('每個玩家、每一欄', !differ.length, `${list.length} 個玩家，總共 $${list.reduce((t, p) => t + p.money, 0).toLocaleString()}`);
 differ.slice(0, 10).forEach(x => console.log('    ' + x));
 const t = v => (v instanceof Date ? +v : v === '' || v == null ? null : v), tf = v => (v === true || v === 'TRUE' || v === 1 ? 1 : 0), txt = v => String(v ?? ''), DAY = v => (v instanceof Date ? Utilities.formatDate(v, 'Asia/Taipei', 'yyyy-MM-dd') : txt(v));
-const same = (name, old, sql) => {
-  const o = old.map(r => JSON.stringify(r)).sort(), n = db.prepare(sql).all().map(r => JSON.stringify(Object.values(r))).sort(), off = o.findIndex((x, i) => x !== n[i]);
+const same = (name, old, sql, mapRow) => {
+  const o = old.map(r => JSON.stringify(r)).sort(), n = db.prepare(sql).all().map(r => JSON.stringify(mapRow ? mapRow(r) : Object.values(r))).sort(), off = o.findIndex((x, i) => x !== n[i]);
   ok(name, o.length === n.length && off < 0, `${n.length} 筆`); if (off >= 0 || o.length !== n.length) diff(JSON.parse(o[Math.max(0, off)] || '[]'), JSON.parse(n[Math.max(0, off)] || '[]')).slice(0, 5).forEach(x => console.log('    ' + x));
 };
 const body = n => sheetsData[n].slice(1).filter(r => r[1]);
 function join(r) { const f = String(r[5] ?? ''); if (f[0] !== '~') return f; let s = f.slice(1, -1); for (let i = 10; i < 26 && r[i]; i++) s += r[i].slice(1, -1); return s; }
-same('每一份存檔、每一欄', body('Saves').map(r => [t(r[0]), r[1], r[2], r[3], t(r[4]), join(r), r[6], txt(r[7]), r[8], r[9]]), 'SELECT created_at, line_id, game, rev, updated_at, data, meta, name, stage, earned FROM saves');
+same('每一份存檔、每一欄',
+  body('Saves').map(r => [t(r[0]), r[1], r[2], r[3], t(r[4]), r[2] === 'xiaodao' ? JSON.stringify(normSave(JSON.parse(join(r)))) : join(r), stripMeta(r[6]), txt(r[7]), r[8], r[9]]),
+  'SELECT created_at, line_id, game, rev, updated_at, data, meta, name, stage, earned FROM saves',
+  r => [r.created_at, r.line_id, r.game, r.rev, r.updated_at, fullFromDb(r), stripMeta(r.meta), r.name, r.stage, r.earned]);
 same('訪客簿', body('Visits').map(r => [t(r[0]), r[1], DAY(r[2]), txt(r[3]), txt(r[4]), txt(r[5]), txt(r[6]), txt(r[7]), txt(r[8]), tf(r[9]), tf(r[10]), txt(r[11]), t(r[12])]), 'SELECT created_at, id, day, host, guest, name, avatar, picture, msg, stamp, like_, erased, updated_at FROM visits');
 same('明信片', body('Postcards').map(r => [t(r[0]), r[1], DAY(r[2]), ...r.slice(3, 11).map(txt)]), 'SELECT created_at, id, day, host, sender, name, avatar, picture, design, msg, tossed FROM postcards');
 same('備份鑰匙', body('Steals').map(r => [t(r[0]), r[1], DAY(r[2]), txt(r[3]), txt(r[4]), txt(r[5]), r[6], txt(r[7])]), 'SELECT created_at, id, day, host, thief, fac, amount, perk FROM steals');
@@ -141,8 +160,8 @@ clock.now += 3 * 864e5;
 const till = async b => { for (let i = 0; i < 80; i++) { const r = await askNew(b); if (!/在忙/.test(r.error || '')) return r; } throw new Error('一直送不進去'); };
 const times = (n, f) => Promise.all(Array.from({ length: n }, (_, i) => till(f(i)))), won = rs => rs.filter(r => r.result === 'success');
 const one = (sql, ...v) => Object.values(db.prepare(sql).get(...v))[0], money = p => one('SELECT money FROM players WHERE line_id = ?', p.line_id);
-const save = p => { const r = db.prepare("SELECT * FROM saves WHERE game = 'xiaodao' AND line_id = ?").get(p.line_id); return { ...r, data: JSON.parse(r.data), meta: JSON.parse(r.meta) }; };
-const reset = async p => { db.prepare("DELETE FROM saves WHERE game = 'xiaodao' AND line_id = ?").run(p.line_id); db.prepare('UPDATE players SET money = 1000000 WHERE line_id = ?').run(p.line_id); };
+const save = p => { const r = db.prepare("SELECT * FROM saves WHERE game = 'xiaodao' AND line_id = ?").get(p.line_id); return { ...r, data: JSON.parse(fullFromDb(r)), meta: JSON.parse(r.meta) }; };
+const reset = async p => { db.prepare("DELETE FROM saves WHERE game = 'xiaodao' AND line_id = ?").run(p.line_id); db.prepare('DELETE FROM island_depot WHERE line_id = ?').run(p.line_id); db.prepare('DELETE FROM island_rooms WHERE line_id = ?').run(p.line_id); db.prepare('DELETE FROM island_layouts WHERE line_id = ?').run(p.line_id); db.prepare('UPDATE players SET money = 1000000 WHERE line_id = ?').run(p.line_id); };
 const [host, ...guests] = people.slice(2), thieves = guests.filter(g => one("SELECT count(*) FROM perks WHERE line_id = ? AND perk = 'exkey'", g.line_id));
 await reset(host);
 let rs = await times(8, () => ({ type: 'islandLoad', session: host.session }));
